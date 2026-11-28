@@ -2,7 +2,7 @@
 (* ListProg: port of HOL4 basis/ListProgScript.sml (CakeML v3479), the code  *)
 (* part (decision D2): module about the built-in list type, and the Alist    *)
 (* module of finite maps as association lists.  The CF specifications        *)
-(* tabulate_aux_inv_spec and tabulate_inv_spec are ListProg_part2.ml (M10).  *)
+(* tabulate_aux_inv_spec and tabulate_inv_spec are ListProg_part2.ml.        *)
 (*                                                                           *)
 (* HOL4 library functions are translated from theorems with HOL4's shape     *)
 (* (hol4/list.ml, hol4/basic.ml, mllist.ml).  Differences of the library:    *)
@@ -200,12 +200,12 @@ let _ = translate GENLIST_GENLIST_AUX;;
 next_ml_names := ["tabulate"];;
 let _ = translate tabulate_aux_def;;
 
-(* tabulate_aux_inv_spec: CF specification, ListProg_part2.ml (M10) *)
+(* tabulate_aux_inv_spec: CF specification, ListProg_part2.ml *)
 
 next_ml_names := ["tabulate"];;
 let _ = translate mllist_tabulate_def;;
 
-(* tabulate_inv_spec: CF specification, ListProg_part2.ml (M10) *)
+(* tabulate_inv_spec: CF specification, ListProg_part2.ml *)
 
 let _ = translate mllist_collate_def;;
 

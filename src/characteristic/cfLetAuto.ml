@@ -9,7 +9,7 @@
 (* INT and NUM are ml_INT and ml_NUM.  HOL4's variable abs (an interface     *)
 (* name in HOL Light) is a, as in translator/ml_translator.ml.               *)
 (* HOL4's proofs of NON_OVERLAP_FFI_PART_HFS use ALL_DISTINCT_FLAT_MEM_IMP   *)
-(* and ALL_DISTINCT_FLAT_FST_IMP of the theory cf (not ported yet): local    *)
+(* and ALL_DISTINCT_FLAT_FST_IMP of the theory cf (not loaded here): local   *)
 (* copies CF1AUX_ALL_DISTINCT_FLAT_MEM_IMP and CF1AUX_ALL_DISTINCT_FLAT_FST_ *)
 (* IMP here.  Helper lemmas that are not HOL4 theorems are CF1AUX_.          *)
 (* ========================================================================= *)
@@ -181,7 +181,7 @@ let W8ARRAY_HPROP_INJ = prove
   CF1AUX_HPROP_INJ_TAC UNIQUE_W8ARRAYS);;
 
 (* helpers: HOL4's cf ALL_DISTINCT_FLAT_MEM_IMP and ALL_DISTINCT_FLAT_FST_IMP *)
-(* (theory cf, not ported yet)                                               *)
+(* (theory cf, not loaded here)                                              *)
 
 let CF1AUX_ALL_DISTINCT_FLAT_MEM_IMP = prove
  (`!p2 ns ns' (m:A). ALL_DISTINCT (FLAT p2) /\ MEM ns' p2 /\ MEM ns p2 /\

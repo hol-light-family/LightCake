@@ -17,7 +17,7 @@
 (*   definitions registered with basis_add_eval_thms (append_prog;          *)
 (*   unknown_loc and, from mlbasicsProg on, mk_binop and mk_unop, the       *)
 (*   definitions HOL4's EVAL meets in the basis declarations);              *)
-(* - prove_ref_spec is a CF tactic (xcf, xsimpl): milestone M10.            *)
+(* - prove_ref_spec is a CF tactic (xcf, xsimpl): mlbasicsProg_part2.ml.    *)
 (* ========================================================================= *)
 
 needs "translator/ml_translatorLib.ml";;

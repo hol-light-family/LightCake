@@ -16,16 +16,24 @@ library and of the Candle kernel, and proves the soundness theorem of the Candle
 `candle_prover_semanticsTheory.semantics_thm`): if a program running on top of the kernel
 neither builds kernel values nor writes on the kernel's output channel itself, every theorem
 that it prints through the kernel is provable in HOL, in the context of definitions and axioms
-in which the kernel proved it.
+in which the kernel proved it. Finally, it ports CakeML's characteristic formulae (CF), a
+separation logic for specifying and verifying CakeML programs, with the CF tactics that the
+HOL4 proofs use and the specifications of the basis library, among them those of its `TextIO`,
+`CommandLine` and `Runtime` modules on HOL4's FFI models of the file system, the command line
+and the runtime. With these it proves the theorems of four of CakeML's example programs, Hello
+World, `echo`, `cat` and `wordcount`: run with the basis library's model of the command line
+and the file system, each program terminates with exactly the output that its theorem states.
 
 The port follows CakeML release v3479 (commit `e8eca63`, 2026-08-24). Every HOL4 script
 `foo/barScript.sml` of the dependency closures of these theorems becomes a HOL Light file
 `src/foo/bar.ml` with the same definitions and theorems, in the same order, with the same
 names (made unique where HOL4 relies on theory-qualified names), and with proofs written
 in HOL Light. Long scripts are split into consecutive parts `bar_p1.ml`, `bar_p2.ml`, ...,
-and `bar.ml` then loads them. The HOL4 tool libraries that the scripts call, `foo/barLib.sml`,
-become OCaml files `src/foo/barLib.ml`. Of the basis scripts that mix CakeML code with its
-specifications, only the code part is ported (see the end of the next section).
+and `bar.ml` then loads them (except for `TextIOProof`, whose six parts later files load
+directly). The HOL4 tool libraries that the scripts call, `foo/barLib.sml`,
+become OCaml files `src/foo/barLib.ml`. A basis script that mixes CakeML code with proofs
+about it becomes two files: `bar.ml`, the code part, and `bar_part2.ml`, which loads later
+(mostly after the CF tools), with the proofs.
 
 ## The headline theorems
 
@@ -113,33 +121,85 @@ LightCake proves the hypothesis by evaluation. `src/candle/prover/candle_prover_
 proves both, as `semantics_thm` and `semantics_thm_strong`, and checks them against the
 statements in the same way.
 
+`src/examples/` has four programs of CakeML's `examples/` directory. For each, a program file
+defines the program and proves its theorem as HOL4 does, by `basis_ffiLib`'s `prove_sem_thm`
+from the program's CF specification, and a statement file states HOL4's theorem as a term,
+loads the program file and checks the theorem against the term in the same way; the headers of
+the statement files list the notions that the statements use and the files that define them.
+Each program is the CakeML code of the whole basis library, followed by the example's
+declarations and a call of its main function. The four theorems have the same form: for any
+well-formed command line `cl` (`wfcl`: not empty, fewer than 65536 arguments, each shorter than
+65536 characters and without the character 0), any well-formed file system `fs` (`wfFS`) with
+the standard streams (`STD_streams`: stdin, stdout and stderr open on the descriptors 0, 1 and
+2) and any oracle `ext` for the FFI calls that are not the basis library's, the program, run
+from CakeML's initial state with the FFI state `basis_ffi ext cl fs` (the basis library's model
+of the command line, the file system and the runtime), terminates with some list of I/O events,
+and replaying the events on that model (`extract_fs`) gives exactly the file system that the
+theorem states. Terminating is HOL4's `Terminate Success`: a run that ends in an uncaught
+exception counts too; a run that ends with an FFI outcome (an FFI call that stops the program),
+that times out or that has a type error does not.
+
+- Hello World: `src/examples/hello_semantics_statement.ml` states HOL4's `hello_semantics`
+  (`helloProgScript.sml`) as `hello_semantics_statement`; `helloProg.ml` proves it as
+  `hello_semantics`. The program `hello_prog` prints `Hello World!` and a newline, and the
+  final file system is `fs` with that string added to stdout. As in HOL4, the statement uses
+  `semantics_dec_list` (`src/translator/evaluate_dec.ml`), the semantics of a list of
+  declarations without the constructor checks of CakeML's official semantics `semantics_prog`
+  (`src/semantics/semantics.ml`). `src/examples/hello_semantics_prog.ml` (not in HOL4, like
+  `semantics_thm_strong`) proves `hello_semantics_prog`, the same theorem for
+  `semantics_prog`: its statement `hello_semantics_prog_statement` is checked to be
+  `hello_semantics_statement` with `semantics_prog` in place of `semantics_dec_list`, and the
+  proof shows by evaluation that `hello_prog` passes the checks (`prog_syntax_ok
+  hello_prog`), on which the two semantics agree (HOL4 takes the same step in its proof about
+  the compiled program, `helloProofScript.sml`).
+- echo: `echo_semantics_statement.ml` states HOL4's `echo_semantics` (`echoProgScript.sml`)
+  as `echo_semantics_statement`, proved in `echoProg.ml` as `echo_semantics`: `echo_prog`
+  prints its arguments (`TL cl`, the command line without the program name) separated by
+  single spaces and then a newline, and the final file system is `fs` with that string added
+  to stdout.
+- cat: `cat_semantics_thm_statement.ml` states HOL4's `cat_semantics_thm`
+  (`catProgScript.sml`) as `cat_semantics_thm_statement`, proved in `catProg.ml` as
+  `cat_semantics_thm`. It also assumes, as HOL4's, that every argument is the name of a file
+  of `fs` (`inFS_fname`) and that `fs` has a free file descriptor; `cat_prog` prints the
+  contents of these files in order, and the final file system is `fs` with their
+  concatenation (`catfiles_string fs (TL cl)`) added to stdout.
+- wordcount: `wordcount_semantics_statement.ml` states HOL4's `wordcount_semantics`
+  (`wordcountProgScript.sml`) as `wordcount_semantics_statement`, proved in
+  `wordcountProg.ml` as `wordcount_semantics`. Its extra hypothesis `wordcount_precond cl fs
+  contents fs'` says what the program reads: with exactly one argument, `contents` is the
+  contents of that file of `fs` (`fs` has a free file descriptor, and `fs'` is `fs`);
+  otherwise stdin must not have been read yet (descriptor 0 at offset 0), `contents` is all
+  of it, and `fs'` is `fs` with stdin read to its end. `wordcount_prog` prints the number of
+  words of `contents` (its maximal runs of non-space characters) and its number of lines (a
+  last line without a newline counts too), in decimal, separated by a space and followed by a
+  newline, and the final file system is `fs'` with that string added to stdout.
+
 Not ported, because they need parts of CakeML outside the port: the entry points of
 `compiler.ml` that choose the target machine from the command line (`parse_target_64/32`,
 `compile_64/32`, `compile_pancake_64/32`, `full_compile_64/32`), and two set-relation lemmas of
 HOL4's `miscScript.sml` (`domain_rrestrict_subset`, `range_rrestrict_subset`). The entry points
 need the assembler configurations `x64_config`, `arm8_config`, `mips_config`, `riscv_config` and
 `arm7_config` of HOL4's target theories, which are built on the L3 models of these ISAs (of the
-targets only ag32 is ported); `full_compile_64/32` also need the basis library's model of the
-file system (`add_stdout` and `add_stderr` of `TextIOProof`, `fastForwardFD` of `fsFFIProps`).
+targets only ag32 is ported).
 
-Not yet ported: the characteristic formulae (CF) proper (HOL4's `cfScript.sml`,
-`cfAppScript.sml`, `cfNormaliseScript.sml`, `cfTacticsScript.sml`, `cfMainScript.sml` and the
-CF tactics of `cfTacticsLib` and its companions), and with them the specifications of the basis
-library. Of the basis scripts that mix CakeML code with CF specifications (`basisProg`,
-`ListProg`, `mlbasicsProg`, `MarshallingProg`, `DoubleProg`, `SexpProg`, `TextIOProg`, `cfDiv`,
-...) only the code part is ported: the definitions, translations and CakeML declarations, in
-HOL4's order and with HOL4's names (comments marked M10, the next milestone, name the omitted
-theorems). The proof scripts (`TextIOProof`, `CommandLineProof`, `ListProof`, ...) and the FFI
-models (`fsFFI`, `fsFFIProps`, `clFFI`, `basis_ffi`) are not ported. The soundness theorem of
-the Candle prover needs none of them: it is about the code of the basis library, not its
-specifications.
+The basis scripts that mix CakeML code with proofs about it are ported as two files each: the
+code part (`basisProg`, `ListProg`, `mlbasicsProg`, `MarshallingProg`, `DoubleProg`, `SexpProg`,
+`Word8Prog`: the definitions, translations and CakeML declarations, in HOL4's order and with
+HOL4's names) and, in `basisProg_part2`, `ListProg_part2`, ..., the rest: the CF
+specifications and the registrations for the CF tactics (for `DoubleProg` the lemmas about
+floating-point numbers that need `binary_ieeeProps`). Not yet ported, of CakeML's `basis/` and
+`characteristic/` directories: the theory part of `cfDiv` with `cfDivLib` (CF reasoning about
+programs that do not terminate; the code part of `cfDiv`, the function `repeat` of the basis
+program, is ported), the proof scripts `ArrayProof`, `HashtableProof` and `ListProof`, the
+`Unsafe` module (`UnsafeProg`, `UnsafeProof`; not part of the basis program), `DoubleFFI`,
+`MapProgLib` and `basis_cv`. None of the theorems above needs them.
 
 ## Contents
 
 | directory | files |
 |---|---|
 | `src/kit/` | the proof kit (see below) |
-| `src/hol4/` | the HOL4 library layer (61 files): `alist`, `alist_tree`, `alist_treeLib`, `ASCIInumbers`, `bag`, `balanced_map`, `balanced_map_part2`, `basic`, `binary_ieee`, `bitstring`, `collapse`, `comparison`, `cps`, `errorLogMonad`, `errorMonad`, `finite_map`, `fmsp`, `gcd`, `grammar`, `int_bitwise`, `itreeTau`, `libext`, `list`, `llist`, `location`, `lprefix_lub`, `machine_ieee`, `mc_multiword`, `mergesort`, `multiword`, `NTproperties`, `numposrep`, `path`, `peg`, `pegexec`, `rat`, `regexp_compiler`, `rich_list`, `rmfmap`, `set_sep`, `simpleSexp`, `simpleSexpParse`, `simpleSexpPEG`, `sorting`, `spt_closure`, `sptree`, `state_transformer`, `string4`, `subst`, `tailrec`, `tcallUnif`, `term`, `ternaryComparisons`, `toto`, `transfer`, `unifDef`, `unifProps`, `vocab`, `walk`, `walkstar`, `words4` |
+| `src/hol4/` | the HOL4 library layer (64 files): `alist`, `alist_tree`, `alist_treeLib`, `ASCIInumbers`, `bag`, `balanced_map`, `balanced_map_part2`, `basic`, `binary_ieee`, `binary_ieee_part2`, `binary_ieeeProps`, `bitstring`, `collapse`, `comparison`, `ConseqConv`, `cps`, `errorLogMonad`, `errorMonad`, `finite_map`, `fmsp`, `gcd`, `grammar`, `int_bitwise`, `itreeTau`, `libext`, `list`, `llist`, `location`, `lprefix_lub`, `machine_ieee`, `mc_multiword`, `mergesort`, `multiword`, `NTproperties`, `numposrep`, `path`, `peg`, `pegexec`, `rat`, `regexp_compiler`, `rich_list`, `rmfmap`, `set_sep`, `simpleSexp`, `simpleSexpParse`, `simpleSexpPEG`, `sorting`, `spt_closure`, `sptree`, `state_transformer`, `string4`, `subst`, `tailrec`, `tcallUnif`, `term`, `ternaryComparisons`, `toto`, `transfer`, `unifDef`, `unifProps`, `vocab`, `walk`, `walkstar`, `words4` |
 | `src/misc/` | `misc`, `misc_p1`, `misc_p2`, `misc_p3` |
 | `src/basis/pure/` | `mlint`, `mllist`, `mlmap`, `mloption`, `mlprettyprinter`, `mlrat`, `mlset`, `mlsexp`, `mlstring`, `mlvector` |
 | `src/semantics/` | `ast`, `cmlPtreeConversion`, `evaluate`, `fpSem`, `gram`, `lexer_fun`, `namespace`, `primTypes`, `sem1aux_tfl`, `semanticPrimitives`, `semantics`, `tokenUtils`, `tokens`, `typeSystem` |
@@ -179,14 +239,15 @@ specifications.
 | `src/candle/standard/syntax/little_theories/` | `littleTheoriesSyntax`, `littleTheoriesSyntaxNewSystem`, `littleTheoriesSyntaxOldSystem`, `littleTheoriesSyntaxOldSystem_p1`, `littleTheoriesSyntaxOldSystem_p2`, `littleTheoriesSyntaxOldSystem_p3`, `littleTheoriesSyntaxOldSystem_p4`, `littleTheoriesSyntaxOldSystem_p5`, `littleTheoriesSyntaxOldSystem_p6`, `littleTheoriesSyntaxOldSystem_p7` |
 | `src/candle/standard/semantics/` | `candle_logic_statement`, `holAxioms`, `holBool`, `holConsistency`, `holExtension`, `holLightConsistency`, `holSemantics`, `holSemanticsExtra`, `holSoundness` |
 | `src/translator/` | `evaluate_dec`, `ml_optimise`, `ml_parseLib`, `ml_prog`, `ml_progLib`, `ml_translator`, `ml_translatorLib`, `ml_translatorSyntax`, `std_prelude` |
-| `src/translator/monadic/` | `ml_monadStore`, `ml_monadStoreLib`, `ml_monad_translator`, `ml_monad_translatorBase`, `ml_monad_translatorLib`, `ml_monad_translator_interfaceLib` |
-| `src/characteristic/` | `cfDiv`, `cfFFIType`, `cfHeaps`, `cfHeapsBase`, `cfLetAuto`, `cfStore` |
+| `src/translator/monadic/` | `cfMonad`, `ml_monadStore`, `ml_monadStoreLib`, `ml_monad_translator`, `ml_monad_translatorBase`, `ml_monad_translatorLib`, `ml_monad_translator_interfaceLib` |
+| `src/characteristic/` | `cf`, `cfApp`, `cfAppLib`, `cfAppSyntax`, `cfComputeLib`, `cfDiv`, `cfFFIType`, `cfHeaps`, `cfHeapsBase`, `cfHeapsBaseLib`, `cfHeapsBaseSyntax`, `cfHeapsLib`, `cfHol4TermOrder`, `cfLetAuto`, `cfLetAutoLib`, `cfMain`, `cfNormalise`, `cfStore`, `cfSyntax`, `cfTactics`, `cfTacticsBaseLib`, `cfTacticsLib`, `cf_p1`, `cf_p2`, `cf_p3`, `cf_p4`, `eqSolveRewriteLib`, `evarsConseqConvLib`, `xcf`, `xcf_lib` |
 | `src/compiler/printing/` | `typeDecToPP` |
-| `src/basis/` | `ArrayProg`, `CharProg`, `CommandLineProg`, `DoubleProg`, `HashtableProg`, `IntProg`, `ListProg`, `MapProg`, `Marshalling`, `MarshallingProg`, `OptionProg`, `PrettyPrinterProg`, `RatProg`, `RuntimeProg`, `SetProg`, `SexpProg`, `StringProg`, `TextIOProg`, `VectorProg`, `Word64Prog`, `Word8ArrayProg`, `Word8Prog`, `addPrettyPrintersLib`, `basisFunctionsLib`, `basisProg`, `mlbasicsProg` |
+| `src/basis/` | `ArrayProg`, `CharProg`, `CommandLineProg`, `CommandLineProof`, `DoubleProg`, `DoubleProg_part2`, `HashtableProg`, `IntProg`, `ListProg`, `ListProg_part2`, `MapProg`, `Marshalling`, `MarshallingProg`, `MarshallingProg_part2`, `OptionProg`, `PrettyPrinterProg`, `RatProg`, `RuntimeProg`, `RuntimeProof`, `SetProg`, `SexpProg`, `SexpProg_part2`, `StringProg`, `TextIOProg`, `TextIOProof_p1`, `TextIOProof_p2`, `TextIOProof_p3`, `TextIOProof_p4`, `TextIOProof_p5`, `TextIOProof_p6`, `VectorProg`, `Word64Prog`, `Word8ArrayProg`, `Word8ArrayProof`, `Word8Prog`, `Word8Prog_part2`, `addPrettyPrintersLib`, `basisFunctionsLib`, `basisProg`, `basisProg_part2`, `basis_ffi`, `basis_ffiLib`, `clFFI`, `fsFFI`, `fsFFIProps`, `mlbasicsProg`, `mlbasicsProg_part2`, `runtimeFFI` |
 | `src/candle/standard/monadic/` | `holKernel`, `holKernelProof` |
 | `src/candle/standard/ml_kernel/` | `ml_hol_kernel_funsProg`, `print_thm`, `runtime_check`, `runtime_checkLib` |
 | `src/candle/prover/compute/` | `compute`, `computeProof`, `compute_eval`, `compute_evalProof`, `compute_exec`, `compute_execProof`, `compute_syntax`, `compute_syntaxProof` |
 | `src/candle/prover/` | `ast_extras`, `candle_basis_evaluate`, `candle_kernelProg`, `candle_kernel_funs`, `candle_kernel_perms`, `candle_kernel_vals`, `candle_prover_evaluate`, `candle_prover_inv`, `candle_prover_semantics`, `candle_prover_statement`, `perms` |
+| `src/examples/` | `catProg`, `cat_semantics_thm_statement`, `echoProg`, `echo_semantics_statement`, `helloProg`, `hello_semantics_prog`, `hello_semantics_statement`, `splitwords`, `wordcountProg`, `wordcount_semantics_statement` |
 
 The numbers of files, lines and theorems are in `doc/contents.tsv`. Everything loads in one
 fresh HOL Light session with no axioms beyond HOL Light's three (`check.ml` shows it).
@@ -209,13 +270,15 @@ headline theorems (`HEADLINE true`: no hypotheses, conclusions alpha-equivalent 
 statements of `compile_correct_statement.ml`; `HEADLINE_AG32 true`, `HEADLINE_PANCAKE true`,
 `HEADLINE_CANDLE true` and `HEADLINE_CANDLE_PROVER true`: the same for
 `ag32_compile_correct_statement.ml`, `pan_to_target_statement.ml`, `candle_logic_statement.ml`
-and `candle_prover_statement.ml`) and ends with `CHECK_OK`. Everything loads in one HOL Light
-session; `check.ml` was run this way with two versions of HOL Light:
+and `candle_prover_statement.ml`; `HEADLINE_HELLO true`, `HEADLINE_ECHO true`,
+`HEADLINE_CAT true` and `HEADLINE_WORDCOUNT true`: the same for the statement files of
+`src/examples/`, `hello_semantics_prog.ml` included) and ends with `CHECK_OK`. Everything
+loads in one HOL Light session; `check.ml` was run this way with two versions of HOL Light:
 
 | HOL Light | time of `check.ml` |
 |---|---|
-| commit `096417c` of jrh13/hol-light (master, 24 November 2026) | 2.6 hours |
-| commit `29c0925` of jargh/hol-light-dev (pull request #219 of jrh13/hol-light: no uses of `genvar` in the core and its libraries) | 2.6 hours |
+| commit `1cd9471` of jrh13/hol-light (master, 26 November 2026) | 2.7 hours |
+| commit `e18b839` of jargh/hol-light-dev (pull request #219 of jrh13/hol-light: no uses of `genvar` in the core and its libraries) | 2.7 hours |
 
 After `loadt "src/prelude.ml";;` any single
 file can be loaded on its own with `needs`, for example `needs "semantics/namespace.ml";;`
@@ -307,6 +370,21 @@ compiles HOL4-style `match` expressions.
   where HOL4's have one `Mat` with nested patterns, and a few others may split cases in another
   order than HOL4's. The names, constructors, type stamps and exports of `candle_code` are
   HOL4's, and so is every theorem about it.
+- **CF tactics.** The CF tactics (`xcf`, `xapp`, `xlet`, `xlet_auto`, `xsimpl`, `xpull`,
+  `xmatch`, ...: `src/characteristic/cfTacticsLib.ml`, `cfLetAutoLib.ml`, `cfHeapsBaseLib.ml`
+  and their companions, with the part of HOL4's `ConseqConv` that they use in
+  `src/hol4/ConseqConv.ml`) follow HOL4's algorithms step by step, so that the specification
+  proofs of the basis library and of the examples follow HOL4's tactic scripts step by step:
+  the HOL4 script is in comments beside the steps, and where a step differs (mostly because of
+  the kit's simplifier or of names of variables) the difference is commented. HOL4's `>-` and
+  `THEN1` are `THENL [t; ALL_TAC]`.
+- **HOL4's TL.** HOL4's `TL []` is `[]`, HOL Light's is unspecified. Where a statement
+  applies HOL4's `TL` to a list that may be empty, the port writes `DROP 1`, which is HOL4's
+  `TL` on every list: in eight specifications of `TextIOProof` (`input1_spec_str`,
+  `inputLineWith_spec_STR`, `inputLineTokens_spec_STR`, `inputLineTokens_spec_lines`,
+  `inputLineWith_spec_lines_and_terminator`, `inputLine_spec_lines_and_terminator`,
+  `inputLineWith_spec_lines` and `inputLine_spec_lines`). The example theorems keep `TL cl`:
+  `wfcl cl` implies that `cl` is not empty.
 
 `doc/CONVENTIONS.md` describes the conventions in detail.
 
@@ -319,6 +397,7 @@ compiles HOL4-style `match` expressions.
                           printing
     src/hol4/             the HOL4 library theories CakeML uses
     src/<CakeML path>/    the CakeML theories, at the paths of the CakeML sources
+    src/examples/         four example programs of CakeML's examples/ and their statements
     doc/                  conventions, the naming tables, contents
 
 ## Credits and licence

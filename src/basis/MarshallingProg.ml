@@ -5,8 +5,8 @@
 (* The CakeML text of the Quote add_cakeml blocks is HOL4's, verbatim, at  *)
 (* HOL4's source positions (add_cakeml_at).                                  *)
 (* The four unicity theorems are ported (their attribute xlet_auto_match    *)
-(* belongs to the CF automation); OPEN (M10, decision D2): the CF           *)
-(* specifications n2w2_spec and w22n_spec.                                   *)
+(* belongs to the CF automation); MarshallingProg_part2.ml (decision D2)    *)
+(* registers them and proves the CF specifications n2w2_spec and w22n_spec.  *)
 (* ========================================================================= *)
 
 needs "basis/DoubleProg.ml";;
@@ -94,6 +94,6 @@ let WORD_n2w8_UNICITY_L = prove
       ASM_MESON_TAC[n2w8_UNICITY_R]];
     DISCH_THEN SUBST_ALL_TAC THEN ASM_REWRITE_TAC[]]);;
 
-(* n2w2_spec, w22n_spec: CF, MarshallingProg_part2.ml (M10) *)
+(* n2w2_spec, w22n_spec: CF, MarshallingProg_part2.ml *)
 
 finalise_translation ();;

@@ -4,7 +4,7 @@
 (* binds built-in functions to the names the parser expects (the parser      *)
 (* generates a call to a function called "+" when it parses 1+2).  The CF    *)
 (* specifications deref_spec and assign_spec (and HOL4's prove_ref_spec)     *)
-(* are mlbasicsProg_part2.ml (M10).                                          *)
+(* are mlbasicsProg_part2.ml.                                                *)
 (* ========================================================================= *)
 
 needs "semantics/semanticPrimitives.ml";;
@@ -69,7 +69,7 @@ append_prog
   `[mlbasicsProg_mk_binop (implode ":=") Opassign;
     mlbasicsProg_mk_unop (implode "!") Opderef]`;;
 
-(* prove_ref_spec, deref_spec, assign_spec: CF, mlbasicsProg_part2.ml (M10) *)
+(* prove_ref_spec, deref_spec, assign_spec: CF, mlbasicsProg_part2.ml       *)
 
 let bool_toString_def = new_definition
   `bool_toString b = if b then implode "True" else implode "False"`;;

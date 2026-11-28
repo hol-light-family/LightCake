@@ -131,7 +131,7 @@ let store2heap_aux_DISJOINT = prove
   ARITH_TAC);;
 
 (* HOL4 cfApp's store2heap_aux_append_many and store2heap_append_many (cfApp *)
-(* is in M10)                                                                *)
+(* is not loaded here)                                                       *)
 
 let MON1AUX_store2heap_aux_append_many = prove
  (`!s n x. store2heap_aux n (APPEND s x) =

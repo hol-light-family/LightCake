@@ -1,10 +1,10 @@
 hol4_name	hol_light_name	kind	pattern	generator	how_found	referenced_by	reason
 APP_LIST_TYPE	APP_LIST_TYPE	constant	FOO_TYPE	std_prelude	register_type	basisProg	unique
-OPTION_TYPE	OPTION_TYPE	constant	FOO_TYPE	std_prelude	register_type	ListProg MapProg Word8ArrayProof TextIOProof SexpProg	unique
-ORDERING_TYPE	ORDERING_TYPE	constant	FOO_TYPE	std_prelude	register_type	IntProg RatProg	unique
+OPTION_TYPE	OPTION_TYPE	constant	FOO_TYPE	std_prelude	register_type	ListProg MapProg Word8ArrayProof TextIOProof SexpProg catProg wordcountProg HashtableProof	unique
+ORDERING_TYPE	ORDERING_TYPE	constant	FOO_TYPE	std_prelude	register_type	IntProg RatProg HashtableProof	unique
 SUM_TYPE	SUM_TYPE	constant	FOO_TYPE	std_prelude	register_type	TextIOProof	unique
 APP_LIST_TYPE_def	APP_LIST_TYPE_def	theorem	FOO_TYPE_def	std_prelude	register_type	basisProg	unique
-OPTION_TYPE_def	OPTION_TYPE_def	theorem	FOO_TYPE_def	std_prelude	register_type	Word8ArrayProof TextIOProof SexpProg	unique
+OPTION_TYPE_def	OPTION_TYPE_def	theorem	FOO_TYPE_def	std_prelude	register_type	Word8ArrayProof TextIOProof SexpProg catProg wordcountProg	unique
 SUM_TYPE_def	SUM_TYPE_def	theorem	FOO_TYPE_def	std_prelude	register_type	TextIOProof	unique
 least_side	least_side	constant	NAME_side	std_prelude	side condition of a translation in the referencing theory	std_prelude	unique
 least_side_def	least_side_def	theorem	NAME_side_def	std_prelude	side condition of a translation in the referencing theory	std_prelude	unique
@@ -189,7 +189,7 @@ deref_v	deref_v	constant	NAME_v	mlbasicsProg	qualified reference (of deref_v_def
 eq_v	eq_v	constant	NAME_v	mlbasicsProg	qualified reference	-	unique
 neq_v	neq_v	constant	NAME_v	mlbasicsProg	qualified reference	-	unique
 deref_v_def	deref_v_def	theorem	NAME_v_def	mlbasicsProg	qualified reference	candle_kernel_funs	unique
-eq_v_thm	eq_v_thm	theorem	NAME_v_thm	mlbasicsProg	qualified reference	CommandLineProof TextIOProof	unique
+eq_v_thm	eq_v_thm	theorem	NAME_v_thm	mlbasicsProg	qualified reference	CommandLineProof TextIOProof ArrayProof	unique
 neq_v_thm	neq_v_thm	theorem	NAME_v_thm	mlbasicsProg	qualified reference	TextIOProof	unique
 fromString_side	fromString_side	constant	NAME_side	IntProg	side condition of a translation in the referencing theory	IntProg	unique
 fromString_unsafe_side	fromString_unsafe_side	constant	NAME_side	IntProg	side condition of a translation in the referencing theory	IntProg	unique
@@ -263,7 +263,7 @@ Word8Array_findi_v	Word8Array_findi_v	constant	NAME_v	Word8ArrayProg	closure of 
 Word8Array_array_v_def	Word8Array_array_v_def	theorem	NAME_v_def	Word8ArrayProg	closure of a CakeML-source (Quote) function in module Word8Array	candle_kernel_funs	unique
 Word8Array_findi_aux_v_def	Word8Array_findi_aux_v_def	theorem	NAME_v_def	Word8ArrayProg	closure of a CakeML-source (Quote) function in module Word8Array	Word8ArrayProof	unique
 Word8Array_findi_v_def	Word8Array_findi_v_def	theorem	NAME_v_def	Word8ArrayProg	closure of a CakeML-source (Quote) function in module Word8Array	Word8ArrayProof	unique
-MAP_TYPE	MAP_TYPE	constant	FOO_TYPE	MapProg	register_type	MapProg	unique
+MAP_TYPE	MAP_TYPE	constant	FOO_TYPE	MapProg	register_type	MapProg HashtableProof	unique
 deletefindmax_side	deletefindmax_side	constant	NAME_side	MapProg	side condition of a translation in the referencing theory	MapProg SetProg	unique
 deletefindmin_side	deletefindmin_side	constant	NAME_side	MapProg	side condition of a translation in the referencing theory	MapProg SetProg	unique
 glue_side	glue_side	constant	NAME_side	MapProg	side condition of a translation in the referencing theory	MapProg SetProg	unique
@@ -397,7 +397,7 @@ TextIO_writei_v_def	TextIO_writei_v_def	theorem	NAME_v_def	TextIOProg	closure of
 raw_stdin_v_thm	raw_stdin_v_thm	theorem	NAME_v_thm	TextIOProg	inferred from the translate calls	TextIOProof	unique
 stderr_v_thm	stderr_v_thm	theorem	NAME_v_thm	TextIOProg	inferred from the translate calls	TextIOProof	unique
 stdout_v_thm	stdout_v_thm	theorem	NAME_v_thm	TextIOProg	inferred from the translate calls	TextIOProof	unique
-iobuff_loc	iobuff_loc	constant	define_abbrev	TextIOProg	define_abbrev	-	unique
+iobuff_loc	iobuff_loc	constant	define_abbrev	TextIOProg	define_abbrev	- basis_ffi	unique
 iobuff_loc_def	iobuff_loc_def	theorem	define_abbrev _def	TextIOProg	define_abbrev	-	unique
 MLSEXP_TOKEN_TYPE	MLSEXP_TOKEN_TYPE	constant	FOO_TYPE	SexpProg	register_type	SexpProg	unique
 SEXP_TYPE	SEXP_TYPE	constant	FOO_TYPE	SexpProg	register_type	SexpProg	unique
@@ -884,3 +884,126 @@ candle_init_state	candle_init_state	constant	define_abbrev	candle_kernelProg	def
 candle_code_def	candle_code_def	theorem	define_abbrev _def	candle_kernelProg	define_abbrev	-	unique
 candle_init_env_def	candle_init_env_def	theorem	define_abbrev _def	candle_kernelProg	define_abbrev	-	unique
 candle_init_state_def	candle_init_state_def	theorem	define_abbrev _def	candle_kernelProg	define_abbrev	-	unique
+hello_v	hello_v	constant	NAME_v	helloProg	ml_progLib closure (Quote add_cakeml / append_decs)	helloProg	unique
+hello_v_def	hello_v_def	theorem	NAME_v_def	helloProg	ml_progLib closure (Quote add_cakeml / append_decs)	helloProg	unique
+hello_prog	hello_prog	constant	prove_sem_thm code constant	helloProg	basis_ffiLib.prove_sem_thm "hello" "hello_prog"	-	unique
+hello_prog_def	hello_prog_def	theorem	prove_sem_thm code definition	helloProg	basis_ffiLib.prove_sem_thm "hello" "hello_prog"	- (later: helloCompile helloCompile_ag32)	unique
+hello_semantics_statement	hello_semantics_statement	value	statement term (OCaml value)	helloProg	headline statement of hello_semantics (src/examples/hello_semantics_statement.ml)	-	unique
+echo_v	echo_v	constant	NAME_v	echoProg	ml_progLib closure (Quote add_cakeml / append_decs)	echoProg	unique
+echo_v_def	echo_v_def	theorem	NAME_v_def	echoProg	ml_progLib closure (Quote add_cakeml / append_decs)	echoProg	unique
+echo_prog	echo_prog	constant	prove_sem_thm code constant	echoProg	basis_ffiLib.prove_sem_thm "echo" "echo_prog"	-	unique
+echo_prog_def	echo_prog_def	theorem	prove_sem_thm code definition	echoProg	basis_ffiLib.prove_sem_thm "echo" "echo_prog"	- (later: echoCompile)	unique
+echo_semantics_statement	echo_semantics_statement	value	statement term (OCaml value)	echoProg	headline statement of echo_semantics (src/examples/echo_semantics_statement.ml, follow-up)	-	unique
+cat_v	cat_v	constant	NAME_v	catProg	ml_progLib closure (Quote add_cakeml / append_decs)	catProg	unique
+cat_v_def	cat_v_def	theorem	NAME_v_def	catProg	ml_progLib closure (Quote add_cakeml / append_decs)	catProg	unique
+cat1_v	cat1_v	constant	NAME_v	catProg	ml_progLib closure (Quote add_cakeml / append_decs)	catProg	unique
+cat1_v_def	cat1_v_def	theorem	NAME_v_def	catProg	ml_progLib closure (Quote add_cakeml / append_decs)	catProg	unique
+cat_main_v	cat_main_v	constant	NAME_v	catProg	ml_progLib closure (Quote add_cakeml / append_decs)	catProg	unique
+cat_main_v_def	cat_main_v_def	theorem	NAME_v_def	catProg	ml_progLib closure (Quote add_cakeml / append_decs)	catProg	unique
+cat_prog	cat_prog	constant	prove_sem_thm code constant	catProg	basis_ffiLib.prove_sem_thm "cat_main" "cat_prog"	-	unique
+cat_prog_def	cat_prog_def	theorem	prove_sem_thm code definition	catProg	basis_ffiLib.prove_sem_thm "cat_main" "cat_prog"	- (later: catCompile)	unique
+cat_semantics_thm_statement	cat_semantics_thm_statement	value	statement term (OCaml value)	catProg	headline statement of cat_semantics_thm (src/examples/cat_semantics_thm_statement.ml, follow-up)	-	unique
+do_onefile_v	do_onefile_v	constant	NAME_v	catProg	ml_progLib closure (Quote add_cakeml / append_decs)	catProg	unique
+do_onefile_v_def	do_onefile_v_def	theorem	NAME_v_def	catProg	ml_progLib closure (Quote add_cakeml / append_decs)	catProg	unique
+print_stream_v	print_stream_v	constant	NAME_v	catProg	ml_progLib closure (Quote add_cakeml / append_decs)	catProg	unique
+print_stream_v_def	print_stream_v_def	theorem	NAME_v_def	catProg	ml_progLib closure (Quote add_cakeml / append_decs)	catProg	unique
+inputLinesFrom_v	inputLinesFrom_v	constant	NAME_v	wordcountProg	ml_progLib closure (Quote add_cakeml / append_decs)	wordcountProg	unique
+inputLinesFrom_v_def	inputLinesFrom_v_def	theorem	NAME_v_def	wordcountProg	ml_progLib closure (Quote add_cakeml / append_decs)	wordcountProg	unique
+splitwords_v	splitwords_v	constant	NAME_v	wordcountProg	translate splitwords_def (fname splitwords)	-	unique
+splitwords_v_def	splitwords_v_def	theorem	NAME_v_def	wordcountProg	translate splitwords_def (fname splitwords)	-	unique
+splitwords_v_thm	splitwords_v_thm	theorem	NAME_v_thm	wordcountProg	translate splitwords_def (fname splitwords)	-	unique
+wc_lines_v	wc_lines_v	constant	NAME_v	wordcountProg	translate wc_lines_def (fname wc_lines)	-	unique
+wc_lines_v_def	wc_lines_v_def	theorem	NAME_v_def	wordcountProg	translate wc_lines_def (fname wc_lines)	-	unique
+wc_lines_v_thm	wc_lines_v_thm	theorem	NAME_v_thm	wordcountProg	translate wc_lines_def (fname wc_lines)	-	unique
+wordcount_v	wordcount_v	constant	NAME_v	wordcountProg	ml_progLib closure (Quote add_cakeml / append_decs)	wordcountProg	unique
+wordcount_v_def	wordcount_v_def	theorem	NAME_v_def	wordcountProg	ml_progLib closure (Quote add_cakeml / append_decs)	wordcountProg	unique
+wordcount_prog	wordcount_prog	constant	prove_sem_thm code constant	wordcountProg	basis_ffiLib.prove_sem_thm "wordcount" "wordcount_prog"	- (later: wordcountProof_ag32)	unique
+wordcount_prog_def	wordcount_prog_def	theorem	prove_sem_thm code definition	wordcountProg	basis_ffiLib.prove_sem_thm "wordcount" "wordcount_prog"	- (later: wordcountCompile wordcountCompile_ag32)	unique
+wordcount_semantics_statement	wordcount_semantics_statement	value	statement term (OCaml value)	wordcountProg	headline statement of wordcount_semantics (src/examples/wordcount_semantics_statement.ml, follow-up)	-	unique
+Array_all_v	Array_all_v	constant	NAME_v	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b)
+Array_all_v_def	ArrayProg_Array_all_v_def	theorem	NAME_v_def	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b); OCaml reads Array_all_v_def as a constructor: a port that binds it uses this name (the table name stays Array_all_v_def)
+Array_all_aux_v	Array_all_aux_v	constant	NAME_v	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b)
+Array_all_aux_v_def	ArrayProg_Array_all_aux_v_def	theorem	NAME_v_def	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b); OCaml reads Array_all_aux_v_def as a constructor: a port that binds it uses this name (the table name stays Array_all_aux_v_def)
+Array_app_v	Array_app_v	constant	NAME_v	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b)
+Array_app_v_def	ArrayProg_Array_app_v_def	theorem	NAME_v_def	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b); OCaml reads Array_app_v_def as a constructor: a port that binds it uses this name (the table name stays Array_app_v_def)
+Array_app_aux_v	Array_app_aux_v	constant	NAME_v	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b)
+Array_app_aux_v_def	ArrayProg_Array_app_aux_v_def	theorem	NAME_v_def	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b); OCaml reads Array_app_aux_v_def as a constructor: a port that binds it uses this name (the table name stays Array_app_aux_v_def)
+Array_appi_v	Array_appi_v	constant	NAME_v	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b)
+Array_appi_v_def	ArrayProg_Array_appi_v_def	theorem	NAME_v_def	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b); OCaml reads Array_appi_v_def as a constructor: a port that binds it uses this name (the table name stays Array_appi_v_def)
+Array_appi_aux_v	Array_appi_aux_v	constant	NAME_v	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b)
+Array_appi_aux_v_def	ArrayProg_Array_appi_aux_v_def	theorem	NAME_v_def	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b); OCaml reads Array_appi_aux_v_def as a constructor: a port that binds it uses this name (the table name stays Array_appi_aux_v_def)
+Array_array_v	Array_array_v	constant	NAME_v	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b)
+Array_arrayEmpty_v	Array_arrayEmpty_v	constant	NAME_v	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b)
+Array_copy_v	Array_copy_v	constant	NAME_v	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b)
+Array_copy_v_def	ArrayProg_Array_copy_v_def	theorem	NAME_v_def	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b); OCaml reads Array_copy_v_def as a constructor: a port that binds it uses this name (the table name stays Array_copy_v_def)
+Array_copy_aux_v	Array_copy_aux_v	constant	NAME_v	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b)
+Array_copy_aux_v_def	ArrayProg_Array_copy_aux_v_def	theorem	NAME_v_def	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b); OCaml reads Array_copy_aux_v_def as a constructor: a port that binds it uses this name (the table name stays Array_copy_aux_v_def)
+Array_exists_v	Array_exists_v	constant	NAME_v	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b)
+Array_exists_v_def	ArrayProg_Array_exists_v_def	theorem	NAME_v_def	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b); OCaml reads Array_exists_v_def as a constructor: a port that binds it uses this name (the table name stays Array_exists_v_def)
+Array_exists_aux_v	Array_exists_aux_v	constant	NAME_v	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b)
+Array_exists_aux_v_def	ArrayProg_Array_exists_aux_v_def	theorem	NAME_v_def	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b); OCaml reads Array_exists_aux_v_def as a constructor: a port that binds it uses this name (the table name stays Array_exists_aux_v_def)
+Array_foldr_v	Array_foldr_v	constant	NAME_v	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b)
+Array_foldr_v_def	ArrayProg_Array_foldr_v_def	theorem	NAME_v_def	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b); OCaml reads Array_foldr_v_def as a constructor: a port that binds it uses this name (the table name stays Array_foldr_v_def)
+Array_foldr_aux_v	Array_foldr_aux_v	constant	NAME_v	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b)
+Array_foldr_aux_v_def	ArrayProg_Array_foldr_aux_v_def	theorem	NAME_v_def	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b); OCaml reads Array_foldr_aux_v_def as a constructor: a port that binds it uses this name (the table name stays Array_foldr_aux_v_def)
+Array_fromList_v	Array_fromList_v	constant	NAME_v	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b)
+Array_fromList_v_def	Array_fromList_v_def	theorem	NAME_v_def	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b)
+Array_length_v	Array_length_v	constant	NAME_v	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b)
+Array_lookup_v	Array_lookup_v	constant	NAME_v	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b)
+Array_lookup_v_def	ArrayProg_Array_lookup_v_def	theorem	NAME_v_def	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b); OCaml reads Array_lookup_v_def as a constructor: a port that binds it uses this name (the table name stays Array_lookup_v_def)
+Array_modify_v	Array_modify_v	constant	NAME_v	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b)
+Array_modify_v_def	ArrayProg_Array_modify_v_def	theorem	NAME_v_def	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b); OCaml reads Array_modify_v_def as a constructor: a port that binds it uses this name (the table name stays Array_modify_v_def)
+Array_modify_aux_v	Array_modify_aux_v	constant	NAME_v	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b)
+Array_modify_aux_v_def	ArrayProg_Array_modify_aux_v_def	theorem	NAME_v_def	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b); OCaml reads Array_modify_aux_v_def as a constructor: a port that binds it uses this name (the table name stays Array_modify_aux_v_def)
+Array_modifyi_v	Array_modifyi_v	constant	NAME_v	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b)
+Array_modifyi_v_def	ArrayProg_Array_modifyi_v_def	theorem	NAME_v_def	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b); OCaml reads Array_modifyi_v_def as a constructor: a port that binds it uses this name (the table name stays Array_modifyi_v_def)
+Array_modifyi_aux_v	Array_modifyi_aux_v	constant	NAME_v	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b)
+Array_modifyi_aux_v_def	ArrayProg_Array_modifyi_aux_v_def	theorem	NAME_v_def	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b); OCaml reads Array_modifyi_aux_v_def as a constructor: a port that binds it uses this name (the table name stays Array_modifyi_aux_v_def)
+Array_sub_v	Array_sub_v	constant	NAME_v	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b)
+Array_sub_v_def	ArrayProg_Array_sub_v_def	theorem	NAME_v_def	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b); OCaml reads Array_sub_v_def as a constructor: a port that binds it uses this name (the table name stays Array_sub_v_def)
+Array_tabulate_v	Array_tabulate_v	constant	NAME_v	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b)
+Array_tabulate_v_def	ArrayProg_Array_tabulate_v_def	theorem	NAME_v_def	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b); OCaml reads Array_tabulate_v_def as a constructor: a port that binds it uses this name (the table name stays Array_tabulate_v_def)
+Array_update_v	Array_update_v	constant	NAME_v	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b)
+Array_update_v_def	ArrayProg_Array_update_v_def	theorem	NAME_v_def	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b); OCaml reads Array_update_v_def as a constructor: a port that binds it uses this name (the table name stays Array_update_v_def)
+Array_updateResize_v	Array_updateResize_v	constant	NAME_v	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b)
+Array_updateResize_v_def	Array_updateResize_v_def	theorem	NAME_v_def	ArrayProg	exists in the full load R4b	ArrayProof	exists (generated by a ported theory; R4b)
+List_app_v	List_app_v	constant	NAME_v	ListProg	exists in the full load R4b	ListProof HashtableProof	exists (generated by a ported theory; R4b)
+List_app_v_def	ListProg_List_app_v_def	theorem	NAME_v_def	ListProg	exists in the full load R4b	ListProof HashtableProof	exists (generated by a ported theory; R4b); OCaml reads List_app_v_def as a constructor: a port that binds it uses this name (the table name stays List_app_v_def)
+Hashtable_clear_v	Hashtable_clear_v	constant	NAME_v	HashtableProg	exists in the full load R4b	HashtableProof	exists (generated by a ported theory; R4b)
+Hashtable_clear_v_def	HashtableProg_Hashtable_clear_v_def	theorem	NAME_v_def	HashtableProg	exists in the full load R4b	HashtableProof	exists (generated by a ported theory; R4b); OCaml reads Hashtable_clear_v_def as a constructor: a port that binds it uses this name (the table name stays Hashtable_clear_v_def)
+Hashtable_delete_v	Hashtable_delete_v	constant	NAME_v	HashtableProg	exists in the full load R4b	HashtableProof	exists (generated by a ported theory; R4b)
+Hashtable_delete_v_def	HashtableProg_Hashtable_delete_v_def	theorem	NAME_v_def	HashtableProg	exists in the full load R4b	HashtableProof	exists (generated by a ported theory; R4b); OCaml reads Hashtable_delete_v_def as a constructor: a port that binds it uses this name (the table name stays Hashtable_delete_v_def)
+Hashtable_doubleCapacity_v	Hashtable_doubleCapacity_v	constant	NAME_v	HashtableProg	exists in the full load R4b	HashtableProof	exists (generated by a ported theory; R4b)
+Hashtable_doubleCapacity_v_def	Hashtable_doubleCapacity_v_def	theorem	NAME_v_def	HashtableProg	exists in the full load R4b	HashtableProof	exists (generated by a ported theory; R4b)
+Hashtable_empty_v	Hashtable_empty_v	constant	NAME_v	HashtableProg	exists in the full load R4b	HashtableProof	exists (generated by a ported theory; R4b)
+Hashtable_empty_v_def	HashtableProg_Hashtable_empty_v_def	theorem	NAME_v_def	HashtableProg	exists in the full load R4b	HashtableProof	exists (generated by a ported theory; R4b); OCaml reads Hashtable_empty_v_def as a constructor: a port that binds it uses this name (the table name stays Hashtable_empty_v_def)
+Hashtable_initBuckets_v	Hashtable_initBuckets_v	constant	NAME_v	HashtableProg	exists in the full load R4b	HashtableProof	exists (generated by a ported theory; R4b)
+Hashtable_initBuckets_v_def	Hashtable_initBuckets_v_def	theorem	NAME_v_def	HashtableProg	exists in the full load R4b	HashtableProof	exists (generated by a ported theory; R4b)
+Hashtable_insert_v	Hashtable_insert_v	constant	NAME_v	HashtableProg	exists in the full load R4b	HashtableProof	exists (generated by a ported theory; R4b)
+Hashtable_insert_v_def	HashtableProg_Hashtable_insert_v_def	theorem	NAME_v_def	HashtableProg	exists in the full load R4b	HashtableProof	exists (generated by a ported theory; R4b); OCaml reads Hashtable_insert_v_def as a constructor: a port that binds it uses this name (the table name stays Hashtable_insert_v_def)
+Hashtable_insertList_v	Hashtable_insertList_v	constant	NAME_v	HashtableProg	exists in the full load R4b	HashtableProof	exists (generated by a ported theory; R4b)
+Hashtable_insertList_v_def	Hashtable_insertList_v_def	theorem	NAME_v_def	HashtableProg	exists in the full load R4b	HashtableProof	exists (generated by a ported theory; R4b)
+Hashtable_lookup_v	Hashtable_lookup_v	constant	NAME_v	HashtableProg	exists in the full load R4b	HashtableProof	exists (generated by a ported theory; R4b)
+Hashtable_lookup_v_def	HashtableProg_Hashtable_lookup_v_def	theorem	NAME_v_def	HashtableProg	exists in the full load R4b	HashtableProof	exists (generated by a ported theory; R4b); OCaml reads Hashtable_lookup_v_def as a constructor: a port that binds it uses this name (the table name stays Hashtable_lookup_v_def)
+Hashtable_staticInsert_v	Hashtable_staticInsert_v	constant	NAME_v	HashtableProg	exists in the full load R4b	HashtableProof	exists (generated by a ported theory; R4b)
+Hashtable_staticInsert_v_def	Hashtable_staticInsert_v_def	theorem	NAME_v_def	HashtableProg	exists in the full load R4b	HashtableProof	exists (generated by a ported theory; R4b)
+Hashtable_toAscList_v	Hashtable_toAscList_v	constant	NAME_v	HashtableProg	exists in the full load R4b	HashtableProof	exists (generated by a ported theory; R4b)
+Hashtable_toAscList_v_def	Hashtable_toAscList_v_def	theorem	NAME_v_def	HashtableProg	exists in the full load R4b	HashtableProof	exists (generated by a ported theory; R4b)
+lookup_1_v_thm	mlmap_lookup_v_thm	theorem	NAME_v_thm	MapProg	LightCake translator name (MapProg.ml)	HashtableProof	HOL4 MapProg names the mlmap lookup certificate lookup_1_v_thm; LightCake binds it as mlmap_lookup_v_thm (src/basis/MapProg.ml)
+union_1_v_thm	mlmap_union_v_thm	theorem	NAME_v_thm	MapProg	LightCake translator name (MapProg.ml)	HashtableProof	HOL4 MapProg names the mlmap union certificate union_1_v_thm; LightCake binds it as mlmap_union_v_thm (src/basis/MapProg.ml)
+Unsafe_sub_v	Unsafe_sub_v	constant	NAME_v	UnsafeProg	ml_progLib closure (Quote add_cakeml / append_decs) in module Unsafe	UnsafeProof	unique
+Unsafe_sub_v_def	UnsafeProg_Unsafe_sub_v_def	theorem	NAME_v_def	UnsafeProg	ml_progLib closure (Quote add_cakeml / append_decs) in module Unsafe	UnsafeProof	reserved (OCaml reads Unsafe_sub_v_def as a constructor; the table name stays Unsafe_sub_v_def)
+Unsafe_update_v	Unsafe_update_v	constant	NAME_v	UnsafeProg	ml_progLib closure (Quote add_cakeml / append_decs) in module Unsafe	UnsafeProof	unique
+Unsafe_update_v_def	UnsafeProg_Unsafe_update_v_def	theorem	NAME_v_def	UnsafeProg	ml_progLib closure (Quote add_cakeml / append_decs) in module Unsafe	UnsafeProof	reserved (OCaml reads Unsafe_update_v_def as a constructor; the table name stays Unsafe_update_v_def)
+Unsafe_w8sub_v	Unsafe_w8sub_v	constant	NAME_v	UnsafeProg	ml_progLib closure (Quote add_cakeml / append_decs) in module Unsafe	UnsafeProof	unique
+Unsafe_w8sub_v_def	UnsafeProg_Unsafe_w8sub_v_def	theorem	NAME_v_def	UnsafeProg	ml_progLib closure (Quote add_cakeml / append_decs) in module Unsafe	UnsafeProof	reserved (OCaml reads Unsafe_w8sub_v_def as a constructor; the table name stays Unsafe_w8sub_v_def)
+Unsafe_w8update_v	Unsafe_w8update_v	constant	NAME_v	UnsafeProg	ml_progLib closure (Quote add_cakeml / append_decs) in module Unsafe	UnsafeProof	unique
+Unsafe_w8update_v_def	UnsafeProg_Unsafe_w8update_v_def	theorem	NAME_v_def	UnsafeProg	ml_progLib closure (Quote add_cakeml / append_decs) in module Unsafe	UnsafeProof	reserved (OCaml reads Unsafe_w8update_v_def as a constructor; the table name stays Unsafe_w8update_v_def)
+Unsafe_w8xor_str_v	Unsafe_w8xor_str_v	constant	NAME_v	UnsafeProg	ml_progLib closure (Quote add_cakeml / append_decs) in module Unsafe	UnsafeProof	unique
+Unsafe_w8xor_str_v_def	UnsafeProg_Unsafe_w8xor_str_v_def	theorem	NAME_v_def	UnsafeProg	ml_progLib closure (Quote add_cakeml / append_decs) in module Unsafe	UnsafeProof	reserved (OCaml reads Unsafe_w8xor_str_v_def as a constructor; the table name stays Unsafe_w8xor_str_v_def)
+vsub_side	vsub_side	constant	NAME_side	UnsafeProg	translate vsub_def (fname vsub)	-	unique
+vsub_side_def	vsub_side_def	theorem	NAME_side_def	UnsafeProg	translate vsub_def (fname vsub)	UnsafeProg	unique
+vsub_v	vsub_v	constant	NAME_v	UnsafeProg	translate vsub_def (fname vsub)	-	unique
+vsub_v_def	vsub_v_def	theorem	NAME_v_def	UnsafeProg	translate vsub_def (fname vsub)	-	unique
+vsub_v_thm	vsub_v_thm	theorem	NAME_v_thm	UnsafeProg	translate vsub_def (fname vsub)	-	unique
+hello_semantics_prog_statement	hello_semantics_prog_statement	value	statement term (OCaml value)	hello_semantics_prog	statement of the corollary hello_semantics_prog (src/examples/hello_semantics_prog.ml; LightCake addition, user decision 2026-11-28)	-	unique

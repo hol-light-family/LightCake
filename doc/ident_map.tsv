@@ -378,3 +378,5 @@ vocab	library constant	flip	combin	C	c	HOL Light constant for a HOL4 library con
 library_renames.tsv	constant	combin_K	combin	K	k	renamed HOL4 library item
 names.tsv	constant	mlstring_shrink	mlstring	shrink	shrink	function (fname = clean_lowercase of the HOL4 name)
 library_renames.tsv	constant	PAIR_MAP	pair	##	map	renamed HOL4 library item (CakeML name from next_ml_names in mlbasicsProg)
+names_new	constant	splitwords_frequency	splitwords	frequency	frequency	function of splitwords (wordcountProg translates splitwords_def; frequency itself is not translated: superset as in 11.5)
+names_new	constant	UnsafeProg_vsub	UnsafeProg	vsub	vsub	function (translate vsub_def with next_ml_names := [vsub]; fname vsub gives vsub_v, vsub_v_thm, vsub_side)

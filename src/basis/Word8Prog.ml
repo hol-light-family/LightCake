@@ -5,7 +5,7 @@
 (* word8 is byte; the word operations are Library/words.ml's as in           *)
 (* Word64Prog.ml.  HOL4's Overload WORD8 is ml_WORD at type byte (expanded   *)
 (* at its uses); the attribute xlet_auto_match of the four unicity theorems  *)
-(* belongs to the CF automation (OPEN(M10)).                                 *)
+(* belongs to the CF automation (Word8Prog_part2.ml).                        *)
 (* ========================================================================= *)
 
 needs "hol4/words4.ml";;

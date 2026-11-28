@@ -7,7 +7,7 @@
 (* allocation of iobuff is DoubleProg's BAS1AUX_W8ALLOC_evaluate; its        *)
 (* SIMP_RULE of the stream names with n2w8_def is BAS1AUX_STREAM_NAME_CONV  *)
 (* (the names as string literals, as HOL4's simplifier leaves them).         *)
-(* TextIOProof is M10.                                                       *)
+(* TextIOProof is TextIOProof_p1.ml .. TextIOProof_p6.ml.                    *)
 (* ========================================================================= *)
 
 needs "basis/MarshallingProg.ml";;

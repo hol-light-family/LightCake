@@ -3,7 +3,7 @@
 (* code part: the declaration of the repeat function, the one declaration   *)
 (* cfDiv adds to the basis program (decision D2: the CF theory of cfDiv,     *)
 (* the repeat lemmas used to prove non-termination of programs in cf, is     *)
-(* cfDiv_part2.ml, milestone M10).                                           *)
+(* not ported yet).                                                          *)
 (* ========================================================================= *)
 
 needs "translator/std_prelude.ml";;

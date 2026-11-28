@@ -13,7 +13,7 @@
 (* allocation of the byte array is the evaluation lemma                      *)
 (* BAS1AUX_W8ALLOC_evaluate; the EVALs of fp64_to_float 1w and 0w are        *)
 (* WORD_REDUCE_CONV.                                                          *)
-(* OPEN (M10, decision D2): the lemmas significand_correct',                 *)
+(* DoubleProg_part2.ml (decision D2) proves the lemmas significand_correct', *)
 (* exponent_correct', sign_correct, sign_correct', w2w'_11, w2w'_52,         *)
 (* w2w'_01, w2w_range_11/52/01, construct_correct, construct_correct',       *)
 (* flt_max_correct, word_addR_concat, fp64_word_concat_assoc,               *)

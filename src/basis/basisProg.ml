@@ -5,8 +5,8 @@
 (* vector bases), with basis_Decls_thm.  HOL4's EVAL of the evaluation of    *)
 (* TextIO.print is ml_progLib's lookup conversion and the evaluation lemma   *)
 (* BAS1AUX_VAR_evaluate.  The CakeML text of the Quote add_cakeml blocks is  *)
-(* HOL4's, verbatim, at HOL4's source positions (add_cakeml_at).  OPEN      *)
-(* (M10, decision D2): the CF specifications                                 *)
+(* HOL4's, verbatim, at HOL4's source positions (add_cakeml_at).            *)
+(* basisProg_part2.ml (decision D2) proves the CF specifications             *)
 (* print_app_list_aux_spec, print_app_list_spec, print_int_spec,             *)
 (* print_pp_spec.                                                            *)
 (* ========================================================================= *)
@@ -64,19 +64,19 @@ add_cakeml_at (47,18) {|
 
 ml_prog_update ml_prog_close_local_blocks;;
 
-(* print_app_list_aux_spec, print_app_list_spec: CF, basisProg_part2.ml (M10) *)
+(* print_app_list_aux_spec, print_app_list_spec: CF, basisProg_part2.ml       *)
 
 add_cakeml_at (96,18) {|
   fun print_int i = TextIO.print (Int.toString i)
 |};;
 
-(* print_int_spec: CF (M10) *)
+(* print_int_spec: CF, basisProg_part2.ml *)
 
 add_cakeml_at (111,18) {|
   fun print_pp pp = print_app_list (PrettyPrinter.toAppList pp)
 |};;
 
-(* print_pp_spec: CF (M10) *)
+(* print_pp_spec: CF, basisProg_part2.ml *)
 
 (* The basis program has some 600000 term nodes: the printer elides it    *)
 (* (the user printer basisProg_basis_prog), so that the bindings below do   *)
