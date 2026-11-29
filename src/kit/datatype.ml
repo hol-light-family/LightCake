@@ -583,7 +583,7 @@ let define_size_functions (names:string list) =
 let cake_last_types = ref ([] : string list);;
 
 (* comments (nested) in a specification string are dropped, as HOL4's        *)
-(* Datatype quotations allow them (since 2026-11-22)                         *)
+(* Datatype quotations allow them                                           *)
 let kit_strip_comments (s:string) : string =
   let n = String.length s in
   let b = Buffer.create n in

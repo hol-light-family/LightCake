@@ -3228,7 +3228,7 @@ let unpack_closure_thm = prove
   RVEQ_TAC THEN RULE_ASSUM_TAC (REWRITE_RULE[num_remaining_args_def; option_DISTINCT]) THEN
   TRY (FIRST_X_ASSUM CONTR_TAC) THEN
   FIRST_X_ASSUM (STRIP_ASSUME_TAC o MATCH_MP C2BP1AUX_cl_rel_IMP) THENL
-   [SUBGOAL_THEN `n'' = n:num` SUBST_ALL_TAC THENL [ASM_MESON_TAC[option_INJ]; ALL_TAC] THEN
+   [SUBGOAL_THEN `n' = n:num` SUBST_ALL_TAC THENL [ASM_MESON_TAC[option_INJ]; ALL_TAC] THEN
     SUBGOAL_THEN `&n - &1:int = &(n - 1)` SUBST1_TAC THENL
      [MATCH_MP_TAC INT_OF_NUM_SUB THEN ASM_ARITH_TAC; ALL_TAC] THEN
     MAP_EVERY EXISTS_TAC [`[]:bvl_v list`; `n - 1`] THEN
@@ -4025,7 +4025,7 @@ let v_rel_run = prove
     MAP_EVERY EXISTS_TAC [`max_app:num`; `func:clos_v`; `num_args:num`] THEN
     ASM_REWRITE_TAC[LENGTH_EQ_NIL]; ALL_TAC] THEN
   SUBGOAL_THEN `clos_to_bvlProof_v_rel max_app f1 refs code cl
-                  (bvl_Block closure_tag (CONS (bvl_CodePtr ptr')
+                  (bvl_Block closure_tag (CONS (bvl_CodePtr ptr)
                      (CONS (bvl_Number (&(num_args - 1))) rest')))` ASSUME_TAC THENL
    [MATCH_MP_TAC (el 5 (CONJUNCTS clos_to_bvlProof_v_rel_rules)) THEN
     MAP_EVERY EXISTS_TAC [`env:clos_v list`; `fvs:bvl_v list`] THEN ASM_REWRITE_TAC[];
@@ -4033,8 +4033,8 @@ let v_rel_run = prove
   MP_TAC (ISPECL [`loc:num option`; `f1:(num,num)fmap`; `refs:(num,(bvl_v)bvl_ref)fmap`;
                   `code:(num#bvl_exp)spt`; `APPEND args arg_env:clos_v list`;
                   `APPEND args' ys:bvl_v list`; `env:clos_v list`; `rest':bvl_v list`;
-                  `ptr':num`; `body:clos_exp`; `newenv:clos_v list`; `cl:clos_v`;
-                  `bvl_Block closure_tag (CONS (bvl_CodePtr ptr')
+                  `ptr:num`; `body:clos_exp`; `newenv:clos_v list`; `cl:clos_v`;
+                  `bvl_Block closure_tag (CONS (bvl_CodePtr ptr)
                      (CONS (bvl_Number (&(num_args - 1))) rest'))`;
                   `rest:clos_v list`; `num_args - 1`; `fvs:bvl_v list`; `max_app:num`]
             cl_rel_run) THEN
@@ -4062,7 +4062,7 @@ let v_rel_run = prove
   MP_TAC (ISPECL [`num_args:num`; `args'':bvl_v list`; `bvl_Number (&(num_args - 1))`;
                   `ys:bvl_v list`; `partial_app_tag`;
                   `bvl_Number (&(num_args - 1 - LENGTH (ys:bvl_v list)))`;
-                  `closure_tag`; `ptr':num`;
+                  `closure_tag`; `ptr:num`;
                   `bvl_CodePtr (partial_app_fn_location max_app (num_args - 1)
                                   (LENGTH (ys:bvl_v list) - 1))`;
                   `rest':bvl_v list`; `exp':bvl_exp`; `code:(num#bvl_exp)spt`]

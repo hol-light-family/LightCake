@@ -18,8 +18,8 @@
 (*   is STAR, () is one, add_stdout fs s is TextIOProof_add_stdo 1 "stdout"  *)
 (*   fs s, the mlstring literal is implode of the string, fs with numchars  *)
 (*   := l is IO_fs_numchars_fupd (combin_K l) fs.                            *)
-(* - hello_whole_prog_spec: a local workaround for a kit issue and HOL4's    *)
-(*   Abbr and MP_CANON in HOL Light terms (comment there).                   *)
+(* - hello_whole_prog_spec: HOL4's MP_CANON in HOL Light terms (comment      *)
+(*   there).                                                                 *)
 (* - HOL4's val name, code_const_name and spec are written in the call of   *)
 (*   prove_sem_thm (no OCaml bindings of such common names).                 *)
 (* ========================================================================= *)
@@ -57,23 +57,16 @@ let hello_spec = prove
                 STDIO (TextIOProof_add_stdo 1 "stdout" fs (implode "Hello World!\n")))`,
   xcf "hello" EX1AUX_st THEN xapp THEN xsimpl);;
 
-(* HOL4: qmatch_goalsub_abbrev_tac with the pattern fs1 = _ with numchars   *)
-(* := _.  The kit's MATCH_GOALSUB_ABBREV_TAC rejects this match, since the  *)
-(* wildcard's term contains the bound fs': here the abbreviation that       *)
-(* HOL4's tactic makes, by                                                  *)
-(* ABBREV_TAC.  HOL4's Abbr fs1 in the simp list: the abbreviation          *)
-(* substituted back and removed (HOL4's simp uses the assumptions, so it    *)
-(* must not stay).  HOL4's MP_CANON: the antecedents conjoined              *)
-(* (REWRITE_RULE[IMP_IMP]; the free variables p and fs of hello_spec stay   *)
-(* free, so that match_mp_tac leaves ?H2 as in HOL4)                         *)
+(* HOL4's MP_CANON: the antecedents conjoined (REWRITE_RULE[IMP_IMP]; the    *)
+(* free variables p and fs of hello_spec stay free, so that match_mp_tac     *)
+(* leaves ?H2 as in HOL4)                                                    *)
 let hello_whole_prog_spec = prove
  (`whole_prog_spec hello_v cl fs NONE
      ((=) (TextIOProof_add_stdo 1 "stdout" fs (implode "Hello World!\n")))`,
   RW[whole_prog_spec_def] THEN
-  ABBREV_TAC `fs1 = TextIOProof_add_stdo 1 "stdout" fs (implode "Hello World!\n")` THEN
+  MATCH_GOALSUB_ABBREV_TAC "fs1 = IO_fs_numchars_fupd _ _" THEN
   QEXISTS_TAC "fs1" THEN
-  QPAT_X_ASSUM "_ = fs1" (SUBST1_TAC o SYM) THEN
-  SIMP[GSYM add_stdo_with_numchars; with_same_numchars] THEN
+  SIMP[ABBR "fs1"; GSYM add_stdo_with_numchars; with_same_numchars] THEN
   MATCH_MP_TAC (REWRITE_RULE[IMP_IMP] (MATCH_MP app_wgframe hello_spec)) THEN
   xsimpl);;
 

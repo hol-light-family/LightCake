@@ -39,14 +39,18 @@
   records the file being loaded for the per-file simpsets, so code that wraps `needs` must be
   bound after the prelude) and the METIS wrappers. Tactics of the kit whose HOL4 behaviour
   differs from a HOL Light tactic of the same name get another name (`HOL4_IMP_RES_THEN`,
-  `HOL4_SELECT_ELIM_TAC`, `CAKE_REWRITE_TAC`).
+  `HOL4_SELECT_ELIM_TAC`, `CAKE_REWRITE_TAC`), and HOL4's `REVERSE` tactical is `REVERSE_TAC`,
+  as `REVERSE` is HOL Light's definition of list reversal.
 - Definition theorems are `NAME_def`, induction theorems `NAME_ind` (`cake_ind "NAME"`).
 - HOL4 library notions use HOL Light's constants where they mean the same (`ALL`, `EX`, `ALL2`,
   `set_of_list`, `UNIONS`, `BUTLAST`, `list_of_seq`, `ITLIST` for `FOLDR` with its arguments
   reordered, `ITER` for `FUNPOW`, `minimal` for `LEAST`, `MEASURE` for `measure`, curried
   `ZIP`); the others keep their HOL4 names, prefixed where the rule above says so. A HOL4
   theorem whose name HOL Light already uses for another statement gets the theory name as a
-  prefix (for example `list_MEM_EL`).
+  prefix (for example `list_MEM_EL`), and so does one whose name another file of the port uses
+  for another statement: HOL4's arithmetic `MAX_LE` and list `TAKE_TAKE_MIN` are
+  `arithmetic_MAX_LE` and `list_TAKE_TAKE_MIN` in `src/hol4/`, as `word_to_stackProof` has
+  lemmas of its own with those names.
 - HOL4's `Num` is `num_of_int`. They agree on non-negative integers; on negative ones HOL4's
   `Num` is the absolute value and `num_of_int` is unspecified. Every use in the semantics is
   guarded by a sign test, except dataLang's `space_consumed`, whose negative cases compiled
@@ -91,37 +95,95 @@
   (rules, induction, cases, strong induction).
 
 ## Proofs
-- Proofs follow the HOL4 proofs, written in HOL Light with the kit's tactics: `SIMP` (simp),
-  `FS` (rfs, see below), `RFS` (fs), `GVS` (gvs), `RW` (rw), `RVEQ_TAC`, `CASES_ON` (Cases_on),
-  `PAIR_CASES_ON` (PairCases_on), `TOP_CASE_TAC`, `CASE_TAC`, `EVERY_CASE_TAC`, `PAIRARG_TAC`,
-  `INDUCT_ON` (Induct_on), `REC_IND_TAC` (recInduct), `DRULE`, `DXRULE`, `DRULE_ALL`, `DRULE_AT`,
-  `IRULE`, `IRULE_AT` (irule_at), `ASM_EXISTS_TAC`, `IMP_RES_TAC`, `RES_TAC`, `FULL_RES_TAC`,
-  `SUFF_TAC`, `SAME_RUN_TAC` (the qpat_abbrev_tac/qsuff_tac idiom for two runs from equal
-  states), `DECIDE_TAC`, `RENAME1` / `RENAME_TAC` (rename1, rename), and the string-quoted
-  `QEXISTS_TAC`, `QSUFF_TAC`, `QPAT_X_ASSUM`, `QSPEC_THEN`, `QCASES_ON`; `COND_CASE_EQ` and
-  `all_case_eqs()` are HOL4's `bool_case_eq` and `AllCaseEqs()`; the markers `ARITH_ss`, `ONCE th`
-  and `ELIM_UNCURRY` can be put in any kit simp list. HOL Light's own tactics are used freely.
+- Proofs follow the HOL4 proofs, written in HOL Light with the kit's tactics, which follow HOL4's
+  code: `SIMP` (simp), `FS` (rfs, see below), `RFS` (fs), `GVS` (gvs), `GS` (gs), `RW` (rw),
+  `CASES_ON` (Cases_on), `PAIR_CASES_ON` (PairCases_on), `TOP_CASE_TAC`, `CASE_TAC`,
+  `EVERY_CASE_TAC`, `PAIRARG_TAC`, `INDUCT_ON` (Induct_on), `REC_IND_TAC` (recInduct), `DRULE`,
+  `DXRULE`, `DRULE_ALL`, `DRULE_AT`, `IRULE`, `IRULE_AT` (irule_at), `ASM_EXISTS_TAC`
+  (asm_exists_tac), `GOAL_ASSUM_DRULE_TAC` (goal_assum drule), `IMP_RES_TAC`, `RES_TAC`,
+  `FULL_RES_TAC`, `SUFF_TAC`, `SAME_RUN_TAC` (the qpat_abbrev_tac/qsuff_tac idiom for two runs
+  from equal states), `DECIDE_TAC`, `RENAME1` / `RENAME_TAC` (rename1, rename), and the
+  string-quoted `QEXISTS_TAC`, `QSUFF_TAC`, `QPAT_X_ASSUM`, `QSPEC_THEN`, `QCASES_ON`;
+  `COND_CASE_EQ` and `all_case_eqs()` are HOL4's `bool_case_eq` and `AllCaseEqs()`; the markers
+  `ARITH_ss`, `ONCE th` and `ELIM_UNCURRY` can be put in any kit simp list. HOL Light's own
+  tactics are used freely.
 - Further HOL4 tactics: `GVS_ASM` (gvs on the assumptions only), `QREFINE_TAC` / `QREFINEL_TAC`
   (qrefine), `DEP_REWRITE_TAC` (dep_rewrite), `ONELINE` (oneline), `NAMED_CASES_ON`
-  (namedCases_on), `QINDUCT_ON` (Induct_on, also on a bound variable), `TOP_CASE_NOPAIR_TAC`
-  (HOL4's TOP_CASE_TAC), `MATCH_GOALSUB_ABBREV_TAC` / `MATCH_ASMSUB_ABBREV_TAC`
-  (qmatch_goalsub_abbrev_tac, qmatch_asmsub_abbrev_tac), `QBY` and `QSUFFICES_BY` (`"t" by tac`,
-  `"t" suffices_by tac`), and the simp-list markers `ARITH_LIN_ss` (HOL4's arithmetic
-  normalisation, with cut-off subtraction), `NOT_ss` (HOL4's NOT_ss: De Morgan and friends),
-  `RECORD_SELFID_ss` (`r with f := r.f = r`), `CONGR th` (HOL4's Cong) and `IGNASM "pat"`
-  (HOL4's IgnAsm). The comments in `src/kit/tactics.ml` and `src/kit/simp.ml` describe them.
-- More HOL4 tactics and tools: `HOL4_INDUCT_ON` and `HOL4_INDUCT_TAC` (Induct_on and Induct
-  with HOL4's goals: the induction hypotheses are assumptions and the arguments are named after
-  the variable; `INDUCT_ON` leaves the cases as `MATCH_MP_TAC` gives them), `HOL4_SELECT_ELIM_TAC`
-  (HOL4's SELECT_ELIM_TAC; HOL Light's own `SELECT_ELIM_TAC` is a different tactic),
-  `cake_enum_bijections` (HOL4's `ty2num` and `num2ty` for an enumeration type, with their
-  theorems), and `cake_register_case_type`, `cake_define_case_type` and `cake_register_induction`
-  for case types that are not HOL Light datatypes (`itree`, `llist`).
+  (namedCases_on), `QINDUCT_ON` (Induct_on, also on a bound variable), `QINDUCT_ON_TERM`
+  (Induct_on a term), `COMPLETE_INDUCT_ON` (completeInduct_on), `TOP_CASE_NOPAIR_TAC` (HOL4's
+  TOP_CASE_TAC), `DRULE_ALL_THEN`, `MP_CANON`, `GEN_EXISTS_TAC`, `MATCH_RENAME_TAC` /
+  `MATCH_ASSUM_RENAME_TAC` (qmatch_rename_tac, qmatch_assum_rename_tac), `QBY` and
+  `QSUFFICES_BY` (`"t" by tac`, `"t" suffices_by tac`), `COOPER_TAC` (intLib's COOPER_TAC, for
+  goals without quantifiers), HOL4's conversions `RESORT_EXISTS_CONV`, `SWAP_EXISTS_CONV`,
+  `iffLR`, `iffRL`, `STRIP_QUANT_CONV`, `QUANT_CONV`, `FORK_CONV`, `LHS_CONV`, `RHS_CONV`,
+  `HO_REWR_CONV`, `LIST_FORALL_SIMP_CONV` and `REVERSE_TAC` (HOL4's REVERSE), and the simp-list
+  markers `ARITH_LIN_ss` (HOL4's arithmetic normalisation, with cut-off subtraction), `NOT_ss`
+  (HOL4's NOT_ss: De Morgan and friends), `RECORD_SELFID_ss` (`r with f := r.f = r`), `CONGR th`
+  (HOL4's Cong), `IGNASM "pat"` (HOL4's IgnAsm), `SIMPL t` / `SIMPR t` (HOL4's SimpL, SimpR) and
+  `LIST_EQ_ss` (HOL4's LIST_EQ_ss). HOL4's named simpsets are `bool_ss`, `std_ss`, `arith_ss`,
+  `list_ss ()`, `srw_ss ()` and `SQI_ss ss`, for `CAKE_SIMPLIFY_CONV ss thl` and the tactics
+  `SIMP_TAC_SS ss thl` (simp_tac), `ASM_SIMP_TAC_SS` (asm_simp_tac), `FULL_SIMP_TAC_SS`
+  (full_simp_tac) and `REV_FULL_SIMP_TAC_SS` (rev_full_simp_tac). The comments in
+  `src/kit/tactics.ml` and `src/kit/simp.ml` describe them.
+- Abbreviations are HOL4's: `MATCH_GOALSUB_ABBREV_TAC` / `MATCH_ASMSUB_ABBREV_TAC`
+  (qmatch_goalsub_abbrev_tac, qmatch_asmsub_abbrev_tac), `QABBREV_TAC` (qabbrev_tac),
+  `QPAT_ABBREV_TAC` (qpat_abbrev_tac), `MATCH_ABBREV_TAC` and `MATCH_ASSUM_ABBREV_TAC` replace a
+  term `t` by `v` and assume `Abbrev (v = t)` (HOL4's markerTheory), which the kit's
+  simplification uses as the rewrite `t = v`, simplifies only in `t` and never eliminates;
+  `UNABBREV_ALL_TAC`, `QUNABBREV_TAC "v"` and `ABBR "v"` (HOL4's Abbr, in a kit simp list) undo
+  them. HOL Light's own `ABBREV_TAC` and `EXPAND_TAC` work with `t = v` and do not see `Abbrev`
+  assumptions.
+- In particular, as in HOL4: `DRULE` and its relatives use HOL4's `MP_CANON` form (every
+  quantifier outermost, the remaining antecedents one conjunction); `IMP_RES_TAC` and `RES_TAC`
+  use HOL4's `RES_CANON` (iffs both ways, conjunctive antecedents in both orders) and add their
+  results with HOL4's checking strip (a result `F`, the goal or the negation of an assumption
+  closes the goal); `ASM_EXISTS_TAC` is CakeML's asm_exists_tac (the first conjunct only, which
+  stays in the goal); `IRULE_AT` is HOL4's irule_at (the theorem's antecedents first, the
+  remaining existentials in HOL4's order); `QPAT_X_ASSUM` tries every matching assumption; the
+  renaming and abbreviation patterns match first order; the tactics that substitute leave the
+  assumption theorems without the substituted equations as hidden hypotheses, so that the case
+  splits and `GEN_TAC` choose HOL4's names; the simplification uses HOL4's rewrite maker (a rule
+  with a variable only on its right side is used as `(l = r) <=> T`, an iff whose left side is an
+  equation also flipped) and HOL4's default rewrites (the arithmetic rewrites with `MIN`, `MAX`,
+  `DIV`, `MOD` and subtraction, shifts by 0, integer casts of numerals, `NOT_IMP`,
+  `x IN set_of_list l` as `MEM x l`, `CHR n` as a character literal, the unwinding of `!`),
+  `ARITH_ss` normalises linear sums, and `GVS`, `GVS_ASM` and `RW` eliminate the greater variable
+  of an equation of two variables (HOL4's orient).
+- The behaviour of update 015 is the legacy mode: `cake_with_legacy_kit (fun () -> ...)` runs a
+  computation with that kit. The translator's internal proofs (see Translations), the kit's own
+  automation (`TERM_TAC`, the proofs inside `cake_def`, `ONELINE`, `FULL_RES_TAC`, `SAME_RUN_TAC`)
+  and four top-level rules whose stored statements depend on the simplifier's normal form
+  (`do_app_cases`, `constrain_op_success`, `SEVPAUX_thunk_op_cases`, `cat_spec`) run in it; proofs
+  do not. For proofs written for the old behaviour the kit keeps it under other names:
+  `ASM_EXISTS_SEARCH_TAC` (the earlier `ASM_EXISTS_TAC`: witnesses for as many conjuncts as
+  possible, the matched ones dropped) and `RES_TAC_SINGLE`, `IMP_RES_TAC_SINGLE` (one order of
+  conjunctive antecedents, much faster than `RES_CANON` for many conjuncts); `RVEQ_TAC` and
+  `VAR_EQ_TAC` keep the earlier orientation (the left variable of an equation of two variables
+  goes), and `HOL4_RVEQ_TAC` and `HOL4_VAR_EQ_TAC` are HOL4's rveq and VAR_EQ_TAC.
+- HOL4's names for the new variables of case splits (`h` and `t` for a list, `x` for an option,
+  `n` for a number, `q` and `r` for a pair, for another datatype the first letter of each
+  argument's type) are opt-in, per file: `cake_hol4_case_names ()` at its start. The default
+  stays `define_type`'s `a0`, `a1`, ..., which the existing proofs use.
+- Differences from HOL4 that a porter must know: `NOT_ss` is opt-in (of its rules only `NOT_IMP`
+  is in the default simpset); `LIST_EQ_ss` is opt-in; HOL4's `NORMEQ_ss` is not adopted (an
+  assumption `0 = t` rewrites `0`: write such facts as `t = 0`); `EXCLUDED_MIDDLE` is not in the
+  default simpset (`SIMP[]` does not prove `p \/ ~p`: give it in the list); `ARITH_ss` uses at
+  most 10 facts of the context, those that share an atom with the relation (HOL4's uses all of
+  them); `COOPER_TAC` is for goals without quantifiers (HOL Light's `Examples/cooper.ml` decides
+  all of Presburger arithmetic); an assumption theorem whose free variables are in none of its
+  hypotheses (from `ASSUME_TAC` of a theorem with free variables) acts as a general rule for the
+  simplification and for `IRULE_AT`, where HOL4's assumptions fix their variables (port with
+  `DISCH_TAC`, or `IRULE_AT pos o ASSUME o concl`); HOL Light renames a bound variable only
+  against variables of the same name and type, so nested bound variables can be named `x`, `x'`
+  and `x` (of another type) where HOL4 has `x`, `x'` and `x''`.
 - Quoted terms of the string-quoted tactics are OCaml strings: a backslash followed by a space
   is a space, so write `/\\` for conjunction (the kit reads a lone `/` as `/\` when the string
   does not typecheck otherwise, with a warning), and `\\n` for a lambda over `n`.
 - The kit's `FS` simplifies the assumptions oldest first and `RFS` newest first: HOL4's fs takes
-  the newest first, so HOL4's fs corresponds to `RFS` and its rfs to `FS`.
+  the newest first, so HOL4's fs corresponds to `RFS` and its rfs to `FS`. At one term the
+  rewrites of the context come first, the newest assumption first, then the listed theorems in
+  their order, then the simpset's own, as in HOL4; `ONCE th` is used once for each assumption and
+  once on the goal in `FS` and `RFS` (HOL4's fs and rfs), once per call in the other tactics.
 - Theorems that HOL4 marks `[simp]` are added to the project simpset with `cake_add_simps`
   when later proofs rely on them.
 - The kit's simplifier tactics use HOL Light's simplifier without its `satisfy_prover` (part of
@@ -129,13 +191,13 @@
   own `SIMP_TAC` and `ASM_SIMP_TAC` keep it.
 - HOL Light's `SIMP_CONV`, `SIMP_TAC`, `ASM_SIMP_TAC` and the other names of its simplifier are
   HOL Light's own: the kit does not redefine them. The kit's tactics (`SIMP`, `FS`, `RFS`, `GVS`,
-  `RW`) run HOL Light's simplifier with the kit's strategy, which also gives up the rewriting of
-  a bound variable named like a free variable of the context at once, and stops a rewrite chain
-  that returns to a term it passed; `CAKE_SIMP_TAC`, `CAKE_ASM_SIMP_TAC` and `CAKE_SIMPLIFY_CONV`
-  are HOL Light's `SIMP_TAC`, `ASM_SIMP_TAC` and `SIMPLIFY_CONV` on that strategy, for the goals
-  on which HOL Light's simplifier does not terminate. `CAKE_REWRITE_TAC`, `CAKE_REWRITE_CONV` and
-  `CAKE_REWRITE_RULE` rewrite with the case-constant equations of the kit's datatypes as well
-  as HOL Light's basic rewrites.
+  `GS`, `RW`) run HOL Light's simplifier with the kit's strategy, which also gives up the
+  rewriting of a bound variable named like a free variable of the context at once, and stops a
+  rewrite chain that returns to a term it passed; `CAKE_SIMP_TAC`, `CAKE_ASM_SIMP_TAC` and
+  `CAKE_SIMPLIFY_CONV` are HOL Light's `SIMP_TAC`, `ASM_SIMP_TAC` and `SIMPLIFY_CONV` on that
+  strategy, for the goals on which HOL Light's simplifier does not terminate. `CAKE_REWRITE_TAC`,
+  `CAKE_REWRITE_CONV` and `CAKE_REWRITE_RULE` rewrite with the case-constant equations of the
+  kit's datatypes as well as HOL Light's basic rewrites.
 
 ## Translations
 - The proof-producing translator (`src/translator/ml_translatorLib.ml`, HOL4's
@@ -148,6 +210,22 @@
 - HOL Light has no theory database: the translator keeps its state in OCaml tables, and a
   translation file starts with `translation_extends "THY";;` (or `translation_reset ();;`) and
   ends with `finalise_translation ();;`.
+- The theorems the translator saves (HOL4's save_thm: `f_v_thm`, `f_side_def`, ...) are kept by
+  name, `tr_fetch "f_v_thm"` giving the newest save of the name (HOL4's fetch in the saving
+  script), and by translation and name, `tr_fetch_thy "ListProg" "map_1_v_thm"` giving HOL4's
+  `ListProg.map_1_v_thm`; the translation is the base name of the translation file. Several
+  translations save theorems of the same name (`map_1_v_thm` is saved by `ListProg`, `SetProg`,
+  `MapProg`, `VectorProg` and `ml_hol_kernel_funsProg`): write `tr_fetch_thy` where the HOL4
+  script names the theory. The CF tactics (`xspec`, `xapp`, `xlet_auto`) find a translator
+  specification in every translation that the current file loads, in the order of HOL4's
+  `DB.matchp`, as HOL4 sees every theory of the ancestry.
+- The translator's own uses of the kit (its simplifications, tactics and definitions, also in the
+  monadic translator and in `ml_prog`'s two top-level rules) run in the kit's legacy mode
+  (`cake_with_legacy_kit`, see Proofs), so that the certificates, side conditions and side
+  definitions are those of update 015 whatever the kit's default behaviour. Proofs in translation
+  files (side conditions, `update_precondition` goals) use the kit as it is. New translator code
+  wraps the whole body of each function that calls the kit in `cake_with_legacy_kit (fun () ->
+  ...)`, so that building its tactics and running them are both in legacy mode.
 - Generated names are HOL4's: per translated function `f` the closure `f_v` with `f_v_def`,
   the certificate `f_v_thm`, the side condition `f_side` with `f_side_def`; per registered type
   the refinement invariant `FOO_TYPE` with `FOO_TYPE_def`; ml_progLib's abbreviations
@@ -172,6 +250,11 @@
 - The CF heap notation keeps HOL4's infixes where HOL Light's lexer takes them (`*+`, `==>>`,
   `==+>`, `~~>>`, `~~>`); HOL4's `==v>`, `==e>`, `==f>`, `==d>` are the constants
   `SEP_IMPPOSTv`, `SEP_IMPPOSTe`, `SEP_IMPPOSTf`, `SEP_IMPPOSTd`.
+- `src/translator/ml_progSyntaxOkLib.ml` proves `prog_syntax_ok` of a program by evaluation, as
+  HOL4 does with EVAL: `ml_prog_syntax_ok_rule th`, for the definition `th` of a program constant
+  (`|- c = [d1; ...; dn]`), gives `|- prog_syntax_ok c` (the program term is not rewritten), and
+  `ML_PROG_SYNTAX_OK_CONV` is the evaluation itself. The `*_semantics_prog` examples and
+  `candle_prover_semantics` use it.
 - Comments of the translator, basis and CF files refer to the design decisions of these parts
   of the port: D2 (a basis script that mixes CakeML code with CF specifications is ported as
   two files: `XProg.ml`, the code part, and `XProg_part2.ml`, which loads later with the rest:

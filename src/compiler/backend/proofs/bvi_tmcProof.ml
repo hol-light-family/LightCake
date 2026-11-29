@@ -2512,9 +2512,9 @@ let BVITMCAUX_op_install = prove
      ASM_REWRITE_TAC[state_cc_def] THEN CAKE_REWRITE_TAC[] THEN
      REWRITE_TAC[option_case_eq; pair_case_eq; option_DISTINCT; option_INJ; PAIR_EQ] THEN
      STRIP_TAC THEN RVEQ_TAC THEN
-     UNDISCH_TAC `bvi_tmc_compile_each state0 (CONS (x''',y''') a1'''') = x'''',y'` THEN
+     UNDISCH_TAC `bvi_tmc_compile_each state0 (CONS (x''',y''') a1'''') = x'''',y` THEN
      ASM_REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN RVEQ_TAC THEN
-     EXISTS_TAC `y'''':C` THEN ASM_REWRITE_TAC[];
+     EXISTS_TAC `y'':C` THEN ASM_REWRITE_TAC[];
      ALL_TAC]) THEN
   (SUBGOAL_THEN `bvi_tmcProof_input_condition state0 (CONS (x''':num,y''':num#bvi_exp) a1'''')`
      ASSUME_TAC THENL

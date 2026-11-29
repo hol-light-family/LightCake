@@ -139,16 +139,14 @@ let ArrowP_MONAD_to_app = prove
   NAMED_CASES_ON "q" ["b"; "b"] THEN RFS[MONAD_def] THEN
   TRY (QCASES_ON "e" THEN FS[]) THEN
   IMP_RES_TAC evaluate_sing THEN RVEQ_TAC THEN FS[] THEN
-  (* HOL4: rename1 `Rval [a]`, rename1 `Rerr (Rraise a)` (the kit's RENAME1 needs the  *)
-  (* type here: its first matches are under binders)                                *)
+  (* HOL4: rename1 `Rval [a]`, rename1 `Rerr (Rraise a)`, here with the type (the    *)
+  (* kit's RENAME1 also takes the untyped pattern: it skips the matches under binders) *)
   TRY (RENAME1 "Rval [a]:(v list,v)result" THEN QEXISTS_TAC "cf_Val a") THEN
   TRY (RENAME1 "Rerr (Rraise a):(v list,v)result" THEN QEXISTS_TAC "cf_Exn a") THEN
   DRULE evaluate_set_clock THEN FS[] THEN
   DISCH_THEN (QSPEC_THEN "0" STRIP_ASSUME_TAC) THEN RW[SEP_EXISTS_THM] THEN
-  (* HOL4: TRY (rename1 `&(b = _ /\ r = _)` \\ qexists_tac `r` \\ qexists_tac `b`    *)
-  (* \\ rw [SEP_CLAUSES]); the kit's RENAME1 does not match under the existentials,  *)
-  (* so the witnesses are named directly (HOL4's r is st3 here)                      *)
-  TRY (QEXISTS_TAC "st3" THEN QEXISTS_TAC "b" THEN RW[SEP_CLAUSES]) THEN
+  TRY (RENAME1 "set_sep_cond (b = _ /\\ r = _)" THEN
+       QEXISTS_TAC "r" THEN QEXISTS_TAC "b" THEN RW[SEP_CLAUSES]) THEN
   QEXISTS_TAC "ck1" THEN
   FS[SEP_CLAUSES; SEP_EXISTS_THM; PULL_EXISTS]);;
 
@@ -189,16 +187,15 @@ let ArrowP_MONAD_EqSt_to_app = prove
   NAMED_CASES_ON "q" ["b"; "b"] THEN RFS[MONAD_def] THEN
   TRY (QCASES_ON "e" THEN FS[]) THEN
   IMP_RES_TAC evaluate_sing THEN RVEQ_TAC THEN FS[] THEN
-  (* HOL4: rename1 `Rval [a]`, rename1 `Rerr (Rraise a)` (the kit's RENAME1 needs the  *)
-  (* type here: its first matches are under binders)                                *)
+  (* HOL4: rename1 `Rval [a]`, rename1 `Rerr (Rraise a)`, here with the type (the    *)
+  (* kit's RENAME1 also takes the untyped pattern: it skips the matches under binders) *)
   TRY (RENAME1 "Rval [a]:(v list,v)result" THEN QEXISTS_TAC "cf_Val a") THEN
   TRY (RENAME1 "Rerr (Rraise a):(v list,v)result" THEN QEXISTS_TAC "cf_Exn a") THEN
   RW[] THEN
   DRULE evaluate_set_clock THEN FS[] THEN
   DISCH_THEN (QSPEC_THEN "0" STRIP_ASSUME_TAC) THEN RW[SEP_EXISTS_THM] THEN
-  (* HOL4: TRY (rename1 `&(b = _ /\ r = _)` \\ qexists_tac `r` \\ qexists_tac `b`    *)
-  (* \\ rw [SEP_CLAUSES]), as in ArrowP_MONAD_to_app                                 *)
-  TRY (QEXISTS_TAC "st3" THEN QEXISTS_TAC "b" THEN RW[SEP_CLAUSES]) THEN
+  TRY (RENAME1 "set_sep_cond (b = _ /\\ r = _)" THEN
+       QEXISTS_TAC "r" THEN QEXISTS_TAC "b" THEN RW[SEP_CLAUSES]) THEN
   QEXISTS_TAC "ck1" THEN
   FS[SEP_CLAUSES; SEP_EXISTS_THM; PULL_EXISTS]);;
 
@@ -271,7 +268,7 @@ let EvalM_from_app_gen = prove
   FS[POSTv_def; POST_def] THEN
   FULL_CASE_TAC THEN FS[set_sep_cond_def] THEN
   RW[evaluate_def; getOpClass_def; PULL_EXISTS] THEN
-  CONV_TAC (REWR_CONV SWAP_EXISTS_THM) THEN
+  CONV_TAC SWAP_EXISTS_CONV THEN
   (* HOL4's variable val is vl (val is a HOL Light constant) *)
   RENAME1 "RET_TYPE r vl" THEN
   QEXISTS_TAC "Rval [vl]" THEN FS[PULL_EXISTS] THEN
@@ -285,16 +282,15 @@ let EvalM_from_app_gen = prove
   DISCH_THEN DRULE THEN RW[] THEN
   FS[with_same_refs] THEN
   FS[eval_rel_def] THEN
-  (* HOL4: qmatch_asmsub_abbrev_tac `do_opapp [a;_]`, RESORT_EXISTS_CONV rev and *)
-  (* fs [Abbr `a`]                                                               *)
-  CONV_TAC (REWR_CONV SWAP_EXISTS_THM) THEN FS[] THEN
+  MATCH_ASMSUB_ABBREV_TAC "do_opapp [a;_]" THEN
+  CONV_TAC (RESORT_EXISTS_CONV rev) THEN
+  FS[ABBR "a"] THEN
   (* HOL4: qhdtm_x_assum `evaluate_ck` mp_tac *)
   QPAT_X_ASSUM "evaluate_ck _ _ _ _ = _" MP_TAC THEN
   SIMP[evaluate_ck_def] THEN STRIP_TAC THEN FS[] THEN
   POP_ASSUM MP_TAC THEN
   DRULE evaluate_set_clock THEN
-  (* HOL4's drule moves the forall in front of the antecedent; the kit's does not *)
-  DISCH_THEN (QSPEC_THEN "ck+1" MP_TAC o REWRITE_RULE[RIGHT_IMP_FORALL_THM]) THEN
+  DISCH_THEN (QSPEC_THEN "ck+1" MP_TAC) THEN
   STRIP_TAC THEN
   FS[] THEN RW[] THEN
   RENAME1 "evaluate (state_clock_fupd (combin_K ck88) s) env [fun_exp] = _" THEN
@@ -320,13 +316,11 @@ let EvalM_from_app_gen = prove
   FS[set_sep_cond_def] THEN RW[] THEN
   RENAME1 "SPLIT3 (st2heap p st9) _" THEN
   FS[SPLIT_emp1] THEN RW[] THEN
-  QSUFF_TAC "?ck. st' = state_clock_fupd (combin_K ck) st9" THENL
+  QSUFF_TAC "?ck. st'' = state_clock_fupd (combin_K ck) st9" THENL
    [RW[] THEN FS[] THEN
     MATCH_MP_TAC SPLIT3_IMP_STAR_STAR THEN
-    (* HOL4: asm_exists_tac \\ fs [] twice (it takes the first conjunct only); *)
-    (* the kit's ASM_EXISTS_TAC would also take cf_GC v for the third set      *)
-    QEXISTS_TAC "h_f'" THEN FS[] THEN
-    QEXISTS_TAC "v1" THEN FS[] THEN
+    ASM_EXISTS_TAC THEN FS[] THEN
+    ASM_EXISTS_TAC THEN FS[] THEN
     RENAME1 "SPLIT3 _ (h1,h2 UNION h3,h4)" THEN
     QEXISTS_TAC "(h4 UNION h3) DIFF h2" THEN
     FS[cf_GC_T; SPLIT3_def] THEN
@@ -357,7 +351,7 @@ let EvalM_from_app = prove
      EvalM F env st (App Opapp [Var fun_name; fun_exp])
        (MONAD RET_TYPE EXC_TYPE (f x)) (H,p)`,
   RW[] THEN IRULE EvalM_from_app_gen THEN RW[] THEN
-  CONV_TAC (REWR_CONV SWAP_EXISTS_THM) THEN QEXISTS_TAC "combin_K T" THEN
+  CONV_TAC SWAP_EXISTS_CONV THEN QEXISTS_TAC "combin_K T" THEN
   SIMP[] THEN ASM_METIS_TAC[]);;
 
 let EvalM_from_app_unit_gen = prove
@@ -397,7 +391,7 @@ let EvalM_from_app_unit_gen = prove
   FS[POSTv_def; POST_def] THEN
   FULL_CASE_TAC THEN FS[set_sep_cond_def] THEN
   RW[evaluate_def; getOpClass_def; PULL_EXISTS] THEN
-  CONV_TAC (REWR_CONV SWAP_EXISTS_THM) THEN
+  CONV_TAC SWAP_EXISTS_CONV THEN
   (* HOL4's variable val is vl (val is a HOL Light constant) *)
   RENAME1 "RET_TYPE r vl" THEN
   QEXISTS_TAC "Rval [vl]" THEN FS[PULL_EXISTS] THEN
@@ -411,16 +405,15 @@ let EvalM_from_app_unit_gen = prove
   DISCH_THEN DRULE THEN RW[] THEN
   FS[with_same_refs] THEN
   FS[eval_rel_def] THEN
-  (* HOL4: qmatch_asmsub_abbrev_tac `do_opapp [a;_]`, RESORT_EXISTS_CONV rev and *)
-  (* fs [Abbr `a`]                                                               *)
-  CONV_TAC (REWR_CONV SWAP_EXISTS_THM) THEN FS[] THEN
+  MATCH_ASMSUB_ABBREV_TAC "do_opapp [a;_]" THEN
+  CONV_TAC (RESORT_EXISTS_CONV rev) THEN
+  FS[ABBR "a"] THEN
   (* HOL4: qhdtm_x_assum `evaluate_ck` mp_tac *)
   QPAT_X_ASSUM "evaluate_ck _ _ _ _ = _" MP_TAC THEN
   SIMP[evaluate_ck_def] THEN STRIP_TAC THEN FS[] THEN
   POP_ASSUM MP_TAC THEN
   DRULE evaluate_set_clock THEN
-  (* HOL4's drule moves the forall in front of the antecedent; the kit's does not *)
-  DISCH_THEN (QSPEC_THEN "ck+1" MP_TAC o REWRITE_RULE[RIGHT_IMP_FORALL_THM]) THEN
+  DISCH_THEN (QSPEC_THEN "ck+1" MP_TAC) THEN
   STRIP_TAC THEN
   FS[] THEN RW[] THEN
   RENAME1 "evaluate (state_clock_fupd (combin_K ck88) s) env [fun_exp] = _" THEN
@@ -448,13 +441,11 @@ let EvalM_from_app_unit_gen = prove
   FS[set_sep_cond_def] THEN RW[] THEN
   RENAME1 "SPLIT3 (st2heap p st9) _" THEN
   FS[SPLIT_emp1] THEN RW[] THEN
-  QSUFF_TAC "?ck. st' = state_clock_fupd (combin_K ck) st9" THENL
+  QSUFF_TAC "?ck. st'' = state_clock_fupd (combin_K ck) st9" THENL
    [RW[] THEN FS[] THEN
     MATCH_MP_TAC SPLIT3_IMP_STAR_STAR THEN
-    (* HOL4: asm_exists_tac \\ fs [] twice (it takes the first conjunct only); *)
-    (* the kit's ASM_EXISTS_TAC would also take cf_GC v for the third set      *)
-    QEXISTS_TAC "h_f'" THEN FS[] THEN
-    QEXISTS_TAC "v1" THEN FS[] THEN
+    ASM_EXISTS_TAC THEN FS[] THEN
+    ASM_EXISTS_TAC THEN FS[] THEN
     RENAME1 "SPLIT3 _ (h1,h2 UNION h3,h4)" THEN
     QEXISTS_TAC "(h4 UNION h3) DIFF h2" THEN
     FS[cf_GC_T; SPLIT3_def] THEN

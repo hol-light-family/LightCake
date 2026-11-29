@@ -152,7 +152,7 @@ let update_eq_zip_flookup = prove
  (`!xs (f:(A,B)fmap) ys n.
      ALL_DISTINCT xs /\ LENGTH xs = LENGTH ys /\ n < LENGTH xs
      ==> FLOOKUP (f |++ ZIP xs ys) (EL n xs) = SOME (EL n ys)`,
-  LIST_INDUCT_TAC THEN RW[FUPDATE_LIST_THM] THENL [FS[ARITH_ss]; ALL_TAC] THEN
+  LIST_INDUCT_TAC THEN RW[FUPDATE_LIST_THM] THEN
   NAMED_CASES_ON "ys" ["";"h' t'"] THEN FS[FUPDATE_LIST_THM; ZIP; HD; TL] THEN
   QBY "~MEM (h:A) (MAP FST (ZIP t (t':B list)))" (ASM_SIMP_TAC[MAP_ZIP]) THEN
   NAMED_CASES_ON "n" ["";"n'"] THEN FS[EL; HD; TL; LT_SUC] THEN
@@ -167,7 +167,7 @@ let update_eq_zip_map_flookup = prove
  (`!xs (f:(A,B)fmap) n m.
      n < LENGTH xs
      ==> FLOOKUP (f |++ ZIP xs (MAP (\x. m) xs)) (EL n xs) = SOME m`,
-  LIST_INDUCT_TAC THEN RW[FUPDATE_LIST_THM] THENL [FS[ARITH_ss]; ALL_TAC] THEN
+  LIST_INDUCT_TAC THEN RW[FUPDATE_LIST_THM] THEN
   NAMED_CASES_ON "n" ["";"n'"] THEN
   FS[ZIP; HD; TL; MAP; EL; LT_SUC; FUPDATE_LIST_THM] THEN
   ASM_CASES_TAC `MEM (h:A) t` THENL

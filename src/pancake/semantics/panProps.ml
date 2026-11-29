@@ -245,7 +245,7 @@ let all_distinct_with_shape = prove
   FS[ARITH_ss; EL; HD; TL; LT_SUC; size_of_shape_def; MAP; SUM] THENL
    [MATCH_MP_TAC all_distinct_take THEN ASM_REWRITE_TAC[] THEN ARITH_TAC;
     FIRST_X_ASSUM MATCH_MP_TAC THEN
-    ASM_SIMP_TAC[LENGTH_DROP; all_distinct_drop; ADD_SUB2; LE_ADD]]);;
+    ASM_SIMP_TAC[LENGTH_DROP; all_distinct_drop; ADD_SUB; LE_ADDR]]);;
 
 let el_mem_with_shape = prove
  (`!sh (ns:A list) n x.
@@ -257,7 +257,7 @@ let el_mem_with_shape = prove
   FS[ARITH_ss; EL; HD; TL; LT_SUC; LENGTH; size_of_shape_def; MAP; SUM] THENL
    [ASM_MESON_TAC[MEM_TAKE];
     FIRST_X_ASSUM (QSPECL_THEN ["DROP (size_of_shape h) ns"; "n'"; "x"] MP_TAC) THEN
-    ASM_SIMP_TAC[LENGTH_DROP; ADD_SUB2] THEN MESON_TAC[MEM_DROP_IMP]]);;
+    ASM_SIMP_TAC[LENGTH_DROP; ADD_SUB] THEN MESON_TAC[MEM_DROP_IMP]]);;
 
 let mem_with_shape_length = prove
  (`!sh (ns:A list) n.

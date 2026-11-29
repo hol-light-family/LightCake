@@ -352,7 +352,7 @@ let in_funspace_abstract = prove
     (REPEAT STRIP_TAC THEN CSETAUX_SELECT_ELIM_TAC THEN RFS[EXISTS_UNIQUE_THM]) THEN
   QBY "!x y. mem (setSpec_pair mem x y) z ==>
              y = @y. mem (setSpec_pair mem x y) z"
-    (REPEAT STRIP_TAC THEN RES_TAC THEN RFS[EXISTS_UNIQUE_THM]) THEN
+    (REPEAT STRIP_TAC THEN RES_TAC_SINGLE THEN RFS[EXISTS_UNIQUE_THM]) THEN
   CONJ_TAC THENL [ALL_TAC; BETA_TAC THEN ASM_MESON_TAC[]] THEN
   IMP_RES_TAC is_extensional THEN
   FIRST_X_ASSUM(fun th -> GEN_REWRITE_TAC I [REWRITE_RULE[extensional_def] th]) THEN

@@ -758,7 +758,7 @@ let whole_prog_spec2_semantics_prog = prove
   DRULE (GEN_ALL call_main_thm2) THEN
   REPEAT (DISCH_THEN DRULE) THEN
   DISCH_THEN(QSPECL_THEN ["h1"; "h2"] MP_TAC) THEN ANTS_TAC THENL
-   [REWRITE_TAC[STDIO_def] THEN
+   [RW[STDIO_def] THEN
     MATCH_MP_TAC FFI_part_hprop_SEP_EXISTS THEN GEN_TAC THEN
     MATCH_MP_TAC FFI_part_hprop_STAR THEN DISJ1_TAC THEN
     MATCH_MP_TAC FFI_part_hprop_STAR THEN DISJ1_TAC THEN
@@ -815,7 +815,7 @@ let whole_prog_spec_semantics_prog = prove
   RW[] THEN
   (* HOL4: whole_prog_spec2_semantics_prog with AND_IMP_INTRO (here IMP_IMP) *)
   MATCH_MP_TAC (GEN_ALL (REWRITE_RULE[IMP_IMP] whole_prog_spec2_semantics_prog)) THEN
-  cfTacticsLib_asm_exists_tac THEN
+  ASM_EXISTS_TAC THEN
   SIMP[] THEN
   QEXISTS_TAC "sprop" THEN RW[] THENL
    [RFS[whole_prog_spec_def; whole_prog_spec2_def] THEN
@@ -845,7 +845,13 @@ let whole_prog_spec_semantics_prog_ffidiv = prove
   RW[whole_prog_ffidiv_spec_def] THEN
   DRULE (GEN_ALL call_main_thm2_ffidiv) THEN
   REPEAT (DISCH_THEN DRULE) THEN
-  STRIP_TAC THEN
+  (* HOL4 gives the variables left by its drules with qspecl_then: here in   *)
+  (* the kit's order (P h1 proj1 proj2 h2 Q; HOL4: proj2 proj1 h2 h1 Q P)    *)
+  DISCH_THEN (QSPECL_THEN ["COMMANDLINE cl STAR STDIO fs STAR RUNTIME"; "h1";
+    "basis_proj1"; "basis_proj2"; "h2";
+    "\\n c b. STDIO fs' STAR RUNTIME STAR set_sep_cond (n = n' /\\ c = c' /\\ b = b')"]
+    (MP_TAC o BETA_RULE)) THEN
+  ANTS_TAC THENL [ASM_REWRITE_TAC[]; STRIP_TAC] THEN
   SUBGOAL_THEN `n:mlstring = n' /\ c:byte list = c' /\ b:byte list = b'` STRIP_ASSUME_TAC THENL
    [QPAT_X_ASSUM "(_ STAR set_sep_cond _) h3" MP_TAC THEN REWRITE_TAC[cond_STAR] THEN
     MESON_TAC[];

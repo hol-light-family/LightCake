@@ -27,8 +27,7 @@
 (*   hd_v_thm, mlstring_hd_v_thm, tl_v_thm, mlstring_tl_v_thm and the       *)
 (*   tactic prove_hprop_inj_tac.  HOL4's vals eq_v_thm and eq_num_v_thm are *)
 (*   not bound here (see the comment at their place).                       *)
-(* - Helpers (prefix BASP2AUX_): HOL4's unabbrev_all_tac and GEN_EXISTS_TAC  *)
-(*   (the kit has neither) and an instance of HOL4's LENGTH_TL[simp].        *)
+(* - Helper (prefix BASP2AUX_): an instance of HOL4's LENGTH_TL[simp].       *)
 (* ========================================================================= *)
 
 needs "misc/misc.ml";;
@@ -95,7 +94,7 @@ let COMMANDLINE_FFI_part_hprop = prove
 (* eq_num_v_thm = MATCH_MP (DISCH_ALL eq_v_thm) (EqualityType_NUM_BOOL |>  *)
 (* CONJUNCT1).  Not bound here: TextIOProof_p2.ml binds the same two       *)
 (* theorems at the top level, and a name is bound by one file only         *)
-(* (tools/name_clash.py); nothing here uses them, and a proof here that    *)
+(* (doc/CONVENTIONS.md); nothing here uses them, and a proof here that     *)
 (* needs them writes tr_fetch "eq_v_thm" inline.                            *)
 
 (* HOL4 lines 48-66; after the case splits HOL4 splits the bytes h and h'   *)
@@ -117,7 +116,7 @@ let CommandLine_read16bit = prove
   xlet_auto THENL [RFS[ARITH_ss] THEN xsimpl; ALL_TAC] THEN
   xapp THEN xsimpl THEN
   QCASES_ON "a" THEN RFS[ARITH_ss] THEN QCASES_ON "a1" THEN RFS[ARITH_ss; ml_NUM_def] THEN
-  REPEAT (cfTacticsLib_asm_exists_tac THEN RFS[ARITH_ss]) THEN
+  REPEAT (ASM_EXISTS_TAC THEN RFS[ARITH_ss]) THEN
   RFS[ARITH_ss; ml_INT_def] THEN REWRITE_TAC[INT_OF_NUM_ADD; INT_OF_NUM_EQ] THEN
   ARITH_TAC);;
 let _ = cf_save_spec "CommandLineProof" "CommandLine_read16bit" CommandLine_read16bit;;
@@ -137,7 +136,7 @@ let CommandLine_write16bit = prove
   xlet_auto THENL [RFS[ARITH_ss] THEN xsimpl; ALL_TAC] THEN
   xapp THEN xsimpl THEN
   QCASES_ON "a" THEN RFS[ARITH_ss] THEN QCASES_ON "a1" THEN RFS[ARITH_ss; ml_NUM_def] THEN
-  REPEAT (cfTacticsLib_asm_exists_tac THEN RFS[ARITH_ss]) THEN
+  REPEAT (ASM_EXISTS_TAC THEN RFS[ARITH_ss]) THEN
   REWRITE_TAC[ONE; LUPDATE_def]);;
 let _ = cf_save_spec "CommandLineProof" "CommandLine_write16bit" CommandLine_write16bit;;
 
@@ -173,27 +172,6 @@ let DROP_SUC_LENGTH_MAP = prove
   ARITH_TAC);;
 
 (* Helpers of the specifications below.                                     *)
-(* HOL4 unabbrev_all_tac (the kit has none) for the abbreviations t = v of  *)
-(* the kit's ABBREV_TAC and MATCH_GOALSUB_ABBREV_TAC (HOL4: Abbrev (v =    *)
-(* t)): v is replaced by t in the goal and the assumptions, and t = v is    *)
-(* dropped.  The same tactic is BASP2AUX_RT_UNABBREV_TAC of RuntimeProof.ml  *)
-(* (the two files do not need each other)                                    *)
-let BASP2AUX_CL_UNABBREV_TAC (names:string list) : tactic =
-  REPEAT (FIRST_X_ASSUM (SUBST_ALL_TAC o SYM o
-    check (fun th -> let c = concl th in is_eq c && is_var (rhs c) &&
-                     mem (fst (dest_var (rhs c))) names)));;
-
-(* HOL4 GEN_EXISTS_TAC v t (bossLib, quantHeuristicsLib.QUANT_TAC; the      *)
-(* kit has none): the existential named v of the goal's quantifier prefix  *)
-(* gets the witness t (parsed in the goal's context), the others stay       *)
-let BASP2AUX_GEN_EXISTS_TAC (v:string) (s:string) : tactic = fun (asl,w as g) ->
-  let bvs,_ = strip_exists w in
-  let rec idx i l =
-    match l with
-      [] -> failwith ("BASP2AUX_GEN_EXISTS_TAC: no existential " ^ v)
-    | b::r -> if fst (dest_var b) = v then i else idx (i+1) r in
-  QREFINEL_TAC (replicate "_" (idx 0 bvs) @ [s]) g;;
-
 (* HOL4's LENGTH_TL[simp] (LENGTH (TL l) = LENGTH l - 1) is false in HOL     *)
 (* Light (TL [] is unspecified); its instance for the bytes of cloop         *)
 let BASP2AUX_LENGTH_TL_TL_REPLICATE = prove
@@ -203,28 +181,15 @@ let BASP2AUX_LENGTH_TL_TL_REPLICATE = prove
    [POP_ASSUM MP_TAC THEN ARITH_TAC; ALL_TAC] THEN
   REWRITE_TAC[REPLICATE; TL; LENGTH_REPLICATE] THEN ARITH_TAC);;
 
-(* HOL4 lines 120-213.  Kit steps for HOL4's (each also at its place):      *)
-(* - qpat_abbrev_tac (Q = $POSTv _) \\ simp [..] \\ xpull \\ qunabbrev_tac *)
-(*   Q: the simp on the precondition only, then xpull;                       *)
-(* - qabbrev_tac (x = EL n cl) and qmatch_goalsub_abbrev_tac: the kit's     *)
-(*   abbreviation equations EL n cl = x and .. = bytes; unabbrev_all_tac is  *)
-(*   BASP2AUX_CL_UNABBREV_TAC; the kit's RVEQ_TAC and RW take those          *)
-(*   equations as plain ones (HOL4's Abbrev is protected), so at the end x   *)
-(*   is written out as EL (LENGTH ys) (APPEND ys (CONS y ts));               *)
+(* HOL4 lines 120-213, step by step.  Kit steps for HOL4's:                  *)
 (* - in the two xffi branches the fs steps before the oracle is unfolded    *)
 (*   are RFS without ARITH_ss: the kit's ARITH_ss decides HOL4's first by    *)
 (*   fact (the DIVISION equation of n and 256; HOL4's ARITH_ss has DIV and   *)
 (*   MOD as atoms) and would drop it, and the oracle needs it;               *)
-(* - qmatch_goalsub_abbrev_tac (W8ARRAY av1 bytes): the kit's               *)
-(*   MATCH_GOALSUB_ABBREV_TAC abbreviates no variable (HOL4's does),         *)
-(*   so the array is renamed av1 first, the name that                        *)
-(*   HOL4's abbreviation gives it and that its later steps use;              *)
-(* - qpat_abbrev_tac (new_events = events ++ _) is MATCH_GOALSUB_ABBREV_TAC  *)
-(*   on the events of the FFI part;                                          *)
 (* - the length of the oracle's bytes needs HOL4's LENGTH_TL[simp]: here    *)
 (*   BASP2AUX_LENGTH_TL_TL_REPLICATE;                                        *)
-(* - full_simp_tac std_ss [GSYM APPEND_ASSOC, ..] is ASM_SIMP_TAC (GSYM      *)
-(*   APPEND_ASSOC loops in the kit's simpset).                               *)
+(* - the last fs has ADD1: HOL4's ARITH_ss reduces SUC n - (n + 1) to 0 (its *)
+(*   decision procedure works on every num term), the kit's ARITH_ss not.    *)
 let CommandLine_cloop_spec = prove
  (`!n nv av cv a.
      LIST_TYPE STRING_TYPE (DROP n cl) cv /\
@@ -233,28 +198,27 @@ let CommandLine_cloop_spec = prove
        CommandLine_cloop_v [av; nv; cv]
        (COMMANDLINE cl STAR cf_W8ARRAY av a)
        (POSTv v. set_sep_cond (LIST_TYPE STRING_TYPE cl v) STAR COMMANDLINE cl)`,
-  RW[] THEN
-  CONV_TAC (RATOR_CONV (RAND_CONV
-    (CAKE_SIMP_CONV [COMMANDLINE_def; cl_ffi_part_def; cf_IOx_def; cf_IO_def]))) THEN
-  xpull THEN
+  RW[] THEN QPAT_ABBREV_TAC "Q = (POSTv) _" THEN
+  SIMP[COMMANDLINE_def; cl_ffi_part_def; cf_IOx_def; cf_IO_def] THEN
+  xpull THEN QUNABBREV_TAC "Q" THEN
   REPEAT (POP_ASSUM MP_TAC) THEN
   MAP_EVERY (fun v -> SPEC_TAC (v,v))
     [`events:io_event list`; `a:byte list`; `cv:v`; `av:v`; `nv:v`; `n:num`] THEN
   HOL4_INDUCT_TAC THEN RW[] THENL
    [xcf_with_def (ml_prog_fetch "CommandLine_cloop_v_def") THEN
     xlet_auto THENL [xsimpl; ALL_TAC] THEN
-    xif THEN cfTacticsLib_asm_exists_tac THEN RFS[ARITH_ss] THEN
+    xif THEN ASM_EXISTS_TAC THEN RFS[ARITH_ss] THEN
     xvar THEN RFS[ARITH_ss; COMMANDLINE_def; cl_ffi_part_def; cf_IOx_def; cf_IO_def] THEN
     xsimpl THEN QEXISTS_TAC "events" THEN xsimpl;
     ALL_TAC] THEN
   xcf_with_def (ml_prog_fetch "CommandLine_cloop_v_def") THEN
   xlet_auto THENL [xsimpl; ALL_TAC] THEN
-  xif THEN cfTacticsLib_asm_exists_tac THEN RFS[ARITH_ss] THEN
-  REPEAT (cfTacticsLib_THEN1 xlet_auto xsimpl) THEN
+  xif THEN ASM_EXISTS_TAC THEN RFS[ARITH_ss] THEN
+  REPEAT (xlet_auto THENL [xsimpl; ALL_TAC]) THEN
   RFS[ADD1; prove(`&(n + 1) - &1 = (&n:int)`,
                   REWRITE_TAC[GSYM INT_OF_NUM_ADD] THEN INT_ARITH_TAC);
       GSYM ml_NUM_def] THEN
-  ABBREV_TAC `x:mlstring = EL n (cl:mlstring list)` THEN
+  QABBREV_TAC "x = EL n cl" THEN
   QBY "n DIV 256 * 256 + n MOD 256 = n" (MESON_TAC[DIVISION; ARITH_RULE `~(256 = 0)`]) THEN
   QBY "(n DIV 256) MOD 256 = n DIV 256"
     (MATCH_MP_TAC LESS_MOD THEN RFS[ARITH_ss; DIV_LT_X; wfcl_def]) THEN
@@ -266,48 +230,47 @@ let CommandLine_cloop_spec = prove
     MATCH_GOALSUB_ABBREV_TAC "cf_FFI_part s u ns" THEN
     MAP_EVERY QEXISTS_TAC ["set_sep_emp"; "s"; "u"; "ns"; "events"] THEN
     xsimpl THEN
-    BASP2AUX_CL_UNABBREV_TAC ["s"; "u"; "ns"; "x"] THEN RFS[] THEN
+    UNABBREV_ALL_TAC THEN RFS[] THEN
     RFS[mk_ffi_next_def; ffi_get_arg_length_def; GSYM encode_list_def;
         LENGTH_EQ_NUM_compute] THEN
     RFS[ARITH_ss; wfcl_def] THEN xsimpl THEN
-    MATCH_GOALSUB_ABBREV_TAC "cf_FFI_part _ _ _ new_events" THEN
+    QPAT_ABBREV_TAC "new_events = APPEND events _" THEN
     QEXISTS_TAC "new_events" THEN xsimpl;
     ALL_TAC] THEN
-  REPEAT (cfTacticsLib_THEN1 xlet_auto xsimpl) THEN
-  MATCH_GOALSUB_RENAME_TAC "cf_W8ARRAY av1 _" THEN
+  REPEAT (xlet_auto THENL [xsimpl; ALL_TAC]) THEN
   MATCH_GOALSUB_ABBREV_TAC "cf_W8ARRAY av1 bytes" THEN
   QBY "strlen x < 65536"
-    (BASP2AUX_CL_UNABBREV_TAC ["x"] THEN RFS[ARITH_ss; wfcl_def] THEN
+    (RFS[ARITH_ss; wfcl_def; ABBR "x"] THEN
      QBY "n < LENGTH cl" (RFS[ARITH_ss]) THEN
      RFS[ARITH_ss; EVERY_EL] THEN FIRST_X_ASSUM DRULE THEN
      RFS[ARITH_ss; validArg_def]) THEN
   xlet "POSTv v. cf_W8ARRAY av1 (APPEND (MAP (word o ORD) (explode x)) (DROP (strlen x) bytes)) STAR
                  cf_W8ARRAY av [word (strlen x); word (strlen x DIV 256)] STAR COMMANDLINE cl"
   THENL
-   [CONV_TAC (RATOR_CONV (RAND_CONV
-      (CAKE_SIMP_CONV [COMMANDLINE_def; cl_ffi_part_def; cf_IOx_def; cf_IO_def]))) THEN
-    xpull THEN
+   [QPAT_ABBREV_TAC "Q = (POSTv) _" THEN
+    SIMP[COMMANDLINE_def; cl_ffi_part_def; cf_IOx_def; cf_IO_def] THEN
+    xpull THEN QUNABBREV_TAC "Q" THEN
     xffi THEN
     RFS[cf_IOx_def; cl_ffi_part_def; COMMANDLINE_def; cf_IO_def] THEN
-    ABBREV_TAC `extra = cf_W8ARRAY av [word (strlen x); word (strlen x DIV 256)]` THEN
+    QABBREV_TAC "extra = cf_W8ARRAY av [word (strlen x); word (strlen x DIV 256)]" THEN
     xsimpl THEN
     MATCH_GOALSUB_ABBREV_TAC "cf_FFI_part s u ns" THEN
     MAP_EVERY QEXISTS_TAC ["extra"; "s"; "u"; "ns"; "events"] THEN
     xsimpl THEN
-    BASP2AUX_CL_UNABBREV_TAC ["s"; "u"; "ns"; "x"; "extra"; "bytes"] THEN RFS[] THEN
+    UNABBREV_ALL_TAC THEN RFS[] THEN
     RFS[mk_ffi_next_def; ffi_get_arg_def; GSYM encode_list_def; LENGTH_EQ_NUM_compute] THEN
     RFS[ARITH_ss; wfcl_def; SUC_SUC_MAX2; two_byte_sum; BASP2AUX_LENGTH_TL_TL_REPLICATE] THEN
     xsimpl THEN xsimpl THEN
-    MATCH_GOALSUB_ABBREV_TAC "cf_FFI_part _ _ _ new_events" THEN
+    QPAT_ABBREV_TAC "new_events = APPEND events _" THEN
     QEXISTS_TAC "new_events" THEN xsimpl;
     ALL_TAC] THEN
   xlet_auto THENL [xsimpl THEN RFS[ARITH_ss; two_byte_sum; LENGTH_explode]; ALL_TAC] THEN
   xlet_auto THENL [xcon THEN xsimpl; ALL_TAC] THEN
-  CONV_TAC (RATOR_CONV (RAND_CONV
-    (CAKE_SIMP_CONV [COMMANDLINE_def; cl_ffi_part_def; cf_IOx_def; cf_IO_def]))) THEN
-  xpull THEN
+  QPAT_ABBREV_TAC "Q = (POSTv) _" THEN
+  SIMP[COMMANDLINE_def; cl_ffi_part_def; cf_IOx_def; cf_IO_def] THEN
+  xpull THEN QUNABBREV_TAC "Q" THEN
   xapp THEN
-  BASP2AUX_GEN_EXISTS_TAC "events'" "events" THEN
+  GEN_EXISTS_TAC "events'" "events" THEN
   RFS[ARITH_ss; COMMANDLINE_def] THEN xsimpl THEN
   RFS[ARITH_ss; LENGTH_EQ_NUM_compute] THEN
   RVEQ_TAC THEN RFS[ARITH_ss] THEN
@@ -319,29 +282,25 @@ let CommandLine_cloop_spec = prove
   RFS[ARITH_ss; two_byte_sum] THEN
   FS[ARITH_ss; two_byte_sum] THEN
   QPAT_X_ASSUM "_ sv" MP_TAC THEN
-  QBY "strlen (EL (LENGTH ys) (APPEND ys (CONS y ts))) =
-       LENGTH (MAP ((word:num->byte) o ORD) (explode (EL (LENGTH ys) (APPEND ys (CONS y ts)))))"
+  QBY "strlen x = LENGTH (MAP ((word:num->byte) o ORD) (explode x))"
     (RFS[LENGTH_explode]) THEN
   ASM_REWRITE_TAC[TAKE_LENGTH_APPEND] THEN
-  ASM_SIMP_TAC[GSYM APPEND_ASSOC; APPEND; EL_LENGTH_APPEND; NULL; HD] THEN
+  FULL_SIMP_TAC_SS std_ss [GSYM APPEND_ASSOC; APPEND; EL_LENGTH_APPEND; NULL; HD] THEN
   RFS[ARITH_ss; MAP_MAP_o; CHR_w2n_n2w_ORD] THEN
-  RFS[ARITH_ss; DROP_APPEND; DROP_LENGTH_TOO_LONG]);;
+  RFS[ARITH_ss; DROP_APPEND; DROP_LENGTH_TOO_LONG; ADD1]);;
 let _ = cf_save_spec "CommandLineProof" "CommandLine_cloop_spec" CommandLine_cloop_spec;;
 
-(* HOL4 lines 215-263.  Kit steps for HOL4's: the simp on the precondition  *)
-(* only for qpat_abbrev_tac (Q = $POSTv _) \\ simp; fs [EVAL (REPLICATE 2   *)
-(* x)] is REWRITE_TAC with REPLICATE; the                                   *)
-(* abbreviations and new_events as in CommandLine_cloop_spec.              *)
+(* HOL4 lines 215-263, step by step; fs [EVAL (REPLICATE 2 x)] is            *)
+(* REWRITE_TAC with REPLICATE (the kit has no EVAL).                         *)
 let CommandLine_cline_spec = prove
  (`UNIT_TYPE u uv ==>
    cfApp_app (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list))
      CommandLine_cline_v [uv]
      (COMMANDLINE cl)
      (POSTv v. set_sep_cond (LIST_TYPE STRING_TYPE cl v) STAR COMMANDLINE cl)`,
-  RW[] THEN
-  CONV_TAC (RATOR_CONV (RAND_CONV
-    (CAKE_SIMP_CONV [COMMANDLINE_def; cl_ffi_part_def; cf_IOx_def; cf_IO_def]))) THEN
-  xpull THEN
+  RW[] THEN QPAT_ABBREV_TAC "Q = (POSTv) _" THEN
+  SIMP[COMMANDLINE_def; cl_ffi_part_def; cf_IOx_def; cf_IO_def] THEN
+  xpull THEN QUNABBREV_TAC "Q" THEN
   xcf_with_def (ml_prog_fetch "CommandLine_cline_v_def") THEN
   RFS[ARITH_ss; UNIT_TYPE_def] THEN RVEQ_TAC THEN
   xmatch THEN
@@ -358,23 +317,23 @@ let CommandLine_cline_spec = prove
     MATCH_GOALSUB_ABBREV_TAC "cf_FFI_part s u ns" THEN
     MAP_EVERY QEXISTS_TAC ["set_sep_emp"; "s"; "u"; "ns"; "events"] THEN
     xsimpl THEN
-    BASP2AUX_CL_UNABBREV_TAC ["s"; "u"; "ns"] THEN RFS[ARITH_ss] THEN
+    UNABBREV_ALL_TAC THEN RFS[ARITH_ss] THEN
     RFS[ARITH_ss; mk_ffi_next_def; ffi_get_arg_count_def; GSYM encode_list_def] THEN
     RFS[ARITH_ss; wfcl_def] THEN xsimpl THEN
-    MATCH_GOALSUB_ABBREV_TAC "cf_FFI_part _ _ _ new_events" THEN
+    QPAT_ABBREV_TAC "new_events = APPEND events _" THEN
     QEXISTS_TAC "new_events" THEN xsimpl;
     ALL_TAC] THEN
   xlet_auto THENL [xsimpl; ALL_TAC] THEN
   xlet_auto THENL [xcon THEN xsimpl; ALL_TAC] THEN
-  CONV_TAC (RATOR_CONV (RAND_CONV
-    (CAKE_SIMP_CONV [cl_ffi_part_def; cf_IOx_def; cf_IO_def]))) THEN
-  xpull THEN
+  QPAT_ABBREV_TAC "Q = (POSTv) _" THEN
+  SIMP[cl_ffi_part_def; cf_IOx_def; cf_IO_def] THEN
+  xpull THEN QUNABBREV_TAC "Q" THEN
   xapp THEN
   RFS[ARITH_ss; COMMANDLINE_def; cl_ffi_part_def; cf_IOx_def; cf_IO_def] THEN
   xsimpl THEN RFS[ARITH_ss; PULL_EXISTS] THEN
-  BASP2AUX_GEN_EXISTS_TAC "x" "events" THEN xsimpl THEN
+  GEN_EXISTS_TAC "x" "events" THEN xsimpl THEN
   QBY "LENGTH (cl:mlstring list) <= LENGTH cl" (RFS[ARITH_ss]) THEN
-  cfTacticsLib_asm_exists_tac THEN RFS[ARITH_ss] THEN xsimpl THEN
+  ASM_EXISTS_TAC THEN RFS[ARITH_ss] THEN xsimpl THEN
   QBY "DROP (LENGTH cl) (cl:mlstring list) = []" (RFS[ARITH_ss; DROP_NIL]) THEN
   ASM_REWRITE_TAC[] THEN
   RFS[ARITH_ss; LIST_TYPE_def] THEN
@@ -387,9 +346,9 @@ let _ = cf_save_spec "CommandLineProof" "CommandLine_cline_spec" CommandLine_cli
 let hd_v_thm = tr_fetch "hd_v_thm";;
 let mlstring_hd_v_thm = INST_TYPE [`:mlstring`,`:A`] hd_v_thm;;
 
-(* HOL4 lines 268-281; the kit's simpset does not rewrite values of type :1 *)
-(* to one (HOL4's one[simp]): ?u. UNIT_TYPE u uv,                           *)
-(* which HOL4's rw [] \\ fs [] closes, is closed from the assumption        *)
+(* HOL4 lines 268-281; ?u. UNIT_TYPE u uv, which HOL4's rw [] \\ fs []       *)
+(* closes (one[simp]: values of type :1 are one, as in the kit's simpset),   *)
+(* is closed from the assumption                                             *)
 let CommandLine_name_spec = prove
  (`UNIT_TYPE u uv ==>
    cfApp_app (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list))

@@ -385,7 +385,13 @@ let PITRAUX_IMP_WHILE_TAC =
     DISCH_THEN(X_CHOOSE_TAC `k3:num`) THEN
     QEXISTS_TAC "SUC k3" THEN ONCE_REWRITE_TAC[pan_evaluate_def] THEN
     PITRAUX_BIND_TAC THEN RFS[pan_eval_upd_clock_eq; pan_dec_clock_def; SUC_SUB1] THEN
-    GVS[]];;
+    GVS[];
+    (* a run that times out: the goal is F, refuted by the body's induction *)
+    (* hypothesis or by the loop's (the tactics above find no existential)  *)
+    FS[] THEN NO_TAC;
+    PITRAUX_SUBRUN_TAC `While a0 a1:(A)panLang_prog` (Some `t1:(A,B)pan_state`) THEN
+    FIRST_X_ASSUM(X_CHOOSE_THEN `k2:num` (X_CHOOSE_THEN `t2:(A,B)pan_state`
+      STRIP_ASSUME_TAC)) THEN FS[]];;
 
 (* PITRAUX_SUBRUN_TAC for the sub-run on a program other than q0, at the  *)
 (* state x of its pan_itreeSem_bst x                                       *)
@@ -1337,7 +1343,7 @@ let PITRAUX_ttrace_nil = prove
         (ffi_outcome+byte list)+((A)pan_result)option#(A)bstate)itree` STRIP_ASSUME_TAC)) THEN
   FIRST_X_ASSUM(MP_TAC o ONCE_REWRITE_RULE[LUNFOLD] o check (fun th -> is_eq (concl th) &&
     (try fst(dest_const(fst(strip_comb(lhs(concl th))))) = "LCONS" with Failure _ -> false))) THEN
-  EXPAND_TAC "ff" THEN CONV_TAC(DEPTH_CONV BETA_CONV) THEN REWRITE_TAC[pair_CASE] THEN
+  QUNABBREV_TAC "ff" THEN CONV_TAC(DEPTH_CONV BETA_CONV) THEN REWRITE_TAC[pair_CASE] THEN
   QCASES_ON "Y" THEN TRY(RENAME1 "Vis e0 g0" THEN PAIR_CASES_ON `e0:ev`) THEN SIMP[] THEN
   REPEAT(CASE_TAC ORELSE COND_CASES_TAC) THEN SIMP[] THEN
   PITRAUX_NIL_STEP_TAC);;

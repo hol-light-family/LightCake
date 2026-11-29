@@ -42,8 +42,8 @@
 (*   files (HOL4's names), seen only from files that load the registering    *)
 (*   file (HOL4: the ancestry), cf_save_local_spec for HOL4's [local] specs  *)
 (*   (seen only from the files of the same theory), and the translator's     *)
-(*   certificates (get_v_thms (), theory the translation that defined the    *)
-(*   value, name NAME_v_thm).                                                *)
+(*   saved certificates NAME_v_thm of every translation (theory) that the    *)
+(*   current file loads (ml_translatorLib's tr_saved_thms_thy).              *)
 (* - The printers of hide_environments print (...), not HOL4's (U+2026).     *)
 (* - HOL4's ERR is cfTacticsLib_ERR (a Failure); HOL4's cf_defs is           *)
 (*   cfTacticsLib_cf_defs (cf_p2.ml binds cf_defs); CF_spec is Cf_spec.       *)
@@ -87,11 +87,13 @@ let cfTacticsLib_ERR (orig:string) (msg:string) = Failure ("cfTacticsLib." ^ ori
 
 (* HOL4's srw_ss has wordsTheory's SHIFT_ZERO (w << 0 = w) and              *)
 (* integerTheory's INT_INJ (&m = &n <=> m = n) and INT_LE (&m <= &n <=>     *)
-(* m <= n), the kit's simpset not (ml_WORD of a byte is Litv (Word8 (w2w w  *)
-(* << 0)) in both, HOL4's fs [WORD_def] removes the shift; xsimpl's simp     *)
-(* turns ml_NUM n (Litv (IntLit 0)) into 0 = n with INT_INJ).  Registered    *)
-(* here for the files that load the CF tactics (the spec files), a          *)
-(* CF-local simpset addition (WORD_SHL_ZERO, INT_OF_NUM_EQ, INT_OF_NUM_LE).  *)
+(* m <= n) (ml_WORD of a byte is Litv (Word8 (w2w w << 0)) in both, HOL4's  *)
+(* fs [WORD_def] removes the shift; xsimpl's simp turns ml_NUM n (Litv      *)
+(* (IntLit 0)) into 0 = n with INT_INJ).  In HOL4 mode the kit's default    *)
+(* simpset has the same rewrites (WORD_SHL_ZERO, INT_OF_NUM_EQ,             *)
+(* INT_OF_NUM_LE); this registration, for the files that load the CF        *)
+(* tactics, keeps the kit's legacy mode (cake_with_legacy_kit) equal to     *)
+(* release 015, which had them from here.                                    *)
 let _ = cake_add_simps [WORD_SHL_ZERO; INT_OF_NUM_EQ; INT_OF_NUM_LE];;
 
 (* ------------------------------------------------------------------------- *)
@@ -102,30 +104,8 @@ let _ = cake_add_simps [WORD_SHL_ZERO; INT_OF_NUM_EQ; INT_OF_NUM_LE];;
 let cfTacticsLib_DEPTH_CONV (c:conv) = DEPTH_CONV (CHANGED_CONV c);;
 let cfTacticsLib_REPEATC (c:conv) = REPEATC (CHANGED_CONV c);;
 
-(* HOL4 STRIP_QUANT_CONV: c under the outer quantifiers of one kind *)
-let cfTacticsLib_STRIP_QUANT_CONV (c:conv) tm =
-  let kind t =
-    if is_forall t then 1 else if is_exists t then 2
-    else if is_uexists t then 3 else if is_select t then 4 else 0 in
-  let k = kind tm in
-  if k = 0 then c tm else
-  let rec go t = if kind t = k then BINDER_CONV go t else c t in
-  go tm;;
-
-(* HOL4 QUANT_CONV: c on the body of one quantifier *)
-let cfTacticsLib_QUANT_CONV (c:conv) = BINDER_CONV c;;
-
-(* HOL4 FORK_CONV (c1, c2) on f x y *)
-let cfTacticsLib_FORK_CONV ((c1:conv),(c2:conv)) = COMB2_CONV (RAND_CONV c1) c2;;
-
-(* HOL4 LHS_CONV, RHS_CONV *)
-let cfTacticsLib_LHS_CONV (c:conv) tm =
-  if is_eq tm then LAND_CONV c tm else failwith "LHS_CONV: not an equality";;
-let cfTacticsLib_RHS_CONV (c:conv) tm =
-  if is_eq tm then RAND_CONV c tm else failwith "RHS_CONV: not an equality";;
-
-(* HOL4 HO_REWR_CONV *)
-let cfTacticsLib_HO_REWR_CONV (th:thm) = GEN_REWRITE_CONV I [th];;
+(* HOL4's STRIP_QUANT_CONV, QUANT_CONV, FORK_CONV, LHS_CONV, RHS_CONV,       *)
+(* HO_REWR_CONV and Tactical.REVERSE (REVERSE_TAC) are the kit's            *)
 
 (* tac1 THEN1 tac2 (HOL4): tac2 must solve the first goal of tac1 *)
 let cfTacticsLib_THEN1 (tac1:tactic) (tac2:tactic) : tactic = fun g ->
@@ -140,10 +120,6 @@ let cfTacticsLib_THEN_FIRST (tac1:tactic) (tac2:tactic) : tactic = fun g ->
   match gls with
     [] -> failwith "NTH_GOAL: no nth subgoal in list"
   | _::rest -> ((fun _ -> gs) THENL (tac2 :: map (fun _ -> ALL_TAC) rest)) g;;
-
-(* HOL4 Tactical.REVERSE: the goals of tac in reverse order *)
-let cfTacticsLib_REVERSE (tac:tactic) : tactic = fun g ->
-  let (m,gls,j) = tac g in (m, rev gls, fun i ths -> j i (rev ths));;
 
 (* HOL4 qx_gen_tac: the bound variable renamed as given.  HOL4's X_GEN_TAC *)
 (* checks the goal's terms (assumptions and conclusion); HOL Light's also  *)
@@ -169,9 +145,14 @@ let cfTacticsLib_qx_gen_tac (qname:string) : tactic = fun (_,w as g) ->
 (* and CONSEQ_HO_REWRITE_TAC (xcases) are hol4/ConseqConv.ml's.             *)
 
 (* HOL4 asm_exists_tac: first_assum (match_exists_tac o concl), the first    *)
-(* conjunct of the body matched (part_match_exists_tac (hd o strip_conj))    *)
+(* conjunct of the body matched (part_match_exists_tac (hd o strip_conj));  *)
+(* the kit's kit_hol4_asm_exists_tac differs only in the matcher (here HOL   *)
+(* Light's term_match), kept for the fidelity to release 015                 *)
 let cfTacticsLib_asm_exists_tac : tactic =
   FIRST_ASSUM (cfTacticsBaseLib_part_match_exists_tac (fun b -> hd (conjuncts b)) o concl);;
+
+(* the CF-local name of the kit's REVERSE_TAC (used by the basis proofs)    *)
+let cfTacticsLib_REVERSE = REVERSE_TAC;;
 
 (* HOL4 full_simp_tac std_ss (bool_ss), newest assumption first *)
 let cfTacticsLib_std_full_simp_tac (thl:thm list) = cfHeapsBaseLib_full_simp_tac thl;;
@@ -495,13 +476,13 @@ let xlet_tm (c:term) : tactic = fun g ->
 (* ------------------------------------------------------------------------- *)
 
 let reduce_spec_conv : conv =
-  cfTacticsLib_STRIP_QUANT_CONV (LAND_CONV eval) THENC
+  STRIP_QUANT_CONV (LAND_CONV eval) THENC
   simp_conv [LENGTH_EQ_NUM_compute; PULL_EXISTS];;
 
 let reduce_curried_conv : conv = RATOR_CONV (RAND_CONV eval);;
 
 let fun_reduce_conv : conv =
-  cfTacticsLib_QUANT_CONV (
+  QUANT_CONV (
     LAND_CONV (
       LAND_CONV reduce_curried_conv THENC
       RAND_CONV reduce_spec_conv
@@ -526,7 +507,7 @@ let fun_rec_reduce_conv : conv =
     eval THENC simp_conv [LENGTH_EQ_NUM_compute; PULL_EXISTS] in
   let lpp_pat = cfTacticsLib_pat "letrec_pull_params" 1 in
   simp_conv [] THENC
-  cfTacticsLib_QUANT_CONV (
+  QUANT_CONV (
     LAND_CONV reduce_length THENC
     RAND_CONV (
       LAND_CONV eval THENC
@@ -534,7 +515,7 @@ let fun_rec_reduce_conv : conv =
     )
   ) THENC
   simp_conv [PULL_EXISTS] THENC
-  cfTacticsLib_QUANT_CONV fun_rec_aux_unfold_conv;;
+  QUANT_CONV fun_rec_aux_unfold_conv;;
 
 let xfun_norec_core : tactic =
   head_unfold cf_fun_def THEN
@@ -567,7 +548,7 @@ let xfun_spec (qname:string) (qspec:string) : tactic =
      let curried_th,spec_th = CONJ_PAIR th in
      let spec_th = simp_spec spec_th in
      ASSUME_TAC curried_th THEN
-     cfTacticsLib_REVERSE (QSUFF_TAC qspec) THENL [
+     REVERSE_TAC (QSUFF_TAC qspec) THENL [
        ASSUME_TAC spec_th;
        cfTacticsLib_STRIP_TAC
      ]))
@@ -721,21 +702,26 @@ let cfTacticsLib_thy_visible (thy:string) =
     (kit_closure_set key) false;;
 
 (* the translator's saved certificates NAME_v_thm of a value constant (HOL4: *)
-(* the theorems save_thm'd by the translation that defined the value, which *)
-(* DB.matchp finds; not the raw certificates of get_v_thms, which some       *)
-(* translations rewrite before saving them): (theory, name, theorem)        *)
+(* the theorems save_thm'd by the translations, which DB.matchp finds in    *)
+(* every theory of the ancestry; not the raw certificates of get_v_thms,    *)
+(* which some translations rewrite before saving them): every save of       *)
+(* ml_translatorLib's tr_saved_thms_thy (theory, name) whose certificate is *)
+(* about the value and whose theory is visible from the current file, as   *)
+(* (theory, name, theorem), by theory and name.  The table by name alone    *)
+(* (tr_saved_thms) has the newest save of each name only: there a later     *)
+(* translation's save of a name (SetProg's map_1_v_thm) hides an earlier    *)
+(* theory's (ListProg's map_1_v_thm), where HOL4 keeps both                 *)
 let cfTacticsLib_translator_specs (f:term) =
-  let fname = fst (dest_const f) in
-  let thy = try Hashtbl.find ml_prog_abbrev_theory fname with Not_found -> "" in
-  if not (cfTacticsLib_thy_visible thy) then [] else
-  Hashtbl.fold (fun name th acc ->
+  let l = Hashtbl.fold (fun (thy,name) th acc ->
       let ln = String.length name in
       if ln > 6 && String.sub name (ln - 6) 6 = "_v_thm" &&
-         (try rand (snd (splitlist dest_imp (concl th))) = f with Failure _ -> false)
+         (try rand (snd (splitlist dest_imp (concl th))) = f with Failure _ -> false) &&
+         cfTacticsLib_thy_visible thy
       then
         let th' = DISCH_ALL th in
         if is_arrow_spec_for f (concl th') then (thy, name, th') :: acc else acc
-      else acc) tr_saved_thms [];;
+      else acc) tr_saved_thms_thy [] in
+  List.sort (fun (t1,n1,_) (t2,n2,_) -> compare (t1,n1) (t2,n2)) l;;
 
 (* HOL4 DB.matchp P [] lists the theories in Symtab order (case-sensitive   *)
 (* theory names), within a theory the theorems by lower-cased name (the     *)
@@ -798,8 +784,8 @@ let unfolded_app_reduce_conv : conv =
     if tm = `F` then raise (cfTacticsLib_ERR "xapp" msg) else ALL_CONV tm in
   let fname_lookup_reduce_conv = reduce_conv THENC fail_if_F_conv "Unbound function" in
   let args_lookup_reduce_conv = reduce_conv THENC fail_if_F_conv "Unbound argument(s)" in
-  cfTacticsLib_STRIP_QUANT_CONV (
-    cfTacticsLib_FORK_CONV (
+  STRIP_QUANT_CONV (
+    FORK_CONV (
       fname_lookup_reduce_conv,
       LAND_CONV args_lookup_reduce_conv
     )
@@ -890,7 +876,7 @@ let rec cfTacticsLib_last_conj_conv (c:conv) (tm:term) =
   if is_conj tm then RAND_CONV (cfTacticsLib_last_conj_conv c) tm else c tm;;
 
 let cfTacticsLib_log_cascade_conv : conv =
-  cfTacticsLib_STRIP_QUANT_CONV
+  STRIP_QUANT_CONV
     (cfTacticsLib_last_conj_conv (TRY_CONV (REWR_CONV CFT2AUX_LOG_CASCADE)));;
 
 let xlog_base : tactic =
@@ -921,19 +907,19 @@ let xif = xif_base;;
 
 let rec clean_cases_conv tm =
   let cond_conv =
-    cfTacticsLib_HO_REWR_CONV exists_v_of_pat_norest_length THENC
-    cfTacticsLib_STRIP_QUANT_CONV (LAND_CONV (cfTacticsLib_RHS_CONV eval)) THENC
-    cfTacticsLib_STRIP_QUANT_CONV (RAND_CONV (LAND_CONV (cfTacticsLib_RHS_CONV eval))) THENC
+    HO_REWR_CONV exists_v_of_pat_norest_length THENC
+    STRIP_QUANT_CONV (LAND_CONV (RHS_CONV eval)) THENC
+    STRIP_QUANT_CONV (RAND_CONV (LAND_CONV (RHS_CONV eval))) THENC
     cfTacticsLib_xmatch_simp_conv [LENGTH_EQ_NUM_compute; PULL_EXISTS] THENC
-    cfTacticsLib_STRIP_QUANT_CONV
-      (cfTacticsLib_LHS_CONV eval THENC cfTacticsLib_xmatch_simp_conv [option_CLAUSES]) in
+    STRIP_QUANT_CONV
+      (LHS_CONV eval THENC cfTacticsLib_xmatch_simp_conv [option_CLAUSES]) in
   let then_conv =
-    cfTacticsLib_HO_REWR_CONV forall_v_of_pat_norest_length THENC
-    cfTacticsLib_STRIP_QUANT_CONV (LAND_CONV (cfTacticsLib_RHS_CONV eval)) THENC
-    cfTacticsLib_STRIP_QUANT_CONV (RAND_CONV (LAND_CONV (cfTacticsLib_RHS_CONV eval))) THENC
+    HO_REWR_CONV forall_v_of_pat_norest_length THENC
+    STRIP_QUANT_CONV (LAND_CONV (RHS_CONV eval)) THENC
+    STRIP_QUANT_CONV (RAND_CONV (LAND_CONV (RHS_CONV eval))) THENC
     cfTacticsLib_xmatch_simp_conv [LENGTH_EQ_NUM_compute; PULL_EXISTS] THENC
-    cfTacticsLib_STRIP_QUANT_CONV
-      (LAND_CONV (cfTacticsLib_LHS_CONV eval) THENC
+    STRIP_QUANT_CONV
+      (LAND_CONV (LHS_CONV eval) THENC
        cfTacticsLib_xmatch_simp_conv [option_CLAUSES]) in
   let else_conv =
     TRY_CONV (LAND_CONV clean_cases_conv ORELSEC
@@ -954,7 +940,7 @@ let validate_pat_conv tm =
     RAND_CONV eval THENC
     LAND_CONV (REWR_CONV pat_typechecks_def) THENC
     eval in
-  let conv' = cfTacticsLib_QUANT_CONV conv THENC cfTacticsLib_xmatch_simp_conv [] in
+  let conv' = QUANT_CONV conv THENC cfTacticsLib_xmatch_simp_conv [] in
   let th = conv' tm in
   if rhs (concl th) = `T` then th else failwith "validate_pat_conv";;
 

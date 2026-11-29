@@ -1528,7 +1528,7 @@ let pan_itreeSem_Skip_loop_spin = prove
   REWRITE_TAC[itree_evaluate_def; mrec_Skip_loop_spin; LET_DEF; LET_END_DEF] THEN
   CONV_TAC(DEPTH_CONV BETA_CONV) THEN
   MATCH_GOALSUB_ABBREV_TAC "itree_unfold uf itree_spin" THEN
-  QBY "!u. uf (Tau u) = Tau' u" (EXPAND_TAC "uf" THEN SIMP[]) THEN
+  QBY "!u. uf (Tau u) = Tau' u" (QUNABBREV_TAC "uf" THEN SIMP[]) THEN
   QBY "itree_unfold uf itree_spin = Tau (itree_unfold uf itree_spin)"
     (GEN_REWRITE_TAC (LAND_CONV o RAND_CONV) [spin] THEN
      GEN_REWRITE_TAC LAND_CONV [itree_unfold] THEN SIMP[]) THEN

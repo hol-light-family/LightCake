@@ -215,8 +215,6 @@ let lift_exps_thm = prove
       SIMP[clos_evaluate_def; clos_do_app_def] THEN
       RULE_ASSUM_TAC(REWRITE_RULE[GSYM APPEND_ASSOC]) THEN
       ASM_REWRITE_TAC[GSYM APPEND_ASSOC] THEN SIMP[];
-      ASM_MESON_TAC[];
-      ASM_MESON_TAC[];
       IMP_RES_TAC lift_exps_acc THEN GVS[clos_evaluate_APPEND]]]);;
 
 (* HOL4: lift_exps_Let *)
@@ -683,7 +681,7 @@ let lift_exps_red_rel = prove
   CLOSP2AUX_OP_LIFT_EXPS_TAC THEN IMP_RES_TAC lift_exps_acc THEN
   GVS[ARITH_ss; DROP_APPEND1; DROP_APPEND2; DROP_LENGTH_APPEND; DROP_0] THENL
    [SIMP[red_rel_nil];
-    ASM_EXISTS_TAC THEN MATCH_MP_TAC IMP_red_rel_cons THEN GVS[dont_lift_thm] THEN
+    ASM_EXISTS_SEARCH_TAC THEN MATCH_MP_TAC IMP_red_rel_cons THEN GVS[dont_lift_thm] THEN
     CLOSP2AUX_OP_RED_TAC;
     ASM_MESON_TAC[IMP_red_rel_cons_1];
     GVS[dest_Op_thm; dest_Cons_thm] THEN
@@ -696,7 +694,7 @@ let eq_direct_red_rel = prove
   GVS([eq_direct_def; eq_direct_const_def; eq_direct_constant_def; eq_direct_nil_def;
        MakeBool_def; dest_Op_Nil_thm; dest_Const_thm; dest_Constant_thm; dest_Cons_thm] @
       all_case_eqs()) THEN
-  IRULE_AT (Pos last) red_rel_Op THEN SIMP[MEM] THEN IRULE_AT (Pos last) red_rel_refl THEN
+  IRULE_AT (Pos last) red_rel_Op THEN SIMP[MEM] THEN IRULE_AT (Pos hd) red_rel_refl THEN
   FIRST [MATCH_MP_TAC IMP_red_rel_cons_1; MATCH_MP_TAC IMP_red_rel_cons] THEN
   CLOSP2AUX_OP_RED_TAC);;
 
@@ -718,10 +716,10 @@ let red_rel_exists = prove
      [(* eq_any *)
       GVS([eq_any_def] @ all_case_eqs()) THEN IMP_RES_TAC lift_exps_simple_exp THEN
       IMP_RES_TAC lift_exps_red_rel THEN FS[ALL; LENGTH; DROP_0] THEN
-      IRULE_AT (Pos hd) red_rel_Op THEN SIMP[MEM] THEN ASM_EXISTS_TAC THEN
+      IRULE_AT (Pos hd) red_rel_Op THEN SIMP[MEM] THEN ASM_EXISTS_SEARCH_TAC THEN
       MATCH_MP_TAC red_rel_Let THEN SIMP[red_rel_eq_pure];
       (* eq_direct *)
-      IMP_RES_TAC eq_direct_red_rel THEN ASM_EXISTS_TAC THEN IRULE red_rel_Op THEN SIMP[MEM]];
+      IMP_RES_TAC eq_direct_red_rel THEN ASM_EXISTS_SEARCH_TAC THEN IRULE red_rel_Op THEN SIMP[MEM]];
     (* two integer constants: int_op *)
     GVS([dest_Op_Consts_def; dest_Op_Nil_thm; dest_Const_thm] @ all_case_eqs()) THEN
     GVS([clos_op_int_op_def; MakeInt_def; MakeBool_def] @ all_case_eqs()) THEN

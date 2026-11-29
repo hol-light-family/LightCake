@@ -418,10 +418,7 @@ let bind_dbINST_no_dbVar = prove
      (!x ty. ~dbVFREE_IN (dbVar x ty) dbtm)
      ==> hol_bind v n (dbINST tyin dbtm) = dbINST tyin dbtm`,
   MATCH_MP_TAC dbterm_INDUCT THEN SIMP[dbINST_def; hol_bind_def; dbVFREE_IN_def] THEN
-  REPEAT STRIP_TAC THENL
-   [ASM_MESON_TAC[];
-    ASM_MESON_TAC[];
-    ASM_MESON_TAC[]]);;
+  REPEAT STRIP_TAC THEN ASM_MESON_TAC[]);;
 
 let db_esubst_tm_bind = prove
  (`!tm v n sigma.
@@ -549,7 +546,7 @@ let CLITAUX_esubst_tm_Const = prove
     QSPECL_THEN ["ty_esubst (s,th) y"; "TYPE_SUBST i (ty_esubst (s,th) y)"]
       MP_TAC match_type_complete THEN
     ASM_REWRITE_TAC[distinctness "option"] THEN MESON_TAC[];
-    DISJ2_TAC THEN QEXISTS_TAC "a'" THEN QEXISTS_TAC "x" THEN REWRITE_TAC[] THEN
+    DISJ2_TAC THEN QEXISTS_TAC "a" THEN QEXISTS_TAC "x" THEN REWRITE_TAC[] THEN
     QPAT_X_ASSUM "esubsts_ok _ _" (MP_TAC o REWRITE_RULE[esubsts_ok_def]) THEN
     STRIP_TAC THEN
     QPAT_X_ASSUM "!tmnm. tmnm IN FDOM th ==> _" (MP_TAC o SPEC `n:mlstring`) THEN

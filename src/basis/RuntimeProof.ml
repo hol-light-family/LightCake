@@ -56,23 +56,10 @@ let RUNTIME_FFI_part_hprop = prove
 (* HOL4: val st = get_ml_prog_state () (for the CF tactics of the specs);   *)
 (* here get_ml_prog_state () at each use (as in MarshallingProg_part2.ml)   *)
 
-(* HOL4 unabbrev_all_tac (the kit has none) for the abbreviations t = v of  *)
-(* the kit's MATCH_GOALSUB_ABBREV_TAC (HOL4: Abbrev (v = t)): v is replaced *)
-(* by t in the goal and the assumptions, and t = v is dropped.  The same    *)
-(* tactic is BASP2AUX_CL_UNABBREV_TAC of CommandLineProof.ml (the two files *)
-(* do not need each other)                                                   *)
-let BASP2AUX_RT_UNABBREV_TAC (names:string list) : tactic =
-  REPEAT (FIRST_X_ASSUM (SUBST_ALL_TAC o SYM o
-    check (fun th -> let c = concl th in is_eq c && is_var (rhs c) &&
-                     mem (fst (dest_var (rhs c))) names)));;
-
-(* HOL4 lines 32-76.  Kit steps for HOL4's: qpat_abbrev_tac (Q = $POSTf _) *)
-(* \\ simp [..] is the simp on the precondition only; qpat_abbrev_tac       *)
-(* (H = one _) has no counterpart: H is written out in the terms below (the *)
-(* kit's RW and RFS take an abbreviation equation as a plain equation);     *)
-(* EVAL_TAC is INT_ARITH_TAC and REWRITE_TAC [ONE; REPLICATE] after         *)
-(* app_aw8alloc_def (0 <= &1 and REPLICATE 1 x) and eval_tac for the two    *)
-(* conjuncts after the witnesses.                                            *)
+(* HOL4 lines 32-76, step by step.  HOL4's EVAL_TAC (the kit has none) is    *)
+(* INT_ARITH_TAC and REWRITE_TAC [ONE; REPLICATE] after app_aw8alloc_def     *)
+(* (0 <= &1 and REPLICATE 1 x), and eval_tac for the two conjuncts after the *)
+(* witnesses; reverse conj_tac >- t is CONJ_TAC THENL [ALL_TAC; t].          *)
 let RuntimeProof_Runtime_exit_spec = prove
  (`ml_INT i iv ==>
    cfApp_app (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list))
@@ -80,28 +67,21 @@ let RuntimeProof_Runtime_exit_spec = prove
      RUNTIME
      (POSTf n. \c b. RUNTIME STAR
                      set_sep_cond (n = implode "exit" /\ c = [] /\ b = [iword i]))`,
-  CONV_TAC (RAND_CONV (RATOR_CONV (RAND_CONV
-    (CAKE_SIMP_CONV [RUNTIME_def; runtime_ffi_part_def; cf_IOx_def; cf_IO_def])))) THEN
-  xpull THEN
+  QPAT_ABBREV_TAC "Q = (POSTf) _" THEN
+  SIMP[RUNTIME_def; runtime_ffi_part_def; cf_IOx_def; cf_IO_def] THEN
+  xpull THEN QPAT_ABBREV_TAC "H = set_sep_one _" THEN
   xcf "Runtime.exit" (get_ml_prog_state ()) THEN
-  xlet "POSTv wv. set_sep_cond (ml_WORD ((iword i):byte) wv) STAR
-          set_sep_one (cf_FFI_part (runtimeFFI_encode one)
-            (mk_ffi_next (runtimeFFI_encode,runtimeFFI_decode,[implode \"exit\",ffi_exit]))
-            [implode \"exit\"] events)" THENL
+  xlet "POSTv wv. set_sep_cond (ml_WORD ((iword i):byte) wv) STAR H" THENL
    [SIMP[ARITH_ss; cf_wordFromInt_W8_def; app_wordFromInt_W8_def] THEN
     IRULE local_elim THEN reduce_tac THEN RFS[ARITH_ss; ml_INT_def] THEN xsimpl;
     ALL_TAC] THEN
-  xlet "POSTv loc. set_sep_one (cf_FFI_part (runtimeFFI_encode one)
-            (mk_ffi_next (runtimeFFI_encode,runtimeFFI_decode,[implode \"exit\",ffi_exit]))
-            [implode \"exit\"] events) STAR cf_W8ARRAY loc [iword i]" THENL
+  xlet "POSTv loc. H STAR cf_W8ARRAY loc [iword i]" THENL
    [SIMP[ARITH_ss; cf_aw8alloc_def] THEN IRULE local_elim THEN reduce_tac THEN
     RFS[ARITH_ss; ml_WORD_def] THEN SIMP[ARITH_ss; app_aw8alloc_def] THEN xsimpl THEN
     CONJ_TAC THENL [INT_ARITH_TAC; REWRITE_TAC[ONE; REPLICATE]];
     ALL_TAC] THEN
   SIMP[ARITH_ss; cf_ffi_def; cf_local_def] THEN RW[ARITH_ss] THEN
-  QEXISTS_TAC "set_sep_one (cf_FFI_part (runtimeFFI_encode one)
-            (mk_ffi_next (runtimeFFI_encode,runtimeFFI_decode,[implode \"exit\",ffi_exit]))
-            [implode \"exit\"] events) STAR cf_W8ARRAY loc [iword i]" THEN
+  QEXISTS_TAC "H STAR cf_W8ARRAY loc [iword i]" THEN
   QEXISTS_TAC "set_sep_emp" THEN SIMP[ARITH_ss; app_ffi_def] THEN
   SIMP[ARITH_ss; GSYM PULL_EXISTS] THEN
   CONJ_TAC THENL
@@ -110,15 +90,14 @@ let RuntimeProof_Runtime_exit_spec = prove
   QEXISTS_TAC "POSTf n. (\\c b. RUNTIME STAR
                  set_sep_cond (n = implode \"exit\" /\\ c = [] /\\ b = [iword i]) STAR
                  (SEP_EXISTS loc. cf_W8ARRAY loc [iword i]))" THEN
-  (* HOL4 reverse conj_tac >- (unabbrev_all_tac \\ xsimpl): no abbreviation *)
-  CONJ_TAC THENL [ALL_TAC; xsimpl] THEN
+  CONJ_TAC THENL [ALL_TAC; UNABBREV_ALL_TAC THEN xsimpl] THEN
   RFS[ARITH_ss; RUNTIME_def; runtime_ffi_part_def; cf_IOx_def; cf_IO_def] THEN
   xsimpl THEN
   MATCH_GOALSUB_ABBREV_TAC "cf_FFI_part s u ns" THEN
   MAP_EVERY QEXISTS_TAC ["loc"; "[]"; "[iword i]"; "set_sep_emp"; "s"; "u"; "ns"; "events"] THEN
   CONJ_TAC THENL [eval_tac; ALL_TAC] THEN
   CONJ_TAC THENL [eval_tac; ALL_TAC] THEN
-  BASP2AUX_RT_UNABBREV_TAC ["s"; "u"; "ns"] THEN
+  UNABBREV_ALL_TAC THEN
   RFS[ARITH_ss; mk_ffi_next_def; runtimeFFI_encode_def; runtimeFFI_decode_def; ffi_exit_def] THEN
   xsimpl THEN
   MAP_EVERY QEXISTS_TAC ["events"; "loc"] THEN

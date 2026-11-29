@@ -820,7 +820,7 @@ let ptree_loc_left_insert = prove
                     PARSE3AUX_merge_locs_LR];
     ALL_TAC] THEN
   CASES_ON `a1':((A,B,locs)parsetree)list` THEN CAKE_REWRITE_TAC[ptree_loc_def] THEN
-  CASES_ON `a1'':((A,B,locs)parsetree)list` THEN CAKE_REWRITE_TAC[ptree_loc_def] THEN
+  CASES_ON `a1:((A,B,locs)parsetree)list` THEN CAKE_REWRITE_TAC[ptree_loc_def] THEN
   USE_THEN "ih" (MP_TAC o SPECL [`a0':(A,B,locs)parsetree`; `a0'':(A,B,locs)parsetree`;
                                  `a0:(A,B,locs)parsetree`]) THEN
   REWRITE_TAC[] THEN

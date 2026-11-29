@@ -225,7 +225,7 @@ let BVLPROPSAUX_rt_sim = prove
                   RVEQ_TAC in
   let sz = type_size_def "bvl_exp" :: list_size :: ARITH_ss :: BVLPROPSAUX_dec_clock_clock ::
            size_aux_eqs "bvl_exp" in
-  let ih th = IMP_RES_TAC bvl_evaluate_clock THEN IMP_RES_TAC th THEN FS sz THEN
+  let ih th = IMP_RES_TAC bvl_evaluate_clock THEN IMP_RES_TAC_SINGLE th THEN FS sz THEN
               RES_TAC THEN RFS[] in
   let case thl f = DISCH_THEN (fun th -> STRIP_TAC THEN split thl THEN f th) in
   let fin0 = QEXISTS_TAC "0" THEN RFS[bvl_evaluate_def] in
@@ -251,7 +251,7 @@ let BVLPROPSAUX_rt_sim = prove
       QPAT_ASSUM "bvl_evaluate (_,_,bvl_dec_clock 1 _) = _" (IMP_RES_TAC o MATCH_MP_CURRIED th) THEN
       FS sz THEN RES_TAC THEN RFS[] THEN QEXISTS_TAC "(a0' + ck') + ck" THEN
       IMP_RES_TAC bvl_evaluate_add_clock THEN
-      RFS[bvl_evaluate_def; inc_clock_add; BVLPROPSAUX_dec_inc_ticks; ARITH_ss]]);
+      RFS[bvl_evaluate_def; inc_clock_add; BVLPROPSAUX_dec_inc_ticks] THEN RFS[ARITH_ss]]);
     (* Force *)
     case [bvl_evaluate_def] (fun th -> code THEN ih th THEN FIRST [fin0 THEN NO_TAC;
       QEXISTS_TAC "ck" THEN RFS[bvl_evaluate_def; bvl_dec_clock_1_inc_clock2]]);
@@ -628,7 +628,7 @@ let subspt_exp_rel = prove
    (fun th -> MESON_TAC[th]) THEN
   MATCH_MP_TAC bvl_inlineProof_exp_rel_ind THEN REPEAT STRIP_TAC THEN
   ONCE_REWRITE_TAC[bvl_inlineProof_exp_rel_cases] THEN RFS[subspt_lookup] THEN
-  RES_TAC THEN ASM_EXISTS_TAC THEN FS[]);;
+  RES_TAC THEN FS[] THEN ASM_MESON_TAC[]);;
 
 (* HOL4 [local val] tick_inline_all_acc (the let of HOL4 as FST and SND) *)
 let BVLPROPSAUX_tick_inline_all_acc = prove
@@ -754,7 +754,7 @@ let BVLPROPSAUX_exp_rel_swap_lemma = prove
               !y1. (!k. lookup k x1 = lookup k y1) ==> bvl_inlineProof_exp_rel y1 x2 x3`,
   MATCH_MP_TAC bvl_inlineProof_exp_rel_ind THEN REPEAT STRIP_TAC THEN
   ONCE_REWRITE_TAC[bvl_inlineProof_exp_rel_cases] THEN RES_TAC THEN RFS[] THEN
-  ASM_EXISTS_TAC THEN FS[]);;
+  ASM_MESON_TAC[]);;
 
 let exp_rel_swap = prove
  (`!x1 x2 x3 y1.
@@ -1002,8 +1002,7 @@ let BVLPROPSAUX_in_state_rel_install = prove
      [REPEAT STRIP_TAC THEN MATCH_MP_TAC BVLPROPSAUX_in_state_rel_cs THEN ASM_EXISTS_TAC THEN
       RFS[];
       IMP_RES_TAC subspt_domain_SUBSET THEN RFS[] THEN ASM SET_TAC[]];
-    RES_TAC THEN FS[] THEN MATCH_MP_TAC subspt_exp_rel THEN ASM_EXISTS_TAC THEN
-    REWRITE_TAC[subspt_union]]);;
+    RES_TAC THEN FS[] THEN MATCH_MP_TAC subspt_exp_rel THEN ASM_MESON_TAC[subspt_union]]);;
 
 (* local helper: a successful Install under the inlining relation *)
 let BVLPROPSAUX_in_do_install = prove

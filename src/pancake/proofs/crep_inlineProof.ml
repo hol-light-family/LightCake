@@ -127,7 +127,7 @@ let eval_original_extend_locals = prove
   ONCE_REWRITE_TAC[crep_eval_def] THEN DISCH_TAC THEN
   GVS(crep_mem_load_def :: SUBMAP_FLOOKUP_EQN :: all_case_eqs()) THEN
   RES_TAC THEN ASM_REWRITE_TAC[] THEN
-  ASM_EXISTS_TAC THEN MATCH_MP_TAC PCINLAUX_OPT_MMAP_SOME_IMP THEN
+  ASM_EXISTS_SEARCH_TAC THEN MATCH_MP_TAC PCINLAUX_OPT_MMAP_SOME_IMP THEN
   ASM_EXISTS_TAC THEN ASM_MESON_TAC[]);;
 
 let eval_original_extend_locals_rel = prove
@@ -389,7 +389,7 @@ let PCINLAUX_SLS_DEC_TAC : tactic =
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN SIMP[] THEN
   QPAT_X_ASSUM "_ = s'" (SUBST_ALL_TAC o SYM) THEN CONJ_TAC THENL
    [FS[crep_inlineProof_state_rel_def]; ALL_TAC] THEN
-  MATCH_MP_TAC PCINLAUX_RES_CASE_MONO THEN ASM_EXISTS_TAC THEN
+  MATCH_MP_TAC PCINLAUX_RES_CASE_MONO THEN ASM_EXISTS_SEARCH_TAC THEN
   REWRITE_TAC[crep_inlineProof_locals_rel_def; locals_ext_rel_def] THEN
   DISCH_TAC THEN STRIP_TAC THEN SIMP[] THEN CONJ_TAC THENL
    [MATCH_MP_TAC PCINLAUX_res_var_SUBMAP THEN FS[crep_inlineProof_locals_rel_def]; ALL_TAC] THEN
@@ -554,7 +554,7 @@ let evaluate_state_locals_rel = prove
                | _ -> T)`,
   REPEAT STRIP_TAC THEN DRULE PCINLAUX_evaluate_state_locals_rel_strong THEN
   ASM_REWRITE_TAC[] THEN DISCH_THEN(QSPEC_THEN "t" MP_TAC) THEN ASM_REWRITE_TAC[] THEN
-  STRIP_TAC THEN ASM_EXISTS_TAC THEN MATCH_MP_TAC PCINLAUX_RES_CASE_MONO THEN
+  STRIP_TAC THEN ASM_EXISTS_SEARCH_TAC THEN MATCH_MP_TAC PCINLAUX_RES_CASE_MONO THEN
   ASM_EXISTS_TAC THEN SIMP[]);;
 
 (* HOL4's variable val (a word value) is value here: val is a constant     *)
@@ -650,7 +650,11 @@ let PCINLAUX_C_NHR_GEN : tactic =
       RW[] THEN GVS(all_case_eqs()) THEN NO_TAC) THEN
   TRY(FIRST_X_ASSUM(MP_TAC o SPEC `retv:((A)word_lab)list`) THEN REWRITE_TAC[] THEN
       RULE_ASSUM_TAC(REWRITE_RULE[DE_MORGAN_THM]) THEN ASM_REWRITE_TAC[] THEN
-      COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN NO_TAC);;
+      COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN NO_TAC) THEN
+  (* If: GVS has already used the induction hypothesis, leaving             *)
+  (* has_return (if c then c1 else c2) beside ~(has_return c1 \/ ..)        *)
+  TRY(FIRST_X_ASSUM(MP_TAC o REWRITE_RULE[COND_RAND] o check (is_cond o rand o concl)) THEN
+      RULE_ASSUM_TAC(REWRITE_RULE[DE_MORGAN_THM]) THEN ASM_REWRITE_TAC[COND_ID] THEN NO_TAC);;
 
 let not_has_return_not_evaluate_return' = prove
  (`!p (s:(A,FFI)crep_state) r s' retv.
@@ -878,7 +882,7 @@ let nested_decs_evaluate_sublocals_strong = prove
   MP_TAC(ISPECL [`p:(A)crep_prog`; `s:(A,FFI)crep_state`; `r:((A)crep_result)option`;
                  `t2:(A,FFI)crep_state`; `vs:num list`; `es:((A)crep_exp)list`;
                  `vals:((A)word_lab)list`] evaluate_nested_decs_locals_nested_res_var) THEN
-  ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_EXISTS_TAC THEN
+  ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_EXISTS_SEARCH_TAC THEN
   CONJ_TAC THENL [FS[crep_inlineProof_state_rel_def]; ALL_TAC] THEN
   SUBGOAL_THEN `FDOM (crep_state_locals (s':(A,FFI)crep_state)) =
                 FDOM (t |++ ZIP vs (vals:((A)word_lab)list))` ASSUME_TAC THENL
@@ -1329,7 +1333,7 @@ let arg_load_stronger = prove
   MP_TAC(SPEC_ALL arg_load_correct) THEN ASM_REWRITE_TAC[] THEN
   DISCH_THEN(X_CHOOSE_THEN `t1:(A,FFI)crep_state` STRIP_ASSUME_TAC) THEN
   EXISTS_TAC `t1:(A,FFI)crep_state` THEN ASM_REWRITE_TAC[] THEN
-  MATCH_MP_TAC PCINLAUX_RES_CASE_MONO THEN ASM_EXISTS_TAC THEN
+  MATCH_MP_TAC PCINLAUX_RES_CASE_MONO THEN ASM_EXISTS_SEARCH_TAC THEN
   DISCH_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   SUBGOAL_THEN `FDOM (crep_state_locals (s:(A,FFI)crep_state)) =
                 FDOM (crep_state_locals (t1:(A,FFI)crep_state))` ASSUME_TAC THENL
@@ -1384,7 +1388,7 @@ let eval_state_locals_same_code_fdom_same = prove
   RULE_ASSUM_TAC(REWRITE_RULE[state_rel_code_def; locals_strong_rel_def]) THEN
   GVS(crep_mem_load_def :: all_case_eqs()) THEN
   RES_TAC THEN ASM_REWRITE_TAC[] THEN
-  ASM_EXISTS_TAC THEN MATCH_MP_TAC PCINLAUX_OPT_MMAP_SOME_IMP THEN
+  ASM_EXISTS_SEARCH_TAC THEN MATCH_MP_TAC PCINLAUX_OPT_MMAP_SOME_IMP THEN
   ASM_EXISTS_TAC THEN ASM_MESON_TAC[]);;
 
 let code_inl_rel_def = cake_def
@@ -1675,7 +1679,7 @@ let opt_mmap_update_locals_not_vars_eval_eq = prove
      ~MEM n (FLAT (MAP var_cexp es)) /\ OPT_MMAP (crep_eval s) es = SOME vs
      ==> OPT_MMAP (crep_eval (crep_state_locals_fupd (combin_K (crep_state_locals s |+ (n,w))) s))
            es = SOME vs`,
-  REPEAT STRIP_TAC THEN MATCH_MP_TAC PCINLAUX_OPT_MMAP_SOME_IMP THEN ASM_EXISTS_TAC THEN
+  REPEAT STRIP_TAC THEN MATCH_MP_TAC PCINLAUX_OPT_MMAP_SOME_IMP THEN ASM_EXISTS_SEARCH_TAC THEN
   REPEAT STRIP_TAC THEN MATCH_MP_TAC crep_update_locals_not_vars_eval_eq THEN
   ASM_REWRITE_TAC[] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[MEM_FLAT; MEM_MAP]) THEN ASM_MESON_TAC[]);;
@@ -1741,8 +1745,8 @@ let PCINLAUX_C_TE_ID_TAC : tactic =
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `!retvs. ~(r = SOME (crepSem_Return retvs:(A)crep_result))` ASSUME_TAC THENL
    [GEN_TAC THEN MATCH_MP_TAC not_has_return_not_evaluate_return' THEN
-    ASM_EXISTS_TAC THEN ASM_REWRITE_TAC[has_return_def]; ALL_TAC] THEN
-  REWRITE_TAC[transform_eoc_def] THEN ASM_EXISTS_TAC THEN
+    ASM_EXISTS_SEARCH_TAC THEN ASM_REWRITE_TAC[has_return_def]; ALL_TAC] THEN
+  REWRITE_TAC[transform_eoc_def] THEN ASM_EXISTS_SEARCH_TAC THEN
   REWRITE_TAC[crep_inlineProof_state_rel_def; locals_strong_rel_def] THEN
   QCASES_ON "r" THEN SIMP[] THEN QCASES_ON "a" THEN FS[] THEN ASM_MESON_TAC[];;
 
@@ -1971,10 +1975,10 @@ let PCINLAUX_C_TE_CALL_TAC : tactic =
     (* no handler: transform_eoc is the identity *)
     STRIP_TAC THEN
   SUBGOAL_THEN `!retvs. ~(r = SOME (crepSem_Return retvs:(A)crep_result))` ASSUME_TAC THENL
-   [GEN_TAC THEN MATCH_MP_TAC not_has_return_not_evaluate_return' THEN ASM_EXISTS_TAC THEN
+   [GEN_TAC THEN MATCH_MP_TAC not_has_return_not_evaluate_return' THEN ASM_EXISTS_SEARCH_TAC THEN
     ASM_REWRITE_TAC[has_return_def] THEN SIMP[];
     ALL_TAC] THEN
-  TRY ASM_EXISTS_TAC THEN REWRITE_TAC[crep_inlineProof_state_rel_def; locals_strong_rel_def] THEN
+  TRY ASM_EXISTS_SEARCH_TAC THEN REWRITE_TAC[crep_inlineProof_state_rel_def; locals_strong_rel_def] THEN
   QCASES_ON "r" THEN SIMP[] THEN QCASES_ON "a" THEN FS[] THEN ASM_MESON_TAC[];
     (* a handler: transformed in the same way *)
     STRIP_TAC THEN
@@ -2071,8 +2075,8 @@ let PCINLAUX_C_TB_ID_TAC : tactic =
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `!retvs. ~(r = SOME (crepSem_Return retvs:(A)crep_result))` ASSUME_TAC THENL
    [GEN_TAC THEN MATCH_MP_TAC not_has_return_not_evaluate_return' THEN
-    ASM_EXISTS_TAC THEN ASM_REWRITE_TAC[has_return_def]; ALL_TAC] THEN
-  REWRITE_TAC[transform_branch_def] THEN ASM_EXISTS_TAC THEN
+    ASM_EXISTS_SEARCH_TAC THEN ASM_REWRITE_TAC[has_return_def]; ALL_TAC] THEN
+  REWRITE_TAC[transform_branch_def] THEN ASM_EXISTS_SEARCH_TAC THEN
   REWRITE_TAC[crep_inlineProof_state_rel_def; locals_strong_rel_def] THEN
   QCASES_ON "r" THEN SIMP[] THEN QCASES_ON "a" THEN FS[] THEN ASM_MESON_TAC[];;
 
@@ -2260,10 +2264,10 @@ let PCINLAUX_C_TB_CALL_TAC : tactic =
     (* no handler: transform_branch is the identity *)
     STRIP_TAC THEN
   SUBGOAL_THEN `!retvs. ~(r = SOME (crepSem_Return retvs:(A)crep_result))` ASSUME_TAC THENL
-   [GEN_TAC THEN MATCH_MP_TAC not_has_return_not_evaluate_return' THEN ASM_EXISTS_TAC THEN
+   [GEN_TAC THEN MATCH_MP_TAC not_has_return_not_evaluate_return' THEN ASM_EXISTS_SEARCH_TAC THEN
     ASM_REWRITE_TAC[has_return_def] THEN SIMP[];
     ALL_TAC] THEN
-  TRY ASM_EXISTS_TAC THEN REWRITE_TAC[crep_inlineProof_state_rel_def; locals_strong_rel_def] THEN
+  TRY ASM_EXISTS_SEARCH_TAC THEN REWRITE_TAC[crep_inlineProof_state_rel_def; locals_strong_rel_def] THEN
   QCASES_ON "r" THEN SIMP[] THEN QCASES_ON "a" THEN FS[] THEN ASM_MESON_TAC[];
     (* a handler: transformed in the same way *)
     STRIP_TAC THEN ONCE_REWRITE_TAC[crep_evaluate_def] THEN
@@ -2900,7 +2904,7 @@ let PCINLAUX_IPC_TAIL_INL_TAC : tactic =
   ANTS_TAC THENL
    [REWRITE_TAC[GSYM arg_load_def] THEN
     ASM_REWRITE_TAC[opt_mmap_eval_dec_clock_eq; SUBMAP_FEMPTY; FDOM_FEMPTY; NOT_IN_EMPTY] THEN
-    QPAT_X_ASSUM "list_of_seq _ _ = tmp" (SUBST_ALL_TAC o SYM) THEN
+    QUNABBREV_TAC "tmp" THEN
     MP_TAC(ISPECL [`FLAT (MAP var_cexp (argexps:((A)crep_exp)list))`; `ns:num list`;
                    `LENGTH (args:((A)word_lab)list)`] PCINLAUX_TMP_VARS_FRESH) THEN
     ASM_SIMP_TAC[] THEN MESON_TAC[];

@@ -1942,7 +1942,7 @@ let IL2AUX_DEC_CLOCK_TICK_TAC : tactic =
   FS[wl_dec_clock_def; wl_flush_state_def] THEN
   SUBGOAL_THEN `wl_state_clock (s:(A,C,FFI)wl_state) - (wl_state_clock s - 1) = 1`
     SUBST1_TAC THENL
-   [ASM_ARITH_TAC; SIMP[]];;
+   [ASM_ARITH_TAC; SIMP[ARITH_ss]];;
 
 let IL2AUX_DEC_CLOCK_MT_TAC : tactic =
   REPEAT GEN_TAC THEN DISCH_TAC THEN REPEAT GEN_TAC THEN

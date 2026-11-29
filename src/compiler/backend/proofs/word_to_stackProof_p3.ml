@@ -481,7 +481,7 @@ let word_to_stackProof_comp_correct_Return = prove
   [MP_TAC(AP_TERM `MAX_LIST`
      (ASSUME `ms = list_of_seq (\x. 2 * (x + 1)) (LENGTH (ms:num list))`)) THEN
    REWRITE_TAC[MAX_LIST_GENLIST_evens2] THEN
-   UNDISCH_TAC `MAX n (MAX_LIST ms) < 2 * f' + 2 * k` THEN REWRITE_TAC[MAX] THEN ARITH_TAC;
+   UNDISCH_TAC `MAX_LIST ms < 2 * f' + 2 * k` THEN ARITH_TAC;
    ALL_TAC] THEN
   FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP W2SP3AUX_state_rel_basic o
     check (fun th -> can (find_term ((=) `t':(A,C,FFI)stack_state`)) (concl th))) THEN
@@ -813,13 +813,13 @@ let word_to_stackProof_comp_correct_Raise = prove
   FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP W2SP3AUX_state_rel_basic) THEN
   MP_TAC(ISPECL [`ac:(A)asm_config`; `k:num`; `f:num`; `f':num`; `s:(A,num#C,FFI)wl_state`;
                  `t:(A,C,FFI)stack_state`; `lens:num list`; `a0:num option`;
-                 `a1:(num#(A)word_loc)list`; `a2:(num#(A)word_loc)list`; `x:num`; `x'':num`;
-                 `y':num`; `a1:((A)stack_frame)list`;
-                 `stack_state_regs (t:(A,C,FFI)stack_state) |+ (k,wl_Loc x'' y')`]
+                 `a1:(num#(A)word_loc)list`; `a2:(num#(A)word_loc)list`; `x:num`; `x':num`;
+                 `y:num`; `a1:((A)stack_frame)list`;
+                 `stack_state_regs (t:(A,C,FFI)stack_state) |+ (k,wl_Loc x' y)`]
                 W2SP3AUX_raise_state_rel) THEN
   ASM_REWRITE_TAC[] THEN
   DISCH_THEN(X_CHOOSE_THEN `hv:num` STRIP_ASSUME_TAC) THEN
-  MP_TAC(ISPECL [`k:num`; `t:(A,C,FFI)stack_state`; `hv:num`; `x'':num`; `y':num`]
+  MP_TAC(ISPECL [`k:num`; `t:(A,C,FFI)stack_state`; `hv:num`; `x':num`; `y:num`]
                 W2SP3AUX_raise_stub_eval) THEN
   ASM_REWRITE_TAC[] THEN DISCH_TAC THEN
   EXISTS_TAC `1` THEN ASM_REWRITE_TAC[PAIR_EQ; GSYM CONJ_ASSOC; UNWIND_THM1] THEN
@@ -2172,8 +2172,7 @@ let word_to_stackProof_comp_correct_ShareInst = prove
       max_var_def; max_var_exp_def; every_var_exp_def; is_phy_var_def; GSYM EVEN_MOD2;
       EVEN_EXISTS; MAP; MAX_LIST; GSYM LEFT_ADD_DISTRIB] THEN
   (SUBGOAL_THEN `m < f' + k /\ m' < f' + k` STRIP_ASSUME_TAC THENL
-   [FIRST_X_ASSUM(MP_TAC o check (w2sp3aux_has_const "MAX" o concl)) THEN
-    REWRITE_TAC[MAX] THEN ARITH_TAC;
+   [ASM_REWRITE_TAC[];
     ALL_TAC]) THEN
   DRULE_ALL evaluate_ShareInst_correct_lemma THEN
   DISCH_THEN(X_CHOOSE_THEN `ck:num` (X_CHOOSE_THEN `t1:(A,C,FFI)stack_state`
@@ -4727,7 +4726,7 @@ let W2SP3AUX_comp_correct_Call_returning_NONE = prove
     MP_TAC(ISPECL [`ac:(A)asm_config`; `k:num`; `f:num`; `f':num`; `s2':(A,num#C,FFI)wl_state`;
                    `t1:(A,C,FFI)stack_state`; `lens:num list`; `ys:((A)word_loc)list`;
                      `vs:num list`;
-                   `a''':(A,num#C,FFI)wl_state`; `mm:num option`; `ll0:(num#(A)word_loc)list`;
+                   `a':(A,num#C,FFI)wl_state`; `mm:num option`; `ll0:(num#(A)word_loc)list`;
                    `ll:(num#(A)word_loc)list`; `xss:((A)stack_frame)list`; `t2s:((A)word_loc)list`;
                    `t2r:(num,(A)word_loc)fmap`] W2SP3AUX_ret_state_rel) THEN
     ANTS_TAC THENL
@@ -4787,7 +4786,7 @@ let W2SP3AUX_comp_correct_Call_returning_NONE = prove
      `prog:(A)wl_prog`;
       `args1:((A)word_loc)list`; `ss:num option`; `x0:(A)word_loc`; `l1:num`; `l2:num`;
       `s2':(A,num#C,FFI)wl_state`; `a'':((A)word_loc)spt#((A)word_loc)spt`; `ret_code:(A)wl_prog`;
-      `vs:num list`; `ys:((A)word_loc)list`; `a''':(A,num#C,FFI)wl_state`]) THEN
+      `vs:num list`; `ys:((A)word_loc)list`; `a':(A,num#C,FFI)wl_state`]) THEN
     ASM_REWRITE_TAC[] THEN
     DISCH_THEN(MP_TAC o SPECL [`k:num`; `f:num`; `f':num`; `res:((A)wl_result)option`;
       `s1:(A,num#C,FFI)wl_state`;
@@ -4898,10 +4897,10 @@ let W2SP3AUX_comp_correct_Call_returning_NONE = prove
     FIRST_X_ASSUM(MP_TAC o check (w2sp3aux_is_seval_of `q2:(A)stack_prog`)) THEN
     ASM_REWRITE_TAC[w2sp3aux_stack_accfupds; K_THM] THEN SIMP[] THEN DISCH_TAC THEN SIMP[] THEN
     ASM_REWRITE_TAC[PAIR_EQ; GSYM CONJ_ASSOC; UNWIND_THM1]) THEN
-   (SUBGOAL_THEN `wl_state_handler (a''':(A,num#C,FFI)wl_state) = wl_state_handler
+   (SUBGOAL_THEN `wl_state_handler (a':(A,num#C,FFI)wl_state) = wl_state_handler
      (s:(A,num#C,FFI)wl_state)`
       ASSUME_TAC THENL
-    [UNDISCH_TAC `wl_pop_env (s2':(A,num#C,FFI)wl_state) = SOME a'''` THEN
+    [UNDISCH_TAC `wl_pop_env (s2':(A,num#C,FFI)wl_state) = SOME a'` THEN
      ASM_REWRITE_TAC[wl_pop_env_def] THEN CAKE_REWRITE_TAC[option_INJ] THEN
      DISCH_THEN(SUBST1_TAC o SYM) THEN REWRITE_TAC[w2sp3aux_wl_accfupds] THEN ASM_REWRITE_TAC[];
      ALL_TAC] THEN
@@ -6419,7 +6418,7 @@ let W2SP3AUX_comp_correct_Call_returning_SOME = prove
         MP_TAC(ISPECL [`ac:(A)asm_config`; `k:num`; `f:num`; `f':num`; `s2':(A,num#C,FFI)wl_state`;
                        `t1:(A,C,FFI)stack_state`; `lens:num list`; `ys:((A)word_loc)list`;
                          `vs:num list`;
-                       `a''':(A,num#C,FFI)wl_state`; `mm:num option`; `ll0:(num#(A)word_loc)list`;
+                       `a':(A,num#C,FFI)wl_state`; `mm:num option`; `ll0:(num#(A)word_loc)list`;
                        `ll:(num#(A)word_loc)list`; `wl_state_handler (s:(A,num#C,FFI)wl_state)`;
                          `h1:num`; `h2:num`;
                        `xss:((A)stack_frame)list`; `t2s:((A)word_loc)list`;
@@ -6490,7 +6489,7 @@ let W2SP3AUX_comp_correct_Call_returning_SOME = prove
           `args1:((A)word_loc)list`; `ss:num option`; `x0:(A)word_loc`; `l1:num`; `l2:num`;
           `s2':(A,num#C,FFI)wl_state`; `a'':((A)word_loc)spt#((A)word_loc)spt`;
             `ret_code:(A)wl_prog`;
-          `vs:num list`; `ys:((A)word_loc)list`; `a''':(A,num#C,FFI)wl_state`]) THEN
+          `vs:num list`; `ys:((A)word_loc)list`; `a':(A,num#C,FFI)wl_state`]) THEN
         ASM_REWRITE_TAC[] THEN
         DISCH_THEN(MP_TAC o SPECL [`k:num`; `f:num`; `f':num`; `res:((A)wl_result)option`;
           `s1:(A,num#C,FFI)wl_state`;
@@ -6613,10 +6612,10 @@ let W2SP3AUX_comp_correct_Call_returning_SOME = prove
     (FIRST_X_ASSUM(MP_TAC o check (w2sp3aux_is_seval_of `q2:(A)stack_prog`)) THEN
         ASM_REWRITE_TAC[w2sp3aux_stack_accfupds; K_THM] THEN SIMP[] THEN DISCH_TAC THEN SIMP[] THEN
         ASM_REWRITE_TAC[PAIR_EQ; GSYM CONJ_ASSOC; UNWIND_THM1]) THEN
-    (SUBGOAL_THEN `wl_state_handler (a''':(A,num#C,FFI)wl_state) = wl_state_handler
+    (SUBGOAL_THEN `wl_state_handler (a':(A,num#C,FFI)wl_state) = wl_state_handler
       (s:(A,num#C,FFI)wl_state)`
           ASSUME_TAC THENL
-        [UNDISCH_TAC `wl_pop_env (s2':(A,num#C,FFI)wl_state) = SOME a'''` THEN
+        [UNDISCH_TAC `wl_pop_env (s2':(A,num#C,FFI)wl_state) = SOME a'` THEN
          ASM_REWRITE_TAC[wl_pop_env_def] THEN CAKE_REWRITE_TAC[option_INJ] THEN
          DISCH_THEN(SUBST1_TAC o SYM) THEN REWRITE_TAC[w2sp3aux_wl_accfupds; K_THM]
            THEN ASM_REWRITE_TAC[];

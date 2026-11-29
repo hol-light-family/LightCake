@@ -1998,7 +1998,7 @@ let infinity_hl_extends = prove
   MP_TAC(SPECL [`b2:mlstring`; `CONS u1 (CONS (hol_NewType (implode "ind") 0) ctxt)`]
            ONTO_def_updates) THEN
   ANTS_TAC THENL
-  [ASM_REWRITE_TAC[] THEN EXPAND_TAC "u1" THEN FS[IN_DISJOINT] THEN ASM_MESON_TAC[];
+  [ASM_REWRITE_TAC[] THEN QUNABBREV_TAC "u1" THEN FS[IN_DISJOINT] THEN ASM_MESON_TAC[];
    DISCH_TAC] THEN
   MATCH_ASMSUB_ABBREV_TAC "u2 updates CONS u1 (CONS (hol_NewType (implode \"ind\") 0) ctxt)" THEN
   MP_TAC(SPECL [`u2:update`; `CONS u1 (CONS (hol_NewType (implode "ind") 0) ctxt)`;
@@ -2008,9 +2008,11 @@ let infinity_hl_extends = prove
   MP_TAC(SPEC `CONS u2 (CONS u1 (CONS (hol_NewType (implode "ind") 0) ctxt))`
            infinity_ax_updates) THEN
   ANTS_TAC THENL
-  [ASM_REWRITE_TAC[] THEN EXPAND_TAC "u1" THEN EXPAND_TAC "u2" THEN
+  [ASM_REWRITE_TAC[] THEN QUNABBREV_TAC "u1" THEN QUNABBREV_TAC "u2" THEN
    SIMP[FLOOKUP_UPDATE; alist_to_fmap_thm; typeof_def; codomain_def];
    DISCH_TAC] THEN
+  REPEAT(QPAT_X_ASSUM "Abbrev _"
+    (ASSUME_TAC o SYM o PURE_REWRITE_RULE[marker_Abbrev_def])) THEN
   REWRITE_TAC[mk_infinity_ctxt_hl_def] THEN ASM_REWRITE_TAC[] THEN
   MATCH_MP_TAC extends_CONS_I THEN ASM_REWRITE_TAC[]);;
 

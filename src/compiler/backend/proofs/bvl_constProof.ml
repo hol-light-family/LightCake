@@ -123,9 +123,9 @@ let bvl_constProof_evaluate_delete_var_Rval = prove
     RES_TAC THEN GVS[bvl_const_extract_def; bvl_constProof_env_rel_def;
                      bvl_constProof_v_rel_def; oEL_def] THEN
     IMP_RES_TAC bvl_evaluate_IMP_LENGTH THEN
+    REWRITE_TAC[ARITH_RULE `(i + n + 1) - 1 = i + n`] THEN
     FS[LENGTH_MAP; oEL_THM; LENGTH_APPEND; EL_APPEND; ARITH_RULE
-       `(i + n + 1) - 1 = i + n /\ (i + n < n + m <=> i < m) /\ ~(i + n < n) /\
-        (i + n) - n = i`];
+       `(i + n < n + m <=> i < m) /\ ~(i + n < n) /\ (i + n) - n = i`];
     SUBGOAL_THEN `bvl_const_delete_var h = h` ASSUME_TAC THENL
      [CASES_ON `h:bvl_exp` THEN FS[bvl_const_delete_var_def]; ALL_TAC] THEN
     GVS[] THEN RES_TAC THEN GVS[] THEN

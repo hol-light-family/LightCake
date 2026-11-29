@@ -387,7 +387,9 @@ let add_stdo_o = prove
   RW[TextIOProof_add_stdo_def] THEN
   HOL4_SELECT_ELIM_TAC THEN RW[] THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
   HOL4_SELECT_ELIM_TAC THEN RW[] THENL [ASM_MESON_TAC[stdo_up_stdo]; ALL_TAC] THEN
-  IMP_RES_TAC stdo_UNICITY_R THEN RVEQ_TAC THEN
+  (* the iff resolved as one fact: HOL4's RES_CANON resolvents x = out, ..   *)
+  (* would make RVEQ_TAC eliminate out (HOL4's rveq keeps it)               *)
+  IMP_RES_TAC_SINGLE stdo_UNICITY_R THEN RVEQ_TAC THEN
   RENAME1 "TextIOProof_stdo _ _ (TextIOProof_up_stdo _ _ _) l" THEN
   QBY "l = strcat out x1" (ASM_MESON_TAC[stdo_UNICITY_R; stdo_up_stdo]) THEN
   RVEQ_TAC THEN RFS[TextIOProof_up_stdo_def]);;
@@ -965,8 +967,7 @@ let get_stdin_forwardFD = prove
   STRIP_TAC THEN
   IMP_RES_TAC stdin_get_stdin THEN
   IMP_RES_TAC stdin_forwardFD THEN
-  (* HOL4: qspecl_then [n,fd]; IMP_RES_TAC quantifies them as fd, n here *)
-  FIRST_X_ASSUM(QSPECL_THEN ["fd"; "n"] MP_TAC) THEN
+  FIRST_X_ASSUM(QSPECL_THEN ["n"; "fd"] MP_TAC) THEN
   STRIP_TAC THEN
   SIMP[DROP_DROP_T] THEN
   IMP_RES_TAC stdin_get_stdin THEN
@@ -1116,122 +1117,6 @@ let TextIOProof_INSTREAM_BUFFERED_BL_FD_RW_def = cake_def
 (* equations need injectivity "char" (HOL4's srw_ss decides them).           *)
 (* ------------------------------------------------------------------------- *)
 
-(* HOL4's assumptions are terms; here the assumption theorems can carry      *)
-(* hypotheses with eliminated variables (after SUBST_ALL_TAC-based steps),   *)
-(* which the kit's q-tactics count as goal variables: the assumptions are    *)
-(* made plain ASSUMEs, their theorems put back                               *)
-(* by PROVE_HYP in the justification                                         *)
-let BAS6SAUX_CLEAN_ASM_TAC : tactic = fun (asl,w) ->
-  let asl' = map (fun (l,th) -> (l, ASSUME (concl th))) asl in
-  (null_meta, [asl',w],
-   fun i ths -> itlist (fun (_,a) th -> PROVE_HYP (INSTANTIATE_ALL i a) th) asl (hd ths));;
-
-(* HOL4 RESORT_EXISTS_CONV f: the outer existentials ?x1 .. xn. b reordered *)
-(* to f [x1; ..; xn] (HOL4's CONV_TAC (RESORT_EXISTS_CONV List.rev))        *)
-let BAS6SAUX_RESORT_EXISTS_CONV (f:term list -> term list) : conv = fun tm ->
-  EXISTS_PERM_CONV (f (fst (strip_exists tm))) tm;;
-
-(* HOL4 qunabbrev_tac `v` / unabbrev_all_tac / Abbr`v` for the abbreviations *)
-(* made by the tactics below (ABBREV_TAC: an assumption t = v): each named   *)
-(* abbreviation is removed and v replaced by t in the goal and the           *)
-(* assumptions.  A name no longer free in the goal is skipped: the kit's RW  *)
-(* and GVS eliminate an abbreviation t = v as a variable equation (HOL4's    *)
-(* Abbrev assumptions are protected from that), so it may be expanded       *)
-(* already.                                                                  *)
-let BAS6SAUX_UNABBREV_TAC (names:string list) : tactic =
-  MAP_EVERY (fun s (asl,w as g) ->
-      let fr = itlist (fun (_,th) acc -> union (frees (concl th)) acc) asl (frees w) in
-      if not (exists (fun v -> fst (dest_var v) = s) fr) then ALL_TAC g else
-      FIRST_X_ASSUM (fun th ->
-        let t = concl th in
-        if is_eq t && is_var (rhs t) && fst (dest_var (rhs t)) = s
-        then SUBST_ALL_TAC (SYM th) else failwith "BAS6SAUX_UNABBREV_TAC") g) names;;
-
-(* First-order matching as HOL4's raw_match (Q.sml's rename and abbrev     *)
-(* tactics use it): pattern variables not in fixed match any term without   *)
-(* the target's bound variables, the same term at every occurrence; fixed  *)
-(* variables and constants match themselves (types by type_match).  HOL     *)
-(* Light's term_match also matches higher-order (catfs fs against a term    *)
-(* with fs inside gives catfs := \fs. ..), HOL4's raw_match does not.        *)
-(* Returns the (term, variable) bindings and the type instantiation.        *)
-let BAS6SAUX_FO_MATCH (fixed:term list) (pat:term) (t:term) =
-  let rec go bvs pat t ((ti,tyi) as env) =
-    match pat,t with
-      Var(_,_),_ when exists (fun (p,_) -> p = pat) bvs ->
-        if snd (find (fun (p,_) -> p = pat) bvs) = t then env else failwith "FO_MATCH"
-    | Var(_,ty),_ when not (mem pat fixed) ->
-        if exists (fun (_,b) -> vfree_in b t) bvs then failwith "FO_MATCH: bound" else
-        let tyi' = type_match ty (type_of t) tyi in
-        (match (try Some (fst (find (fun (_,v) -> v = pat) ti)) with Failure _ -> None) with
-           Some t0 -> if aconv t0 t then (ti,tyi') else failwith "FO_MATCH"
-         | None -> ((t,pat)::ti,tyi'))
-    | Var(_,_),_ -> if pat = t then env else failwith "FO_MATCH"
-    | Const(n,ty),Const(n',ty') ->
-        if n = n' then (ti, type_match ty ty' tyi) else failwith "FO_MATCH"
-    | Comb(f,x),Comb(f',x') -> go bvs x x' (go bvs f f' env)
-    | Abs(v,b),Abs(v',b') ->
-        let tyi' = type_match (type_of v) (type_of v') tyi in
-        go ((v,v')::bvs) b b' (ti,tyi')
-    | _ -> failwith "FO_MATCH" in
-  let ti,tyi = go [] pat t ([],[]) in
-  map (fun (t,v) -> t, inst tyi v) ti, tyi;;
-
-(* HOL4 qpat_abbrev_tac `v = pat` (markerLib.PAT_ABBREV_TAC): the first     *)
-(* subterm of the goal (pre-order, operator first, as HOL4's gen_find_term) *)
-(* that pat matches (pat parsed in the goal's context; its variables free   *)
-(* in the goal are fixed, the others match anything; no variable bound      *)
-(* around the subterm in the match) is abbreviated as v (ABBREV_TAC: the    *)
-(* term is replaced by v in the goal and the assumptions, t = v assumed;    *)
-(* HOL4 assumes Abbrev (v = t)); first-order matching (HOL4's raw_match)    *)
-let BAS6SAUX_QPAT_ABBREV_TAC (s:string) : tactic = fun (asl,w as g) ->
-  let fv = itlist (fun (_,th) acc -> union (frees (concl th)) acc) asl (frees w) in
-  let eq = kit_parse_in fv s in
-  let l,r = dest_eq eq in
-  let rvs = frees r in
-  let fixed = intersect rvs fv in
-  let finder bvs t =
-    if exists (fun v -> mem v rvs) bvs then None else
-    try let ti,tyi = BAS6SAUX_FO_MATCH fixed r t in
-        if exists (fun (res,_) -> exists (fun b -> vfree_in b res) bvs) ti then None
-        else Some (t,tyi)
-    with Failure _ -> None in
-  let rec find bvs t =
-    match finder bvs t with
-      Some x -> Some x
-    | None ->
-        (match t with
-           Comb(f,x) -> (match find bvs f with Some y -> Some y | None -> find bvs x)
-         | Abs(v,b) -> find (v::bvs) b
-         | _ -> None) in
-  match find [] w with
-    None -> failwith "BAS6SAUX_QPAT_ABBREV_TAC: no matching term found"
-  | Some (t,tyi) ->
-      let l' = variant (union fv rvs) (inst tyi l) in
-      ABBREV_TAC (mk_eq (l',t)) g;;
-
-(* HOL4 qmatch_goalsub_abbrev_tac `pat` as the kit's MATCH_GOALSUB_ABBREV_TAC *)
-(* (the first subterm, pre-order, that pat matches; its variables not free  *)
-(* in the goal and not named _.. are abbreviated), with HOL4's rule for     *)
-(* bound variables: only the abbreviated variables' terms must be free of    *)
-(* the variables bound around the subterm; a wildcard may match a term with *)
-(* them (the kit rejects such a match, so HOL4's _ STAR _ STAR IOx _ fs'    *)
-(* cannot match a postcondition POSTv uv. &(..uv..) STAR ..); the goal's     *)
-(* variables are those of the assumptions' conclusions and the goal (HOL4's) *)
-(* and the matching is first-order (HOL4's raw_match: BAS6SAUX_FO_MATCH)    *)
-let BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC (s:string) : tactic = fun (asl,w as g) ->
-  let fr = itlist (fun (_,th) acc -> union (frees (concl th)) acc) asl (frees w) in
-  let pat = kit_parse_in fr s in
-  let fixed = intersect (frees pat) fr in
-  let binds = tryfind (fun (t,bvs) ->
-      let ti,_ = BAS6SAUX_FO_MATCH fixed pat t in
-      let ti = filter (fun (_,v) -> not (kit_is_uscore v)) ti in
-      if exists (fun (t,_) -> exists (fun b -> vfree_in b t) bvs) ti
-      then failwith "bound variable" else
-      let b = filter (fun (t,v) -> not (t = v)) ti in
-      if b = [] then failwith "nothing to abbreviate" else b)
-    (kit_rename_places ["sg0"] g) in
-  MAP_EVERY (fun (t,v) -> if is_var t then ALL_TAC else ABBREV_TAC (mk_eq(v,t))) binds g;;
-
 (* HOL4 completeInduct_on `M` (numLib, BasicProvers.primInduct) for a term M *)
 (* whose variables are bound by the goal's leading quantifiers: those are    *)
 (* freed (FREEUP: the other leading variables quantified again in their     *)
@@ -1298,36 +1183,33 @@ let raw_openIn_spec = prove
                                inFS_fname fs s) STAR
                  IOFS (fsFFI_openFileFS s fs ReadMode 0))
           (\e. set_sep_cond (BadFileName_exn e /\ ~inFS_fname fs s) STAR IOFS fs))`,
-  (* HOL4: rw [] >> qpat_abbrev_tac `Q = POSTve _ _` >> simp [IOFS_def, fs_ffi_part_def,  *)
-  (* IOx_def, IO_def] >> xpull >> qunabbrev_tac `Q`: the precondition only is simplified   *)
-  RW[ARITH_LIN_ss] THEN
-  CONV_TAC (RATOR_CONV (RAND_CONV (CAKE_SIMP_CONV [ARITH_LIN_ss; IOFS_def; fs_ffi_part_def;
-                                                   cf_IOx_def; cf_IO_def]))) THEN
-  xpull THEN REPEAT STRIP_TAC THEN
+  RW[ARITH_LIN_ss] THEN QPAT_ABBREV_TAC "Q = POSTve _ _" THEN
+  SIMP[ARITH_LIN_ss; IOFS_def; fs_ffi_part_def; cf_IOx_def; cf_IO_def] THEN
+  xpull THEN QUNABBREV_TAC "Q" THEN REPEAT STRIP_TAC THEN
   xcf_with_def (ml_prog_fetch "TextIO_raw_openIn_v_def") THEN
   RFS[ARITH_LIN_ss; FILENAME_def; strlen_def; IOFS_def; IOFS_iobuff_def] THEN
   (* HOL4: REVERSE (Cases_on `consistentFS fs`) >- (xpull >> fs [wfFS_def]) *)
   QCASES_ON "consistentFS fs" THENL [ALL_TAC; xpull THEN RFS[ARITH_LIN_ss; wfFS_def]] THEN
   xpull THEN RENAME_TAC ["cf_W8ARRAY _ fnm0"] THEN
-  BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "catfs fs STAR _" THEN
+  MATCH_GOALSUB_ABBREV_TAC "catfs fs STAR _" THEN
   (* HOL4: rpt (xlet_auto >- xsimpl) *)
   REPEAT (xlet_auto THENL [xsimpl THEN NO_TAC; ALL_TAC]) THEN
-  BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "cf_W8ARRAY _ fd0" THEN
-  BAS6SAUX_CLEAN_ASM_TAC THEN MATCH_GOALSUB_RENAME_TAC "cf_W8ARRAY loc fd0" THEN
-  BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "catfs fs' STAR _" THEN
+  MATCH_GOALSUB_ABBREV_TAC "cf_W8ARRAY _ fd0" THEN
+  MATCH_GOALSUB_RENAME_TAC "cf_W8ARRAY loc fd0" THEN
+  MATCH_GOALSUB_ABBREV_TAC "catfs fs' STAR _" THEN
   QCASES_ON "inFS_fname fs s" THENL
    [xlet "POSTv u2. set_sep_cond (UNIT_TYPE one u2 /\\ fsFFI_nextFD fs < IO_fs_maxFD fs /\\ fsFFI_validFD (fsFFI_nextFD fs) (fsFFI_openFileFS s fs ReadMode 0)) STAR cf_W8ARRAY loc (CONS (word 0) (n2w8 (fsFFI_nextFD fs))) STAR cf_W8ARRAY iobuff_loc fnm0 STAR catfs fs'" THENL
-     [BAS6SAUX_UNABBREV_TAC ["catfs"; "fs'"] THEN SIMP[ARITH_LIN_ss] THEN
+     [SIMP[ARITH_LIN_ss; ABBR "catfs"; ABBR "fs'"] THEN
       xffi THEN xsimpl THEN
       QEXISTS_TAC "APPEND (MAP (word o ORD) (explode s)) [word 0]" THEN
       RFS[ARITH_LIN_ss; strcat_thm] THEN
       SIMP[ARITH_LIN_ss; fs_ffi_part_def; cf_IOx_def; cf_IO_def] THEN
-      BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "cf_FFI_part st f ns" THEN
-      CONV_TAC (BAS6SAUX_RESORT_EXISTS_CONV rev) THEN
+      MATCH_GOALSUB_ABBREV_TAC "cf_FFI_part st f ns" THEN
+      CONV_TAC (RESORT_EXISTS_CONV rev) THEN
       MAP_EVERY QEXISTS_TAC ["events"; "ns"; "f"; "st"] THEN xsimpl THEN
-      BAS6SAUX_UNABBREV_TAC ["f"; "st"; "ns"; "fd0"] THEN
       (* HOL4's REPLICATE_compute is not needed here; LESS_MOD is MOD_LT *)
-      SIMP[ARITH_LIN_ss; mk_ffi_next_def; ffi_open_in_def; getNullTermStr_add_null; MEM_MAP;
+      SIMP[ARITH_LIN_ss; ABBR "f"; ABBR "st"; ABBR "ns"; mk_ffi_next_def; ffi_open_in_def;
+           ABBR "fd0"; getNullTermStr_add_null; MEM_MAP;
            ORD_BOUND; ORD_eq_0; dimword_8; MAP_MAP_o; o_DEF; CHR_ORD; ORD_CHR; chr_to_str_def;
            strcat_thm; LENGTH_explode; LUPDATE_compute; explode_implode; injectivity "char";
            MOD_LT] THEN
@@ -1335,7 +1217,7 @@ let raw_openIn_spec = prove
       (* HOL4 csimp (CONJ_ss): SIMP *)
       SIMP[ARITH_LIN_ss; fsFFI_openFileFS_def; fsFFI_openFile_def; fsFFI_validFD_def] THEN
       RFS[ARITH_LIN_ss; STRING_TYPE_def] THEN xsimpl THEN
-      BAS6SAUX_QPAT_ABBREV_TAC "new_events = APPEND events _" THEN
+      QPAT_ABBREV_TAC "new_events = APPEND events _" THEN
       QEXISTS_TAC "new_events" THEN xsimpl;
       ALL_TAC] THEN
     REPLICATE_TAC 2 (xlet_auto THENL [xsimpl; ALL_TAC]) THEN
@@ -1344,35 +1226,31 @@ let raw_openIn_spec = prove
     xlet_auto THENL [xsimpl THEN RFS[ARITH_LIN_ss; LENGTH_n2w8]; ALL_TAC] THEN
     xcon THEN SIMP[ARITH_LIN_ss; TextIOProof_INSTREAM_def] THEN xsimpl THEN
     RFS[ARITH_LIN_ss; tr_fetch "INSTREAM_TYPE_def"] THEN
-    BAS6SAUX_UNABBREV_TAC ["fd0"] THEN
-    RFS[ARITH_LIN_ss; EL_LUPDATE; LENGTH_explode; LENGTH_n2w8; TAKE_LENGTH_ID_rwt] THEN
-    IMP_RES_TAC nextFD_ltX THEN BAS6SAUX_UNABBREV_TAC ["fs'"] THEN
-    RFS[ARITH_LIN_ss; wfFS_openFile; liveFS_openFileFS];
+    RFS[ARITH_LIN_ss; EL_LUPDATE; ABBR "fd0"; LENGTH_explode; LENGTH_n2w8; TAKE_LENGTH_ID_rwt] THEN
+    IMP_RES_TAC nextFD_ltX THEN
+    RFS[ARITH_LIN_ss; wfFS_openFile; ABBR "fs'"; liveFS_openFileFS];
     ALL_TAC] THEN
   xlet "POSTv u2. set_sep_cond (UNIT_TYPE one u2) STAR catfs fs STAR cf_W8ARRAY iobuff_loc fnm0 STAR cf_W8ARRAY loc (LUPDATE (word 1) 0 fd0)" THENL
-   [BAS6SAUX_UNABBREV_TAC ["catfs"; "fs'"] THEN SIMP[ARITH_LIN_ss] THEN xffi THEN xsimpl THEN
+   [SIMP[ARITH_LIN_ss; ABBR "catfs"; ABBR "fs'"] THEN xffi THEN xsimpl THEN
     SIMP[ARITH_LIN_ss; fs_ffi_part_def; cf_IOx_def; cf_IO_def] THEN
-    BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "cf_FFI_part st f ns" THEN
-    CONV_TAC (BAS6SAUX_RESORT_EXISTS_CONV rev) THEN
+    MATCH_GOALSUB_ABBREV_TAC "cf_FFI_part st f ns" THEN
+    CONV_TAC (RESORT_EXISTS_CONV rev) THEN
     MAP_EVERY QEXISTS_TAC ["events"; "ns"; "f"; "st"] THEN xsimpl THEN
     QEXISTS_TAC "APPEND (MAP (word o ORD) (explode s)) [word 0]" THEN RFS[ARITH_LIN_ss; strcat_thm] THEN
-    BAS6SAUX_UNABBREV_TAC ["f"; "st"; "ns"; "fd0"] THEN
-    SIMP[ARITH_LIN_ss; mk_ffi_next_def; ffi_open_in_def; getNullTermStr_add_null; MEM_MAP; ORD_BOUND;
+    SIMP[ARITH_LIN_ss; ABBR "f"; ABBR "st"; ABBR "ns"; mk_ffi_next_def; ffi_open_in_def; ABBR "fd0";
+         getNullTermStr_add_null; MEM_MAP; ORD_BOUND;
          ORD_eq_0; dimword_8; MAP_MAP_o; o_DEF; CHR_ORD; ORD_CHR; chr_to_str_def; strcat_thm;
          implode_explode; LENGTH_explode; injectivity "char"; MOD_LT] THEN
     RFS[ARITH_LIN_ss; not_inFS_fname_openFile; STRING_TYPE_def] THEN xsimpl THEN
-    BAS6SAUX_QPAT_ABBREV_TAC "new_events = APPEND events _" THEN QEXISTS_TAC "new_events" THEN xsimpl;
+    QPAT_ABBREV_TAC "new_events = APPEND events _" THEN QEXISTS_TAC "new_events" THEN xsimpl;
     ALL_TAC] THEN
   (xlet_auto THENL [xsimpl; ALL_TAC]) THEN RFS[ARITH_LIN_ss] THEN
-  (* HOL4's xlet_auto rewrites the assumptions with Abbrev_def (xlet_simp_spec), so the   *)
-  (* abbreviation fd0 unfolds in the side condition 0 < LENGTH fd0; the kit's            *)
-  (* abbreviations are equations t = v: unabbreviated here                               *)
-  (xlet_auto THENL [xsimpl THEN BAS6SAUX_UNABBREV_TAC ["fd0"] THEN SIMP[ARITH_LIN_ss]; ALL_TAC]) THEN
+  (xlet_auto THENL [xsimpl; ALL_TAC]) THEN
   (* HOL4's imp_res_tac resolves the iff fully and accepts the goal (CHECK_ASSUME_TAC) *)
   (xlet_auto THENL [xsimpl THEN IMP_RES_TAC WORD_UNICITY_R THEN ASM_MESON_TAC[]; ALL_TAC]) THEN
-  xif THENL [BAS6SAUX_UNABBREV_TAC ["fd0"] THEN FS[ARITH_LIN_ss; EL_LUPDATE; HD_LUPDATE]; ALL_TAC] THEN
+  xif THENL [FS[ARITH_LIN_ss; ABBR "fd0"; EL_LUPDATE; HD_LUPDATE]; ALL_TAC] THEN
   xlet_auto THENL [xcon THEN xsimpl; ALL_TAC] THEN xraise THEN xsimpl THEN
-  BAS6SAUX_UNABBREV_TAC ["fd0"] THEN SIMP[ARITH_LIN_ss; BadFileName_exn_def; LENGTH_explode]);;
+  SIMP[ARITH_LIN_ss; BadFileName_exn_def; ABBR "fd0"; LENGTH_explode]);;
 let _ = cf_save_spec "TextIOProof" "raw_openIn_spec" raw_openIn_spec;;
 
 (* STDIO version *)
@@ -1402,11 +1280,10 @@ let _ = cf_save_spec "TextIOProof" "raw_openIn_STDIO_spec" raw_openIn_STDIO_spec
 (* openOut, openAppend here (HOL4 comment) *)
 
 (* HOL4's script step by step.  Local workarounds: HOL4's                  *)
-(* Cases_on with HOL4's names (NAMED_CASES_ON), the hidden hypotheses       *)
-(* cleaned first (BAS6SAUX_CLEAN_ASM_TAC); injectivity "char" decides the   *)
-(* FFI names' string equations (HOL4's srw_ss does); HOL4's cases_on `fs`   *)
-(* >> fs [recordtype_IO_fs_seldef_infds_fupd_def] is QCASES_ON and RFS (the *)
-(* record updates are in the simpset); CaseEq "bool" is COND_CASE_EQ.       *)
+(* Cases_on with HOL4's names (NAMED_CASES_ON); injectivity "char" decides  *)
+(* the FFI names' string equations (HOL4's srw_ss does); HOL4's cases_on    *)
+(* `fs` >> fs [recordtype_IO_fs_seldef_infds_fupd_def] is QCASES_ON and RFS *)
+(* (the record updates are in the simpset); CaseEq "bool" is COND_CASE_EQ.  *)
 let raw_closeIn_spec = prove
  (`!fdw fdv fs.
      TextIOProof_INSTREAM fdw fdv ==>
@@ -1418,12 +1295,9 @@ let raw_closeIn_spec = prove
                IOFS (IO_fs_infds_fupd (ADELKEY fdw) fs))
           (\e. set_sep_cond (InvalidFD_exn e /\ ~validFileFD fdw (IO_fs_infds fs)) STAR
                IOFS fs))`,
-  (* HOL4: rw [] >> qpat_abbrev_tac `Q = POSTve _ _` >> simp [IOFS_def, fs_ffi_part_def,  *)
-  (* IOx_def, IO_def] >> xpull >> qunabbrev_tac `Q`: the precondition only is simplified   *)
-  RW[ARITH_LIN_ss] THEN
-  CONV_TAC (RATOR_CONV (RAND_CONV (CAKE_SIMP_CONV [ARITH_LIN_ss; IOFS_def; fs_ffi_part_def;
-                                                   cf_IOx_def; cf_IO_def]))) THEN
-  xpull THEN REPEAT STRIP_TAC THEN
+  RW[ARITH_LIN_ss] THEN QPAT_ABBREV_TAC "Q = POSTve _ _" THEN
+  SIMP[ARITH_LIN_ss; IOFS_def; fs_ffi_part_def; cf_IOx_def; cf_IO_def] THEN
+  xpull THEN QUNABBREV_TAC "Q" THEN REPEAT STRIP_TAC THEN
   xcf_with_def (ml_prog_fetch "TextIO_raw_closeIn_v_def") THEN
   RFS[ARITH_LIN_ss; IOFS_def; IOFS_iobuff_def; TextIOProof_INSTREAM_def] THEN xpull THEN
   (* HOL4 cases_on `buf` names the head and tail h t *)
@@ -1432,16 +1306,14 @@ let raw_closeIn_spec = prove
   xlet_auto THENL [xsimpl; ALL_TAC] THEN RFS[ARITH_LIN_ss; get_in_def] THEN
   xlet "POSTv uv. set_sep_cond (UNIT_TYPE one uv) STAR cf_W8ARRAY iobuff_loc (CONS (if validFileFD fdw (IO_fs_infds fs) then word 0 else word 1) t) STAR cf_IOx fs_ffi_part (if validFileFD fdw (IO_fs_infds fs) then IO_fs_infds_fupd (ADELKEY fdw) fs else fs)" THENL
    [xffi THEN SIMP[ARITH_LIN_ss; IOFS_def; fs_ffi_part_def; cf_IOx_def; cf_IO_def] THEN
-    BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "cf_FFI_part st f ns" THEN xsimpl THEN
-    BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "cf_FFI_part (_ fs') f ns" THEN
-    CONV_TAC (BAS6SAUX_RESORT_EXISTS_CONV rev) THEN
+    MATCH_GOALSUB_ABBREV_TAC "cf_FFI_part st f ns" THEN xsimpl THEN
+    MATCH_GOALSUB_ABBREV_TAC "cf_FFI_part (_ fs') f ns" THEN
+    CONV_TAC (RESORT_EXISTS_CONV rev) THEN
     MAP_EVERY QEXISTS_TAC ["events"; "ns"; "f"; "st"] THEN xsimpl THEN
     QEXISTS_TAC "n2w8 fdw" THEN RFS[ARITH_LIN_ss; TextIOProof_FD_def] THEN
-    (* HOL4 unabbrev_all_tac *)
-    BAS6SAUX_UNABBREV_TAC ["fs'"; "st"; "f"; "ns"] THEN
+    UNABBREV_ALL_TAC THEN
     SIMP[ARITH_LIN_ss; validFileFD_def] THEN
     (* HOL4 Cases_on `ALOOKUP fs.infds fdw` names the SOME case's value x *)
-    BAS6SAUX_CLEAN_ASM_TAC THEN
     NAMED_CASES_ON "ALOOKUP (IO_fs_infds fs) fdw" [""; "x"] THEN RFS[ARITH_LIN_ss] THEN
     TRY (PAIR_CASES_ON `x:inode#mode#num`) THEN
     RFS[ARITH_LIN_ss; mk_ffi_next_def; ffi_close_def; getNullTermStr_insert_atI; ORD_BOUND;
@@ -1451,7 +1323,7 @@ let raw_closeIn_spec = prove
     QCASES_ON "fs" THEN RFS[ARITH_LIN_ss] THEN
     IMP_RES_TAC ALOOKUP_NONE THEN RW[ARITH_LIN_ss] THEN
     RFS[ARITH_LIN_ss; liveFS_def; STRING_TYPE_def] THEN xsimpl THEN
-    BAS6SAUX_QPAT_ABBREV_TAC "new_events = APPEND events _" THEN
+    QPAT_ABBREV_TAC "new_events = APPEND events _" THEN
     QEXISTS_TAC "new_events" THEN xsimpl;
     ALL_TAC] THEN
   REPLICATE_TAC 3 (xlet_auto THENL [xsimpl; ALL_TAC]) THEN
@@ -1461,11 +1333,10 @@ let raw_closeIn_spec = prove
 let _ = cf_save_spec "TextIOProof" "raw_closeIn_spec" raw_closeIn_spec;;
 
 (* HOL4's script step by step.  Local workarounds: HOL4's                  *)
-(* Cases_on with HOL4's names (NAMED_CASES_ON), the hidden hypotheses       *)
-(* cleaned first (BAS6SAUX_CLEAN_ASM_TAC); injectivity "char" decides the   *)
-(* FFI names' string equations (HOL4's srw_ss does); HOL4's cases_on `fs`   *)
-(* >> fs [recordtype_IO_fs_seldef_infds_fupd_def] is QCASES_ON and RFS (the *)
-(* record updates are in the simpset); CaseEq "bool" is COND_CASE_EQ.       *)
+(* Cases_on with HOL4's names (NAMED_CASES_ON); injectivity "char" decides  *)
+(* the FFI names' string equations (HOL4's srw_ss does); HOL4's cases_on    *)
+(* `fs` >> fs [recordtype_IO_fs_seldef_infds_fupd_def] is QCASES_ON and RFS *)
+(* (the record updates are in the simpset); CaseEq "bool" is COND_CASE_EQ.  *)
 let closeOut_spec = prove
  (`!fdw fdv fs.
      TextIOProof_OUTSTREAM fdw fdv ==>
@@ -1477,12 +1348,9 @@ let closeOut_spec = prove
                IOFS (IO_fs_infds_fupd (ADELKEY fdw) fs))
           (\e. set_sep_cond (InvalidFD_exn e /\ ~validFileFD fdw (IO_fs_infds fs)) STAR
                IOFS fs))`,
-  (* HOL4: rw [] >> qpat_abbrev_tac `Q = POSTve _ _` >> simp [IOFS_def, fs_ffi_part_def,  *)
-  (* IOx_def, IO_def] >> xpull >> qunabbrev_tac `Q`: the precondition only is simplified   *)
-  RW[ARITH_LIN_ss] THEN
-  CONV_TAC (RATOR_CONV (RAND_CONV (CAKE_SIMP_CONV [ARITH_LIN_ss; IOFS_def; fs_ffi_part_def;
-                                                   cf_IOx_def; cf_IO_def]))) THEN
-  xpull THEN REPEAT STRIP_TAC THEN
+  RW[ARITH_LIN_ss] THEN QPAT_ABBREV_TAC "Q = POSTve _ _" THEN
+  SIMP[ARITH_LIN_ss; IOFS_def; fs_ffi_part_def; cf_IOx_def; cf_IO_def] THEN
+  xpull THEN QUNABBREV_TAC "Q" THEN REPEAT STRIP_TAC THEN
   xcf_with_def (ml_prog_fetch "TextIO_closeOut_v_def") THEN
   RFS[ARITH_LIN_ss; IOFS_def; IOFS_iobuff_def; TextIOProof_OUTSTREAM_def] THEN xpull THEN
   (* HOL4 cases_on `buf` names the head and tail h t *)
@@ -1491,16 +1359,14 @@ let closeOut_spec = prove
   xlet_auto THENL [xsimpl; ALL_TAC] THEN RFS[ARITH_LIN_ss; get_out_def] THEN
   xlet "POSTv uv. set_sep_cond (UNIT_TYPE one uv) STAR cf_W8ARRAY iobuff_loc (CONS (if validFileFD fdw (IO_fs_infds fs) then word 0 else word 1) t) STAR cf_IOx fs_ffi_part (if validFileFD fdw (IO_fs_infds fs) then IO_fs_infds_fupd (ADELKEY fdw) fs else fs)" THENL
    [xffi THEN SIMP[ARITH_LIN_ss; IOFS_def; fs_ffi_part_def; cf_IOx_def; cf_IO_def] THEN
-    BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "cf_FFI_part st f ns" THEN xsimpl THEN
-    BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "cf_FFI_part (_ fs') f ns" THEN
-    CONV_TAC (BAS6SAUX_RESORT_EXISTS_CONV rev) THEN
+    MATCH_GOALSUB_ABBREV_TAC "cf_FFI_part st f ns" THEN xsimpl THEN
+    MATCH_GOALSUB_ABBREV_TAC "cf_FFI_part (_ fs') f ns" THEN
+    CONV_TAC (RESORT_EXISTS_CONV rev) THEN
     MAP_EVERY QEXISTS_TAC ["events"; "ns"; "f"; "st"] THEN xsimpl THEN
     QEXISTS_TAC "n2w8 fdw" THEN RFS[ARITH_LIN_ss; TextIOProof_FD_def] THEN
-    (* HOL4 unabbrev_all_tac *)
-    BAS6SAUX_UNABBREV_TAC ["fs'"; "st"; "f"; "ns"] THEN
+    UNABBREV_ALL_TAC THEN
     SIMP[ARITH_LIN_ss; validFileFD_def] THEN
     (* HOL4 Cases_on `ALOOKUP fs.infds fdw` names the SOME case's value x *)
-    BAS6SAUX_CLEAN_ASM_TAC THEN
     NAMED_CASES_ON "ALOOKUP (IO_fs_infds fs) fdw" [""; "x"] THEN RFS[ARITH_LIN_ss] THEN
     TRY (PAIR_CASES_ON `x:inode#mode#num`) THEN
     RFS[ARITH_LIN_ss; mk_ffi_next_def; ffi_close_def; getNullTermStr_insert_atI; ORD_BOUND;
@@ -1510,7 +1376,7 @@ let closeOut_spec = prove
     QCASES_ON "fs" THEN RFS[ARITH_LIN_ss] THEN
     IMP_RES_TAC ALOOKUP_NONE THEN RW[ARITH_LIN_ss] THEN
     RFS[ARITH_LIN_ss; liveFS_def; STRING_TYPE_def] THEN xsimpl THEN
-    BAS6SAUX_QPAT_ABBREV_TAC "new_events = APPEND events _" THEN
+    QPAT_ABBREV_TAC "new_events = APPEND events _" THEN
     QEXISTS_TAC "new_events" THEN xsimpl;
     ALL_TAC] THEN
   REPLICATE_TAC 3 (xlet_auto THENL [xsimpl; ALL_TAC]) THEN
@@ -1573,8 +1439,9 @@ let _ = cf_save_spec "TextIOProof" "closeOut_STDIO_spec" closeOut_STDIO_spec;;
 (* fails slowly on the other); HOL4's pairarg_tac on a triple is PAIRARG_TAC *)
 (* twice; HOL4's EVAL_TAC by the definitions it evaluates; in the first case *)
 (* m1 and m0 are unabbreviated before fs [GSYM n2w2_def] and the bound is    *)
-(* stated for MIN n k (HOL4: (if n < k then n else k)), since the kit's      *)
-(* simpset neither expands MIN nor decides that bound as HOL4's arithmetic   *)
+(* stated for MIN n k (HOL4: (if n < k then n else k), the form xlet_auto    *)
+(* gives MIN n k: folded back by GSYM MIN_DEF), since the kit's arithmetic   *)
+(* does not decide that bound or (if n < k then n else k) = 0 as HOL4's      *)
 (* does; the Once of HOL4's fs [Lnext_pos_def, Once Lnext_def] (see there);  *)
 (* in the second case the final fs keeps the abbreviation fs', so that the   *)
 (* subgoal fs' = fs with numchars := t rewrites it (HOL4: fs [Abbr fs', ..]). *)
@@ -1629,16 +1496,16 @@ let writei_spec = prove
      REPLICATE_TAC 2 ((xlet_auto THEN RFS[ARITH_LIN_ss; n2w2_def; insert_atI_def]) THENL
                       [xsimpl; ALL_TAC]) THEN
      xlet "POSTv uv. set_sep_cond (UNIT_TYPE one uv) STAR cf_W8ARRAY iobuff_loc (CONS (word 0) (CONS (word (MIN n k DIV 256)) (CONS (word (MIN n k)) (CONS (word i) rest)))) STAR cf_IOx fs_ffi_part (fsFFI_fsupdate fs fd 1 (MIN n k + pos) (APPEND (APPEND (TAKE pos content) (TAKE (MIN n k) (MAP (CHR o val) (DROP i rest)))) (DROP (MIN n k + pos) content)))" THENL
-      [BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "_ STAR _ STAR cf_IOx _ fs'" THEN
+      [MATCH_GOALSUB_ABBREV_TAC "_ STAR _ STAR cf_IOx _ fs'" THEN
        CONV_TAC (RATOR_CONV (RAND_CONV (CAKE_SIMP_CONV [ARITH_LIN_ss; fs_ffi_part_def; cf_IOx_def; cf_IO_def]))) THEN
        xpull THEN
        xffi THEN xsimpl THEN
        RFS[ARITH_LIN_ss; IOFS_def; cf_IOx_def; fs_ffi_part_def; mk_ffi_next_def; cf_IO_def] THEN
-       BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "cf_FFI_part st f ns" THEN
-       CONV_TAC (BAS6SAUX_RESORT_EXISTS_CONV rev) THEN
+       MATCH_GOALSUB_ABBREV_TAC "cf_FFI_part st f ns" THEN
+       CONV_TAC (RESORT_EXISTS_CONV rev) THEN
        MAP_EVERY QEXISTS_TAC ["events"; "ns"; "f"; "st"] THEN xsimpl THEN
-       QEXISTS_TAC "n2w8 fd" THEN BAS6SAUX_UNABBREV_TAC ["f"; "st"; "ns"] THEN
-       RFS[ARITH_LIN_ss; mk_ffi_next_def; w82n_n2w8; LENGTH_n2w8; ffi_write_def; MEM_MAP; ORD_BOUND;
+       QEXISTS_TAC "n2w8 fd" THEN
+       RFS[ARITH_LIN_ss; ABBR "f"; ABBR "st"; ABBR "ns"; mk_ffi_next_def; w82n_n2w8; LENGTH_n2w8; ffi_write_def; MEM_MAP; ORD_BOUND;
            ORD_eq_0; wfFS_LDROP; dimword_8; MAP_MAP_o; o_DEF; CHR_ORD; ORD_CHR; implode_explode;
            LENGTH_explode; HD_LUPDATE; LUPDATE_def; option_eq_some; fsFFI_validFD_def;
            fsFFI_write_def; fsFFI_get_file_content_def; injectivity "char"] THEN
@@ -1648,29 +1515,29 @@ let writei_spec = prove
        RW[ARITH_LIN_ss] THENL [ASM_MESON_TAC[STRING_TYPE_def; wfFS_fsupdate; liveFS_fsupdate]; ALL_TAC] THEN
        (* HOL4 cases_on `fs.numchars` *)
        MP_TAC(ISPEC `IO_fs_numchars fs` llist_CASES) THEN STRIP_TAC THEN
-       BAS6SAUX_UNABBREV_TAC ["fs'"] THEN RFS[ARITH_LIN_ss; fsFFI_fsupdate_def] THEN
+       RFS[ARITH_LIN_ss; ABBR "fs'"; fsFFI_fsupdate_def] THEN
        RFS[ARITH_LIN_ss; GSYM n2w2_def] THEN
        QBY "i < 2 EXP (2 * 8)" (RFS[ARITH_LIN_ss]) THEN IMP_RES_TAC w22n_n2w2 THEN
        QBY "n < 2 EXP (2 * 8)" (RFS[ARITH_LIN_ss]) THEN IMP_RES_TAC w22n_n2w2 THEN
        RW[ARITH_LIN_ss] THEN FS[ARITH_LIN_ss] THEN
        QCASES_ON "md" THEN RFS[ARITH_LIN_ss] THENL [FS[ARITH_LIN_ss; get_mode_def]; ALL_TAC] THEN
        xsimpl THEN SIMP[ARITH_LIN_ss; n2w2_def] THEN
-       BAS6SAUX_QPAT_ABBREV_TAC "new_events = APPEND events _" THEN QEXISTS_TAC "new_events" THEN
+       QPAT_ABBREV_TAC "new_events = APPEND events _" THEN QEXISTS_TAC "new_events" THEN
        xsimpl;
        ALL_TAC] THEN
-     BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "_ STAR cf_IOx _ fs'" THEN
-     BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "cf_W8ARRAY _ (CONS _ (CONS m1 (CONS m0 (CONS (word i) rest))))" THEN
+     MATCH_GOALSUB_ABBREV_TAC "_ STAR cf_IOx _ fs'" THEN
+     MATCH_GOALSUB_ABBREV_TAC "cf_W8ARRAY _ (CONS _ (CONS m1 (CONS m0 (CONS (word i) rest))))" THEN
      RFS[ARITH_LIN_ss] THEN
      REPLICATE_TAC 3 (xlet_auto THENL [xsimpl; ALL_TAC]) THEN
      xif THEN RFS[ARITH_LIN_ss; FALSE_def] THEN cf_instantiate THEN
      REPLICATE_TAC 2 (xlet_auto THENL [xsimpl; ALL_TAC]) THEN
      (* HOL4: fs [GSYM n2w2_def] >> `(if n < k then n else k) < 2 EXP 16` by fs [] *)
-     BAS6SAUX_UNABBREV_TAC ["m1"; "m0"] THEN RFS[ARITH_LIN_ss; GSYM n2w2_def] THEN
+     RFS[ARITH_LIN_ss; ABBR "m1"; ABBR "m0"; GSYM n2w2_def; GSYM MIN_DEF] THEN
      QBY "MIN n k < 2 EXP (2 * 8)" (RFS[ARITH_LIN_ss; MIN_DEF] THEN RW[ARITH_LIN_ss]) THEN
      progress w22n_n2w2 THEN
      xif THEN RFS[ARITH_LIN_ss; FALSE_def] THEN xvar THEN xsimpl THEN
      RFS[ARITH_LIN_ss; IOFS_def; wfFS_fsupdate; liveFS_fsupdate] THEN cf_instantiate THEN
-     BAS6SAUX_UNABBREV_TAC ["fs'"] THEN RFS[ARITH_LIN_ss; MIN_DEF; insert_atI_def] THEN xsimpl THEN
+     RFS[ARITH_LIN_ss; ABBR "fs'"; MIN_DEF; insert_atI_def] THEN xsimpl THEN
      RW[ARITH_LIN_ss];
    (* HOL4: the next element is 0 *)
   (* HOL4: cases_on `ll` >- fs [..] *)
@@ -1681,16 +1548,16 @@ let writei_spec = prove
   REPLICATE_TAC 2 (xlet_auto THENL
     [xsimpl THEN SIMP[ARITH_LIN_ss; insert_atI_def; n2w2_def] THEN RFS[ARITH_LIN_ss; LUPDATE_def]; ALL_TAC]) THEN
   xlet "POSTv uv. set_sep_cond (UNIT_TYPE one uv) STAR cf_W8ARRAY iobuff_loc (CONS (word 0) (CONS (word 0) (CONS (word 0) (CONS (word i) rest)))) STAR cf_IOx fs_ffi_part (fsFFI_fsupdate fs fd 1 pos (APPEND (APPEND (TAKE pos content) (TAKE 0 (MAP (CHR o val) (DROP i rest)))) (DROP pos content)))" THENL
-   [BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "_ STAR _ STAR cf_IOx _ fs'" THEN
+   [MATCH_GOALSUB_ABBREV_TAC "_ STAR _ STAR cf_IOx _ fs'" THEN
     CONV_TAC (RATOR_CONV (RAND_CONV (CAKE_SIMP_CONV [ARITH_LIN_ss; fs_ffi_part_def; cf_IOx_def; cf_IO_def]))) THEN
     xpull THEN
     xffi THEN xsimpl THEN
     RFS[ARITH_LIN_ss; IOFS_def; cf_IOx_def; fs_ffi_part_def; mk_ffi_next_def; cf_IO_def] THEN
-    BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "cf_FFI_part st f ns" THEN
-    CONV_TAC (BAS6SAUX_RESORT_EXISTS_CONV rev) THEN
+    MATCH_GOALSUB_ABBREV_TAC "cf_FFI_part st f ns" THEN
+    CONV_TAC (RESORT_EXISTS_CONV rev) THEN
     MAP_EVERY QEXISTS_TAC ["events"; "ns"; "f"; "st"] THEN xsimpl THEN
-    QEXISTS_TAC "n2w8 fd" THEN BAS6SAUX_UNABBREV_TAC ["f"; "st"; "ns"] THEN
-    RFS[ARITH_LIN_ss; mk_ffi_next_def; ffi_write_def; MEM_MAP; ORD_BOUND;
+    QEXISTS_TAC "n2w8 fd" THEN
+    RFS[ARITH_LIN_ss; ABBR "f"; ABBR "st"; ABBR "ns"; mk_ffi_next_def; ffi_write_def; MEM_MAP; ORD_BOUND;
         ORD_eq_0; wfFS_LDROP; dimword_8; MAP_MAP_o; o_DEF; CHR_ORD; ORD_CHR; implode_explode;
         LENGTH_explode; HD_LUPDATE; LUPDATE_def; option_eq_some; fsFFI_validFD_def;
         fsFFI_write_def; fsFFI_get_file_content_def; w82n_n2w8; LENGTH_n2w8; injectivity "char"] THEN
@@ -1698,34 +1565,35 @@ let writei_spec = prove
     QBY "MEM fd (MAP FST (IO_fs_infds fs))" (ASM_MESON_TAC[MEM_MAP; IN_SET_OF_LIST]) THEN
     (* HOL4: rw [] >> TRY (metis_tac [..]): MESON on the first goal only *)
     RW[ARITH_LIN_ss] THENL [ASM_MESON_TAC[STRING_TYPE_def; wfFS_fsupdate; liveFS_fsupdate]; ALL_TAC] THEN
-    BAS6SAUX_UNABBREV_TAC ["fs'"] THEN RFS[ARITH_LIN_ss; fsFFI_fsupdate_def; insert_atI_def; n2w2_def] THEN
+    RFS[ARITH_LIN_ss; ABBR "fs'"; fsFFI_fsupdate_def; insert_atI_def; n2w2_def] THEN
     RFS[ARITH_LIN_ss; GSYM n2w2_def] THEN
     QBY "i < 2 EXP (2 * 8)" (RFS[ARITH_LIN_ss]) THEN IMP_RES_TAC w22n_n2w2 THEN
     QBY "n < 2 EXP (2 * 8)" (RFS[ARITH_LIN_ss]) THEN IMP_RES_TAC w22n_n2w2 THEN
     RW[ARITH_LIN_ss] THEN FS[ARITH_LIN_ss] THEN
     QCASES_ON "md" THEN RFS[ARITH_LIN_ss] THENL [FS[ARITH_LIN_ss; get_mode_def]; ALL_TAC] THEN
     xsimpl THEN
-    BAS6SAUX_QPAT_ABBREV_TAC "new_events = APPEND events _" THEN QEXISTS_TAC "new_events" THEN xsimpl;
+    QPAT_ABBREV_TAC "new_events = APPEND events _" THEN QEXISTS_TAC "new_events" THEN xsimpl;
     ALL_TAC] THEN
   REPLICATE_TAC 3 (xlet_auto THENL [xsimpl; ALL_TAC]) THEN
   xif THEN RFS[ARITH_LIN_ss; FALSE_def] THEN cf_instantiate THEN
   REPLICATE_TAC 2 (xlet_auto THENL [xsimpl; ALL_TAC]) THEN
   RFS[ARITH_LIN_ss; w22n_def] THEN xif THEN RFS[ARITH_LIN_ss; TRUE_def] THEN cf_instantiate THEN
-  BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "_ STAR cf_IOx _ fs'" THEN
+  MATCH_GOALSUB_ABBREV_TAC "_ STAR cf_IOx _ fs'" THEN
   xapp THEN xsimpl THEN
-  CONV_TAC (BAS6SAUX_RESORT_EXISTS_CONV rev) THEN
+  CONV_TAC (RESORT_EXISTS_CONV rev) THEN
   QEXISTS_TAC "fs'" THEN xsimpl THEN
   QSUBGOAL "t = IO_fs_numchars fs'" THENL
-   [BAS6SAUX_UNABBREV_TAC ["fs'"] THEN RFS[ARITH_LIN_ss; fsFFI_fsupdate_def; fsFFI_get_file_content_def] THEN
+   [RFS[ARITH_LIN_ss; ABBR "fs'"; fsFFI_fsupdate_def; fsFFI_get_file_content_def] THEN
     PAIRARG_TAC THEN RFS[ARITH_LIN_ss; LDROP_1];
     ALL_TAC] THEN
   QSUBGOAL "fs' = IO_fs_numchars_fupd (combin_K t) fs" THENL
-   [IMP_RES_TAC validFD_ALOOKUP THEN BAS6SAUX_UNABBREV_TAC ["fs'"] THEN
-    RFS[ARITH_LIN_ss; wfFS_def; fsFFI_fsupdate_def] THEN
+   [IMP_RES_TAC validFD_ALOOKUP THEN
+    RFS[ARITH_LIN_ss; wfFS_def; ABBR "fs'"; fsFFI_fsupdate_def] THEN
     RFS[ARITH_LIN_ss; IO_fs_component_equality] THEN RFS[ARITH_LIN_ss; wfFS_def; fsFFI_get_file_content_def] THEN
     PAIRARG_TAC THEN PAIRARG_TAC THEN RFS[ARITH_LIN_ss; AFUPDKEY_unchanged; LDROP_1];
     ALL_TAC] THEN
-  (* HOL4: fs [Abbr `fs'`, ..]: here fs' is rewritten by the subgoal above *)
+  (* HOL4: fs [Abbr `fs'`, ..]: here fs' stays abbreviated and is rewritten by the *)
+  (* subgoal above (unabbreviated, the final heap goal is left open)               *)
   RFS[ARITH_LIN_ss; fsFFI_get_file_content_def; liveFS_def; live_numchars_def; fsFFI_fsupdate_def; LDROP_1;
       wfFS_fsupdate; fsFFI_validFD_def; liveFS_fsupdate; IOFS_def] THEN
   PAIRARG_TAC THEN RFS[ARITH_LIN_ss; AFUPDKEY_unchanged] THEN
@@ -1782,19 +1650,16 @@ let write_spec = prove
     RFS[ARITH_LIN_ss; wfFS_fsupdate; fsFFI_validFD_def; IN_SET_OF_LIST; always_DROP; AFUPDKEY_ALOOKUP;
         liveFS_fsupdate; fsFFI_get_file_content_def; LENGTH_n2w2]] THEN
   REPLICATE_TAC 2 (xlet_auto THENL [xsimpl; ALL_TAC]) THEN
-  BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "cf_IOx _ fs'" THEN
+  MATCH_GOALSUB_ABBREV_TAC "cf_IOx _ fs'" THEN
   QBY "n - nw <= N" (RFS[ARITH_LIN_ss]) THEN
   FIRST_X_ASSUM (QSPECL_THEN ["n - nw"] ASSUME_TAC) THEN FS[ARITH_LIN_ss] THEN
   FIRST_X_ASSUM (QSPECL_THEN ["fs'"; "fd"; "nw + i"; "pos + nw"] ASSUME_TAC) THEN
-  (* HOL4's FIRST_X_ASSUM passes ASSUME t, so the variables of the hypothesis *)
-  (* specialised above stay fixed in xapp_spec; here its theorem has the      *)
-  (* induction hypothesis as hypothesis, so they are made plain ASSUMEs first *)
-  BAS6SAUX_CLEAN_ASM_TAC THEN FIRST_X_ASSUM xapp_spec THEN xsimpl THEN RFS[ARITH_LIN_ss; n2w2_def] THEN
+  FIRST_X_ASSUM xapp_spec THEN xsimpl THEN RFS[ARITH_LIN_ss; n2w2_def] THEN
   QEXISTS_TAC "insert_atI (TAKE nw (MAP (CHR o val) (DROP i rest))) pos content" THEN
   (* HOL4: NTAC 3 (strip_tac >- (..)); its pairarg_tac on a triple is PAIRARG_TAC twice *)
   REPLICATE_TAC 3 (STRIP_TAC THENL
-   [IMP_RES_TAC get_file_content_validFD THEN BAS6SAUX_UNABBREV_TAC ["fs'"] THEN
-    RFS[ARITH_LIN_ss; liveFS_def; live_numchars_def; LDROP_1; wfFS_fsupdate; fsFFI_validFD_def;
+   [IMP_RES_TAC get_file_content_validFD THEN
+    RFS[ARITH_LIN_ss; ABBR "fs'"; liveFS_def; live_numchars_def; LDROP_1; wfFS_fsupdate; fsFFI_validFD_def;
         IN_SET_OF_LIST; always_DROP; AFUPDKEY_ALOOKUP; fsFFI_get_file_content_def; get_mode_def] THEN
     PAIRARG_TAC THEN PAIRARG_TAC THEN RFS[ARITH_LIN_ss; fsFFI_fsupdate_def; always_DROP; AFUPDKEY_ALOOKUP] THEN
     IMP_RES_TAC NOT_LFINITE_DROP THEN
@@ -1802,23 +1667,18 @@ let write_spec = prove
     RFS[ARITH_LIN_ss] THEN IMP_RES_TAC NOT_LFINITE_DROP_LFINITE;
     ALL_TAC]) THEN
   RW[ARITH_LIN_ss] THEN QEXISTS_TAC "Lnext_pos (IO_fs_numchars fs) + 1 + x" THEN
-  BAS6SAUX_UNABBREV_TAC ["fs'"] THEN RFS[ARITH_LIN_ss; wfFS_def; fsupdate_o; insert_atI_insert_atI] THEN
-  (* HOL4: qmatch_abbrev_tac (the whole goal) *)
-  BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "_ (_ _ _ _ _ (_ c1 _ _)) ==>> _ (_ _ _ _ _ (_ c2 _ _)) STAR _" THEN
-  QSUFFICES_BY "c1 = c2" xsimpl THEN BAS6SAUX_UNABBREV_TAC ["c1"; "c2"] THEN RFS[ARITH_LIN_ss] THEN
+  RFS[ARITH_LIN_ss; wfFS_def; fsupdate_o; ABBR "fs'"; insert_atI_insert_atI] THEN
+  MATCH_ABBREV_TAC "_ (_ _ _ _ _ (_ c1 _ _)) ==>> _ (_ _ _ _ _ (_ c2 _ _)) STAR _" THEN
+  QSUFFICES_BY "c1 = c2" xsimpl THEN RFS[ARITH_LIN_ss; ABBR "c1"; ABBR "c2"] THEN
   PURE_ONCE_REWRITE_TAC[ISPECL [`i:num`; `nw:num`] ADD_SYM] THEN
-  (* HOL4's take_drop_partition (rich_list) is mergesort.ml's LSORTAUX_take_drop_partition; *)
-  (* ARITH_ss here: the linear normalisation would undo the commutation above              *)
-  RFS[ARITH_ss; ONCE ADD_SYM; GSYM DROP_DROP_T; LSORTAUX_take_drop_partition; MAP_DROP]);;
+  (* ARITH_ss here: the linear normalisation would undo the commutation above *)
+  RFS[ARITH_ss; ONCE ADD_SYM; GSYM DROP_DROP_T; take_drop_partition; MAP_DROP]);;
 let _ = cf_save_spec "TextIOProof" "write_spec" write_spec;;
 
 (* output1_spec: HOL4's script, step by step.                               *)
 (* HOL4's Cases_on                                                          *)
 (* `bdef` / `t` are case splits with HOL4's names h and t (NAMED_CASES_ON),  *)
-(* HOL4's fs, rw, simp are RFS, RW, SIMP with ARITH_LIN_ss; before each     *)
-(* rename the assumptions are made plain ASSUMEs (BAS6SAUX_CLEAN_ASM_TAC: a *)
-(* case split leaves t = CONS h' t' in their hidden hypotheses, which the    *)
-(* RENAME patterns treat as fixed).                                          *)
+(* HOL4's fs, rw, simp are RFS, RW, SIMP with ARITH_LIN_ss.                  *)
 let output1_spec = prove
  (`!fd fdv c cv (bc:A) content pos.
      fsFFI_get_file_content fs fd = SOME (content,pos) ==>
@@ -1842,19 +1702,18 @@ let output1_spec = prove
   xlet_auto THENL [xsimpl; ALL_TAC] THEN RFS[ARITH_LIN_ss; get_out_def] THEN
   (* Cases_on `bdef` >> fs[] >> qmatch_goalsub_rename_tac`h1 :: t` >>                      *)
   NAMED_CASES_ON "bdef" [""; "h t"] THEN RFS[ARITH_LIN_ss] THEN
-  BAS6SAUX_CLEAN_ASM_TAC THEN MATCH_GOALSUB_RENAME_TAC "CONS h1 t" THEN
+  MATCH_GOALSUB_RENAME_TAC "CONS h1 t" THEN
   (* Cases_on `t` >> fs[] >> qmatch_goalsub_rename_tac`h1 :: h2 :: t` >>                    *)
   NAMED_CASES_ON "t" [""; "h t"] THEN RFS[ARITH_LIN_ss] THEN
-  BAS6SAUX_CLEAN_ASM_TAC THEN MATCH_GOALSUB_RENAME_TAC "CONS h1 (CONS h2 t)" THEN
+  MATCH_GOALSUB_RENAME_TAC "CONS h1 (CONS h2 t)" THEN
   (* Cases_on `t` >> fs[] >> qmatch_goalsub_rename_tac`h1 :: h2 :: h3 :: t` >>              *)
   NAMED_CASES_ON "t" [""; "h t"] THEN RFS[ARITH_LIN_ss] THEN
-  BAS6SAUX_CLEAN_ASM_TAC THEN MATCH_GOALSUB_RENAME_TAC "CONS h1 (CONS h2 (CONS h3 t))" THEN
+  MATCH_GOALSUB_RENAME_TAC "CONS h1 (CONS h2 (CONS h3 t))" THEN
   (* Cases_on `t` >> fs[] >> qmatch_goalsub_rename_tac`h1 :: h2 :: h3 :: h4 :: t` >>        *)
   NAMED_CASES_ON "t" [""; "h t"] THEN RFS[ARITH_LIN_ss] THEN
-  BAS6SAUX_CLEAN_ASM_TAC THEN MATCH_GOALSUB_RENAME_TAC "CONS h1 (CONS h2 (CONS h3 (CONS h4 t)))" THEN
+  MATCH_GOALSUB_RENAME_TAC "CONS h1 (CONS h2 (CONS h3 (CONS h4 t)))" THEN
   (* Cases_on `t` >> fs[] >> qmatch_goalsub_rename_tac`h1 :: h2 :: h3 :: h4 :: h5 :: t` >>  *)
   NAMED_CASES_ON "t" [""; "h t"] THEN RFS[ARITH_LIN_ss] THEN
-  BAS6SAUX_CLEAN_ASM_TAC THEN
   MATCH_GOALSUB_RENAME_TAC "CONS h1 (CONS h2 (CONS h3 (CONS h4 (CONS h5 t))))" THEN
   (* simp[LUPDATE_compute] >> xlet_auto >-(xsimpl >> fs [FD_def]) >>                        *)
   SIMP[ARITH_LIN_ss; LUPDATE_compute] THEN
@@ -1891,11 +1750,10 @@ let output1_STDIO_spec = prove
     RW[ARITH_LIN_ss] THEN FS[ARITH_LIN_ss] THEN RW[ARITH_LIN_ss] THEN RFS[ARITH_LIN_ss] THEN
     SIMP[ARITH_LIN_ss; insert_atI_def; LENGTH_TAKE_EQ];
     ALL_TAC] THEN
-  (* HOL4 qmatch_abbrev_tac (the whole goal) *)
-  BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "IOFS fs1 ==>> IOFS fs2 STAR _" THEN
+  MATCH_ABBREV_TAC "IOFS fs1 ==>> IOFS fs2 STAR _" THEN
   QSUFFICES_BY "fs1 = fs2" xsimpl THEN RFS[ARITH_LIN_ss; fsFFI_get_file_content_def] THEN
   PAIRARG_TAC THEN PAIRARG_TAC THEN RFS[ARITH_LIN_ss] THEN
-  BAS6SAUX_UNABBREV_TAC ["fs1"; "fs2"] THEN RW[ARITH_LIN_ss; IO_fs_component_equality; fsFFI_fsupdate_def]);;
+  RW[ARITH_LIN_ss; ABBR "fs1"; ABBR "fs2"; IO_fs_component_equality; fsFFI_fsupdate_def]);;
 let _ = cf_save_spec "TextIOProof" "output1_STDIO_spec" output1_STDIO_spec;;
 
 (* HOL4's script step by step *)
@@ -2009,16 +1867,10 @@ let output_aux_spec = prove
   CONV_TAC (RATOR_CONV (RAND_CONV (REWRITE_CONV [IOFS_def; IOFS_iobuff_def]))) THEN xpull THEN
   RENAME1 "cf_W8ARRAY _ buff" THEN
   (xlet_auto THENL [xsimpl; ALL_TAC]) THEN
-  (* HOL4: drule $ iffLR OUTSTREAM_def *)
-  DRULE (GEN_ALL (fst (EQ_IMP_RULE (SPEC_ALL TextIOProof_OUTSTREAM_def)))) THEN STRIP_TAC THEN
+  DRULE (iffLR TextIOProof_OUTSTREAM_def) THEN STRIP_TAC THEN
   (xlet_auto THENL [xsimpl; ALL_TAC]) THEN
-  (* HOL4: sg .. >- ntac 4 (Cases_on `buff` >> fs [] >> rename1 `buff = _::_`) *)
   QSUBGOAL "?h1 h2 h3 h4 t. buff = CONS h1 (CONS h2 (CONS h3 (CONS h4 t)))" THENL
-   [BAS6SAUX_CLEAN_ASM_TAC THEN
-    NAMED_CASES_ON "buff" [""; "h1 t1"] THEN RFS[ARITH_LIN_ss] THEN
-    NAMED_CASES_ON "t1" [""; "h2 t2"] THEN RFS[ARITH_LIN_ss] THEN
-    NAMED_CASES_ON "t2" [""; "h3 t3"] THEN RFS[ARITH_LIN_ss] THEN
-    NAMED_CASES_ON "t3" [""; "h4 t4"] THEN RFS[ARITH_LIN_ss];
+   [REPLICATE_TAC 4 (QCASES_ON "buff" THEN RFS[ARITH_LIN_ss] THEN RENAME1 "buff = CONS _ _");
     ALL_TAC] THEN
   xlet_auto THENL [xsimpl THEN RFS[ARITH_LIN_ss; strlen_substring; TextIOProof_FD_def; get_out_def]; ALL_TAC] THEN
   (xlet_auto THENL [xsimpl; ALL_TAC]) THEN
@@ -2027,36 +1879,35 @@ let output_aux_spec = prove
   BAS6SAUX_QPAT_ASSUM "ml_NUM _ _" (IRULE_AT Any) THEN
   BAS6SAUX_QPAT_ASSUM "ml_NUM _ _" (IRULE_AT Any) THEN
   BAS6SAUX_QPAT_ASSUM "z <= strlen s" (IRULE_AT Any) THEN SIMP[ARITH_LIN_ss] THEN
-  BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "IOFS fs'" THEN
+  MATCH_GOALSUB_ABBREV_TAC "IOFS fs'" THEN
   QSUBGOAL "get_mode fs' fd = SOME WriteMode" THENL
-   [BAS6SAUX_UNABBREV_TAC ["fs'"] THEN SIMP[ARITH_LIN_ss]; ALL_TAC] THEN
+   [SIMP[ARITH_LIN_ss; ABBR "fs'"]; ALL_TAC] THEN
   BAS6SAUX_QPAT_ASSUM "get_mode fs' fd = _" (IRULE_AT Any) THEN
-  BAS6SAUX_UNABBREV_TAC ["fs'"] THEN SIMP[ARITH_LIN_ss] THEN
+  SIMP[ARITH_LIN_ss; ABBR "fs'"] THEN
   IRULE_AT Any get_file_content_fsupdate THEN SIMP[ARITH_LIN_ss] THEN xsimpl THEN
   REPEAT STRIP_TAC THEN
-  BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "fsFFI_fsupdate (fsFFI_fsupdate _ _ _ (pos + off) _) _" THEN
+  MATCH_GOALSUB_ABBREV_TAC "fsFFI_fsupdate (fsFFI_fsupdate _ _ _ (pos + off) _) _" THEN
   QSUBGOAL "liveFS fs" THENL [RFS[ARITH_LIN_ss; wfFS_def]; ALL_TAC] THEN
   DRULE_THEN ASSUME_TAC fsupdate_o THEN SIMP[ARITH_LIN_ss] THEN
-  BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "insert_atI sfx _ (insert_atI pfx _ _)" THEN
+  MATCH_GOALSUB_ABBREV_TAC "insert_atI sfx _ (insert_atI pfx _ _)" THEN
   QSUBGOAL "off + pos = pos + LENGTH pfx" THENL
-   [BAS6SAUX_UNABBREV_TAC ["off"; "pfx"] THEN SIMP[ARITH_LIN_ss; LENGTH_TAKE_EQ; strlen_substring];
+   [SIMP[ARITH_LIN_ss; ABBR "off"; ABBR "pfx"; LENGTH_TAKE_EQ; strlen_substring];
     ALL_TAC] THEN
   (* HOL4's Req0 th: the kit's SIMP takes the conditional rewrite as it is *)
   SIMP[ARITH_LIN_ss; insert_atI_insert_atI] THEN
   QSUBGOAL "APPEND pfx sfx = explode (substring s i (z - i))" THENL
-   [BAS6SAUX_UNABBREV_TAC ["pfx"; "sfx"] THEN SIMP[ARITH_LIN_ss] THEN
+   [SIMP[ARITH_LIN_ss; ABBR "pfx"; ABBR "sfx"] THEN
     SIMP[ARITH_LIN_ss; MAP_MAP_o; CHR_w2n_n2w_ORD; TAKE_APPEND] THEN
     NAMED_CASES_ON "s" ["l"] THEN SIMP[ARITH_LIN_ss; substring_def] THEN
-    (* HOL4: IF_CASES_TAC >> gvs [] (gvs keeps the abbreviation off: IGNASM) *)
-    COND_CASES_TAC THEN GVS[ARITH_LIN_ss; IGNASM "_ = off"] THENL
-     [QSUBGOAL "LENGTH (SEG off i l) = off" THENL [SIMP[ARITH_LIN_ss; LENGTH_SEG]; ALL_TAC] THEN
-      (* HOL4: simp [TAKE_SEG, SEG_SEG, SEG] (rich_list's SEG_SEG is not ported) *)
-      SIMP[ARITH_LIN_ss; TAKE_LENGTH_ID_rwt; SEG] THEN IRULE SEG_APPEND3 THEN
-      BAS6SAUX_UNABBREV_TAC ["off"] THEN SIMP[ARITH_LIN_ss];
-      BAS6SAUX_UNABBREV_TAC ["off"] THEN RFS[ARITH_LIN_ss]];
+    (* HOL4: IF_CASES_TAC >> gvs [] >- (..) >> fs [Abbr off]: gvs proves the    *)
+    (* second case here                                                       *)
+    COND_CASES_TAC THEN GVS[ARITH_LIN_ss] THEN
+    QSUBGOAL "LENGTH (SEG off i l) = off" THENL [SIMP[ARITH_LIN_ss; LENGTH_SEG]; ALL_TAC] THEN
+    SIMP[ARITH_LIN_ss; TAKE_SEG; SEG_SEG; SEG] THEN IRULE SEG_APPEND3 THEN
+    SIMP[ARITH_LIN_ss; ABBR "off"];
     ALL_TAC] THEN
   SIMP[ARITH_LIN_ss] THEN
-  BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "IOFS (fsFFI_fsupdate fs fd k' _ _)" THEN
+  MATCH_GOALSUB_ABBREV_TAC "IOFS (fsFFI_fsupdate fs fd k' _ _)" THEN
   QEXISTS_TAC "k'" THEN xsimpl);;
 let _ = cf_save_spec "TextIOProof" "output_aux_spec" output_aux_spec;;
 
@@ -2077,10 +1928,7 @@ let output_spec = prove
   (* HOL4's qpat_assum: FIRST_ASSUM over the matching assumptions *)
   BAS6SAUX_QPAT_ASSUM "fsFFI_get_file_content _ _ = _" (IRULE_AT Any) THEN
   BAS6SAUX_QPAT_ASSUM "ml_NUM _ nv" (IRULE_AT Any) THEN
-  (* HOL4: qexistsl [`s`, `0`], for the existentials s' and i, which HOL4's   *)
-  (* irule_at (goal_assum, resolve_then) leaves first; the kit's IRULE_AT     *)
-  (* keeps ?H2 s' i: the two by name                                          *)
-  EXISTS_INST_TAC [`s:mlstring`,`s':mlstring`; `0`,`i:num`] THEN SIMP[ARITH_LIN_ss] THEN
+  MAP_EVERY QEXISTS_TAC ["s"; "0"] THEN SIMP[ARITH_LIN_ss] THEN
   xsimpl);;
 let _ = cf_save_spec "TextIOProof" "output_spec" output_spec;;
 
@@ -2106,7 +1954,7 @@ let output_STDIO_spec = prove
   SIMP[ARITH_LIN_ss; UNDISCH (INST [`IO_fs_numchars_fupd (combin_K ll) fs`,`fs:IO_fs`]
                                 fsupdate_0_numchars)] THEN
   SIMP[ARITH_LIN_ss; fsupdate_numchars] THEN RW[ARITH_LIN_ss] THEN
-  BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "IO_fs_numchars_fupd (combin_K ns) _" THEN
+  MATCH_GOALSUB_ABBREV_TAC "IO_fs_numchars_fupd (combin_K ns) _" THEN
   QEXISTS_TAC "ns" THEN xsimpl THEN
   DEP_REWRITE_TAC[STD_streams_fsupdate] THEN RFS[ARITH_LIN_ss] THEN
   (* HOL4's pairarg_tac on a triple *)

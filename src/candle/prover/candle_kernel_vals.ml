@@ -3,7 +3,7 @@
 (* (CakeML v3479).  Theorems about values from the Candle kernel program.    *)
 (*                                                                           *)
 (* Notes on the rendering:                                                   *)
-(* - Decision D5 (user, 2026-11-24): the bodies of about 31 kernel and       *)
+(* - Decision D5 (doc/CONVENTIONS.md): the bodies of about 31 kernel and     *)
 (*   compute closures differ from HOL4's code (nested one-level Mats instead *)
 (*   of one Mat with nested patterns); their prefixes (closure, tuple and    *)
 (*   Sequent Mats, runtime checks) are HOL4's.  The lemmas here look at the  *)

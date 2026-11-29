@@ -19,8 +19,8 @@ type_invention_error := true;;
 
 (* the type variables of a template are renamed apart from those of the     *)
 (* arguments before matching, so that a generic constant with type          *)
-(* variables A and B never captures an argument's A or B (the prototype's   *)
-(* mk_Arrow bug, PLAN 1c.8 H11)                                            *)
+(* variables A and B never captures an argument's A or B (as in mk_Arrow:   *)
+(* the type of ml_Arrow has the type variables A and B)                    *)
 
 let mlts_tyvar_count = ref 0;;
 

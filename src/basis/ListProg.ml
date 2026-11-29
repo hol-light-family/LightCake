@@ -212,7 +212,7 @@ let _ = translate mllist_collate_def;;
 (* HOL4's ZIP is uncurried and truncates; HOL Light's ZIP (CONS x l) [] is *)
 (* unspecified: ZIP_ind and ZIP_eq are stated for the curried ZIP, and the  *)
 (* translation of ZIP_eq has the precondition that the second list is not  *)
-(* shorter than the first one (DEVIATIONS)                                  *)
+(* shorter than the first one (HOL4's translation has none)                 *)
 let ZIP_ind = prove
  (`!P. (!(v1:A list) (v2:B list).
           (!x4 x3 x2 x1. v1 = CONS x4 x3 /\ v2 = CONS x2 x1 ==> P x3 x1) ==> P v1 v2) ==>

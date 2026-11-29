@@ -453,7 +453,7 @@ let is_clock_io_mono_check = prove
   FIRST_X_ASSUM (QSPEC_THEN "clk - 1" MP_TAC) THEN SIMP[ARITH_ss; SUB_ADD] THEN
   REPEAT (CASE_TAC ORELSE DISCH_TAC ORELSE GEN_TAC ORELSE
           CHANGED_TAC (RFS[ARITH_ss; SUB_ADD; EVPROPSAUX_check_arith])) THEN
-  FS[ARITH_ss; EVPROPSAUX_check_arith]);;
+  ASM_CASES_TAC `(y'':(A,B)result) = Rerr (Rabort Rtimeout_error)` THEN RFS[ARITH_ss]);;
 
 let dec_inc_clock = prove
  (`!s:(FFI)state. dec_clock (adj_clock 1 0 s) = s`,

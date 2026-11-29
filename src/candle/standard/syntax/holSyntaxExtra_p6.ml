@@ -78,7 +78,7 @@ let proves_term_ok = prove
            EXISTS_TAC `Tyapp (implode "bool") []` THEN
            ASM_REWRITE_TAC[TYPE_SUBST_Bool];
            image_tac [term_ok_INST; INST_HAS_TYPE; TYPE_SUBST_Bool]];
-    pre_tac THEN solve [union_tac; ASM_MESON_TAC[]];
+    pre_tac THEN solve [union_tac; ASM_MESON_TAC[codomain_def]];
     pre_tac;
     pre_tac THEN RULE_ASSUM_TAC(REWRITE_RULE[theory_ok_def]) THEN
     ASM_MESON_TAC[]]);;

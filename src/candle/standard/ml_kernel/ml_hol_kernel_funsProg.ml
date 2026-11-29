@@ -7,7 +7,7 @@
 (* generated code and the input HOL functions.                               *)
 (*                                                                           *)
 (* Notes on the rendering:                                                   *)
-(* - Decision D5 (user, 2026-11-24): the kernel functions that HOL4          *)
+(* - Decision D5 (doc/CONVENTIONS.md): the kernel functions that HOL4        *)
 (*   translates from the PMATCH restatements of holKernelPmatch (raconv,     *)
 (*   is_var, is_const, is_abs, is_comb, vfree_in, is_eq, dest_var,           *)
 (*   dest_const, dest_comb, dest_abs, rator, rand, dest_eq, mk_abs,          *)

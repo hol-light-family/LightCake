@@ -25,8 +25,8 @@
 (*   definitions of REPLICATE and LENGTH (basis_ffiLib_cs).                  *)
 (* - HOL4's REWR_CONV LET_THM THENC BETA_CONV is HOL Light's let_CONV       *)
 (*   (which also removes LET_END).                                           *)
-(* - HOL4's simp_tac std_ss and SIMP_RULE bool_ss are cfHeapsBaseLib's bool *)
-(*   simpset (HOL Light's basic simpset with HOL4's NOT_ss and UNWIND_ss);   *)
+(* - HOL4's simp_tac std_ss and SIMP_RULE bool_ss are the kit's SIMP_TAC_SS  *)
+(*   std_ss and CAKE_SIMPLIFY_CONV bool_ss (HOL4's simpsets);                *)
 (*   HOL4's AND_IMP_INTRO is hol4/basic.ml's, store_v_11 is injectivity     *)
 (*   "store_v", listTheory's SNOC_APPEND is hol4/list.ml's                  *)
 (*   LISTAUX_SNOC_APPEND.                                                    *)
@@ -138,11 +138,11 @@ let prove_sem_thm name code_const_name spec =
     let l2 = prove (g2,
                     REWRITE_TAC [is_refs_basis_def] THEN CONV_TAC ML_PROG_EVAL_CONV
                     THEN REWRITE_TAC [injectivity "store_v"; APPEND; CONS_11; basis_refs_eqs]
-                    THEN CONV_TAC (cfHeapsBaseLib_bool_ss_conv [])
+                    THEN SIMP_TAC_SS std_ss []
                     THEN CONV_TAC (mlp_eval (Lazy.force basis_ffiLib_cs))) in
     MP th6 l2 in
   let th8 = th7 |> DISCH_ALL
-                |> CONV_RULE (cfHeapsBaseLib_bool_ss_conv [GSYM CONJ_ASSOC; AND_IMP_INTRO]) in
+                |> CONV_RULE (CAKE_SIMPLIFY_CONV bool_ss [GSYM CONJ_ASSOC; AND_IMP_INTRO]) in
   let _ = simple_timer t in
   let () = Format.print_string "prove_sem_thm: done\n"; Format.print_flush () in
   th8;;

@@ -52,11 +52,10 @@ let splitwords_concat_space = prove
 (* ORD (CHR 10) (the newline of lines_of is CHR 10 here); srw_tac[ETA_ss]   *)
 (* [GSYM o_DEF, GSYM MAP_MAP_o] is REWRITE_TAC with those (HOL Light's      *)
 (* matching takes the lambda as f o g directly), followed by SIMP's MAP of  *)
-(* the identity; impl_tac is ANTS_TAC; Abbr l is EXPAND_TAC in the branch   *)
-(* that ends, else the abbreviation substituted back and removed; the       *)
-(* EVAL_TAC inside the by-proof is the rewriting with TOKENS_def (TOKENS    *)
-(* of the empty list); the EVAL_TACs after the last two rw[] have no goal   *)
-(* left (rw[] uses the assumption isSpace (CHR 10))                          *)
+(* the identity; impl_tac is ANTS_TAC; the EVAL_TAC inside the by-proof is   *)
+(* the rewriting with TOKENS_def (TOKENS of the empty list); the EVAL_TACs   *)
+(* after the last two rw[] have no goal left (rw[] uses the assumption       *)
+(* isSpace (CHR 10))                                                         *)
 let splitwords_lines_of = prove
  (`FLAT (MAP splitwords (fsFFIProps_lines_of content)) = splitwords content`,
   QBY "isSpace (CHR 10)"
@@ -71,12 +70,12 @@ let splitwords_lines_of = prove
   RW[splitlines_def] THENL
    [MATCH_ASMSUB_ABBREV_TAC "NULL (LAST l)" THEN
     QSPEC_THEN "l" MP_TAC APPEND_FRONT_LAST THEN
-    ANTS_TAC THENL [EXPAND_TAC "l" THEN RW[]; ALL_TAC] THEN
+    ANTS_TAC THENL [RW[ABBR "l"]; ALL_TAC] THEN
     RFS[NULL_EQ] THEN STRIP_TAC THEN
     QBY "FLAT (MAP (TOKENS isSpace) (BUTLAST l)) = FLAT (MAP (TOKENS isSpace) l)"
       (POP_ASSUM (fun th -> CONV_TAC (RAND_CONV (DEPTH_CONV (REWR_CONV (SYM th))))) THEN
        SIMP[] THEN REWRITE_TAC[TOKENS_def; APPEND_NIL]) THEN
-    QPAT_X_ASSUM "FIELDS _ _ = l" (SUBST_ALL_TAC o SYM) THEN SIMP[] THEN
+    SIMP[ABBR "l"] THEN
     MATCH_MP_TAC FLAT_MAP_TOKENS_FIELDS THEN RW[];
     ALL_TAC] THEN
   MATCH_MP_TAC FLAT_MAP_TOKENS_FIELDS THEN RW[]);;

@@ -21,15 +21,6 @@ type_invention_error := true;;
 (* theory's own state at each specification)                                 *)
 translation_extends "basisProg";;
 
-(* Translator issue: the table of the translator's                           *)
-(* saved theorems (tr_saved_thms, HOL4 save_thm) is keyed by the HOL4 name   *)
-(* only, and RatProg's tostring_v_thm replaces IntProg's, so that xlet_auto  *)
-(* (HOL4: DB.matchp over the ancestor theories) finds no specification of    *)
-(* Int.toString. IntProg's certificate (the translator's tr_v_thms) is       *)
-(* registered here under its HOL4 theory and name.                           *)
-let _ = cf_save_spec "IntProg" "tostring_v_thm"
-  (get_cert (get_bare_v_thm `toString:int->mlstring`));;
-
 (* print_app_list_aux_spec (HOL4 lines 53-82, [local]): HOL4's script step   *)
 (* by step. HOL4's metis_tac is ASM_MESON_TAC.                               *)
 let print_app_list_aux_spec = prove
@@ -56,13 +47,9 @@ let print_app_list_aux_spec = prove
     xmatch THEN
     (xlet_auto THENL [xsimpl; ALL_TAC]) THEN
     xapp THEN
-    (* HOL4 qmatch_goalsub_abbrev_tac (TextIOProof_p1's helper; the binding  *)
-    (* is to a non-variable term, where it is HOL4's)                         *)
-    BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "STDIO fs'" THEN
-    (* HOL4 SWAP_EXISTS_CONV *)
-    CONV_TAC (GEN_REWRITE_CONV I [SWAP_EXISTS_THM]) THEN QEXISTS_TAC "fs'" THEN xsimpl THEN
-    (* HOL4 simp [Abbr `fs'`, STD_streams_add_stdout] *)
-    BAS6SAUX_UNABBREV_TAC ["fs'"] THEN SIMP[ARITH_LIN_ss; STD_streams_add_stdout] THEN
+    MATCH_GOALSUB_ABBREV_TAC "STDIO fs'" THEN
+    CONV_TAC SWAP_EXISTS_CONV THEN QEXISTS_TAC "fs'" THEN xsimpl THEN
+    SIMP[ARITH_LIN_ss; ABBR "fs'"; STD_streams_add_stdout] THEN
     DEP_REWRITE_TAC[GEN_ALL add_stdo_o] THEN
     SIMP[ARITH_LIN_ss; concat_thm; strcat_thm] THEN
     xsimpl THEN

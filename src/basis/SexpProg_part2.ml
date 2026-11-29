@@ -28,10 +28,10 @@ translation_extends "SexpProg";;
 
 (* Character literals: HOL4's #"c" is CHR n in the mlsexp definitions (as in *)
 (* string4.ml), the literals of the CakeML program are HOL Light's character *)
-(* literals (ASCII b7 .. b0), and HOL4's simp decides equations of character *)
-(* literals where the kit's simp does not. The HOL4                          *)
-(* simp steps that compare them have BAS8AUX_CHAR_SIMPS (as the CHR_DEF      *)
-(* in TextIOProof_p6; ORD_DEF for isSpace of a literal), and                 *)
+(* literals (ASCII b7 .. b0); HOL4's simp decides equations of character     *)
+(* literals, and so does the kit's simpset (it puts CHR n into the literal   *)
+(* form).  The HOL4 simp steps that compare them have BAS8AUX_CHAR_SIMPS     *)
+(* (as the CHR_DEF in TextIOProof_p6; ORD_DEF for isSpace of a literal), and *)
 (* BAS8AUX_CHAR_TAC decides the conditions of an induction hypothesis that   *)
 (* HOL4's xapp simplifies away.                                              *)
 let BAS8AUX_CHAR_SIMPS = [CHR_DEF; injectivity "char"; ORD_DEF; BITVAL_CLAUSES];;
@@ -39,26 +39,9 @@ let BAS8AUX_CHAR_SIMPS = [CHR_DEF; injectivity "char"; ORD_DEF; BITVAL_CLAUSES];
 let BAS8AUX_CHAR_TAC : tactic =
   CONV_TAC (DEPTH_CONV MLP_CHR_CONV THENC REWRITE_CONV[injectivity "char"]);;
 
-(* HOL4 qmatch_goalsub_abbrev_tac `pat` as BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC *)
-(* (TextIOProof_p1), and also for a pattern variable matched to a variable  *)
-(* (HOL4's markerLib.ABB on every binding but those of _ variables; the p1  *)
-(* helper leaves those, and p1 is frozen)                                    *)
-let BAS8AUX_MATCH_GOALSUB_ABBREV_TAC (s:string) : tactic = fun (asl,w as g) ->
-  let fr = itlist (fun (_,th) acc -> union (frees (concl th)) acc) asl (frees w) in
-  let pat = kit_parse_in fr s in
-  let fixed = intersect (frees pat) fr in
-  let binds = tryfind (fun (t,bvs) ->
-      let ti,_ = BAS6SAUX_FO_MATCH fixed pat t in
-      let ti = filter (fun (_,v) -> not (kit_is_uscore v)) ti in
-      if exists (fun (t,_) -> exists (fun b -> vfree_in b t) bvs) ti
-      then failwith "bound variable" else
-      let b = filter (fun (t,v) -> not (t = v)) ti in
-      if b = [] then failwith "nothing to abbreviate" else b)
-    (kit_rename_places ["sg0"] g) in
-  MAP_EVERY (fun (t,v) -> ABBREV_TAC (mk_eq(v,t))) binds g;;
-
 (* HOL4 drule_all_then ttac th: ttac of th with every antecedent discharged *)
-(* by the assumptions (the kit has DRULE_ALL, which MP_TACs the result)     *)
+(* by the assumptions (also the kit's DRULE_ALL_THEN; DRULE_ALL MP_TACs the  *)
+(* result)                                                                   *)
 let BAS8AUX_DRULE_ALL_THEN (ttac:thm_tactic) (th:thm) : tactic = fun (asl,w as g) ->
   let th' = IMP_CURRY_RULE (GEN_ALL th) in
   if not (is_imp (snd (strip_forall (concl th')))) then failwith "BAS8AUX_DRULE_ALL_THEN"
@@ -93,7 +76,7 @@ let BAS8AUX_read_string_aux_imp_base_tac (k:string) : tactic =
 (* recursive cases: it instantiates k in forwardFD fs fd k                   *)
 let BAS8AUX_STDIO_forwardFD_INSTREAM_STR_tac : tactic =
   xsimpl THEN REPEAT STRIP_TAC THEN SIMP[ARITH_LIN_ss; forwardFD_o] THEN
-  BAS8AUX_MATCH_GOALSUB_ABBREV_TAC "forwardFD fs fd kpx" THEN
+  MATCH_GOALSUB_ABBREV_TAC "forwardFD fs fd kpx" THEN
   QEXISTS_TAC "kpx" THEN xsimpl;;
 
 (* read_string_aux_imp_spec (HOL4 lines 250-332, [local]): HOL4's script     *)
@@ -109,15 +92,14 @@ let read_string_aux_imp_spec = prove
        (read_string_aux_imp_post s acc fs is fd)`,
   (* HOL4 ho_match_mp_tac *)
   MATCH_MP_TAC read_string_aux_ind THEN REPEAT STRIP_TAC THEN
-  BAS8AUX_MATCH_GOALSUB_ABBREV_TAC "read_string_aux_imp_post s1" THEN
+  MATCH_GOALSUB_ABBREV_TAC "read_string_aux_imp_post s1" THEN
   xcf_with_def (ml_prog_fetch "Sexp_read_string_aux_imp_v_def") THENL
    [(* [] *)
     (xlet ("POSTv chv. SEP_EXISTS k. STDIO (forwardFD fs fd k) STAR " ^
            "TextIOProof_INSTREAM_STR fd is (DROP 1 s1) (forwardFD fs fd k) STAR " ^
            "set_sep_cond (OPTION_TYPE ml_CHAR (oHD s1) chv)") THENL
       [xapp_spec input1_spec_str; ALL_TAC]) THEN
-    (* HOL4 unabbrev_all_tac *)
-    BAS6SAUX_UNABBREV_TAC ["s1"] THEN GVS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN
+    UNABBREV_ALL_TAC THEN GVS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN
     xmatch THEN xlet_autop THEN xraise THEN
     BAS8AUX_read_string_aux_imp_base_tac "k";
     ALL_TAC] THEN
@@ -126,7 +108,7 @@ let read_string_aux_imp_spec = prove
          "TextIOProof_INSTREAM_STR fd is (DROP 1 s1) (forwardFD fs fd k) STAR " ^
          "set_sep_cond (OPTION_TYPE ml_CHAR (oHD s1) chv)") THENL
     [xapp_spec input1_spec_str; ALL_TAC]) THEN
-  BAS6SAUX_UNABBREV_TAC ["s1"] THEN GVS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN
+  UNABBREV_ALL_TAC THEN GVS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN
   xmatch THEN xlet_autop THEN
   xif THENL
    [(* c is the double quote *)
@@ -150,10 +132,7 @@ let read_string_aux_imp_spec = prove
       (* HOL4's xapp decides the conditions of the induction hypothesis *)
       BAS8AUX_CHAR_TAC THEN
       FIRST_ASSUM (IRULE_AT (Pos hd)) THEN
-      (* HOL4: qexistsl [fs, fd, emp]; the kit's IRULE_AT keeps ?H2 fs' fd': *)
-      (* the three by name (IRULE_AT's existential order differs)           *)
-      EXISTS_INST_TAC [`forwardFD fs fd (k + k1)`,`fs':IO_fs`; `fd:num`,`fd':num`;
-                       `set_sep_emp:hprop`,`H2:hprop`] THEN
+      MAP_EVERY QEXISTS_TAC ["forwardFD fs fd (k + k1)"; "fd"; "set_sep_emp"] THEN
       SIMP([ARITH_LIN_ss; read_string_aux_imp_post_def; read_string_aux_def] @
            BAS8AUX_CHAR_SIMPS) THEN
       BAS8AUX_STDIO_forwardFD_INSTREAM_STR_tac;
@@ -227,15 +206,14 @@ let read_symbol_imp_spec = prove
               TextIOProof_INSTREAM_STR fd is rest (forwardFD fs fd k) STAR
               set_sep_cond (STRING_TYPE slit slitv))`,
   HOL4_INDUCT_TAC THEN REPEAT STRIP_TAC THEN
-  BAS8AUX_MATCH_GOALSUB_ABBREV_TAC "read_symbol s1" THEN
+  MATCH_GOALSUB_ABBREV_TAC "read_symbol s1" THEN
   xcf_with_def (ml_prog_fetch "Sexp_read_symbol_imp_v_def") THENL
    [(* [] *)
     (xlet ("POSTv chv. SEP_EXISTS k. STDIO (forwardFD fs fd k) STAR " ^
            "TextIOProof_INSTREAM_STR fd is s1 (forwardFD fs fd k) STAR " ^
            "set_sep_cond (OPTION_TYPE ml_CHAR (oHD s1) chv)") THENL
       [xapp_spec peekChar_spec_str; ALL_TAC]) THEN
-    (* HOL4 unabbrev_all_tac *)
-    BAS6SAUX_UNABBREV_TAC ["s1"] THEN GVS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN
+    UNABBREV_ALL_TAC THEN GVS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN
     xmatch THEN xlet_autop THEN xapp THEN
     FIRST_ASSUM (IRULE_AT (Pos hd)) THEN
     SIMP[ARITH_LIN_ss; read_symbol_def] THEN
@@ -247,7 +225,7 @@ let read_symbol_imp_spec = prove
          "TextIOProof_INSTREAM_STR fd is s1 (forwardFD fs fd k) STAR " ^
          "set_sep_cond (OPTION_TYPE ml_CHAR (oHD s1) chv)") THENL
     [xapp_spec peekChar_spec_str; ALL_TAC]) THEN
-  BAS6SAUX_UNABBREV_TAC ["s1"] THEN GVS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN
+  UNABBREV_ALL_TAC THEN GVS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN
   xmatch THEN xlet_autop THEN
   RENAME_TAC ["read_symbol (CONS h s)"] THEN
   (xlet ("POSTv b. STDIO (forwardFD fs fd k) STAR " ^
@@ -275,7 +253,7 @@ let read_symbol_imp_spec = prove
     [xapp_spec input1_spec_str THEN
      MAP_EVERY QEXISTS_TAC ["set_sep_emp"; "CONS h s"; "forwardFD fs fd k"; "fd"] THEN
      xsimpl THEN REPEAT STRIP_TAC THEN SIMP[ARITH_LIN_ss; forwardFD_o] THEN
-     BAS8AUX_MATCH_GOALSUB_ABBREV_TAC "forwardFD _ _ (_ + k1)" THEN
+     MATCH_GOALSUB_ABBREV_TAC "forwardFD _ _ (_ + k1)" THEN
      QEXISTS_TAC "k1" THEN xsimpl;
      ALL_TAC]) THEN
   xlet_autop THEN
@@ -327,15 +305,14 @@ let lex_aux_imp_spec = prove
        (lex_aux_imp_post depth s acc fs is fd)`,
   (* HOL4 ho_match_mp_tac *)
   MATCH_MP_TAC mlsexp_lex_aux_ind THEN REPEAT STRIP_TAC THEN
-  BAS8AUX_MATCH_GOALSUB_ABBREV_TAC "lex_aux_imp_post _ s1" THEN
+  MATCH_GOALSUB_ABBREV_TAC "lex_aux_imp_post _ s1" THEN
   xcf_with_def (ml_prog_fetch "Sexp_lex_aux_imp_v_def") THENL
    [(* [] *)
     (xlet ("POSTv chv. SEP_EXISTS k. STDIO (forwardFD fs fd k) STAR " ^
            "TextIOProof_INSTREAM_STR fd is (DROP 1 s1) (forwardFD fs fd k) STAR " ^
            "set_sep_cond (OPTION_TYPE ml_CHAR (oHD s1) chv)") THENL
       [xapp_spec input1_spec_str; ALL_TAC]) THEN
-    (* HOL4 unabbrev_all_tac *)
-    BAS6SAUX_UNABBREV_TAC ["s1"] THEN GVS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN
+    UNABBREV_ALL_TAC THEN GVS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN
     xmatch THEN xlet_autop THEN
     xif THENL [xvar THEN BAS8AUX_lex_aux_imp_base_tac "k"; ALL_TAC] THEN
     xlet_autop THEN
@@ -346,7 +323,7 @@ let lex_aux_imp_spec = prove
          "TextIOProof_INSTREAM_STR fd is (DROP 1 s1) (forwardFD fs fd k) STAR " ^
          "set_sep_cond (OPTION_TYPE ml_CHAR (oHD s1) chv)") THENL
     [xapp_spec input1_spec_str; ALL_TAC]) THEN
-  BAS6SAUX_UNABBREV_TAC ["s1"] THEN GVS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN
+  UNABBREV_ALL_TAC THEN GVS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN
   RENAME_TAC ["lex_aux_imp_post _ (CONS c s)"] THEN
   xmatch THEN
   xlet_autop THEN

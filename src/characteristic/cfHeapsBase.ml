@@ -84,7 +84,7 @@ let encode_int_11 = prove
  (`!x y. encode_int x = encode_int y <=> x = y`,
   REPEAT GEN_TAC THEN REWRITE_TAC[encode_int_def; cf_Cons_11; encode_bool_11; cf_Num_11] THEN
   EQ_TAC THEN SIMP[] THEN
-  REWRITE_TAC[GSYM INT_OF_NUM_EQ] THEN SIMP[INT_OF_NUM_OF_INT; INT_ABS_POS] THEN
+  REWRITE_TAC[GSYM INT_OF_NUM_EQ] THEN SIMP_TAC[INT_OF_NUM_OF_INT; INT_ABS_POS] THEN
   INT_ARITH_TAC);;
 let _ = cake_add_simps [encode_int_11];;
 

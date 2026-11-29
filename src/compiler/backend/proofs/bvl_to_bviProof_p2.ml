@@ -1183,7 +1183,7 @@ let B2BP2AUX_do_app_FFI_Rerr = prove
   TRY(STRIP_TAC THEN RVEQ_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[]) THEN FIRST_ASSUM CONTR_TAC) THEN
   STRIP_TAC THEN RVEQ_TAC THEN
   MAP_EVERY EXISTS_TAC [`a0':bool`; `a1':num`; `a0'':bool`; `a1:num`; `a1'':byte list`;
-                        `a1''':byte list`; `a'':final_event`] THEN
+                        `a1''':byte list`; `a:final_event`] THEN
   ASM_REWRITE_TAC[]);;
 
 let B2BP2AUX_op_Rerr = prove
@@ -1592,7 +1592,7 @@ let B2BP2AUX_opv_RefArray = prove
   B2BP2AUX_SUBST_VAR_TAC `a:bvl_v list` THEN RULE_ASSUM_TAC(REWRITE_RULE[MAP; adjust_bv_def]) THEN
   MAP_EVERY EXISTS_TAC [`0`;
     `bvi_state_refs_fupd (combin_K (bvi_state_refs t2 |+
-       (y,bvl_ValueArray (REPLICATE (num_of_int a') (adjust_bv b2 a0'))))) (t2:(C,FFI)bvi_state)`;
+       (y,bvl_ValueArray (REPLICATE (num_of_int a') (adjust_bv b2 a0))))) (t2:(C,FFI)bvi_state)`;
     `((x:num) =+ (y:num)) b2`] THEN
   REWRITE_TAC[inc_clock_ZERO; bvl_to_bvi_compile_op_def] THEN CAKE_REWRITE_TAC[] THEN
   ONCE_REWRITE_TAC[bvi_evaluate_def] THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
@@ -1601,8 +1601,8 @@ let B2BP2AUX_opv_RefArray = prove
   REWRITE_TAC[LET_DEF; LET_END_DEF; bvi_bvi_to_bvl_refs] THEN BETA_TAC THEN
   B2BP2AUX_ASM_CASE_TAC[bvl_to_bvi_with_refs; bvl_to_bvi_id; adjust_bv_def; APPLY_UPDATE_THM] THEN
   CONJ_TAC THENL
-   [SUBGOAL_THEN `REPLICATE (num_of_int a') (adjust_bv b2 a0') =
-                  MAP (adjust_bv ((x =+ y) b2)) (REPLICATE (num_of_int a') a0')` SUBST1_TAC THENL
+   [SUBGOAL_THEN `REPLICATE (num_of_int a') (adjust_bv b2 a0) =
+                  MAP (adjust_bv ((x =+ y) b2)) (REPLICATE (num_of_int a') a0)` SUBST1_TAC THENL
      [REWRITE_TAC[map_replicate] THEN AP_TERM_TAC THEN CONV_TAC SYM_CONV THEN
       MATCH_MP_TAC B2BP2AUX_adjust_update THEN
       EXISTS_TAC `bvl_state_refs (s5:(num#C,FFI)bvl_state)` THEN
@@ -1687,14 +1687,14 @@ let B2BP2AUX_opv_UpdateThunk = prove
   RULE_ASSUM_TAC(REWRITE_RULE[SWAP_REVERSE_SYM; REVERSE; APPEND]) THEN
   B2BP2AUX_SUBST_VAR_TAC `a:bvl_v list` THEN RULE_ASSUM_TAC(REWRITE_RULE[MAP; ALL; adjust_bv_def]) THEN
   MP_TAC(ISPECL [`b2:num->num`; `s5:(num#C,FFI)bvl_state`; `t2:(C,FFI)bvi_state`; `m:thunk_mode`;
-                 `a0'':bvl_v`] B2BP2AUX_bad_thunk_adjust) THEN ASM_REWRITE_TAC[] THEN DISCH_TAC THEN
+                 `a0:bvl_v`] B2BP2AUX_bad_thunk_adjust) THEN ASM_REWRITE_TAC[] THEN DISCH_TAC THEN
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP state_rel_FLOOKUP_Thunk o
     CONJ (ASSUME `bvl_to_bviProof_state_rel b2 s5 (t2:(C,FFI)bvi_state)`) o
     check (fun th -> try fst(dest_const(fst(strip_comb(lhs(concl th))))) = "FLOOKUP"
                      with Failure _ -> false)) THEN
   MAP_EVERY EXISTS_TAC [`0`;
     `bvi_state_refs_fupd (combin_K (bvi_state_refs t2 |+
-       ((b2:num->num) a1',bvl_Thunk m (adjust_bv b2 a0'')))) (t2:(C,FFI)bvi_state)`;
+       ((b2:num->num) a1',bvl_Thunk m (adjust_bv b2 a0)))) (t2:(C,FFI)bvi_state)`;
     `b2:num->num`] THEN
   REWRITE_TAC[inc_clock_ZERO; bvl_to_bvi_compile_op_def] THEN CAKE_REWRITE_TAC[] THEN
   ONCE_REWRITE_TAC[bvi_evaluate_def] THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
@@ -1704,7 +1704,7 @@ let B2BP2AUX_opv_UpdateThunk = prove
   B2BP2AUX_ASM_CASE_TAC[bvl_to_bvi_with_refs; bvl_to_bvi_id; adjust_bv_def; adjust_bv_Unit] THEN
   MATCH_MP_TAC bvl_to_bviProof_state_rel_update_thunk THEN ASM_REWRITE_TAC[] THEN
   UNDISCH_TAC `FLOOKUP (bvl_state_refs (s5:(num#C,FFI)bvl_state)) a1' =
-               SOME (bvl_Thunk NotEvaluated a1''')` THEN
+               SOME (bvl_Thunk NotEvaluated a1)` THEN
   REWRITE_TAC[FLOOKUP_DEF] THEN MESON_TAC[option_DISTINCT]);;
 
 (* state_rel after overwriting an existing byte array (HOL4 inline in the  *)
@@ -1765,7 +1765,7 @@ let B2BP2AUX_opv_XorByte = prove
   B2BP2AUX_TRANSFER_REFS_TAC `bvl_to_bviProof_state_rel b2 s5 (t2:(C,FFI)bvi_state)` THEN
   MAP_EVERY EXISTS_TAC [`0`;
     `bvi_state_refs_fupd (combin_K (bvi_state_refs t2 |+
-       ((b2:num->num) a1',bvl_ByteArray a0''''' a'''))) (t2:(C,FFI)bvi_state)`;
+       ((b2:num->num) a1',bvl_ByteArray a0''' a'))) (t2:(C,FFI)bvi_state)`;
     `b2:num->num`] THEN
   REWRITE_TAC[inc_clock_ZERO; bvl_to_bvi_compile_op_def] THEN CAKE_REWRITE_TAC[] THEN
   ONCE_REWRITE_TAC[bvi_evaluate_def] THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
@@ -1775,7 +1775,7 @@ let B2BP2AUX_opv_XorByte = prove
   B2BP2AUX_ASM_CASE_TAC[bvl_to_bvi_with_refs; bvl_to_bvi_id; adjust_bv_def; adjust_bv_Unit] THEN
   MATCH_MP_TAC B2BP2AUX_state_rel_update_bytearray THEN ASM_REWRITE_TAC[] THEN
   UNDISCH_TAC `FLOOKUP (bvl_state_refs (s5:(num#C,FFI)bvl_state)) a1' =
-               SOME (bvl_ByteArray a0''''' a1''''')` THEN
+               SOME (bvl_ByteArray a0''' a1''')` THEN
   REWRITE_TAC[FLOOKUP_DEF] THEN MESON_TAC[option_DISTINCT]);;
 
 (* HOL4 line 3407: Cases_on `op = MemOp (CopyByte F)` *)
@@ -1788,7 +1788,7 @@ let B2BP2AUX_opv_CopyByteF = prove
   B2BP2AUX_TRANSFER_REFS_TAC `bvl_to_bviProof_state_rel b2 s5 (t2:(C,FFI)bvi_state)` THEN
   MAP_EVERY EXISTS_TAC [`0`;
     `bvi_state_refs_fupd (combin_K (bvi_state_refs t2 |+
-       ((b2:num->num) a1''''',bvl_ByteArray a0'''''''' a''''''))) (t2:(C,FFI)bvi_state)`;
+       ((b2:num->num) a1,bvl_ByteArray a0''' a''''))) (t2:(C,FFI)bvi_state)`;
     `b2:num->num`] THEN
   REWRITE_TAC[inc_clock_ZERO; bvl_to_bvi_compile_op_def] THEN CAKE_REWRITE_TAC[] THEN
   ONCE_REWRITE_TAC[bvi_evaluate_def] THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
@@ -1797,8 +1797,8 @@ let B2BP2AUX_opv_CopyByteF = prove
   REWRITE_TAC[LET_DEF; LET_END_DEF; bvi_bvi_to_bvl_refs] THEN BETA_TAC THEN
   B2BP2AUX_ASM_CASE_TAC[bvl_to_bvi_with_refs; bvl_to_bvi_id; adjust_bv_def; adjust_bv_Unit] THEN
   MATCH_MP_TAC B2BP2AUX_state_rel_update_bytearray THEN ASM_REWRITE_TAC[] THEN
-  UNDISCH_TAC `FLOOKUP (bvl_state_refs (s5:(num#C,FFI)bvl_state)) a1''''' =
-               SOME (bvl_ByteArray a0'''''''' a1'''''''')` THEN
+  UNDISCH_TAC `FLOOKUP (bvl_state_refs (s5:(num#C,FFI)bvl_state)) a1 =
+               SOME (bvl_ByteArray a0''' a1''')` THEN
   REWRITE_TAC[FLOOKUP_DEF] THEN MESON_TAC[option_DISTINCT]);;
 
 (* state_ok after adding a byte array *)
@@ -2050,8 +2050,8 @@ let B2BP2AUX_opv_ToListByte = prove
   RVEQ_TAC THEN
   B2BP2AUX_TRANSFER_REFS_TAC `bvl_to_bviProof_state_rel b2 s5 (t2:(C,FFI)bvi_state)` THEN
   FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP B2BP2AUX_state_rel_stubs) THEN
-  MP_TAC(ISPECL [`a1'':byte list`; `[]:byte list`; `(b2:num->num) a1'`; `t2:(C,FFI)bvi_state`;
-                 `a0'':bool`; `a0':bool`] evaluate_ToListByte_code) THEN
+  MP_TAC(ISPECL [`a1:byte list`; `[]:byte list`; `(b2:num->num) a1'`; `t2:(C,FFI)bvi_state`;
+                 `a0:bool`; `a0':bool`] evaluate_ToListByte_code) THEN
   ASM_REWRITE_TAC[APPEND_NIL; MAP] THEN DISCH_THEN(X_CHOOSE_TAC `c:num`) THEN
   MAP_EVERY EXISTS_TAC [`c + 1`; `t2:(C,FFI)bvi_state`; `b2:num->num`] THEN
   REWRITE_TAC[bvl_to_bvi_compile_op_def; NULL; NOT_CONS_NIL] THEN CAKE_REWRITE_TAC[] THEN
@@ -2063,7 +2063,7 @@ let B2BP2AUX_opv_ToListByte = prove
   SUBGOAL_THEN `bvi_evaluate ([bvi_Op (BlockOp (clos_Cons 0)) []; bvi_Op (MemOp LengthByte) [bvi_Var 0];
                    bvi_Var 0], CONS (bvl_RefPtr a0' ((b2:num->num) a1')) E,
                    bvi_inc_clock (c + 1) (t2:(C,FFI)bvi_state)) =
-                (Rval [bvl_list_to_v []; bvl_Number (&(LENGTH (a1'':byte list)));
+                (Rval [bvl_list_to_v []; bvl_Number (&(LENGTH (a1:byte list)));
                        bvl_RefPtr a0' (b2 a1')], bvi_inc_clock (c + 1) t2)` ASSUME_TAC THENL
    [REPEAT(CHANGED_TAC(ONCE_REWRITE_TAC[bvi_evaluate_def] THEN
       REWRITE_TAC[B2BP2AUX_eval_Var_CONS; REVERSE; APPEND; HD] THEN CAKE_REWRITE_TAC[])) THEN
@@ -2075,20 +2075,20 @@ let B2BP2AUX_opv_ToListByte = prove
   MP_TAC(ISPECL [`ToListByte_location`; `[bvi_Op (BlockOp (clos_Cons 0)) [];
                    bvi_Op (MemOp LengthByte) [bvi_Var 0]; bvi_Var 0]`;
                  `CONS (bvl_RefPtr a0' ((b2:num->num) a1')) E`; `t2:(C,FFI)bvi_state`;
-                 `[bvl_list_to_v []; bvl_Number (&(LENGTH (a1'':byte list)));
+                 `[bvl_list_to_v []; bvl_Number (&(LENGTH (a1:byte list)));
                    bvl_RefPtr a0' ((b2:num->num) a1')]`; `SND ToListByte_code`; `c:num`]
     B2BP2AUX_call_stub) THEN
   ASM_REWRITE_TAC[LENGTH; ARITH_RULE `SUC (SUC (SUC 0)) = 3`] THEN
-  DISCH_THEN(MP_TAC o SPECL [`[bvl_list_to_v (MAP (\x. bvl_Number (&(val (x:byte)))) a1'')]`;
+  DISCH_THEN(MP_TAC o SPECL [`[bvl_list_to_v (MAP (\x. bvl_Number (&(val (x:byte)))) a1)]`;
      `bvi_state_refs_fupd (combin_K (bvi_state_refs t2 |+
-        ((b2:num->num) a1',bvl_ByteArray a0'' a1''))) (t2:(C,FFI)bvi_state)`]) THEN
+        ((b2:num->num) a1',bvl_ByteArray a0 a1))) (t2:(C,FFI)bvi_state)`]) THEN
   REWRITE_TAC[] THEN DISCH_THEN SUBST1_TAC THEN
   REWRITE_TAC[PAIR_EQ; injectivity "result"; CONS_11] THEN CONJ_TAC THENL
    [REWRITE_TAC[GSYM list_to_v_adjust; MAP_MAP_o; o_DEF; adjust_bv_def];
     REWRITE_TAC[bvi_state_component_equality; bvi_state_INFO.ri_accfupds; K_THM] THEN
     MATCH_MP_TAC FUPDATE_ELIM THEN
     UNDISCH_TAC `FLOOKUP (bvi_state_refs (t2:(C,FFI)bvi_state)) ((b2:num->num) a1') =
-                 SOME (bvl_ByteArray a0'' a1'')` THEN
+                 SOME (bvl_ByteArray a0 a1)` THEN
     REWRITE_TAC[FLOOKUP_DEF] THEN MESON_TAC[option_DISTINCT; option_INJ]]);;
 
 (* a call whose arguments end in the state inc_clock (c + 1) s *)
@@ -2411,18 +2411,18 @@ let B2BP2AUX_opv_CopyByteT = prove
   B2BP2AUX_FRESH_TAC THEN
   FIRST_ASSUM(MP_TAC o MATCH_MP bvi_evaluate_IMP_LENGTH) THEN
   REWRITE_TAC[LENGTH] THEN DISCH_TAC THEN
-  MP_TAC(ISPECL [`a1'''':byte list`; `a':int`; `a'':int`; `a'''':byte list`; `iword (&0):byte`]
+  MP_TAC(ISPECL [`a1:byte list`; `a':int`; `a'':int`; `a''':byte list`; `iword (&0):byte`]
     B2BP2AUX_copy_array_fresh) THEN ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
   SUBGOAL_THEN `~(y = (b2:num->num) a1')` ASSUME_TAC THENL
    [DISCH_THEN SUBST_ALL_TAC THEN
     UNDISCH_TAC `~((b2:num->num) a1' IN FDOM (bvi_state_refs (t2:(C,FFI)bvi_state)))` THEN
     REWRITE_TAC[] THEN
     UNDISCH_TAC `FLOOKUP (bvi_state_refs (t2:(C,FFI)bvi_state)) ((b2:num->num) a1') =
-                 SOME (bvl_ByteArray a0'''' a1'''')` THEN
+                 SOME (bvl_ByteArray a0 a1)` THEN
     REWRITE_TAC[FLOOKUP_DEF] THEN MESON_TAC[option_DISTINCT];
     ALL_TAC] THEN
   MAP_EVERY EXISTS_TAC [`0`;
-    `bvi_state_refs_fupd (combin_K (bvi_state_refs t2 |+ (y,bvl_ByteArray T a''''))) (t2:(C,FFI)bvi_state)`;
+    `bvi_state_refs_fupd (combin_K (bvi_state_refs t2 |+ (y,bvl_ByteArray T a'''))) (t2:(C,FFI)bvi_state)`;
     `((x:num) =+ (y:num)) b2`] THEN
   ASM_REWRITE_TAC[inc_clock_ZERO; bvl_to_bvi_compile_op_def; ARITH_RULE `~(SUC (SUC (SUC 0)) < 3)`] THEN
   CAKE_REWRITE_TAC[] THEN
@@ -2444,7 +2444,7 @@ let B2BP2AUX_opv_CopyByteT = prove
               (CONS (bvl_Number a') (CONS (bvl_RefPtr a0' ((b2:num->num) a1')) E))),
               t2a:(C,FFI)bvi_state) =
             (Rval [bvl_Unit],
-             bvi_state_refs_fupd (combin_K (bvi_state_refs t2a |+ (y, bvl_ByteArray T a''''))) t2a)`
+             bvi_state_refs_fupd (combin_K (bvi_state_refs t2a |+ (y, bvl_ByteArray T a'''))) t2a)`
     SUBST1_TAC THENL
    [ONCE_REWRITE_TAC[bvi_evaluate_def] THEN
     SUBGOAL_THEN `bvi_evaluate ([bvi_Op (IntOp (clos_Const (&0))) []; bvi_Var 0; bvi_Var 1;
@@ -2458,8 +2458,8 @@ let B2BP2AUX_opv_CopyByteT = prove
      [B2BP2AUX_PURE_ARGS_TAC; ALL_TAC] THEN
     CAKE_REWRITE_TAC[REVERSE; APPEND] THEN
     MP_TAC(ISPECL [`t2a:(C,FFI)bvi_state`; `a0':bool`; `(b2:num->num) a1'`; `a':int`; `a'':int`;
-                   `T`; `y:num`; `&0:int`; `a0'''':bool`; `a1'''':byte list`; `T`;
-                   `REPLICATE (num_of_int a'') (iword (&0):byte)`; `a'''':byte list`]
+                   `T`; `y:num`; `&0:int`; `a0:bool`; `a1:byte list`; `T`;
+                   `REPLICATE (num_of_int a'') (iword (&0):byte)`; `a''':byte list`]
       B2BP2AUX_do_app_CopyByteF) THEN
     EXPAND_TAC "t2a" THEN ASM_REWRITE_TAC[bvi_state_INFO.ri_accfupds; K_THM; FLOOKUP_UPDATE] THEN
     DISCH_THEN SUBST1_TAC THEN CAKE_REWRITE_TAC[];

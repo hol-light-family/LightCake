@@ -141,13 +141,15 @@ let cake_term_rw_conv () =
       cake_term_rw_cache := Some(!the_size_defs,!the_size_aux_eqs,basic_net(),c);
       c;;
 
-let TERM_TAC : tactic =
-  REPEAT BOSS_STRIP_TAC THEN RVEQ_TAC THEN
-  (fun g -> let c = cake_term_rw_conv () in
-            (RULE_ASSUM_TAC(CONV_RULE c) THEN CONV_TAC c) g) THEN
-  MEM_SIZE_TAC THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[pair_size_THM]) THEN
-  ASM_ARITH_TAC;;
+(* (TERM_TAC behaves as in release 015 in either mode of the kit: the        *)
+(* automatic termination proofs of cake_def must give the same results)      *)
+let TERM_TAC : tactic = fun g -> cake_with_legacy_kit (fun () ->
+  (REPEAT BOSS_STRIP_TAC THEN RVEQ_TAC THEN
+   (fun g -> let c = cake_term_rw_conv () in
+             (RULE_ASSUM_TAC(CONV_RULE c) THEN CONV_TAC c) g) THEN
+   MEM_SIZE_TAC THEN
+   RULE_ASSUM_TAC(REWRITE_RULE[pair_size_THM]) THEN
+   ASM_ARITH_TAC) g);;
 
 (* ------------------------------------------------------------------------- *)
 (* Case constants to match terms and back.                                   *)
@@ -190,7 +192,7 @@ let rename_match_arms (fresh:term->term) (fs:term list) (mtm:term) =
 
 (* case constants go to the recursion package as they are (it has a rule for *)
 (* each, kit/recursion.ml); set this to true to turn them into match terms   *)
-(* first, as the kit did before 2026-11-13                                    *)
+(* first, as an earlier version of the kit did                               *)
 
 let cake_case_to_match = ref false;;
 
@@ -253,7 +255,7 @@ let cake_ind_store = ref ([] : (string * thm) list);;
 
 (* induction theorems made when cake_ind first asks for them: the case      *)
 (* analyses of the non-recursive definitions by patterns (cake_case_ind,    *)
-(* below; since 2026-11-25)                                                  *)
+(* below)                                                                    *)
 let cake_ind_lazy = ref ([] : (string * thm Lazy.t) list);;
 
 let cake_ind name =
@@ -349,7 +351,9 @@ let discharge_hyps name rel_tac eth =
           let stm = list_mk_forall(vs,
                       if ctx = cake_true_tm then mk_comb(mk_comb(r0,a),p)
                       else mk_imp(ctx,mk_comb(mk_comb(r0,a),p))) in
-          prove(stm,tac)
+          (* (as in release 015: whether this succeeds decides the induction *)
+          (* theorem)                                                        *)
+          prove(stm,fun g -> cake_with_legacy_kit (fun () -> tac g))
         else th in
       let strict_thms = try Some(map2 strict tcs tc_thms)
                         with Failure _ -> None in
@@ -600,7 +604,7 @@ let tidy_ctx ctx =
 (* unprimed name is free, and is not another of the variables vs (with the  *)
 (* same type: the two would become one variable, as y' and y did in the IH  *)
 (* of a let (y,k) = (y + 1,n) in .. under match x with SOME y, which gave   *)
-(* !y y k. x = SOME y /\ (y + 1,n) = (y,k) ==> ..; since 2026-11-18)        *)
+(* !y y k. x = SOME y /\ (y + 1,n) = (y,k) ==> ..)                           *)
 
 let cake_ind_unprime_log = ref false and cake_ind_unprime_kept = ref false;;
 
@@ -624,7 +628,7 @@ let cake_ind_dbg = ref (None : (term * thm * (int option -> tactic) * term list 
 (* MATCH_MP_TAC (whose match renames the bound variables of the conclusion   *)
 (* to the goal's) also renamed that one, so the cases got two variables      *)
 (* named env.  HOL4's conclusions are !v v1 .. (TFL's vary).  An             *)
-(* alpha-equivalent theorem.  Since 2026-11-22.                              *)
+(* alpha-equivalent theorem.                                                 *)
 let kit_ind_concl_apart (th:thm) : thm =
   try
     let ps,body = strip_forall (concl th) in
@@ -805,21 +809,21 @@ let derive_induction (c:term) (clauses:(term list * term list) list)
   (if !cake_ind_unprime_log && !cake_ind_unprime_kept then
      Format.print_string ("INDFIX "^(try fst(dest_const c) with Failure _ ->
                                          try fst(dest_var c) with Failure _ -> "?")^"\n"));
-  kit_ind_concl_apart (prove(stmt,
+  kit_ind_concl_apart (cake_with_legacy_kit (fun () -> prove(stmt,
     GEN_TAC THEN DISCH_THEN(fun th ->
       MAP_EVERY (fun (k,c) -> LABEL_TAC ("case"^string_of_int k) c)
                 (zip (0--(length allcases - 1)) (CONJUNCTS th))) THEN
     MATCH_MP_TAC cind THEN REPEAT GEN_TAC THEN DISCH_THEN(LABEL_TAC "wfh") THEN
-    SPLIT_PATTERNS_TAC pats leaf));;
+    SPLIT_PATTERNS_TAC pats leaf)));;
 
 (* ------------------------------------------------------------------------- *)
-(* cake_ind_tidy th (opt-in; since 2026-11-22): the induction theorem th     *)
+(* cake_ind_tidy th (opt-in): the induction theorem th                       *)
 (* without the induction hypotheses that another hypothesis of the same      *)
 (* case implies (the same variables and conclusion, a subset of its          *)
 (* conditions): after lets are unfolded a recursive call can occur several   *)
 (* times, each with a stronger context (INST_CORE's call in a let, then in   *)
 (* if IS_RESULT tres then .. RESULT tres else tres), and each gave its own   *)
-(* hypothesis.  HOL4's TFL gives one per call.  Since 2026-11-25 it also     *)
+(* hypothesis.  HOL4's TFL gives one per call.  It also                      *)
 (* drops the trivially true conditions t = t of a hypothesis (a let with    *)
 (* cake_let_cong: !xs. Pl xs /\ Pl (REVERSE xs) ==> P (C xs) instead of      *)
 (* (k (REVERSE xs) = k (REVERSE xs) ==> Pl xs) /\ ..).  The result is        *)
@@ -831,7 +835,7 @@ let derive_induction (c:term) (clauses:(term list * term list) list)
 (* an induction hypothesis !ws. c1 /\ .. /\ cm ==> P a without its trivially   *)
 (* true conditions t = t (the context of a let with cake_let_cong, a case    *)
 (* variable eliminated as in remove_colours: Fixed c = Fixed c), and the     *)
-(* function giving the new hypothesis from the old one (since 2026-11-25)    *)
+(* function giving the new hypothesis from the old one                       *)
 let kit_drop_refl_ih (h:term) : term * (thm -> thm) =
   let ws,b = strip_forall h in
   if not (is_imp b) then h,(fun t -> t) else
@@ -925,9 +929,9 @@ let rename_wildcards tm =
 
 let measure_candidates ty =
   (* the components of the tuple type; the last one may be a type variable *)
-  (* (before 2026-11-25 that failed, so recursion on another argument of   *)
-  (* such a function, as HOL4's itlist and rev_assocd, got no measure and  *)
-  (* no induction theorem)                                                 *)
+  (* (otherwise recursion on another argument of such a function, as       *)
+  (* HOL4's itlist and rev_assocd, would get no measure and no induction    *)
+  (* theorem)                                                               *)
   let rec comps ty = match (try dest_type ty with Failure _ -> "",[]) with
       "prod",[a;b] -> a :: comps b
     | _ -> [ty] in
@@ -1280,7 +1284,7 @@ let cake_def_gen (rel_tac : (term * tactic) option) (tm:term) : thm =
    | _ -> ());
   CONV_RULE (DEPTH_CONV ETA_MARKED_CONV) def;;
 
-(* Identical redefinitions (since 2026-11-20).  Each definition is stored   *)
+(* Identical redefinitions.  Each definition is stored                       *)
 (* with a digest of its clauses as cake_def_gen sees them (after            *)
 (* cases_of_matches and rename_wildcards, up to alpha), its function        *)
 (* variables replaced by the new constants.  The same clauses given again,  *)
@@ -1325,7 +1329,7 @@ let kit_term_digest (tm:term) : string =
 (* the clauses that no earlier clause overlaps, as written, followed by the  *)
 (* equation, as HOL4 states such definitions (mergesortN_tail_def: the       *)
 (* clauses for the literals and a catch-all equation with the if-cascade).   *)
-(* Definitions accepted before are unaffected.  Since 2026-11-25.            *)
+(* Definitions accepted before are unaffected.                               *)
 (* ------------------------------------------------------------------------- *)
 
 let kit_literal_overlap (tm:term) : bool =
@@ -1392,7 +1396,6 @@ let cake_def_gen =
 (* (the recipe of wordLang's IL2AUX_case_ind and compute_eval's               *)
 (* CMPEVAUX_case_ind, which it can replace), and cake_ind "f" gives it for a *)
 (* non-recursive cake_def of f by patterns (made when first asked for).      *)
-(* Since 2026-11-25.                                                         *)
 
 let cake_case_ind (def:thm) : thm =
   let cls = map (fun cl -> let vs,eq = strip_forall cl in

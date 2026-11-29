@@ -3045,11 +3045,14 @@ let DSEMAUX_L_FINISH_TAC : tactic =
     IMP_RES_TAC data_do_app_const THEN ASM_REWRITE_TAC (locals_ok_refl :: DSEMAUX_L_ACC_RWS) THEN
     TRY (MATCH_MP_TAC locals_ok_insert) THEN ASM_REWRITE_TAC[locals_ok_refl]];;
 
-(* IMP_RES_TAC keeping only the fully resolved facts *)
+(* IMP_RES_TAC keeping only the fully resolved facts (HOL4's IMP_RES_THEN  *)
+(* resolves one antecedent: REPEAT_GTCL resolves the rest, as HOL4's        *)
+(* IMP_RES_TAC does)                                                         *)
 
 let DSEMAUX_FULL_RES_TAC (th:thm) : tactic =
-  HOL4_IMP_RES_THEN (fun th -> if is_imp (snd (strip_forall (concl th))) then ALL_TAC
-                          else STRIP_ASSUME_TAC th) th;;
+  HOL4_IMP_RES_THEN (REPEAT_GTCL HOL4_IMP_RES_THEN
+    (fun th -> if is_imp (snd (strip_forall (concl th))) then ALL_TAC
+               else STRIP_ASSUME_TAC th)) th;;
 
 let DSEMAUX_L_LEAF_TAC : tactic =
   REPEAT GEN_TAC THEN
@@ -5184,14 +5187,19 @@ let DSEMAUX_CC_FACTS_TAC : tactic =
        DISCH_THEN (CONJUNCTS_THEN2
          (fun th -> TRY (FIRST_ASSUM (ASSUME_TAC o MATCH_MP th)))
          (fun th -> TRY (FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP th))))) THEN
-  TRY (HOL4_IMP_RES_THEN STRIP_ASSUME_TAC cut_cc_co) THEN
-  TRY (HOL4_IMP_RES_THEN ASSUME_TAC DSEMAUX_cut_cc_none) THEN
-  TRY (HOL4_IMP_RES_THEN STRIP_ASSUME_TAC pop_env_cc_co_only_diff) THEN
-  TRY (HOL4_IMP_RES_THEN ASSUME_TAC DSEMAUX_pop_env_cc_none) THEN
-  TRY (HOL4_IMP_RES_THEN STRIP_ASSUME_TAC do_app_cc_co_only_diff_rval) THEN
-  TRY (HOL4_IMP_RES_THEN ASSUME_TAC do_app_cc_co_only_diff_rerr);;
+  TRY (HOL4_IMP_RES_THEN (REPEAT_GTCL HOL4_IMP_RES_THEN STRIP_ASSUME_TAC) cut_cc_co) THEN
+  TRY (HOL4_IMP_RES_THEN (REPEAT_GTCL HOL4_IMP_RES_THEN ASSUME_TAC) DSEMAUX_cut_cc_none) THEN
+  TRY (HOL4_IMP_RES_THEN (REPEAT_GTCL HOL4_IMP_RES_THEN STRIP_ASSUME_TAC)
+         pop_env_cc_co_only_diff) THEN
+  TRY (HOL4_IMP_RES_THEN (REPEAT_GTCL HOL4_IMP_RES_THEN ASSUME_TAC) DSEMAUX_pop_env_cc_none) THEN
+  TRY (HOL4_IMP_RES_THEN (REPEAT_GTCL HOL4_IMP_RES_THEN STRIP_ASSUME_TAC)
+         do_app_cc_co_only_diff_rval) THEN
+  TRY (HOL4_IMP_RES_THEN (REPEAT_GTCL HOL4_IMP_RES_THEN ASSUME_TAC)
+         do_app_cc_co_only_diff_rerr);;
 
-(* IMP_RES_TAC that adds only new fully resolved facts, failing otherwise *)
+(* IMP_RES_TAC that adds only new fully resolved facts, failing otherwise  *)
+(* (REPEAT_GTCL resolves the antecedents after the first, as in            *)
+(* DSEMAUX_FULL_RES_TAC)                                                    *)
 
 let DSEMAUX_NEW_RES_TAC (th:thm) : tactic = fun (asl,w as g) ->
   let news = ref [] in
@@ -5199,7 +5207,8 @@ let DSEMAUX_NEW_RES_TAC (th:thm) : tactic = fun (asl,w as g) ->
                      exists (fun (_,a) -> aconv (concl a) (concl t)) asl ||
                      exists (fun a -> aconv (concl a) (concl t)) (!news)
                   then ALL_TAC else (news := t :: !news; ALL_TAC) in
-  let _ = try ignore (HOL4_IMP_RES_THEN collect th g) with Failure _ -> () in
+  let _ = try ignore (HOL4_IMP_RES_THEN (REPEAT_GTCL HOL4_IMP_RES_THEN collect) th g)
+          with Failure _ -> () in
   if !news = [] then failwith "DSEMAUX_NEW_RES_TAC"
   else MAP_EVERY STRIP_ASSUME_TAC (!news) g;;
 
@@ -5226,7 +5235,8 @@ let DSEMAUX_NEW_RES_SIMP_TAC (simp:thm->thm) (th:thm) : tactic = fun (asl,w as g
      do_list (fun c -> if known (concl c) then () else news := c :: !news)
              (CONJUNCTS (simp r)));
     ALL_TAC in
-  let _ = try ignore (HOL4_IMP_RES_THEN collect th g) with Failure _ -> () in
+  let _ = try ignore (HOL4_IMP_RES_THEN (REPEAT_GTCL HOL4_IMP_RES_THEN collect) th g)
+          with Failure _ -> () in
   if !news = [] then failwith "DSEMAUX_NEW_RES_SIMP_TAC"
   else MAP_EVERY ASSUME_TAC (rev (!news)) g;;
 

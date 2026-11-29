@@ -119,16 +119,8 @@ let cfHeapsBaseLib_hol4_clash_conv : conv = fun tm ->
 let cfHeapsBaseLib_bool_ss_conv thl =
   SIMPLIFY_CONV cfHeapsBaseLib_bool_ss thl THENC cfHeapsBaseLib_hol4_clash_conv;;
 
-(* HOL4 Conv.LIST_FORALL_SIMP_CONV: drop the vacuous outer foralls *)
-let LIST_FORALL_SIMP_CONV t =
-  let vs,body = strip_forall t in
-  if vs = [] then failwith "LIST_FORALL_SIMP_CONV" else
-  let vs_free = filter (fun v -> vfree_in v body) vs in
-  if length vs_free = length vs then failwith "LIST_FORALL_SIMP_CONV" else
-  let t' = list_mk_forall(vs_free,body) in
-  let th1 = DISCH t (GENL vs_free (SPECL vs (ASSUME t))) in
-  let th2 = DISCH t' (GENL vs (SPECL vs_free (ASSUME t'))) in
-  IMP_ANTISYM_RULE th1 th2;;
+(* HOL4's Conv.LIST_FORALL_SIMP_CONV (drop the vacuous outer foralls) is the *)
+(* kit's                                                                     *)
 
 (* ------------------------------------------------------------------------- *)
 (* Normalization of STAR                                                     *)

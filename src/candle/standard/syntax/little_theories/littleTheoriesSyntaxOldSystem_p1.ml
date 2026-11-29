@@ -334,9 +334,9 @@ let exists_free_in_ilist = prove
      ==> (x,ty) IN UNIONS (set_of_list (MAP (\p. FVs (FST p)) ilist))`,
   REWRITE_TAC[GSYM EX_MEM; IN_UNIONS; IN_SET_OF_LIST; MEM_MAP; EXISTS_PAIR_THM] THEN
   CONV_TAC(TOP_DEPTH_CONV GEN_BETA_CONV) THEN REPEAT STRIP_TAC THEN RES_TAC THEN
-  GVS[VFREE_IN_def] THEN EXISTS_TAC `FVs (hol_Var x ty)` THEN
+  GVS[VFREE_IN_def] THEN EXISTS_TAC `FVs (hol_Var n1 t1)` THEN
   REWRITE_TAC[FVs_def; IN_SING] THEN
-  MAP_EVERY EXISTS_TAC [`hol_Var x ty`; `hol_Var n2 t2`] THEN ASM_REWRITE_TAC[FVs_def]);;
+  MAP_EVERY EXISTS_TAC [`hol_Var n1 t1`; `hol_Var n2 t2`] THEN ASM_REWRITE_TAC[FVs_def]);;
 
 let variant_name_self = prove
  (`!tm x ty. ~VFREE_IN (hol_Var x ty) tm <=> VARIANT tm (explode x) ty = x`,
@@ -535,8 +535,8 @@ let exists_free_in_fm_map = prove
    [ASM_REWRITE_TAC[FDOM_FLOOKUP; IN_FRANGE_FLOOKUP; distinctness "option"] THEN
     ASM_MESON_TAC[];
     ALL_TAC] THEN
-  RES_TAC THEN GVS[VFREE_IN_def] THEN EXISTS_TAC `FVs (hol_Var x ty)` THEN
-  REWRITE_TAC[FVs_def; IN_SING] THEN EXISTS_TAC `hol_Var x ty` THEN
+  RES_TAC THEN GVS[VFREE_IN_def] THEN EXISTS_TAC `FVs (hol_Var n' ty)` THEN
+  REWRITE_TAC[FVs_def; IN_SING] THEN EXISTS_TAC `hol_Var n' ty` THEN
   REWRITE_TAC[FVs_def] THEN MAP_EVERY EXISTS_TAC [`n:mlstring`; `ty':hol_type`] THEN
   ASM_MESON_TAC[FVs_VFREE_in]);;
 

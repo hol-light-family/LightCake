@@ -1685,7 +1685,7 @@ let DATAPAUX_LIVE_CALL_RET_TAC : tactic =
    REWRITE_TAC[data_state_INFO.ri_accfupds; K_THM] THEN
    STRIP_TAC THEN ASM_REWRITE_TAC[pair_CASE; option_CASE] THEN CAKE_REWRITE_TAC[]) THEN
      (REMOVE_THEN "ihh" (MP_TAC o SPECL
-     [`a'':data_v list`; `ns:num list`; `names:num_set`; `x':data_prog`; `x:data_v list`;
+     [`a:data_v list`; `ns:num list`; `names:num_set`; `x':data_prog`; `x:data_v list`;
       `y':num option`; `env:data_v spt`; `handle:data_prog`; `var:num`; `v:data_v`;
       `s3:(C,FFI)data_state`]) THEN
    REWRITE_TAC[IS_SOME_DEF] THEN ASM_REWRITE_TAC[] THEN

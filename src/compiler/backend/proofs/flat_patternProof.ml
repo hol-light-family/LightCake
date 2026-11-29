@@ -115,9 +115,7 @@ let LIST_REL_FILTER_MONO = prove
   SUBGOAL_THEN `FILTER (P4:B->bool) l1 = []` ASSUME_TAC THENL
    [FS[FILTER_EQ_NIL; GSYM ALL_MEM; MEM_APPEND] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
   FIRST_X_ASSUM(DRULE_THEN MP_TAC) THEN SIMP[FILTER_APPEND; FILTER; MEM_APPEND] THEN
-  ANTS_TAC THENL
-   [REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[MEM_APPEND];
-    COND_CASES_TAC THEN SIMP[ALL2; APPEND]]);;
+  DISCH_TAC THEN RW[] THEN ASM_MESON_TAC[MEM_APPEND; MEM]);;
 
 let COND_false = prove
  (`!P (x:A) y. ~P ==> (if P then x else y) = y`,
@@ -147,11 +145,17 @@ let ALOOKUP_FILTER_EQ = prove
 let MEM_enumerate_EL = prove
  (`!xs i (x:num#A). MEM x (enumerate i xs) <=>
                     ?j. j < LENGTH xs /\ x = (i + j,EL j xs)`,
-  LIST_INDUCT_TAC THEN RW[ARITH_ss; enumerate_def; LT] THEN EQ_TAC THEN RW[] THENL
-   [EXISTS_TAC `0` THEN SIMP[EL; HD];
-    EXISTS_TAC `SUC j` THEN SIMP[EL; TL] THEN ARITH_TAC;
-    CASES_ON `j:num` THEN FS[EL; HD; TL] THEN EXISTS_TAC `n:num` THEN
-    SIMP[] THEN ASM_ARITH_TAC]);;
+  LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[enumerate_def; MEM; LENGTH; CONJUNCT1 LT] THEN
+  REPEAT GEN_TAC THEN EQ_TAC THENL
+   [STRIP_TAC THENL
+     [EXISTS_TAC `0` THEN ASM_REWRITE_TAC[EL; HD; ADD_CLAUSES; LT_0];
+      EXISTS_TAC `SUC j` THEN ASM_REWRITE_TAC[EL; TL; LT_SUC; PAIR_EQ] THEN ARITH_TAC];
+    DISCH_THEN(X_CHOOSE_THEN `j:num` STRIP_ASSUME_TAC) THEN
+    POP_ASSUM SUBST1_TAC THEN
+    UNDISCH_TAC `j < SUC (LENGTH (t:A list))` THEN
+    STRUCT_CASES_TAC(SPEC `j:num` num_CASES) THEN
+    REWRITE_TAC[EL; HD; TL; ADD_CLAUSES; LT_SUC; PAIR_EQ] THEN
+    DISCH_TAC THEN DISJ2_TAC THEN EXISTS_TAC `n:num` THEN ASM_REWRITE_TAC[] THEN ARITH_TAC]);;
 
 let ALL_DISTINCT_enumerate = prove
  (`!xs i. ALL_DISTINCT (enumerate i (xs:A list))`,
@@ -403,7 +407,7 @@ let compile_pat_bindings_simulation = prove
    [(* [] *)
     open_tac THEN ASM_MESON_TAC[];
     (* Pany *)
-    DISCH_THEN(fun ih -> open_tac THEN IRULE ih THEN ASM_EXISTS_TAC);
+    DISCH_THEN(fun ih -> open_tac THEN IRULE ih THEN ASM_EXISTS_SEARCH_TAC);
     (* Pvar *)
     DISCH_THEN(fun ih -> open_tac THEN PAIRARG_TAC THEN FS[] THEN RVEQ_TAC THEN
       FIRST_X_ASSUM(MP_TAC o SPEC `env:(flat_v)flat_environment`) THEN
@@ -419,7 +423,7 @@ let compile_pat_bindings_simulation = prove
     DISCH_THEN(fun ih -> open_tac THEN
       QPAT_X_ASSUM "_ = Match _" MP_TAC THEN CASES_ON `h':flat_v` THEN
       SIMP[flat_pmatch_def; case_eq "match_result"; COND_CASE_EQ] THEN RW[] THEN
-      IRULE ih THEN ASM_EXISTS_TAC);
+      IRULE ih THEN ASM_EXISTS_SEARCH_TAC);
     (* Pcon *)
     DISCH_THEN(fun ih -> open_tac THEN
       PAIRARG_TAC THEN FS[] THEN RVEQ_TAC THEN DRULE_THEN (fun ih ->
@@ -438,7 +442,7 @@ let compile_pat_bindings_simulation = prove
           DRULE_THEN (IRULE o REWRITE_RULE[IMP_IMP]) ALOOKUP_rel_mono THEN
           SIMP[o_THM; ARITH_ss]];
         DISCH_THEN SUBST1_TAC THEN DISCH_TAC] THEN
-      IRULE (REWRITE_RULE[IMP_IMP] ih) THEN ASM_EXISTS_TAC THEN
+      IRULE (REWRITE_RULE[IMP_IMP] ih) THEN ASM_EXISTS_SEARCH_TAC THEN
       EXISTS_TAC `APPEND a1 t':flat_v list` THEN
       REWRITE_TAC[MAP_APPEND; MAP_enumerate_MAPi; REWRITE_RULE[o_DEF] MAP_MAPi; MAPi_EQ_MAP;
                   MAP_ID] THEN
@@ -451,8 +455,8 @@ let compile_pat_bindings_simulation = prove
           SIMP[ARITH_ss; o_THM; dec_enc; ALOOKUP_APPEND] THEN
           IMP_REWRITE_TAC[ISPEC `MAP (h:(num#mlstring)#flat_pat#num#flat_exp->mlstring#flat_v) zs`
             FLATPAUX_ALOOKUP_unique] THEN EXISTS_TAC `EL n (a1:flat_v list)` THEN
-          FS[MEM_MAP; MEM_REVERSE; MEM_FILTER; MEM_MAPi; domain_lookup; EXISTS_PAIR_THM;
-             enc_num_to_name_inj; EQ_ADD_LCANCEL];
+          FS[ARITH_ss; MEM_MAP; MEM_REVERSE; MEM_FILTER; MEM_MAPi; domain_lookup;
+             EXISTS_PAIR_THM; enc_num_to_name_inj; EQ_ADD_LCANCEL];
           FIRST_X_ASSUM(fun th -> MP_TAC th THEN MATCH_MP_TAC MONO_ALL2) THEN
           SIMP[FORALL_PAIR_THM] THEN
           REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN CONJ_TAC THENL
@@ -484,7 +488,7 @@ let compile_pat_bindings_simulation = prove
       DRULE_THEN (IRULE o REWRITE_RULE[IMP_IMP]) ih THEN
       EXISTS_INST_TAC [`CONS (h':flat_v) t'`,`vs:flat_v list`;
         `CONS (v:varN,h':flat_v) pre_bindings`,`pre_bindings:(varN#flat_v)list`] THEN
-      ASM_EXISTS_TAC THEN
+      ASM_EXISTS_SEARCH_TAC THEN
       SUBGOAL_THEN `j < i + 1 /\ j < i + 2 /\ ~(i + 1 < j)` STRIP_ASSUME_TAC THENL
        [DECIDE_TAC; ALL_TAC] THEN
       SIMP[flat_pmatch_def; opt_bind_def; o_THM; dec_enc; ALOOKUP_rel_cons_false;
@@ -499,7 +503,7 @@ let compile_pat_bindings_simulation = prove
       SIMP[pure_eval_to_def; ALOOKUP_rel_refl] THEN DISCH_TAC THEN
       RFS[flat_evaluate_def; FLATPAUX_do_app_simps] THEN FS[opt_bind_def; flat_pat_bindings_def] THEN
       DRULE_THEN (IRULE o REWRITE_RULE[IMP_IMP]) ih THEN
-      EXISTS_INST_TAC [`CONS (a:flat_v) t'`,`vs:flat_v list`] THEN ASM_EXISTS_TAC THEN
+      EXISTS_INST_TAC [`CONS (a:flat_v) t'`,`vs:flat_v list`] THEN ASM_EXISTS_SEARCH_TAC THEN
       SUBGOAL_THEN `j < i + 1 /\ j < i + 2 /\ ~(i + 1 < j)` STRIP_ASSUME_TAC THENL
        [DECIDE_TAC; ALL_TAC] THEN
       SIMP[flat_pmatch_def; opt_bind_def; dec_enc; ALOOKUP_rel_cons_false] THEN
@@ -678,7 +682,7 @@ let do_opapp_thm = prove
         SIMP[FORALL_PAIR_THM; o_THM; v_rel_l_cases] THEN ASM_MESON_TAC[];
         FS[GSYM FLATPAUX_env_rel_def] THEN IMP_RES_TAC ALOOKUP_MEM THEN
         FS[GSYM ALL_MEM; FORALL_PAIR_THM] THEN RES_TAC THEN
-        IRULE flat_patternProof_env_rel_mono THEN ASM_EXISTS_TAC THEN DECIDE_TAC];
+        IRULE flat_patternProof_env_rel_mono THEN ASM_EXISTS_SEARCH_TAC THEN DECIDE_TAC];
       CONV_TAC(ONCE_DEPTH_CONV FLATPAUX_PAIRED_ABS_CONV) THEN
       ASM_SIMP_TAC[GSYM MAP_o; o_DEF; ETA_AX]]]);;
 
@@ -968,9 +972,7 @@ let pmatch_rows_encode = prove
   REPEAT (CASE_TAC THEN FS[]) THENL
    [STRIP_TAC THEN MAP_EVERY EXISTS_TAC [`SUC i`; `env:(varN#flat_v)list`] THEN
     ASM_SIMP_TAC[EL; TL; ADD_CLAUSES; LE_SUC_LT];
-    CASES_ON `pmatch_rows (t:(flat_pat#A)list) (s:(C,FFI)flat_state) v` THEN FS[];
-    STRIP_TAC THEN EXISTS_TAC `0` THEN ASM_SIMP_TAC[EL; HD; ADD_CLAUSES; LE_0];
-    EXISTS_TAC `0` THEN ASM_SIMP_TAC[EL; HD; ADD_CLAUSES; LE_0]]);;
+    CASES_ON `pmatch_rows (t:(flat_pat#A)list) (s:(C,FFI)flat_state) v` THEN FS[]]);;
 
 (* the evaluation of the arguments of a constructor value *)
 (* the induction hypotheses are DISCH_THEN arguments, not assumptions (with  *)
@@ -1166,7 +1168,7 @@ let evaluate_compile_pat_rhs = prove
     ALL_TAC] THEN
   RW[] THEN ASM_EXISTS_TAC THEN FS[FLATPAUX_env_rel_def; ALOOKUP_rel_def; ALOOKUP_APPEND] THEN
   X_GEN_TAC `nm:varN` THEN DISCH_TAC THEN REPEAT (FIRST_X_ASSUM (MP_TAC o SPEC `nm:varN`)) THEN
-  SIMP[ARITH_ss; OPTREL_def; case_eq "option"] THEN RW[] THEN FS[]);;
+  SIMP[ARITH_ss; OPTREL_def; case_eq "option"] THEN RW[] THEN FS[] THEN ASM_MESON_TAC[]);;
 
 let flat_patternProof_state_rel_dec_clock = prove
  (`flat_patternProof_state_rel cfg (s1:(C,FFI)flat_state) s2
@@ -1389,7 +1391,7 @@ let FLATPAUX_update_thunk_rel = prove
   RW[] THEN IMP_RES_TAC FLATPAUX_update_thunk_SOME_IMP THEN RVEQ_TAC THEN
   FS[LIST_REL_CONS1; v_rel_l_cases] THEN RVEQ_TAC THEN
   DRULE_THEN DRULE (MATCH_MP_CURRIED simple_state_rel_store_assign flat_patternProof_simple_state_rel) THEN
-  DISCH_THEN (QSPEC_THEN "Thunk Evaluated y" MP_TAC) THEN SIMP[sv_rel_def] THEN RW[] THEN
+  DISCH_THEN (QSPEC_THEN "Thunk Evaluated h'" MP_TAC) THEN SIMP[sv_rel_def] THEN RW[] THEN
   SIMP[flat_update_thunk_def] THEN
   QPAT_ASSUM "flat_patternProof_state_rel cfg s t"
     (STRIP_ASSUME_TAC o REWRITE_RULE[flat_patternProof_state_rel_def]) THEN
@@ -1421,7 +1423,7 @@ let FLATPAUX_ce_all = prove
     (* Handle *)
     FLATPAUX_CE_IH_TAC THEN FS[pmatch_rows_def; flat_pmatch_def; flat_pat_bindings_def] THEN
     FS[case_eq "result"; case_eq "error_result"] THEN RVEQ_TAC THEN FS[] THEN RVEQ_TAC THEN FS[] THEN
-    IRULE FLATPAUX_ce_pats THEN ASM_EXISTS_TAC THEN
+    IRULE FLATPAUX_ce_pats THEN ASM_EXISTS_SEARCH_TAC THEN
     SIMP[ARITH_ss; FLATPAUX_evaluate_nodec_def; ALOOKUP_DEF];
     (* Con, no tag *)
     FLATPAUX_CE_IH_TAC THEN FLATPAUX_CE_RES_TAC THEN SIMP[v_rel_l_cases; EVERY2_REVERSE];
@@ -1455,7 +1457,7 @@ let FLATPAUX_ce_all = prove
       DRULE_THEN DRULE FLATPAUX_dest_thunk_rel THEN DISCH_THEN DRULE THEN STRIP_TAC THEN FS[] THEN
       QCASES_ON "a0" THEN FS[] THEN REPEAT PAIRARG_TAC THEN FS[] THEN RVEQ_TAC THEN FS[] THEN
       FIRST_X_ASSUM (DRULE o CAKE_SIMP_RULE[FLATPAUX_compile_AppUnit] o FLATPAUX_CE_IH) THEN
-      DISCH_THEN (QSPECL_THEN ["F"; "1"; "flat_environment_REC [implode \"f\",v'']"; "t2"]
+      DISCH_THEN (QSPECL_THEN ["1"; "flat_environment_REC [implode \"f\",v'']"; "t2"]
         MP_TAC) THEN
       SIMP[FLATPAUX_env_rel_def; ALOOKUP_rel_cons; ALOOKUP_rel_empty; dec_name_to_num_def;
            strlen_implode] THEN
@@ -1473,7 +1475,7 @@ let FLATPAUX_ce_all = prove
     FS[] THEN FLATPAUX_CE_IH_TAC THEN FS[];
     (* Mat *)
     FLATPAUX_CE_IH_TAC THEN FLATPAUX_CE_RES_TAC THEN IMP_RES_TAC flat_evaluate_sing THEN
-    RVEQ_TAC THEN FS[] THEN IRULE FLATPAUX_ce_pats THEN ASM_EXISTS_TAC THEN
+    RVEQ_TAC THEN FS[] THEN IRULE FLATPAUX_ce_pats THEN ASM_EXISTS_SEARCH_TAC THEN
     SIMP[ARITH_ss; opt_bind_def; FLATPAUX_evaluate_nodec_def; flat_bind_exn_v_def; v_rel_l_cases];
     (* Let *)
     FLATPAUX_CE_IH_TAC THEN FLATPAUX_CE_RES_TAC THEN RFS[] THEN FS[] THEN

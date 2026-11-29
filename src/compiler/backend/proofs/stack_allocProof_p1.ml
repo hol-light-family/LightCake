@@ -101,7 +101,8 @@ let map_bitmap_APPEND = prove
   BOOL_CASES_TAC `h:bool` THEN GEN_TAC THEN GEN_TAC THEN
   STRUCT_CASES_TAC(ISPEC `stack:A list` list_CASES) THEN
   REWRITE_TAC[filter_bitmap_def; option_DISTINCT] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
-  GVS[option_case_eq; pair_case_eq] THENL
+  FIRST_X_ASSUM(fun ih -> if is_forall (concl ih)
+    then GVS_ASM[option_case_eq; pair_case_eq] THEN ASSUME_TAC ih else NO_TAC) THENL
    [CASES_ON `q:A list` THEN GVS[LENGTH; NOT_SUC; SUC_INJ] THEN
     REWRITE_TAC[APPEND; map_bitmap_def] THEN
     FIRST_X_ASSUM(MP_TAC o SPECL [`a1:A list`; `t':A list`; `x:A list`; `p1:A list`;

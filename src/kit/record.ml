@@ -16,7 +16,7 @@
 (*                     = rec_fi_fupd h (rec_fj_fupd g r)   (i < j)           *)
 (*   rec_component_equality   r1 = r2 <=> rec_f1 r1 = rec_f1 r2 /\ ...       *)
 (*   rec_fupdselfid  rec_fi_fupd (K (rec_fi r)) r = r  (HOL4 r with fi :=    *)
-(*                   r.fi = r; record_fupdselfid "rec"; since 2026-11-20)    *)
+(*                   r.fi = r; record_fupdselfid "rec")                      *)
 (* all but the last two registered in the project simpset (HOL4's srw_ss    *)
 (* has all but the component equality; the selfid rules are used with the   *)
 (* marker RECORD_SELFID_ss: existing proofs rely on their absence).  At the *)
@@ -242,7 +242,7 @@ let kit_component_equality (ty:hol_type) =
   try (record_info (fst(dest_type ty))).ri_component_equality
   with Failure _ -> failwith "no record";;
 
-let SAME_ARGS_TAC thl : tactic = fun (asl,w as g) ->
+let kit_same_args_tac thl : tactic = fun (asl,w as g) ->
   let l,_ = dest_eq w in
   ((try GEN_REWRITE_TAC I [kit_component_equality (type_of l)] with Failure _ -> ALL_TAC) THEN
    SIMP thl THEN REPEAT CONJ_TAC THEN DECIDE_TAC) g;;
@@ -270,20 +270,20 @@ let kit_same_run_finish (t1,t2,eo) (eqth:thm) : tactic =
 
 let kit_same_run_max = ref 20;;
 
-let SAME_RUN_TAC thl : tactic = fun (asl,w as g) ->
+let kit_same_run_tac thl : tactic = fun (asl,w as g) ->
   let cands = kit_run_candidates g in
   let cands = if length cands > !kit_same_run_max
               then fst (chop_list (!kit_same_run_max) cands) else cands in
   let try_cand (t1,t2,eo as c) =
     let c1 = kit_run_args t1 and c2 = kit_run_args t2 in
     let diffs = filter (fun (x,y) -> not (aconv x y)) (zip c1 c2) in
-    let eqs = map (fun (x,y) -> TAC_PROOF((asl,mk_eq(x,y)),SAME_ARGS_TAC thl)) diffs in
+    let eqs = map (fun (x,y) -> TAC_PROOF((asl,mk_eq(x,y)),kit_same_args_tac thl)) diffs in
     let eqth = kit_cong_of eqs t1 t2 in
     kit_same_run_finish c eqth g in
   try tryfind try_cand cands
   with Failure _ -> failwith "SAME_RUN_TAC: no run with provably equal arguments";;
 
-let SAME_RUN_SUFF_TAC : tactic = fun (asl,w as g) ->
+let kit_same_run_suff_tac : tactic = fun (asl,w as g) ->
   match kit_run_candidates g with
     [] -> failwith "SAME_RUN_SUFF_TAC: no run"
   | (t1,t2,eo as c)::_ ->
@@ -293,3 +293,14 @@ let SAME_RUN_SUFF_TAC : tactic = fun (asl,w as g) ->
       (SUFF_TAC eqtm THENL
         [DISCH_THEN (fun th -> kit_same_run_finish c (kit_cong_of (CONJUNCTS th) t1 t2));
          ALL_TAC]) g;;
+
+(* the simulation tactics behave as in release 015 in either mode of the     *)
+(* kit (their SIMP and DECIDE_TAC steps)                                     *)
+let SAME_ARGS_TAC thl : tactic = fun g ->
+  cake_with_legacy_kit (fun () -> kit_same_args_tac thl g);;
+
+let SAME_RUN_TAC thl : tactic = fun g ->
+  cake_with_legacy_kit (fun () -> kit_same_run_tac thl g);;
+
+let SAME_RUN_SUFF_TAC : tactic = fun g ->
+  cake_with_legacy_kit (fun () -> kit_same_run_suff_tac g);;

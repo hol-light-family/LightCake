@@ -382,7 +382,7 @@ let encode_decode_control = prove
       ASM_REWRITE_TAC[] THEN DISCH_THEN SUBST1_TAC THEN
       SIMP_NOASM[encode_control_def];
       ALL_TAC] THEN
-    ASM_REWRITE_TAC[] THEN CASES_ON `a1:string` THEN SIMP_NOASM[] THEN
+    CASES_ON `a1:string` THEN SIMP_NOASM[ASSUME `~(a0 = CHR 92)`] THEN
     REWRITE_TAC[EXISTS_ONE_THM; OPTION_GUARD_EQ_THM] THEN STRIP_TAC THEN
     REMOVE_THEN "ih1" (MP_TAC o SPECL [`a0:char`; `a0':char`; `a1':string`]) THEN
     ASM_REWRITE_TAC[EXISTS_ONE_THM; OPTION_GUARD_EQ_THM] THEN
@@ -396,7 +396,7 @@ let encode_decode_control = prove
                 num_from_hex_string_length_2) THEN
     SIMP_TAC[ORD_CHR_RWT] THEN DISCH_TAC THEN ASM_REWRITE_TAC[] THEN
     MP_TAC(SPECL [`a0:char`; `a0':char`] FSEXPAUX_hex_decode) THEN
-    ASM_REWRITE_TAC[] THEN DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[APPEND];
+    ASM_REWRITE_TAC[] THEN DISCH_THEN SUBST1_TAC THEN SIMP_NOASM[APPEND];
     ALL_TAC] THEN
   ASM_REWRITE_TAC[decode_control_def] THEN
   SIMP_NOASM[EXISTS_ONE_THM; OPTION_GUARD_EQ_THM] THEN STRIP_TAC THEN
@@ -1554,8 +1554,9 @@ let patsexp_11 = prove
   MATCH_MP_TAC patsexp_ind THEN REPEAT STRIP_TAC THEN
   W(fun (asl,w) -> CASES_ON (rand(rhs(lhand w)))) THEN
   SIMP[patsexp_def; FSEXPAUX_MAP_11] THEN
-  MAP_EVERY (fun v -> CASES_ON v THEN SIMP[])
-    [`cn:((mlstring,mlstring)id)option`; `a0:((mlstring,mlstring)id)option`]);;
+  MAP_EVERY CASES_ON
+    [`cn:((mlstring,mlstring)id)option`; `a0:((mlstring,mlstring)id)option`] THEN
+  SIMP[]);;
 let _ = cake_add_simps [patsexp_11];;
 
 let testsexp_def = cake_def
@@ -1728,12 +1729,7 @@ let sexplist_listsexp_imp = prove
    ==> !n. n < LENGTH l1 ==> f (EL n l1) = SOME (EL n l2)`,
   SPEC_TAC(`l2:A list`,`l2:A list`) THEN
   SPEC_TAC(`l1:simpleSexp_sexp list`,`l1:simpleSexp_sexp list`) THEN
-  LIST_INDUCT_TAC THEN SIMP[LENGTH] THEN REPEAT STRIP_TAC THENL
-   [ASM_ARITH_TAC; ALL_TAC] THEN
-  FIRST_X_ASSUM(SUBST_ALL_TAC o SYM) THEN
-  CASES_ON `n:num` THEN REWRITE_TAC[EL; HD; TL] THEN ASM_REWRITE_TAC[] THEN
-  FIRST_X_ASSUM(MP_TAC o SPEC `x':A list`) THEN ASM_REWRITE_TAC[] THEN
-  DISCH_THEN MATCH_MP_TAC THEN ASM_ARITH_TAC);;
+  LIST_INDUCT_TAC THEN SIMP[PULL_EXISTS; arithmetic_LT_SUC; DISJ_IMP_THM]);;
 
 let sexpopt_optsexp = prove
  (`(!y. x = SOME y ==> (f:simpleSexp_sexp->A option) (g y) = x)

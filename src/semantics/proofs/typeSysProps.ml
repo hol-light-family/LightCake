@@ -168,8 +168,7 @@ let type_subst_deBruijn_inc_single = prove
    [ASM_SIMP_TAC[ALOOKUP_ZIP_MAP_SND; o_THM] THEN CASE_TAC THEN
     SIMP[OPTION_MAP_DEF; deBruijn_inc_def] THEN
     FS[ALOOKUP_NONE] THEN ASM_MESON_TAC[MAP_FST_ZIP];
-    SIMP[MAP_MAP_o; MAP_EQ_f; o_THM] THEN FS[EVERY_MEM] THEN ASM_MESON_TAC[];
-    ASM_ARITH_TAC]);;
+    SIMP[MAP_MAP_o; MAP_EQ_f; o_THM] THEN FS[EVERY_MEM] THEN ASM_MESON_TAC[]]);;
 
 let type_subst_deBruijn_inc_list = prove
  (`!ts' ts tvs inc sk.
@@ -261,8 +260,7 @@ let type_subst_deBruijn_subst_single = prove
      ALOOKUP_EQ_FLOOKUP] THENL
    [ASM_SIMP_TAC[ALOOKUP_ZIP_MAP_SND; o_THM] THEN CASE_TAC THEN
     SIMP[OPTION_MAP_DEF] THEN FS[ALOOKUP_NONE] THEN ASM_MESON_TAC[MAP_FST_ZIP];
-    SIMP[MAP_MAP_o; MAP_EQ_f; o_THM] THEN FS[EVERY_MEM] THEN ASM_MESON_TAC[];
-    ASM_ARITH_TAC; ASM_ARITH_TAC]);;
+    SIMP[MAP_MAP_o; MAP_EQ_f; o_THM] THEN FS[EVERY_MEM] THEN ASM_MESON_TAC[]]);;
 
 let type_subst_deBruijn_subst_list = prove
  (`!(t:t) tvs (tvs':num) ts ts' ts'' inc.
@@ -603,7 +601,7 @@ let tveLookup_subst_some = prove
   TPROPSAUX_INDUCT_ON `e:tenv_val_exp` THEN
   TPROPSAUX_RW[tveLookup_def; deBruijn_subst_tenvE_def; deBruijn_inc_def;
                num_tvs_def; type_e_subst_lem5] THENL
-   [REWRITE_TAC[ADD_AC];
+   [RES_TAC THEN ASM_REWRITE_TAC[] THEN REWRITE_TAC[ADD_AC];
     POP_ASSUM MP_TAC THEN COND_CASES_TAC THEN TPROPSAUX_RW[] THEN
     ASM_MESON_TAC[]]);;
 
@@ -687,7 +685,7 @@ let TPROPSAUX_tveLookup_freevars = prove
    [FIRST_X_ASSUM(MP_TAC o SPECL [`n:mlstring`; `inc + a0:num`; `t:t`; `tvs:num`]) THEN
     ASM_REWRITE_TAC[GSYM ADD_ASSOC];
     TPROPSAUX_ASM_COND_TAC THEN TPROPSAUX_RW[] THENL
-     [FIRST_ASSUM(MP_TAC o SPECL [`inc:num`; `tvs:num`] o
+     [FIRST_ASSUM(MP_TAC o SPECL [`inc:num`; `a1:num`] o
                   MATCH_MP check_freevars_deBruijn_inc) THEN
       REWRITE_TAC[ADD_AC];
       ASM_MESON_TAC[]]]);;

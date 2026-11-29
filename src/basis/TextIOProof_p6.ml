@@ -18,7 +18,7 @@
 (* workarounds of the kit's differences from HOL4 have comments in          *)
 (* place.  Conventions as in TextIOProof_p1.ml: HOL4's fs / rw / simp / gvs *)
 (* are RFS / RW / SIMP / GVS with ARITH_LIN_ss, >- and THEN1 are THENL       *)
-(* [t; ALL_TAC], reverse is cfTacticsLib_REVERSE, HOL4's                     *)
+(* [t; ALL_TAC], reverse is REVERSE_TAC, HOL4's                              *)
 (* std_preludeTheory.OPTION_TYPE_def is the translator's saved theorem       *)
 (* (tr_fetch), Cases_on a list with HOL4's names NAMED_CASES_ON .. [""; "h t"].*)
 (* DEVIATION (listed in the README): HOL4's TL is written DROP 1 in         *)
@@ -43,42 +43,12 @@ type_invention_error := true;;
 translation_extends "TextIOProg";;
 
 (* ------------------------------------------------------------------------- *)
-(* Local workarounds for the CF proofs of this part.  HOL4's                  *)
-(* goal_assum drule and irule_at are BAS6UAUX_GOAL_ASSUM_DRULE_TAC and        *)
-(* BAS6UAUX_IRULE_AT of TextIOProof_p5.ml (written for this part, moved to    *)
-(* p5, which needs them first); the helpers of p1 (BAS6SAUX_...), p2          *)
-(* (CFT3AUX_MIN_LE) and p5 (BAS6TAUX_...) are used where they apply.         *)
+(* The CF proofs of this part use the helpers of p1 (BAS6SAUX_...) and p5    *)
+(* (BAS6TAUX_...) where they apply.                                          *)
 (* ------------------------------------------------------------------------- *)
 
-(* HOL4 arithmetic's MIN_LT (numSimps puts it in HOL4's ARITH_ss; not in    *)
-(* HOL Light or the kit's ARITH_LIN_ss), beside p2's                        *)
-(* CFT3AUX_MIN_LE                                                            *)
-let BAS6UAUX_MIN_LT = prove
- (`!n m p. (MIN m n < p <=> m < p \/ n < p) /\ (p < MIN m n <=> p < m /\ p < n)`,
-  REWRITE_TAC[MIN] THEN ARITH_TAC);;
-
-(* HOL4's irule_at Any EQ_REFL: the first conjunct l = r of the goal's body *)
-(* that HOL4's unifier makes reflexive is removed, its existentials          *)
-(* instantiated.  The kit's unifier (term_unify) fails (augment_insts) on    *)
-(* APPEND active left = APPEND x ys, both sides compound, and                *)
-(* IRULE_AT Any then takes a later conjunct: here one side is matched        *)
-(* (first-order) with the other, in order, the existentials instantiated, and *)
-(* the conjunct, now t = t, removed by IRULE_AT                              *)
-let BAS6UAUX_IRULE_AT_EQ_REFL : tactic = fun (asl,w as g) ->
-  let xs,b = strip_exists w in
-  let try_c c =
-    let l,r = dest_eq c in
-    let fixed = subtract (union (frees l) (frees r)) xs in
-    let ti,tyi = try BAS6SAUX_FO_MATCH fixed r l with Failure _ -> BAS6SAUX_FO_MATCH fixed l r in
-    if tyi <> [] || exists (fun (_,v) -> not (mem v xs)) ti then failwith "match" else ti in
-  let ti = tryfind try_c (kit_conj_leaves b) in
-  let ti' = filter (fun (t,v) -> not (t = v)) ti in
-  ((if ti' = [] then ALL_TAC else EXISTS_INST_TAC ti') THEN BAS6UAUX_IRULE_AT Any EQ_REFL) g;;
-
 (* inputLineTokens_spec_lines (HOL4 lines 6958-7016) *)
-(* HOL4's script step by step.  HOL4's goal_assum drule is                   *)
-(* BAS6UAUX_GOAL_ASSUM_DRULE_TAC (the kit's IRULE_AT (Pos hd) also uses an    *)
-(* implicational assumption as a rule); HOL4's fs on ~(a ==> b) splits it     *)
+(* HOL4's script step by step.  HOL4's fs on ~(a ==> b) splits it            *)
 (* (NOT_ss, part of HOL4's srw_ss: the kit's marker); EVAL_TAC is             *)
 (* simplification with the definitions it evaluates.                         *)
 (* DROP 1 lines: HOL4 TL; DROP 1 as TL [] = [] in HOL4 (see the README)       *)
@@ -101,9 +71,9 @@ let inputLineTokens_spec_lines = prove
   (* strip_assume_tac (Q.SPEC `rest` split_exists) \\ simp[PULL_EXISTS]      *)
   QSPEC_THEN "rest" STRIP_ASSUME_TAC split_exists THEN SIMP[ARITH_LIN_ss; PULL_EXISTS] THEN
   (* goal_assum drule (four times)                                            *)
-  REPLICATE_TAC 4 BAS6UAUX_GOAL_ASSUM_DRULE_TAC THEN
+  REPLICATE_TAC 4 GOAL_ASSUM_DRULE_TAC THEN
   (* CONV_TAC SWAP_EXISTS_CONV \\ qexists_tac `g` (then `fs`, `fd`, `a`)     *)
-  MAP_EVERY (fun t -> CONV_TAC (GEN_REWRITE_CONV I [SWAP_EXISTS_THM]) THEN QEXISTS_TAC t)
+  MAP_EVERY (fun t -> CONV_TAC SWAP_EXISTS_CONV THEN QEXISTS_TAC t)
     ["g"; "fs"; "fd"; "a"] THEN
   (* xsimpl \\ fs [] \\ rpt strip_tac                                         *)
   (* \\ qexists_tac `x` \\ qexists_tac `TL text` \\ xsimpl                    *)
@@ -111,7 +81,7 @@ let inputLineTokens_spec_lines = prove
   QEXISTS_TAC "x" THEN QEXISTS_TAC "DROP 1 text" THEN xsimpl THEN
   (* reverse (Cases_on `to_read = "" ==> text <> ""`) \\ fs []               *)
   (* THEN1 (EVAL_TAC \\ fs [std_preludeTheory.OPTION_TYPE_def])              *)
-  cfTacticsLib_REVERSE (QCASES_ON "to_read = [] ==> ~(text = [])") THEN
+  REVERSE_TAC (QCASES_ON "to_read = [] ==> ~(text = [])") THEN
   RFS[ARITH_LIN_ss; NOT_ss] THENL
    [SIMP[lines_of_gen_def] THEN RFS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"]; ALL_TAC] THEN
   (* Cases_on `text = ""` \\ fs [] \\ fs [lines_of_gen_def]                  *)
@@ -164,9 +134,9 @@ let inputLineTokens_spec_lines = prove
   QBY "DROP (SUC (LENGTH to_read)) (APPEND to_read text) = DROP 1 text"
     (NAMED_CASES_ON "text" [""; "h t"] THEN RFS[ARITH_LIN_ss] THEN
      ONCE_REWRITE_TAC[BAS6TAUX_APPEND_CONS_SNOC] THEN
-     BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "DROP k (APPEND xs ys)" THEN
+     MATCH_GOALSUB_ABBREV_TAC "DROP k (APPEND xs ys)" THEN
      QSUFF_TAC "k = LENGTH xs" THEN RFS[ARITH_LIN_ss; DROP_LENGTH_APPEND] THEN
-     BAS6SAUX_UNABBREV_TAC ["k"; "xs"; "ys"] THEN RFS[ARITH_LIN_ss]) THEN
+     UNABBREV_ALL_TAC THEN RFS[ARITH_LIN_ss]) THEN
   (* rw [] \\ qpat_x_assum `OPTION_TYPE _ _ _` mp_tac                         *)
   (* \\ fs [TOKENS_eq_tokens_sym,o_DEF]                                       *)
   (* \\ fs [stringTheory.TOKENS_APPEND,stringTheory.TOKENS_def]              *)
@@ -217,7 +187,7 @@ let inputAllTokens_aux_spec = prove
     (*   Q.ISPEC `LIST_TYPE (a:'a->v->bool)`)                              *)
     (* \\ asm_exists_tac \\ fs [] \\ xsimpl \\ rw [] \\ qexists_tac `k` \\ xsimpl *)
     xapp_spec (ISPEC `LIST_TYPE (a:A->v->bool)` (GEN_ALL (tr_fetch "reverse_v_thm"))) THEN
-    cfTacticsLib_asm_exists_tac THEN RFS[ARITH_LIN_ss] THEN xsimpl THEN RW[ARITH_LIN_ss] THEN
+    ASM_EXISTS_TAC THEN RFS[ARITH_LIN_ss] THEN xsimpl THEN RW[ARITH_LIN_ss] THEN
     QEXISTS_TAC "k" THEN xsimpl;
     ALL_TAC] THEN
   (* xlet_auto THEN1 (xcon \\ xsimpl \\ fs []) \\ rveq \\ fs [] \\ xapp      *)
@@ -236,10 +206,8 @@ let inputAllTokens_aux_spec = prove
 let _ = cf_save_spec "TextIOProof" "inputAllTokens_aux_spec" inputAllTokens_aux_spec;;
 
 (* inputAllTokens_spec (HOL4 lines 7063-7090) *)
-(* HOL4's script step by step.  HOL4's irule_at with an                     *)
-(* assumption leaves the remaining existentials in GEN_ALL's order          *)
-(* (BAS6UAUX_IRULE_AT: the kit's IRULE_AT, then that order); HOL4's gs is   *)
-(* RFS (no elimination of variables).                                       *)
+(* HOL4's script step by step.  HOL4's gs is RFS (no elimination of          *)
+(* variables).                                                               *)
 let inputAllTokens_spec = prove
  (`ml_CHAR c0 c0v /\
    (ml_CHAR --> ml_BOOL) f fv /\ (STRING_TYPE --> (a:A->v->bool)) g gv /\ f c0 ==>
@@ -257,7 +225,7 @@ let inputAllTokens_spec = prove
   RW[ARITH_LIN_ss] THEN xcf_with_def (ml_prog_fetch "TextIO_inputAllTokens_v_def") THEN
   (xlet_auto THENL [xcon THEN xsimpl THEN RFS[ARITH_LIN_ss]; ALL_TAC]) THEN
   xapp_spec inputAllTokens_aux_spec THEN
-  REPEAT (FIRST_X_ASSUM (BAS6UAUX_IRULE_AT Any)) THEN
+  REPEAT (FIRST_X_ASSUM (IRULE_AT Any)) THEN
   (* qexists_tac `lines` \\ qexists_tac `fs` \\ qexists_tac `fd`            *)
   (* \\ qexists_tac `[]` \\ qexists_tac `emp` \\ xsimpl                      *)
   MAP_EVERY QEXISTS_TAC ["lines"; "fs"; "fd"; "[]"; "set_sep_emp"] THEN xsimpl THEN
@@ -272,10 +240,7 @@ let _ = cf_save_spec "TextIOProof" "inputAllTokens_spec" inputAllTokens_spec;;
 
 (* inputAllTokensFile_spec (HOL4 lines 7092-7159) *)
 (* HOL4's script step by step.  HOL4's IF_CASES_TAC is                       *)
-(* COND_CASES_TAC, metis_tac[] ASM_MESON_TAC[], qabbrev_tac ABBREV_TAC,        *)
-(* Abbr`fs1` BAS6SAUX_UNABBREV_TAC, $POSTv the constant (POSTv); HOL4's       *)
-(* arith_ss rewrites x <= MIN m n (MIN_LE, part of HOL4's ARITH_ss): p2's      *)
-(* CFT3AUX_MIN_LE in the list; HOL4's irule_at: BAS6UAUX_IRULE_AT.            *)
+(* COND_CASES_TAC, metis_tac[] ASM_MESON_TAC[], $POSTv the constant (POSTv). *)
 let inputAllTokensFile_spec = prove
  (`ml_CHAR c0 c0v /\
    FILENAME fname fnamev /\
@@ -291,11 +256,11 @@ let inputAllTokensFile_spec = prove
   (* rpt strip_tac \\ xcf_with_def TextIO_inputAllTokensFile_v_def           *)
   REPEAT STRIP_TAC THEN xcf_with_def (ml_prog_fetch "TextIO_inputAllTokensFile_v_def") THEN
   (* reverse (Cases_on `STD_streams fs`) >- (fs [STDIO_def] \\ xpull)        *)
-  cfTacticsLib_REVERSE (QCASES_ON "STD_streams fs") THENL
+  REVERSE_TAC (QCASES_ON "STD_streams fs") THENL
    [RFS[ARITH_LIN_ss; STDIO_def] THEN xpull; ALL_TAC] THEN
   (* reverse (Cases_on`consistentFS fs`)                                     *)
   (* >- (fs [STDIO_def,IOFS_def,wfFS_def,consistentFS_def] \\ xpull \\ metis_tac[]) *)
-  cfTacticsLib_REVERSE (QCASES_ON "consistentFS fs") THENL
+  REVERSE_TAC (QCASES_ON "consistentFS fs") THENL
    [RFS[ARITH_LIN_ss; STDIO_def; IOFS_def; wfFS_def; consistentFS_def] THEN xpull THEN
     ASM_MESON_TAC[];
     ALL_TAC] THEN
@@ -304,18 +269,18 @@ let inputAllTokensFile_spec = prove
   (*     >- (xlet_auto_spec (SOME openIn_STDIO_spec) \\ xsimpl)              *)
   (*     \\ fs[BadFileName_exn_def] \\ xcases \\ rw[]                        *)
   (*     \\ xcon \\ xsimpl \\ fs [std_preludeTheory.OPTION_TYPE_def])        *)
-  cfTacticsLib_REVERSE COND_CASES_TAC THENL
+  REVERSE_TAC COND_CASES_TAC THENL
    [xhandle "POSTe ev. set_sep_cond (BadFileName_exn ev) STAR STDIO fs" THENL
      [xlet_auto_spec (Some openIn_STDIO_spec) THEN xsimpl; ALL_TAC] THEN
     RFS[ARITH_LIN_ss; BadFileName_exn_def] THEN xcases THEN RW[ARITH_LIN_ss] THEN
     xcon THEN xsimpl THEN RFS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"];
     ALL_TAC] THEN
   (* qmatch_goalsub_abbrev_tac`$POSTv Qval` \\ xhandle`$POSTv Qval` \\ xsimpl *)
-  BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "(POSTv) Qval" THEN xhandle "(POSTv) Qval" THEN xsimpl THEN
+  MATCH_GOALSUB_ABBREV_TAC "(POSTv) Qval" THEN xhandle "(POSTv) Qval" THEN xsimpl THEN
   (* xlet_auto_spec (SOME openIn_spec_lines) \\ xsimpl \\ unabbrev_all_tac   *)
   (* \\ qabbrev_tac `fs1 = openFileFS fname fs ReadMode 0`                   *)
-  xlet_auto_spec (Some openIn_spec_lines) THEN xsimpl THEN BAS6SAUX_UNABBREV_TAC ["Qval"] THEN
-  ABBREV_TAC `fs1 = fsFFI_openFileFS fname fs ReadMode 0` THEN
+  xlet_auto_spec (Some openIn_spec_lines) THEN xsimpl THEN UNABBREV_ALL_TAC THEN
+  QABBREV_TAC "fs1 = fsFFI_openFileFS fname fs ReadMode 0" THEN
   (* xlet `(POSTv v. STDIO (fastForwardFD fs1 (nextFD fs)) *                  *)
   (*   INSTREAM_LINES c0 (nextFD fs) is [] (fastForwardFD fs1 (nextFD fs)) *  *)
   (*   & LIST_TYPE (LIST_TYPE a)                                             *)
@@ -324,7 +289,7 @@ let inputAllTokensFile_spec = prove
   (*   \\ qexists_tac `all_lines_file_gen c0 fs fname` \\ qexists_tac `fs1`  *)
   (*   \\ qexists_tac `nextFD fs` \\ qexists_tac `emp` \\ xsimpl \\ rw [])   *)
   xlet "POSTv v. STDIO (fastForwardFD fs1 (fsFFI_nextFD fs)) STAR TextIOProof_INSTREAM_LINES c0 (fsFFI_nextFD fs) is [] (fastForwardFD fs1 (fsFFI_nextFD fs)) STAR set_sep_cond (LIST_TYPE (LIST_TYPE a) (MAP (MAP g o tokens f) (all_lines_file_gen c0 fs fname)) v)" THENL
-   [xapp_spec inputAllTokens_spec THEN REPEAT (FIRST_X_ASSUM (BAS6UAUX_IRULE_AT Any)) THEN
+   [xapp_spec inputAllTokens_spec THEN REPEAT (FIRST_X_ASSUM (IRULE_AT Any)) THEN
     MAP_EVERY QEXISTS_TAC ["all_lines_file_gen c0 fs fname"; "fs1"; "fsFFI_nextFD fs"; "set_sep_emp"] THEN
     xsimpl THEN RW[ARITH_LIN_ss];
     ALL_TAC] THEN
@@ -340,7 +305,7 @@ let inputAllTokensFile_spec = prove
     (*   \\ imp_res_tac fsFFIPropsTheory.nextFD_ltX \\ fs []                 *)
     (*   \\ imp_res_tac fsFFIPropsTheory.STD_streams_nextFD \\ fs [])        *)
     CONJ_TAC THENL
-     [BAS6SAUX_UNABBREV_TAC ["fs1"] THEN RFS[ARITH_LIN_ss; forwardFD_def] THEN
+     [RFS[ARITH_LIN_ss; forwardFD_def; ABBR "fs1"] THEN
       IMP_RES_TAC nextFD_ltX THEN RFS[ARITH_LIN_ss] THEN
       IMP_RES_TAC STD_streams_nextFD THEN RFS[ARITH_LIN_ss];
       ALL_TAC] THEN
@@ -349,16 +314,16 @@ let inputAllTokensFile_spec = prove
     (*    \\ imp_res_tac fsFFIPropsTheory.nextFD_ltX \\ fs []                *)
     (*    \\ match_mp_tac validFileFD_nextFD \\ fs [])                       *)
     QBY "validFileFD (fsFFI_nextFD fs) (IO_fs_infds (fastForwardFD fs1 (fsFFI_nextFD fs)))"
-      (SIMP[ARITH_LIN_ss; validFileFD_fastForwardFD] THEN BAS6SAUX_UNABBREV_TAC ["fs1"] THEN
-       SIMP[ARITH_LIN_ss] THEN IMP_RES_TAC nextFD_ltX THEN RFS[ARITH_LIN_ss] THEN
+      (SIMP[ARITH_LIN_ss; validFileFD_fastForwardFD] THEN
+       SIMP[ARITH_LIN_ss; ABBR "fs1"] THEN IMP_RES_TAC nextFD_ltX THEN RFS[ARITH_LIN_ss] THEN
        MATCH_MP_TAC validFileFD_nextFD THEN RFS[ARITH_LIN_ss]) THEN
     (* xsimpl \\ rw [Abbr`fs1`,fsFFIPropsTheory.forwardFD_ADELKEY_same]      *)
     (* \\ imp_res_tac LESS_IMP_LESS_OR_EQ                                     *)
     (* \\ imp_res_tac fsFFIPropsTheory.nextFD_leX \\ fs []                   *)
     (* \\ drule fsFFIPropsTheory.openFileFS_ADELKEY_nextFD \\ fs [] \\ xsimpl *)
-    xsimpl THEN BAS6SAUX_UNABBREV_TAC ["fs1"] THEN RW[ARITH_LIN_ss; forwardFD_ADELKEY_same] THEN
+    xsimpl THEN RW[ARITH_LIN_ss; ABBR "fs1"; forwardFD_ADELKEY_same] THEN
     IMP_RES_TAC LESS_IMP_LESS_OR_EQ THEN IMP_RES_TAC nextFD_leX THEN
-    RFS[ARITH_LIN_ss; CFT3AUX_MIN_LE] THEN
+    RFS[ARITH_LIN_ss] THEN
     DRULE openFileFS_ADELKEY_nextFD THEN RFS[ARITH_LIN_ss] THEN xsimpl;
     ALL_TAC] THEN
   (* xcon \\ xsimpl \\ fs [std_preludeTheory.OPTION_TYPE_def]                *)
@@ -387,7 +352,7 @@ let open_option_SOME_fail = prove
   (*   (\e. &(BadFileName_exn e /\ ~inFS_fname fs s) * STDIO fs))`)         *)
   (* THEN1 (gvs [BadFileName_exn_def] \\ xcases \\ xcon \\ xsimpl)            *)
   (* THEN1 (xsimpl)                                                           *)
-  cfTacticsLib_REVERSE (xhandle "POSTve (\\is. set_sep_cond (fsFFI_validFD (fsFFI_nextFD fs) (fsFFI_openFileFS s fs ReadMode 0) /\\ inFS_fname fs s) STAR TextIOProof_INSTREAM_BUFFERED_FD [] (fsFFI_nextFD fs) is STAR STDIO (fsFFI_openFileFS s fs ReadMode 0)) (\\e. set_sep_cond (BadFileName_exn e /\\ ~inFS_fname fs s) STAR STDIO fs)") THENL
+  REVERSE_TAC (xhandle "POSTve (\\is. set_sep_cond (fsFFI_validFD (fsFFI_nextFD fs) (fsFFI_openFileFS s fs ReadMode 0) /\\ inFS_fname fs s) STAR TextIOProof_INSTREAM_BUFFERED_FD [] (fsFFI_nextFD fs) is STAR STDIO (fsFFI_openFileFS s fs ReadMode 0)) (\\e. set_sep_cond (BadFileName_exn e /\\ ~inFS_fname fs s) STAR STDIO fs)") THENL
    [GVS[ARITH_LIN_ss; BadFileName_exn_def] THEN xcases THEN xcon THEN xsimpl; xsimpl; ALL_TAC] THEN
   (* xlet `(POSTve .. (the same) ..)`                                         *)
   (* THEN1 (xapp_spec openIn_STDIO_spec \\ fs []) \\ xsimpl                   *)
@@ -433,9 +398,9 @@ let open_option_SOME = prove
   (*         (SOME ((),())) retv /\ sub_spec f p is (nextFD fs)))`)          *)
   (* THEN1 (xsimpl \\ gvs [std_preludeTheory.OPTION_TYPE_def] \\ rw []        *)
   (*        \\ first_x_assum $ irule_at Any \\ fs [] \\ xsimpl)              *)
-  cfTacticsLib_REVERSE (xhandle "POSTv retv. SEP_EXISTS is f. STDIO (fsFFI_openFileFS s fs ReadMode 0) STAR TextIOProof_INSTREAM_STR (fsFFI_nextFD fs) is text (fsFFI_openFileFS s fs ReadMode 0) STAR set_sep_cond (OPTION_TYPE (PAIR_TYPE (\\x v. v = is) (\\x v. v = f)) (SOME (one,one)) retv /\\ sub_spec f p is (fsFFI_nextFD fs))") THENL
+  REVERSE_TAC (xhandle "POSTv retv. SEP_EXISTS is f. STDIO (fsFFI_openFileFS s fs ReadMode 0) STAR TextIOProof_INSTREAM_STR (fsFFI_nextFD fs) is text (fsFFI_openFileFS s fs ReadMode 0) STAR set_sep_cond (OPTION_TYPE (PAIR_TYPE (\\x v. v = is) (\\x v. v = f)) (SOME (one,one)) retv /\\ sub_spec f p is (fsFFI_nextFD fs))") THENL
    [xsimpl THEN GVS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN RW[ARITH_LIN_ss] THEN
-    FIRST_X_ASSUM (BAS6UAUX_IRULE_AT Any) THEN RFS[ARITH_LIN_ss] THEN xsimpl;
+    FIRST_X_ASSUM (IRULE_AT Any) THEN RFS[ARITH_LIN_ss] THEN xsimpl;
     ALL_TAC] THEN
   (* drule (GEN_ALL openIn_spec_str) \\ disch_then (drule_at Any) \\ fs []  *)
   (* \\ disch_then (assume_tac o SPEC_ALL) \\ xlet_auto THEN1 xsimpl        *)
@@ -468,10 +433,9 @@ let sub_spec_none_def = cake_def
 
 (* consume_rest_spec (HOL4 lines 7258-7303) *)
 (* HOL4's script step by step.  HOL4's Induct is                             *)
-(* HOL4_INDUCT_TAC; input1_spec_str |> Q.INST [`s`|->..] is INST; HOL4's     *)
-(* irule_at generalises the theorem (BAS6UAUX_IRULE_AT).  input1_spec_str's  *)
-(* DROP 1 s is HOL4's TL s (see the README): DROP 1 [] = [] here as          *)
-(* HOL4's TL [] = [].                                                         *)
+(* HOL4_INDUCT_TAC; input1_spec_str |> Q.INST [`s`|->..] is INST.            *)
+(* input1_spec_str's DROP 1 s is HOL4's TL s (see the README): DROP 1 [] =   *)
+(* [] here as HOL4's TL [] = [].                                             *)
 let consume_rest_spec = prove
  (`!s fs fd k.
      cfApp_app (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list))
@@ -493,7 +457,7 @@ let consume_rest_spec = prove
       xapp_spec (INST [`[]:char list`,`s:char list`] input1_spec_str) THEN
       MAP_EVERY QEXISTS_TAC ["set_sep_emp"; "forwardFD fs fd k"; "fd"] THEN
       xsimpl THEN RW[ARITH_LIN_ss; forwardFD_o] THEN
-      IRULE SEP_IMP_TRANS THEN BAS6UAUX_IRULE_AT Any INSTREAM_STR_fastForwardFD THEN xsimpl;
+      IRULE SEP_IMP_TRANS THEN IRULE_AT Any INSTREAM_STR_fastForwardFD THEN xsimpl;
       ALL_TAC] THEN
     (* gvs [std_preludeTheory.OPTION_TYPE_def] \\ xmatch \\ xvar             *)
     (* \\ fs [INSTREAM_STR_fastForwardFD] \\ xsimpl                           *)
@@ -521,9 +485,7 @@ let consume_rest_spec = prove
 let _ = cf_save_spec "TextIOProof" "consume_rest_spec" consume_rest_spec;;
 
 (* STDIO_ADELKEY (HOL4 lines 7305-7315) *)
-(* HOL4's script step by step; HOL4's fs after imp_res_tac                   *)
-(* nextFD_ltX rewrites x < MIN m n (MIN_LT of HOL4's ARITH_ss): here         *)
-(* BAS6UAUX_MIN_LT in the list.                                              *)
+(* HOL4's script step by step                                                *)
 let STDIO_ADELKEY = prove
  (`CARD (set_of_list (MAP FST (IO_fs_infds fs))) < MIN (IO_fs_maxFD fs) (256 EXP 8) ==>
    STDIO (IO_fs_infds_fupd (ADELKEY (fsFFI_nextFD fs))
@@ -534,7 +496,7 @@ let STDIO_ADELKEY = prove
   (* \\ fs [fsFFIPropsTheory.forwardFD_ADELKEY_same]                          *)
   (* \\ fs [fsFFIPropsTheory.openFileFS_ADELKEY_nextFD] \\ xsimpl            *)
   RW[ARITH_LIN_ss] THEN
-  QBY "fsFFI_nextFD fs <= IO_fs_maxFD fs" (IMP_RES_TAC nextFD_ltX THEN RFS[ARITH_LIN_ss; BAS6UAUX_MIN_LT]) THEN
+  QBY "fsFFI_nextFD fs <= IO_fs_maxFD fs" (IMP_RES_TAC nextFD_ltX THEN RFS[ARITH_LIN_ss]) THEN
   RFS[ARITH_LIN_ss; forwardFD_ADELKEY_same] THEN
   RFS[ARITH_LIN_ss; openFileFS_ADELKEY_nextFD] THEN xsimpl);;
 
@@ -580,10 +542,8 @@ let inFS_fname_file_content_SOME = prove
 
 (* inputAllTokensFrom_SOME (HOL4 lines 7358-7436) *)
 (* HOL4's script step by step.  HOL4's fs on ~(!x. P ==> Q)                 *)
-(* splits it (NOT_ss); qabbrev_tac fs1, fd1 (HOL4 fs<subscript 1> etc.) are *)
-(* ABBREV_TAC, HOL4's gvs leaves Abbrev assumptions alone (IGNASM here: the *)
-(* kit's GVS eliminates the equations); OPTION_TYPE _ NONE in xlet has the  *)
-(* wildcard typed (_:A->v->bool); HOL4's irule_at: BAS6UAUX_IRULE_AT.      *)
+(* splits it (NOT_ss); HOL4's fs<subscript 1> etc. are fs1, fd1;             *)
+(* OPTION_TYPE _ NONE in xlet has the wildcard typed (_:A->v->bool).         *)
 let inputAllTokensFrom_SOME = prove
  (`ml_CHAR c0 c0v /\
    OPTION_TYPE FILENAME (SOME fname) fnamev /\
@@ -601,12 +561,12 @@ let inputAllTokensFrom_SOME = prove
   (* reverse (Cases_on `consistentFS fs`)                                    *)
   (* THEN1 (fs [STDIO_def,IOFS_def,wfFS_def] \\ xpull                         *)
   (*   \\ fs [fsFFIPropsTheory.consistentFS_def] \\ res_tac \\ fs [])         *)
-  cfTacticsLib_REVERSE (QCASES_ON "consistentFS fs") THENL
+  REVERSE_TAC (QCASES_ON "consistentFS fs") THENL
    [RFS[ARITH_LIN_ss; STDIO_def; IOFS_def; wfFS_def] THEN xpull THEN
     RFS[ARITH_LIN_ss; NOT_ss; consistentFS_def] THEN RES_TAC THEN RFS[ARITH_LIN_ss];
     ALL_TAC] THEN
   (* reverse (Cases_on `STD_streams fs`) THEN1 (fs [STDIO_def] \\ xpull)    *)
-  cfTacticsLib_REVERSE (QCASES_ON "STD_streams fs") THENL
+  REVERSE_TAC (QCASES_ON "STD_streams fs") THENL
    [RFS[ARITH_LIN_ss; STDIO_def] THEN xpull; ALL_TAC] THEN
   (* reverse $ Cases_on `inFS_fname fs fname` \\ simp []                    *)
   (* >- (xlet `POSTv sv. &OPTION_TYPE _ NONE sv * STDIO fs`                 *)
@@ -614,10 +574,10 @@ let inputAllTokensFrom_SOME = prove
   (*         \\ qpat_x_assum `~inFS_fname _ _` $ irule_at Any \\ fs []      *)
   (*         \\ fs [std_preludeTheory.OPTION_TYPE_def] \\ xsimpl)          *)
   (*     \\ fs [std_preludeTheory.OPTION_TYPE_def] \\ xmatch \\ xcon \\ xsimpl) *)
-  cfTacticsLib_REVERSE (QCASES_ON "inFS_fname fs fname") THEN SIMP[ARITH_LIN_ss] THENL
+  REVERSE_TAC (QCASES_ON "inFS_fname fs fname") THEN SIMP[ARITH_LIN_ss] THENL
    [xlet "POSTv sv. set_sep_cond (OPTION_TYPE (_:A->v->bool) NONE sv) STAR STDIO fs" THENL
      [xapp_spec open_option_SOME_fail THEN RFS[ARITH_LIN_ss] THEN
-      QPAT_X_ASSUM "~inFS_fname _ _" (BAS6UAUX_IRULE_AT Any) THEN RFS[ARITH_LIN_ss] THEN
+      QPAT_X_ASSUM "~inFS_fname _ _" (IRULE_AT Any) THEN RFS[ARITH_LIN_ss] THEN
       RFS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN xsimpl;
       ALL_TAC] THEN
     RFS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN xmatch THEN xcon THEN xsimpl;
@@ -631,7 +591,7 @@ let inputAllTokensFrom_SOME = prove
   (* xlet_auto >- (xsimpl \\ rpt strip_tac \\ first_assum $ irule_at (Pos hd) *)
   (*   \\ simp [] \\ xsimpl)                                                 *)
   xlet_auto THENL
-   [xsimpl THEN REPEAT STRIP_TAC THEN FIRST_ASSUM (BAS6UAUX_IRULE_AT (Pos hd)) THEN
+   [xsimpl THEN REPEAT STRIP_TAC THEN FIRST_ASSUM (IRULE_AT (Pos hd)) THEN
     SIMP[ARITH_LIN_ss] THEN xsimpl;
     ALL_TAC] THEN
   (* gvs [std_preludeTheory.OPTION_TYPE_def, PAIR_TYPE_def] \\ xmatch       *)
@@ -640,11 +600,11 @@ let inputAllTokensFrom_SOME = prove
   (*   (LIST_TYPE a)) (SOME(MAP (MAP g o tokens f)                           *)
   (*   (all_lines_file_gen c0 fs fname)))) sv`                                *)
   (* >- (fs [std_preludeTheory.OPTION_TYPE_def] \\ xsimpl)                   *)
-  cfTacticsLib_REVERSE (xhandle "POSTv sv. STDIO fs STAR set_sep_cond (OPTION_TYPE (LIST_TYPE (LIST_TYPE a)) (SOME (MAP (MAP g o tokens f) (all_lines_file_gen c0 fs fname))) sv)") THENL
+  REVERSE_TAC (xhandle "POSTv sv. STDIO fs STAR set_sep_cond (OPTION_TYPE (LIST_TYPE (LIST_TYPE a)) (SOME (MAP (MAP g o tokens f) (all_lines_file_gen c0 fs fname))) sv)") THENL
    [RFS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN xsimpl; ALL_TAC] THEN
   (* qabbrev_tac `fs1 = openFileFS fname fs ReadMode 0`                     *)
   (* \\ qabbrev_tac `fd1 = nextFD fs`                                         *)
-  ABBREV_TAC `fs1 = fsFFI_openFileFS fname fs ReadMode 0` THEN ABBREV_TAC `fd1 = fsFFI_nextFD fs` THEN
+  QABBREV_TAC "fs1 = fsFFI_openFileFS fname fs ReadMode 0" THEN QABBREV_TAC "fd1 = fsFFI_nextFD fs" THEN
   (* xlet `POSTv v. STDIO (fastForwardFD fs1 fd1) *                           *)
   (*   INSTREAM_LINES c0 fd1 is [] (fastForwardFD fs1 fd1) *                 *)
   (*   &LIST_TYPE (LIST_TYPE a)                                               *)
@@ -655,7 +615,7 @@ let inputAllTokensFrom_SOME = prove
   (*     >- (simp [INSTREAM_LINES_def] \\ xsimpl \\ qexists `s` \\ xsimpl)  *)
   (*     \\ xsimpl)                                                           *)
   xlet "POSTv v. STDIO (fastForwardFD fs1 fd1) STAR TextIOProof_INSTREAM_LINES c0 fd1 is [] (fastForwardFD fs1 fd1) STAR set_sep_cond (LIST_TYPE (LIST_TYPE a) (MAP (MAP g o tokens f) (all_lines_file_gen c0 fs fname)) v)" THENL
-   [xapp THEN REPLICATE_TAC 4 (FIRST_ASSUM (BAS6UAUX_IRULE_AT (Pos hd))) THEN xsimpl THEN
+   [xapp THEN REPLICATE_TAC 4 (FIRST_ASSUM (IRULE_AT (Pos hd))) THEN xsimpl THEN
     MAP_EVERY QEXISTS_TAC ["all_lines_file_gen c0 fs fname"; "fs1"; "fd1"; "set_sep_emp"] THEN
     CONJ_TAC THENL
      [SIMP[ARITH_LIN_ss; TextIOProof_INSTREAM_LINES_def] THEN xsimpl THEN QEXISTS_TAC "s" THEN
@@ -665,7 +625,7 @@ let inputAllTokensFrom_SOME = prove
     ALL_TAC] THEN
   (* xlet_auto >- (xcon \\ xsimpl) \\ gvs [sub_spec_def]                      *)
   (xlet_auto THENL [xcon THEN xsimpl; ALL_TAC]) THEN
-  GVS[ARITH_LIN_ss; sub_spec_def; IGNASM "_ = fs1"; IGNASM "_ = fd1"] THEN
+  GVS[ARITH_LIN_ss; sub_spec_def] THEN
   (* xlet `POSTv u. &UNIT_TYPE () u * STDIO (fs1 with infds updated_by        *)
   (*   ADELKEY fd1)`                                                          *)
   (* >- (xapp \\ qexistsl [`emp`, `[]`, `fastForwardFD fs1 fd1`]             *)
@@ -677,8 +637,8 @@ let inputAllTokensFrom_SOME = prove
   xlet "POSTv u. set_sep_cond (UNIT_TYPE one u) STAR STDIO (IO_fs_infds_fupd (ADELKEY fd1) fs1)" THENL
    [xapp THEN MAP_EVERY QEXISTS_TAC ["set_sep_emp"; "[]"; "fastForwardFD fs1 fd1"] THEN
     SIMP[ARITH_LIN_ss; TextIOProof_INSTREAM_LINES_def; lines_of_gen_def] THEN xsimpl THEN
-    BAS6SAUX_UNABBREV_TAC ["fs1"; "fd1"] THEN SIMP[ARITH_LIN_ss] THEN
-    BAS6UAUX_IRULE_AT Any validFileFD_nextFD THEN SIMP[ARITH_LIN_ss] THEN
+    UNABBREV_ALL_TAC THEN SIMP[ARITH_LIN_ss] THEN
+    IRULE_AT Any validFileFD_nextFD THEN SIMP[ARITH_LIN_ss] THEN
     DRULE_THEN ASSUME_TAC STD_streams_nextFD THEN SIMP[ARITH_LIN_ss] THEN
     IRULE nextFD_leX THEN SIMP[ARITH_LIN_ss];
     ALL_TAC] THEN
@@ -686,7 +646,7 @@ let inputAllTokensFrom_SOME = prove
   (* \\ unabbrev_all_tac \\ DEP_REWRITE_TAC [openFileFS_ADELKEY_nextFD]       *)
   (* \\ xsimpl \\ irule nextFD_leX \\ simp []                                  *)
   xcon THEN SIMP[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN xsimpl THEN
-  BAS6SAUX_UNABBREV_TAC ["fs1"; "fd1"] THEN DEP_REWRITE_TAC[openFileFS_ADELKEY_nextFD] THEN
+  UNABBREV_ALL_TAC THEN DEP_REWRITE_TAC[openFileFS_ADELKEY_nextFD] THEN
   xsimpl THEN IRULE nextFD_leX THEN SIMP[ARITH_LIN_ss]);;
 let _ = cf_save_spec "TextIOProof" "inputAllTokensFrom_SOME" inputAllTokensFrom_SOME;;
 
@@ -698,10 +658,8 @@ let fs_with_infds_updated_by = prove
 (* TODO Can we formulate this generally and stuff it into automation?      *)
 (* (HOL4 comment)                                                            *)
 (* STDIO_INSTREAM_STR_fastForwardFD_forwardFD (HOL4 lines 7446-7477) *)
-(* HOL4's script step by step; HOL4's                                         *)
-(* qmatch_goalsub_abbrev_tac is BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC (first-  *)
-(* order, as HOL4's), the abbreviations infds1, infds2 (HOL4 infds          *)
-(* subscript 1, 2), unabbrev_all_tac BAS6SAUX_UNABBREV_TAC.                *)
+(* HOL4's script step by step; the abbreviations infds1, infds2 (HOL4 infds  *)
+(* subscript 1, 2).                                                          *)
 let STDIO_INSTREAM_STR_fastForwardFD_forwardFD = prove
  (`?k. STDIO (fastForwardFD fs 0) STAR TextIOProof_INSTREAM_STR 0 is rest (fastForwardFD fs 0)
        ==>>
@@ -731,18 +689,18 @@ let STDIO_INSTREAM_STR_fastForwardFD_forwardFD = prove
   (*     \\ xsimpl)                                                           *)
   QCASES_ON "LENGTH x < off" THENL
    [QEXISTS_TAC "0" THEN
-    BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "STDIO (IO_fs_infds_fupd (combin_K infds1) fs) STAR _ ==>> STDIO (IO_fs_infds_fupd (combin_K infds2) fs) STAR _" THEN
+    MATCH_GOALSUB_ABBREV_TAC "STDIO (IO_fs_infds_fupd (combin_K infds1) fs) STAR _ ==>> STDIO (IO_fs_infds_fupd (combin_K infds2) fs) STAR _" THEN
     QBY "infds1 = infds2"
-      (BAS6SAUX_UNABBREV_TAC ["infds1"; "infds2"] THEN IRULE AFUPDKEY_eq THEN
+      (UNABBREV_ALL_TAC THEN IRULE AFUPDKEY_eq THEN
        SIMP[ARITH_LIN_ss; MAX_DEF]) THEN
     xsimpl;
     ALL_TAC] THEN
   (* qexists `STRLEN x - off` \\ qmatch_goalsub_abbrev_tac (the same)       *)
   (* \\ `infds1 = infds2` by (the same) \\ xsimpl                             *)
   QEXISTS_TAC "LENGTH x - off" THEN
-  BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "STDIO (IO_fs_infds_fupd (combin_K infds1) fs) STAR _ ==>> STDIO (IO_fs_infds_fupd (combin_K infds2) fs) STAR _" THEN
+  MATCH_GOALSUB_ABBREV_TAC "STDIO (IO_fs_infds_fupd (combin_K infds1) fs) STAR _ ==>> STDIO (IO_fs_infds_fupd (combin_K infds2) fs) STAR _" THEN
   QBY "infds1 = infds2"
-    (BAS6SAUX_UNABBREV_TAC ["infds1"; "infds2"] THEN IRULE AFUPDKEY_eq THEN
+    (UNABBREV_ALL_TAC THEN IRULE AFUPDKEY_eq THEN
      SIMP[ARITH_LIN_ss; MAX_DEF]) THEN
   xsimpl);;
 
@@ -776,7 +734,7 @@ let inputAllTokensFrom_NONE = prove
   (*   &(OPTION_TYPE (LIST_TYPE (LIST_TYPE a)) (SOME(MAP (MAP g o tokens f)  *)
   (*     (lines_of_gen c0 (implode text))))) sv`                              *)
   (* >- (fs [std_preludeTheory.OPTION_TYPE_def] \\ xsimpl)                   *)
-  cfTacticsLib_REVERSE (xhandle "POSTv sv. STDIO (fastForwardFD fs 0) STAR set_sep_cond (OPTION_TYPE (LIST_TYPE (LIST_TYPE a)) (SOME (MAP (MAP g o tokens f) (lines_of_gen c0 (implode text)))) sv)") THENL
+  REVERSE_TAC (xhandle "POSTv sv. STDIO (fastForwardFD fs 0) STAR set_sep_cond (OPTION_TYPE (LIST_TYPE (LIST_TYPE a)) (SOME (MAP (MAP g o tokens f) (lines_of_gen c0 (implode text)))) sv)") THENL
    [RFS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN xsimpl; ALL_TAC] THEN
   (* xlet `POSTv v. STDIO (fastForwardFD fs 0) *                              *)
   (*   INSTREAM_LINES c0 0 is [] (fastForwardFD fs 0) *                      *)
@@ -788,7 +746,7 @@ let inputAllTokensFrom_NONE = prove
   (*     >- (simp [INSTREAM_LINES_def] \\ xsimpl \\ qexists `text` \\ xsimpl) *)
   (*     \\ xsimpl)                                                           *)
   xlet "POSTv v. STDIO (fastForwardFD fs 0) STAR TextIOProof_INSTREAM_LINES c0 0 is [] (fastForwardFD fs 0) STAR set_sep_cond (LIST_TYPE (LIST_TYPE a) (MAP (MAP g o tokens f) (lines_of_gen c0 (implode text))) v)" THENL
-   [xapp THEN REPLICATE_TAC 4 (FIRST_ASSUM (BAS6UAUX_IRULE_AT (Pos hd))) THEN xsimpl THEN
+   [xapp THEN REPLICATE_TAC 4 (FIRST_ASSUM (IRULE_AT (Pos hd))) THEN xsimpl THEN
     MAP_EVERY QEXISTS_TAC ["lines_of_gen c0 (implode text)"; "fs"; "0"; "set_sep_emp"] THEN
     CONJ_TAC THENL
      [SIMP[ARITH_LIN_ss; TextIOProof_INSTREAM_LINES_def] THEN xsimpl THEN
@@ -813,8 +771,7 @@ let _ = cf_save_spec "TextIOProof" "inputAllTokensFrom_NONE" inputAllTokensFrom_
 
 (* inputLineWith_spec_lines_and_terminator (HOL4 lines 7532-7580) *)
 (* HOL4's script step by step, as inputLineTokens_spec_lines;                *)
-(* HOL4's irule_at: BAS6UAUX_IRULE_AT.  DROP 1 lines: HOL4 TL; DROP 1 as     *)
-(* TL [] = [] in HOL4 (see the README).                                       *)
+(* DROP 1 lines: HOL4 TL; DROP 1 as TL [] = [] in HOL4 (see the README).     *)
 let inputLineWith_spec_lines_and_terminator = prove
  (`ml_CHAR c0 c0v ==>
    cfApp_app (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list))
@@ -836,13 +793,13 @@ let inputLineWith_spec_lines_and_terminator = prove
   STRIP_TAC THEN RFS[ARITH_LIN_ss; TextIOProof_INSTREAM_LINES_def] THEN xpull THEN
   xapp_spec inputLineWith_spec_STR THEN RVEQ_TAC THEN
   QSPEC_THEN "rest" STRIP_ASSUME_TAC split_exists THEN
-  FIRST_ASSUM (BAS6UAUX_IRULE_AT Any) THEN FIRST_ASSUM (BAS6UAUX_IRULE_AT Any) THEN
+  FIRST_ASSUM (IRULE_AT Any) THEN FIRST_ASSUM (IRULE_AT Any) THEN
   QEXISTS_TAC "text" THEN SIMP[ARITH_LIN_ss] THEN QEXISTS_TAC "fs" THEN QEXISTS_TAC "fd" THEN
   xsimpl THEN RFS[ARITH_LIN_ss] THEN REPEAT STRIP_TAC THEN
   QEXISTS_TAC "x" THEN QEXISTS_TAC "DROP 1 text" THEN xsimpl THEN
   (* reverse (Cases_on `to_read = "" ==> text <> ""`) \\ fs []               *)
   (* THEN1 (EVAL_TAC \\ fs [std_preludeTheory.OPTION_TYPE_def])              *)
-  cfTacticsLib_REVERSE (QCASES_ON "to_read = [] ==> ~(text = [])") THEN
+  REVERSE_TAC (QCASES_ON "to_read = [] ==> ~(text = [])") THEN
   RFS[ARITH_LIN_ss; NOT_ss] THENL
    [SIMP[lines_of_gen_def] THEN RFS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"]; ALL_TAC] THEN
   (* Cases_on `text = ""` \\ fs [] \\ fs [lines_of_gen_def]                  *)
@@ -887,9 +844,9 @@ let inputLineWith_spec_lines_and_terminator = prove
   QBY "DROP (SUC (LENGTH to_read)) (APPEND to_read text) = DROP 1 text"
     (NAMED_CASES_ON "text" [""; "h t"] THEN RFS[ARITH_LIN_ss] THEN
      ONCE_REWRITE_TAC[BAS6TAUX_APPEND_CONS_SNOC] THEN
-     BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "DROP k (APPEND xs ys)" THEN
+     MATCH_GOALSUB_ABBREV_TAC "DROP k (APPEND xs ys)" THEN
      QSUFF_TAC "k = LENGTH xs" THEN RFS[ARITH_LIN_ss; DROP_LENGTH_APPEND] THEN
-     BAS6SAUX_UNABBREV_TAC ["k"; "xs"; "ys"] THEN RFS[ARITH_LIN_ss]) THEN
+     UNABBREV_ALL_TAC THEN RFS[ARITH_LIN_ss]) THEN
   RFS[ARITH_LIN_ss] THEN QCASES_ON "to_read" THEN
   RFS[ARITH_LIN_ss; strcat_def; mlstring_concat_def; chr_to_str_def]);;
 let _ = cf_save_spec "TextIOProof" "inputLineWith_spec_lines_and_terminator" inputLineWith_spec_lines_and_terminator;;
@@ -918,7 +875,7 @@ let _ = cf_save_spec "TextIOProof" "inputLine_spec_lines_and_terminator" inputLi
 (* inputLineWith_spec_lines (HOL4 lines 7596-7610) *)
 (* HOL4's script step by step; xapp takes                                     *)
 (* inputLineWith_spec_lines_and_terminator (HOL4's order: before the [local] *)
-(* inputLineWith_spec_STR); irule_at: BAS6UAUX_IRULE_AT; metis_tac          *)
+(* inputLineWith_spec_STR); metis_tac                                        *)
 (* ASM_MESON_TAC.  DROP 1 lines: HOL4 TL; DROP 1 as TL [] = [] in HOL4:     *)
 (* see the README.                                                           *)
 let inputLineWith_spec_lines = prove
@@ -935,7 +892,7 @@ let inputLineWith_spec_lines = prove
   (* qexistsl [`lines`, `fs`, `fd`, `GC`] >> simp[] >> xsimpl >>              *)
   (* rw[] >> metis_tac[SEP_IMP_REFL]                                           *)
   STRIP_TAC THEN xapp THEN xsimpl THEN
-  FIRST_ASSUM (BAS6UAUX_IRULE_AT Any) THEN
+  FIRST_ASSUM (IRULE_AT Any) THEN
   MAP_EVERY QEXISTS_TAC ["lines"; "fs"; "fd"; "cf_GC"] THEN SIMP[ARITH_LIN_ss] THEN xsimpl THEN
   RW[ARITH_LIN_ss] THEN ASM_MESON_TAC[SEP_IMP_REFL]);;
 let _ = cf_save_spec "TextIOProof" "inputLineWith_spec_lines" inputLineWith_spec_lines;;
@@ -993,7 +950,7 @@ let inputLines_aux_spec = prove
     (*   Q.ISPEC `STRING_TYPE`)                                             *)
     (* \\ asm_exists_tac \\ fs [] \\ xsimpl \\ rw [] \\ qexists_tac `k` \\ xsimpl *)
     xapp_spec (ISPEC `STRING_TYPE` (GEN_ALL (tr_fetch "reverse_v_thm"))) THEN
-    cfTacticsLib_asm_exists_tac THEN RFS[ARITH_LIN_ss] THEN xsimpl THEN RW[ARITH_LIN_ss] THEN
+    ASM_EXISTS_TAC THEN RFS[ARITH_LIN_ss] THEN xsimpl THEN RW[ARITH_LIN_ss] THEN
     QEXISTS_TAC "k" THEN xsimpl;
     ALL_TAC] THEN
   (* xlet_auto THEN1 (xcon \\ xsimpl \\ fs []) \\ rveq \\ fs [] \\ xapp      *)
@@ -1088,11 +1045,11 @@ let inputLinesFile_spec = prove
   (* rpt strip_tac \\ xcf_with_def TextIO_inputLinesFile_v_def               *)
   REPEAT STRIP_TAC THEN xcf_with_def (ml_prog_fetch "TextIO_inputLinesFile_v_def") THEN
   (* reverse (Cases_on `STD_streams fs`) >- (fs [STDIO_def] \\ xpull)        *)
-  cfTacticsLib_REVERSE (QCASES_ON "STD_streams fs") THENL
+  REVERSE_TAC (QCASES_ON "STD_streams fs") THENL
    [RFS[ARITH_LIN_ss; STDIO_def] THEN xpull; ALL_TAC] THEN
   (* reverse (Cases_on`consistentFS fs`)                                     *)
   (* >- (fs [STDIO_def,IOFS_def,wfFS_def,consistentFS_def] \\ xpull \\ metis_tac[]) *)
-  cfTacticsLib_REVERSE (QCASES_ON "consistentFS fs") THENL
+  REVERSE_TAC (QCASES_ON "consistentFS fs") THENL
    [RFS[ARITH_LIN_ss; STDIO_def; IOFS_def; wfFS_def; consistentFS_def] THEN xpull THEN
     ASM_MESON_TAC[];
     ALL_TAC] THEN
@@ -1101,18 +1058,18 @@ let inputLinesFile_spec = prove
   (*     >- (xlet_auto_spec (SOME openIn_STDIO_spec) \\ xsimpl)              *)
   (*     \\ fs[BadFileName_exn_def] \\ xcases \\ rw[]                        *)
   (*     \\ xcon \\ xsimpl \\ fs [std_preludeTheory.OPTION_TYPE_def])        *)
-  cfTacticsLib_REVERSE COND_CASES_TAC THENL
+  REVERSE_TAC COND_CASES_TAC THENL
    [xhandle "POSTe ev. set_sep_cond (BadFileName_exn ev) STAR STDIO fs" THENL
      [xlet_auto_spec (Some openIn_STDIO_spec) THEN xsimpl; ALL_TAC] THEN
     RFS[ARITH_LIN_ss; BadFileName_exn_def] THEN xcases THEN RW[ARITH_LIN_ss] THEN
     xcon THEN xsimpl THEN RFS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"];
     ALL_TAC] THEN
   (* qmatch_goalsub_abbrev_tac`$POSTv Qval` \\ xhandle`$POSTv Qval` \\ xsimpl *)
-  BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "(POSTv) Qval" THEN xhandle "(POSTv) Qval" THEN xsimpl THEN
+  MATCH_GOALSUB_ABBREV_TAC "(POSTv) Qval" THEN xhandle "(POSTv) Qval" THEN xsimpl THEN
   (* xlet_auto_spec (SOME openIn_spec_lines) \\ xsimpl \\ unabbrev_all_tac   *)
   (* \\ qabbrev_tac `fs1 = openFileFS f fs ReadMode 0`                       *)
-  xlet_auto_spec (Some openIn_spec_lines) THEN xsimpl THEN BAS6SAUX_UNABBREV_TAC ["Qval"] THEN
-  ABBREV_TAC `fs1 = fsFFI_openFileFS f fs ReadMode 0` THEN
+  xlet_auto_spec (Some openIn_spec_lines) THEN xsimpl THEN UNABBREV_ALL_TAC THEN
+  QABBREV_TAC "fs1 = fsFFI_openFileFS f fs ReadMode 0" THEN
   (* xlet `(POSTv v. STDIO (fastForwardFD fs1 (nextFD fs)) *                  *)
   (*   INSTREAM_LINES c0 (nextFD fs) is [] (fastForwardFD fs1 (nextFD fs)) *  *)
   (*   & LIST_TYPE STRING_TYPE (all_lines_file_gen c0 fs f) v)`              *)
@@ -1136,7 +1093,7 @@ let inputLinesFile_spec = prove
     (*   \\ imp_res_tac fsFFIPropsTheory.nextFD_ltX \\ fs []                 *)
     (*   \\ imp_res_tac fsFFIPropsTheory.STD_streams_nextFD \\ fs [])        *)
     CONJ_TAC THENL
-     [BAS6SAUX_UNABBREV_TAC ["fs1"] THEN RFS[ARITH_LIN_ss; forwardFD_def] THEN
+     [RFS[ARITH_LIN_ss; forwardFD_def; ABBR "fs1"] THEN
       IMP_RES_TAC nextFD_ltX THEN RFS[ARITH_LIN_ss] THEN
       IMP_RES_TAC STD_streams_nextFD THEN RFS[ARITH_LIN_ss];
       ALL_TAC] THEN
@@ -1145,16 +1102,16 @@ let inputLinesFile_spec = prove
     (*    \\ imp_res_tac fsFFIPropsTheory.nextFD_ltX \\ fs []                *)
     (*    \\ match_mp_tac validFileFD_nextFD \\ fs [])                       *)
     QBY "validFileFD (fsFFI_nextFD fs) (IO_fs_infds (fastForwardFD fs1 (fsFFI_nextFD fs)))"
-      (SIMP[ARITH_LIN_ss; validFileFD_fastForwardFD] THEN BAS6SAUX_UNABBREV_TAC ["fs1"] THEN
-       SIMP[ARITH_LIN_ss] THEN IMP_RES_TAC nextFD_ltX THEN RFS[ARITH_LIN_ss] THEN
+      (SIMP[ARITH_LIN_ss; validFileFD_fastForwardFD] THEN
+       SIMP[ARITH_LIN_ss; ABBR "fs1"] THEN IMP_RES_TAC nextFD_ltX THEN RFS[ARITH_LIN_ss] THEN
        MATCH_MP_TAC validFileFD_nextFD THEN RFS[ARITH_LIN_ss]) THEN
     (* xsimpl \\ rw [Abbr`fs1`,fsFFIPropsTheory.forwardFD_ADELKEY_same]      *)
     (* \\ imp_res_tac LESS_IMP_LESS_OR_EQ                                     *)
     (* \\ imp_res_tac fsFFIPropsTheory.nextFD_leX \\ fs []                   *)
     (* \\ drule fsFFIPropsTheory.openFileFS_ADELKEY_nextFD \\ fs [] \\ xsimpl *)
-    xsimpl THEN BAS6SAUX_UNABBREV_TAC ["fs1"] THEN RW[ARITH_LIN_ss; forwardFD_ADELKEY_same] THEN
+    xsimpl THEN RW[ARITH_LIN_ss; ABBR "fs1"; forwardFD_ADELKEY_same] THEN
     IMP_RES_TAC LESS_IMP_LESS_OR_EQ THEN IMP_RES_TAC nextFD_leX THEN
-    RFS[ARITH_LIN_ss; CFT3AUX_MIN_LE] THEN
+    RFS[ARITH_LIN_ss] THEN
     DRULE openFileFS_ADELKEY_nextFD THEN RFS[ARITH_LIN_ss] THEN xsimpl;
     ALL_TAC] THEN
   (* xcon \\ xsimpl \\ fs [std_preludeTheory.OPTION_TYPE_def]                *)
@@ -1178,9 +1135,9 @@ let inputLinesStdIn_spec = prove
   (* >- (fs [STDIO_def,IOFS_def,wfFS_def,consistentFS_def] \\ xpull          *)
   (*     \\ metis_tac[])                                                      *)
   REPEAT STRIP_TAC THEN xcf_with_def (ml_prog_fetch "TextIO_inputLinesStdIn_v_def") THEN
-  cfTacticsLib_REVERSE (QCASES_ON "STD_streams fs") THENL
+  REVERSE_TAC (QCASES_ON "STD_streams fs") THENL
    [RFS[ARITH_LIN_ss; STDIO_def] THEN xpull; ALL_TAC] THEN
-  cfTacticsLib_REVERSE (QCASES_ON "consistentFS fs") THENL
+  REVERSE_TAC (QCASES_ON "consistentFS fs") THENL
    [RFS[ARITH_LIN_ss; STDIO_def; IOFS_def; wfFS_def; consistentFS_def] THEN xpull THEN
     ASM_MESON_TAC[];
     ALL_TAC] THEN
@@ -1222,13 +1179,7 @@ let map_n2w_ord = prove
 (* HOL4's script step by step.  HOL4's intLib.COOPER_TAC on                  *)
 (* &w - &r = &(w - r): the equation moved to num (INT_EQ_SUB_RADD,           *)
 (* INT_OF_NUM_ADD, INT_OF_NUM_EQ) and ASM_ARITH_TAC (as p2's                 *)
-(* CFT2AUX_COOPER_TAC does for comparisons); irule_at Any EQ_REFL is         *)
-(* BAS6UAUX_IRULE_AT_EQ_REFL; HOL4's EQ_IMPLIES is EQ_IMP.  HOL4's           *)
-(* qpat_assum `INT (&w) v`: the assumption is ml_INT (&w) yv' here, and v    *)
-(* occurs only in its hidden hypotheses (v = yv', ml_NUM w v, left by GVS);  *)
-(* HOL4 takes a variable not free in the goal as a pattern variable, the     *)
-(* kit's QPAT also fixes those of hidden hypotheses, so the                  *)
-(* pattern has a wildcard there.                                             *)
+(* CFT2AUX_COOPER_TAC does for comparisons); HOL4's EQ_IMPLIES is EQ_IMP.    *)
 let inputBuff_spec = prove
  (`!fd is text fs ne ie.
      cfApp_app (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list))
@@ -1256,7 +1207,7 @@ let inputBuff_spec = prove
   (xlet_auto THENL [xsimpl; ALL_TAC]) THEN (xlet_auto THENL [xsimpl; ALL_TAC]) THEN
   GVS[ARITH_LIN_ss] THEN (xlet_auto THENL [xsimpl; ALL_TAC]) THEN GVS[ARITH_LIN_ss; ml_NUM_def] THEN
   (xlet_auto THENL [xsimpl; ALL_TAC]) THEN
-  xapp THEN GVS[ARITH_LIN_ss; ml_NUM_def] THEN FIRST_ASSUM (BAS6UAUX_IRULE_AT Any) THEN
+  xapp THEN GVS[ARITH_LIN_ss; ml_NUM_def] THEN FIRST_ASSUM (IRULE_AT Any) THEN
   (* `&w - &r = &(w - r) :int` by                                            *)
   (*   (gvs [LESS_EQ_EXISTS,instream_buffered_inv_def]                        *)
   (*    \\ rewrite_tac [GSYM integerTheory.INT_OF_NUM_ADD] \\ intLib.COOPER_TAC) *)
@@ -1266,15 +1217,15 @@ let inputBuff_spec = prove
     (GVS[ARITH_LIN_ss; LESS_EQ_EXISTS; instream_buffered_inv_def] THEN
      REWRITE_TAC[GSYM INT_OF_NUM_ADD] THEN
      REWRITE_TAC[INT_EQ_SUB_RADD; INT_OF_NUM_ADD; INT_OF_NUM_EQ] THEN ASM_ARITH_TAC) THEN
-  RFS[ARITH_LIN_ss] THEN FIRST_ASSUM (BAS6UAUX_IRULE_AT Any) THEN
+  RFS[ARITH_LIN_ss] THEN FIRST_ASSUM (IRULE_AT Any) THEN
   QEXISTS_TAC "bcontent" THEN SIMP[ARITH_LIN_ss] THEN xsimpl THEN
   CONJ_TAC THENL [GVS[ARITH_LIN_ss; instream_buffered_inv_def]; ALL_TAC] THEN RW[ARITH_LIN_ss] THEN
   (* irule_at Any EQ_REFL \\ rename [`STRING_TYPE _ v_res`]                   *)
   (* \\ gvs [instream_buffered_inv_def]                                       *)
   (* \\ rpt $ qpat_assum `INT (&w) v` $ irule_at Any \\ gvs []                *)
-  BAS6UAUX_IRULE_AT_EQ_REFL THEN RENAME_TAC ["STRING_TYPE _ v_res"] THEN
+  IRULE_AT Any EQ_REFL THEN RENAME_TAC ["STRING_TYPE _ v_res"] THEN
   GVS[ARITH_LIN_ss; instream_buffered_inv_def] THEN
-  REPEAT (QPAT_ASSUM "ml_INT (&w) _" (BAS6UAUX_IRULE_AT Any)) THEN GVS[ARITH_LIN_ss] THEN
+  REPEAT (QPAT_ASSUM "ml_INT (&w) v" (IRULE_AT Any)) THEN GVS[ARITH_LIN_ss] THEN
   (* `STRING_TYPE (implode active) v_res` by                                  *)
   (*   (pop_assum mp_tac \\ match_mp_tac EQ_IMPLIES \\ AP_THM_TAC             *)
   (*    \\ AP_TERM_TAC \\ imp_res_tac map_n2w_ord \\ fs [])                    *)
@@ -1287,11 +1238,11 @@ let _ = cf_save_local_spec "TextIOProof" "inputBuff_spec" inputBuff_spec;;
 
 (* inputAll_aux_spec (HOL4 lines 7872-7925) *)
 (* HOL4's script step by step.  HOL4's pop_assum $ irule_at                  *)
-(* passes ASSUME t (its variables fixed): here BAS6UAUX_IRULE_AT Any o ASSUME *)
-(* o concl, as BAS6UAUX_IRULE_AT generalises the free variables of a theorem  *)
-(* without hypotheses (the ASSUME_TAC'd instance of INSTREAM_STR_fastForwardFD); *)
-(* irule_at Any EQ_REFL is BAS6UAUX_IRULE_AT_EQ_REFL; AC STAR_ASSOC STAR_COMM *)
-(* is set_sep's LSORTAUX_STAR_AC; HOL4's simplifier uses pair_map_eq flipped *)
+(* passes ASSUME t (its variables fixed): here IRULE_AT Any o ASSUME o       *)
+(* concl, as IRULE_AT generalises the free variables of a theorem without    *)
+(* hypotheses (the ASSUME_TAC'd instance of INSTREAM_STR_fastForwardFD); AC  *)
+(* STAR_ASSOC STAR_COMM is set_sep's LSORTAUX_STAR_AC; HOL4's simplifier     *)
+(* uses pair_map_eq flipped                                                  *)
 (* (p5's BAS6TAUX_pair_map_eq_flip in the last gvs).                          *)
 let inputAll_aux_spec = prove
  (`!text acc is fd fs ne ie accv.
@@ -1315,7 +1266,7 @@ let inputAll_aux_spec = prove
   QSPECL_THEN ["fd"; "is"; "text"; "fs"; "ne"; "ie"] MP_TAC inputBuff_spec THEN STRIP_TAC THEN
   (* xlet_auto >- (xsimpl \\ rw [] \\ irule_at Any EQ_REFL \\ gvs [] \\ xsimpl) *)
   xlet_auto THENL
-   [xsimpl THEN RW[ARITH_LIN_ss] THEN BAS6UAUX_IRULE_AT_EQ_REFL THEN GVS[ARITH_LIN_ss] THEN xsimpl;
+   [xsimpl THEN RW[ARITH_LIN_ss] THEN IRULE_AT Any EQ_REFL THEN GVS[ARITH_LIN_ss] THEN xsimpl;
     ALL_TAC] THEN
   (* xlet_auto >- (xcon \\ xsimpl)                                            *)
   (* \\ assume_tac (refillBuffer_with_read_guard_spec_STR |> Q.INST [`input`|->`ys`]) *)
@@ -1331,7 +1282,7 @@ let inputAll_aux_spec = prove
   RENAME_TAC ["nsBind (implode \"new_acc\") new_acc_v"] THEN
   QBY "LIST_TYPE STRING_TYPE (CONS (implode xs) acc) new_acc_v" (GVS[ARITH_LIN_ss; LIST_TYPE_def]) THEN
   GVS[ARITH_LIN_ss] THEN QCASES_ON "ys = []" THEN GVS[ARITH_LIN_ss] THEN
-  xif THEN FIRST_ASSUM (BAS6UAUX_IRULE_AT Any) THEN SIMP[ARITH_LIN_ss] THENL
+  xif THEN FIRST_ASSUM (IRULE_AT Any) THEN SIMP[ARITH_LIN_ss] THENL
    [(* xlet_auto >- xsimpl \\ xapp \\ xsimpl \\ rw []                        *)
     (* \\ pop_assum $ irule_at Any \\ rw [] \\ irule SEP_IMP_TRANS           *)
     (* \\ assume_tac (INSTREAM_STR_fastForwardFD |> Q.INST [`x`|->`nr`])     *)
@@ -1339,11 +1290,11 @@ let inputAll_aux_spec = prove
     (* \\ simp [INSTREAM_STR'_def,INSTREAM_STR_def] \\ xpull \\ xsimpl         *)
     (* \\ gvs []                                                              *)
     (xlet_auto THENL [xsimpl; ALL_TAC]) THEN xapp THEN xsimpl THEN RW[ARITH_LIN_ss] THEN
-    POP_ASSUM (BAS6UAUX_IRULE_AT Any o ASSUME o concl) THEN RW[ARITH_LIN_ss] THEN
+    POP_ASSUM (IRULE_AT Any o ASSUME o concl) THEN RW[ARITH_LIN_ss] THEN
     IRULE SEP_IMP_TRANS THEN
     ASSUME_TAC (INST [`nr:num`,`x:num`] INSTREAM_STR_fastForwardFD) THEN
     RFS[ARITH_LIN_ss; LSORTAUX_STAR_AC] THEN
-    POP_ASSUM (BAS6UAUX_IRULE_AT Any o ASSUME o concl) THEN
+    POP_ASSUM (IRULE_AT Any o ASSUME o concl) THEN
     SIMP[ARITH_LIN_ss; TextIOProof_INSTREAM_STR'_def; TextIOProof_INSTREAM_STR_def] THEN
     xpull THEN xsimpl THEN GVS[ARITH_LIN_ss; BAS6TAUX_pair_map_eq_flip];
     ALL_TAC] THEN
@@ -1387,8 +1338,7 @@ let _ = cf_save_spec "TextIOProof" "inputAll_spec" inputAll_spec;;
 (* inputAllFrom_SOME_spec (HOL4 lines 7946-8002) *)
 (* HOL4's script step by step.  HOL4's SEP_EXISTS TYPE in the                *)
 (* xlet is typed (TYPE:A->v->bool) (HOL4 invents its type); the            *)
-(* abbreviations ofs, fd, rofs stay through gvs (IGNASM: HOL4's Abbrev);    *)
-(* metis_tac is ASM_MESON_TAC; irule_at BAS6UAUX_IRULE_AT.                 *)
+(* metis_tac is ASM_MESON_TAC.                                               *)
 let inputAllFrom_SOME_spec = prove
  (`!p fs fname fnamev.
      OPTION_TYPE FILENAME (SOME fname) fnamev /\
@@ -1411,7 +1361,7 @@ let inputAllFrom_SOME_spec = prove
   (*     cases_on `ALOOKUP fs.files fname` >> gs[] >>                         *)
   (*     simp[std_preludeTheory.OPTION_TYPE_def])                             *)
   RW[ARITH_LIN_ss] THEN xcf_with_def (ml_prog_fetch "TextIO_inputAllFrom_v_def") THEN
-  cfTacticsLib_REVERSE (QCASES_ON "inFS_fname fs fname") THENL
+  REVERSE_TAC (QCASES_ON "inFS_fname fs fname") THENL
    [xlet "POSTv sv. (SEP_EXISTS (TYPE:A->v->bool). set_sep_cond (OPTION_TYPE TYPE NONE sv)) STAR STDIO fs" THENL
      [xapp_spec open_option_SOME_fail THEN MAP_EVERY QEXISTS_TAC ["set_sep_emp"; "fs"; "ARB"] THEN
       xsimpl THEN QEXISTS_TAC "fname" THEN SIMP[ARITH_LIN_ss] THEN ASM_MESON_TAC[];
@@ -1425,11 +1375,11 @@ let inputAllFrom_SOME_spec = prove
   (* >- (gs[STDIO_def, IOFS_def, wfFS_def] >> xpull >> gs[consistentFS_def] >> *)
   (*     metis_tac[]) >>                                                      *)
   (* reverse $ cases_on `STD_streams fs` >- (gs[STDIO_def] >> xpull) >>       *)
-  cfTacticsLib_REVERSE (QCASES_ON "consistentFS fs") THENL
+  REVERSE_TAC (QCASES_ON "consistentFS fs") THENL
    [RFS[ARITH_LIN_ss; STDIO_def; IOFS_def; wfFS_def] THEN xpull THEN
     RFS[ARITH_LIN_ss; consistentFS_def] THEN ASM_MESON_TAC[];
     ALL_TAC] THEN
-  cfTacticsLib_REVERSE (QCASES_ON "STD_streams fs") THENL
+  REVERSE_TAC (QCASES_ON "STD_streams fs") THENL
    [RFS[ARITH_LIN_ss; STDIO_def] THEN xpull; ALL_TAC] THEN
   (* `?text. file_content fs fname = SOME text` by (                         *)
   (*     drule_all_then assume_tac inFS_fname_ALOOKUP_EXISTS >> gs[] >>       *)
@@ -1457,16 +1407,16 @@ let inputAllFrom_SOME_spec = prove
   (*     xsimpl) >>                                                            *)
   (* qmatch_goalsub_abbrev_tac `INSTREAM_STR _ _ _ rofs` >>                     *)
   (* xlet_auto >- (xcon >> xsimpl) >> gvs[sub_spec_def] >>                      *)
-  cfTacticsLib_REVERSE (xhandle "POSTv sv. set_sep_cond (OPTION_TYPE STRING_TYPE (SOME (implode text)) sv) STAR STDIO fs") THENL
+  REVERSE_TAC (xhandle "POSTv sv. set_sep_cond (OPTION_TYPE STRING_TYPE (SOME (implode text)) sv) STAR STDIO fs") THENL
    [xsimpl; ALL_TAC] THEN
-  BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "TextIOProof_INSTREAM_STR fd _ _ ofs" THEN
+  MATCH_GOALSUB_ABBREV_TAC "TextIOProof_INSTREAM_STR fd _ _ ofs" THEN
   xlet "POSTv sv. set_sep_cond (STRING_TYPE (implode text) sv) STAR TextIOProof_INSTREAM_STR fd is [] (fastForwardFD ofs fd) STAR STDIO (fastForwardFD ofs fd)" THENL
    [xapp_spec inputAll_spec THEN MAP_EVERY QEXISTS_TAC ["set_sep_emp"; "text"; "ofs"; "fd"] THEN
     xsimpl;
     ALL_TAC] THEN
-  BAS6SAUX_MATCH_GOALSUB_ABBREV_TAC "TextIOProof_INSTREAM_STR _ _ _ rofs" THEN
+  MATCH_GOALSUB_ABBREV_TAC "TextIOProof_INSTREAM_STR _ _ _ rofs" THEN
   (xlet_auto THENL [xcon THEN xsimpl; ALL_TAC]) THEN
-  GVS[ARITH_LIN_ss; sub_spec_def; IGNASM "_ = ofs"; IGNASM "_ = fd"; IGNASM "_ = rofs"] THEN
+  GVS[ARITH_LIN_ss; sub_spec_def] THEN
   (* xlet `POSTv uv. &UNIT_TYPE () uv * STDIO (rofs with infds updated_by     *)
   (*   ADELKEY fd)`                                                            *)
   (* >- (first_x_assum $ xapp_spec >> qexistsl [`emp`,`[]`,`rofs`] >> xsimpl >> *)
@@ -1479,19 +1429,18 @@ let inputAllFrom_SOME_spec = prove
   (* xsimpl                                                                     *)
   xlet "POSTv uv. set_sep_cond (UNIT_TYPE one uv) STAR STDIO (IO_fs_infds_fupd (ADELKEY fd) rofs)" THENL
    [FIRST_X_ASSUM xapp_spec THEN MAP_EVERY QEXISTS_TAC ["set_sep_emp"; "[]"; "rofs"] THEN xsimpl THEN
-    BAS6SAUX_UNABBREV_TAC ["ofs"; "fd"; "rofs"] THEN SIMP[ARITH_LIN_ss; validFileFD_fastForwardFD] THEN
-    BAS6UAUX_IRULE_AT Any validFileFD_nextFD THEN
+    UNABBREV_ALL_TAC THEN SIMP[ARITH_LIN_ss; validFileFD_fastForwardFD] THEN
+    IRULE_AT Any validFileFD_nextFD THEN
     SIMP[ARITH_LIN_ss; nextFD_leX; GE; STD_streams_nextFD];
     ALL_TAC] THEN
   xcon THEN SIMP[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN xsimpl THEN
-  BAS6SAUX_UNABBREV_TAC ["ofs"; "fd"; "rofs"] THEN
+  UNABBREV_ALL_TAC THEN
   SIMP[ARITH_LIN_ss; fastForwardFD_ADELKEY_same; nextFD_leX; openFileFS_ADELKEY_nextFD] THEN xsimpl);;
 let _ = cf_save_spec "TextIOProof" "inputAllFrom_SOME_spec" inputAllFrom_SOME_spec;;
 
 (* inputAllFrom_NONE_spec (HOL4 lines 8004-8034) *)
-(* HOL4's script step by step.  HOL4's qx_genl_tac is                        *)
-(* cfTacticsLib_qx_gen_tac on each name; metis_tac is ASM_MESON_TAC;         *)
-(* irule_at BAS6UAUX_IRULE_AT.                                               *)
+(* HOL4's script step by step.  HOL4's qx_genl_tac is X_GEN_TAC on each      *)
+(* name; metis_tac is ASM_MESON_TAC.                                         *)
 let inputAllFrom_NONE_spec = prove
  (`!p fs TYPE fnamev text.
      OPTION_TYPE (TYPE:A->v->bool) NONE fnamev /\ TextIOProof_stdin_content fs = SOME text ==>
@@ -1508,11 +1457,11 @@ let inputAllFrom_NONE_spec = prove
   (*     first_assum $ irule_at Any >> xsimpl) >>                              *)
   (* gvs[std_preludeTheory.OPTION_TYPE_def,PAIR_TYPE_def] >> xmatch >>         *)
   RW[ARITH_LIN_ss] THEN xcf_with_def (ml_prog_fetch "TextIO_inputAllFrom_v_def") THEN
-  cfTacticsLib_REVERSE (QCASES_ON "STD_streams fs") THENL
+  REVERSE_TAC (QCASES_ON "STD_streams fs") THENL
    [RFS[ARITH_LIN_ss; STDIO_def] THEN xpull; ALL_TAC] THEN
   xlet_auto_spec (Some open_option_NONE) THENL
-   [xsimpl THEN MAP_EVERY cfTacticsLib_qx_gen_tac ["retv"; "is"; "f"] THEN RW[ARITH_LIN_ss] THEN
-    FIRST_ASSUM (BAS6UAUX_IRULE_AT Any) THEN xsimpl;
+   [xsimpl THEN MAP_EVERY X_GEN_TAC [`retv:v`; `is:v`; `f:v`] THEN RW[ARITH_LIN_ss] THEN
+    FIRST_ASSUM (IRULE_AT Any) THEN xsimpl;
     ALL_TAC] THEN
   GVS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"; PAIR_TYPE_def] THEN xmatch THEN
   (* reverse $ xhandle `POSTv sv. STDIO (fastForwardFD fs 0) *               *)
@@ -1522,7 +1471,7 @@ let inputAllFrom_NONE_spec = prove
   (*   STDIO (fastForwardFD fs 0) * INSTREAM_STR 0 is [] (fastForwardFD fs 0)` *)
   (* >- (xapp >> qexistsl [`emp`,`text`,`fs`,`0`] >> xsimpl) >>               *)
   (* xlet_auto >- (xcon >> xsimpl) >> gs[sub_spec_none_def] >>                *)
-  cfTacticsLib_REVERSE (xhandle "POSTv sv. STDIO (fastForwardFD fs 0) STAR set_sep_cond (OPTION_TYPE STRING_TYPE (SOME (implode text)) sv)") THENL
+  REVERSE_TAC (xhandle "POSTv sv. STDIO (fastForwardFD fs 0) STAR set_sep_cond (OPTION_TYPE STRING_TYPE (SOME (implode text)) sv)") THENL
    [SIMP[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN xsimpl; ALL_TAC] THEN
   xlet "POSTv sv. set_sep_cond (STRING_TYPE (implode text) sv) STAR STDIO (fastForwardFD fs 0) STAR TextIOProof_INSTREAM_STR 0 is [] (fastForwardFD fs 0)" THENL
    [xapp THEN MAP_EVERY QEXISTS_TAC ["set_sep_emp"; "text"; "fs"; "0"] THEN xsimpl; ALL_TAC] THEN
@@ -1655,7 +1604,7 @@ let fold_lines_loop_thm = prove
   (* \\ qexists_tac `fd`                                                       *)
   (* \\ xsimpl \\ rw [] \\ qexists_tac `x+k`                                  *)
   (* \\ fs [fsFFIPropsTheory.forwardFD_o] \\ xsimpl \\ fs [mllistTheory.foldl_def] *)
-  QEXISTS_TAC "set_sep_emp" THEN cfTacticsLib_asm_exists_tac THEN
+  QEXISTS_TAC "set_sep_emp" THEN ASM_EXISTS_TAC THEN
   MAP_EVERY QEXISTS_TAC ["forwardFD fs fd k"; "fd"] THEN xsimpl THEN
   RW[ARITH_LIN_ss] THEN QEXISTS_TAC "x + k" THEN RFS[ARITH_LIN_ss; forwardFD_o] THEN xsimpl THEN
   RFS[ARITH_LIN_ss; mllist_foldl_def]);;
@@ -1664,11 +1613,9 @@ let _ = cf_save_spec "TextIOProof" "fold_lines_loop_thm" fold_lines_loop_thm;;
 (* foldChars_SOME (HOL4 lines 8156-8228) *)
 (* HOL4's script step by step.  HOL4's SIMP_RULE std_ss []                  *)
 (* evaluates 256 ** 8 (std_ss has numSimps.REDUCE_ss) as the assumption has *)
-(* it: cfHeapsBaseLib's bool_ss and NUM_REDUCE_CONV here; HOL4's fs uses    *)
-(* MEM, here IN set_of_list (IN_SET_OF_LIST); the abbreviation fs1 stays    *)
-(* through rw/fs/gvs (IGNASM: HOL4's Abbrev); drule's antecedents are       *)
-(* curried here: REWRITE_RULE[IMP_IMP] before HOL4's impl_tac               *)
-(* (ANTS_TAC); metis_tac is ASM_MESON_TAC; irule_at BAS6UAUX_IRULE_AT.     *)
+(* it; HOL4's fs uses MEM, here IN set_of_list (IN_SET_OF_LIST); drule's     *)
+(* antecedents are curried here: REWRITE_RULE[IMP_IMP] before HOL4's         *)
+(* impl_tac (ANTS_TAC); metis_tac is ASM_MESON_TAC.                          *)
 let foldChars_SOME = prove
  (`(ml_CHAR --> a --> a) f fv /\ (a:A->v->bool) x xv /\
    OPTION_TYPE FILENAME (SOME s) fnv /\
@@ -1684,9 +1631,9 @@ let foldChars_SOME = prove
   (* THEN1 (fs [STDIO_def,IOFS_def,wfFS_def] \\ xpull                         *)
   (*   \\ fs [fsFFIPropsTheory.consistentFS_def] \\ res_tac \\ fs [])          *)
   REPEAT STRIP_TAC THEN xcf_with_def (ml_prog_fetch "TextIO_foldChars_v_def") THEN
-  cfTacticsLib_REVERSE (QCASES_ON "STD_streams fs") THENL
+  REVERSE_TAC (QCASES_ON "STD_streams fs") THENL
    [RFS[ARITH_LIN_ss; STDIO_def] THEN xpull; ALL_TAC] THEN
-  cfTacticsLib_REVERSE (QCASES_ON "consistentFS fs") THENL
+  REVERSE_TAC (QCASES_ON "consistentFS fs") THENL
    [RFS[ARITH_LIN_ss; STDIO_def; IOFS_def; wfFS_def] THEN xpull THEN
     RFS[ARITH_LIN_ss; NOT_ss; consistentFS_def] THEN RES_TAC THEN RFS[ARITH_LIN_ss];
     ALL_TAC] THEN
@@ -1701,7 +1648,7 @@ let foldChars_SOME = prove
   QCASES_ON "file_content fs s" THEN RFS[ARITH_LIN_ss] THENL
    [xlet "POSTv retv. STDIO fs STAR set_sep_cond (OPTION_TYPE a NONE retv)" THENL
      [xapp_spec open_option_SOME_fail THEN RFS[ARITH_LIN_ss] THEN
-      FIRST_ASSUM (BAS6UAUX_IRULE_AT Any) THEN RFS[ARITH_LIN_ss] THEN
+      FIRST_ASSUM (IRULE_AT Any) THEN RFS[ARITH_LIN_ss] THEN
       RFS([ARITH_LIN_ss; file_content_def; inFS_fname_def] @ all_case_eqs()) THEN
       RFS[ARITH_LIN_ss; consistentFS_def] THEN RES_TAC THEN
       RFS[ARITH_LIN_ss; MEM_MAP; ALOOKUP_NONE; IN_SET_OF_LIST] THEN ASM_MESON_TAC[];
@@ -1715,9 +1662,9 @@ let foldChars_SOME = prove
   (* \\ xlet_auto THEN1 (xsimpl \\ gvs [std_preludeTheory.OPTION_TYPE_def,     *)
   (*      PAIR_TYPE_def] \\ xsimpl)                                            *)
   (* \\ gvs [std_preludeTheory.OPTION_TYPE_def,PAIR_TYPE_def] \\ xmatch         *)
-  cfTacticsLib_std_full_simp_tac [] THEN RENAME_TAC ["file_content fs s = SOME text"] THEN
+  FULL_SIMP_TAC_SS std_ss [] THEN RENAME_TAC ["file_content fs s = SOME text"] THEN
   QBY "inFS_fname fs s" (RFS([ARITH_LIN_ss; inFS_fname_def; file_content_def] @ all_case_eqs())) THEN
-  DRULE_ALL (CONV_RULE (CAKE_SIMPLIFY_CONV cfHeapsBaseLib_bool_ss [] THENC NUM_REDUCE_CONV)
+  DRULE_ALL (CONV_RULE (CAKE_SIMPLIFY_CONV std_ss [])
                open_option_SOME) THEN
   DISCH_THEN (ASSUME_TAC o SPEC_ALL) THEN
   xlet_auto THENL
@@ -1726,18 +1673,18 @@ let foldChars_SOME = prove
   (* reverse (xhandle `(POSTv retv. STDIO fs *                                *)
   (*   & (OPTION_TYPE a (SOME (mllist$foldl f x text)) retv))`)               *)
   (* THEN1 (xsimpl \\ rw [] \\ gvs [std_preludeTheory.OPTION_TYPE_def,PAIR_TYPE_def]) *)
-  cfTacticsLib_REVERSE (xhandle "POSTv retv. STDIO fs STAR set_sep_cond (OPTION_TYPE a (SOME (mllist_foldl f x text)) retv)") THENL
+  REVERSE_TAC (xhandle "POSTv retv. STDIO fs STAR set_sep_cond (OPTION_TYPE a (SOME (mllist_foldl f x text)) retv)") THENL
    [xsimpl THEN RW[ARITH_LIN_ss] THEN GVS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"; PAIR_TYPE_def];
     ALL_TAC] THEN
   (* drule_all fold_chars_loop_thm \\ qabbrev_tac `fs1 = openFileFS s fs ReadMode 0` *)
   (* \\ disch_then (qspecl_then [`p`,`is`,`text`,`fs1`,`nextFD fs`] assume_tac) *)
   (* \\ xlet_auto THEN1 (xsimpl  \\ rw [] \\ qexists_tac `x'` \\ xsimpl)          *)
   (* \\ xlet_auto THEN1 (xcon \\ xsimpl) \\ fs [sub_spec_def]                    *)
-  DRULE_ALL fold_chars_loop_thm THEN ABBREV_TAC `fs1 = fsFFI_openFileFS s fs ReadMode 0` THEN
+  DRULE_ALL fold_chars_loop_thm THEN QABBREV_TAC "fs1 = fsFFI_openFileFS s fs ReadMode 0" THEN
   DISCH_THEN (QSPECL_THEN ["p"; "is"; "text"; "fs1"; "fsFFI_nextFD fs"] ASSUME_TAC) THEN
   (xlet_auto THENL
-    [xsimpl THEN RW[ARITH_LIN_ss; IGNASM "_ = fs1"] THEN QEXISTS_TAC "x'" THEN xsimpl; ALL_TAC]) THEN
-  (xlet_auto THENL [xcon THEN xsimpl; ALL_TAC]) THEN RFS[ARITH_LIN_ss; sub_spec_def; IGNASM "_ = fs1"] THEN
+    [xsimpl THEN RW[ARITH_LIN_ss] THEN QEXISTS_TAC "x'" THEN xsimpl; ALL_TAC]) THEN
+  (xlet_auto THENL [xcon THEN xsimpl; ALL_TAC]) THEN RFS[ARITH_LIN_ss; sub_spec_def] THEN
   (* last_x_assum drule                                                         *)
   (* \\ disch_then (qspecl_then [`forwardFD fs1 (nextFD fs) k`,`""`] mp_tac)    *)
   (* \\ impl_tac                                                                *)
@@ -1749,17 +1696,17 @@ let foldChars_SOME = prove
   LAST_X_ASSUM DRULE THEN
   DISCH_THEN (QSPECL_THEN ["forwardFD fs1 (fsFFI_nextFD fs) k"; "[]"] (MP_TAC o REWRITE_RULE[IMP_IMP])) THEN
   ANTS_TAC THENL
-   [BAS6SAUX_UNABBREV_TAC ["fs1"] THEN RFS[ARITH_LIN_ss; validFileFD_forwardFD] THEN
-    BAS6UAUX_IRULE_AT Any validFileFD_nextFD THEN RFS[ARITH_LIN_ss] THEN
+   [RFS[ARITH_LIN_ss; ABBR "fs1"; validFileFD_forwardFD] THEN
+    IRULE_AT Any validFileFD_nextFD THEN RFS[ARITH_LIN_ss] THEN
     IMP_RES_TAC LESS_IMP_LESS_OR_EQ THEN IMP_RES_TAC nextFD_leX THEN RFS[ARITH_LIN_ss] THEN
     IMP_RES_TAC STD_streams_nextFD THEN RFS[ARITH_LIN_ss];
     ALL_TAC] THEN
   (* strip_tac \\ xlet_auto THEN1 (xsimpl \\ gvs [UNIT_TYPE_def])               *)
   (* \\ xcon \\ xsimpl \\ gvs [std_preludeTheory.OPTION_TYPE_def,PAIR_TYPE_def]  *)
   (* \\ unabbrev_all_tac \\ irule STDIO_ADELKEY \\ fs []                         *)
-  STRIP_TAC THEN (xlet_auto THENL [xsimpl THEN GVS[ARITH_LIN_ss; UNIT_TYPE_def; IGNASM "_ = fs1"]; ALL_TAC]) THEN
-  xcon THEN xsimpl THEN GVS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"; PAIR_TYPE_def; IGNASM "_ = fs1"] THEN
-  BAS6SAUX_UNABBREV_TAC ["fs1"] THEN IRULE STDIO_ADELKEY THEN RFS[ARITH_LIN_ss]);;
+  STRIP_TAC THEN (xlet_auto THENL [xsimpl THEN GVS[ARITH_LIN_ss; UNIT_TYPE_def]; ALL_TAC]) THEN
+  xcon THEN xsimpl THEN GVS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"; PAIR_TYPE_def] THEN
+  UNABBREV_ALL_TAC THEN IRULE STDIO_ADELKEY THEN RFS[ARITH_LIN_ss]);;
 let _ = cf_save_spec "TextIOProof" "foldChars_SOME" foldChars_SOME;;
 
 (* foldChars_NONE (HOL4 lines 8230-8267) *)
@@ -1780,7 +1727,7 @@ let foldChars_NONE = prove
   (*      PAIR_TYPE_def] \\ xsimpl)                                            *)
   (* \\ gvs [std_preludeTheory.OPTION_TYPE_def,PAIR_TYPE_def] \\ xmatch         *)
   REPEAT STRIP_TAC THEN xcf_with_def (ml_prog_fetch "TextIO_foldChars_v_def") THEN
-  DRULE_ALL (CONV_RULE (CAKE_SIMPLIFY_CONV cfHeapsBaseLib_bool_ss [] THENC NUM_REDUCE_CONV)
+  DRULE_ALL (CONV_RULE (CAKE_SIMPLIFY_CONV std_ss [])
                open_option_NONE) THEN
   DISCH_THEN (ASSUME_TAC o SPEC_ALL) THEN
   xlet_auto THENL
@@ -1789,7 +1736,7 @@ let foldChars_NONE = prove
   (* reverse (xhandle `(POSTv retv. STDIO (fastForwardFD fs 0) *              *)
   (*   & (OPTION_TYPE a (SOME (mllist$foldl f x text)) retv))`)               *)
   (* THEN1 (xsimpl \\ rw [] \\ gvs [std_preludeTheory.OPTION_TYPE_def,PAIR_TYPE_def]) *)
-  cfTacticsLib_REVERSE (xhandle "POSTv retv. STDIO (fastForwardFD fs 0) STAR set_sep_cond (OPTION_TYPE a (SOME (mllist_foldl f x text)) retv)") THENL
+  REVERSE_TAC (xhandle "POSTv retv. STDIO (fastForwardFD fs 0) STAR set_sep_cond (OPTION_TYPE a (SOME (mllist_foldl f x text)) retv)") THENL
    [xsimpl THEN RW[ARITH_LIN_ss] THEN GVS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"; PAIR_TYPE_def];
     ALL_TAC] THEN
   (* drule_all fold_chars_loop_thm                                              *)
@@ -1811,8 +1758,8 @@ let _ = cf_save_spec "TextIOProof" "foldChars_NONE" foldChars_NONE;;
 (* foldLines_SOME (HOL4 lines 8269-8348) *)
 (* HOL4's script step by step, as foldChars_SOME (the same                  *)
 (* conventions); HOL4's full_simp_tac (std_ss ++ sep_cond_ss) [] is          *)
-(* cfTacticsLib_std_full_simp_tac [] (sep_cond_ss moves conditions in star   *)
-(* chains: none are left here).                                              *)
+(* FULL_SIMP_TAC_SS std_ss [] (sep_cond_ss moves conditions in star chains:  *)
+(* none are left here).                                                      *)
 let foldLines_SOME = prove
  (`ml_CHAR c0 c0v /\
    (STRING_TYPE --> a --> a) f fv /\ (a:A->v->bool) x xv /\
@@ -1831,9 +1778,9 @@ let foldLines_SOME = prove
   (* THEN1 (fs [STDIO_def,IOFS_def,wfFS_def] \\ xpull                         *)
   (*   \\ fs [fsFFIPropsTheory.consistentFS_def] \\ res_tac \\ fs [])          *)
   REPEAT STRIP_TAC THEN xcf_with_def (ml_prog_fetch "TextIO_foldLines_v_def") THEN
-  cfTacticsLib_REVERSE (QCASES_ON "STD_streams fs") THENL
+  REVERSE_TAC (QCASES_ON "STD_streams fs") THENL
    [RFS[ARITH_LIN_ss; STDIO_def] THEN xpull; ALL_TAC] THEN
-  cfTacticsLib_REVERSE (QCASES_ON "consistentFS fs") THENL
+  REVERSE_TAC (QCASES_ON "consistentFS fs") THENL
    [RFS[ARITH_LIN_ss; STDIO_def; IOFS_def; wfFS_def] THEN xpull THEN
     RFS[ARITH_LIN_ss; NOT_ss; consistentFS_def] THEN RES_TAC THEN RFS[ARITH_LIN_ss];
     ALL_TAC] THEN
@@ -1848,7 +1795,7 @@ let foldLines_SOME = prove
   QCASES_ON "file_content fs s" THEN RFS[ARITH_LIN_ss] THENL
    [xlet "POSTv retv. STDIO fs STAR set_sep_cond (OPTION_TYPE a NONE retv)" THENL
      [xapp_spec open_option_SOME_fail THEN RFS[ARITH_LIN_ss] THEN
-      FIRST_ASSUM (BAS6UAUX_IRULE_AT Any) THEN RFS[ARITH_LIN_ss] THEN
+      FIRST_ASSUM (IRULE_AT Any) THEN RFS[ARITH_LIN_ss] THEN
       RFS([ARITH_LIN_ss; file_content_def; inFS_fname_def] @ all_case_eqs()) THEN
       RFS[ARITH_LIN_ss; consistentFS_def] THEN RES_TAC THEN
       RFS[ARITH_LIN_ss; MEM_MAP; ALOOKUP_NONE; IN_SET_OF_LIST] THEN ASM_MESON_TAC[];
@@ -1862,9 +1809,9 @@ let foldLines_SOME = prove
   (* \\ xlet_auto THEN1 (xsimpl \\ gvs [std_preludeTheory.OPTION_TYPE_def,     *)
   (*      PAIR_TYPE_def] \\ xsimpl)                                            *)
   (* \\ gvs [std_preludeTheory.OPTION_TYPE_def,PAIR_TYPE_def] \\ xmatch         *)
-  cfTacticsLib_std_full_simp_tac [] THEN RENAME_TAC ["file_content fs s = SOME text"] THEN
+  FULL_SIMP_TAC_SS std_ss [] THEN RENAME_TAC ["file_content fs s = SOME text"] THEN
   QBY "inFS_fname fs s" (RFS([ARITH_LIN_ss; inFS_fname_def; file_content_def] @ all_case_eqs())) THEN
-  DRULE_ALL (CONV_RULE (CAKE_SIMPLIFY_CONV cfHeapsBaseLib_bool_ss [] THENC NUM_REDUCE_CONV)
+  DRULE_ALL (CONV_RULE (CAKE_SIMPLIFY_CONV std_ss [])
                open_option_SOME) THEN
   DISCH_THEN (ASSUME_TAC o SPEC_ALL) THEN
   xlet_auto THENL
@@ -1873,7 +1820,7 @@ let foldLines_SOME = prove
   (* reverse (xhandle `(POSTv retv. STDIO fs * & (OPTION_TYPE a              *)
   (*   (SOME (mllist$foldl f x (lines_of_gen c0 (implode text)))) retv))`)    *)
   (* THEN1 (xsimpl \\ rw [] \\ gvs [std_preludeTheory.OPTION_TYPE_def,PAIR_TYPE_def]) *)
-  cfTacticsLib_REVERSE (xhandle "POSTv retv. STDIO fs STAR set_sep_cond (OPTION_TYPE a (SOME (mllist_foldl f x (lines_of_gen c0 (implode text)))) retv)") THENL
+  REVERSE_TAC (xhandle "POSTv retv. STDIO fs STAR set_sep_cond (OPTION_TYPE a (SOME (mllist_foldl f x (lines_of_gen c0 (implode text)))) retv)") THENL
    [xsimpl THEN RW[ARITH_LIN_ss] THEN GVS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"; PAIR_TYPE_def];
     ALL_TAC] THEN
   (* drule_all fold_lines_loop_thm \\ qabbrev_tac `fs1 = openFileFS s fs ReadMode 0` *)
@@ -1884,16 +1831,16 @@ let foldLines_SOME = prove
   (* \\ full_simp_tac (std_ss ++ sep_cond_ss) [] \\ fs []                      *)
   (* \\ xlet_auto THEN1 (xsimpl  \\ rw [] \\ qexists_tac `x'` \\ xsimpl)          *)
   (* \\ xlet_auto THEN1 (xcon \\ xsimpl) \\ fs [sub_spec_def]                    *)
-  DRULE_ALL fold_lines_loop_thm THEN ABBREV_TAC `fs1 = fsFFI_openFileFS s fs ReadMode 0` THEN
+  DRULE_ALL fold_lines_loop_thm THEN QABBREV_TAC "fs1 = fsFFI_openFileFS s fs ReadMode 0" THEN
   DISCH_THEN (QSPECL_THEN ["p"; "is"; "lines_of_gen c0 (implode text)"; "fs1"; "fsFFI_nextFD fs"]
                 ASSUME_TAC) THEN
-  RFS[ARITH_LIN_ss; TextIOProof_INSTREAM_LINES_def; SEP_CLAUSES; app_SEP_EXISTS; IGNASM "_ = fs1"] THEN
-  POP_ASSUM (QSPEC_THEN "text" MP_TAC) THEN RFS[ARITH_LIN_ss; SEP_CLAUSES; IGNASM "_ = fs1"] THEN
-  RW[ARITH_LIN_ss; IGNASM "_ = fs1"] THEN cfTacticsLib_std_full_simp_tac [] THEN
-  RFS[ARITH_LIN_ss; IGNASM "_ = fs1"] THEN
+  RFS[ARITH_LIN_ss; TextIOProof_INSTREAM_LINES_def; SEP_CLAUSES; app_SEP_EXISTS] THEN
+  POP_ASSUM (QSPEC_THEN "text" MP_TAC) THEN RFS[ARITH_LIN_ss; SEP_CLAUSES] THEN
+  RW[ARITH_LIN_ss] THEN FULL_SIMP_TAC_SS std_ss [] THEN
+  RFS[ARITH_LIN_ss] THEN
   (xlet_auto THENL
-    [xsimpl THEN RW[ARITH_LIN_ss; IGNASM "_ = fs1"] THEN QEXISTS_TAC "x'" THEN xsimpl; ALL_TAC]) THEN
-  (xlet_auto THENL [xcon THEN xsimpl; ALL_TAC]) THEN RFS[ARITH_LIN_ss; sub_spec_def; IGNASM "_ = fs1"] THEN
+    [xsimpl THEN RW[ARITH_LIN_ss] THEN QEXISTS_TAC "x'" THEN xsimpl; ALL_TAC]) THEN
+  (xlet_auto THENL [xcon THEN xsimpl; ALL_TAC]) THEN RFS[ARITH_LIN_ss; sub_spec_def] THEN
   (* last_x_assum drule                                                         *)
   (* \\ disch_then (qspecl_then [`forwardFD fs1 (nextFD fs) k`,`""`] mp_tac)    *)
   (* \\ impl_tac                                                                *)
@@ -1905,17 +1852,17 @@ let foldLines_SOME = prove
   LAST_X_ASSUM DRULE THEN
   DISCH_THEN (QSPECL_THEN ["forwardFD fs1 (fsFFI_nextFD fs) k"; "[]"] (MP_TAC o REWRITE_RULE[IMP_IMP])) THEN
   ANTS_TAC THENL
-   [BAS6SAUX_UNABBREV_TAC ["fs1"] THEN RFS[ARITH_LIN_ss; validFileFD_forwardFD] THEN
-    BAS6UAUX_IRULE_AT Any validFileFD_nextFD THEN RFS[ARITH_LIN_ss] THEN
+   [RFS[ARITH_LIN_ss; ABBR "fs1"; validFileFD_forwardFD] THEN
+    IRULE_AT Any validFileFD_nextFD THEN RFS[ARITH_LIN_ss] THEN
     IMP_RES_TAC LESS_IMP_LESS_OR_EQ THEN IMP_RES_TAC nextFD_leX THEN RFS[ARITH_LIN_ss] THEN
     IMP_RES_TAC STD_streams_nextFD THEN RFS[ARITH_LIN_ss];
     ALL_TAC] THEN
   (* strip_tac \\ xlet_auto THEN1 (xsimpl \\ gvs [UNIT_TYPE_def])               *)
   (* \\ xcon \\ xsimpl \\ gvs [std_preludeTheory.OPTION_TYPE_def,PAIR_TYPE_def]  *)
   (* \\ unabbrev_all_tac \\ irule STDIO_ADELKEY \\ fs []                         *)
-  STRIP_TAC THEN (xlet_auto THENL [xsimpl THEN GVS[ARITH_LIN_ss; UNIT_TYPE_def; IGNASM "_ = fs1"]; ALL_TAC]) THEN
-  xcon THEN xsimpl THEN GVS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"; PAIR_TYPE_def; IGNASM "_ = fs1"] THEN
-  BAS6SAUX_UNABBREV_TAC ["fs1"] THEN IRULE STDIO_ADELKEY THEN RFS[ARITH_LIN_ss]);;
+  STRIP_TAC THEN (xlet_auto THENL [xsimpl THEN GVS[ARITH_LIN_ss; UNIT_TYPE_def]; ALL_TAC]) THEN
+  xcon THEN xsimpl THEN GVS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"; PAIR_TYPE_def] THEN
+  UNABBREV_ALL_TAC THEN IRULE STDIO_ADELKEY THEN RFS[ARITH_LIN_ss]);;
 let _ = cf_save_spec "TextIOProof" "foldLines_SOME" foldLines_SOME;;
 
 (* foldLines_NONE (HOL4 lines 8350-8392) *)
@@ -1939,7 +1886,7 @@ let foldLines_NONE = prove
   (*      PAIR_TYPE_def] \\ xsimpl)                                            *)
   (* \\ gvs [std_preludeTheory.OPTION_TYPE_def,PAIR_TYPE_def] \\ xmatch         *)
   REPEAT STRIP_TAC THEN xcf_with_def (ml_prog_fetch "TextIO_foldLines_v_def") THEN
-  DRULE_ALL (CONV_RULE (CAKE_SIMPLIFY_CONV cfHeapsBaseLib_bool_ss [] THENC NUM_REDUCE_CONV)
+  DRULE_ALL (CONV_RULE (CAKE_SIMPLIFY_CONV std_ss [])
                open_option_NONE) THEN
   DISCH_THEN (ASSUME_TAC o SPEC_ALL) THEN
   xlet_auto THENL
@@ -1948,7 +1895,7 @@ let foldLines_NONE = prove
   (* reverse (xhandle `(POSTv retv. STDIO (fastForwardFD fs 0) * & (OPTION_TYPE a *)
   (*   (SOME (mllist$foldl f x (lines_of_gen c0 (implode text)))) retv))`)    *)
   (* THEN1 (xsimpl \\ rw [] \\ gvs [std_preludeTheory.OPTION_TYPE_def,PAIR_TYPE_def]) *)
-  cfTacticsLib_REVERSE (xhandle "POSTv retv. STDIO (fastForwardFD fs 0) STAR set_sep_cond (OPTION_TYPE a (SOME (mllist_foldl f x (lines_of_gen c0 (implode text)))) retv)") THENL
+  REVERSE_TAC (xhandle "POSTv retv. STDIO (fastForwardFD fs 0) STAR set_sep_cond (OPTION_TYPE a (SOME (mllist_foldl f x (lines_of_gen c0 (implode text)))) retv)") THENL
    [xsimpl THEN RW[ARITH_LIN_ss] THEN GVS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"; PAIR_TYPE_def];
     ALL_TAC] THEN
   (* drule_all fold_lines_loop_thm                                              *)
@@ -1965,7 +1912,7 @@ let foldLines_NONE = prove
   DRULE_ALL fold_lines_loop_thm THEN
   DISCH_THEN (QSPECL_THEN ["p"; "is"; "lines_of_gen c0 (implode text)"; "fs"; "0"] ASSUME_TAC) THEN
   RFS[ARITH_LIN_ss; TextIOProof_INSTREAM_LINES_def; SEP_CLAUSES; app_SEP_EXISTS] THEN
-  POP_ASSUM (QSPEC_THEN "text" MP_TAC) THEN cfTacticsLib_std_full_simp_tac [] THEN
+  POP_ASSUM (QSPEC_THEN "text" MP_TAC) THEN FULL_SIMP_TAC_SS std_ss [] THEN
   RFS[ARITH_LIN_ss; SEP_CLAUSES] THEN RW[ARITH_LIN_ss] THEN
   (xlet_auto THENL [xsimpl THEN RW[ARITH_LIN_ss] THEN QEXISTS_TAC "x'" THEN xsimpl; ALL_TAC]) THEN
   (xlet_auto THENL [xcon THEN xsimpl; ALL_TAC]) THEN RFS[ARITH_LIN_ss; sub_spec_none_def] THEN

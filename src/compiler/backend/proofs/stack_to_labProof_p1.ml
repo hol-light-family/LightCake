@@ -353,7 +353,7 @@ let loc_to_pc_APPEND = prove
    [ASM_MESON_TAC[]; ALL_TAC] THEN
   CASES_ON `loc_to_pc n1 n2 (CONS (Section k a1) (ys:((A)sec)list))` THEN
   CAKE_REWRITE_TAC[option_DISTINCT; option_INJ] THEN
-  RES_TAC THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
+  RES_TAC_SINGLE THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`a:num`; `code2:((A)sec)list`]) THEN
   REWRITE_TAC[] THEN DISCH_THEN SUBST1_TAC THEN CAKE_REWRITE_TAC[option_INJ]);;
 
@@ -1477,7 +1477,7 @@ let S2LP1AUX_LP_CASE_TAC (lemmas:thm list) : tactic =
                                 ALL_DISTINCT_APPEND; S2LP1AUX_flatten_Skip]) THEN
   REPEAT(FIRST_X_ASSUM(K ALL_TAC o check (fun th -> concl th = `T`))) THEN
   REPEAT(FIRST_X_ASSUM(CONJUNCTS_THEN ASSUME_TAC o check (is_conj o concl))) THEN
-  RVEQ_TAC THEN RES_TAC THEN S2LP1AUX_ANTS_ARITH_TAC THEN
+  RVEQ_TAC THEN RES_TAC_SINGLE THEN S2LP1AUX_ANTS_ARITH_TAC THEN
   S2LP1AUX_LP_FIN_TAC lemmas;;
 
 (* stack_to_lab_lab_pres with the result of flatten named (local helper)   *)

@@ -1317,9 +1317,9 @@ let ASP3AUX_Append_thm = prove
    [ASM_REWRITE_TAC[MustTerminate_limit_def] THEN
     MP_TAC(INST_TYPE [`:A`,`:N`] dimindex_lt_dimword) THEN
     MP_TAC(ISPEC `(:A)` DIMINDEX_GE_1) THEN ARITH_TAC; ALL_TAC] THEN
-  ASM_CASES_TAC `3 * LENGTH (CONS (a0:data_v) a1') <= sp`) THENL
+  ASM_CASES_TAC `3 * LENGTH (CONS (a0:data_v) a1) <= sp`) THENL
    [(MP_TAC(ISPECL [`c:data_to_word_config`; `l1:num`; `l2:num`; `s:(C,FFI)data_state`; `t:(A,C,FFI)wl_state`;
-    `locs:(num#num)list`; `x1:data_v`; `x2:data_v`; `a0:data_v`; `a1':data_v list`; `hdr:A word`;
+    `locs:(num#num)list`; `x1:data_v`; `x2:data_v`; `a0:data_v`; `a1:data_v list`; `hdr:A word`;
     `ssz:num option`; `env0:data_v spt`; `xs0:stack list`; `ts0:num`; `sp:num`; `s2:(C,FFI)data_state`;
     `r1:num`; `r2:num`] ASP3AUX_Append_cons_enough) THEN
   ANTS_TAC THENL
@@ -1343,7 +1343,7 @@ let ASP3AUX_Append_thm = prove
   (FIRST_ASSUM(MP_TAC o MATCH_MP memory_rel_tl o check (fun th -> TPROPSAUX_head_is "memory_rel" (concl th) &&
      can (find_term ((=) `x2:data_v`)) (concl th))) THEN
   FIRST_ASSUM(X_CHOOSE_THEN `tsc:num` (X_CHOOSE_THEN `ys1:data_v` STRIP_ASSUME_TAC) o
-    MATCH_MP v_to_list_SOME_CONS_IMP o check ((=) `data_v_to_list x1 = SOME (CONS a0 a1')` o concl)) THEN
+    MATCH_MP v_to_list_SOME_CONS_IMP o check ((=) `data_v_to_list x1 = SOME (CONS a0 a1)` o concl)) THEN
   FIRST_X_ASSUM(SUBST_ALL_TAC o check (fun th -> is_eq (concl th) && lhs (concl th) = `x1:data_v`)) THEN
   DISCH_THEN(MP_TAC o MATCH_MP (REWRITE_RULE[IMP_CONJ] memory_rel_Block_IMP)) THEN
   ASM_REWRITE_TAC[NOT_CONS_NIL] THEN
@@ -1423,9 +1423,9 @@ let ASP3AUX_Append_thm = prove
     REWRITE_TAC[num_CONV `5`; num_CONV `4`; num_CONV `3`; num_CONV `2`; num_CONV `1`; EL; HD; TL] THEN
     REWRITE_TAC[ARITH];
     ALL_TAC]) THEN
-  (SUBGOAL_THEN `sp < 3 * LENGTH (CONS (a0:data_v) a1')` ASSUME_TAC THENL
+  (SUBGOAL_THEN `sp < 3 * LENGTH (CONS (a0:data_v) a1)` ASSUME_TAC THENL
    [ASM_REWRITE_TAC[GSYM NOT_LE]; ALL_TAC] THEN
-  MP_TAC(ISPECL [`CONS (a0:data_v) a1'`; `ww:A word`; `tl:(A,C,FFI)wl_state`;
+  MP_TAC(ISPECL [`CONS (a0:data_v) a1`; `ww:A word`; `tl:(A,C,FFI)wl_state`;
     `CONS (x2:data_v,w2:A word_loc) (CONS (data_Block tsc cons_tag [a0; ys1],wl_Word (ww:A word))
        (APPEND (join_env (data_state_locals (s:(C,FFI)data_state))
        (toAList (sptree_inter (wl_state_locals (t:(A,C,FFI)wl_state)) (adjust_set (data_state_locals s)))))
@@ -1449,12 +1449,12 @@ let ASP3AUX_Append_thm = prove
       FIRST_ASSUM(fun th -> if TPROPSAUX_head_is "memory_rel" (concl th) &&
         can (find_term ((=) `sp:num`)) (concl th) then
         EXISTS_TAC (rand (concl th)) THEN ASM_REWRITE_TAC[LE_REFL] else NO_TAC);
-      SUBGOAL_THEN `LENGTH (CONS (a0:data_v) a1') < dimword (:A)` MP_TAC THENL
+      SUBGOAL_THEN `LENGTH (CONS (a0:data_v) a1) < dimword (:A)` MP_TAC THENL
        [FIRST_ASSUM(MP_TAC o MATCH_MP memory_rel_tl o check (fun th -> TPROPSAUX_head_is "memory_rel" (concl th) &&
           can (find_term ((=) `sp:num`)) (concl th) &&
           can (find_term ((=) `x2:data_v`)) (concl th))) THEN
         DISCH_THEN(fun th -> MP_TAC(MATCH_MP memory_rel_list_limit (CONJ th (CONJ
-          (ASSUME `data_v_to_list (data_Block tsc cons_tag [a0; ys1]) = SOME (CONS a0 a1')`)
+          (ASSUME `data_v_to_list (data_Block tsc cons_tag [a0; ys1]) = SOME (CONS a0 a1)`)
           (ASSUME `good_dimindex (:A)`))))) THEN
         UNDISCH_TAC `good_dimindex (:A)` THEN REWRITE_TAC[good_dimindex_def] THEN
         STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CONV_TAC NUM_REDUCE_CONV THEN ARITH_TAC;
@@ -1489,7 +1489,7 @@ let ASP3AUX_Append_thm = prove
     REWRITE_TAC[num_CONV `2`; num_CONV `1`; EL; HD; TL] THEN REWRITE_TAC[ARITH];
     ALL_TAC]) THEN
   (MP_TAC(ISPECL [`data_state_refs (s:(C,FFI)data_state)`; `tll:(A,C,FFI)wl_state`; `c:data_to_word_config`;
-    `DROP (sp DIV 3) (CONS (a0:data_v) a1')`; `l1:num`; `l2:num`; `ww2:A word`;
+    `DROP (sp DIV 3) (CONS (a0:data_v) a1)`; `l1:num`; `l2:num`; `ww2:A word`;
     `CONS (x2:data_v,w2:A word_loc) (CONS (data_Block tsc cons_tag [a0; ys1],wl_Word (ww:A word))
        (APPEND (join_env (data_state_locals (s:(C,FFI)data_state))
        (toAList (sptree_inter (wl_state_locals (t:(A,C,FFI)wl_state)) (adjust_set (data_state_locals s)))))
@@ -1499,25 +1499,25 @@ let ASP3AUX_Append_thm = prove
     `sp:num`] evaluate_AppendLenLoop_code) THEN
   ANTS_TAC THENL
    [ASM_REWRITE_TAC[] THEN
-    SUBGOAL_THEN `sp DIV 3 < LENGTH (CONS (a0:data_v) a1')` ASSUME_TAC THENL
+    SUBGOAL_THEN `sp DIV 3 < LENGTH (CONS (a0:data_v) a1)` ASSUME_TAC THENL
      [ASM_SIMP_TAC[RDIV_LT_EQ; ARITH_EQ] THEN ONCE_REWRITE_TAC[MULT_SYM] THEN ASM_REWRITE_TAC[]; ALL_TAC] THEN
     REPEAT CONJ_TAC THENL
      [FIRST_X_ASSUM(MP_TAC o check (fun th -> TPROPSAUX_head_is "memory_rel" (concl th) &&
         free_in `m1:A word->A word_loc` (concl th))) THEN
       ASM_REWRITE_TAC[];
       MATCH_MP_TAC v_to_list_block_drop THEN ASM_REWRITE_TAC[];
-      SUBGOAL_THEN `LENGTH (CONS (a0:data_v) a1') < dimword (:A)` MP_TAC THENL
+      SUBGOAL_THEN `LENGTH (CONS (a0:data_v) a1) < dimword (:A)` MP_TAC THENL
        [FIRST_ASSUM(MP_TAC o MATCH_MP memory_rel_tl o check (fun th -> TPROPSAUX_head_is "memory_rel" (concl th) &&
           can (find_term ((=) `sp:num`)) (concl th) &&
           can (find_term ((=) `x2:data_v`)) (concl th) &&
           not (free_in `m1:A word->A word_loc` (concl th)))) THEN
         DISCH_THEN(fun th -> MP_TAC(MATCH_MP memory_rel_list_limit (CONJ th (CONJ
-          (ASSUME `data_v_to_list (data_Block tsc cons_tag [a0; ys1]) = SOME (CONS a0 a1')`)
+          (ASSUME `data_v_to_list (data_Block tsc cons_tag [a0; ys1]) = SOME (CONS a0 a1)`)
           (ASSUME `good_dimindex (:A)`))))) THEN
         UNDISCH_TAC `good_dimindex (:A)` THEN REWRITE_TAC[good_dimindex_def] THEN
         STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CONV_TAC NUM_REDUCE_CONV THEN ARITH_TAC;
         REWRITE_TAC[LENGTH_DROP; MustTerminate_limit_def] THEN
-        UNDISCH_TAC `sp DIV 3 < LENGTH (CONS (a0:data_v) a1')` THEN ARITH_TAC]];
+        UNDISCH_TAC `sp DIV 3 < LENGTH (CONS (a0:data_v) a1)` THEN ARITH_TAC]];
     ALL_TAC]) THEN
   (DISCH_THEN(X_CHOOSE_THEN `lc:(A word_loc)spt` (X_CHOOSE_THEN `smx2:num option` STRIP_ASSUME_TAC)) THEN
   ASM_REWRITE_TAC[] THEN
@@ -1528,7 +1528,7 @@ let ASP3AUX_Append_thm = prove
      wl_state_memory tlz = m1 /\ wl_state_mdomain tlz = wl_state_mdomain t /\
      wl_state_be tlz = wl_state_be t /\ wl_state_code tlz = wl_state_code t /\
      wl_state_stack_size tlz = wl_state_stack_size t /\ wl_state_stack tlz = wl_state_stack t /\
-     wl_state_clock tlz = wl_state_clock t - 1 - (sp DIV 3 + 1) - LENGTH (DROP (sp DIV 3) (CONS (a0:data_v) a1')) /\
+     wl_state_clock tlz = wl_state_clock t - 1 - (sp DIV 3 + 1) - LENGTH (DROP (sp DIV 3) (CONS (a0:data_v) a1)) /\
      wl_state_locals_size tlz = lookup AppendLenLoop_location (wl_state_stack_size t) /\
      wl_state_ffi tlz = wl_state_ffi t /\ wl_state_handler tlz = wl_state_handler t /\
      wl_state_gc_fun tlz = wl_state_gc_fun t /\ wl_state_compile tlz = wl_state_compile t /\
@@ -1560,7 +1560,7 @@ let ASP3AUX_Append_thm = prove
                  ASSUME `FLOOKUP (wl_state_store (t:(A,C,FFI)wl_state)) TriggerGC = SOME (wl_Word (tg:A word))` ::
                  ASSUME `FLOOKUP (wl_state_store (t:(A,C,FFI)wl_state)) NextFree = SOME (wl_Word (nf:A word))` ::
                  ASSUME `word_sub tg nf = word_mul bytes_in_word (word sp):A word` ::
-                 ASSUME `lookup 4 (lc:(A word_loc)spt) = SOME (wl_Word (word (12 * LENGTH (DROP (sp DIV 3) (CONS (a0:data_v) a1')))))` ::
+                 ASSUME `lookup 4 (lc:(A word_loc)spt) = SOME (wl_Word (word (12 * LENGTH (DROP (sp DIV 3) (CONS (a0:data_v) a1)))))` ::
                  ASP3AUX_EVX) THEN
     CAKE_REWRITE_TAC[] THEN REWRITE_TAC[wl_state_INFO.ri_fupdfupds; DSEMAUX_K_o]))) THEN
   (ONCE_REWRITE_TAC[word_exp_set_var_ShiftVar_lemma] THEN
@@ -1573,7 +1573,7 @@ let ASP3AUX_Append_thm = prove
                      (Temp (word 1),wl_Word ww) |+ (Temp (word 2),wl_Word ip)` ::
                  ASP3AUX_EVX) THEN
     CAKE_REWRITE_TAC[] THEN REWRITE_TAC[wl_state_INFO.ri_fupdfupds; DSEMAUX_K_o]))) THEN
-  (ABBREV_TAC `ww11 = word_add (word (12 * LENGTH (DROP (sp DIV 3) (CONS (a0:data_v) a1'))))
+  (ABBREV_TAC `ww11 = word_add (word (12 * LENGTH (DROP (sp DIV 3) (CONS (a0:data_v) a1))))
      (word_ushr (word_mul bytes_in_word (word sp)) (backend_common_word_shift (:A) - 2)):A word` THEN
   BIGPAUX_MATCH_ABBREV_TAC `wl_evaluate (AllocVar c (dimword (:A) DIV 8 - 1) (fromList [one; one]), tt:(A,C,FFI)wl_state)` `tt:(A,C,FFI)wl_state` THEN
   SUBGOAL_THEN `wl_state_locals (tt:(A,C,FFI)wl_state) =
@@ -1584,7 +1584,7 @@ let ASP3AUX_Append_thm = prove
      wl_state_memory tt = m1 /\ wl_state_mdomain tt = wl_state_mdomain t /\
      wl_state_be tt = wl_state_be t /\ wl_state_code tt = wl_state_code t /\
      wl_state_stack_size tt = wl_state_stack_size t /\ wl_state_stack tt = wl_state_stack t /\
-     wl_state_clock tt = wl_state_clock t - 1 - (sp DIV 3 + 1) - LENGTH (DROP (sp DIV 3) (CONS (a0:data_v) a1')) /\
+     wl_state_clock tt = wl_state_clock t - 1 - (sp DIV 3 + 1) - LENGTH (DROP (sp DIV 3) (CONS (a0:data_v) a1)) /\
      wl_state_locals_size tt = lookup AppendLenLoop_location (wl_state_stack_size t) /\
      wl_state_ffi tt = wl_state_ffi t /\ wl_state_handler tt = wl_state_handler t /\
      wl_state_gc_fun tt = wl_state_gc_fun t /\ wl_state_compile tt = wl_state_compile t /\
@@ -1693,26 +1693,26 @@ let ASP3AUX_Append_thm = prove
   ALL_TAC) THEN
   (STRIP_TAC THEN X_GEN_TAC `xs':data_v list` THEN STRIP_TAC THEN
   FIRST_X_ASSUM(SUBST_ALL_TAC o SYM o check (fun th -> is_eq (concl th) && rhs (concl th) = `xs':data_v list`)) THEN
-  SUBGOAL_THEN `3 * (LENGTH (CONS (a0:data_v) a1') + 1) * (dimindex (:A) DIV 8) < dimword (:A)` ASSUME_TAC THENL
+  SUBGOAL_THEN `3 * (LENGTH (CONS (a0:data_v) a1) + 1) * (dimindex (:A) DIV 8) < dimword (:A)` ASSUME_TAC THENL
    [FIRST_ASSUM(MP_TAC o MATCH_MP memory_rel_tl o check (fun th -> TPROPSAUX_head_is "memory_rel" (concl th) &&
       can (find_term ((=) `sp:num`)) (concl th) &&
       can (find_term ((=) `x2:data_v`)) (concl th) &&
       not (free_in `m1:A word->A word_loc` (concl th)))) THEN
     DISCH_THEN(fun th -> ACCEPT_TAC(MATCH_MP memory_rel_list_limit (CONJ th (CONJ
-      (ASSUME `data_v_to_list (data_Block tsc cons_tag [a0; ys1]) = SOME (CONS a0 a1')`)
+      (ASSUME `data_v_to_list (data_Block tsc cons_tag [a0; ys1]) = SOME (CONS a0 a1)`)
       (ASSUME `good_dimindex (:A)`))))); ALL_TAC] THEN
   SUBGOAL_THEN `(dimindex(:A) DIV 8) * sp < dimword (:A)` ASSUME_TAC THENL
    [FIRST_X_ASSUM(MATCH_MP_TAC o check (fun th -> is_imp (concl th) &&
       lhand (concl th) = `good_dimindex (:A)`)) THEN ASM_REWRITE_TAC[]; ALL_TAC] THEN
-  SUBGOAL_THEN `val (ww11:A word) = 12 * LENGTH (CONS (a0:data_v) a1') + 4 * (sp MOD 3)` ASSUME_TAC THENL
+  SUBGOAL_THEN `val (ww11:A word) = 12 * LENGTH (CONS (a0:data_v) a1) + 4 * (sp MOD 3)` ASSUME_TAC THENL
    [EXPAND_TAC "ww11" THEN REWRITE_TAC[LENGTH_DROP] THEN MATCH_MP_TAC ASP3AUX_ww11_val THEN
     ASM_REWRITE_TAC[]; ALL_TAC] THEN
   ALL_TAC) THEN
-  (SUBGOAL_THEN `(12 * LENGTH (CONS (a0:data_v) a1') + 4 * (sp MOD 3)) DIV 4 = 3 * LENGTH (CONS a0 a1') + sp MOD 3`
+  (SUBGOAL_THEN `(12 * LENGTH (CONS (a0:data_v) a1) + 4 * (sp MOD 3)) DIV 4 = 3 * LENGTH (CONS a0 a1) + sp MOD 3`
     ASSUME_TAC THENL [MATCH_MP_TAC DIV_UNIQ THEN EXISTS_TAC `0` THEN ARITH_TAC; ALL_TAC] THEN
   MP_TAC(ISPECL [`s:(C,FFI)data_state`;
     `data_state_locals_fupd (combin_K (fromList [data_Block tsc cons_tag [a0; ys1]; x2]))
-       (data_state_clock_fupd (combin_K (MustTerminate_limit (:A) - 1 - 1 - (sp DIV 3 + 1) - LENGTH (DROP (sp DIV 3) (CONS (a0:data_v) a1'))))
+       (data_state_clock_fupd (combin_K (MustTerminate_limit (:A) - 1 - 1 - (sp DIV 3 + 1) - LENGTH (DROP (sp DIV 3) (CONS (a0:data_v) a1))))
          (data_state_space_fupd (combin_K sp)
            (data_state_stack_max_fupd (combin_K (OPTION_MAP2 MAX (data_state_stack_max (s:(C,FFI)data_state))
              (OPTION_MAP2 (+)
@@ -1728,9 +1728,9 @@ let ASP3AUX_Append_thm = prove
   ASM_REWRITE_TAC[] THEN
   MP_TAC(ARITH_RULE `sp MOD 3 < 3`) THEN
   FIRST_X_ASSUM(MP_TAC o check (fun th -> can (find_term (TPROPSAUX_head_is "EXP")) (concl th) &&
-     can (find_term ((=) `LENGTH (CONS (a0:data_v) a1')`)) (concl th) && is_binary "<" (concl th))) THEN
+     can (find_term ((=) `LENGTH (CONS (a0:data_v) a1)`)) (concl th) && is_binary "<" (concl th))) THEN
   REWRITE_TAC[GSYM dimword_def; LENGTH] THEN
-  SPEC_TAC(`sp MOD 3`,`r:num`) THEN SPEC_TAC(`LENGTH (a1':data_v list)`,`k:num`) THEN
+  SPEC_TAC(`sp MOD 3`,`r:num`) THEN SPEC_TAC(`LENGTH (a1:data_v list)`,`k:num`) THEN
   REPEAT GEN_TAC THEN ARITH_TAC);
       (STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
   FIRST_ASSUM(fun th -> if TPROPSAUX_head_is "data_to_word_gcProof_state_rel" (concl th) &&
@@ -1748,32 +1748,32 @@ let ASP3AUX_Append_thm = prove
   REWRITE_TAC[LENGTH] THEN CONV_TAC NUM_REDUCE_CONV THEN
   DISCH_THEN(X_CHOOSE_THEN `wa:A word_loc` (X_CHOOSE_THEN `wb:A word_loc` SUBST_ALL_TAC) o
     REWRITE_RULE[LENGTH_EQ_2] o SYM)) THEN
-  (SUBGOAL_THEN `3 * (LENGTH (CONS (a0:data_v) a1') + 1) * (dimindex (:A) DIV 8) < dimword (:A)` ASSUME_TAC THENL
+  (SUBGOAL_THEN `3 * (LENGTH (CONS (a0:data_v) a1) + 1) * (dimindex (:A) DIV 8) < dimword (:A)` ASSUME_TAC THENL
    [FIRST_ASSUM(MP_TAC o MATCH_MP memory_rel_tl o check (fun th -> TPROPSAUX_head_is "memory_rel" (concl th) &&
       can (find_term ((=) `sp:num`)) (concl th) &&
       can (find_term ((=) `x2:data_v`)) (concl th) &&
       not (free_in `m1:A word->A word_loc` (concl th)))) THEN
     DISCH_THEN(fun th -> ACCEPT_TAC(MATCH_MP memory_rel_list_limit (CONJ th (CONJ
-      (ASSUME `data_v_to_list (data_Block tsc cons_tag [a0; ys1]) = SOME (CONS a0 a1')`)
+      (ASSUME `data_v_to_list (data_Block tsc cons_tag [a0; ys1]) = SOME (CONS a0 a1)`)
       (ASSUME `good_dimindex (:A)`))))); ALL_TAC] THEN
   SUBGOAL_THEN `(dimindex(:A) DIV 8) * sp < dimword (:A)` ASSUME_TAC THENL
    [FIRST_X_ASSUM(MATCH_MP_TAC o check (fun th -> is_imp (concl th) &&
       lhand (concl th) = `good_dimindex (:A)`)) THEN ASM_REWRITE_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `wl_state_clock (aa2:(A,C,FFI)wl_state) =
-     MustTerminate_limit (:A) - 1 - 1 - (sp DIV 3 + 1) - LENGTH (DROP (sp DIV 3) (CONS (a0:data_v) a1'))`
+     MustTerminate_limit (:A) - 1 - 1 - (sp DIV 3 + 1) - LENGTH (DROP (sp DIV 3) (CONS (a0:data_v) a1))`
     ASSUME_TAC THENL
    [FIRST_ASSUM(fun th -> if TPROPSAUX_head_is "data_to_word_gcProof_state_rel" (concl th) &&
       free_in `aa2:(A,C,FFI)wl_state` (concl th) then
       MP_TAC (MATCH_MP state_rel_imp_clock th) else NO_TAC) THEN
     REWRITE_TAC[data_state_INFO.ri_accfupds; K_THM] THEN DISCH_THEN(SUBST1_TAC o SYM) THEN REWRITE_TAC[];
     ALL_TAC] THEN
-  SUBGOAL_THEN `sp < dimword (:A) /\ LENGTH (CONS (a0:data_v) a1') < dimword (:A) /\
+  SUBGOAL_THEN `sp < dimword (:A) /\ LENGTH (CONS (a0:data_v) a1) < dimword (:A) /\
                 2 * dimword (:A) <= dimword (:A) * dimword (:A)` STRIP_ASSUME_TAC THENL
    [REPEAT CONJ_TAC THENL
      [UNDISCH_TAC `(dimindex (:A) DIV 8) * sp < dimword (:A)` THEN
       UNDISCH_TAC `good_dimindex (:A)` THEN REWRITE_TAC[good_dimindex_def] THEN STRIP_TAC THEN
       ASM_REWRITE_TAC[] THEN CONV_TAC NUM_REDUCE_CONV THEN ARITH_TAC;
-      UNDISCH_TAC `3 * (LENGTH (CONS (a0:data_v) a1') + 1) * (dimindex (:A) DIV 8) < dimword (:A)` THEN
+      UNDISCH_TAC `3 * (LENGTH (CONS (a0:data_v) a1) + 1) * (dimindex (:A) DIV 8) < dimword (:A)` THEN
       UNDISCH_TAC `good_dimindex (:A)` THEN REWRITE_TAC[good_dimindex_def] THEN STRIP_TAC THEN
       ASM_REWRITE_TAC[] THEN CONV_TAC NUM_REDUCE_CONV THEN ARITH_TAC;
       REWRITE_TAC[LE_MULT_RCANCEL] THEN DISJ1_TAC THEN
@@ -1792,7 +1792,7 @@ let ASP3AUX_Append_thm = prove
     REWRITE_TAC[MAP; get_vars_SOME_IFF; wl_get_var_def; adjust_var_def] THEN CONV_TAC NUM_REDUCE_CONV THEN
     STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
     REWRITE_TAC[MustTerminate_limit_def; LENGTH_DROP] THEN
-    UNDISCH_TAC `sp < dimword (:A)` THEN UNDISCH_TAC `LENGTH (CONS (a0:data_v) a1') < dimword (:A)` THEN
+    UNDISCH_TAC `sp < dimword (:A)` THEN UNDISCH_TAC `LENGTH (CONS (a0:data_v) a1) < dimword (:A)` THEN
     UNDISCH_TAC `2 * dimword (:A) <= dimword (:A) * dimword (:A)` THEN ARITH_TAC;
     ALL_TAC] THEN
   REWRITE_TAC[ASP3AUX_ev_Call; wl_get_vars_def; wl_get_var_def] THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
@@ -1803,7 +1803,7 @@ let ASP3AUX_Append_thm = prove
      (combin_K (mk_wf (sptree_inter (fromList [data_Block tsc cons_tag [a0; ys1]; x2]) (fromList [one; one]))))
     (data_state_space_fupd (combin_K (val (ww11:A word) DIV 4 + 1))
     (data_state_locals_fupd (combin_K (fromList [data_Block tsc cons_tag [a0; ys1]; x2]))
-    (data_state_clock_fupd (combin_K (MustTerminate_limit (:A) - 1 - 1 - (sp DIV 3 + 1) - LENGTH (DROP (sp DIV 3) (CONS (a0:data_v) a1'))))
+    (data_state_clock_fupd (combin_K (MustTerminate_limit (:A) - 1 - 1 - (sp DIV 3 + 1) - LENGTH (DROP (sp DIV 3) (CONS (a0:data_v) a1))))
     (data_state_space_fupd (combin_K sp)
     (data_state_stack_max_fupd
      (combin_K (OPTION_MAP2 MAX (data_state_stack_max (s:(C,FFI)data_state))
@@ -1865,17 +1865,17 @@ let ASP3AUX_Append_thm = prove
     REWRITE_TAC[get_vars_SOME_IFF_data; data_get_var_def; lookup_fromList; LENGTH] THEN
     CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[EL; HD; TL; ONE];
     ALL_TAC]) THEN
-  (SUBGOAL_THEN `val (ww11:A word) = 12 * LENGTH (CONS (a0:data_v) a1') + 4 * (sp MOD 3)` ASSUME_TAC THENL
+  (SUBGOAL_THEN `val (ww11:A word) = 12 * LENGTH (CONS (a0:data_v) a1) + 4 * (sp MOD 3)` ASSUME_TAC THENL
    [EXPAND_TAC "ww11" THEN REWRITE_TAC[LENGTH_DROP] THEN MATCH_MP_TAC ASP3AUX_ww11_val THEN
     ASM_REWRITE_TAC[]; ALL_TAC] THEN
-  SUBGOAL_THEN `(12 * LENGTH (CONS (a0:data_v) a1') + 4 * (sp MOD 3)) DIV 4 = 3 * LENGTH (CONS a0 a1') + sp MOD 3`
+  SUBGOAL_THEN `(12 * LENGTH (CONS (a0:data_v) a1) + 4 * (sp MOD 3)) DIV 4 = 3 * LENGTH (CONS a0 a1) + sp MOD 3`
     ASSUME_TAC THENL [MATCH_MP_TAC DIV_UNIQ THEN EXISTS_TAC `0` THEN ARITH_TAC; ALL_TAC] THEN
   SUBGOAL_THEN `wl_state_stack_size (aa2:(A,C,FFI)wl_state) = data_state_stack_frame_sizes (s:(C,FFI)data_state)`
     ASSUME_TAC THENL
    [FIRST_ASSUM(MP_TAC o check ((=) `data_to_word_gcProof_state_rel c l1 l2 sa2 (aa2:(A,C,FFI)wl_state) NONE locs` o concl)) THEN
     REWRITE_TAC[data_to_word_gcProof_state_rel_thm] THEN STRIP_TAC THEN ASM_REWRITE_TAC[]; ALL_TAC] THEN
   MP_TAC(ISPECL [`c:data_to_word_config`; `l1:num`; `l2:num`; `sb:(C,FFI)data_state`; `tb:(A,C,FFI)wl_state`;
-    `locs:(num#num)list`; `data_Block tsc cons_tag [a0; ys1]`; `x2:data_v`; `a0:data_v`; `a1':data_v list`; `hdr:A word`;
+    `locs:(num#num)list`; `data_Block tsc cons_tag [a0; ys1]`; `x2:data_v`; `a0:data_v`; `a1:data_v list`; `hdr:A word`;
     `ssz:num option`; `env0:data_v spt`; `xs0:stack list`; `ts0:num`; `data_state_space (sb:(C,FFI)data_state)`;
     `s2:(C,FFI)data_state`; `r1:num`; `r2:num`] ASP3AUX_Append_cons_enough) THEN
   ANTS_TAC THENL
@@ -1883,7 +1883,7 @@ let ASP3AUX_Append_thm = prove
      [REWRITE_TAC[MustTerminate_limit_def; LENGTH_DROP] THEN
       MP_TAC(SPECL [`sp:num`; `3`] DIV_LE) THEN REWRITE_TAC[ARITH_EQ] THEN
       MP_TAC(INST_TYPE [`:A`,`:N`] dimindex_lt_dimword) THEN MP_TAC(ISPEC `(:A)` DIMINDEX_GE_1) THEN
-      UNDISCH_TAC `sp < dimword (:A)` THEN UNDISCH_TAC `LENGTH (CONS (a0:data_v) a1') < dimword (:A)` THEN
+      UNDISCH_TAC `sp < dimword (:A)` THEN UNDISCH_TAC `LENGTH (CONS (a0:data_v) a1) < dimword (:A)` THEN
       UNDISCH_TAC `2 * dimword (:A) <= dimword (:A) * dimword (:A)` THEN ARITH_TAC;
       MP_TAC(ARITH_RULE `sp MOD 3 < 3`) THEN ARITH_TAC;
       FIRST_ASSUM(MP_TAC o MATCH_MP ASP3AUX_state_rel_memory_rel o
@@ -2461,9 +2461,9 @@ let assign_UpdateThunk = prove
    ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN ARITH_TAC; ALL_TAC] THEN
    DISCH_THEN(X_CHOOSE_THEN `hdr:A word` ASSUME_TAC) THEN ASM_REWRITE_TAC[] THEN
    CAKE_REWRITE_TAC[] THEN
-   SUBGOAL_THEN `data_dest_thunk a0'' (data_state_refs (s:(C,FFI)data_state)) =
+   SUBGOAL_THEN `data_dest_thunk a0 (data_state_refs (s:(C,FFI)data_state)) =
                  data_NotThunk` ASSUME_TAC THENL
-    [UNDISCH_TAC `~data_bad_thunk_update Evaluated a0''
+    [UNDISCH_TAC `~data_bad_thunk_update Evaluated a0
                     (data_state_refs (s:(C,FFI)data_state))` THEN
      REWRITE_TAC[data_bad_thunk_update_def]; ALL_TAC] THEN
    DRULE_ALL memory_rel_UpdateThunk_Evaluated THEN
@@ -3037,7 +3037,7 @@ let FromList1_code_thm = prove
    SIMP ASP3AUX_EV_THMS THEN
    BIGPAUX_MATCH_ABBREV_TAC `wl_evaluate (p2:(A)wl_prog, s3:(A,C,FFI)wl_state)`
      `s3:(A,C,FFI)wl_state` THEN
-   SUBGOAL_THEN `wl_word_exp (s3:(A,C,FFI)wl_state) (real_addr c 4) = SOME (wl_Word a'')`
+   SUBGOAL_THEN `wl_word_exp (s3:(A,C,FFI)wl_state) (real_addr c 4) = SOME (wl_Word a)`
      ASSUME_TAC THENL
     [MATCH_MP_TAC get_real_addr_lemma THEN EXISTS_TAC `a':A word` THEN ASM_REWRITE_TAC[] THEN
      EXPAND_TAC "s3" THEN SIMP[wl_get_var_def; lookup_insert]; ALL_TAC] THEN
@@ -3052,9 +3052,9 @@ let FromList1_code_thm = prove
                    t7:(A,C,FFI)wl_state)` `t7:(A,C,FFI)wl_state` THEN
    ASP3AUX_UNHIDE_THEN (fun ih -> MP_TAC(SPECL
      [`(b =+ x) (wl_state_memory (r:(A,C,FFI)wl_state))
-         (word_add a'' (word_mul (word 2) bytes_in_word))`;
+         (word_add a (word_mul (word 2) bytes_in_word))`;
       `word_add b bytes_in_word:A word`; `t7:(A,C,FFI)wl_state`;
-      `(b =+ x) (wl_state_memory (r:(A,C,FFI)wl_state)) (word_add a'' bytes_in_word)`;
+      `(b =+ x) (wl_state_memory (r:(A,C,FFI)wl_state)) (word_add a bytes_in_word)`;
       `m1:A word->A word_loc`; `0`; `2`; `4`; `6`; `8`; `10`; `c:data_to_word_config`;
       `b1:A word`; `l1:num`; `l2:num`; `ret_val:A word_loc`] ih)) THEN
    ANTS_TAC THENL

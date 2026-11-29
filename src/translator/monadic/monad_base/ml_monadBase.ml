@@ -136,8 +136,7 @@ let ml_monadBase_Msub_ind = cake_ind "Msub";;
 
 let ml_monadBase_Msub_eq = prove
  (`!(l:A list) n (e:E). n < LENGTH l ==> Msub e n l = M_success (EL n l)`,
-  LIST_INDUCT_TAC THEN ONCE_REWRITE_TAC[ml_monadBase_Msub_def] THEN
-  RW[LENGTH; LT] THEN CASES_ON `n:num` THEN FS[EL; HD; TL; SUC_SUB1]);;
+  LIST_INDUCT_TAC THEN RW[ONCE ml_monadBase_Msub_def] THEN CASES_ON `n:num` THEN FS[]);;
 
 let ml_monadBase_Msub_exn_eq = prove
  (`!(l:A list) n (e:E). n >= LENGTH l ==> Msub e n l = M_failure e`,
@@ -160,9 +159,8 @@ let ml_monadBase_Mupdate_ind = cake_ind "Mupdate";;
 let ml_monadBase_Mupdate_eq = prove
  (`!(l:A list) n x (e:E).
      n < LENGTH l ==> Mupdate e x n l = M_success (LUPDATE x n l)`,
-  LIST_INDUCT_TAC THEN ONCE_REWRITE_TAC[ml_monadBase_Mupdate_def] THEN
-  RW[LENGTH; LT; LUPDATE_def] THEN CASES_ON `n:num` THEN
-  FS[LUPDATE_def; SUC_SUB1; LE_SUC_LT]);;
+  LIST_INDUCT_TAC THEN RW[ONCE ml_monadBase_Mupdate_def; LUPDATE_def] THEN
+  CASES_ON `n:num` THEN FS[LUPDATE_def]);;
 
 let ml_monadBase_Mupdate_exn_eq = prove
  (`!(l:A list) n x (e:E). n >= LENGTH l ==> Mupdate e x n l = M_failure e`,
@@ -287,8 +285,7 @@ let dref_first = prove
 (* MONADAUX_Mdref_aux_eq: Mdref_aux reads the element at its index *)
 let MONADAUX_Mdref_aux_eq = prove
  (`!(s:A list) k (e:E). k < LENGTH s ==> Mdref_aux e k s = M_success (EL k s)`,
-  LIST_INDUCT_TAC THEN ONCE_REWRITE_TAC[MONADAUX_Mdref_aux_curried] THEN
-  RW[LENGTH; LT] THEN CASES_ON `k:num` THEN FS[EL; HD; TL; SUC_SUB1]);;
+  LIST_INDUCT_TAC THEN RW[ONCE MONADAUX_Mdref_aux_curried] THEN CASES_ON `k:num` THEN FS[]);;
 
 let ml_monadBase_Mdref_eq = prove
  (`!(e:E) (state:A list) n.
@@ -301,8 +298,8 @@ let ml_monadBase_Mdref_eq = prove
 let MONADAUX_Mref_assign_aux_eq = prove
  (`!(s:A list) k x (e:E).
      k < LENGTH s ==> Mref_assign_aux e k x s = M_success (LUPDATE x k s)`,
-  LIST_INDUCT_TAC THEN ONCE_REWRITE_TAC[MONADAUX_Mref_assign_aux_curried] THEN
-  RW[LENGTH; LT] THEN CASES_ON `k:num` THEN FS[LUPDATE_def; SUC_SUB1]);;
+  LIST_INDUCT_TAC THEN RW[ONCE MONADAUX_Mref_assign_aux_curried] THEN
+  CASES_ON `k:num` THEN FS[LUPDATE_def]);;
 
 let ml_monadBase_Mref_assign_aux_eq = prove
  (`!(state:A list) (e:E) n x.

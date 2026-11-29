@@ -7,7 +7,7 @@
 (* (HOL4 init_env and init_state are ml_init_env and ml_init_state).         *)
 (*                                                                           *)
 (* Notes on the rendering:                                                   *)
-(* - Decision D5 (user, 2026-11-24): the compute functions that HOL4         *)
+(* - Decision D5 (doc/CONVENTIONS.md): the compute functions that HOL4       *)
 (*   translates from the PMATCH restatements of compute_pmatch (dest_num,    *)
 (*   dest_numeral, dest_numeral_opt, dest_binary) are translated from their  *)
 (*   compute_eval definitions (nested one-level Mats where HOL4 has one Mat  *)

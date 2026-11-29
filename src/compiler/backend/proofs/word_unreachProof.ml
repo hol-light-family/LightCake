@@ -95,7 +95,7 @@ let WPROOF1AUX_WU_alist_insert_copy_vars = prove
   DISCH_THEN(SUBST1_TAC o SYM) THEN
   REWRITE_TAC[alist_insert_def; word_unreachProof_copy_vars_def] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[wl_get_var_def]) THEN
-  SIMP[]);;
+  FIRST_X_ASSUM(fun ih -> FIRST_ASSUM(ASSUME_TAC o MATCH_MP ih)) THEN SIMP[]);;
 
 let evaluate_Move = prove
  (CASE_TERM

@@ -51,9 +51,9 @@ let pm_base_name v =
   try let k = String.index n '%' in String.sub n 0 k with Not_found -> n;;
 
 (* the pattern one (HOL4's (), the only value of type :1) matches every    *)
-(* value, as HOL4's one constructor does: no test, nothing bound (before    *)
-(* 2026-11-25 it was a literal, a test x = one, so ONELINE and the compiled *)
-(* matches had if x = one then .. else ARB)                                  *)
+(* value, as HOL4's one constructor does: no test, nothing bound (not a      *)
+(* literal, a test x = one, which gave if x = one then .. else ARB in        *)
+(* ONELINE and the compiled matches)                                         *)
 let kit_one_tm = mk_const("one",[]);;
 
 let is_literal_pat p =
@@ -87,7 +87,7 @@ let pat_head p =
   let h = fst(strip_comb p) in
   if is_const h then fst(dest_const h) else "";;
 
-(* opt-in (since 2026-11-22): match (f x, f y) with .. compiles to           *)
+(* opt-in: match (f x, f y) with .. compiles to                              *)
 (* pair_CASE (f x,f y) (\a b. ..) as in HOL4, so the recursion package sees  *)
 (* both calls outside the arms (unconditional induction hypotheses for f x   *)
 (* and f y, as HOL4's TFL gives).  By default a tuple scrutinee is split     *)
@@ -279,7 +279,7 @@ let cases_of_matches tm = cases_of_matches_rec (elim_gabs tm);;
 
 let CASE_TERM tm = cases_of_matches tm;;
 
-(* the q-tactics compile the matches of their strings (since 2026-11-22),    *)
+(* the q-tactics compile the matches of their strings,                       *)
 (* and so does g (HOL Light's g sets the goal as parsed)                     *)
 kit_q_compile_matches := cases_of_matches;;
 
@@ -296,7 +296,7 @@ let g tm = g (if kit_has_match tm then cases_of_matches tm else tm);;
 (* proved by splitting the case tree and rewriting with the clauses.  As in  *)
 (* HOL4 the arguments split on are named v, v' ..; the others keep the      *)
 (* names of the first clause.  A clause with only variables is returned as  *)
-(* it is.  Since 2026-11-20.                                                 *)
+(* it is.                                                                    *)
 (* ------------------------------------------------------------------------- *)
 
 let ONELINE_TAC (th:thm) : tactic =
@@ -310,7 +310,8 @@ let ONELINE_TAC (th:thm) : tactic =
   let rec go g =
     ((ones THEN REWRITE_TAC[th] THEN CAKE_REWRITE_TAC[] THEN NO_TAC) ORELSE
      (TOP_CASE_TAC THEN go)) g in
-  REPEAT GEN_TAC THEN go;;
+  (* the case splits as in release 015 in either mode of the kit             *)
+  fun g -> cake_with_legacy_kit (fun () -> (REPEAT GEN_TAC THEN go) g);;
 
 let ONELINE (th:thm) : thm =
   let conjs = CONJUNCTS (SPEC_ALL th) in

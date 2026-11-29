@@ -326,7 +326,7 @@ let WPROOF2AUX_the_words_map = prove
                 SOME (wl_Word a')`
     SUBST1_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `the_words (MAP (wl_word_exp (s:(A,C,FFI)wl_state))
-                  (MAP (f:(A)wl_exp->(A)wl_exp) t)) = SOME a''`
+                  (MAP (f:(A)wl_exp->(A)wl_exp) t)) = SOME a`
     SUBST1_TAC THENL [FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[]; ALL_TAC] THEN
   CAKE_REWRITE_TAC[] THEN ASM_REWRITE_TAC[]);;
 

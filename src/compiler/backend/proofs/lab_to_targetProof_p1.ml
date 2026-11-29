@@ -1239,7 +1239,7 @@ let oracle_tie_ExtCall_residues = prove
      [EXPAND_TAC "mc2" THEN REWRITE_TAC[read_ffi_bytearrays_def; read_ffi_bytearray_def] THEN
       SIMP[];
       ALL_TAC] THEN
-    EXPAND_TAC "mc2" THEN RULE_ASSUM_TAC(REWRITE_RULE[IN_DIFF]) THEN SIMP[];
+    EXPAND_TAC "mc2" THEN RULE_ASSUM_TAC(REWRITE_RULE[IN_DIFF; IN_SET_OF_LIST]) THEN SIMP[];
     ALL_TAC] THEN
   MP_TAC(SPECL [`mc_conf:(A,B,C)machine_config`; `ms1:B`; `s1:(A,D,FFI)lab_state`;
     `index:num`; `new_bytes:byte list`; `ms2:B`;
@@ -1692,7 +1692,7 @@ let IMP_bytes_in_memory_Jump = prove
   STRIP_TAC THEN RVEQ_TAC THEN CASES_ON `jtarget:lab` THEN
   RULE_ASSUM_TAC(REWRITE_RULE[line_ok_def; get_label_def; lab_inst_def]) THEN
   RULE_ASSUM_TAC(CAKE_REWRITE_RULE[]) THEN
-  CASES_ON `lab_lookup a0' a1' (labs:(num spt)spt)` THEN FS[] THEN
+  CASES_ON `lab_lookup a0 a1' (labs:(num spt)spt)` THEN FS[] THEN
   FIRST_X_ASSUM(ASSUME_TAC o MATCH_MP lab_lookup_IMP) THEN
   FS[LET_DEF; LET_END_DEF; enc_with_nop_thm] THEN RVEQ_TAC THEN
   FS[bytes_in_memory_APPEND]);;
@@ -1720,7 +1720,7 @@ let IMP_bytes_in_memory_JumpCmp = prove
   STRIP_TAC THEN RVEQ_TAC THEN CASES_ON `jtarget:lab` THEN
   RULE_ASSUM_TAC(REWRITE_RULE[line_ok_def; get_label_def; lab_inst_def]) THEN
   RULE_ASSUM_TAC(CAKE_REWRITE_RULE[]) THEN
-  CASES_ON `lab_lookup a0' a1' (labs:(num spt)spt)` THEN FS[] THEN
+  CASES_ON `lab_lookup a0 a1' (labs:(num spt)spt)` THEN FS[] THEN
   FIRST_X_ASSUM(ASSUME_TAC o MATCH_MP lab_lookup_IMP) THEN
   FS[LET_DEF; LET_END_DEF; enc_with_nop_thm] THEN RVEQ_TAC THEN
   FS[bytes_in_memory_APPEND]);;
@@ -1750,7 +1750,7 @@ let IMP_bytes_in_memory_JumpCmp_1 = prove
   STRIP_TAC THEN RVEQ_TAC THEN CASES_ON `jtarget:lab` THEN
   RULE_ASSUM_TAC(REWRITE_RULE[line_ok_def; get_label_def; lab_inst_def]) THEN
   RULE_ASSUM_TAC(CAKE_REWRITE_RULE[]) THEN
-  CASES_ON `lab_lookup a0' a1' (labs:(num spt)spt)` THEN FS[] THEN
+  CASES_ON `lab_lookup a0 a1' (labs:(num spt)spt)` THEN FS[] THEN
   FIRST_X_ASSUM(ASSUME_TAC o MATCH_MP lab_lookup_IMP) THEN
   FS[LET_DEF; LET_END_DEF] THEN EXISTS_TAC `a2:byte list` THEN ASM_REWRITE_TAC[]);;
 

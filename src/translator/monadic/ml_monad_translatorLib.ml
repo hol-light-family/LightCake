@@ -30,9 +30,13 @@
 (*   translation snapshots (translation_register_state); m_translation_     *)
 (*   extends name is translation_extends name;                               *)
 (* - PMATCH (HOL4's patternMatchesLib case expressions: pmatch_m2deep,       *)
-(*   prove_EvalMPatBind) is decision D5 and not ported (OPEN): the kit       *)
+(*   prove_EvalMPatBind) is not ported (decision D5): the kit                *)
 (*   compiles every match into case constants, translated by the case        *)
 (*   lemmas (inst_case_thm).                                                 *)
+(* The translator's own uses of the kit's simplifier and tactics run under   *)
+(* the kit's cake_with_legacy_kit (the kit of release 015), as in           *)
+(* ml_translatorLib: certificates and side definitions stay the same when    *)
+(* the kit changes.                                                          *)
 (* ========================================================================= *)
 
 needs "translator/monadic/ml_monadStoreLib.ml";;
@@ -506,6 +510,7 @@ let mt_contr_tac cthms (asl,w) =
    REWRITE_TAC cthms) (asl,w);;
 
 let mt_prove_handle_spec exn_ri_def exn_ri_tm (handle_fun_def0, cons, stamp) =
+  cake_with_legacy_kit (fun () ->
   let (handle_spec, handle_fun_def, handle_fun, free_vars, params_types, arity) =
     mt_handle_spec_inst exn_ri_def exn_ri_tm (handle_fun_def0, cons, stamp) in
   let exn_type = hd (snd (dest_type (type_of exn_ri_tm))) in
@@ -622,7 +627,7 @@ let mt_prove_handle_spec exn_ri_def exn_ri_tm (handle_fun_def0, cons, stamp) =
   let thm_name = "EvalM_" ^ fst (dest_const fun_tm) in
   let handle_spec = tr_save_thm thm_name handle_spec in
   Format.print_string ("Saved theorem __ \"" ^ thm_name ^ "\"\n");
-  handle_spec;;
+  handle_spec);;
 
 let add_raise_handle_functions exn_functions exn_ri_def =
   let exn_ri_def = mt_clean_exn_def exn_ri_def in
@@ -1207,8 +1212,8 @@ and mt_m2deep_normal_fun_app tm =
   let delete_assums tm =
     if mem tm assums then MATCH_MP ml_IMP_EQ_T (ASSUME tm) else NO_CONV tm in
   let thx = CONV_RULE (RATOR_CONV (DEPTH_CONV delete_assums)) thx in
-  let thx = CONV_RULE (RATOR_CONV (RAND_CONV
-              (CAKE_SIMP_CONV [ml_CONTAINER_def; ml_PRECONDITION_def]))) thx in
+  let thx = cake_with_legacy_kit (fun () -> CONV_RULE (RATOR_CONV (RAND_CONV
+              (CAKE_SIMP_CONV [ml_CONTAINER_def; ml_PRECONDITION_def]))) thx) in
   let thx = try MP thx TRUTH with Failure _ -> failwith "normal function application" in
   let thx = PURE_REWRITE_RULE [ArrowM_def] (force_remove_fix thx) in
   let result =
@@ -1318,7 +1323,7 @@ let mt_get_manip_functions_defs () =
             !mt_rarrays_functions_defs l in
   itlist (fun (x1,x2,x3,x4,x5) l -> x1::x2::x3::x4::x5::l) !mt_farrays_functions_defs l;;
 
-let mt_extract_precondition_non_rec th pre_var =
+let mt_extract_precondition_non_rec th pre_var = cake_with_legacy_kit (fun () ->
   if not (is_imp (concl th)) then (th, None) else
   let rw_thms = match !mt_store_pinv_def with
                   Some th -> th :: mt_get_manip_functions_defs ()
@@ -1336,7 +1341,7 @@ let mt_extract_precondition_non_rec th pre_var =
   let th = tr_UNDISCH_ALL (CONV_RULE c th) in
   let pre_def = clean_precondition pre_def in
   let _ = tr_save_thm (fst (dest_var (fst (strip_comb pre_var))) ^ "_def") pre_def in
-  (th, Some pre_def);;
+  (th, Some pre_def));;
 
 let mt_get_monad_pre_var th lhs fname =
   let thc = rand (rator (rand (rator (concl (PURE_REWRITE_RULE [ArrowM_def]
@@ -1852,7 +1857,7 @@ let mt_apply_EvalM_Recclosure recc fname v th =
 let mt_TRUE_tm = rhs (concl TRUE_def);;
 let mt_PreImp_simp = ASSUME `!a b. (ml_PreImp a b /\ ml_PRECONDITION a) <=> b`;;
 
-let mt_extract_precondition_rec thms =
+let mt_extract_precondition_rec thms = cake_with_legacy_kit (fun () ->
   let rephrase_pre (fname, ml_fname, def, th) =
     let (lhs, _) = dest_eq (concl def) in
     let pre_var = mt_get_monad_pre_var th lhs fname in
@@ -1946,11 +1951,11 @@ let mt_extract_precondition_rec thms =
     let precond_eq = ISPEC assum ml_PRECONDITION_def in
     let th3 = PURE_ONCE_REWRITE_RULE [GSYM precond_eq] th2 in
     (fname, ml_fname, def, th3, Some pre) in
-  map clean (zip (zip pre_defs thms2) thms);;
+  map clean (zip (zip pre_defs thms2) thms));;
 
 (* the induction for recursive functions without preconditions (HOL4       *)
 (* apply_ind); a goal that the tactics do not prove stays a hypothesis      *)
-let mt_apply_ind thms ind =
+let mt_apply_ind thms ind = cake_with_legacy_kit (fun () ->
   let get_goal (fname, ml_fname, def, th, pre) =
     let th = REWRITE_RULE [ml_CONTAINER_def] th in
     let hs = hyp th in
@@ -2019,7 +2024,7 @@ let mt_apply_ind thms ind =
       DISCH hs (UNDISCH_ALL (ASSUME goal)) in
   let results = map SPEC_ALL (CONJUNCTS (UNDISCH lemma)) in
   map (fun (th, (fname, ml_fname, def, _, pre)) -> (fname, ml_fname, def, th, pre))
-      (zip results thms);;
+      (zip results thms));;
 
 let mt_VALID_REFS_PRED_tm =
   `VALID_REFS_PRED:(REFS->hprop)#((FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list))->bool`;;
@@ -2163,7 +2168,7 @@ let mt_instantiate_local_environment th =
   let env = rand (rator (rator (rator (rator (concl th))))) in
   INST [mt_get_curr_env (), env] th;;
 
-let mt_clean_lookup_assums th =
+let mt_clean_lookup_assums th = cake_with_legacy_kit (fun () ->
   (* the literals' injectivity decides the name equations, as HOL4's        *)
   (* mlstring_rewrites and list_ss do (the kit's simpset alone left equations *)
   (* ASCII .. = ASCII .. of characters, so GEN failed with ABS)               *)
@@ -2175,7 +2180,7 @@ let mt_clean_lookup_assums th =
              if rand (concl eq) = h then th
              else if rand (concl eq) = mt_T_tm then PROVE_HYP (EQT_ELIM eq) th
              else PROVE_HYP (EQ_MP (SYM eq) (ASSUME (rand (concl eq)))) th) (hyp th) th in
-  try MP (DISCH mt_T_tm th) TRUTH with Failure _ -> th;;
+  try MP (DISCH mt_T_tm th) TRUTH with Failure _ -> th);;
 
 let mt_is_Recclosure tm = tr_head_is "Recclosure" tm;;
 
@@ -2226,7 +2231,7 @@ let mt_create_local_fun_defs th =
 
 (* the store of a local state: the references and arrays are allocated by  *)
 (* Let declarations (HOL4 create_local_references)                           *)
-let mt_create_local_references init_state th =
+let mt_create_local_references init_state th = cake_with_legacy_kit (fun () ->
   let th = PURE_REWRITE_RULE [!mt_H_def] th in
   let th = PURE_ONCE_REWRITE_RULE [GSYM H_STAR_emp] th in
   let th = PURE_REWRITE_RULE [GSYM STAR_ASSOC] th in
@@ -2312,7 +2317,7 @@ let mt_create_local_references init_state th =
             MATCH_MP lemma eval_state_field in
         create_local_refs loc_info (MY_MATCH_MP lemma gen_th) in
   let th = create_local_refs !mt_dynamic_refs_bindings th in
-  MATCH_MP EvalSt_to_Eval th;;
+  MATCH_MP EvalSt_to_Eval th);;
 
 (* HOL4 apply_Eval_Fun_Eq *)
 let mt_apply_Eval_Fun_Eq (vname, x) th =
@@ -2351,7 +2356,7 @@ let mt_m_translate_run_preprocess_def def =
 
 let mt_exc_ty_gen = `:(A,B)exc`;;
 
-let m_translate_run def =
+let m_translate_run def = cake_with_legacy_kit (fun () ->
   let def = rename_bound_vars_rule "v" (mt_m_translate_run_preprocess_def def) in
   let (def_lhs, def_rhs) = dest_eq (snd (strip_forall (concl def))) in
   let fname = get_unique_name (fst (dest_const (repeat rator def_lhs))) in
@@ -2478,7 +2483,7 @@ let m_translate_run def =
   let th = mt_remove_Eq_from_v_thm th in
   add_v_thms (fname, fname, th, pre);
   Format.print_string "Added to v_thms\n";
-  tr_save_thm (fname ^ "_v_thm") th;;
+  tr_save_thm (fname ^ "_v_thm") th);;
 
 (* ------------------------------------------------------------------------- *)
 (* The resumption of a monadic translation (HOL4 m_translation_extends): the *)

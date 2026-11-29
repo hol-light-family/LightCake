@@ -679,7 +679,7 @@ let PLOOPAUX_LIVE_SIMPLE_TAC (c:string) (rws:thm list) : tactic =
   REPEAT GEN_TAC THEN REWRITE_TAC[PLOOPAUX_live_P_def] THEN REPEAT GEN_TAC THEN
   REWRITE_TAC([PLOOPAUX_shrink_rws; PLOOPAUX_eval_clause c; ARITH_EQ] @ rws) THEN
   REWRITE_TAC (PLOOPAUX_clock_case_eqs @ [PAIR_EQ; LET_DEF; LET_END_DEF]) THEN
-  STRIP_TAC THEN RVEQ_TAC THEN
+  STRIP_TAC THEN RVEQ_TAC THEN GVS[] THEN
   RULE_ASSUM_TAC(REWRITE_RULE PLOOPAUX_result_rws) THEN TRY (FIRST_ASSUM CONTR_TAC) THEN
   RVEQ_TAC THEN
   PLOOPAUX_LOOKUPS_TAC `locals:((A)word_loc)spt` THEN
@@ -995,10 +995,10 @@ let PLOOPAUX_live_Loop_core = prove
      check (PLOOPAUX_is_P_var_ih o concl)) THEN
    REWRITE_TAC[] THEN DISCH_TAC THEN
    MP_TAC(ISPECL [`li:num_set`; `body:(A)loop_prog`; `lo:num_set`; `s:(A,FFI)loop_state`;
-                  `s2:(A,FFI)loop_state`; `p0':((A)loop_result)option`;
-                  `p1':(A,FFI)loop_state`] PLOOPAUX_loop_unfold) THEN
+                  `s2:(A,FFI)loop_state`; `p0:((A)loop_result)option`;
+                  `p1:(A,FFI)loop_state`] PLOOPAUX_loop_unfold) THEN
    ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
-   SUBGOAL_THEN `~(p0':((A)loop_result)option = SOME loop_Error)` ASSUME_TAC THENL
+   SUBGOAL_THEN `~(p0:((A)loop_result)option = SOME loop_Error)` ASSUME_TAC THENL
    [DISCH_TAC THEN
     FIRST_X_ASSUM(MP_TAC o check (fun th -> is_imp (concl th) &&
                                             is_conj (lhand (concl th)))) THEN
@@ -1009,7 +1009,7 @@ let PLOOPAUX_live_Loop_core = prove
    [EXPAND_TAC "s2" THEN SIMP_NOASM[loop_dec_clock_def] THEN
     MATCH_MP_TAC PLOOPAUX_subspt_loop_entry THEN ASM_REWRITE_TAC[]; ALL_TAC] THEN
    PLOOPAUX_P_SPEC_TAC `PLOOPAUX_live_P (body:(A)loop_prog) (s2:(A,FFI)loop_state)`
-     [`p0':((A)loop_result)option`; `p1':(A,FFI)loop_state`;
+     [`p0:((A)loop_result)option`; `p1:(A,FFI)loop_state`;
       `CONS (L1:num_set,BRK:num_set) lt`;
       `sptree_inter (locals:((A)word_loc)spt) (L1:num_set)`; `b:(A)loop_prog`; `X:num_set`;
       `sptree_union (li:num_set) (sptree_inter (lo:num_set) (l0:num_set))`]
@@ -1018,57 +1018,57 @@ let PLOOPAUX_live_Loop_core = prove
                   `loop_state_locals_fupd (combin_K locals) (s:(A,FFI)loop_state)`;
                   `loop_state_locals_fupd (combin_K (sptree_inter (locals:((A)word_loc)spt) (L1:num_set)))
                      (s2:(A,FFI)loop_state)`;
-                  `p0':((A)loop_result)option`;
-                  `loop_state_locals_fupd (combin_K nl1) (p1':(A,FFI)loop_state)`]
+                  `p0:((A)loop_result)option`;
+                  `loop_state_locals_fupd (combin_K nl1) (p1:(A,FFI)loop_state)`]
                  PLOOPAUX_loop_unfold) THEN
    ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
-   ASM_CASES_TAC `p0':((A)loop_result)option = NONE` THENL
+   ASM_CASES_TAC `p0:((A)loop_result)option = NONE` THENL
    [(* the body ends normally: the next round *)
     POP_ASSUM SUBST_ALL_TAC THEN
     RULE_ASSUM_TAC(REWRITE_RULE (PLOOPAUX_live_post_thm :: PLOOPAUX_result_rws)) THEN
-    FIRST_X_ASSUM(MP_TAC o SPECL [`s2:(A,FFI)loop_state`; `p1':(A,FFI)loop_state`] o
+    FIRST_X_ASSUM(MP_TAC o SPECL [`s2:(A,FFI)loop_state`; `p1:(A,FFI)loop_state`] o
       check (PLOOPAUX_is_P_loop_ih false o concl)) THEN
     ASM_REWRITE_TAC[] THEN DISCH_TAC THEN
     RULE_ASSUM_TAC(REWRITE_RULE[SUBSET]) THEN
-    SUBGOAL_THEN `subspt (sptree_inter (loop_state_locals (p1':(A,FFI)loop_state)) (L1:num_set))
+    SUBGOAL_THEN `subspt (sptree_inter (loop_state_locals (p1:(A,FFI)loop_state)) (L1:num_set))
                          (nl1:((A)word_loc)spt)` ASSUME_TAC THENL
     [PLOOPAUX_SUBSPT_TAC; ALL_TAC] THEN
-    PLOOPAUX_P_SPEC_TAC `PLOOPAUX_live_P (loop_Loop li body lo) (p1':(A,FFI)loop_state)`
+    PLOOPAUX_P_SPEC_TAC `PLOOPAUX_live_P (loop_Loop li body lo) (p1:(A,FFI)loop_state)`
       [`res:((A)loop_result)option`; `s1:(A,FFI)loop_state`; `lt:(num_set#num_set)list`;
        `nl1:((A)word_loc)spt`;
        `loop_Loop L1 (b:(A)loop_prog) (sptree_inter (lo:num_set) (l0:num_set))`;
        `L1:num_set`; `l0:num_set`] `nl2:((A)word_loc)spt` THEN
     EXISTS_TAC `nl2:((A)word_loc)spt` THEN ASM_REWRITE_TAC[];
     ALL_TAC] THEN
-  ASM_CASES_TAC `p0':((A)loop_result)option = SOME (loopSem_Continue 0)` THENL
+  ASM_CASES_TAC `p0:((A)loop_result)option = SOME (loopSem_Continue 0)` THENL
    [(* Continue 0: the next round *)
     POP_ASSUM SUBST_ALL_TAC THEN
     RULE_ASSUM_TAC(REWRITE_RULE (PLOOPAUX_live_post_thm :: oEL_def :: PAIR_EQ ::
                                  PLOOPAUX_result_rws)) THEN
-    FIRST_X_ASSUM(MP_TAC o SPECL [`s2:(A,FFI)loop_state`; `p1':(A,FFI)loop_state`] o
+    FIRST_X_ASSUM(MP_TAC o SPECL [`s2:(A,FFI)loop_state`; `p1:(A,FFI)loop_state`] o
       check (PLOOPAUX_is_P_loop_ih true o concl)) THEN
     ASM_REWRITE_TAC[] THEN DISCH_TAC THEN
-    SUBGOAL_THEN `subspt (sptree_inter (loop_state_locals (p1':(A,FFI)loop_state)) (L1:num_set))
+    SUBGOAL_THEN `subspt (sptree_inter (loop_state_locals (p1:(A,FFI)loop_state)) (L1:num_set))
                          (nl1:((A)word_loc)spt)` ASSUME_TAC THENL
     [ASM_MESON_TAC[]; ALL_TAC] THEN
-    PLOOPAUX_P_SPEC_TAC `PLOOPAUX_live_P (loop_Loop li body lo) (p1':(A,FFI)loop_state)`
+    PLOOPAUX_P_SPEC_TAC `PLOOPAUX_live_P (loop_Loop li body lo) (p1:(A,FFI)loop_state)`
       [`res:((A)loop_result)option`; `s1:(A,FFI)loop_state`; `lt:(num_set#num_set)list`;
        `nl1:((A)word_loc)spt`;
        `loop_Loop L1 (b:(A)loop_prog) (sptree_inter (lo:num_set) (l0:num_set))`;
        `L1:num_set`; `l0:num_set`] `nl2:((A)word_loc)spt` THEN
     EXISTS_TAC `nl2:((A)word_loc)spt` THEN ASM_REWRITE_TAC[];
     ALL_TAC] THEN
-  ASM_CASES_TAC `p0':((A)loop_result)option = SOME (loopSem_Break 0)` THENL
+  ASM_CASES_TAC `p0:((A)loop_result)option = SOME (loopSem_Break 0)` THENL
    [(* Break 0: the exit cut *)
     POP_ASSUM SUBST_ALL_TAC THEN
     RULE_ASSUM_TAC(REWRITE_RULE (PLOOPAUX_live_post_thm :: oEL_def :: PAIR_EQ ::
                                  PLOOPAUX_result_rws)) THEN
-    SUBGOAL_THEN `subspt (sptree_inter (loop_state_locals (p1':(A,FFI)loop_state)) (BRK:num_set))
+    SUBGOAL_THEN `subspt (sptree_inter (loop_state_locals (p1:(A,FFI)loop_state)) (BRK:num_set))
                          (nl1:((A)word_loc)spt)` ASSUME_TAC THENL
     [ASM_MESON_TAC[]; ALL_TAC] THEN
     MP_TAC(ISPECL [`lo:num_set`; `sptree_inter (lo:num_set) (l0:num_set)`; `l0:num_set`;
                    `lt:(num_set#num_set)list`; `NONE:((A)loop_result)option`;
-                   `p1':(A,FFI)loop_state`; `nl1:((A)word_loc)spt`;
+                   `p1:(A,FFI)loop_state`; `nl1:((A)word_loc)spt`;
                    `res:((A)loop_result)option`; `s1:(A,FFI)loop_state`]
                   PLOOPAUX_cut_res_live) THEN
     RULE_ASSUM_TAC(REWRITE_RULE[SUBSET]) THEN
@@ -1081,8 +1081,8 @@ let PLOOPAUX_live_Loop_core = prove
       DISCH_THEN ACCEPT_TAC];
     ALL_TAC] THEN
   (* the other results leave the loop *)
-  SUBGOAL_THEN `res = loop_exit_loop (p0':((A)loop_result)option) /\
-                (s1:(A,FFI)loop_state) = p1'` STRIP_ASSUME_TAC THENL
+  SUBGOAL_THEN `res = loop_exit_loop (p0:((A)loop_result)option) /\
+                (s1:(A,FFI)loop_state) = p1` STRIP_ASSUME_TAC THENL
   [ASM_MESON_TAC[PAIR_EQ]; ALL_TAC] THEN
   EXISTS_TAC `nl1:((A)word_loc)spt` THEN ASM_REWRITE_TAC[] THEN
   CONJ_TAC THENL
@@ -1121,13 +1121,13 @@ let PLOOPAUX_live_Loop = prove
   ASM_REWRITE_TAC[case_def "option"] THENL
   [(* no fixed point: the body shrunk once *)
    PAIRARG_TAC THEN REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN RVEQ_TAC THEN
-   MATCH_MP_TAC PLOOPAUX_live_Loop_core' THEN ASM_EXISTS_TAC THEN SET_TAC[];
+   MATCH_MP_TAC PLOOPAUX_live_Loop_core' THEN ASM_EXISTS_SEARCH_TAC THEN SET_TAC[];
    (* a fixed point *)
    PAIR_CASES_ON `a:(A)loop_prog#num_set` THEN
    REWRITE_TAC[case_def "prod"; LET_DEF; LET_END_DEF; PAIR_EQ] THEN STRIP_TAC THEN
    RVEQ_TAC THEN
    FIRST_ASSUM(ASSUME_TAC o MATCH_MP fixedpoint_thm) THEN
-   MATCH_MP_TAC PLOOPAUX_live_Loop_core' THEN ASM_EXISTS_TAC THEN
+   MATCH_MP_TAC PLOOPAUX_live_Loop_core' THEN ASM_EXISTS_SEARCH_TAC THEN
    REWRITE_TAC[domain_inter; domain_union] THEN SET_TAC[]]);;
 
 (* the Call case *)

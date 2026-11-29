@@ -766,7 +766,7 @@ let PL2WAUX_compile_correct_Loop = prove
        [GVS[wl_cont_loop_def; wl_exit_loop_def];
         RES_TAC THEN GVS[wl_cont_loop_def; wl_exit_loop_def]];
     (* Break *)
-    ASM_CASES_TAC `a' = 0` THENL [ALL_TAC; GVS[]] THEN
+    ASM_CASES_TAC `a = 0` THENL [ALL_TAC; GVS[]] THEN
       FIRST_X_ASSUM SUBST_ALL_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[]) THEN
       REWRITE_TAC[] THEN
       ASM_CASES_TAC `domain (live_out:num_set) SUBSET domain (loop_state_locals (sb:(A,FFI)loop_state))`
@@ -787,7 +787,7 @@ let PL2WAUX_compile_correct_Loop = prove
       GVS[wl_flush_state_def] THEN
       FS[loop_dec_clock_def; loop_to_wordProof_state_rel_def];
     (* Continue *)
-    (ASM_CASES_TAC `a' = 0` THENL [ALL_TAC; GVS[]] THEN
+    (ASM_CASES_TAC `a = 0` THENL [ALL_TAC; GVS[]] THEN
            FIRST_X_ASSUM SUBST_ALL_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[]) THEN
            REWRITE_TAC[wl_cont_loop_def] THEN
            FIRST_X_ASSUM(fun th ->
@@ -902,9 +902,7 @@ let PL2WAUX_compile_correct_Primitive = prove
      GVS_ASM(all_case_eqs())) THEN
   (DRULE_ALL loop_to_wordProof_locals_rel_get_vars THEN STRIP_TAC THEN
      GVS_ASM[LENGTH_EQ_NUM_compute; ALL; isWord_exists]) THEN
-  (FIRST_X_ASSUM(MP_TAC o SYM o check (fun th -> is_eq(concl th) && is_numeral(lhs(concl th)))) THEN
-     DISCH_TAC THEN GVS_ASM[LENGTH_EQ_NUM_compute] THEN
-     RENAME_TAC ["loop_Primitive [res_var; co_var] panLang_AddCarry [li; ri; ci]";
+  (RENAME_TAC ["loop_Primitive [res_var; co_var] panLang_AddCarry [li; ri; ci]";
                  "get_vars _ s = SOME [wl_Word lw; wl_Word rw; wl_Word cw]"]) THEN
   (QPAT_X_ASSUM "domain (acc_vars _ LN) SUBSET _"
        (MP_TAC o REWRITE_RULE[acc_vars_def; list_insert_def; domain_insert; domain_def;
@@ -1564,7 +1562,7 @@ let PL2WAUX_compile_correct_Call = prove
            FS[loop_dec_clock_def; wl_dec_clock_def; loop_to_wordProof_state_rel_def] THEN
            MATCH_MP_TAC PL2WAUX_locals_rel_inter THEN ASM_REWRITE_TAC[];
          (* an exception *)
-         ASM_CASES_TAC `res1' = SOME (wl_Error:(A)wl_result)` THENL
+         ASM_CASES_TAC `res1 = SOME (wl_Error:(A)wl_result)` THENL
             [GVS[]; RES_TAC THEN GVS[]]];
         (* the callee raises: the exception handler runs *)
         (RENAME1 "loop_evaluate _ = (SOME (loop_Exception exn),st)" THEN
@@ -1628,7 +1626,7 @@ let PL2WAUX_compile_correct_Call = prove
            FS[loop_dec_clock_def; wl_dec_clock_def; loop_to_wordProof_state_rel_def] THEN
            MATCH_MP_TAC PL2WAUX_locals_rel_inter THEN ASM_REWRITE_TAC[];
          (* an exception *)
-         ASM_CASES_TAC `res1' = SOME (wl_Error:(A)wl_result)` THENL
+         ASM_CASES_TAC `res1 = SOME (wl_Error:(A)wl_result)` THENL
             [GVS[]; RES_TAC THEN GVS[]]]]]]);;
 
 (* HOL4: Resume compile_correct[FFI] *)
@@ -2160,6 +2158,7 @@ let loop_to_word_comp_func_lab_pres = prove
   CONV_TAC(TOP_DEPTH_CONV BETA_CONV) THEN DISCH_THEN(SUBST1_TAC o SYM) THEN
   MATCH_GOALSUB_ABBREV_TAC "FST cmp" THEN
   PAIR_CASES_ON `cmp:(A)wl_prog#num#num` THEN REWRITE_TAC[FST] THEN
+  QPAT_X_ASSUM "Abbrev _" (ASSUME_TAC o SYM o PURE_REWRITE_RULE[marker_Abbrev_def]) THEN
   IMP_RES_TAC loop_to_word_comp_extract_labels THEN
   IMP_RES_TAC loop_to_word_comp_ALL_DISTINCT THEN ASM_REWRITE_TAC[] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[FST; SND; EVERY_EL]) THEN
@@ -2304,7 +2303,7 @@ let loop_to_word_comp_func_every_inst_ok_less = prove
    `loop_to_wordProof_locals_rel (make_ctxt 2 lista LN) (LN:((A)word_loc)spt) LN`
    (STRIP_ASSUME_TAC o MATCH_MP loop_to_wordProof_locals_rel_intro) THENL
    [MATCH_MP_TAC locals_rel_mk_ctxt_ln THEN CONV_TAC NUM_REDUCE_CONV; ALL_TAC] THEN
-  ASM_REWRITE_TAC[] THEN EXPAND_TAC "lista" THEN
+  ASM_REWRITE_TAC[] THEN QUNABBREV_TAC "lista" THEN
   REWRITE_TAC[domain_make_ctxt; set_fromNumSet; domain_difference; domain_toNumSet;
               SET_OF_LIST_APPEND; domain_def] THEN
   SET_TAC[]);;

@@ -126,7 +126,9 @@ hol4/vocab.ml	list	constant	nub	list_nub	common word, user rule 2026-11-22
 hol4/vocab.ml	pred_set	theorem	count_DEF	pred_set_count_DEF	common word, user rule 2026-11-22
 hol4/vocab.ml	list	theorem	nub_DEF	list_nub_DEF	common word, user rule 2026-11-22
 hol4/list.ml	list	theorem	nub_def	list_nub_def	common word, user rule 2026-11-22
+hol4/list.ml	list	theorem	TAKE_TAKE_MIN	list_TAKE_TAKE_MIN	name taken (HOL Light or another theory)
 hol4/basic.ml	pred_set	theorem	count_def	pred_set_count_def	common word, user rule 2026-11-22
+hol4/basic.ml	arithmetic	theorem	MAX_LE	arithmetic_MAX_LE	name taken (HOL Light or another theory)
 hol4/sptree.ml	sptree	constant	size	sptree_size	common word, user rule 2026-11-22
 hol4/sptree.ml	sptree	constant	map	sptree_map	common word, user rule 2026-11-22
 hol4/sptree.ml	sptree	constant	wf	sptree_wf	common word, user rule 2026-11-22

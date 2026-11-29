@@ -30995,3 +30995,12 @@ basis/UnsafeProof	UnsafeProof	theorem	w8array_sub_spec	UnsafeProof_w8array_sub_s
 basis/UnsafeProof	UnsafeProof	theorem	w8array_update_spec	UnsafeProof_w8array_update_spec	clash-old:Word8ArrayProof
 basis/UnsafeProof	UnsafeProof	theorem	w8xor_str_spec	w8xor_str_spec	unique
 examples/hello_semantics_prog	hello_semantics_prog	theorem	-	hello_semantics_prog	LightCake addition (not in HOL4), user decision 2026-11-28, as semantics_thm_strong (D8)
+examples/hello_semantics_prog	hello_semantics_prog	theorem	-	prog_syntax_ok_hello_prog	LightCake addition (not in HOL4): prog_syntax_ok hello_prog by evaluation, the hypothesis of prog_syntax_ok_semantics for hello_semantics_prog
+candle/prover/candle_prover_semantics	candle_prover_semantics	theorem	-	prog_syntax_ok_candle_code	LightCake addition (not in HOL4), decision D8: prog_syntax_ok candle_code by evaluation
+candle/prover/candle_prover_semantics	candle_prover_semantics	theorem	-	semantics_thm_strong	LightCake addition (not in HOL4), decision D8: semantics_thm without the hypothesis prog_syntax_ok candle_code
+examples/echo_semantics_prog	echo_semantics_prog	theorem	-	prog_syntax_ok_echo_prog	LightCake addition (not in HOL4): prog_syntax_ok echo_prog by evaluation, the hypothesis of prog_syntax_ok_semantics for echo_semantics_prog
+examples/echo_semantics_prog	echo_semantics_prog	theorem	-	echo_semantics_prog	LightCake addition (not in HOL4): echo_semantics for the official semantics semantics_prog, as hello_semantics_prog
+examples/cat_semantics_prog	cat_semantics_prog	theorem	-	prog_syntax_ok_cat_prog	LightCake addition (not in HOL4): prog_syntax_ok cat_prog by evaluation, the hypothesis of prog_syntax_ok_semantics for cat_semantics_prog
+examples/cat_semantics_prog	cat_semantics_prog	theorem	-	cat_semantics_prog	LightCake addition (not in HOL4): cat_semantics_thm for the official semantics semantics_prog, as hello_semantics_prog (named like the other examples' corollaries, without the _thm of HOL4's headline)
+examples/wordcount_semantics_prog	wordcount_semantics_prog	theorem	-	prog_syntax_ok_wordcount_prog	LightCake addition (not in HOL4): prog_syntax_ok wordcount_prog by evaluation, the hypothesis of prog_syntax_ok_semantics for wordcount_semantics_prog
+examples/wordcount_semantics_prog	wordcount_semantics_prog	theorem	-	wordcount_semantics_prog	LightCake addition (not in HOL4): wordcount_semantics for the official semantics semantics_prog, as hello_semantics_prog

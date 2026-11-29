@@ -917,12 +917,12 @@ let PPASS1AUX_EXP_NFIELD_TAC : tactic = REPEAT GEN_TAC THEN DISCH_TAC THEN REPEA
   CAKE_REWRITE_TAC[OPTION_MAP_DEF] THEN
   REPEAT(FIRST_X_ASSUM(CONJUNCTS_THEN ASSUME_TAC o check (is_conj o concl))) THEN
   MP_TAC(INST [`fld:mlstring`,`nm:mlstring`]
-           (ISPECL [`a1:(mlstring#(A)pan_v)list`; `struct_info_fields a'`] map_fst_eq_alookup)) THEN
+           (ISPECL [`a1:(mlstring#(A)pan_v)list`; `struct_info_fields a`] map_fst_eq_alookup)) THEN
   ASM_REWRITE_TAC[] THEN DISCH_THEN(X_CHOOSE_THEN `i:num` STRIP_ASSUME_TAC) THEN
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
   REPEAT CONJ_TAC THENL
    [UNDISCH_TAC `MAP (shape_of o SND) (a1:(mlstring#(A)pan_v)list) =
-                 MAP SND (struct_info_fields a')` THEN
+                 MAP SND (struct_info_fields a)` THEN
     DISCH_THEN(MP_TAC o AP_TERM `EL i:shape list->shape`) THEN
     ASM_SIMP_TAC[EL_MAP; o_THM] THEN MESON_TAC[];
     UNDISCH_TAC (CASE_TERM `ALL (\p. match p with (nm,v) -> v_flds_ok (pan_state_structs (s:(A,FFI)pan_state)) v)
@@ -1040,7 +1040,8 @@ let pan_structsProof_compile_exp_correct = prove
     (* LoadByte *) PPASS1AUX_EXP_GEN_TAC;
     (* Op *) PPASS1AUX_EXP_OP_TAC;
     (* Panop *) PPASS1AUX_EXP_OP_TAC;
-    (* Cmp *) PPASS1AUX_EXP_GEN_TAC;
+    (* Cmp: HOL4's simpset (bool_ss) also has EXCLUDED_MIDDLE *)
+    PPASS1AUX_EXP_GEN_TAC THEN REWRITE_TAC[EXCLUDED_MIDDLE];
     (* Shift *) PPASS1AUX_EXP_GEN_TAC;
     (* BaseAddr *) PPASS1AUX_EXP_GEN_TAC;
     (* TopAddr *) PPASS1AUX_EXP_GEN_TAC;
@@ -2254,11 +2255,11 @@ let pan_structsProof_compile_correct = prove
      (PPASS1AUX_CALL_LOOKUP_TAC THEN PPASS1AUX_CALL_IH_TAC THEN PPASS1AUX_CALL_TGT2_TAC THEN
    REPEAT(FIRST_X_ASSUM(CONJUNCTS_THEN ASSUME_TAC o check (is_conj o concl))) THEN
    PPASS1AUX_CALL_RESV_TAC THEN
-   UNDISCH_TAC `pan_is_valid_value (s:(A,FFI)pan_state) panLang_Local x''''' a1` THEN
+   UNDISCH_TAC `pan_is_valid_value (s:(A,FFI)pan_state) panLang_Local x'''' a1` THEN
    DISCH_THEN(fun th -> ASSUME_TAC th THEN MP_TAC th) THEN
    REWRITE_TAC[pan_is_valid_value_def; kvar_simps] THEN
    PPASS1AUX_CALL_ASG_KIND_TAC `pan_state_locals:(A,FFI)pan_state->(mlstring,(A)pan_v)fmap`
-     `x''''':mlstring` `a1:(A)pan_v` THEN
+     `x'''':mlstring` `a1:(A)pan_v` THEN
    PPASS1AUX_CALL_HANDLER_IH_TAC) THEN
      (REWRITE_TAC[PPASS1AUX_convert_s_set_var] THEN ASM_REWRITE_TAC[] THEN
    REWRITE_TAC[PPASS1AUX_convert_s_fields; convert_eshapes_def; FLOOKUP_FMAP_MAP2] THEN
@@ -2489,7 +2490,12 @@ let decs_stcnames_to_get_names = prove
          (combin_K (MAP (\p. match p with (nm,info) -> (nm,struct_info_fields info)) res)) ctxt`,
   REC_IND_TAC decs_stcnames_ind THEN
   SIMP[decs_stcnames_def; get_names_def] THEN RW[] THEN
-  FS(all_case_eqs()) THEN SIMP[pan_structs_context_component_equality]);;
+  FS(all_case_eqs()) THEN SIMP[pan_structs_context_component_equality] THEN
+  (* the Struct case: the induction hypothesis has res only on its right   *)
+  (* side, so it is used only once instantiated                            *)
+  FIRST_X_ASSUM(MP_TAC o check (is_imp o concl)) THEN ASM_REWRITE_TAC[] THEN
+  DISCH_THEN(MP_TAC o SPEC `res:(mlstring#struct_info)list`) THEN ASM_REWRITE_TAC[] THEN
+  DISCH_TAC THEN FS[] THEN SIMP[pan_structs_context_component_equality]);;
 
 (* HOL4 also binds a vacuous ctxt (of a free type) *)
 let decs_stcnames_infos_ok = prove

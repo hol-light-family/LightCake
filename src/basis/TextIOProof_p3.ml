@@ -120,22 +120,16 @@ let takeUntilIncl_exists_in_prefix = prove
   BAS6PAUX_TAKE_IND_TAC THEN QCASES_ON "P h" THEN SIMP[takeUntilIncl_def] THEN
   DISCH_TAC THEN BAS6PAUX_TAKE_IH_TAC THEN SIMP[]);;
 
-(* HOL4 rich_list isPREFIX_TAKE (not ported) *)
-let BAS6PAUX_isPREFIX_TAKE = prove
- (`!(l:A list) n. TAKE n l <<= l`,
-  LIST_INDUCT_TAC THEN SIMP[TAKE_DEF] THEN GEN_TAC THEN COND_CASES_TAC THEN
-  SIMP[]);;
-
 let dropUntil_take_isPrefix = prove
  (`!P (l:A list) x. dropUntil P (TAKE x l) <<= dropUntil P l`,
   BAS6PAUX_TAKE_IND_TAC THEN
-  QCASES_ON "P h" THEN SIMP[dropUntil_def; BAS6PAUX_isPREFIX_TAKE]);;
+  QCASES_ON "P h" THEN SIMP[dropUntil_def; isPREFIX_TAKE]);;
 
 let dropUntilIncl_take_isPrefix = prove
  (`!P (l:A list) x. dropUntilIncl P (TAKE x l) <<= dropUntilIncl P l`,
   SIMP[dropUntilIncl_def] THEN
   BAS6PAUX_TAKE_IND_TAC THEN
-  QCASES_ON "P h" THEN SIMP[dropUntil_def; BAS6PAUX_isPREFIX_TAKE] THEN
+  QCASES_ON "P h" THEN SIMP[dropUntil_def; isPREFIX_TAKE] THEN
   (* DROP 1 of a prefix: the tail *)
   ASM_MESON_TAC[]);;
 

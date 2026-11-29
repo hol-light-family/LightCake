@@ -772,7 +772,7 @@ let F2CPAUX_evaluate_CONS_Rval = prove
   CASES_ON `r2:(clos_v list,clos_v)result` THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[PAIR_EQ; distinctness "result"; injectivity "result"] THEN STRIP_TAC THEN
   FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP clos_evaluate_SING) THEN
-  MAP_EVERY EXISTS_TAC [`r1':clos_v`; `s1:(C,FFI)clos_state`; `a':clos_v list`] THEN
+  MAP_EVERY EXISTS_TAC [`r1:clos_v`; `s1:(C,FFI)clos_state`; `a':clos_v list`] THEN
   RVEQ_TAC THEN ASM_REWRITE_TAC[HD]);;
 
 let F2CPAUX_val_word_ORD = prove
@@ -2555,7 +2555,7 @@ let F2CPAUX_cc_Let = prove
   IMP_RES_TAC flat_evaluate_sing THEN IMP_RES_TAC clos_evaluate_SING THEN RVEQ_TAC THEN
   GVS[ALL2; LIST_REL_CONS1; LIST_REL_NIL] THEN
   TRY (MP_TAC (SPECL [`env:(flat_v)flat_environment`; `m:(mlstring option)list`;
-                      `db:clos_v list`; `n:mlstring option`; `y:flat_v`; `y:clos_v`]
+                      `db:clos_v list`; `n:mlstring option`; `y:flat_v`; `h':clos_v`]
                  F2CPAUX_env_rel_opt_bind) THEN
        ASM_REWRITE_TAC[] THEN DISCH_TAC THEN
        F2CPAUX_IH_TAC F2CPAUX_SIDE_TAC THEN RVEQ_TAC) THEN

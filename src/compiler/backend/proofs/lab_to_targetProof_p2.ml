@@ -640,10 +640,7 @@ let code_similar_loc_to_pc = prove
   ONCE_REWRITE_TAC[loc_to_pc_def] THEN
   COND_CASES_TAC THEN REWRITE_TAC[] THEN
   CASES_ON `xs:((A)line)list` THEN CASES_ON `a1:((A)line)list` THEN
-  FS[ALL2] THEN CAKE_REWRITE_TAC[] THENL
-   [FIRST_X_ASSUM(MP_TAC o check (is_imp o concl)) THEN ASM_REWRITE_TAC[] THEN
-    DISCH_THEN MATCH_MP_TAC THEN ASM_REWRITE_TAC[];
-    ALL_TAC] THEN
+  FS[ALL2] THEN CAKE_REWRITE_TAC[] THEN
   FIRST_ASSUM(fun th -> REWRITE_TAC[GSYM(MATCH_MP LTTP2AUX_line_similar_is_Label th)]) THEN
   SUBGOAL_THEN `code_similar (CONS (Section k a1') ys) (CONS (Section k a1'') (t:((A)sec)list))`
   ASSUME_TAC THENL [ASM_REWRITE_TAC[code_similar_def]; ALL_TAC] THEN

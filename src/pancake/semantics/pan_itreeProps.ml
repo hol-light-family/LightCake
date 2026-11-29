@@ -122,7 +122,7 @@ let comp_ffi_bind = prove
      comp_ffi fs (itree_bind t k) = comp_ffi (FST fs,SND (comp_ffi fs t)) (k r)`,
   INDUCT_TAC THEN REPEAT GEN_TAC THEN QCASES_ON "t" THEN
   TRY(RENAME1 "Vis e0 g0" THEN PAIR_CASES_ON `e0:ev`) THEN
-  SIMP[ITER; PAIR] THEN REPEAT(CASE_TAC THEN SIMP[ITER]) THEN ASM_MESON_TAC[]);;
+  SIMP[ITER; PAIR] THEN REPEAT(CASE_TAC THEN SIMP[ITER]) THEN ASM_MESON_TAC[FST]);;
 let _ = cake_add_simps [comp_ffi_bind];;
 
 let div_FUNPOW_Tau = prove
@@ -345,7 +345,7 @@ let trace_prefix_spin = prove
   MATCH_GOALSUB_ABBREV_TAC "LUNFOLD ff (SND fs,itree_spin)" THEN
   QBY "!st:B. ff (st,itree_spin) = SOME ((st,itree_spin),LNIL)"
     (GEN_TAC THEN GEN_REWRITE_TAC (LAND_CONV o RAND_CONV o RAND_CONV) [spin] THEN
-     EXPAND_TAC "ff" THEN SIMP[]) THEN
+     QUNABBREV_TAC "ff" THEN SIMP[]) THEN
   ONCE_REWRITE_TAC[LUNFOLD_BISIMULATION] THEN
   QEXISTS_TAC "\\(y1:B#((ffi_outcome+byte list)+((A)pan_result)option#(A)bstate,ev,
                     (ffi_outcome+byte list)+((A)pan_result)option#(A)bstate)itree)
@@ -399,7 +399,7 @@ let trace_prefix_bind_div = prove
                   (ffi_outcome+byte list)+((A)pan_result)option#(A)bstate)itree`] THEN
   STRIP_TAC THEN RVEQ_TAC THEN
   NAMED_CASES_ON "x2" ["r0"; "u0"; "e0 g0"] THEN TRY(PAIR_CASES_ON `e0:ev`) THEN
-  CONV_TAC(DEPTH_CONV BETA_CONV) THEN FS[] THEN REPEAT(CASE_TAC THEN RFS[]) THEN
+  CONV_TAC(DEPTH_CONV BETA_CONV) THEN FS[ABBR "ff"] THEN REPEAT(CASE_TAC THEN RFS[]) THEN
   QPAT_X_ASSUM "pan_itreeSem_div _ (Vis _ _)" MP_TAC THEN
   REWRITE_TAC[pan_itreeSem_div_def] THEN SIMP[PITRAUX_Tau_FUNPOW_Ret] THEN
   MESON_TAC[]);;
@@ -412,7 +412,7 @@ let trace_prefix0_spin = prove
   MATCH_GOALSUB_ABBREV_TAC "LUNFOLD ff (SND fs,itree_spin)" THEN
   QBY "!st:B. ff (st,itree_spin) = SOME ((st,itree_spin),LNIL)"
     (GEN_TAC THEN GEN_REWRITE_TAC (LAND_CONV o RAND_CONV o RAND_CONV) [spin] THEN
-     EXPAND_TAC "ff" THEN SIMP[]) THEN
+     QUNABBREV_TAC "ff" THEN SIMP[]) THEN
   ONCE_REWRITE_TAC[LUNFOLD_BISIMULATION] THEN
   QEXISTS_TAC "\\(y1:B#(ffi_outcome+byte list,ev,R)itree) (y2:1). SND y1 = itree_spin" THEN
   SIMP[FORALL_PAIR_THM]);;
@@ -454,13 +454,13 @@ let trace_eq_lemma = prove(CASE_TERM
   AP_TERM_TAC THEN MATCH_GOALSUB_ABBREV_TAC "itree_unfold uf t" THEN
   QBY "!u. itree_unfold uf (Tau u) = Tau (itree_unfold uf u)"
     (GEN_TAC THEN GEN_REWRITE_TAC LAND_CONV [itree_unfold] THEN
-     EXPAND_TAC "uf" THEN SIMP[]) THEN
+     QUNABBREV_TAC "uf" THEN SIMP[]) THEN
   QBY "!e g. itree_unfold uf (Vis e g) = Vis e (\\x. itree_unfold uf (g (INL x)))"
     (REPEAT GEN_TAC THEN GEN_REWRITE_TAC LAND_CONV [itree_unfold] THEN
-     EXPAND_TAC "uf" THEN SIMP[o_DEF]) THEN
+     QUNABBREV_TAC "uf" THEN SIMP[o_DEF]) THEN
   QBY "!r. ?v. itree_unfold uf (itree_Ret r) = itree_Ret v"
     (GEN_TAC THEN GEN_REWRITE_TAC (BINDER_CONV o LAND_CONV) [itree_unfold] THEN
-     EXPAND_TAC "uf" THEN SIMP[] THEN MESON_TAC[]) THEN
+     QUNABBREV_TAC "uf" THEN SIMP[] THEN MESON_TAC[]) THEN
   ONCE_REWRITE_TAC[LUNFOLD_BISIMULATION] THEN
   QEXISTS_TAC "\\y1 y2. FST y1 = FST y2 /\\ SND y1 = itree_unfold uf (SND y2)" THEN
   REWRITE_TAC[FORALL_PAIR_THM; FST; SND] THEN

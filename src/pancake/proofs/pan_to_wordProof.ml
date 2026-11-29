@@ -1125,7 +1125,7 @@ let every_inst_ok_less_crep_to_loop_compile = prove
   RULE_ASSUM_TAC(REWRITE_RULE[crep_exps_of_def; ALL; ALL_APPEND]) THEN
   REWRITE_TAC[crep_to_loop_compile_def] THEN CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
   REPEAT (PAIRARG_TAC THEN GVS[]) THEN
-  IMP_RES_TAC PTOPAUX_c2l_exp_ok THEN
+  IMP_RES_TAC_SINGLE PTOPAUX_c2l_exp_ok THEN
   REPEAT (TOP_CASE_TAC THEN
           ASM_REWRITE_TAC[every_prog_def; loop_inst_ok_def; every_prog_loop_inst_ok_nested_seq;
                           ALL; ALL_APPEND; PTOPAUX_every_prog_MAP2_Assign]) THEN

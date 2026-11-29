@@ -57,10 +57,7 @@ let EX1AUX_echo_st = get_ml_prog_state ();;
 (* write them: Cases_on t >- tac is QCASES_ON "t" THENL [tac; ALL_TAC], with *)
 (* reverse the other order; >- is THENL [t; ALL_TAC]; fs is                 *)
 (* the kit's RFS and simp its SIMP (with ARITH_LIN_ss, HOL4's arithmetic);   *)
-(* instantiate is cf_instantiate; SWAP_EXISTS_CONV is the rewrite with      *)
-(* SWAP_EXISTS_THM at the top (HOL Light has no SWAP_EXISTS_CONV);           *)
-(* unabbrev_all_tac (one abbreviation, fs') is its equation substituted     *)
-(* back and removed (the kit has no unabbrev_all_tac)                        *)
+(* instantiate is cf_instantiate                                             *)
 let echo_spec = prove
  (`cfApp_app (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list)) echo_v
      [Conv NONE []]
@@ -85,30 +82,24 @@ let echo_spec = prove
     ALL_TAC] THEN
   xapp_spec output1_stdout_spec THEN xsimpl THEN
   MATCH_GOALSUB_ABBREV_TAC "STDIO fs'" THEN
-  CONV_TAC (GEN_REWRITE_CONV I [SWAP_EXISTS_THM]) THEN QEXISTS_TAC "fs'" THEN
-  QPAT_X_ASSUM "_ = fs'" (SUBST_ALL_TAC o SYM) THEN
+  CONV_TAC SWAP_EXISTS_CONV THEN QEXISTS_TAC "fs'" THEN
+  UNABBREV_ALL_TAC THEN
   xsimpl THEN RFS[ARITH_LIN_ss] THEN
   IMP_RES_TAC STD_streams_stdout THEN
   SIMP[ARITH_LIN_ss; chr_to_str_def] THEN
   IMP_RES_TAC add_stdo_o THEN xsimpl);;
 
-(* as hello_whole_prog_spec (helloProg.ml): HOL4's qmatch_goalsub_abbrev_tac *)
-(* with the pattern fs1 = _ with numchars := _ is rejected by the kit's      *)
-(* MATCH_GOALSUB_ABBREV_TAC (the wildcard's term contains the bound fs'):    *)
-(* the abbreviation it makes, by                                             *)
-(* ABBREV_TAC; Abbr fs1 in the simp list is the abbreviation substituted     *)
-(* back and removed; MP_CANON is REWRITE_RULE[IMP_IMP] (the free variables   *)
-(* of echo_spec stay free, so that match_mp_tac leaves ?H2 as in HOL4)       *)
+(* as hello_whole_prog_spec (helloProg.ml): MP_CANON is REWRITE_RULE[IMP_IMP] *)
+(* (the free variables of echo_spec stay free, so that match_mp_tac leaves   *)
+(* ?H2 as in HOL4)                                                           *)
 let echo_whole_prog_spec = prove
  (`whole_prog_spec echo_v cl fs NONE
      ((=) (TextIOProof_add_stdo 1 "stdout" fs
              (strcat (concatWith (implode " ") (TL cl)) (implode "\n"))))`,
   RW[whole_prog_spec_def] THEN
-  ABBREV_TAC `fs1 = TextIOProof_add_stdo 1 "stdout" fs
-                      (strcat (concatWith (implode " ") (TL cl)) (implode "\n"))` THEN
+  MATCH_GOALSUB_ABBREV_TAC "fs1 = IO_fs_numchars_fupd _ _" THEN
   QEXISTS_TAC "fs1" THEN
-  QPAT_X_ASSUM "_ = fs1" (SUBST1_TAC o SYM) THEN
-  SIMP[GSYM add_stdo_with_numchars; with_same_numchars] THEN
+  SIMP[ABBR "fs1"; GSYM add_stdo_with_numchars; with_same_numchars] THEN
   MATCH_MP_TAC (REWRITE_RULE[IMP_IMP] (MATCH_MP app_wgframe echo_spec)) THEN
   xsimpl);;
 

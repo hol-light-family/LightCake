@@ -76,7 +76,7 @@ let copying_gc_gc_move_loop_ind = prove
   GEN_TAC THEN STRIP_TAC THEN QSPEC_THEN "P" MP_TAC (cake_ind "copying_gc_gc_move_loop") THEN
   REWRITE_TAC[FORALL_PAIR_THM] THEN DISCH_THEN MATCH_MP_TAC THEN
   ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
-  REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_EXISTS_TAC);;
+  REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_EXISTS_SEARCH_TAC);;
 
 let full_gc_def = cake_def
   `full_gc (roots:(A heap_address)list,heap:((A,B)heap_element)list,limit) =
@@ -197,7 +197,7 @@ let GC1AUX_gc_inv_forward = prove
   FS[heap_length_APPEND; GC1AUX_heap_length_CONS; el_length_def; FILTER_APPEND; FILTER;
      isForwardPointer_def; isDataElement_def] THEN TRY DECIDE_TAC THENL
    [MATCH_MP_TAC(REWRITE_RULE[GSYM APPEND_ASSOC; APPEND; heap_length_APPEND]
-                   gc_shared_heaps_similar_lemma) THEN ASM_EXISTS_TAC;
+                   gc_shared_heaps_similar_lemma) THEN ASM_EXISTS_SEARCH_TAC;
     REWRITE_TAC[GSYM heap_length_APPEND; heap_addresses_SNOC; ADD_CLAUSES;
                 SET_RULE `s UNION {x:num} = x INSERT s`] THEN
     MATCH_MP_TAC GC1AUX_BIJ_forward THEN ASM_REWRITE_TAC[GC1AUX_NOT_IN_heap_addresses];
@@ -209,7 +209,7 @@ let GC1AUX_gc_inv_forward = prove
     ASM_REWRITE_TAC[GC1AUX_heap_lookup_APPEND_CONS; heap_lookup_PREFIX; heap_length_APPEND;
                     LT_REFL; ARITH_RULE `~(m + n < m:num)`] THEN SIMP_NOASM[];
     (* the old entries *)
-    RES_TAC THEN ASM_EXISTS_TAC THEN CONJ_TAC THENL
+    RES_TAC THEN ASM_EXISTS_SEARCH_TAC THEN CONJ_TAC THENL
      [MATCH_MP_TAC gc_shared_heap_lookup_EXTEND THEN ASM_REWRITE_TAC[] THEN
       COND_CASES_TAC THEN REWRITE_TAC[option_INJ; heap_element_11] THEN
       MATCH_MP_TAC gc_shared_ADDR_MAP_EQ THEN REWRITE_TAC[FAPPLY_FUPDATE_THM] THEN
@@ -240,7 +240,13 @@ let copying_gc_gc_move_thm = prove
     IMP_RES_TAC heap_lookup_FLOOKUP THEN FS[flookup_thm; heap_map1_def]; ALL_TAC] THEN
   (* a data element: it is copied and a forward pointer is left behind *)
   IMP_RES_TAC heap_lookup_SPLIT THEN RVEQ_TAC THEN
-  SIMP[gc_forward_ptr_thm; heap_map1_def; GC1AUX_heap_map_forward; FAPPLY_FUPDATE_THM;
+  (* ys and d occur only on the right of GC1AUX_heap_map_forward, so as a     *)
+  (* rewrite it is only (l = r) <=> T; its instance, discharged into an       *)
+  (* assumption, has them fixed and rewrites                                  *)
+  MP_TAC(ISPECL [`ha:((A,B)heap_element)list`; `hb:((A,B)heap_element)list`;
+                 `ys:(A heap_address)list`; `l:num`; `d:B`] GC1AUX_heap_map_forward) THEN
+  DISCH_TAC THEN
+  SIMP[gc_forward_ptr_thm; heap_map1_def; FAPPLY_FUPDATE_THM;
        FDOM_FUPDATE; IN_INSERT; SUBMAP_FUPDATE_EQN; NOT_IN_heap_map;
        GC1AUX_gc_inv_forward] THEN
   MESON_TAC[REWRITE_RULE[GSYM APPEND_ASSOC; APPEND] gc_shared_isSomeDataOrForward_lemma]);;
@@ -493,7 +499,7 @@ let GC1AUX_gc_inv_closed = prove
   REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2
     (STRIP_ASSUME_TAC o MATCH_MP GC1AUX_gc_inv_final) STRIP_ASSUME_TAC) THEN
   IMP_RES_TAC GC1AUX_heap_lookup_IMP_heap_addresses THEN RES_TAC THEN RES_TAC THEN
-  FS[] THEN RFS[] THEN IMP_RES_TAC MEM_ADDR_MAP THEN RES_TAC THEN ASM_EXISTS_TAC);;
+  FS[] THEN RFS[] THEN IMP_RES_TAC MEM_ADDR_MAP THEN RES_TAC THEN ASM_EXISTS_SEARCH_TAC);;
 
 let GC1AUX_NOT_MEM_heap_expand = prove
  (`!n (xs:(A heap_address)list) l (d:B).
@@ -573,7 +579,7 @@ let full_gc_related = prove
      [STRIP_TAC THEN FIRST_X_ASSUM(SUBST1_TAC o SYM) THEN USE_THEN "final" DRULE THEN
       REWRITE_TAC[isSomeDataElement_def] THEN MESON_TAC[];
       REWRITE_TAC[isSomeDataElement_def] THEN STRIP_TAC THEN
-      IMP_RES_TAC GC1AUX_heap_lookup_IMP_heap_addresses THEN RES_TAC THEN ASM_EXISTS_TAC];
+      IMP_RES_TAC GC1AUX_heap_lookup_IMP_heap_addresses THEN RES_TAC THEN ASM_EXISTS_SEARCH_TAC];
     GEN_REWRITE_TAC LAND_CONV [GSYM heap_length_heap_filter] THEN
     MATCH_MP_TAC heap_length_heap_filter_eq THEN
     QEXISTS_TAC "heap_map1 heap3" THEN
@@ -685,5 +691,5 @@ let full_gc_IMP_isDataElement = prove
      full_gc (roots,heap,limit) = (roots1,heap1,a,T) ==> ALL isDataElement heap1`,
   REWRITE_TAC[full_gc_def] THEN REPEAT GEN_TAC THEN REPEAT PAIRARG_TAC THEN
   RW[] THEN RFS[] THEN
-  IRULE gc_move_loop_IMP_isDataElement THEN ASM_EXISTS_TAC THEN REWRITE_TAC[ALL] THEN
-  IRULE gc_move_list_IMP_isDataElement THEN ASM_EXISTS_TAC THEN REWRITE_TAC[ALL]);;
+  IRULE gc_move_loop_IMP_isDataElement THEN ASM_EXISTS_SEARCH_TAC THEN REWRITE_TAC[ALL] THEN
+  IRULE gc_move_list_IMP_isDataElement THEN ASM_EXISTS_SEARCH_TAC THEN REWRITE_TAC[ALL]);;

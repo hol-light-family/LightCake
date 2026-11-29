@@ -35,6 +35,9 @@
 (* - HOL4's PURE_FACTS_FIRST_CONV, EXTRACT_PURE_FACTS_CONV and               *)
 (*   EXTRACT_PURE_FACTS_TAC (copied from cfLetAutoLib) are only used by its  *)
 (*   proof of INIT_STORE: not needed.                                        *)
+(* The library's own uses of the kit's simplifier and tactics run under the  *)
+(* kit's cake_with_legacy_kit (the kit of release 015), as in               *)
+(* ml_translatorLib: the store theorems stay the same when the kit changes.  *)
 (* ========================================================================= *)
 
 needs "translator/ml_translatorLib.ml";;
@@ -49,7 +52,7 @@ type_invention_error := true;;
 (* Helper theorems                                                           *)
 (* ------------------------------------------------------------------------- *)
 
-let MSLIB_eval_rel_Opref = prove
+let MSLIB_eval_rel_Opref = cake_with_legacy_kit (fun () -> prove
  (`!(env:v sem_env) (s:(FFI)state) n xv.
      nsLookup (sem_env_v env) (Short n) = SOME xv ==>
      eval_rel s env (App Opref [Var (Short n)])
@@ -58,7 +61,7 @@ let MSLIB_eval_rel_Opref = prove
   REPEAT STRIP_TAC THEN REWRITE_TAC[eval_rel_def] THEN SIMP[] THEN
   MAP_EVERY EXISTS_TAC [`state_clock (s:(FFI)state)`; `state_clock (s:(FFI)state)`] THEN
   FS[evaluate_def; REVERSE; APPEND; getOpClass_def; do_app_def; store_alloc_def;
-     list_result_def; state_component_equality]);;
+     list_result_def; state_component_equality]));;
 
 (* the cells of the new store elements, one at a time (the index m of the  *)
 (* location in the heap predicate is proved equal to the position n)        *)
@@ -106,9 +109,9 @@ let MSLIB_STORE_JUNK = prove
                         `store2heap_aux (n + LENGTH (J:(v store_v)list)) l`] THEN
   ASM_REWRITE_TAC[store2heap_aux_SPLIT; SAT_GC]);;
 
-let MSLIB_STORE_COND_HEAD = prove
+let MSLIB_STORE_COND_HEAD = cake_with_legacy_kit (fun () -> prove
  (`!b (H:hprop) s. b /\ H s ==> (set_sep_cond b STAR H) s`,
-  SIMP[cf_HCOND_EXTRACT]);;
+  SIMP[cf_HCOND_EXTRACT]));;
 
 let MSLIB_STORE_END = prove
  (`!n. cf_GC (store2heap_aux n [])`,
@@ -491,6 +494,7 @@ let rec ms_store_sat_tac facts cond_tac (asl,w as g) =
 let ms_prove_valid_store_X_hprop save_th refs_manip_list rarrays_manip_list
       farrays_manip_list refs_trans_results rarrays_trans_results farrays_trans_results
       current_state state_type store_X_hprop_def store_pinv_info_opt =
+  cake_with_legacy_kit (fun () ->
   let store_hprop_const = lhs (snd (strip_forall (concl store_X_hprop_def))) in
   let state_var = mk_var ("state", state_type) in
   let refs_get_funs = map (fun (_,_,x,_,_) -> x) refs_manip_list in
@@ -533,7 +537,7 @@ let ms_prove_valid_store_X_hprop save_th refs_manip_list rarrays_manip_list
   let thm_name = "INIT_" ^ fst (dest_const (fst (strip_comb store_hprop_const))) in
   let th = if save_th then tr_save_thm thm_name th else th in
   Format.print_string ("Saved theorem __ \"" ^ thm_name ^ "\"\n");
-  th;;
+  th);;
 
 let ms_prove_exists_store_X_hprop save_th state_type store_hprop_name valid_store_X_hprop_thm =
   let store_hprop_const = mk_mconst (store_hprop_name, mk_fun_ty state_type ms_hprop_ty) in
@@ -594,22 +598,23 @@ let ms_pick_ref store_X_hprop_def loc =
     let h_eq = TRANS def (ABS state_var eq) in
     (h_eq, mk_abs (state_var, ms_mk_star_right rest), store_pred, state_var);;
 
-let ms_remove_assumption th =
+let ms_remove_assumption th = cake_with_legacy_kit (fun () ->
   let assum = fst (dest_imp (concl th)) in
-  MP th (EQT_ELIM (CAKE_SIMP_CONV [] assum));;
+  MP th (EQT_ELIM (CAKE_SIMP_CONV [] assum)));;
 
 (* |- EXN_TYPE e (Conv (SOME (ExnStamp 3)) []) if the exception e is linked *)
 (* to CakeML's Subscript by the exception invariant (HOL4: EVAL)            *)
-let ms_subscript_eval exn_ri_def exn_ri e =
+let ms_subscript_eval exn_ri_def exn_ri e = cake_with_legacy_kit (fun () ->
   let tm = list_mk_comb (exn_ri, [e; ms_Conv_Subscript]) in
   try
     let th = (REWRITE_CONV [exn_ri_def] THENC CAKE_SIMP_CONV []) tm in
     Some (EQT_ELIM th)
-  with Failure _ -> None;;
+  with Failure _ -> None);;
 
 let ms_prove_store_access_specs refs_manip_list rarrays_manip_list farrays_manip_list
       refs_locs_defs rarrays_refs_locs_defs farrays_locs_defs store_X_hprop_def
       state_type exn_ri_def store_pinv_def_opt extra_hprop =
+  cake_with_legacy_kit (fun () ->
   let exn_ri = rator (rator (lhs (snd (strip_forall (concl (hd (CONJUNCTS exn_ri_def))))))) in
   let intro_hprop th = REWRITE_RULE [GSYM store_X_hprop_def; SEP_CLAUSES] th in
   (* references *)
@@ -754,7 +759,7 @@ let ms_prove_store_access_specs refs_manip_list rarrays_manip_list farrays_manip
                                         update_def, None) loc_def in
     (a, b, c) in
   let farrays_access_thms = map prove_farray_specs (zip farrays_manip_list farrays_locs_defs) in
-  (refs_access_thms, rarrays_access_thms, farrays_access_thms);;
+  (refs_access_thms, rarrays_access_thms, farrays_access_thms));;
 
 (* ------------------------------------------------------------------------- *)
 (* The entry points (HOL4 translate_dynamic_init_fixed_store,                *)

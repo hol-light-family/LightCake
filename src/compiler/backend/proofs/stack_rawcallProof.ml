@@ -629,7 +629,14 @@ let stack_rawcallProof_comp_correct = prove
     (* If *)
     REPEAT STRIP_TAC THEN FS[STACKPROPSAUX_rc_comp_thms] THEN
     FIRST_X_ASSUM (MP_TAC o check is_src) THEN ONCE_REWRITE_TAC[stack_evaluate_def] THEN
-    SIMP(CONJUNCTS stack_case_eq_thms) THEN STRIP_TAC THEN RES_TAC THEN
+    SIMP(CONJUNCTS stack_case_eq_thms) THEN STRIP_TAC THEN
+    (* the induction hypotheses compare with SOME T and SOME F: substitute *)
+    (* the boolean of the comparison                                      *)
+    FIRST_X_ASSUM (fun th -> let c = concl th in
+      if is_var c then SUBST_ALL_TAC (EQT_INTRO th)
+      else if is_neg c && is_var (rand c) then SUBST_ALL_TAC (EQF_INTRO th)
+      else NO_TAC) THEN
+    RES_TAC THEN
     MAP_EVERY EXISTS_TAC wit' THEN STACKPROPSAUX_DROP_IHS_TAC THEN
     IMP_RES_TAC STACKPROPSAUX_rel_get THEN FS[EXISTS_BOOL_THM];
     (* Loop *)

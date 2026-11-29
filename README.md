@@ -117,15 +117,16 @@ proves (`holKernelProof_THM`) in a context that extends HOL's initial context `i
 HOL4, that context may contain axioms that the program added through the kernel; the printed
 form includes it. The statement keeps HOL4's hypothesis `prog_syntax_ok candle_code`;
 `candle_prover_semantics_strong_statement` (not in HOL4) is the same theorem without it, since
-LightCake proves the hypothesis by evaluation. `src/candle/prover/candle_prover_semantics.ml`
-proves both, as `semantics_thm` and `semantics_thm_strong`, and checks them against the
-statements in the same way.
+LightCake proves the hypothesis by evaluation (`src/translator/ml_progSyntaxOkLib.ml`).
+`src/candle/prover/candle_prover_semantics.ml` proves both, as `semantics_thm` and
+`semantics_thm_strong`, and checks them against the statements in the same way.
 
 `src/examples/` has four programs of CakeML's `examples/` directory. For each, a program file
 defines the program and proves its theorem as HOL4 does, by `basis_ffiLib`'s `prove_sem_thm`
 from the program's CF specification, and a statement file states HOL4's theorem as a term,
 loads the program file and checks the theorem against the term in the same way; the headers of
 the statement files list the notions that the statements use and the files that define them.
+A third file proves the same theorem for CakeML's official semantics (after the list below).
 Each program is the CakeML code of the whole basis library, followed by the example's
 declarations and a call of its main function. The four theorems have the same form: for any
 well-formed command line `cl` (`wfcl`: not empty, fewer than 65536 arguments, each shorter than
@@ -142,27 +143,23 @@ that times out or that has a type error does not.
 - Hello World: `src/examples/hello_semantics_statement.ml` states HOL4's `hello_semantics`
   (`helloProgScript.sml`) as `hello_semantics_statement`; `helloProg.ml` proves it as
   `hello_semantics`. The program `hello_prog` prints `Hello World!` and a newline, and the
-  final file system is `fs` with that string added to stdout. As in HOL4, the statement uses
-  `semantics_dec_list` (`src/translator/evaluate_dec.ml`), the semantics of a list of
-  declarations without the constructor checks of CakeML's official semantics `semantics_prog`
-  (`src/semantics/semantics.ml`). `src/examples/hello_semantics_prog.ml` (not in HOL4, like
-  `semantics_thm_strong`) proves `hello_semantics_prog`, the same theorem for
-  `semantics_prog`: its statement `hello_semantics_prog_statement` is checked to be
-  `hello_semantics_statement` with `semantics_prog` in place of `semantics_dec_list`, and the
-  proof shows by evaluation that `hello_prog` passes the checks (`prog_syntax_ok
-  hello_prog`), on which the two semantics agree (HOL4 takes the same step in its proof about
-  the compiled program, `helloProofScript.sml`).
+  final file system is `fs` with that string added to stdout. For the official semantics:
+  `hello_semantics_prog.ml` proves `hello_semantics_prog`, with the statement
+  `hello_semantics_prog_statement`.
 - echo: `echo_semantics_statement.ml` states HOL4's `echo_semantics` (`echoProgScript.sml`)
   as `echo_semantics_statement`, proved in `echoProg.ml` as `echo_semantics`: `echo_prog`
   prints its arguments (`TL cl`, the command line without the program name) separated by
   single spaces and then a newline, and the final file system is `fs` with that string added
-  to stdout.
+  to stdout. For the official semantics: `echo_semantics_prog.ml` proves
+  `echo_semantics_prog`, with the statement `echo_semantics_prog_statement`.
 - cat: `cat_semantics_thm_statement.ml` states HOL4's `cat_semantics_thm`
   (`catProgScript.sml`) as `cat_semantics_thm_statement`, proved in `catProg.ml` as
   `cat_semantics_thm`. It also assumes, as HOL4's, that every argument is the name of a file
   of `fs` (`inFS_fname`) and that `fs` has a free file descriptor; `cat_prog` prints the
   contents of these files in order, and the final file system is `fs` with their
-  concatenation (`catfiles_string fs (TL cl)`) added to stdout.
+  concatenation (`catfiles_string fs (TL cl)`) added to stdout. For the official semantics:
+  `cat_semantics_prog.ml` proves `cat_semantics_prog` (named like the others, without the
+  `_thm` of HOL4's name), with the statement `cat_semantics_prog_statement`.
 - wordcount: `wordcount_semantics_statement.ml` states HOL4's `wordcount_semantics`
   (`wordcountProgScript.sml`) as `wordcount_semantics_statement`, proved in
   `wordcountProg.ml` as `wordcount_semantics`. Its extra hypothesis `wordcount_precond cl fs
@@ -172,7 +169,22 @@ that times out or that has a type error does not.
   of it, and `fs'` is `fs` with stdin read to its end. `wordcount_prog` prints the number of
   words of `contents` (its maximal runs of non-space characters) and its number of lines (a
   last line without a newline counts too), in decimal, separated by a space and followed by a
-  newline, and the final file system is `fs'` with that string added to stdout.
+  newline, and the final file system is `fs'` with that string added to stdout. For the
+  official semantics: `wordcount_semantics_prog.ml` proves `wordcount_semantics_prog`, with
+  the statement `wordcount_semantics_prog_statement`.
+
+As in HOL4, the four statements use `semantics_dec_list` (`src/translator/evaluate_dec.ml`), the
+semantics of a list of declarations without the constructor checks of CakeML's official
+semantics `semantics_prog` (`src/semantics/semantics.ml`). The four files
+`src/examples/*_semantics_prog.ml` (not in HOL4, like `semantics_thm_strong`) prove the same
+theorems for `semantics_prog`. In each, the statement of the corollary (for example
+`echo_semantics_prog_statement`) is checked to be the statement of the program's theorem
+(`echo_semantics_statement`) with `semantics_prog` in place of `semantics_dec_list`; the proof
+shows by evaluation that the program passes the checks (`prog_syntax_ok echo_prog`, with
+`src/translator/ml_progSyntaxOkLib.ml`), on which the two semantics agree, and the file checks
+the corollary against its statement in the same way. HOL4 takes the same step in its proofs
+about the compiled programs (`helloProofScript.sml`, `echoProofScript.sml`,
+`catProofScript.sml` and `wordcountProofScript.sml`).
 
 Not ported, because they need parts of CakeML outside the port: the entry points of
 `compiler.ml` that choose the target machine from the command line (`parse_target_64/32`,
@@ -238,7 +250,7 @@ program, is ported), the proof scripts `ArrayProof`, `HashtableProof` and `ListP
 | `src/candle/standard/syntax/` | `holAxiomsSyntax`, `holBoolSyntax`, `holConservative`, `holSyntax`, `holSyntaxExtra`, `holSyntaxExtra_p1`, `holSyntaxExtra_p2`, `holSyntaxExtra_p3`, `holSyntaxExtra_p4`, `holSyntaxExtra_p5`, `holSyntaxExtra_p6`, `holSyntaxExtra_p7`, `holSyntaxExtra_p8` |
 | `src/candle/standard/syntax/little_theories/` | `littleTheoriesSyntax`, `littleTheoriesSyntaxNewSystem`, `littleTheoriesSyntaxOldSystem`, `littleTheoriesSyntaxOldSystem_p1`, `littleTheoriesSyntaxOldSystem_p2`, `littleTheoriesSyntaxOldSystem_p3`, `littleTheoriesSyntaxOldSystem_p4`, `littleTheoriesSyntaxOldSystem_p5`, `littleTheoriesSyntaxOldSystem_p6`, `littleTheoriesSyntaxOldSystem_p7` |
 | `src/candle/standard/semantics/` | `candle_logic_statement`, `holAxioms`, `holBool`, `holConsistency`, `holExtension`, `holLightConsistency`, `holSemantics`, `holSemanticsExtra`, `holSoundness` |
-| `src/translator/` | `evaluate_dec`, `ml_optimise`, `ml_parseLib`, `ml_prog`, `ml_progLib`, `ml_translator`, `ml_translatorLib`, `ml_translatorSyntax`, `std_prelude` |
+| `src/translator/` | `evaluate_dec`, `ml_optimise`, `ml_parseLib`, `ml_prog`, `ml_progLib`, `ml_progSyntaxOkLib`, `ml_translator`, `ml_translatorLib`, `ml_translatorSyntax`, `std_prelude` |
 | `src/translator/monadic/` | `cfMonad`, `ml_monadStore`, `ml_monadStoreLib`, `ml_monad_translator`, `ml_monad_translatorBase`, `ml_monad_translatorLib`, `ml_monad_translator_interfaceLib` |
 | `src/characteristic/` | `cf`, `cfApp`, `cfAppLib`, `cfAppSyntax`, `cfComputeLib`, `cfDiv`, `cfFFIType`, `cfHeaps`, `cfHeapsBase`, `cfHeapsBaseLib`, `cfHeapsBaseSyntax`, `cfHeapsLib`, `cfHol4TermOrder`, `cfLetAuto`, `cfLetAutoLib`, `cfMain`, `cfNormalise`, `cfStore`, `cfSyntax`, `cfTactics`, `cfTacticsBaseLib`, `cfTacticsLib`, `cf_p1`, `cf_p2`, `cf_p3`, `cf_p4`, `eqSolveRewriteLib`, `evarsConseqConvLib`, `xcf`, `xcf_lib` |
 | `src/compiler/printing/` | `typeDecToPP` |
@@ -247,7 +259,7 @@ program, is ported), the proof scripts `ArrayProof`, `HashtableProof` and `ListP
 | `src/candle/standard/ml_kernel/` | `ml_hol_kernel_funsProg`, `print_thm`, `runtime_check`, `runtime_checkLib` |
 | `src/candle/prover/compute/` | `compute`, `computeProof`, `compute_eval`, `compute_evalProof`, `compute_exec`, `compute_execProof`, `compute_syntax`, `compute_syntaxProof` |
 | `src/candle/prover/` | `ast_extras`, `candle_basis_evaluate`, `candle_kernelProg`, `candle_kernel_funs`, `candle_kernel_perms`, `candle_kernel_vals`, `candle_prover_evaluate`, `candle_prover_inv`, `candle_prover_semantics`, `candle_prover_statement`, `perms` |
-| `src/examples/` | `catProg`, `cat_semantics_thm_statement`, `echoProg`, `echo_semantics_statement`, `helloProg`, `hello_semantics_prog`, `hello_semantics_statement`, `splitwords`, `wordcountProg`, `wordcount_semantics_statement` |
+| `src/examples/` | `catProg`, `cat_semantics_prog`, `cat_semantics_thm_statement`, `echoProg`, `echo_semantics_prog`, `echo_semantics_statement`, `helloProg`, `hello_semantics_prog`, `hello_semantics_statement`, `splitwords`, `wordcountProg`, `wordcount_semantics_prog`, `wordcount_semantics_statement` |
 
 The numbers of files, lines and theorems are in `doc/contents.tsv`. Everything loads in one
 fresh HOL Light session with no axioms beyond HOL Light's three (`check.ml` shows it).
@@ -271,14 +283,15 @@ statements of `compile_correct_statement.ml`; `HEADLINE_AG32 true`, `HEADLINE_PA
 `HEADLINE_CANDLE true` and `HEADLINE_CANDLE_PROVER true`: the same for
 `ag32_compile_correct_statement.ml`, `pan_to_target_statement.ml`, `candle_logic_statement.ml`
 and `candle_prover_statement.ml`; `HEADLINE_HELLO true`, `HEADLINE_ECHO true`,
-`HEADLINE_CAT true` and `HEADLINE_WORDCOUNT true`: the same for the statement files of
-`src/examples/`, `hello_semantics_prog.ml` included) and ends with `CHECK_OK`. Everything
-loads in one HOL Light session; `check.ml` was run this way with two versions of HOL Light:
+`HEADLINE_CAT true` and `HEADLINE_WORDCOUNT true`: the same for each example's theorem and
+its corollary for `semantics_prog`, against the statement files of `src/examples/` and the
+files `*_semantics_prog.ml`) and ends with `CHECK_OK`. Everything loads in one HOL Light
+session; `check.ml` was run this way with two versions of HOL Light:
 
 | HOL Light | time of `check.ml` |
 |---|---|
-| commit `1cd9471` of jrh13/hol-light (master, 26 November 2026) | 2.7 hours |
-| commit `e18b839` of jargh/hol-light-dev (pull request #219 of jrh13/hol-light: no uses of `genvar` in the core and its libraries) | 2.7 hours |
+| commit `1cd9471` of jrh13/hol-light (master, 26 November 2026) | 2.8 hours |
+| commit `e18b839` of jargh/hol-light-dev (pull request #219 of jrh13/hol-light: no uses of `genvar` in the core and its libraries) | 2.8 hours |
 
 After `loadt "src/prelude.ml";;` any single
 file can be loaded on its own with `needs`, for example `needs "semantics/namespace.ml";;`
@@ -347,13 +360,26 @@ compiles HOL4-style `match` expressions.
 - **Tactics.** HOL4-style tactics over a project simpset: `SIMP`, `FS`, `GVS`, `RW`,
   `CASES_ON`, `TOP_CASE_TAC`, `EVERY_CASE_TAC`, `INDUCT_ON`, `DRULE`, `IRULE`,
   `IMP_RES_TAC`, `PAIRARG_TAC`, ... so that a HOL4 proof can usually be followed step by step.
+  They behave as HOL4's: the simplifier uses the assumptions (newest first), the listed
+  theorems and the simpset in HOL4's order, makes rewrites from theorems as HOL4's does, and
+  its default simpset has HOL4's arithmetic rewrites; `DRULE`, `IMP_RES_TAC`, `RES_TAC`,
+  `ASM_EXISTS_TAC`, `IRULE_AT`, the renaming tactics and the abbreviations (HOL4's
+  `Abbrev (v = t)`) follow HOL4's code. The kit's behaviour of update 015 is kept as a legacy
+  mode, `cake_with_legacy_kit`: the translator's internal proofs, the kit's own automation (for
+  example the termination and induction proofs of definitions) and four rules whose results
+  are stored as theorems (such as `do_app_cases`) run in it, so that the theorems they make
+  (the translator's certificates and definitions among them) are the same as with update
+  015's kit. `doc/CONVENTIONS.md` lists the tactics with their HOL4 names and the differences
+  from HOL4 that a porter must know.
 - **Names.** One global namespace and no overloading: constants of the backend intermediate
   languages carry the language as a prefix (`clos_`, `bvl_`, `bvi_`, `data_`, `wl_` for
   wordLang, `stack_`, `lab_`, ...), other clashes and constants with short or common-word
   names the theory name (`sptree_union`, `misc_the`, `peg_nt`; since update 012 also in the HOL4
   library layer). `doc/names.tsv` maps every HOL4 type, constructor, constant, field and theorem of
   the closure to its HOL Light name; `doc/library_renames.tsv` lists the HOL4 library names that
-  had to change. OCaml-level names do not clash with HOL Light's either (see the previous
+  had to change (for example the theorems `arithmetic_MAX_LE` and `list_TAKE_TAKE_MIN` of
+  `src/hol4/`, HOL4's `MAX_LE` and `TAKE_TAKE_MIN`, whose names lemmas of `word_to_stackProof`
+  have). OCaml-level names do not clash with HOL Light's either (see the previous
   section).
   HOL4 library notions that HOL Light already has use HOL Light's constants (`EVERY` is `ALL`,
   `LIST_REL` is `ALL2`, `set` is `set_of_list`, `FUNPOW f n x` is `ITER n f x`, `measure` is
@@ -397,7 +423,8 @@ compiles HOL4-style `match` expressions.
                           printing
     src/hol4/             the HOL4 library theories CakeML uses
     src/<CakeML path>/    the CakeML theories, at the paths of the CakeML sources
-    src/examples/         four example programs of CakeML's examples/ and their statements
+    src/examples/         four example programs of CakeML's examples/, their statements and
+                          the corollaries for semantics_prog
     doc/                  conventions, the naming tables, contents
 
 ## Credits and licence

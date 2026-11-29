@@ -8,17 +8,15 @@
 (* HOL4's xcf "tabulate" st is xcf_with_def with their definitions.         *)
 (* Vocabulary: GENLIST is list_of_seq, FUNPOW f n is ITER n f, ++ APPEND,    *)
 (* NUM ml_NUM, BOOL ml_BOOL, & and cond set_sep_cond, * STAR.                *)
-(* HOL Light steps where HOL4's have no kit counterpart (commented):         *)
+(* Local HOL Light steps for HOL4's (commented; the kit also has HOL4's      *)
+(* tactics QINDUCT_ON_TERM and COOPER_TAC for the first two):                *)
 (* - Induct_on `m - n` (a term): CFT2AUX_INDUCT_ON_TERM, HOL4's primInduct  *)
 (*   for a term (v = m - n chosen, m and n generalised, induction on v);     *)
 (* - intLib.COOPER_TAC on &n >= &m and on the ml_INT facts: the casts        *)
 (*   rewritten to num (INT_OF_NUM_ADD, _GE, _LE, _LT, _GT, _EQ), then         *)
 (*   ASM_ARITH_TAC;                                                          *)
-(* - HOL4's simp reduces GENLIST f 0, the kit's simpset does not reduce      *)
-(*   list_of_seq f 0: list_of_seq is given;                                  *)
-(* - before rename1: CFT2AUX_CLEAN_ASM_TAC (the kit's RENAME treats the      *)
-(*   variables of the assumptions' hidden hypotheses as fixed, and Cases_on *)
-(*   m leaves m = SUC n there).                                              *)
+(* - HOL4's simp reduces GENLIST f 0, as the kit's simpset reduces           *)
+(*   list_of_seq f 0; list_of_seq is also given.                             *)
 (* Both specifications are registered for xapp (cf_save_spec, HOL4's theory *)
 (* and names).                                                               *)
 (* ========================================================================= *)
@@ -44,13 +42,6 @@ let CFT2AUX_INDUCT_ON_TERM (m:term) : tactic = fun (asl,c as g) ->
    MAP_EVERY (fun v -> SPEC_TAC (v,v)) mfrees THEN
    SPEC_TAC (newvar, newvar) THEN
    INDUCT_TAC) g;;
-
-(* the assumptions as plain ASSUMEs (their theorems put back by PROVE_HYP in *)
-(* the justification), so that the kit's RENAME sees HOL4's free variables  *)
-let CFT2AUX_CLEAN_ASM_TAC : tactic = fun (asl,w) ->
-  let asl' = map (fun (l,th) -> (l, ASSUME (concl th))) asl in
-  (null_meta, [asl',w],
-   fun i ths -> itlist (fun (_,a) th -> PROVE_HYP (INSTANTIATE_ALL i a) th) asl (hd ths));;
 
 (* HOL4 intLib.COOPER_TAC on the goals of the integer comparisons here *)
 let CFT2AUX_COOPER_TAC : tactic =
@@ -89,7 +80,7 @@ let tabulate_aux_inv_spec = prove
   (* `v = m - n` by decide_tac \\ qpat_x_assum`SUC v = _`(assume_tac o SYM) \\    *)
   (* rw[] \\ fs[GENLIST_CONS,FUNPOW_SUC_PLUS]                                     *)
   xif THEN GVS[ARITH_LIN_ss] THEN QCASES_ON "m" THEN RFS[ARITH_LIN_ss] THEN
-  CFT2AUX_CLEAN_ASM_TAC THEN RENAME1 "SUC v = SUC m - n" THEN
+  RENAME1 "SUC v = SUC m - n" THEN
   QBY "v = m - n" DECIDE_TAC THEN
   QPAT_X_ASSUM "SUC v = _" (ASSUME_TAC o SYM) THEN
   RW[] THEN RFS[ARITH_LIN_ss; GENLIST_CONS; FUNPOW_SUC_PLUS] THEN

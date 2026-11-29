@@ -1007,3 +1007,6 @@ vsub_v	vsub_v	constant	NAME_v	UnsafeProg	translate vsub_def (fname vsub)	-	uniqu
 vsub_v_def	vsub_v_def	theorem	NAME_v_def	UnsafeProg	translate vsub_def (fname vsub)	-	unique
 vsub_v_thm	vsub_v_thm	theorem	NAME_v_thm	UnsafeProg	translate vsub_def (fname vsub)	-	unique
 hello_semantics_prog_statement	hello_semantics_prog_statement	value	statement term (OCaml value)	hello_semantics_prog	statement of the corollary hello_semantics_prog (src/examples/hello_semantics_prog.ml; LightCake addition, user decision 2026-11-28)	-	unique
+echo_semantics_prog_statement	echo_semantics_prog_statement	value	statement term (OCaml value)	echo_semantics_prog	statement of the corollary echo_semantics_prog (src/examples/echo_semantics_prog.ml; LightCake addition, user decision 2026-11-28)	-	unique
+cat_semantics_prog_statement	cat_semantics_prog_statement	value	statement term (OCaml value)	cat_semantics_prog	statement of the corollary cat_semantics_prog (src/examples/cat_semantics_prog.ml; LightCake addition, user decision 2026-11-28)	-	unique
+wordcount_semantics_prog_statement	wordcount_semantics_prog_statement	value	statement term (OCaml value)	wordcount_semantics_prog	statement of the corollary wordcount_semantics_prog (src/examples/wordcount_semantics_prog.ml; LightCake addition, user decision 2026-11-28)	-	unique

@@ -8,7 +8,7 @@
 (* exists; here cake_instantiate_casewise_recursion,                         *)
 (* cake_pure_prove_recursive_function_exists and                             *)
 (* cake_prove_general_recursive_function_exists, which leave HOL Light's     *)
-(* functions of those names as they are, since 2026-11-25), copied with one  *)
+(* functions of those names as they are), copied with one                    *)
 (* change: the admissibility analysis also uses                              *)
 (* ADMISSIBLE_COND for a conditional that is not in tail position (for       *)
 (* example inside the arm of a match), so the condition becomes part of the  *)
@@ -486,8 +486,7 @@ let cake_instantiate_casewise_recursion,
   (* matching of the rules (CAKE_ADMISSIBLE_LAMBDA), and the condition was   *)
   (* left as a termination condition that cannot be proved; such binders    *)
   (* are renamed apart (HOL4's TFL handles these calls).  Only where no     *)
-  (* other step applies, so other definitions are as before.  Since          *)
-  (* 2026-11-22.                                                             *)
+  (* other step applies, so other definitions are as before.                 *)
   let UNCLASH_TAC (asl,w as gl) =
     let had,args = strip_comb w in
     if not(is_const had) then failwith "UNCLASH_TAC" else

@@ -3,7 +3,7 @@
 (* library theory of CakeML v3479), the part that basis/pure/mlratScript.sml *)
 (* and basis/RatProgScript.sml use, with HOL4's names and statements.        *)
 (*                                                                           *)
-(* Construction (differs from HOL4's; decision D6 of 2026-11-23).  HOL4      *)
+(* Construction (differs from HOL4's; decision D6, doc/CONVENTIONS.md). HOL4 *)
 (* builds rat as a quotient of fracTheory's fractions (pairs of an integer   *)
 (* and a positive integer, identified by cross-multiplication), on frac,     *)
 (* intExtension and primeFactor (about 5.8K lines).  Here rat is the subtype *)

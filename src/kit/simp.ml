@@ -13,24 +13,36 @@
 (*   VAR_EQ_TAC HOL4 rveq: substitute away one assumption var = t / t = var. *)
 (*   RFS thl    FS in the other order: newest first, with the newer ones    *)
 (*              (this is the order of HOL4's fs; FS has the order of rfs).  *)
+(*   GS thl     HOL4 gs[thl]: GVS without the elimination of variables.     *)
 (*   DECIDE_TAC HOL4 decide_tac: ARITH_TAC with the arithmetic assumptions. *)
-(*   ARITH_ss   a marker for the lists above: arithmetic (HOL4 ARITH_ss).   *)
+(*   COOPER_TAC HOL4 intLib.COOPER_TAC (quantifier-free goals).             *)
+(*   ARITH_ss   a marker for the lists above: arithmetic (HOL4 ARITH_ss);   *)
+(*              more markers: ARITH_LIN_ss, NOT_ss, ONCE th, CONGR th,       *)
+(*              SIMPL t, SIMPR t, LIST_EQ_ss, ELIM_UNCURRY,                  *)
+(*              RECORD_SELFID_ss (below).                                    *)
+(*   bool_ss, std_ss, arith_ss, list_ss (), srw_ss (), SQI_ss: HOL4's named *)
+(*              simpsets, for CAKE_SIMPLIFY_CONV ss thl and SIMP_TAC_SS,     *)
+(*              ASM_SIMP_TAC_SS, FULL_SIMP_TAC_SS, REV_FULL_SIMP_TAC_SS.     *)
 (* Their simplifier strategy is HOL Light's TOP_DEPTH_SQCONV without the    *)
 (* second pass over a combination after a complete congruence step (below);*)
 (* HOL Light's own SIMP_CONV, SIMP_TAC, ASM_SIMP_TAC, ... are unchanged.    *)
 (* The project simpset (HOL4's srw_ss) holds the case equations,             *)
 (* distinctness and injectivity of every registered datatype, the record     *)
 (* theorems, and whatever cake_add_simps registers.                         *)
+(* The behaviour follows HOL4's simplifier (HOL4 mode, marked so below);    *)
+(* cake_with_legacy_kit f runs f with the kit of release 015 (the legacy    *)
+(* switch, next section).                                                    *)
 (* ========================================================================= *)
 
-(* KITNEW lines (kit_new_log := true): the places where a tactic extended *)
-(* on 2026-11-18 behaves differently from before (for the full-load checks) *)
+(* KITNEW lines (kit_new_log := true): the places where an extended        *)
+(* tactic behaves differently from its earlier form (for the full-load     *)
+(* checks)                                                                 *)
 
 let kit_new_log = ref false;;
 let kit_note (s:string) = if !kit_new_log then Format.print_string ("KITNEW "^s^"\n");;
 
-(* KITDIFF lines (kit_check := true, for the full-load checks of changes    *)
-(* made on 2026-11-20): where a changed tactic would give a different       *)
+(* KITDIFF lines (kit_check := true, for the full-load checks of changes): *)
+(* where a changed tactic would give a different                           *)
 (* result, the old and the new result are both computed, a KITDIFF line is *)
 (* printed when they differ, and the old one is used, so that a full load   *)
 (* in check mode tells which proofs a change would affect                   *)
@@ -56,6 +68,95 @@ let kit_check_both (name:string) (eq:'a -> 'a -> bool) (old:unit -> 'a) (new_:un
   let r_new = (try Kit_ok (new_ ()) with e -> Kit_exn e) in
   kit_check_results name eq r_old r_new;;
 
+(* ------------------------------------------------------------------------- *)
+(* The legacy switch.  The kit's simplification follows HOL4's simplifier in *)
+(* the points listed in doc/CONVENTIONS.md, Proofs (the order of the         *)
+(* rewrites, ONCE, HOL4's rewrite maker, the default simpset, the strips,   *)
+(* the orientation of variable equations, clean assumptions, protected      *)
+(* abbreviations); kit_hol4_mode () is true then.  Inside                   *)
+(* cake_with_legacy_kit f the whole kit (also its tactics) behaves as in    *)
+(* release 015: the simplifier of release 015, kept for the translator's    *)
+(* internal simplifications and for the few top-level rules whose stored    *)
+(* statements depend on the simplifier (do_app_cases and the like).  The    *)
+(* switch is read when a tactic or conversion runs, never when it is made.  *)
+(* ------------------------------------------------------------------------- *)
+
+let kit_legacy_mode = ref false;;
+
+let kit_hol4_mode () = not !kit_legacy_mode;;
+
+let cake_with_legacy_kit (f:unit -> 'a) : 'a =
+  let old = !kit_legacy_mode in
+  kit_legacy_mode := true;
+  try let r = f () in kit_legacy_mode := old; r
+  with e -> (kit_legacy_mode := old; raise e);;
+
+(* A diagnostic: one HOL4 behaviour switched off, to find the change that a *)
+(* proof depends on: cake_with_hol4_off ["N04"] f runs f with all but the   *)
+(* listed ones.  The names (doc/CONVENTIONS.md, Proofs) of the items       *)
+(* of the simplifier are:  S01b (order of rewrites), S02b, S03 (ONCE), S04, *)
+(* S05b (flipped iffs), S06 (rules as (l = r) <=> T), S07 (unwinding),     *)
+(* S09a, S09c, S09d, S09e, S09g (the default simpset's additions), S10a    *)
+(* (literal injectivity), CL1b (CHR numerals), A01 (ARITH_ss), A05b (the  *)
+(* arithmetic rewrites), X01 (strips), N04 (variable equations in GVS, GS  *)
+(* and RW), N04r (in HOL4_RVEQ_TAC and HOL4_VAR_EQ_TAC), H01c              *)
+(* (clean assumptions), R05b (protected abbreviations).                    *)
+
+let kit_hol4_off = ref ([] : string list);;
+
+let kit_hol4 (id:string) : bool =
+  not !kit_legacy_mode && (!kit_hol4_off = [] || not (mem id !kit_hol4_off));;
+
+let cake_with_hol4_off (ids:string list) (f:unit -> 'a) : 'a =
+  let old = !kit_hol4_off in
+  kit_hol4_off := sort (<) (setify (ids @ old));
+  try let r = f () in kit_hol4_off := old; r
+  with e -> (kit_hol4_off := old; raise e);;
+
+(* Constants that are defined after the kit (hol4/string4.ml's CHR,         *)
+(* hol4/basic.ml's Abbrev): whether one exists yet (once it does, the      *)
+(* answer is kept), and its definition |- !x. c x = t, taken from the      *)
+(* kernel's list of definitions when first needed.                         *)
+
+let kit_const_exists =
+  let known = ref ([]:string list) in
+  fun (c:string) ->
+    mem c !known ||
+    (cake_ptab_sync ();
+     if Hashtbl.mem cake_ptab_consts c then (known := c :: !known; true) else false);;
+
+let kit_lazy_def (c:string) : unit -> thm =
+  let memo = ref None in
+  fun () ->
+    match !memo with
+      Some th -> th
+    | None ->
+        let d = try find (fun th -> try fst(dest_const(lhs(concl th))) = c
+                                    with Failure _ -> false) (definitions())
+                with Failure _ -> failwith ("kit_lazy_def: no definition of " ^ c) in
+        let v,_ = dest_abs (rhs (concl d)) in
+        let th = GEN v (CONV_RULE (RAND_CONV BETA_CONV) (AP_THM d v)) in
+        memo := Some th; th;;
+
+(* HOL4's Abbrev (markerTheory, hol4/basic.ml marker_Abbrev_def): the       *)
+(* abbreviation tactics assume Abbrev (v = t) (see the simplifier below)    *)
+
+let kit_abbrev_def : unit -> thm = kit_lazy_def "Abbrev";;
+
+let kit_is_abbrev (tm:term) : bool =
+  match tm with
+    Comb(Const("Abbrev",_),_) -> true
+  | _ -> false;;
+
+(* |- v = t  to  |- Abbrev (v = t), and |- Abbrev p  to  |- p *)
+let kit_mk_abbrev (th:thm) : thm =
+  EQ_MP (SYM (SPEC (concl th) (kit_abbrev_def ()))) th;;
+
+let kit_dest_abbrev (th:thm) : thm =
+  let c = concl th in
+  if not (kit_is_abbrev c) then failwith "kit_dest_abbrev: not an Abbrev" else
+  EQ_MP (SPEC (rand c) (kit_abbrev_def ())) th;;
+
 (* The rewrite maker of the kit's simpsets: HOL Light's mk_rewrites, except *)
 (* that no rewrite has a bare variable as its left side (one not free in    *)
 (* the hypotheses, so a pattern that matches every term of its type), as in *)
@@ -65,7 +166,8 @@ let kit_check_both (name:string) (eq:'a -> 'a -> bool) (old:unit -> 'a) (new_:un
 (* !x y. .. /\ f x = f y ==> x = y) is used as (x = t) <=> T.  HOL Light's  *)
 (* mk_rewrites makes b <=> T, b <=> F and x = t of them, which the          *)
 (* simplifier tries at every subterm of the type, proving the condition    *)
-(* each time (FS ran for minutes on such assumptions).  Since 2026-11-18.  *)
+(* each time (FS ran for minutes on such assumptions).  The rewrite maker  *)
+(* of release 015 (the legacy mode's; HOL4 mode: kit_hol4_mk_rewrites).    *)
 
 let kit_mk_rewrites =
   let mk = mk_rewrites true in
@@ -89,6 +191,188 @@ let kit_mk_rewrites =
 (* HOL4's default simpsets have no SATISFY_ss: drop the satisfy_prover of HOL Light's basic_ss *)
 let cake_basic_ss thl =
   let Simpset(n,p,_,_) = basic_ss thl in Simpset(n,p,[],kit_mk_rewrites);;
+
+(* ------------------------------------------------------------------------- *)
+(* Character literals (HOL4 mode).  HOL4 writes every character as CHR n;    *)
+(* HOL Light's parser, and so the programs of the port, write the literals   *)
+(* ASCII b7 .. b0.  The default simpset puts CHR numerals into that form     *)
+(* (CAKE_CHR_CONV: CHR n, n a numeral, to its literal; also in every theorem *)
+(* made into rewrites, see below) and decides equations of literals          *)
+(* (injectivity "char"), so that [simp] lemmas stated with CHR 10 apply to   *)
+(* the goals of program code, and character and string literals compare.    *)
+(* (translator/ml_parseLib.ml's MLP_CHR_CONV is the same conversion.)       *)
+(* ------------------------------------------------------------------------- *)
+
+let kit_chr_def : unit -> thm = kit_lazy_def "CHR";;
+
+let CAKE_CHR_CONV : conv =
+  let memo = Hashtbl.create 256 in
+  fun tm ->
+    match tm with
+      Comb(Const("CHR",_),n) when is_numeral n ->
+        let k = string_of_num (dest_numeral n) in
+        (try Hashtbl.find memo k with Not_found ->
+           let th = (REWR_CONV (kit_chr_def ()) THENC NUM_REDUCE_CONV) tm in
+           Hashtbl.replace memo k th; th)
+    | _ -> failwith "CAKE_CHR_CONV";;
+
+let kit_has_chr_numeral (tm:term) : bool =
+  can (find_term (fun t -> match t with
+                             Comb(Const("CHR",_),n) -> is_numeral n
+                           | _ -> false)) tm;;
+
+(* the CHR numerals of a theorem's conclusion as literals *)
+let kit_chr_norm (th:thm) : thm =
+  if kit_const_exists "CHR" && kit_has_chr_numeral (concl th)
+  then CONV_RULE (ONCE_DEPTH_CONV CAKE_CHR_CONV) th else th;;
+
+(* ------------------------------------------------------------------------- *)
+(* The rewrite maker of HOL4 mode: HOL4's IMP_EQ_CANON (simp/src/            *)
+(* Cond_rewr.sml) on HOL Light's way of splitting a theorem (mk_rewrites:    *)
+(* quantifiers stripped, conjunctions split, the antecedents collected into *)
+(* one condition whose own variables are existentially quantified).  The    *)
+(* leaves:                                                                   *)
+(*  - l = r with l occurring in r (a looping rewrite): (l = r) <=> T and     *)
+(*    (r = l) <=> T (HOL Light enters its EQT form under the key l, where it *)
+(*    never applies, so an assumption l = r did not prove a goal l = r);    *)
+(*  - l = r with a variable of r that is neither in l nor free in the        *)
+(*    hypotheses of the theorem, or with l a boolean variable: (l = r) <=> T *)
+(*    (HOL4's rewrites with existential variables);                         *)
+(*  - l = r with l a variable of another type, not free in the hypotheses:  *)
+(*    (l = r) <=> T, as before in the kit (HOL4 keeps l = r, a rewrite of    *)
+(*    every term of the type; values of type :1 are rewritten to one by a   *)
+(*    conversion instead, below);                                            *)
+(*  - otherwise l = r.  An iff (a = b) <=> p, also one of the forms <=> T    *)
+(*    above, is used flipped too, (b = a) <=> p, unless p is an equation     *)
+(*    other than one between a variable and a constant (HOL4's flip_eqp);    *)
+(*  - ~(a = b) gives (a = b) <=> F and (b = a) <=> F (as HOL Light), ~t      *)
+(*    gives t <=> F, a boolean variable b or ~b (not free in the             *)
+(*    hypotheses) and T give nothing, any other t gives t <=> T;             *)
+(*  - Abbrev (v = t) (HOL4's protected abbreviation) gives the folding       *)
+(*    rewrite t = v, and b = v x for t = \x. b (Cond_rewr.sml's Abbrev case);*)
+(*    an Abbrev of anything else gives nothing.                              *)
+(* For ONCE th (a bounded rewrite in HOL4) the loop and left-side checks are *)
+(* not made.  The CHR numerals of the theorem are put into literal form     *)
+(* first.                                                                    *)
+(* ------------------------------------------------------------------------- *)
+
+let kit_hol4_mk_rewrites =
+  let IMP_CONJ_CONV = REWR_CONV(ITAUT `p ==> q ==> r <=> p /\ q ==> r`)
+  and IMP_EXISTS_RULE =
+    let cnv = REWR_CONV(ITAUT `(!x:A. P x ==> Q) <=> (?x:A. P x) ==> Q`) in
+    fun v th -> CONV_RULE cnv (GEN v th) in
+  (* HOL Light's collect_condition (simp.ml, mk_rewrites) *)
+  let collect_condition oldhyps th =
+    let conds = subtract (hyp th) oldhyps in
+    if conds = [] then th else
+    let jth = itlist DISCH conds th in
+    let kth = CONV_RULE (REPEATC IMP_CONJ_CONV) jth in
+    let cond,eqn = dest_imp(concl kth) in
+    let fvs = subtract (subtract (frees cond) (frees eqn)) (freesl oldhyps) in
+    itlist IMP_EXISTS_RULE fvs kth in
+  let tt = `T` and ff = `F` in
+  (* HOL4's 0 is a constant; its other numerals are not (nor are HOL Light's) *)
+  let zero_tm = `0` in
+  let is_cnst t = is_const t || t = zero_tm in
+  let simple_rhs t =
+    not (is_eq t) ||
+    (let l,r = dest_eq t in (is_var l && is_cnst r) || (is_cnst l && is_var r)) in
+  let flip_rule = CONV_RULE (LAND_CONV (REWR_CONV EQ_SYM_EQ)) in
+  let rec funeq_conv t =
+    if is_abs (rhs t) then
+      (REWR_CONV FUN_EQ_THM THENC BINDER_CONV (RAND_CONV BETA_CONV THENC funeq_conv)) t
+    else REWR_CONV EQ_SYM_EQ t in
+  fun (bounded:bool) th sofar ->
+    (* the items (all on in HOL4 mode; cake_with_hol4_off for diagnosis):   *)
+    (* with S05b, S06, R05b and CL1b off this is release 015's maker        *)
+    let s05 = kit_hol4 "S05b" and s06 = kit_hol4 "S06" and r05 = kit_hol4 "R05b" in
+    let rec eq_leaf oldhyps hfv th sofar =
+      let collect = collect_condition oldhyps in
+      let l,r = dest_eq (concl th) in
+      if s06 && not bounded && (if is_var l then vfree_in l r else free_in l r) then
+        collect (EQT_INTRO (SYM th)) :: collect (EQT_INTRO th) :: sofar
+      else if s06 && (l = tt || l = ff) then collect (SYM th) :: sofar
+      else
+        let bare = is_var l && not (mem l hfv) in
+        if bare && type_of l = bool_ty && (r = tt || r = ff) then sofar else
+        let extra = s06 && exists (fun v -> not (mem v hfv) && not (vfree_in v l)) (frees r) in
+        let keep = not extra && (not bare || (bounded && s06)) in
+        let base = if keep then th else EQT_INTRO th in
+        let bl,br = dest_eq (concl base) in
+        (* the net takes the rewrites of a list from its end (ss_of_thms,   *)
+        (* AUGMENT_SIMPSET), the first entered first at a key: the flipped  *)
+        (* rewrite goes before the base one, which is tried first (HOL4)    *)
+        if s05 && is_eq bl && simple_rhs br && not (aconv (lhand bl) (rand bl))
+        then collect (flip_rule base) :: collect base :: sofar
+        else collect base :: sofar in
+    let rec split oldhyps hfv th sofar =
+      let tm = concl th in
+      if is_forall tm then split oldhyps hfv (SPEC_ALL th) sofar
+      else if is_conj tm then
+        split oldhyps hfv (CONJUNCT1 th) (split oldhyps hfv (CONJUNCT2 th) sofar)
+      else if is_imp tm then split oldhyps hfv (UNDISCH th) sofar
+      else if is_eq tm then eq_leaf oldhyps hfv th sofar
+      else if is_neg tm then
+        let t = rand tm in
+        if is_var t && not (mem t hfv) then sofar else
+        let collect = collect_condition oldhyps in
+        (* HOL Light's order of the two (HOL4 has the other one) *)
+        if is_eq t then collect (EQF_INTRO (GSYM th)) :: collect (EQF_INTRO th) :: sofar
+        else collect (EQF_INTRO th) :: sofar
+      else if (s06 && tm = tt) || (is_var tm && not (mem tm hfv)) then sofar
+      else if r05 && kit_is_abbrev tm then
+        if not (is_eq (rand tm)) then sofar else
+        let bth = kit_dest_abbrev th in
+        let sofar' = if is_abs (rhs (concl bth))
+                     then eq_leaf oldhyps hfv (SPEC_ALL (CONV_RULE funeq_conv bth)) sofar
+                     else sofar in
+        eq_leaf oldhyps hfv (SYM bth) sofar'
+      else collect_condition oldhyps (EQT_INTRO th) :: sofar in
+    let th = if kit_hol4 "CL1b" then kit_chr_norm th else th in
+    split (hyp th) (freesl (hyp th)) th sofar;;
+
+(* HOL4 mode: the rewrites of th at priority prio in a net (HOL Light's     *)
+(* net_of_thm gives 1 to equations and 3 to conditional rewrites, which    *)
+(* ss_of_thms and AUGMENT_SIMPSET use; HOL4's order of the rewrites at one  *)
+(* key is: the context, then the theorems given to the tactic, then the     *)
+(* simpset's own, each in its own order; see kit_simplify_conv)             *)
+let kit_net_of_thm_prio (prio:int) rep th =
+  let tm = concl th in
+  let lconsts = freesl (hyp th) in
+  let matchable = can o term_match lconsts in
+  match tm with
+    Comb(Comb(Const("=",_),(Abs(x,Comb(Var(s,ty) as v,x')) as l)),v')
+         when x' = x && v' = v && not(x = v) ->
+        let conv tm =
+          match tm with
+            Abs(y,Comb(t,y')) when y = y' && not(free_in y t) ->
+              INSTANTIATE(term_match [] v t) th
+          | _ -> failwith "REWR_CONV (ETA_AX special case)" in
+        enter lconsts (l,(prio,conv))
+  | Comb(Comb(Const("=",_),l),r) ->
+      if rep && free_in l r then
+        let th' = EQT_INTRO th in
+        enter lconsts (l,(prio,REWR_CONV th'))
+      else if rep && matchable l r && matchable r l then
+        enter lconsts (l,(prio,ORDERED_REWR_CONV term_order th))
+      else enter lconsts (l,(prio,REWR_CONV th))
+  | Comb(Comb(_,t),Comb(Comb(Const("=",_),l),r)) ->
+        if rep && free_in l r then
+          let th' = DISCH t (EQT_INTRO(UNDISCH th)) in
+          enter lconsts (l,(prio,IMP_REWR_CONV th'))
+        else if rep && matchable l r && matchable r l then
+          enter lconsts (l,(prio,ORDERED_IMP_REWR_CONV term_order th))
+        else enter lconsts(l,(prio,IMP_REWR_CONV th))
+  | _ -> failwith "kit_net_of_thm_prio";;
+
+(* the theorems thl added to a simpset at priority prio, the rewrites of an *)
+(* earlier theorem before those of a later one at each key; the provers are *)
+(* given the theorems as by itlist AUGMENT_SIMPSET (unchanged)              *)
+let kit_augment_prio (prio:int) (thl:thm list) (Simpset(net,prover,provers,rewmaker)) =
+  let net' = rev_itlist (fun th net -> itlist (kit_net_of_thm_prio prio true) (rewmaker th []) net)
+                        thl net in
+  let provers' = itlist (fun th prs -> map (C augment [th]) prs) thl provers in
+  Simpset(net',prover,provers',rewmaker);;
 
 let combin_K_DEF = new_definition `combin_K = \(x:A) (y:B). x`;;
 
@@ -152,8 +436,8 @@ let GENERAL_REWRITE_CONV rep (cnvl:conv->conv) (builtin_net:gconv net) thl =
 (* net of the list asms @ thl is the net of thl (from the memo) with the     *)
 (* rewrites of asms added on top, which is the same net (itlist inserts     *)
 (* from the right), so that the net of a long list thl is made once for     *)
-(* all the goals of a case split, whose assumptions differ (since           *)
-(* 2026-11-25: the memo missed whenever the assumptions changed)            *)
+(* all the goals of a case split, whose assumptions differ (a memo of the  *)
+(* whole list missed whenever the assumptions changed)                     *)
 let kit_asm_rw_conv rep (cnvl:conv->conv) (builtin_net:gconv net) (asms:thm list) thl =
   let net = kit_rw_net rep builtin_net thl in
   let net' = if asms = [] then net
@@ -221,7 +505,7 @@ let (ONCE_ASM_REWRITE_TAC: thm list -> tactic) =
 (* (the rules of basic_congs) still get it, and with a congruence rule such *)
 (* as HOL4's MAP_CONG (CONGR in the kit's lists), whose antecedent f x =    *)
 (* g x is "simplified" by a beta step each time, HOL Light's strategy loops *)
-(* (as before be9b91e; KIT6, 2026-11-25).  After a rule that leaves an      *)
+(* (as before be9b91e).  After a rule that leaves an                       *)
 (* argument as it is (the range of nsum and sum), the kit does the second   *)
 (* pass, as HOL Light (kit_cong_partial).  The helper functions are HOL     *)
 (* Light's, with a cache of side-condition proofs and a shortcut for        *)
@@ -238,7 +522,6 @@ let (ONCE_ASM_REWRITE_TAC: thm list -> tactic) =
 (* The results (theorem or failure) are kept for each simpset (the same    *)
 (* object, so the same context), depth and condition, during one call of    *)
 (* SIMPLIFY_CONV; the prover is deterministic, so the results are the same. *)
-(* Since 2026-11-18.                                                         *)
 
 let kit_cond_cache = (Hashtbl.create 1000 : (term, (simpset * int * thm option)) Hashtbl.t);;
 
@@ -270,8 +553,7 @@ let kit_cond_prove prover strat (ss:simpset) (lev:int) (cnd:term) : thm =
 (* proofs of side conditions are not watched, their results are.  The      *)
 (* context: the hypotheses of the theorems given to SIMPLIFY_CONV and the   *)
 (* antecedents assumed under implications (kit_context_hyps, lazily, each   *)
-(* once).  Since 2026-11-20 (kit_binder_shortcut := false restores the     *)
-(* plain route).                                                            *)
+(* once).  kit_binder_shortcut := false restores the plain route.          *)
 
 let kit_binder_shortcut = ref true;;
 
@@ -315,6 +597,21 @@ let kit_current_once_flags = ref ([] : bool ref list);;
 
 let kit_once_pending () = exists (fun r -> not !r) !kit_current_once_flags;;
 
+(* HOL4 mode: a ONCE rewrite counts as used only when it has rewritten, a  *)
+(* conditional one when its condition is proved (HOL4's bounded rewrites).  *)
+(* Its conversion leaves its flag here, and the strategy sets the flag     *)
+(* after the rewrite succeeded.                                            *)
+let kit_once_hit = ref (None : bool ref option);;
+
+let kit_once_commit (h:bool ref option) =
+  match h with Some r -> r := true | None -> ();;
+
+(* A strict congruence rule (SIMPL, SIMPR below; priority 5): when it       *)
+(* matches, the term's arguments are simplified only as the rule says, or  *)
+(* not at all (HOL4's congruences; a HOL Light congruence that changes     *)
+(* nothing gives way to the usual traversal of the term)                    *)
+exception Kit_strict_unchanged;;
+
 (* a rewrite of the strategy produced th: if it uses a hypothesis about an   *)
 (* active binder's variable, abandon the innermost such binder's attempt   *)
 (* (where HOL Light's ABS fails first; its genvar route decides the outer  *)
@@ -337,9 +634,9 @@ let kit_check_abort (th:thm) : unit =
 (* and sum leave the range alone (nsum s (\i. f i) = nsum s g), those for   *)
 (* ==> and if-then-else and HOL4's MAP_CONG (CONGR) leave nothing.  After a *)
 (* step with such a partial rule, the kit's strategy simplifies the result  *)
-(* again from the top, as HOL Light's does (since 2026-11-25: the range     *)
-(* stayed as it was, unlike HOL Light's SIMP_CONV; found by HYG1's          *)
-(* coexistence test, Library/binomial.ml BINOMIAL_THEOREM)                  *)
+(* again from the top, as HOL Light's does (without it the range stays as  *)
+(* it is, unlike HOL Light's SIMP_CONV: Library/binomial.ml's              *)
+(* BINOMIAL_THEOREM)                                                       *)
 let kit_cong_partial (th:thm) : bool =
   try
     let ants,c = splitlist dest_imp (concl th) in
@@ -356,12 +653,11 @@ let kit_cong_partial (th:thm) : bool =
 (* already passed through would go on forever, as with an assumption        *)
 (* state_clock s = state_clock (state_refs_fupd f s), which rewrites         *)
 (* state_clock s to a term that the record rules (accfupds) rewrite back to  *)
-(* state_clock s (CAN2c's stack overflow in SIMP[] on candle_kernel_funs'    *)
+(* state_clock s (a stack overflow in SIMP[] on candle_kernel_funs'        *)
 (* goals): the kit's strategy stops such a chain where the term recurs.  The *)
 (* strategy is deterministic, so this only changes what would not           *)
 (* terminate; not while a ONCE rewrite is unused (its first use could lead   *)
-(* back to the term).  kit_rw_chain holds the terms of the current chain     *)
-(* (since 2026-11-25).                                                      *)
+(* back to the term).  kit_rw_chain holds the terms of the current chain.  *)
 let kit_rw_chain = ref ([] : term list);;
 
 let kit_with_chain (c:term list) (f:'a -> 'b) (x:'a) : 'b =
@@ -380,9 +676,11 @@ let KIT_TOP_DEPTH_SQCONV =
                         pconvs tm =
     tryfind (fun (n,cnv) ->
       if n >= 4 then fail() else
-      let th = cnv tm in
+      let th = (kit_once_hit := None; cnv tm) in
+      let hit = !kit_once_hit in
+      kit_once_hit := None;
       let etm = concl th in
-      if is_eq etm then (kit_check_abort th; th) else
+      if is_eq etm then (kit_once_commit hit; kit_check_abort th; th) else
       if lev <= 0 then failwith "IMP_REWRITES_CONV: Too deep" else
       let cnd = lhand etm in
       let mvs = subtract (frees cnd) (union (frees tm) (freesl(hyp th))) in
@@ -405,7 +703,7 @@ let KIT_TOP_DEPTH_SQCONV =
                                         (lhand(concl th')) in
                  kit_active_binders := act; c
              with e -> (kit_active_binders := act; raise e)) in
-      let r = MP th' cth in kit_check_abort r; r) pconvs in
+      let r = MP th' cth in kit_once_commit hit; kit_check_abort r; r) pconvs in
   let rec RUN_SUB_CONV strat ss lev triv th =
     let tm = concl th in
     if is_imp tm then
@@ -429,6 +727,9 @@ let KIT_TOP_DEPTH_SQCONV =
     try tryfind (fun (n,cnv) ->
           if n < 4 then fail() else
           let th = cnv tm in
+          if n = 5 then
+            (try RUN_SUB_CONV strat ss lev true th,false
+             with Failure _ -> raise Kit_strict_unchanged) else
           let r = RUN_SUB_CONV strat ss lev true th in
           if kit_cong_partial th then
             (if aconv (rand(concl r)) tm then fail() else r,true)
@@ -454,8 +755,13 @@ let KIT_TOP_DEPTH_SQCONV =
           let direct () =
             let th = strat ss lev bod in
             try ABS v th with Failure _ -> via_genvar () in
-          if not !kit_binder_shortcut || not (mem v (Lazy.force !kit_context_frees)) ||
-             kit_once_pending ()
+          let in_context = mem v (Lazy.force !kit_context_frees) in
+          (* HOL4 mode: with a ONCE rewrite pending, the binder is renamed   *)
+          (* before the body is simplified, as HOL4's EQ_CONGPROC does       *)
+          (* (Opening.sml): the direct attempt would spend the ONCE rewrite  *)
+          (* on the body and then fail at ABS                                *)
+          if in_context && kit_once_pending () && kit_hol4 "S04" then via_genvar (),false
+          else if not !kit_binder_shortcut || not in_context || kit_once_pending ()
           then direct (),false else
           let watched () =
             let vhs = filter (vfree_in v) (Lazy.force !kit_context_hyps) in
@@ -482,7 +788,8 @@ let KIT_TOP_DEPTH_SQCONV =
         continue_chain TOP_DEPTH_SQCONV ss lev seen th1
     with Failure _ ->
       let th1,partial =
-        kit_with_chain [] (GEN_SUB_CONV TOP_DEPTH_SQCONV ss lev pconvs) tm in
+        try kit_with_chain [] (GEN_SUB_CONV TOP_DEPTH_SQCONV ss lev pconvs) tm
+        with Kit_strict_unchanged -> failwith "TOP_DEPTH_SQCONV: strict congruence" in
       let tm1 = rand(concl th1) in
       if partial then
         (* HOL Light's second pass: an argument that the congruence rule left *)
@@ -508,15 +815,25 @@ let kit_simplify_conv ss thl tm =
                  kit_active_binders := old_act;
                  decr kit_simp_depth;
                  if !kit_simp_depth = 0 then Hashtbl.reset kit_cond_cache in
-  let r = try kit_with_chain [] (GEN_SIMPLIFY_CONV KIT_TOP_DEPTH_SQCONV ss 3 thl) tm
-          with e -> (leave (); raise e) in
+  (* HOL4 mode: the context thl (the assumptions, newest first) comes      *)
+  (* before every rewrite of the simpset at each key, the first theorem    *)
+  (* first (HOL4: Ho_Net puts later entries in front, and the context is   *)
+  (* added last, from the end of its list); HOL Light's GEN_SIMPLIFY_CONV  *)
+  (* sorts the rewrites by kind (equations, conversions, conditional ones)  *)
+  (* and keeps them in the order of addition, the simpset's own first and  *)
+  (* the last theorem of thl before the others                             *)
+  let simplify () =
+    if kit_hol4 "S01b" then
+      kit_with_chain [] (TRY_CONV (KIT_TOP_DEPTH_SQCONV (kit_augment_prio (-1) thl ss) 3)) tm
+    else kit_with_chain [] (GEN_SIMPLIFY_CONV KIT_TOP_DEPTH_SQCONV ss 3 thl) tm in
+  let r = try simplify () with e -> (leave (); raise e) in
   leave (); r;;
 
 
 (* the kit's simplification with an arbitrary simpset (as HOL Light's       *)
 (* SIMPLIFY_CONV ss thl, which, like SIMP_CONV, SIMP_RULE, SIMP_TAC,         *)
 (* ASM_SIMP_TAC and their PURE_ versions, is HOL Light's own: the kit       *)
-(* redefined them with its strategy until 2026-11-25, which made HOL        *)
+(* redefined them with its strategy in earlier versions, which made HOL    *)
 (* Light's libraries loaded after LightCake see a different simplifier)     *)
 let CAKE_SIMPLIFY_CONV ss thl tm = kit_simplify_conv ss thl tm;;
 
@@ -559,6 +876,269 @@ let cake_basic_rewrites =
   cake_arith_rewrites;;
 
 (* ------------------------------------------------------------------------- *)
+(* HOL4 mode: rewrites of HOL4's srw_ss that the kit's lists above lack, in  *)
+(* the default simpset: HOL4's arithmetic_rewrites (numSimps.sml,           *)
+(* ARITH_RWTS_ss: subtraction, MIN and MAX, cancellation of products,       *)
+(* exponentials, MOD and DIV), the shifts by 0 (wordsLib's SHIFT_ZERO),     *)
+(* the casts of numerals to integers (integerTheory's INT_INJ, INT_LE,      *)
+(* INT_LT), values of type :1 (oneTheory's one), list_of_seq f 0 = [] (HOL4 *)
+(* GENLIST f 0 = []), NOT_IMP (HOL4's NOT_ss has it; the rest of NOT_ss,    *)
+(* De Morgan, stays the opt-in marker NOT_ss), MEM for x IN set_of_list l   *)
+(* (one term in HOL4) and the injectivity of character literals.           *)
+(* ------------------------------------------------------------------------- *)
+
+let kit_hol4_arith_rewrites =
+  let ar = ARITH_RULE in
+  let ne0 = ARITH_RULE `!b. 1 < b ==> ~(b = 0) /\ ~(b = 1) /\ 2 <= b` in
+  let mult_eq_div = prove
+   (`!n y z. ~(n = 0) ==> (n * y = z <=> y = z DIV n /\ z MOD n = 0)`,
+    REPEAT STRIP_TAC THEN EQ_TAC THENL
+     [DISCH_THEN(SUBST1_TAC o SYM) THEN ASM_SIMP_TAC[DIV_MULT; MOD_MULT];
+      STRIP_TAC THEN FIRST_ASSUM(MP_TAC o SPEC `z:num` o MATCH_MP DIVISION) THEN
+      ASM_REWRITE_TAC[ADD_CLAUSES] THEN MESON_TAC[MULT_SYM]]) in
+  [MULT_EQ_1; SUC_SUB1; SUB_EQ_0; SUB_SUC;
+   ar `!n m. n - m <= n <=> T`;
+   ar `!m n p. m - n > p <=> m > n + p`;
+   ar `!m n p. m - n < p <=> m < n + p /\ 0 < p`;
+   ar `!m n p. m - n >= p <=> m >= n + p \/ 0 >= p`;
+   ar `!m n p. m - n <= p <=> m <= n + p`;
+   prove(`!b1 b2 x. b1 EXP x = b2 EXP x <=> x = 0 \/ b1 = b2`,
+         REWRITE_TAC[EXP_MONO_EQ] THEN MESON_TAC[]);
+   prove(`!b. 1 < b ==> !n m. b EXP n = b EXP m <=> n = m`,
+         REPEAT STRIP_TAC THEN FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP ne0) THEN
+         ASM_REWRITE_TAC[EQ_EXP]);
+   prove(`!b. 1 < b ==> !n m. b EXP m < b EXP n <=> m < n`,
+         REPEAT STRIP_TAC THEN FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP ne0) THEN
+         ASM_REWRITE_TAC[LT_EXP]);
+   prove(`!b. 1 < b ==> !n m. b EXP m <= b EXP n <=> m <= n`,
+         REPEAT STRIP_TAC THEN FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP ne0) THEN
+         ASM_REWRITE_TAC[LE_EXP]);
+   prove(`!a b n. a EXP n < b EXP n <=> a < b /\ 0 < n`,
+         REWRITE_TAC[EXP_MONO_LT] THEN ARITH_TAC);
+   EXP_MONO_LE;
+   CONJUNCT1 LE;
+   ar `!n m. ~(SUC n <= m) <=> m <= n`;
+   prove(`!p q n m. n * SUC q EXP p = m * SUC q EXP p <=> n = m`,
+         REWRITE_TAC[EQ_MULT_RCANCEL; EXP_EQ_0; NOT_SUC]);
+   LE_MULT_LCANCEL;
+   prove(`!m n p. m * n <= p * n <=> n = 0 \/ m <= p`,
+         REWRITE_TAC[LE_MULT_RCANCEL] THEN MESON_TAC[]);
+   prove(`!m n p. m * n < m * p <=> 0 < m /\ n < p`,
+         REWRITE_TAC[LT_MULT_LCANCEL] THEN ARITH_TAC);
+   prove(`!m n p. m * n < p * n <=> 0 < n /\ m < p`,
+         REWRITE_TAC[LT_MULT_RCANCEL] THEN ARITH_TAC);
+   prove(`(!m n. m < m * n <=> 0 < m /\ 1 < n) /\ (!m n. m < n * m <=> 0 < m /\ 1 < n)`,
+         REWRITE_TAC[ARITH_RULE `m < m * n <=> m * 1 < m * n`;
+                     ARITH_RULE `m < n * m <=> 1 * m < n * m`] THEN
+         REWRITE_TAC[LT_MULT_LCANCEL; LT_MULT_RCANCEL] THEN ARITH_TAC);
+   prove(`(!m n. m * n < m <=> 0 < m /\ n = 0) /\ (!m n. m * n < n <=> 0 < n /\ m = 0)`,
+         REWRITE_TAC[ARITH_RULE `m * n < m <=> m * n < m * 1`;
+                     ARITH_RULE `m * n < n <=> m * n < 1 * n`] THEN
+         REWRITE_TAC[LT_MULT_LCANCEL; LT_MULT_RCANCEL] THEN ARITH_TAC);
+   prove(`(!m n. m <= m * n <=> m = 0 \/ 0 < n) /\ (!m n. m <= n * m <=> m = 0 \/ 0 < n)`,
+         REWRITE_TAC[ARITH_RULE `m <= m * n <=> m * 1 <= m * n`;
+                     ARITH_RULE `m <= n * m <=> 1 * m <= n * m`] THEN
+         REWRITE_TAC[LE_MULT_LCANCEL; LE_MULT_RCANCEL] THEN ARITH_TAC);
+   prove(`(!m n. m * n <= m <=> m = 0 \/ n <= 1) /\ (!m n. m * n <= n <=> n = 0 \/ m <= 1)`,
+         REWRITE_TAC[ARITH_RULE `m * n <= m <=> m * n <= m * 1`;
+                     ARITH_RULE `m * n <= n <=> m * n <= 1 * n`] THEN
+         REWRITE_TAC[LE_MULT_LCANCEL; LE_MULT_RCANCEL] THEN ARITH_TAC);
+   ar `!n. MIN n n = n`; ar `!n. MAX n n = n`;
+   ar `!n m p. (MIN m n <= p <=> m <= p \/ n <= p) /\ (p <= MIN m n <=> p <= m /\ p <= n)`;
+   ar `!n m p. (p <= MAX m n <=> p <= m \/ p <= n) /\ (MAX m n <= p <=> m <= p /\ n <= p)`;
+   ar `!n m p. (MIN m n < p <=> m < p \/ n < p) /\ (p < MIN m n <=> p < m /\ p < n)`;
+   ar `!n m p. (p < MAX m n <=> p < m \/ p < n) /\ (MAX m n < p <=> m < p /\ n < p)`;
+   ar `!m n. MIN m n = MAX m n <=> m = n`;
+   ar `!m n. MIN m n < MAX m n <=> ~(m = n)`;
+   prove(`!x y. 0 < y ==> (x MOD y = x <=> x < y)`,
+         REPEAT STRIP_TAC THEN EQ_TAC THENL
+          [DISCH_THEN(SUBST1_TAC o SYM) THEN REWRITE_TAC[MOD_LT_EQ] THEN ASM_ARITH_TAC;
+           SIMP_TAC[MOD_LT]]);
+   DIV_1; MOD_1; MOD_LT;
+   prove(`!n. 0 < n ==> 0 MOD n = 0`, REWRITE_TAC[MOD_0]);
+   MOD_MOD_REFL;
+   prove(`(!x y z. NUMERAL (BIT1 x) * y = NUMERAL z <=>
+                   y = NUMERAL z DIV NUMERAL (BIT1 x) /\ NUMERAL z MOD NUMERAL (BIT1 x) = 0) /\
+          (!x y z. ~(NUMERAL (BIT0 x) = 0) ==>
+                   (NUMERAL (BIT0 x) * y = NUMERAL z <=>
+                    y = NUMERAL z DIV NUMERAL (BIT0 x) /\ NUMERAL z MOD NUMERAL (BIT0 x) = 0))`,
+         CONJ_TAC THEN REPEAT GEN_TAC THENL
+          [MATCH_MP_TAC mult_eq_div THEN GEN_REWRITE_TAC (RAND_CONV o LAND_CONV) [NUMERAL] THEN
+           REWRITE_TAC[BIT1_DEF; NOT_SUC];
+           MATCH_ACCEPT_TAC mult_eq_div]);
+   prove(`!m n. 0 < n ==> m MOD n < n`, SIMP_TAC[MOD_LT_EQ; ARITH_RULE `0 < n <=> ~(n = 0)`]);
+   prove(`!n d. 0 < n /\ 1 < d ==> n DIV d < n`,
+         REPEAT STRIP_TAC THEN ASM_SIMP_TAC[RDIV_LT_EQ; ARITH_RULE `1 < d ==> ~(d = 0)`] THEN
+         MATCH_MP_TAC(ARITH_RULE `0 < n /\ 2 * n <= d * n ==> n < d * n`) THEN
+         ASM_REWRITE_TAC[LE_MULT_RCANCEL] THEN ASM_ARITH_TAC);
+   prove(`!m n. ~(SUC n EXP m = 0)`, REWRITE_TAC[EXP_EQ_0; NOT_SUC]);
+   prove(`!n m. ~(SUC (n + n) = m + m)`,
+         REPEAT GEN_TAC THEN DISCH_THEN(MP_TAC o AP_TERM `EVEN`) THEN
+         REWRITE_TAC[EVEN; EVEN_ADD]);
+   ar `!m n. ~(SUC (m + n) <= m)`;
+   ar `!x y w. x + y < w + x <=> y < w`;
+   ar `!x y w. y + x < x + w <=> y < w`;
+   CONJUNCT1 LT];;
+
+let kit_hol4_default_groups =
+  ["S09a",[WORD_SHL_ZERO; WORD_USHR_ZERO; WORD_ISHR_ZERO; WORD_ROR_ZERO; WORD_ROL_ZERO;
+           INT_OF_NUM_EQ; INT_OF_NUM_LE; INT_OF_NUM_LT];
+   "S09d",[GEN_ALL (CONJUNCT1 list_of_seq)];
+   "S09e",[NOT_IMP];
+   "S09g",[IN_SET_OF_LIST];
+   "S10a",[injectivity "char"];
+   "A05b",kit_hol4_arith_rewrites];;
+
+let kit_hol4_default_rewrites = flat (map snd kit_hol4_default_groups);;
+
+(* ------------------------------------------------------------------------- *)
+(* HOL4 mode: HOL4's UNWIND_FORALL_CONV (simp/src/Unwind.sml; UNWIND_ss of   *)
+(* bool_ss).  The outermost variable x of !x y1 .. yk. body is eliminated    *)
+(* when body has, in a negative position (a conjunct of an antecedent of its *)
+(* chain of implications, of a negated conjunction, or a negated disjunct), *)
+(* an equation x = t or t = x (x not free in t), or x or ~x for a boolean x *)
+(* (the values T and F): the result is !y1 .. yk. body' with that conjunct  *)
+(* removed and t for x.  HOL Light's FORALL_UNWIND_CONV, tried first, looks *)
+(* at the first antecedent only, for equations only.                         *)
+(* ------------------------------------------------------------------------- *)
+
+let kit_hol4_unwind_forall_conv : conv =
+  let tt = `T` and ff = `F` in
+  let rec neg acc t =
+    if is_conj t then let c1,c2 = dest_conj t in neg (neg acc c2) c1 else t :: acc in
+  let rec pos acc t =
+    if is_disj t then let d1,d2 = dest_disj t in pos (pos acc d2) d1
+    else if is_neg t then neg acc (rand t)
+    else if is_imp t then let h,c = dest_imp t in neg (pos acc c) h
+    else acc in
+  (* HOL4's check_var: the value that the conjunct c gives to x *)
+  let value x c =
+    if is_eq c then
+      let a,b = dest_eq c in
+      if (is_var a && vfree_in a b) || (is_var b && vfree_in b a) then None
+      else if a = x then Some b else if b = x then Some a else None
+    else if is_neg c && rand c = x then Some ff
+    else if c = x then Some tt
+    else None in
+  (* HOL4's elim_term: the term with the conjunct c removed (c ==> result   *)
+  (* is equivalent to it); None: c does not occur in a negative position;  *)
+  (* Some None: the term is ~c                                              *)
+  let rec elim_neg c t =
+    if is_conj t then
+      let c1,c2 = dest_conj t in
+      match elim_neg c c1 with
+        None -> (match elim_neg c c2 with
+                   None -> None
+                 | Some None -> Some (Some c1)
+                 | Some (Some u) -> Some (Some (mk_conj(c1,u))))
+      | Some None -> Some (Some c2)
+      | Some (Some u) -> Some (Some (mk_conj(u,c2)))
+    else if aconv c t then Some None else None in
+  let rec elim c t =
+    if is_neg t then
+      (match elim_neg c (rand t) with
+         None -> None
+       | Some None -> Some None
+       | Some (Some u) -> Some (Some (mk_neg u)))
+    else if is_imp t then
+      let h,b = dest_imp t in
+      match elim_neg c h with
+        None -> (match elim c b with
+                   None -> None
+                 | Some None -> Some (Some (mk_neg h))
+                 | Some (Some u) -> Some (Some (mk_imp(h,u))))
+      | Some None -> Some (Some b)
+      | Some (Some u) -> Some (Some (mk_imp(u,b)))
+    else if is_disj t then
+      let d1,d2 = dest_disj t in
+      match elim c d1 with
+        None -> (match elim c d2 with
+                   None -> None
+                 | Some None -> Some (Some d1)
+                 | Some (Some u) -> Some (Some (mk_disj(d1,u))))
+      | Some None -> Some (Some d2)
+      | Some (Some u) -> Some (Some (mk_disj(u,d2)))
+    else None in
+  (* |- body <=> (c ==> rest), proved on the propositional skeleton (atoms  *)
+  (* as variables p0 .. pk), by cases on the atom of c; cached by skeleton  *)
+  let skel_cache = Hashtbl.create 100 in
+  let prop_equiv body c rest =
+    let atoms = ref [] in
+    let rec sk t =
+      if is_conj t || is_disj t || is_imp t then
+        let op,_ = strip_comb t in mk_comb(mk_comb(op,sk (lhand t)),sk (rand t))
+      else if is_neg t then mk_neg (sk (rand t))
+      else if t = tt || t = ff then t
+      else
+        try snd (find (fun (a,_) -> aconv a t) !atoms) with Failure _ ->
+          let p = mk_var("p" ^ string_of_int (length !atoms),bool_ty) in
+          atoms := (t,p) :: !atoms; p in
+    let sbody = sk body in
+    let sc = sk c in
+    let srest = sk rest in
+    let goal = mk_eq(sbody,mk_imp(sc,srest)) in
+    let sth =
+      try Hashtbl.find skel_cache goal with Not_found ->
+        let q = if is_neg sc then rand sc else sc in
+        let th = prove(goal, BOOL_CASES_TAC q THEN REWRITE_TAC[]) in
+        Hashtbl.replace skel_cache goal th; th in
+    INST (map (fun (a,p) -> (a,p)) !atoms) sth in
+  let onepoint = map (fun t -> GEN_REWRITE_CONV I [t])
+    [MESON[] `(!x:A. x = a ==> q x) <=> q a`; MESON[] `(!x:A. a = x ==> q x) <=> q a`;
+     prove(`(!x. x ==> q x) <=> q T`, REWRITE_TAC[FORALL_BOOL_THM]);
+     prove(`(!x. ~x ==> q x) <=> q F`, REWRITE_TAC[FORALL_BOOL_THM])] in
+  fun tm ->
+    let vs,body = strip_forall tm in
+    if vs = [] then failwith "kit_hol4_unwind_forall_conv" else
+    let x = hd vs and ys = tl vs in
+    if mem x ys then failwith "kit_hol4_unwind_forall_conv" else
+    let c = try find (fun c -> value x c <> None) (pos [] body)
+              with Failure _ -> failwith "kit_hol4_unwind_forall_conv" in
+    let rest = match elim c body with
+        Some (Some u) -> u
+      | Some None -> ff
+      | None -> failwith "kit_hol4_unwind_forall_conv" in
+    (* !x ys. body <=> !ys x. body *)
+    let tm2 = list_mk_forall(ys @ [x],body) in
+    let th1 = if ys = [] then REFL tm else
+              IMP_ANTISYM_RULE (DISCH tm (GENL (ys @ [x]) (SPECL vs (ASSUME tm))))
+                               (DISCH tm2 (GENL vs (SPECL (ys @ [x]) (ASSUME tm2)))) in
+    (* !x. body <=> !x. c ==> rest <=> rest[t/x] *)
+    let th2 = MK_FORALL x (prop_equiv body c rest) in
+    let th3 = tryfind (fun cnv -> cnv (rand (concl th2))) onepoint in
+    let th4 = TRANS th2 (CONV_RULE (RAND_CONV (TRY_CONV BETA_CONV)) th3) in
+    TRANS th1 (itlist MK_FORALL ys th4);;
+
+(* HOL4 mode: values of type :1 are one (HOL4's oneTheory one [simp], a     *)
+(* rewrite !v:1. v = one: HOL4's simplifier keeps rewrites with a bare      *)
+(* variable on the left when it is not boolean)                             *)
+let kit_unit_conv : conv =
+  let one_tm = `one` and one_ty = `:1` in
+  fun tm -> if type_of tm = one_ty && not (tm = one_tm) then ISPEC tm one
+            else failwith "kit_unit_conv";;
+
+(* HOL4 mode: HOL4's ABBREV_ss (in srw_ss): an Abbrev (v = t) is simplified *)
+(* only in t (Abbrev_CONG), and a malformed one (not v = t, or t a variable) *)
+(* is unwrapped and flipped (markerLib's TIDY_ABBREV_CONV)                  *)
+let kit_abbrev_cong =
+  let memo = ref None in
+  let v = mk_var("v",aty) and r1 = mk_var("r1",aty) and r2 = mk_var("r2",aty) in
+  let eq_v = mk_comb(`(=):A->A->bool`,v) in
+  fun () -> match !memo with Some th -> th | None ->
+    let ab = mk_const("Abbrev",[]) in
+    let eq = mk_eq(r1,r2) in
+    let th = DISCH eq (AP_TERM ab (AP_TERM eq_v (ASSUME eq))) in
+    memo := Some th; th;;
+
+let kit_tidy_abbrev_conv : conv = fun tm ->
+  if not (kit_is_abbrev tm) then failwith "kit_tidy_abbrev_conv" else
+  let p = rand tm in
+  let malformed = not (is_eq p) || not (is_var (lhs p)) || is_var (rhs p) in
+  if not malformed then failwith "kit_tidy_abbrev_conv" else
+  let th = SPEC p (kit_abbrev_def ()) in
+  if is_eq p then TRANS th (ISPECL [lhs p; rhs p] EQ_SYM_EQ) else th;;
+
+(* ------------------------------------------------------------------------- *)
 (* The registry.                                                             *)
 (*                                                                           *)
 (* Global part: the kit's basic rewrites and the theorems of every datatype  *)
@@ -587,6 +1167,39 @@ let cake_base_ss () =
 
 let cake_global_ss = ref (cake_basic_ss []);;
 
+(* HOL4 mode: the base simpset is cake_base_ss with HOL4's rewrite maker,   *)
+(* HOL4's unwinding, the values of type :1, the rewrites of                 *)
+(* kit_hol4_default_rewrites and, once the constants exist, CHR numerals    *)
+(* and HOL4's Abbrev (ABBREV_ss)                                            *)
+let kit_hol4_avail () = (kit_const_exists "CHR", kit_const_exists "Abbrev");;
+
+let kit_hol4_base_ss =
+  (* the keys made once, so that later constants cannot capture their names *)
+  let forall_key = `!x:A. P x` and unit_key = `x:1` in
+  let n_var = mk_var("n",`:num`) and p_var = mk_var("p",bool_ty) in
+  fun () ->
+  let ss = ss_of_maker (kit_hol4_mk_rewrites false) (cake_base_ss ()) in
+  let ss = if kit_hol4 "S07" then ss_of_conv forall_key kit_hol4_unwind_forall_conv ss
+           else ss in
+  let ss = if kit_hol4 "S09c" then ss_of_conv unit_key kit_unit_conv ss else ss in
+  let chr,abb = kit_hol4_avail () in
+  let ss = if chr && kit_hol4 "CL1b"
+           then ss_of_conv (mk_comb(mk_const("CHR",[]),n_var)) CAKE_CHR_CONV ss else ss in
+  let ss = if abb && kit_hol4 "R05b" then
+             ss_of_congs [kit_abbrev_cong ()]
+               (ss_of_conv (mk_comb(mk_const("Abbrev",[]),p_var)) kit_tidy_abbrev_conv ss)
+           else ss in
+  ss_of_thms (flat (map (fun (id,l) -> if kit_hol4 id then l else []) kit_hol4_default_groups)) ss;;
+
+(* HOL4 mode: a global simpset and a cache of context simpsets for each set *)
+(* of switched-off items (kit_hol4_off; normally only the empty set)        *)
+type kit_hol4_cfg_ss =
+  { cfg_avail : (bool * bool) ref;
+    cfg_global : simpset ref;
+    cfg_cache : (string * simpset * thm list list) list ref };;
+
+let kit_hol4_cfgs = ref ([] : (string list * kit_hol4_cfg_ss) list);;
+
 (* files being loaded (innermost first), their needs, their registrations *)
 
 let cake_loading = ref ([] : string list);;
@@ -605,9 +1218,9 @@ let cake_ss_cache = ref ([] : (string * simpset * thm list list) list);;
 
 (* the files named by the needs lines of a file (on the load path); a needs  *)
 (* line naming a file that is not on the load path is skipped with a         *)
-(* warning (since 2026-11-22: before, file_on_path's Not_found escaped       *)
-(* mapfilter and the whole list was empty, so cake_begin on a file whose     *)
-(* prerequisites were partly unwritten gave only the global simps)           *)
+(* warning (otherwise file_on_path's Not_found would escape mapfilter and  *)
+(* the whole list would be empty, so that cake_begin on a file whose       *)
+(* prerequisites are partly unwritten would give only the global simps)    *)
 let read_needs_lines file =
   try
     let ic = open_in file in
@@ -636,8 +1249,7 @@ let rec cake_file_closure f acc =
 (* needs call kit_deps_changed): cake_add_simps asks whether the new file  *)
 (* is in the closure of every cached simpset, and computing them again at  *)
 (* each call took 0.1 s per call with 157 cached simpsets (22 s of          *)
-(* candle_kernel_perms' 83 s).  The same sets as cake_file_closure.  Since  *)
-(* 2026-11-25.                                                               *)
+(* candle_kernel_perms' 83 s).  The same sets as cake_file_closure.        *)
 let kit_closure_memo = (Hashtbl.create 200 : (string, (string, unit) Hashtbl.t) Hashtbl.t);;
 let kit_deps_table = ref (None : (string, string list) Hashtbl.t option);;
 
@@ -664,13 +1276,12 @@ let cake_context_key () =
     f::_ -> f
   | [] -> (match !cake_context with Some f -> f | None -> "*");;
 
-let cake_ss_for key =
-  match filter (fun (k,_,_) -> k = key) (!cake_ss_cache) with
+let kit_ss_for_in (cache:(string * simpset * thm list list) list ref) (global:simpset) key =
+  match filter (fun (k,_,_) -> k = key) (!cache) with
     (_,ss,[])::_ -> ss
   | (_,ss,pend)::_ ->
       let ss' = itlist ss_of_thms pend ss in
-      cake_ss_cache := map (fun (k,_,_ as e) -> if k = key then (k,ss',[]) else e)
-                           (!cake_ss_cache);
+      cache := map (fun (k,_,_ as e) -> if k = key then (k,ss',[]) else e) (!cache);
       ss'
   | [] ->
   let thms =
@@ -678,8 +1289,31 @@ let cake_ss_for key =
     else
       let cl = cake_file_closure key [] in
       flat (mapfilter (fun f -> assoc f (!cake_simp_buckets)) cl) in
-  let ss = ss_of_thms thms (!cake_global_ss) in
-  cake_ss_cache := (key,ss,[]) :: !cake_ss_cache; ss;;
+  let ss = ss_of_thms thms global in
+  cache := (key,ss,[]) :: !cache; ss;;
+
+(* built with the items of kit_hol4_off off (the current setting) *)
+let kit_rebuild_hol4_cfg (c:kit_hol4_cfg_ss) =
+  c.cfg_avail := kit_hol4_avail ();
+  c.cfg_global := ss_of_thms (!cake_simp_thms) (kit_hol4_base_ss());
+  c.cfg_cache := [];;
+
+let kit_hol4_cfg () : kit_hol4_cfg_ss =
+  let key = !kit_hol4_off in
+  try assoc key !kit_hol4_cfgs with Failure _ ->
+    let c = { cfg_avail = ref (false,false); cfg_global = ref (cake_basic_ss []);
+              cfg_cache = ref [] } in
+    kit_rebuild_hol4_cfg c;
+    kit_hol4_cfgs := (key,c) :: !kit_hol4_cfgs; c;;
+
+(* the simpset of a context, in the current mode (in HOL4 mode, built again *)
+(* when CHR or Abbrev has been defined since)                               *)
+let cake_ss_for key =
+  if kit_hol4_mode () then
+    let c = kit_hol4_cfg () in
+    ((if kit_hol4_avail () <> !(c.cfg_avail) then kit_rebuild_hol4_cfg c);
+     kit_ss_for_in c.cfg_cache (!(c.cfg_global)) key)
+  else kit_ss_for_in cake_ss_cache (!cake_global_ss) key;;
 
 (* the simpset of the current context *)
 let cake_active_ss () = cake_ss_for (cake_context_key());;
@@ -689,7 +1323,9 @@ let cake_ss = ref (cake_basic_ss []);;
 
 let cake_rebuild_ss () =
   cake_global_ss := ss_of_thms (!cake_simp_thms) (cake_base_ss());
-  cake_ss_cache := [];;
+  cake_ss_cache := [];
+  (* the HOL4-mode simpsets: made again when next used *)
+  kit_hol4_cfgs := [];;
 
 (* global registration (datatypes, records): every cached simpset grows    *)
 (* (when it is next used)                                                   *)
@@ -697,7 +1333,11 @@ let cake_rebuild_ss () =
 let cake_add_global_simps thl =
   cake_simp_thms := thl @ !cake_simp_thms;
   cake_global_ss := ss_of_thms thl (!cake_global_ss);
-  cake_ss_cache := map (fun (k,ss,p) -> k,ss,thl::p) (!cake_ss_cache);;
+  cake_ss_cache := map (fun (k,ss,p) -> k,ss,thl::p) (!cake_ss_cache);
+  List.iter (fun (_,c) ->
+               c.cfg_global := ss_of_thms thl (!(c.cfg_global));
+               c.cfg_cache := map (fun (k,ss,p) -> k,ss,thl::p) (!(c.cfg_cache)))
+            !kit_hol4_cfgs;;
 
 (* registration by a file (HOL4 [simp]) *)
 
@@ -708,12 +1348,13 @@ let cake_add_simps thl =
   cake_simp_buckets := (f,thl @ old) ::
                        filter (fun (g,_) -> g <> f) (!cake_simp_buckets);
   (* the caches that see f: f itself, "*", and anything being loaded *)
-  cake_ss_cache :=
-    mapfilter (fun (k,ss,p) ->
+  let update cache =
+    cache := mapfilter (fun (k,ss,p) ->
                  if k = f || k = "*" then (k,ss,thl::p)
                  else if mem k (!cake_loading) then failwith ""
                  else if Hashtbl.mem (kit_closure_set k) f then failwith ""
-                 else (k,ss,p)) (!cake_ss_cache);;
+                 else (k,ss,p)) (!cache) in
+  update cake_ss_cache; List.iter (fun (_,c) -> update c.cfg_cache) !kit_hol4_cfgs;;
 
 (* remove registered rewrites (by conclusion), everywhere *)
 let cake_del_simps thl =
@@ -732,7 +1373,9 @@ let cake_begin file =
                     filter (fun (g,_) -> g <> f) (!cake_file_deps);
   kit_deps_changed ();
   cake_context := Some f;
-  cake_ss_cache := filter (fun (k,_,_) -> k <> f) (!cake_ss_cache);;
+  cake_ss_cache := filter (fun (k,_,_) -> k <> f) (!cake_ss_cache);
+  List.iter (fun (_,c) -> c.cfg_cache := filter (fun (k,_,_) -> k <> f) (!(c.cfg_cache)))
+            !kit_hol4_cfgs;;
 
 let cake_end () = cake_context := None;;
 
@@ -778,7 +1421,7 @@ let cake_type s =
 (* num2ty_11, ty2num_ONTO, num2ty_ONTO, num2ty_ty2num, ty2num_num2ty,        *)
 (* ty_EQ_ty, and num2ty_def; ty2num_thm and num2ty_thm are added to the      *)
 (* simpset, as HOL4's TypeBase does.  Not automatic (opt-in): files that     *)
-(* define such functions themselves (ag32) keep working.  Since 2026-11-22.  *)
+(* define such functions themselves (ag32) keep working.                   *)
 (*   let funcT_enum = cake_enum_bijections "funcT";;                         *)
 (*   let funcT2num_11 = assoc "funcT2num_11" funcT_enum;;                    *)
 (* ------------------------------------------------------------------------- *)
@@ -933,7 +1576,8 @@ let DECIDE_TAC : tactic = fun (asl,w as g) ->
 (*    (assumptions and antecedents; at most kit_arith_max_facts of them);    *)
 (*    the results, also failures, are cached;                                *)
 (*  - cancels numerals in a subtraction: (m + n + 1) - 1 = m + n;            *)
-(*  - rewrites m < n - p to m + p < n.                                       *)
+(*  - rewrites m < n - p to m + p < n;                                       *)
+(*  - in HOL4 mode, also normalises linear sums (as ARITH_LIN_ss, below).    *)
 (* Without the marker nothing changes.  The decision is made through the    *)
 (* simplifier's conditional rewriting: m < n ==> (m < n <=> T) and           *)
 (* ~(m < n) ==> (m < n <=> F), with the conditions guarded by ARITH_COND     *)
@@ -1025,8 +1669,9 @@ let kit_arith_ss (ss:simpset) : simpset =
 (* n - 1 + 1 = n under ~(n = 0), a - n + n + m = a + m under n <= a, and     *)
 (* k - 1 - (c - 1 - x) and k - (c - x) both (k + x) - c when the context     *)
 (* allows.  The normal form of a normal form is itself, so it cannot loop;   *)
-(* the proofs are cached (ARITH_RULE).  A separate marker: ARITH_ss is       *)
-(* unchanged (the existing proofs use it).  Since 2026-11-20.                *)
+(* the proofs are cached (ARITH_RULE).  In HOL4 mode the marker ARITH_ss   *)
+(* means the same (HOL4's ARITH_ss normalises sums); in the legacy mode    *)
+(* ARITH_ss does not normalise (release 015).                              *)
 (* ------------------------------------------------------------------------- *)
 
 let ARITH_LIN_ss = CONJUNCT2 (CONJ TRUTH (CONJ TRUTH TRUTH));;
@@ -1102,7 +1747,7 @@ let kit_arith_lin_ss (ss:simpset) : simpset =
 (* HOL4 ELIM_UNCURRY: a paired lambda \(x1,..,xn). t (HOL4 UNCURRY) becomes *)
 (* \p. t with the xi replaced by FST p, FST (SND p), ..; ELIM_UNCURRY_CONV  *)
 (* on such a lambda, or ELIM_UNCURRY in the list of a kit simplification     *)
-(* tactic (a marker, like ARITH_ss; since 2026-11-18).                      *)
+(* tactic (a marker, like ARITH_ss).                                       *)
 (* ------------------------------------------------------------------------- *)
 
 let ELIM_UNCURRY_CONV : conv = fun tm ->
@@ -1121,11 +1766,13 @@ let ELIM_UNCURRY_CONV : conv = fun tm ->
 let ELIM_UNCURRY = CONJUNCT2 (CONJ TRUTH TRUTH);;
 
 (* ------------------------------------------------------------------------- *)
-(* ONCE th (HOL4 Once th) in the list of a kit simplification tactic: the   *)
-(* rewrites of th (equations or iffs, unconditional) are used once in each  *)
-(* call of the tactic, at the first subterm (top down) where one applies;  *)
-(* e.g. SIMP[ONCE red_rel_cases].  ONCE th is |- CAKE_ONCE t for th |- t   *)
-(* (a marker; since 2026-11-18).                                            *)
+(* ONCE th (HOL4 Once th) in the list of a kit simplification tactic: the  *)
+(* rewrites of th are used once, at the first subterm (top down) where one *)
+(* applies: once per call of the tactic, in FS and RFS (HOL4 mode) once    *)
+(* for each assumption and once on the goal; in HOL4 mode conditional      *)
+(* rewrites too (the legacy mode: equations and iffs only).  E.g.          *)
+(* SIMP[ONCE red_rel_cases].  ONCE th is |- CAKE_ONCE t for th |- t (a     *)
+(* marker).                                                                *)
 (* ------------------------------------------------------------------------- *)
 
 let CAKE_ONCE_DEF = new_definition `CAKE_ONCE (p:bool) <=> p`;;
@@ -1150,6 +1797,24 @@ let kit_once_convs (mth:thm) : bool ref * (term * conv) list =
                let r = cnv tm in used := true; r) in
   used,map mk rws;;
 
+(* HOL4 mode: the rewrites of ONCE th are HOL4's bounded rewrites: made by  *)
+(* the HOL4 rewrite maker (so a conditional th gives conditional rewrites,  *)
+(* whose conditions are proved as usual; the release 015 rewrites of ONCE   *)
+(* of a conditional theorem were (c ==> l = r) <=> T and never rewrote),    *)
+(* all of them sharing one flag, which is set when one of them has          *)
+(* rewritten (its condition proved): the strategy commits it (kit_once_hit) *)
+let kit_hol4_once_net (prio:int) (mth:thm) (net:gconv net) : bool ref * gconv net =
+  let th = EQ_MP (SPEC (rand (concl mth)) CAKE_ONCE_DEF) mth in
+  let used = ref false in
+  let rws = kit_hol4_mk_rewrites true th [] in
+  let entry rw net =
+    let c = concl rw in
+    let l,cnv = if is_eq c then lhs c,REWR_CONV rw else lhs (rand c),IMP_REWR_CONV rw in
+    let cnv' tm = if !used then failwith "ONCE: used" else
+                  let r = cnv tm in kit_once_hit := Some used; r in
+    enter (freesl (hyp rw)) (l,(prio,cnv')) net in
+  used,itlist entry rws net;;
+
 (* ------------------------------------------------------------------------- *)
 (* NOT_ss (HOL4 boolSimps.NOT_ss, a part of HOL4's bool_ss and so of its     *)
 (* srw_ss, simp, fs, rw and gvs): a marker for the list of a kit             *)
@@ -1158,9 +1823,8 @@ let kit_once_convs (mth:thm) : bool ref * (term * conv) list =
 (* (~p <=> ~q) <=> (p <=> q), so FS[NOT_ss] splits an assumption ~(a \/ b)  *)
 (* into ~a and ~b; RW[NOT_ss] also breaks up such assumptions               *)
 (* (~(a \/ b), ~(a ==> b), ~(?x. P x), ~(!x. P x)) as HOL4's rw does.      *)
-(* Opt-in: the default simpset, that of HOL Light's basic rewrites, has    *)
-(* none of these (they would change what the existing proofs see).  Since  *)
-(* 2026-11-20.                                                               *)
+(* Opt-in: of these the default simpset has only NOT_IMP (HOL4 mode); the  *)
+(* others would change what the existing proofs see.                       *)
 (* ------------------------------------------------------------------------- *)
 
 let NOT_ss = CONJUNCT1 (CONJ TRUTH (CONJ TRUTH TRUTH));;
@@ -1173,7 +1837,7 @@ let kit_not_ss_rewrites =
 (* RECORD_SELFID_ss (HOL4's rec_fupdselfid theorems of srw_ss): a marker for *)
 (* the list of a kit simplification tactic; every record's rules           *)
 (* rec_f_fupd (K (rec_f r)) r = r (HOL4 r with f := r.f = r) are added.     *)
-(* Not in the default simpset: the full load of 2026-11-20 showed existing  *)
+(* Not in the default simpset: a full load showed existing                 *)
 (* proofs that rely on their absence (word_bignumProof).  cake_record      *)
 (* (record.ml) adds the rules of each new record to kit_record_selfids,    *)
 (* proved when first used.                                                  *)
@@ -1189,8 +1853,7 @@ let kit_record_selfids = ref ([] : thm Lazy.t list);;
 (* th is a1 ==> .. ==> (l = r) with each ai of the form !vs. t = t' or      *)
 (* !vs. c ==> t = t' (the context c is assumed while t is simplified to t'), *)
 (* e.g. HOL4's MAP_CONG; conjunctive antecedents are curried first, as HOL4 *)
-(* does (normCong).  CONGR th is |- CAKE_CONG t for th |- t (a marker; since *)
-(* 2026-11-20).                                                              *)
+(* does (normCong).  CONGR th is |- CAKE_CONG t for th |- t (a marker).    *)
 (* ------------------------------------------------------------------------- *)
 
 let CAKE_CONG_DEF = new_definition `CAKE_CONG (p:bool) <=> p`;;
@@ -1205,6 +1868,198 @@ let kit_is_cong (th:thm) =
 let kit_cong_rule (mth:thm) : thm =
   let th = EQ_MP (SPEC (rand (concl mth)) CAKE_CONG_DEF) mth in
   SPEC_ALL (PURE_REWRITE_RULE[GSYM IMP_IMP] (SPEC_ALL th));;
+
+(* ------------------------------------------------------------------------- *)
+(* SIMPL t and SIMPR t (HOL4's SimpL and SimpR, boolSimps.sml) in the list   *)
+(* of a kit simplification tactic: for every term t x y (t a binary         *)
+(* operator, a constant or a variable, e.g. `(/\)`) only x, or only y, is    *)
+(* simplified.  A strict congruence rule: when nothing changes in that      *)
+(* argument, the term is left as it is (the other argument is not           *)
+(* simplified either), as with HOL4's congruences.  SIMPR t is a marker     *)
+(* theorem (a fresh copy of T, with its rule in a table).                   *)
+(* ------------------------------------------------------------------------- *)
+
+let kit_strict_congs = ref ([] : (thm * thm) list);;
+
+let kit_simp_side (left:bool) (t:term) : thm =
+  let ty = type_of t in
+  let a,rest = try dest_fun_ty ty with Failure _ -> failwith "SIMPL/SIMPR: not a function" in
+  let b,_ = try dest_fun_ty rest with Failure _ -> failwith "SIMPL/SIMPR: not binary" in
+  let avoid = frees t in
+  let x = variant avoid (mk_var("x",a)) and y = variant avoid (mk_var("y",b)) in
+  let rule =
+    if left then
+      let x' = variant (x::avoid) (mk_var("x'",a)) in
+      let eq = mk_eq(x,x') in
+      DISCH eq (AP_THM (AP_TERM t (ASSUME eq)) y)
+    else
+      let y' = variant (y::avoid) (mk_var("y'",b)) in
+      let eq = mk_eq(y,y') in
+      DISCH eq (AP_TERM (mk_comb(t,x)) (ASSUME eq)) in
+  let mark = CONJUNCT1 (CONJ TRUTH TRUTH) in
+  kit_strict_congs := (mark,rule) :: !kit_strict_congs;
+  mark;;
+
+let SIMPL (t:term) : thm = kit_simp_side true t;;
+let SIMPR (t:term) : thm = kit_simp_side false t;;
+
+let kit_is_strict_mark (th:thm) = exists (fun (m,_) -> m == th) !kit_strict_congs;;
+
+(* the net entry of a strict congruence rule a ==> l = r (priority 5) *)
+let kit_net_of_strict_cong (rule:thm) (net:gconv net) : gconv net =
+  enter [] (lhs (rand (concl rule)),(5,GEN_PART_MATCH (lhand o rand) rule)) net;;
+
+(* ------------------------------------------------------------------------- *)
+(* LIST_EQ_SIMP_CONV (HOL4 listSimps.sml; its LIST_EQ_ss is in HOL4's        *)
+(* srw_ss): an equation of lists l1 = l2.  Both sides are put into a normal *)
+(* form of appends (a chain x1 :: .. :: xn :: l becomes [x1; ..; xn] ++ l,  *)
+(* appends left-associated, explicit lists joined, REVERSE pushed in); then *)
+(* equal components at the right end and at the left end are cancelled      *)
+(* (APPEND_RCANCEL, APPEND_LCANCEL), and explicit lists of different        *)
+(* lengths at an end are split, the shorter one equating its elements with  *)
+(* part of the longer (APPEND_11_LENGTH); finally APPEND_EQ_NIL,            *)
+(* NOT_CONS_NIL and CONS_11.  It fails when nothing changes.  HOL4's SNOC   *)
+(* forms are not normalised (SNOC is hol4/vocab.ml's: rewrite with           *)
+(* LISTAUX_SNOC_APPEND first).  LIST_EQ_ss (a marker for the list of a kit   *)
+(* simplification tactic) adds it to the simpset; it is not in the default  *)
+(* simpset.  HOL4's tests: list/src/selftest.sml (scratch tests).            *)
+(* ------------------------------------------------------------------------- *)
+
+let KIT_APPEND_11_LENGTH = prove
+ (`(!l1 l2 l1' l2':A list. LENGTH l1 = LENGTH l1' ==>
+      (APPEND l1 l2 = APPEND l1' l2' <=> l1 = l1' /\ l2 = l2')) /\
+   (!l1 l2 l1' l2':A list. LENGTH l2 = LENGTH l2' ==>
+      (APPEND l1 l2 = APPEND l1' l2' <=> l1 = l1' /\ l2 = l2'))`,
+  let lem = prove
+   (`!l1 l2 l1' l2':A list. LENGTH l1 = LENGTH l1' ==>
+       (APPEND l1 l2 = APPEND l1' l2' <=> l1 = l1' /\ l2 = l2')`,
+    LIST_INDUCT_TAC THEN REPEAT GEN_TAC THEN
+    STRUCT_CASES_TAC(ISPEC `l1':A list` list_CASES) THEN
+    ASM_SIMP_TAC[APPEND; LENGTH; CONS_11; SUC_INJ; NOT_SUC; GSYM NOT_SUC; CONJ_ASSOC]) in
+  REWRITE_TAC[lem] THEN REPEAT STRIP_TAC THEN
+  ASM_CASES_TAC `LENGTH (l1:A list) = LENGTH (l1':A list)` THEN ASM_SIMP_TAC[lem] THEN
+  EQ_TAC THENL
+   [DISCH_THEN(MP_TAC o AP_TERM `LENGTH:A list->num`) THEN
+    REWRITE_TAC[LENGTH_APPEND] THEN ASM_ARITH_TAC;
+    STRIP_TAC THEN ASM_MESON_TAC[]]);;
+
+let LIST_EQ_SIMP_CONV : conv =
+  let is_append t = try fst(dest_const(fst(strip_comb t))) = "APPEND" &&
+                        length (snd(strip_comb t)) = 2 with Failure _ -> false in
+  let dest_append t = if is_append t then (lhand t,rand t) else failwith "dest_append" in
+  let rec strip_append t =
+    if is_append t then strip_append (lhand t) @ strip_append (rand t) else [t] in
+  let is_nil t = try fst(dest_const t) = "NIL" with Failure _ -> false in
+  let rec is_list t = is_nil t || (is_cons t && is_list (rand t)) in
+  let rec strip_cons t = if is_cons t then let h,r = dest_cons t in
+                                           let l,e = strip_cons r in h::l,e
+                         else [],t in
+  let is_non_empty_list t = is_list t && not (is_nil t) in
+  let append_cons = CONJUNCT2 APPEND and append_nil_l = CONJUNCT1 APPEND in
+  let APPEND_EVAL_CONV = PURE_REWRITE_CONV [APPEND_NIL; APPEND] in
+  (* x1 :: .. :: xn :: l (l not []) as APPEND [x1; ..; xn] l *)
+  let NORM_CONS_CONV tt =
+    let el,r = strip_cons tt in
+    if el = [] || is_nil r then failwith "NORM_CONS_CONV" else
+    let ety = type_of (hd el) in
+    let t' = mk_binop (mk_const("APPEND",[ety,aty])) (mk_list(el,ety)) r in
+    let rec nc t = ((REWR_CONV append_cons THENC RAND_CONV nc) ORELSEC REWR_CONV append_nil_l) t in
+    SYM (nc t') in
+  let APPEND_SIMPLE_LISTS_CONV t =
+    let l1,l2 = dest_append t in
+    if is_list l1 && is_list l2 then APPEND_EVAL_CONV t else failwith "APPEND_SIMPLE_LISTS_CONV" in
+  let APPEND_SIMPLE_LISTS_ASSOC_CONV t =
+    let l1,l2 = dest_append t in
+    let _,l12 = dest_append l1 in
+    if is_list l2 && is_list l12 then
+      (REWR_CONV (GSYM APPEND_ASSOC) THENC RAND_CONV APPEND_EVAL_CONV) t
+    else failwith "APPEND_SIMPLE_LISTS_ASSOC_CONV" in
+  let NORM_CONS_APPEND_NO_EVAL_CONV =
+    TOP_DEPTH_CONV NORM_CONS_CONV THENC
+    PURE_REWRITE_CONV [APPEND_NIL; APPEND_ASSOC; REVERSE_APPEND; REVERSE] THENC
+    DEPTH_CONV (CHANGED_CONV APPEND_SIMPLE_LISTS_ASSOC_CONV ORELSEC
+                CHANGED_CONV APPEND_SIMPLE_LISTS_CONV) in
+  let NORM_CONS_APPEND_CONV = NORM_CONS_APPEND_NO_EVAL_CONV THENC APPEND_EVAL_CONV in
+  let EQ_CONV c = LAND_CONV c THENC RAND_CONV c in
+  let len_conv = REWRITE_CONV [LENGTH; SUC_INJ] in
+  let lists_of t = fst (strip_cons t) in
+  let split_list n l = let a,b = chop_list n l in a,b in
+  let ty_of l = type_of (hd l) in
+  let rec right_elim (conv:conv) (l:term) : thm =
+    try
+      let l1,l2 = dest_eq l in
+      let lL1 = strip_append l1 and lL2 = strip_append l2 in
+      if length lL1 + length lL2 > 2 && aconv (last lL1) (last lL2) then
+        let nil_intro t = if is_append t then REFL t else ISPEC t (GSYM append_nil_l) in
+        (EQ_CONV nil_intro THENC REWR_CONV APPEND_RCANCEL THENC right_elim conv) l
+      else if is_non_empty_list (last lL1) && is_non_empty_list (last lL2) then
+        let a1 = lists_of (last lL1) and a2 = lists_of (last lL2) in
+        let turn = length a1 > length a2 in
+        let a1,a2 = if turn then a2,a1 else a1,a2 in
+        let n1 = length a1 and n2 = length a2 in
+        let nil_intro t = if is_append t then REFL t else ISPEC t (GSYM append_nil_l) in
+        let thm0 = ((if turn then SYM_CONV else ALL_CONV) THENC EQ_CONV nil_intro) l in
+        let thm1 =
+          if n1 = n2 then thm0 else
+          let l21,l22 = split_list (n2 - n1) a2 in
+          let ty = ty_of a2 in
+          let split_thm = SYM (APPEND_EVAL_CONV
+                            (mk_binop (mk_const("APPEND",[ty,aty])) (mk_list(l21,ty)) (mk_list(l22,ty)))) in
+          CONV_RULE (RAND_CONV (RAND_CONV (RAND_CONV (K split_thm) THENC
+                                          REWR_CONV APPEND_ASSOC))) thm0 in
+        let thm2a = PART_MATCH (lhs o rand) (CONJUNCT2 KIT_APPEND_11_LENGTH) (rand (concl thm1)) in
+        let thm2b = CONV_RULE (RATOR_CONV (RAND_CONV len_conv)) thm2a in
+        let thm2 = TRANS thm1 (MP thm2b TRUTH) in
+        let thm3 = if turn then CONV_RULE (RAND_CONV (RATOR_CONV (RAND_CONV SYM_CONV))) thm2
+                   else thm2 in
+        CONV_RULE (RAND_CONV (RATOR_CONV (RAND_CONV (right_elim conv)))) thm3
+      else conv l
+    with Failure _ -> REFL l in
+  let rec left_elim (conv:conv) (l:term) : thm =
+    try
+      let l1,l2 = dest_eq l in
+      let lL1 = strip_append l1 and lL2 = strip_append l2 in
+      if length lL1 + length lL2 > 2 && aconv (hd lL1) (hd lL2) then
+        let nil_intro t = if is_append t then REFL t else ISPEC t (GSYM APPEND_NIL) in
+        (EQ_CONV nil_intro THENC REWR_CONV APPEND_LCANCEL THENC left_elim conv) l
+      else if is_non_empty_list (hd lL1) && is_non_empty_list (hd lL2) then
+        let a1 = lists_of (hd lL1) and a2 = lists_of (hd lL2) in
+        let turn = length a1 > length a2 in
+        let a1,a2 = if turn then a2,a1 else a1,a2 in
+        let n1 = length a1 and n2 = length a2 in
+        let nil_intro t = if is_append t then REFL t else ISPEC t (GSYM APPEND_NIL) in
+        let thm0 = ((if turn then SYM_CONV else ALL_CONV) THENC EQ_CONV nil_intro) l in
+        let thm1 =
+          if n1 = n2 then thm0 else
+          let l21,l22 = split_list n1 a2 in
+          let ty = ty_of a2 in
+          let split_thm = SYM (APPEND_EVAL_CONV
+                            (mk_binop (mk_const("APPEND",[ty,aty])) (mk_list(l21,ty)) (mk_list(l22,ty)))) in
+          CONV_RULE (RAND_CONV (RAND_CONV (LAND_CONV (K split_thm) THENC
+                                          REWR_CONV (GSYM APPEND_ASSOC)))) thm0 in
+        let thm2a = PART_MATCH (lhs o rand) (CONJUNCT1 KIT_APPEND_11_LENGTH) (rand (concl thm1)) in
+        let thm2b = CONV_RULE (RATOR_CONV (RAND_CONV len_conv)) thm2a in
+        let thm2 = TRANS thm1 (MP thm2b TRUTH) in
+        let thm3 = if turn then CONV_RULE (RAND_CONV (ONCE_DEPTH_CONV SYM_CONV)) thm2 else thm2 in
+        CONV_RULE (RAND_CONV (RAND_CONV (left_elim conv))) thm3
+      else conv l
+    with Failure _ -> REFL l in
+  let APPEND_LEFT_ASSOC_CONV = PURE_REWRITE_CONV [GSYM APPEND_ASSOC] in
+  let internal t =
+    let l1,l2 = dest_eq t in
+    if aconv l1 l2 then EQT_INTRO (REFL l1) else
+    right_elim (APPEND_LEFT_ASSOC_CONV THENC left_elim NORM_CONS_APPEND_CONV) t in
+  let final = REWRITE_CONV [APPEND_EQ_NIL; NOT_CONS_NIL; GSYM NOT_CONS_NIL; CONS_11] in
+  fun tm ->
+    let l1,_ = try dest_eq tm with Failure _ -> failwith "LIST_EQ_SIMP_CONV" in
+    if not (can dest_type (type_of l1) && fst (dest_type (type_of l1)) = "list")
+    then failwith "LIST_EQ_SIMP_CONV" else
+    CHANGED_CONV (EQ_CONV NORM_CONS_APPEND_NO_EVAL_CONV THENC
+                  (fun t -> try internal t with Failure _ -> REFL t) THENC final) tm;;
+
+let LIST_EQ_ss = CONJUNCT1 (CONJ TRUTH TRUTH);;
+
+let kit_list_eq_key = `(l1:A list) = l2`;;
 
 (* the project simpset augmented with thl: CAKE_SIMPLIFY_CONV              *)
 (* (CAKE_AUGMENTED_SS thl) l is CAKE_SIMPLIFY_CONV (cake_active_ss())       *)
@@ -1241,11 +2096,60 @@ let kit_augment ss thl =
            (filter kit_is_once thl) (ss2,[]) in
   itlist AUGMENT_SIMPSET plain ss3,flags;;
 
+(* HOL4 mode: the markers as above, but ARITH_ss is ARITH_LIN_ss (HOL4's  *)
+(* ARITH_ss normalises linear sums), SIMPL/SIMPR add their strict rules,   *)
+(* and the theorems of the list (plain and ONCE th) come before the        *)
+(* simpset's own rewrites at each key, the first one first (HOL4's order)  *)
+let kit_augment_hol4 ss thl =
+  let is_mark th = th == ARITH_ss || th == ELIM_UNCURRY || kit_is_once th ||
+                   th == NOT_ss || kit_is_cong th || th == ARITH_LIN_ss ||
+                   th == RECORD_SELFID_ss || kit_is_strict_mark th || th == LIST_EQ_ss in
+  let ss = if exists (fun th -> th == NOT_ss) thl then ss_of_thms kit_not_ss_rewrites ss
+           else ss in
+  let ss = if exists (fun th -> th == LIST_EQ_ss) thl
+           then ss_of_conv kit_list_eq_key LIST_EQ_SIMP_CONV ss else ss in
+  let ss = if exists (fun th -> th == RECORD_SELFID_ss) thl
+           then ss_of_thms (flat (map (CONJUNCTS o Lazy.force) !kit_record_selfids)) ss
+           else ss in
+  let congs = filter kit_is_cong thl in
+  let ss = if congs = [] then ss else ss_of_congs (map kit_cong_rule congs) ss in
+  let stricts = mapfilter (fun th -> snd (find (fun (m,_) -> m == th) !kit_strict_congs)) thl in
+  let ss = if stricts = [] then ss else
+           let Simpset(net,prover,provers,rewmaker) = ss in
+           Simpset(itlist kit_net_of_strict_cong stricts net,prover,provers,rewmaker) in
+  let has_lin = exists (fun th -> th == ARITH_LIN_ss) thl
+  and has_ar = exists (fun th -> th == ARITH_ss) thl in
+  let ss1 = if has_lin || (has_ar && kit_hol4 "A01") then kit_arith_lin_ss ss
+            else if has_ar then kit_arith_ss ss else ss in
+  let ss2 = if exists (fun th -> th == ELIM_UNCURRY) thl
+            then ss_of_conv `GABS (f:(A->B)->bool)` ELIM_UNCURRY_CONV ss1 else ss1 in
+  let s01 = kit_hol4 "S01b" and s03 = kit_hol4 "S03" in
+  let once_prio = if s01 then 0 else 2 in
+  let Simpset(net,prover,provers,rewmaker) = ss2 in
+  let items = filter (fun th -> kit_is_once th || not (is_mark th)) thl in
+  let net',flags =
+    rev_itlist (fun th (net,fl) ->
+                  if kit_is_once th then
+                    if s03 then let used,net' = kit_hol4_once_net once_prio th net in
+                                net',used::fl
+                    else let r,cnvs = kit_once_convs th in
+                         itlist (fun (k,c) net -> enter [] (k,(once_prio,c)) net) cnvs net,
+                         r::fl
+                  else if s01 then itlist (kit_net_of_thm_prio 0 true) (rewmaker th []) net,fl
+                  else net,fl)
+               items (net,[]) in
+  let plain = filter (fun th -> not (is_mark th)) thl in
+  if s01 then
+    let provers' = itlist (fun th prs -> map (C augment [th]) prs) plain provers in
+    Simpset(net',prover,provers',rewmaker),flags
+  else itlist AUGMENT_SIMPSET plain (Simpset(net',prover,provers,rewmaker)),flags;;
+
 let CAKE_AUGMENTED_SS thl =
   let ss = cake_active_ss() in
+  let hol4 = kit_hol4_mode () in
   let ss',flags =
     cake_memo cake_ss_memo (fun (s,l) -> s == ss && cake_same_thms l thl) (ss,thl)
-      (fun () -> kit_augment ss thl) in
+      (fun () -> if hol4 then kit_augment_hol4 ss thl else kit_augment ss thl) in
   do_list (fun r -> r := false) flags;
   kit_current_once_flags := flags;
   ss';;
@@ -1287,9 +2191,9 @@ let cake_true_tm = `T` and cake_false_tm = `F`;;
 (* HOL4's variant and HOL Light's own CHOOSE_TAC (mk_primed_var), names in *)
 (* use by any free variable can be avoided: in the files that call        *)
 (* cake_distinct_names () (or everywhere, kit_distinct_names := true).     *)
-(* Not the default: existing proofs use the old names (the full load of    *)
-(* 2026-11-20 broke at flat_patternProof compile_pat_bindings_simulation).  *)
-(* Check mode: KITDIFF where a name differs.  Since 2026-11-20.            *)
+(* Not the default: existing proofs use the old names (a full load broke   *)
+(* at flat_patternProof compile_pat_bindings_simulation).  Check mode:     *)
+(* KITDIFF where a name differs.                                           *)
 let kit_distinct_names = ref false;;
 
 (* files that asked for distinct names with cake_distinct_names () (when    *)
@@ -1331,25 +2235,60 @@ let kit_fresh_var (avoid:term list) (v:term) : term =
      old)
   else if kit_names_distinct () then kit_primed_var avoid v else old;;
 
-let rec CAKE_STRIP_ASSUME_AV (av:term list) th : tactic =
+(* the strip with the tactic leaf for the stripped pieces *)
+let rec kit_strip_assume_av (leaf:thm -> tactic) (av:term list) th : tactic =
   fun (asl,w as gl) ->
     let c = concl th in
     if c = cake_true_tm then ALL_TAC gl
     else if c = cake_false_tm then CONTR_TAC th gl
     else if is_conj c then
       let c1,c2 = dest_conj c in
-      CONJUNCTS_THEN2 (CAKE_STRIP_ASSUME_AV (union av (frees c2)))
-                      (CAKE_STRIP_ASSUME_AV av) th gl
+      CONJUNCTS_THEN2 (kit_strip_assume_av leaf (union av (frees c2)))
+                      (kit_strip_assume_av leaf av) th gl
     else if is_disj c then
-      DISJ_CASES_THEN (CAKE_STRIP_ASSUME_AV av) th gl
+      DISJ_CASES_THEN (kit_strip_assume_av leaf av) th gl
     else if is_exists c then
       let v,_ = dest_exists c in
       let avoid = itlist (union o thm_frees o snd) asl
                     (union av (union (frees w)
                       (union (frees c) (freesl (hyp th))))) in
       let v' = kit_fresh_var avoid v in
-      X_CHOOSE_THEN v' (CAKE_STRIP_ASSUME_AV (v'::av)) th gl
-    else ASSUME_TAC th gl;;
+      X_CHOOSE_THEN v' (kit_strip_assume_av leaf (v'::av)) th gl
+    else leaf th gl;;
+
+(* HOL4's CHECK_ASSUME_TAC (Tactic.sml), the leaf of HOL4's STRIP_TAC,      *)
+(* STRIP_ASSUME_TAC and so of rw, `by`, res_tac and imp_res_tac: a theorem  *)
+(* F closes the goal (CONTR_TAC), so does one that is the goal (ACCEPT_TAC) *)
+(* or whose negation is an assumption, or the negation of an assumption     *)
+(* (OPPOSITE_TAC); one that is T or already an assumption is dropped        *)
+(* (DISCARD_TAC); any other is assumed                                      *)
+let CAKE_CHECK_ASSUME_TAC (th:thm) : tactic = fun (asl,w as g) ->
+  let c = concl th in
+  if c = cake_false_tm then CONTR_TAC th g
+  else if aconv c w then ACCEPT_TAC th g
+  else
+    let opp = if is_neg c then rand c else mk_neg c in
+    match (try Some (snd (find (fun (_,a) -> aconv (concl a) opp) asl))
+           with Failure _ -> None) with
+      Some a -> CONTR_TAC (if is_neg c then MP (NOT_ELIM th) a else MP (NOT_ELIM a) th) g
+    | None ->
+        if c = cake_true_tm || exists (fun (_,a) -> aconv (concl a) c) asl then ALL_TAC g
+        else ASSUME_TAC th g;;
+
+(* HOL4's caa_tac (simpLib.sml), the leaf of the strips of fs, rfs, gs and  *)
+(* gvs: CONTR_TAC, ACCEPT_TAC, ASSUME_TAC (no OPPOSITE_TAC, no DISCARD_TAC) *)
+let kit_caa_leaf (th:thm) : tactic = fun (asl,w as g) ->
+  if concl th = cake_false_tm then CONTR_TAC th g
+  else if aconv (concl th) w then ACCEPT_TAC th g
+  else ASSUME_TAC th g;;
+
+(* HOL4's STRIP_ASSUME_TAC (with the kit's fresh names): always HOL4's leaf *)
+let CAKE_CHECK_STRIP_ASSUME_TAC th = kit_strip_assume_av CAKE_CHECK_ASSUME_TAC [] th;;
+
+(* the kit's strip; HOL4 mode: HOL4's CHECK_ASSUME_TAC at the leaves (as     *)
+(* STRIP_ASSUME_TAC; release 015: ASSUME_TAC)                                *)
+let CAKE_STRIP_ASSUME_AV (av:term list) th : tactic = fun gl ->
+  kit_strip_assume_av (if kit_hol4 "X01" then CAKE_CHECK_ASSUME_TAC else ASSUME_TAC) av th gl;;
 
 let CAKE_STRIP_ASSUME_TAC th = CAKE_STRIP_ASSUME_AV [] th;;
 
@@ -1359,12 +2298,15 @@ let CAKE_ASSUME_TAC th =
   else if c = cake_false_tm then CONTR_TAC th
   else CAKE_STRIP_ASSUME_TAC th;;
 
-(* the same, also avoiding the variables av (of assumptions to come) *)
+(* putting back a simplified assumption in FS and RFS, also avoiding the    *)
+(* variables av (of assumptions to come); HOL4 mode: HOL4's caa_tac at the  *)
+(* leaves                                                                   *)
 let CAKE_ASSUME_AV (av:term list) th =
   let c = concl th in
   if c = cake_true_tm then ALL_TAC
   else if c = cake_false_tm then CONTR_TAC th
-  else CAKE_STRIP_ASSUME_AV av th;;
+  else fun gl -> kit_strip_assume_av (if kit_hol4 "X01" then kit_caa_leaf else ASSUME_TAC)
+                                     av th gl;;
 
 let CAKE_ASSUME_NOSTRIP_TAC th =
   let c = concl th in
@@ -1386,8 +2328,7 @@ let kit_cons_eq tm =
 (* orientation (C x = t), give C x = D y simplified (x = y, or F), unless   *)
 (* that is already an assumption.  The simplification of the assumptions in *)
 (* one order merges such a pair only when the older one has t on the left   *)
-(* (FS) or the newer one (RFS); HOL4's fs has the order of RFS.  Since      *)
-(* 2026-11-18.                                                              *)
+(* (FS) or the newer one (RFS); HOL4's fs has the order of RFS.            *)
 
 let kit_fs_merge (newer_first:bool) ss : tactic = fun (asl,w as g) ->
   let eqs = mapfilter (fun (_,th) -> let t,r = kit_cons_eq (concl th) in t,r,th) asl in
@@ -1412,16 +2353,24 @@ let kit_fs_merge (newer_first:bool) ss : tactic = fun (asl,w as g) ->
 (* FS: HOL4 full_simp_tac (srw_ss()) thl.                                    *)
 (* ------------------------------------------------------------------------- *)
 
+(* HOL4 mode: HOL4's fs and rfs simplify each assumption and the goal with *)
+(* a SIMP_RULE of its own, so a ONCE rewrite is used once on each of them   *)
+(* (release 015: once per call); gvs, simp and rw: once per call            *)
+let kit_fs_once_reset (flags:bool ref list) () =
+  if kit_hol4 "S02b" then do_list (fun r -> r := false) flags;;
+
 let FS thl : tactic =
   fun gl ->
    let ss = CAKE_AUGMENTED_SS thl in
+   let reset = kit_fs_once_reset !kit_current_once_flags in
    (POP_ASSUM_LIST (fun asms ->
       let simped =
-        rev_itlist (fun th acc -> CONV_RULE (CAKE_SIMPLIFY_CONV ss acc) th :: acc)
+        rev_itlist (fun th acc -> reset ();
+                                  CONV_RULE (CAKE_SIMPLIFY_CONV ss acc) th :: acc)
                    (rev asms) [] in
       let av = itlist (union o thm_frees) simped [] in
       MAP_EVERY (CAKE_ASSUME_AV av) (rev simped)) THEN
-    kit_fs_merge false ss THEN SIMP_SS ss) gl;;
+    kit_fs_merge false ss THEN (fun g -> reset (); SIMP_SS ss g)) gl;;
 
 (* ------------------------------------------------------------------------- *)
 (* RFS: FS in the other order: each assumption, newest first, is simplified *)
@@ -1436,13 +2385,15 @@ let FS thl : tactic =
 let RFS thl : tactic =
   fun gl ->
    let ss = CAKE_AUGMENTED_SS thl in
+   let reset = kit_fs_once_reset !kit_current_once_flags in
    (POP_ASSUM_LIST (fun asms ->
       let simped =
-        rev_itlist (fun th acc -> CONV_RULE (CAKE_SIMPLIFY_CONV ss acc) th :: acc)
+        rev_itlist (fun th acc -> reset ();
+                                  CONV_RULE (CAKE_SIMPLIFY_CONV ss acc) th :: acc)
                    asms [] in
       let av = itlist (union o thm_frees) simped [] in
       MAP_EVERY (CAKE_ASSUME_AV av) simped) THEN
-    kit_fs_merge true ss THEN SIMP_SS ss) gl;;
+    kit_fs_merge true ss THEN (fun g -> reset (); SIMP_SS ss g)) gl;;
 
 (* ------------------------------------------------------------------------- *)
 (* Variable elimination.  An assumption v = t or t = v with v a variable not *)
@@ -1454,26 +2405,67 @@ let is_eliminable tm =
   let l,r = dest_eq tm in
   (is_var l && not (free_in l r)) || (is_var r && not (free_in r l));;
 
+(* Clean assumptions (HOL4 mode).  A HOL Light assumption is a theorem, and *)
+(* after a substitution it keeps the equation as a hypothesis (SUBS), so     *)
+(* the eliminated variable stays free in the hypotheses of the goal; HOL4's *)
+(* assumptions are terms.  CAKE_CLEAN_ASM_TAC replaces each assumption by   *)
+(* ASSUME of its conclusion (the old theorems discharge them by PROVE_HYP   *)
+(* in the justification), so that only visible variables are free in the   *)
+(* goal (the names chosen by GEN_TAC, X_GEN_TAC, CHOOSE_TAC and the kit's   *)
+(* case splits and patterns then are HOL4's); no change if no assumption    *)
+(* has other hypotheses                                                     *)
+let kit_has_hidden_hyps (asl:(string * thm) list) =
+  exists (fun (_,th) -> let c = concl th in exists (fun h -> not (aconv h c)) (hyp th)) asl;;
+
+let CAKE_CLEAN_ASM_TAC : tactic = fun (asl,w as g) ->
+  if not (kit_has_hidden_hyps asl) then ALL_TAC g else
+  let asl' = map (fun (l,th) -> (l,ASSUME (concl th))) asl in
+  (null_meta,[asl',w],
+   fun i ths -> itlist (fun (_,a) th -> PROVE_HYP (INSTANTIATE_ALL i a) th) asl (hd ths));;
+
 (* SUBST_ALL_TAC rth, but SUBS only the assumptions in which the left side  *)
 (* of rth occurs free: SUBS leaves the others as they are anyway (and costs  *)
-(* a substitution and two beta reductions per assumption)                   *)
+(* a substitution and two beta reductions per assumption); HOL4 mode: the   *)
+(* assumptions are made clean afterwards (as HOL4's SUBST_ALL_TAC leaves    *)
+(* them)                                                                    *)
 let CAKE_SUBST_ALL_TAC rth : tactic =
   fun gl ->
     let l = lhand(concl rth) in
-    (SUBST1_TAC rth THEN
-     RULE_ASSUM_TAC (fun th -> if free_in l (concl th) then SUBS [rth] th else th)) gl;;
+    let tac = SUBST1_TAC rth THEN
+              RULE_ASSUM_TAC (fun th -> if free_in l (concl th) then SUBS [rth] th else th) in
+    if kit_hol4 "H01c" then (tac THEN CAKE_CLEAN_ASM_TAC) gl else tac gl;;
 
-let VSUBST_ASM_TAC th =
+(* inside GVS, GVS_ASM, GS or RW (the item N04 of their eliminations; N04r *)
+(* is that of HOL4_RVEQ_TAC and HOL4_VAR_EQ_TAC; RVEQ_TAC and VAR_EQ_TAC    *)
+(* used directly keep the orientation of release 015)                      *)
+let kit_in_simp_tac = ref false;;
+let kit_hol4_rveq = ref false;;
+
+let kit_with_simp_tac (tac:tactic) : tactic = fun g ->
+  let old = !kit_in_simp_tac in
+  kit_in_simp_tac := true;
+  try let r = tac g in kit_in_simp_tac := old; r
+  with e -> (kit_in_simp_tac := old; raise e);;
+
+(* v = t or t = v: replace v by t everywhere.  HOL4 mode: for an equation   *)
+(* of two variables the greater one in HOL4's order of terms (the names    *)
+(* compared as strings; Tactic.sml's orient) is the one eliminated          *)
+let VSUBST_ASM_TAC th : tactic = fun gl ->
   let l,r = dest_eq(concl th) in
-  let th' = if is_var l && not (free_in l r) then th else SYM th in
+  let n04 = if !kit_in_simp_tac then kit_hol4 "N04"
+            else !kit_hol4_rveq && kit_hol4 "N04r" in
+  let th' =
+    if n04 && is_var l && is_var r && not (l = r) then
+      (if compare (fst(dest_var l)) (fst(dest_var r)) < 0 then SYM th else th)
+    else if is_var l && not (free_in l r) then th else SYM th in
   (* th' : v = t; replace v by t *)
   let v = lhs(concl th') in
   if not (is_var v) then failwith "VSUBST_ASM_TAC" else
-  CAKE_SUBST_ALL_TAC th' THEN
-  (* drop the trivial assumption t = t that remains *)
-  REPEAT (FIRST_X_ASSUM (fun a -> if is_eq(concl a) &&
-                                     lhs(concl a) = rhs(concl a)
-                                  then ALL_TAC else failwith "keep"));;
+  (CAKE_SUBST_ALL_TAC th' THEN
+   (* drop the trivial assumption t = t that remains *)
+   REPEAT (FIRST_X_ASSUM (fun a -> if is_eq(concl a) &&
+                                      lhs(concl a) = rhs(concl a)
+                                   then ALL_TAC else failwith "keep"))) gl;;
 
 let VAR_EQ_TAC : tactic =
   FIRST_X_ASSUM (fun th ->
@@ -1481,6 +2473,18 @@ let VAR_EQ_TAC : tactic =
     else failwith "VAR_EQ_TAC");;
 
 let RVEQ_TAC = REPEAT VAR_EQ_TAC;;
+
+(* HOL4's rveq and VAR_EQ_TAC with HOL4's orientation of var = var (the    *)
+(* greater variable is eliminated; RVEQ_TAC and VAR_EQ_TAC keep the left    *)
+(* one, as in release 015, which existing proofs rely on)                   *)
+let kit_with_hol4_rveq (tac:tactic) : tactic = fun g ->
+  let old = !kit_hol4_rveq in
+  kit_hol4_rveq := true;
+  try let r = tac g in kit_hol4_rveq := old; r
+  with e -> (kit_hol4_rveq := old; raise e);;
+
+let HOL4_VAR_EQ_TAC : tactic = kit_with_hol4_rveq VAR_EQ_TAC;;
+let HOL4_RVEQ_TAC : tactic = kit_with_hol4_rveq RVEQ_TAC;;
 
 (* ------------------------------------------------------------------------- *)
 (* GVS: HOL4 gvs[thl] = global_simp_tac {droptrues, elimvars, oldestfirst,   *)
@@ -1538,7 +2542,7 @@ let rec KIT_GVS_STRIP_AV ss (av:term list) th : tactic =
       let v' = kit_fresh_var avoid v in
       X_CHOOSE_THEN v' (KIT_GVS_STRIP_AV ss (v'::av)) th gl
     else (try CONTR_TAC (kit_clash ss asl th) gl
-          with Failure _ -> ASSUME_TAC th gl);;
+          with Failure _ -> if kit_hol4 "X01" then kit_caa_leaf th gl else ASSUME_TAC th gl);;
 
 let KIT_GVS_ASSUME_TAC ss th =
   let c = concl th in
@@ -1565,19 +2569,38 @@ let GVS_ONE_PASS thl : tactic =
 let GVS thl : tactic =
   fun gl ->
    let ss = CAKE_AUGMENTED_SS thl in
-   (REPEAT (CHANGED_TAC (GVS_ONE_PASS_SS ss)) THEN SIMP_SS ss THEN
-    RVEQ_TAC) gl;;
+   kit_with_simp_tac (REPEAT (CHANGED_TAC (GVS_ONE_PASS_SS ss)) THEN SIMP_SS ss THEN
+                      RVEQ_TAC) gl;;
 
 (* GVS_ASM thl: GVS on the assumptions only: the goal is not simplified    *)
 (* (it gets only the substitutions of the eliminated variables), so case    *)
 (* expressions of the goal are not expanded when only an assumption (an    *)
-(* evaluation) needs splitting (no HOL4 counterpart; gvs splits both).      *)
-(* Since 2026-11-20.                                                         *)
+(* evaluation) needs splitting (no HOL4 counterpart; gvs splits both).     *)
 
 let GVS_ASM thl : tactic =
   fun gl ->
    let ss = CAKE_AUGMENTED_SS thl in
-   (REPEAT (CHANGED_TAC (GVS_ONE_PASS_SS ss)) THEN RVEQ_TAC) gl;;
+   kit_with_simp_tac (REPEAT (CHANGED_TAC (GVS_ONE_PASS_SS ss)) THEN RVEQ_TAC) gl;;
+
+(* ------------------------------------------------------------------------- *)
+(* GS: HOL4 gs[thl] = global_simp_tac {droptrues, oldestfirst, strip}        *)
+(* (simpLib.sml): GVS without the elimination of variables: repeatedly pop   *)
+(* the oldest assumption, simplify it with all the others and strip it back  *)
+(* in at the end, until nothing changes; then simplify the goal.             *)
+(* ------------------------------------------------------------------------- *)
+
+let GS_STEP_SS ss : tactic =
+  POP_LAST_ASSUM (fun th ->
+    ASSUM_LIST (fun asms ->
+      KIT_GVS_ASSUME_TAC ss (CONV_RULE (CAKE_SIMPLIFY_CONV ss asms) th)));;
+
+let GS_ONE_PASS_SS ss : tactic =
+  fun (asl,w as gl) -> EVERY (replicate (GS_STEP_SS ss) (length asl)) gl;;
+
+let GS thl : tactic =
+  fun gl ->
+   let ss = CAKE_AUGMENTED_SS thl in
+   kit_with_simp_tac (REPEAT (CHANGED_TAC (GS_ONE_PASS_SS ss)) THEN SIMP_SS ss) gl;;
 
 (* ------------------------------------------------------------------------- *)
 (* RW: HOL4 rw[thl] (srw_tac): strip the goal, eliminate var equations,      *)
@@ -1594,7 +2617,7 @@ let rw_breakable tm =
   can (find_term (fun t -> is_eq t && is_constructor_app (lhs t) &&
                            is_constructor_app (rhs t))) tm;;
 
-(* with NOT_ss also the negations that it moves inwards (since 2026-11-20) *)
+(* with NOT_ss also the negations that it moves inwards                    *)
 let rw_not_breakable tm =
   is_neg tm && (let t = rand tm in is_disj t || is_imp t || is_exists t || is_forall t);;
 
@@ -1604,6 +2627,7 @@ let RW thl : tactic =
    let breakable =
      if exists (fun th -> th == NOT_ss) thl
      then (fun tm -> rw_breakable tm || rw_not_breakable tm) else rw_breakable in
+   kit_with_simp_tac
    (REPEAT (GEN_TAC ORELSE CONJ_TAC) THEN
     RVEQ_TAC THEN
     SIMP_SS ss THEN
@@ -1616,3 +2640,124 @@ let RW thl : tactic =
            CAKE_ASSUME_TAC (CONV_RULE (CAKE_SIMPLIFY_CONV ss []) th)
          else failwith "RW") ORELSE
        SIMP_SS ss))) gl;;
+
+(* ========================================================================= *)
+(* HOL4's named simpsets (bossLib), as simpsets for CAKE_SIMPLIFY_CONV ss    *)
+(* thl and the tactics below (HOL4's simp_tac ss thl and friends):          *)
+(*   bool_ss     HOL4 bool_ss: HOL Light's basic rewrites, NOT_ss, EXISTS_REFL *)
+(*               (both ways), COND_ID, EXCLUDED_MIDDLE (both ways), the      *)
+(*               unwinding of ? and ! (UNWIND_ss)                            *)
+(*   std_ss      HOL4 std_ss: bool_ss, pairs, options, sums, K I o (PAIR_ss, *)
+(*               OPTION_ss, SUM_ss, COMBIN_ss), numerals (REDUCE_ss) and the *)
+(*               arithmetic rewrites (ARITH_RWTS_ss)                         *)
+(*   arith_ss    HOL4 arith_ss: std_ss with arithmetic (ARITH_LIN_ss)        *)
+(*   list_ss ()  HOL4 list_ss: arith_ss, lists (the kit's list rewrites, the  *)
+(*               case theorems of list and, when loaded, the [simp] theorems *)
+(*               of hol4/list.ml and hol4/rich_list.ml), IN_INSERT,          *)
+(*               NOT_IN_EMPTY, IN_UNION                                       *)
+(*   srw_ss ()   HOL4 srw_ss (): the project simpset of the current context  *)
+(*   SQI_ss ss   HOL4 ss ++ SQI_ss (simple quantifier instantiation): ss with *)
+(*               the unwinding conversions (the simpsets above have them)    *)
+(* The markers of the kit's lists (ARITH_ss, ONCE th, ...) work in thl.      *)
+(*   SIMP_TAC_SS ss thl           HOL4 simp_tac ss thl (no assumptions)      *)
+(*   ASM_SIMP_TAC_SS ss thl       HOL4 asm_simp_tac ss thl                    *)
+(*   FULL_SIMP_TAC_SS ss thl      HOL4 full_simp_tac ss thl: each assumption, *)
+(*                                newest first, with the newer ones (RFS's   *)
+(*                                order), then the goal                      *)
+(*   REV_FULL_SIMP_TAC_SS ss thl  HOL4 rev_full_simp_tac ss thl (FS's order) *)
+(* ========================================================================= *)
+
+let kit_unwind_ss =
+  let fkey = `!x:A. P x` and ekey = `?x:A. P x` in
+  fun (ss:simpset) ->
+    ss_of_conv fkey kit_hol4_unwind_forall_conv
+      (ss_of_conv fkey (CHANGED_CONV FORALL_UNWIND_CONV)
+        (ss_of_conv ekey (CHANGED_CONV UNWIND_CONV) ss));;
+
+let SQI_ss (ss:simpset) : simpset = kit_unwind_ss ss;;
+
+let bool_ss : simpset =
+  kit_unwind_ss
+    (ss_of_thms (kit_not_ss_rewrites @
+                 [EXISTS_REFL; GSYM EXISTS_REFL; COND_ID; EXCLUDED_MIDDLE;
+                  TAUT `!t. ~t \/ t`; TAUT `!t. ~(t /\ ~t)`; SELECT_REFL;
+                  TAUT `!b. (if b then T else F) <=> b`;
+                  TAUT `!b. (if b then F else T) <=> ~b`])
+      (ss_of_maker (kit_hol4_mk_rewrites false) (cake_basic_ss [])));;
+
+let std_ss : simpset =
+  let numconvs =
+    [`m + n:num`; `m * n:num`; `m - n:num`; `SUC n`; `m EXP n`;
+     `m DIV n`; `m MOD n`; `m < n:num`; `m <= n:num`; `m > n:num`;
+     `m >= n:num`; `m:num = n`; `PRE n`; `EVEN n`; `ODD n`] in
+  let type_rws =
+    flat (map (fun ty -> try let ci = case_info_of_tyname ty in
+                             ci.ci_def :: ci.ci_distinct @ ci.ci_inject
+                         with Failure _ -> [])
+              ["prod"; "num"; "sum"; "option"]) in
+  let ss = ss_of_thms ([K_THM; I_THM; o_THM; FST; SND; PAIR; PAIR_EQ] @ type_rws @
+                       cake_arith_rewrites @ kit_hol4_arith_rewrites) bool_ss in
+  itlist (fun k ss -> ss_of_conv k (CHANGED_CONV NUM_RED_CONV) ss) numconvs ss;;
+
+let arith_ss : simpset = kit_arith_lin_ss std_ss;;
+
+let kit_thy_simps (f:string) : thm list =
+  try assoc (file_on_path (!load_path) f) (!cake_simp_buckets) with _ -> [];;
+
+let kit_list_ss_memo = ref ([] : (thm list * simpset) list);;
+
+let list_ss () : simpset =
+  let thy = kit_thy_simps "hol4/list.ml" @ kit_thy_simps "hol4/rich_list.ml" in
+  match filter (fun (l,_) -> cake_same_thms l thy) !kit_list_ss_memo with
+    (_,ss)::_ -> ss
+  | [] ->
+      let ci = try let ci = case_info_of_tyname "list" in
+                   ci.ci_def :: ci.ci_distinct @ ci.ci_inject with Failure _ -> [] in
+      let ss = ss_of_thms ([HD; TL; LENGTH; APPEND; APPEND_NIL; MAP; NULL; REVERSE; MEM;
+                            ALL; EX; NOT_CONS_NIL; CONS_11; IN_INSERT; NOT_IN_EMPTY;
+                            IN_UNION] @ ci @ thy) arith_ss in
+      kit_list_ss_memo := [thy,ss]; ss;;
+
+let srw_ss () : simpset = cake_active_ss ();;
+
+(* the simpset ss with the theorems and markers of thl (HOL4 mode's order)  *)
+let kit_ss_with (ss:simpset) (thl:thm list) : simpset * bool ref list =
+  let ss',flags = kit_augment_hol4 ss thl in
+  do_list (fun r -> r := false) flags;
+  kit_current_once_flags := flags;
+  ss',flags;;
+
+let SIMP_TAC_SS (ss:simpset) (thl:thm list) : tactic = fun g ->
+  let ss',_ = kit_ss_with ss thl in CONV_TAC (CAKE_SIMPLIFY_CONV ss' []) g;;
+
+let ASM_SIMP_TAC_SS (ss:simpset) (thl:thm list) : tactic = fun g ->
+  let ss',_ = kit_ss_with ss thl in SIMP_SS ss' g;;
+
+let kit_full_simp_tac_ss (newest_first:bool) (ss:simpset) (thl:thm list) : tactic = fun g ->
+  let ss',flags = kit_ss_with ss thl in
+  let reset () = do_list (fun r -> r := false) flags in
+  (POP_ASSUM_LIST (fun asms ->
+     let order = if newest_first then asms else rev asms in
+     let simped =
+       rev_itlist (fun th acc -> reset ();
+                                 CONV_RULE (CAKE_SIMPLIFY_CONV ss' acc) th :: acc) order [] in
+     let av = itlist (union o thm_frees) simped [] in
+     MAP_EVERY (CAKE_ASSUME_AV av) (if newest_first then simped else rev simped)) THEN
+   (fun g -> reset (); SIMP_SS ss' g)) g;;
+
+let FULL_SIMP_TAC_SS = kit_full_simp_tac_ss true;;
+let REV_FULL_SIMP_TAC_SS = kit_full_simp_tac_ss false;;
+
+(* ------------------------------------------------------------------------- *)
+(* COOPER_TAC (HOL4 intLib.COOPER_TAC) for the goals the ports meet: the     *)
+(* casts of num to int are moved to num (INT_OF_NUM_ADD .. INT_OF_NUM_EQ),  *)
+(* then linear arithmetic with the assumptions (ASM_ARITH_TAC), else integer *)
+(* linear arithmetic (ASM_INT_ARITH_TAC).  HOL4's COOPER_TAC decides all of *)
+(* Presburger arithmetic, quantifiers too (for those: HOL Light's            *)
+(* Examples/cooper.ml, COOPER_RULE).                                          *)
+(* ------------------------------------------------------------------------- *)
+
+let COOPER_TAC : tactic =
+  let rw = REWRITE_TAC[INT_OF_NUM_ADD; INT_OF_NUM_GE; INT_OF_NUM_LE; INT_OF_NUM_LT;
+                       INT_OF_NUM_GT; INT_OF_NUM_EQ] in
+  fun g -> ((rw THEN ASM_ARITH_TAC) ORELSE ASM_INT_ARITH_TAC) g;;

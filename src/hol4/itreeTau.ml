@@ -1288,6 +1288,8 @@ let itree_iter_resp_wbisim = prove
   REPEAT STRIP_TAC THEN GEN_REWRITE_TAC BINOP_CONV [itree_iter_thm] THEN
   MATCH_GOALSUB_ABBREV_TAC "itree_bind (k1 t) itcb1" THEN
   MATCH_GOALSUB_ABBREV_TAC "itree_bind (k2 t) itcb2" THEN
+  REPEAT(QPAT_X_ASSUM "Abbrev _"
+    (ASSUME_TAC o SYM o PURE_REWRITE_RULE[kit_abbrev_def ()])) THEN
   SUBGOAL_THEN
    `(!a. itcb1 (INL a) = Tau (itree_bind ((k1:S->(A,E,S+R)itree) a) itcb1)) /\
     (!a. itcb2 (INL a) = Tau (itree_bind ((k2:S->(A,E,S+R)itree) a) itcb2)) /\

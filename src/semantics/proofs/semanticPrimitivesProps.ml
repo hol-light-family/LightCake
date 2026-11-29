@@ -189,11 +189,13 @@ let EVALAUX_RENAME_APART_RULE th =
   let c' = go (map (fst o dest_var) (frees c)) c in
   EQ_MP (ALPHA c c') th;;
 
-let do_app_cases =
+(* the kit's simplifier of release 015 (cake_with_legacy_kit): the stored *)
+(* statement depends on the simplifier's normal form                       *)
+let do_app_cases = cake_with_legacy_kit (fun () ->
   EVALAUX_RENAME_APART_RULE
    (CAKE_SIMP_CONV ([do_app_def; LEFT_AND_EXISTS_THM; RIGHT_AND_EXISTS_THM;
                      pair_lam_lem] @ EVALAUX_do_app_eqs)
-      `do_app (s,t:(A)ffi_state) op vs = SOME (st',v)`);;
+      `do_app (s,t:(A)ffi_state) op vs = SOME (st',v)`));;
 
 let do_opapp_cases = prove
  (CASE_TERM `!env' vs v.

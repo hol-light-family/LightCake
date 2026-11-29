@@ -1459,10 +1459,10 @@ let W2SP1AUX_filter_bits_eq = prove
   (REWRITE_TAC[adjust_names_def] THEN EQ_TAC) THENL
   [(DISCH_THEN(X_CHOOSE_THEN `b:bool` (CONJUNCTS_THEN2 ASSUME_TAC
        (X_CHOOSE_THEN `j:num` STRIP_ASSUME_TAC))) THEN
-     UNDISCH_TAC `(b:bool) <=> EL j (list_of_seq (\x. ?p1 p2. lookup p1 (names1:1 spt) = SOME p2 /\
+     UNDISCH_TAC `(b:bool) <=> EL j (list_of_seq (\x. ?p1. lookup p1 (names1:1 spt) = SOME one /\
                     x = (f' - 1) - (p1 DIV 2 - k)) f')` THEN
      ASM_SIMP_TAC[EL_LIST_OF_SEQ] THEN
-     DISCH_THEN(X_CHOOSE_THEN `r:num` (X_CHOOSE_THEN `u:1` STRIP_ASSUME_TAC)) THEN
+     DISCH_THEN(X_CHOOSE_THEN `r:num` STRIP_ASSUME_TAC) THEN
      SUBGOAL_THEN `(r:num) IN domain (names1:1 spt)` ASSUME_TAC THENL
       [REWRITE_TAC[domain_lookup] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
      SUBGOAL_THEN `?v'. lookup r (locals:((A)word_loc)spt) = SOME v'` STRIP_ASSUME_TAC THENL
@@ -1499,8 +1499,8 @@ let W2SP1AUX_filter_bits_eq = prove
      UNDISCH_TAC `oEL ((f' + k) - (r DIV 2 + 1)) (fr:((A)word_loc)list) = SOME v` THEN
      ASM_REWRITE_TAC[oEL_THM; option_INJ] THEN SIMP_TAC[];
      UNDISCH_TAC `(r:num) IN domain (names1:1 spt)` THEN REWRITE_TAC[domain_lookup] THEN
-     DISCH_THEN(X_CHOOSE_TAC `u:1`) THEN MAP_EVERY EXISTS_TAC [`r:num`; `u:1`] THEN
-     ASM_REWRITE_TAC[] THEN ASM_ARITH_TAC])]);;
+     DISCH_THEN(X_CHOOSE_TAC `u:1`) THEN EXISTS_TAC `r:num` THEN
+     ONCE_REWRITE_TAC[GSYM(ISPEC `u:1` one)] THEN ASM_REWRITE_TAC[] THEN ASM_ARITH_TAC])]);;
 
 let W2SP1AUX_stack_evaluate_clause c =
   find (fun th -> let l = lhs(snd(strip_forall(concl th))) in
@@ -1857,7 +1857,8 @@ let W2SP1AUX_wLive_push_rel = prove
     REWRITE_TAC[stack_size_rel_def; ADD_EQ_0; ARITH_EQ] THEN MESON_TAC[];
     ALL_TAC] THEN
   REPEAT CONJ_TAC THENL
-   [ASM_MESON_TAC[];
+   [FIRST_ASSUM(MP_TAC o check (W2SP1AUX_HAS_CONST "word_to_stack_compile_prog")) THEN
+    REWRITE_TAC[ARITH_RULE `!m n p:num. m - n <= p <=> m <= n + p`] THEN MESON_TAC[];
     ASM_ARITH_TAC;
     MATCH_MP_TAC W2SP1AUX_wLive_size_rel THEN EXISTS_TAC `f':num` THEN ASM_REWRITE_TAC[];
     SUBGOAL_THEN `LENGTH (stack_state_bitmaps (t:(A,C,FFI)stack_state)) < dimword(:A)`
@@ -2585,7 +2586,8 @@ let gc_state_rel = prove
    ASM_REWRITE_TAC[]) THEN
   (REPEAT CONJ_TAC THENL
     [ASM_SIMP_TAC[DOMSUB_NOT_IN_DOM];
-     ASM_MESON_TAC[];
+     FIRST_ASSUM(MP_TAC o check (W2SP1AUX_HAS_CONST "word_to_stack_compile_prog")) THEN
+     REWRITE_TAC[ARITH_RULE `!m n p:num. m - n <= p <=> m <= n + p`] THEN MESON_TAC[];
      UNDISCH_TAC `stack_size_rel 0 (wl_state_locals_size (s1:(A,num#C,FFI)wl_state))
         (wl_state_stack_limit s1) (wl_state_stack_max s1) (wl_state_stack s1)
         (stack_state_stack (t1:(A,C,FFI)stack_state)) (stack_state_stack_space t1) 0` THEN

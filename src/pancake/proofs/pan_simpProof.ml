@@ -227,7 +227,7 @@ let ret_to_tail_correct = prove
    TOP_CASE_TAC THEN ASM_REWRITE_TAC[]) THEN
     (SUBGOAL_THEN `~(FST (pan_evaluate (c,pan_dec_clock (s:(A,FFI)pan_state))) = SOME (pan_Error:(A)pan_result))`
      ASSUME_TAC THENL
-    [MP_TAC(INST [`a'':A word`,`w:A word`] evaluate_while_no_error_imp) THEN
+    [MP_TAC(INST [`a:A word`,`w:A word`] evaluate_while_no_error_imp) THEN
      ASM_REWRITE_TAC[];
      ALL_TAC] THEN
    RFS[] THEN
@@ -246,7 +246,7 @@ let ret_to_tail_correct = prove
     (RW[] THEN FS[ret_to_tail_def; pan_evaluate_def] THEN EVERY_CASE_TAC THEN
    FS[pan_evaluate_def; ret_to_tail_def] THEN
    REPEAT(PAIRARG_TAC THEN GVS[])) THEN
-    (SUBGOAL_THEN `x''':((A)pan_result)option = x'''' /\ y''':(A,FFI)pan_state = y''''`
+    (SUBGOAL_THEN `x'':((A)pan_result)option = x''' /\ y'':(A,FFI)pan_state = y'''`
      (fun th -> REWRITE_TAC[th]) THEN
    REWRITE_TAC[GSYM PAIR_EQ] THEN ASM_MESON_TAC[FST])]);;
 
@@ -436,11 +436,11 @@ let PPASS1AUX_CALL_HANDLER_TAC : tactic =
 let PPASS1AUX_DECCALL_CONT_TAC : tactic =
   DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`a'0:(A)panLang_prog`; `a'1:(mlstring,(A)pan_v)fmap`;
-                                `a''':(A)pan_v`; `p1:(A,FFI)pan_state`] o
+                                `a'':(A)pan_v`; `p1:(A,FFI)pan_state`] o
     check (fun th -> is_forall(concl th) && length(fst(strip_forall(concl th))) = 4)) THEN
   ASM_REWRITE_TAC[] THEN
   DISCH_THEN(MP_TAC o SPECL [`x:((A)pan_result)option`; `y:(A,FFI)pan_state`;
-    `pan_set_var rt a''' (pan_state_locals_fupd (combin_K (pan_state_locals (s:(A,FFI)pan_state)))
+    `pan_set_var rt a'' (pan_state_locals_fupd (combin_K (pan_state_locals (s:(A,FFI)pan_state)))
                             (t1:(A,FFI)pan_state))`]) THEN
   ANTS_TAC THENL
    [ASM_REWRITE_TAC[] THEN REWRITE_TAC[pan_set_var_def] THEN
@@ -527,7 +527,7 @@ let pan_simpProof_compile_correct = prove
     (QCASES_ON "a:(A)pan_v" THEN CAKE_REWRITE_TAC[] THEN
    TRY(REWRITE_TAC[PAIR_EQ] THEN ASM_MESON_TAC[] THEN NO_TAC) THEN
    QCASES_ON "a':(A)word_lab" THEN CAKE_REWRITE_TAC[] THEN
-   ASM_CASES_TAC `a'':A word = word 0` THEN ASM_REWRITE_TAC[PAIR_EQ] THENL
+   ASM_CASES_TAC `a:A word = word 0` THEN ASM_REWRITE_TAC[PAIR_EQ] THENL
     [STRIP_TAC THEN EXISTS_TAC `t:(A,FFI)pan_state` THEN ASM_MESON_TAC[]; ALL_TAC] THEN
    ASM_CASES_TAC `pan_state_clock (s:(A,FFI)pan_state) = 0` THEN ASM_REWRITE_TAC[PAIR_EQ] THENL
     [STRIP_TAC THEN EXISTS_TAC `pan_empty_locals (t:(A,FFI)pan_state)` THEN
@@ -537,7 +537,7 @@ let pan_simpProof_compile_correct = prove
    CAKE_REWRITE_TAC[] THEN
    ASM_CASES_TAC `p0 = SOME (pan_Error:(A)pan_result)` THENL
     [ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[PAIR_EQ] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
-   FIRST_X_ASSUM(MP_TAC o SPEC `a'':A word`) THEN ASM_REWRITE_TAC[] THEN
+   FIRST_X_ASSUM(MP_TAC o SPEC `a:A word`) THEN ASM_REWRITE_TAC[] THEN
    DISCH_THEN(MP_TAC o SPECL [`p0:((A)pan_result)option`; `p1:(A,FFI)pan_state`;
                                `pan_dec_clock (t:(A,FFI)pan_state)`]) THEN
    ASM_SIMP_TAC[PPASS1AUX_state_rel_dec_clock] THEN
@@ -548,7 +548,7 @@ let pan_simpProof_compile_correct = prove
    REWRITE_TAC[PAIR_EQ] THEN
    FIRST
     [DISCH_TAC THEN FIRST_X_ASSUM(fun th ->
-       MP_TAC(SPECL [`a'':A word`; `p1:(A,FFI)pan_state`] th) THEN
+       MP_TAC(SPECL [`a:A word`; `p1:(A,FFI)pan_state`] th) THEN
        ASM_REWRITE_TAC[PAIR_EQ] THEN
        DISCH_THEN(MP_TAC o SPECL [`res:((A)pan_result)option`; `s1:(A,FFI)pan_state`;
                                   `t1:(A,FFI)pan_state`]) THEN

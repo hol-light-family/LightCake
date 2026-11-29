@@ -152,6 +152,10 @@ let llist_CASES = prove
 
 let LLIST_CASE_TAC tm = STRUCT_CASES_TAC (ISPEC tm llist_CASES);;
 
+(* CASES_ON, QCASES_ON and NAMED_CASES_ON split an llist by llist_CASES (the *)
+(* names h t of HOL4's llist_CASES)                                          *)
+cake_register_cases "llist" llist_CASES;;
+
 let LCONS_NOT_NIL = prove
  (`!(h:A) t. ~(LCONS h t = LNIL) /\ ~(LNIL = LCONS h t)`,
   REPEAT GEN_TAC THEN ONCE_REWRITE_TAC[GSYM llist_rep_11] THEN

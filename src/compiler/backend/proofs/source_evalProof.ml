@@ -824,12 +824,14 @@ let SEVPAUX_bad_thunk_update_rel = prove
   REWRITE_TAC[bad_thunk_update_def] THEN MESON_TAC[SEVPAUX_dest_thunk_rel]);;
 
 (* thunk_op (s,t) th vs = SOME (st',v) as a disjunction over the cases *)
-let SEVPAUX_thunk_op_cases =
+(* the kit's simplifier of release 015 (cake_with_legacy_kit): the stored *)
+(* statement depends on the simplifier's normal form                       *)
+let SEVPAUX_thunk_op_cases = cake_with_legacy_kit (fun () ->
   EVALAUX_RENAME_APART_RULE
    (CAKE_SIMP_CONV ([thunk_op_def; LEFT_AND_EXISTS_THM; RIGHT_AND_EXISTS_THM;
                      pair_lam_lem; store_alloc_def] @ EVALAUX_do_app_eqs @
                     [case_eq "thunk_op"])
-     `thunk_op (s,t:(A)ffi_state) th vs = SOME (st',v:(v,v)result)`);;
+     `thunk_op (s,t:(A)ffi_state) th vs = SOME (st',v:(v,v)result)`));;
 
 let SEVPAUX_sv_rel_Thunk = prove
  (`!R m v y. sv_rel (R:A->B->bool) (Thunk m v) y <=> ?v2. y = Thunk m v2 /\ R v v2`,
@@ -904,8 +906,8 @@ let SEVPAUX_thunk_op_sim = prove
   SEVPAUX_STRIPS_TAC THEN RVEQ_TAC THEN
   IMP_RES_TAC SEVPAUX_bad_thunk_update_rel THEN
   IMP_RES_TAC LIST_REL_LENGTH THEN
-  FIRST_X_ASSUM(fun th -> if is_forall (concl th) then RULE_ASSUM_TAC(REWRITE_RULE[th])
-                          else NO_TAC) THEN
+  FIRST_X_ASSUM(fun th -> if is_forall (concl th) && is_iff (snd (strip_forall (concl th)))
+                          then RULE_ASSUM_TAC(REWRITE_RULE[th]) else NO_TAC) THEN
   ASM_REWRITE_TAC[thunk_op_def; store_alloc_def] THEN CAKE_REWRITE_TAC[] THEN
   ASM_REWRITE_TAC[] THEN
   TRY SEVPAUX_STORE_ASSIGN_TAC THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN

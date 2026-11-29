@@ -3209,6 +3209,6 @@ let insert_interp_esgc_free = prove
   RVEQ_TAC THEN REWRITE_TAC[clos_esgc_free_def] THEN AP_THM_TAC THEN AP_TERM_TAC THEN
   SPEC_TAC(`ys:clos_exp list`,`ys:clos_exp list`) THEN
   LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[ALL; MAP] THEN AP_THM_TAC THEN AP_TERM_TAC THEN
-  DISJ_CASES_THEN STRIP_ASSUME_TAC (SPEC `h':clos_exp` CLOSP2AUX_ip_opt_interp1_cases) THEN
+  DISJ_CASES_THEN STRIP_ASSUME_TAC (SPEC `h:clos_exp` CLOSP2AUX_ip_opt_interp1_cases) THEN
   ASM_REWRITE_TAC[] THEN
   FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP opt_interp_lemma) THEN ASM_SIMP_TAC[]);;

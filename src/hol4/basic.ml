@@ -1029,6 +1029,21 @@ let MIN_EQ_0 = prove
  (`(MIN m n = 0) <=> (m = 0) \/ (n = 0)`,
   ARITH_TAC);;
 
+(* HOL4 arithmetic MIN_LT, MIN_LE and MAX_LE (MAX_LT is in hol4/libext.ml; HOL4's *)
+(* MAX_LE is arithmetic_MAX_LE, since MAX_LE is word_to_stackProof's own lemma)  *)
+
+let MIN_LT = prove
+ (`!n m p. (MIN m n < p <=> m < p \/ n < p) /\ (p < MIN m n <=> p < m /\ p < n)`,
+  REWRITE_TAC[MIN] THEN ARITH_TAC);;
+
+let MIN_LE = prove
+ (`!n m p. (MIN m n <= p <=> m <= p \/ n <= p) /\ (p <= MIN m n <=> p <= m /\ p <= n)`,
+  REWRITE_TAC[MIN] THEN ARITH_TAC);;
+
+let arithmetic_MAX_LE = prove
+ (`!n m p. (p <= MAX m n <=> p <= m \/ p <= n) /\ (MAX m n <= p <=> m <= p /\ n <= p)`,
+  REWRITE_TAC[MAX] THEN ARITH_TAC);;
+
 let LT1_EQ0 = prove
  (`x < 1 <=> (x = 0)`,
   ARITH_TAC);;
@@ -2057,6 +2072,22 @@ let X_LE_MAX_SET = prove
     DISCH_THEN(MP_TAC o SELECT_RULE) THEN ASM_MESON_TAC[]]);;
 
 let in_max_set = X_LE_MAX_SET;;
+
+let MAX_SET_ELIM = prove
+ (`!(P:num->bool) (Q:num->bool).
+     FINITE P /\ (P = {} ==> Q 0) /\
+     (!x. (!y. y IN P ==> y <= x) /\ x IN P ==> Q x)
+     ==> Q (MAX_SET P)`,
+  REPEAT STRIP_TAC THEN ASM_CASES_TAC `P:num->bool = {}` THENL
+   [ASM_REWRITE_TAC[MAX_SET_DEF] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+  FIRST_X_ASSUM MATCH_MP_TAC THEN CONJ_TAC THENL
+   [ASM_MESON_TAC[X_LE_MAX_SET];
+    ASM_REWRITE_TAC[MAX_SET_DEF] THEN
+    SUBGOAL_THEN `?m. m IN P /\ !n:num. n IN P ==> n <= m` MP_TAC THENL
+     [MP_TAC (SPEC `\x:num. x IN P` num_MAX) THEN REWRITE_TAC[] THEN
+      DISCH_THEN(fun th -> REWRITE_TAC[GSYM th]) THEN
+      CONJ_TAC THENL [ASM_MESON_TAC[MEMBER_NOT_EMPTY]; ASM_MESON_TAC[num_FINITE]];
+      DISCH_THEN(MP_TAC o SELECT_RULE) THEN MESON_TAC[]]]);;
 
 (* HOL4 SUM_SET_DEF; vocab.ml's SUM_SET_DEF is the nsum form *)
 

@@ -5173,7 +5173,7 @@ let WALLOCPAUX_lookup_moves = prove
   SPEC_TAC(`h:num#num`,`h:num#num`) THEN REWRITE_TAC[FORALL_PAIR_THM] THEN
   MAP_EVERY X_GEN_TAC [`a:num`; `b:num`] THEN
   REWRITE_TAC[MAP; wl_get_vars_def] THEN REPEAT GEN_TAC THEN
-  SIMP[option_case_eq] THEN STRIP_TAC THEN
+  DISCH_THEN(STRIP_ASSUME_TAC o CAKE_SIMP_RULE[option_case_eq]) THEN
   FIRST_X_ASSUM(SUBST1_TAC o SYM o check (fun th -> rhs(concl th) = `vs:((A)word_loc)list`)) THEN
   REWRITE_TAC[alist_insert_def; ALOOKUP_THM; lookup_insert] THEN
   ASM_CASES_TAC `n:num = a` THEN ASM_REWRITE_TAC[option_CASE] THENL
@@ -5599,7 +5599,7 @@ let WALLOCPAUX_rd_Set = prove
   ASM_CASES_TAC `MEM (sn:store_name) nlive` THEN
   GVS[remove_dead_def; get_live_def; wl_evaluate_def; option_case_eq; pair_case_eq;
       COND_CASE_EQ; wl_set_store_def; wl_word_exp_def] THENL
-   [UNDISCH_TAC `live_store_rel nlivein (wl_state_store (st:(A,C,FFI)wl_state)) tstore` THEN
+   [UNDISCH_TAC `live_store_rel nlive (wl_state_store (st:(A,C,FFI)wl_state)) tstore` THEN
     REWRITE_TAC[live_store_rel_def; FLOOKUP_UPDATE; IN_SET_OF_LIST] THEN ASM_MESON_TAC[];
     ALL_TAC] THEN
   MAP_EVERY EXISTS_TAC [`t:((A)word_loc)spt`;
@@ -6695,8 +6695,9 @@ let merge_moves_correctL = prove
   REPEAT CONJ_TAC THENL
    [REWRITE_TAC[DE_MORGAN_THM] THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
     ASM_MESON_TAC[];
-    REPEAT STRIP_TAC THEN SUBGOAL_THEN `~(x:num = n1)` (fun th -> REWRITE_TAC[th]) THEN
-    UNDISCH_TAC `x < na` THEN UNDISCH_TAC `na <= n1` THEN ARITH_TAC;
+    REPEAT STRIP_TAC THEN SUBGOAL_THEN `~(x:num = n1)` (fun th -> REWRITE_TAC[th]) THENL
+     [UNDISCH_TAC `x < na` THEN UNDISCH_TAC `na <= n1` THEN ARITH_TAC;
+      FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[]];
     ALL_TAC;
     UNDISCH_TAC `word_state_eq_rel (cstL:(A,C,FFI)wl_state) rc` THEN
     REWRITE_TAC[word_state_eq_rel_def] THEN SIMP[]] THEN
@@ -6802,8 +6803,9 @@ let merge_moves_correctR = prove
   REPEAT CONJ_TAC THENL
    [REWRITE_TAC[DE_MORGAN_THM] THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
     ASM_MESON_TAC[];
-    REPEAT STRIP_TAC THEN SUBGOAL_THEN `~(x:num = n1)` (fun th -> REWRITE_TAC[th]) THEN
-    UNDISCH_TAC `x < na` THEN UNDISCH_TAC `na <= n1` THEN ARITH_TAC;
+    REPEAT STRIP_TAC THEN SUBGOAL_THEN `~(x:num = n1)` (fun th -> REWRITE_TAC[th]) THENL
+     [UNDISCH_TAC `x < na` THEN UNDISCH_TAC `na <= n1` THEN ARITH_TAC;
+      FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[]];
     ALL_TAC;
     UNDISCH_TAC `word_state_eq_rel (cstR:(A,C,FFI)wl_state) rc` THEN
     REWRITE_TAC[word_state_eq_rel_def] THEN SIMP[]] THEN
@@ -7002,8 +7004,9 @@ let fake_moves_correctL = prove
     REPEAT CONJ_TAC THENL
      [REWRITE_TAC[DE_MORGAN_THM] THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
       ASM_MESON_TAC[];
-      REPEAT STRIP_TAC THEN SUBGOAL_THEN `~(x:num = n1)` (fun th -> REWRITE_TAC[th]) THEN
-      UNDISCH_TAC `x < na` THEN UNDISCH_TAC `na <= n1` THEN ARITH_TAC;
+      REPEAT STRIP_TAC THEN SUBGOAL_THEN `~(x:num = n1)` (fun th -> REWRITE_TAC[th]) THENL
+       [UNDISCH_TAC `x < na` THEN UNDISCH_TAC `na <= n1` THEN ARITH_TAC;
+        FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[]];
       ALL_TAC;
       UNDISCH_TAC `word_state_eq_rel (cstL:(A,C,FFI)wl_state) rc` THEN
       REWRITE_TAC[word_state_eq_rel_def] THEN SIMP[]] THEN
@@ -7040,8 +7043,9 @@ let fake_moves_correctL = prove
     REPEAT CONJ_TAC THENL
      [REWRITE_TAC[DE_MORGAN_THM] THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
       ASM_MESON_TAC[];
-      REPEAT STRIP_TAC THEN SUBGOAL_THEN `~(x:num = n1)` (fun th -> REWRITE_TAC[th]) THEN
-      UNDISCH_TAC `x < na` THEN UNDISCH_TAC `na <= n1` THEN ARITH_TAC;
+      REPEAT STRIP_TAC THEN SUBGOAL_THEN `~(x:num = n1)` (fun th -> REWRITE_TAC[th]) THENL
+       [UNDISCH_TAC `x < na` THEN UNDISCH_TAC `na <= n1` THEN ARITH_TAC;
+        FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[]];
       ALL_TAC;
       UNDISCH_TAC `word_state_eq_rel (cstL:(A,C,FFI)wl_state) rc` THEN
       REWRITE_TAC[word_state_eq_rel_def] THEN SIMP[]] THEN
@@ -7126,8 +7130,9 @@ let fake_moves_correctR = prove
     REPEAT CONJ_TAC THENL
      [REWRITE_TAC[DE_MORGAN_THM] THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
       ASM_MESON_TAC[];
-      REPEAT STRIP_TAC THEN SUBGOAL_THEN `~(x:num = n1)` (fun th -> REWRITE_TAC[th]) THEN
-      UNDISCH_TAC `x < na` THEN UNDISCH_TAC `na <= n1` THEN ARITH_TAC;
+      REPEAT STRIP_TAC THEN SUBGOAL_THEN `~(x:num = n1)` (fun th -> REWRITE_TAC[th]) THENL
+       [UNDISCH_TAC `x < na` THEN UNDISCH_TAC `na <= n1` THEN ARITH_TAC;
+        FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[]];
       ALL_TAC;
       UNDISCH_TAC `word_state_eq_rel (cstR:(A,C,FFI)wl_state) rc` THEN
       REWRITE_TAC[word_state_eq_rel_def] THEN SIMP[]] THEN
@@ -7167,8 +7172,9 @@ let fake_moves_correctR = prove
     REPEAT CONJ_TAC THENL
      [REWRITE_TAC[DE_MORGAN_THM] THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
       ASM_MESON_TAC[];
-      REPEAT STRIP_TAC THEN SUBGOAL_THEN `~(x:num = n1)` (fun th -> REWRITE_TAC[th]) THEN
-      UNDISCH_TAC `x < na` THEN UNDISCH_TAC `na <= n1` THEN ARITH_TAC;
+      REPEAT STRIP_TAC THEN SUBGOAL_THEN `~(x:num = n1)` (fun th -> REWRITE_TAC[th]) THENL
+       [UNDISCH_TAC `x < na` THEN UNDISCH_TAC `na <= n1` THEN ARITH_TAC;
+        FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[]];
       ALL_TAC;
       UNDISCH_TAC `word_state_eq_rel (cstR:(A,C,FFI)wl_state) rc` THEN
       REWRITE_TAC[word_state_eq_rel_def] THEN SIMP[]] THEN

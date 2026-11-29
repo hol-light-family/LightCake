@@ -68,14 +68,6 @@ add_cakeml_at (26,18) {|
     | Some fname => TextIO.inputLinesFile #"\n" fname;
 |};;
 
-(* HOL4's unabbrev_all_tac and qunabbrev_tac for the named abbreviations    *)
-(* (the kit has none): each equation t = v of ABBREV_TAC, v one of the      *)
-(* names, substituted back and removed                                       *)
-let EX1AUX_WC_UNABBREV_TAC (names:string list) : tactic =
-  REPEAT (FIRST_X_ASSUM (SUBST_ALL_TAC o SYM o
-    check (fun th -> let c = concl th in is_eq c && is_var (rhs c) &&
-                     mem (fst (dest_var (rhs c))) names)));;
-
 (* HOL4's script step by step.  The char literal #"\n" of the program is     *)
 (* HOL Light's ASCII literal here, the lemmas lines_of_gen_lines_of and      *)
 (* all_lines_file_gen_all_lines_file are stated with CHR 10 (the port's      *)
@@ -143,19 +135,13 @@ let wordcount_precond_numchars = prove
 (* >- t is CONJ_TAC THENL [ALL_TAC; t]; HOL4's EVAL_TAC on the validate_pat  *)
 (* side conditions of xmatch is the CF compset's eval_tac (cfTacticsLib), on *)
 (* OPTION_TYPE NONE (a constructor value) the rewriting with                 *)
-(* OPTION_TYPE_def; Abbr, qunabbrev_tac and unabbrev_all_tac are             *)
-(* EX1AUX_WC_UNABBREV_TAC; metis_tac with the assumptions is ASM_MESON_TAC;  *)
-(* the two xlet_auto on Int.toString are xlet_auto_spec with IntProg's       *)
-(* certificate toString_v_thm (TOOL ISSUE: the translator's saved theorem    *)
-(* tostring_v_thm of IntProg is replaced in ml_translatorLib's table by the  *)
-(* one of the same name of RatProg, so xlet_auto finds no specification for  *)
-(* tostring_v; HOL4's DB keeps both). The end of the proof: after the string *)
-(* normalisation (toString_thm, strcat_def, concat_def, wc_lines_def,        *)
-(* chr_to_str_def) the two sides are APPEND terms of other shapes than       *)
-(* HOL4's (its qmatch_abbrev_tac s1 ++ " " ++ s2 = t1 ++ " " ++ t2 and the   *)
-(* suffices s1 = t1 /\ s2 = t2), so the suffices is stated on the two counts *)
-(* (the arguments of num_to_dec_string) and proved by rewriting; HOL4's rveq *)
-(* and its two conjuncts follow                                              *)
+(* OPTION_TYPE_def; metis_tac with the assumptions is ASM_MESON_TAC.        *)
+(* The end of the proof: after the string normalisation (toString_thm,       *)
+(* strcat_def, concat_def, wc_lines_def, chr_to_str_def) the two sides are   *)
+(* APPEND terms of other shapes than HOL4's (its qmatch_abbrev_tac s1 ++ " " *)
+(* ++ s2 = t1 ++ " " ++ t2 and the suffices s1 = t1 /\ s2 = t2), so the      *)
+(* suffices is stated on the two counts (the arguments of num_to_dec_string) *)
+(* and proved by rewriting; HOL4's rveq and its two conjuncts follow         *)
 let wordcount_spec = prove
  (`wordcount_precond cl fs contents fs'
    ==>
@@ -214,30 +200,30 @@ let wordcount_spec = prove
   QBY "?lines. so = SOME lines"
     (RFS[ARITH_LIN_ss; wordcount_precond_def; wfcl_def] THEN
      NAMED_CASES_ON "cl" ["";"h t"] THEN RFS[ARITH_LIN_ss] THEN
-     EX1AUX_WC_UNABBREV_TAC ["so"] THEN SIMP[ARITH_LIN_ss] THEN
+     SIMP[ARITH_LIN_ss; ABBR "so"] THEN
      SIMP[ARITH_LIN_ss; IS_SOME_EXISTS] THEN
-     EX1AUX_WC_UNABBREV_TAC ["fo"] THEN SIMP[ARITH_LIN_ss] THEN
+     SIMP[ARITH_LIN_ss; ABBR "fo"] THEN
      SIMP([ARITH_LIN_ss] @ [case_eq "list"]) THEN
      STRIP_TAC THEN RFS[ARITH_LIN_ss] THEN
      SIMP[ARITH_LIN_ss; inFS_fname_def]) THEN
-  EX1AUX_WC_UNABBREV_TAC ["so"] THEN RFS[ARITH_LIN_ss] THEN
+  RFS[ARITH_LIN_ss; ABBR "so"] THEN
   xmatch THEN RFS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN
   CONJ_TAC THENL [ALL_TAC; eval_tac THEN RFS[ARITH_LIN_ss]] THEN
   xlet_auto THENL [xsimpl; ALL_TAC] THEN
-  xlet_auto_spec (Some (cf_spec `:FFI` Translator_spec toString_v_thm)) THENL [xsimpl; ALL_TAC] THEN
+  xlet_auto THENL [xsimpl; ALL_TAC] THEN
   xlet_auto THENL [xsimpl; ALL_TAC] THEN
   MATCH_GOALSUB_ABBREV_TAC "STDIO fs''" THEN
   xlet_auto_spec (Some (SPEC `fs'':IO_fs` (GEN `fs:IO_fs` output1_stdout_spec))) THENL
    [xsimpl; ALL_TAC] THEN
   xlet_auto THENL [xsimpl; ALL_TAC] THEN
-  xlet_auto_spec (Some (cf_spec `:FFI` Translator_spec toString_v_thm)) THENL [xsimpl; ALL_TAC] THEN
+  xlet_auto THENL [xsimpl; ALL_TAC] THEN
   xlet_auto THENL [xsimpl; ALL_TAC] THEN
   xapp_spec output1_stdout_spec THEN xsimpl THEN
-  EX1AUX_WC_UNABBREV_TAC ["fs''"] THEN
-  CONV_TAC (GEN_REWRITE_CONV I [SWAP_EXISTS_THM]) THEN
+  QUNABBREV_TAC "fs''" THEN
+  CONV_TAC SWAP_EXISTS_CONV THEN
   MATCH_GOALSUB_ABBREV_TAC "STDIO fs''" THEN
   QEXISTS_TAC "fs''" THEN xsimpl THEN
-  EX1AUX_WC_UNABBREV_TAC ["fs''"] THEN SIMP[ARITH_LIN_ss] THEN
+  SIMP[ARITH_LIN_ss; ABBR "fs''"] THEN
   DEP_REWRITE_TAC[GEN_ALL add_stdo_o] THEN
   REPEAT (CONJ_TAC THENL
     [ASM_MESON_TAC[STD_streams_add_stdout; STD_streams_stdout; STD_streams_fastForwardFD;
@@ -245,14 +231,13 @@ let wordcount_spec = prove
      ALL_TAC]) THEN
   MATCH_GOALSUB_ABBREV_TAC "STDIO (_ output) ==>> STDIO (_ output') STAR cf_GC" THEN
   SUFF_TAC `output:mlstring = output'` THENL
-   [EX1AUX_WC_UNABBREV_TAC ["fo"] THEN
-    RFS([ARITH_LIN_ss; wordcount_precond_def; IS_SOME_EXISTS] @ [case_eq "list"]) THEN
+   [RFS([ARITH_LIN_ss; wordcount_precond_def; ABBR "fo"; IS_SOME_EXISTS] @ [case_eq "list"]) THEN
     NAMED_CASES_ON "cl" ["";"h t"] THEN RFS[ARITH_LIN_ss; wfcl_def] THEN
     RW[] THEN RFS[ARITH_LIN_ss] THEN RVEQ_TAC THEN xsimpl THEN
     NAMED_CASES_ON "t" ["";"h' t'"] THEN RFS[ARITH_LIN_ss] THEN xsimpl THEN
     NAMED_CASES_ON "t'" ["";"h'' t''"] THEN RFS[ARITH_LIN_ss] THEN xsimpl;
     ALL_TAC] THEN
-  EX1AUX_WC_UNABBREV_TAC ["output"; "output'"] THEN SIMP[ARITH_LIN_ss] THEN
+  SIMP[ARITH_LIN_ss; ABBR "output"; ABBR "output'"] THEN
   RFS[ARITH_LIN_ss; toString_thm; strcat_def; mlstring_concat_def] THEN
   SIMP[ARITH_LIN_ss; wc_lines_def; chr_to_str_def] THEN
   QSUFFICES_BY ("SUM (MAP (LENGTH o splitwords) lines) = LENGTH (TOKENS isSpace contents) /\\ " ^
@@ -262,12 +247,12 @@ let wordcount_spec = prove
   CONJ_TAC THENL
    [ALL_TAC;
     SIMP[ARITH_LIN_ss; all_lines_file_def; fsFFIProps_lines_of_def] THEN
-    RFS[ARITH_LIN_ss; wordcount_precond_def] THEN
+    RFS[ARITH_LIN_ss; wordcount_precond_def; ABBR "fo"] THEN
     NAMED_CASES_ON "cl" ["";"h t"] THEN RFS[ARITH_LIN_ss; wfcl_def] THEN
     NAMED_CASES_ON "t" ["";"h' t'"] THEN RFS[ARITH_LIN_ss] THEN
     NAMED_CASES_ON "t'" ["";"h'' t''"] THEN RFS[ARITH_LIN_ss]] THEN
   SIMP[ARITH_LIN_ss; GSYM MAP_MAP_o; GSYM LENGTH_FLAT] THEN
-  RFS[ARITH_LIN_ss; wordcount_precond_def] THEN
+  RFS[ARITH_LIN_ss; wordcount_precond_def; ABBR "fo"] THEN
   NAMED_CASES_ON "cl" ["";"h t"] THEN RFS[ARITH_LIN_ss; wfcl_def] THEN
   NAMED_CASES_ON "t" ["";"h' t'"] THEN RFS[ARITH_LIN_ss] THEN
   TRY (NAMED_CASES_ON "t'" ["";"h'' t''"] THEN RFS[ARITH_LIN_ss]) THEN
@@ -290,14 +275,9 @@ let wordcount_whole_prog_spec = prove
   IMP_RES_TAC wordcount_precond_numchars THEN
   POP_ASSUM (ASSUME_TAC o SYM) THEN
   SIMP[whole_prog_spec_def] THEN
-  ABBREV_TAC `fs1 = TextIOProof_add_stdo 1 "stdout" fs'
-                      (mlstring_concat [toString (&(LENGTH (TOKENS isSpace contents)));
-                                        implode " ";
-                                        toString (&(LENGTH (splitlines contents)));
-                                        implode "\n"])` THEN
+  MATCH_GOALSUB_ABBREV_TAC "fs1 = IO_fs_numchars_fupd _ _" THEN
   QEXISTS_TAC "fs1" THEN
-  QPAT_X_ASSUM "_ = fs1" (SUBST1_TAC o SYM) THEN
-  SIMP[GSYM add_stdo_with_numchars; with_same_numchars] THEN
+  SIMP[ABBR "fs1"; GSYM add_stdo_with_numchars; with_same_numchars] THEN
   MATCH_MP_TAC (REWRITE_RULE[IMP_IMP] (MATCH_MP app_wgframe (UNDISCH wordcount_spec))) THEN
   xsimpl);;
 

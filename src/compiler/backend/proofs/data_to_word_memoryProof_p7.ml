@@ -1776,7 +1776,7 @@ let v_to_list_same_LENGTH = prove
   FIRST_X_ASSUM MATCH_MP_TAC THEN
   RULE_ASSUM_TAC(REWRITE_RULE[option_INJ; BlockRep_def; injectivity "heap_element";
                               CONS_11]) THEN
-  MAP_EVERY EXISTS_TAC [`x2:(A word_loc)heap_address`; `ys''':data_v`; `ys'':data_v`] THEN
+  MAP_EVERY EXISTS_TAC [`x2:(A word_loc)heap_address`; `ys'':data_v`; `ys:data_v`] THEN
   ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[CONS_11]);;
 
 (* HOL4 line 17584 *)
@@ -2112,7 +2112,7 @@ let MP7AUX_do_build_part = prove
     ASM_REWRITE_TAC[] THEN ARITH_TAC;
     ALL_TAC] THEN
   MATCH_MP_TAC MP7AUX_FORALL_KS THEN X_GEN_TAC `ks:num list` THEN
-  MP_TAC(ISPECL [`c:data_to_word_config`; `be:bool`; `ts:num`; `s1:(data_v bvl_ref)spt`;
+  MP_TAC(ISPECL [`c:data_to_word_config`; `be:bool`; `ts:num`; `refs:(data_v bvl_ref)spt`;
     `sp:num`; `st:(store_name,A word_loc)fmap`; `m:A word->A word_loc`; `dm:A word->bool`;
     `MAP (map0:num->data_v) a1`; `MAP (map0':num->A word_loc) a1`;
     `APPEND (MAP (\k. ((map0:num->data_v) k,(map0':num->A word_loc) k)) ks) vars`;
@@ -2165,7 +2165,7 @@ let MP7AUX_do_build_part = prove
     REWRITE_TAC[part_space_req_def] THEN CONV_TAC NUM_REDUCE_CONV THEN ARITH_TAC;
     ALL_TAC] THEN
   MATCH_MP_TAC MP7AUX_FORALL_KS THEN X_GEN_TAC `ks:num list` THEN
-  MP_TAC(ISPECL [`c:data_to_word_config`; `be:bool`; `ts':num`; `s1:(data_v bvl_ref)spt`;
+  MP_TAC(ISPECL [`c:data_to_word_config`; `be:bool`; `ts:num`; `refs:(data_v bvl_ref)spt`;
     `sp:num`; `st:(store_name,A word_loc)fmap`; `m:A word->A word_loc`; `dm:A word->bool`;
     `APPEND (MAP (\k. ((map0:num->data_v) k,(map0':num->A word_loc) k)) ks) vars`;
     `a:int`; `y:(A word)list`; `x:bool`; `a:A word`] IMP_memory_rel_bignum_alt) THEN
@@ -2193,7 +2193,7 @@ let MP7AUX_do_build_part = prove
                 be_ok_def] THEN MESON_TAC[];
     ALL_TAC] THEN
   MATCH_MP_TAC MP7AUX_FORALL_KS THEN X_GEN_TAC `ks:num list` THEN
-  MP_TAC(ISPECL [`c:data_to_word_config`; `be:bool`; `ts':num`; `refs:(data_v bvl_ref)spt`;
+  MP_TAC(ISPECL [`c:data_to_word_config`; `be:bool`; `ts:num`; `refs:(data_v bvl_ref)spt`;
     `sp:num`; `st:(store_name,A word_loc)fmap`; `m:A word->A word_loc`; `dm:A word->bool`;
     `APPEND (MAP (\k. ((map0:num->data_v) k,(map0':num->A word_loc) k)) ks) vars`;
     `minimal ptr. ~(ptr IN domain (refs:(data_v bvl_ref)spt))`; `strlen a`;
@@ -2220,7 +2220,7 @@ let MP7AUX_do_build_part = prove
     UNDISCH_TAC `LENGTH (wsr:(A word)list) <= 2` THEN ARITH_TAC;
     ALL_TAC] THEN
   MATCH_MP_TAC MP7AUX_FORALL_KS THEN X_GEN_TAC `ks:num list` THEN
-  MP_TAC(ISPECL [`c:data_to_word_config`; `be:bool`; `ts':num`; `s1:(data_v bvl_ref)spt`;
+  MP_TAC(ISPECL [`c:data_to_word_config`; `be:bool`; `ts:num`; `refs:(data_v bvl_ref)spt`;
     `sp:num`; `st:(store_name,A word_loc)fmap`; `m:A word->A word_loc`; `dm:A word->bool`;
     `[]:(data_v#A word_loc)list`;
     `APPEND (MAP (\k. ((map0:num->data_v) k,(map0':num->A word_loc) k)) ks) vars`;
@@ -3070,7 +3070,7 @@ let xor_words_word_list = prove
     ALL_TAC] THEN
   UNDISCH_TAC `xor_words (CONS a0'' a1'') a1' = SOME (a:(A word)list)` THEN
   CASES_ON `a1':(A word)list` THEN REWRITE_TAC[xor_words_def; option_DISTINCT] THEN
-  CASES_ON `xor_words a1'' (a1''':(A word)list)` THEN ASM_REWRITE_TAC[] THEN
+  CASES_ON `xor_words a1'' (a1:(A word)list)` THEN ASM_REWRITE_TAC[] THEN
   CAKE_REWRITE_TAC[option_DISTINCT; option_INJ] THEN DISCH_THEN(SUBST_ALL_TAC o SYM) THEN
   FIRST_X_ASSUM(MP_TAC o check mp7_is_fun2set_th) THEN
   REWRITE_TAC[MAP; misc_word_list_def; MP7AUX_ADD_BW_BW] THEN DISCH_TAC THEN
@@ -3084,7 +3084,7 @@ let xor_words_word_list = prove
   ANTS_TAC THENL [ARITH_TAC; ALL_TAC] THEN
   ABBREV_TAC `m' = (word_add p2 bytes_in_word =+ wl_Word (word_xor a0'' a0'''))
                      ((p2 =+ wl_Word (word_xor a0 a0')) (m:A word -> A word_loc))` THEN
-  DISCH_THEN(MP_TAC o SPECL [`a1'':(A word)list`; `a1''':(A word)list`; `a':(A word)list`;
+  DISCH_THEN(MP_TAC o SPECL [`a1'':(A word)list`; `a1:(A word)list`; `a':(A word)list`;
     `word_add p1 (word_mul (word 2) bytes_in_word):A word`;
     `word_add p2 (word_mul (word 2) bytes_in_word):A word`;
     `set_sep_one (p1:A word,wl_Word a0) STAR

@@ -1318,7 +1318,7 @@ let simple_do_eq_thm_ind = prove
   STRIP_TAC THEN ASM_REWRITE_TAC[case_def "eq_result"; distinctness "eq_result"] THEN
   RES_TAC THEN RES_TAC THEN RES_TAC THEN ASM_REWRITE_TAC[case_def "eq_result"] THEN
   COND_CASES_TAC THEN ASM_REWRITE_TAC[case_def "eq_result"] THEN DISCH_TAC THEN
-  RES_TAC THEN RES_TAC THEN RES_TAC THEN RES_TAC THEN ASM_REWRITE_TAC[case_def "eq_result"]);;
+  FS[]);;
 
 let simple_do_eq_thm = GEN `vr:flat_v->flat_v->bool`
   (CONJUNCT1 (SPEC `vr:flat_v->flat_v->bool` simple_do_eq_thm_ind));;

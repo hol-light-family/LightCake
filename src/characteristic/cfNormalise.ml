@@ -54,7 +54,7 @@ let exp2v_list_evaluate = prove
     REPEAT STRIP_TAC THEN FS[exp2v_list_def] THEN
     EVERY_CASE_TAC THEN FS[] THEN RW[] THEN
     RES_TAC THEN IMP_RES_TAC exp2v_evaluate THEN
-    QCASES_ON "l" THEN FS[evaluate_def]]);;
+    QCASES_ON "l" THEN RFS[evaluate_def]]);;
 
 let evaluate_rcons = prove
  (`!env (st:(FFI)state) st' st'' l x lv v.

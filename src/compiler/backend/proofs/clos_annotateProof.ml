@@ -1407,7 +1407,7 @@ let CLOSP1AUX_ann_call = prove
                                    length (snd (strip_comb t)) = 3) (lhand w) in
       (CASES_ON fc THEN CAKE_REWRITE_TAC[] THENL [CLOSP1AUX_ANN_END_TAC; ALL_TAC]) gl) THEN
   CLOSP1AUX_ANN_PAIR_ANT_TAC THEN CAKE_REWRITE_TAC[] THEN
-   IMP_RES_TAC CLOSP1AUX_ann_find_code THEN RVEQ_TAC THEN ASM_REWRITE_TAC[] THEN
+   IMP_RES_TAC_SINGLE CLOSP1AUX_ann_find_code THEN RVEQ_TAC THEN ASM_REWRITE_TAC[] THEN
    CAKE_REWRITE_TAC[] THEN
    FIRST_ASSUM(fun th ->
      if CLOSPROPSAUX_is_app "clos_annotateProof_state_rel" (concl th)

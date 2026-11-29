@@ -20,11 +20,11 @@
 (*   can3aux_basis.  HOL4's basis is basisProg_basis.                        *)
 (* - HOL4's EVAL of simple_dec, safe_dec and prog_syntax_ok over the basis  *)
 (*   program (about 609,000 term nodes) is call-by-value evaluation with    *)
-(*   HOL Light's Compute and two compsets made here (can3aux_dec_cs,         *)
-(*   can3aux_cons_cs); for safe_dec, safe_exp is first restated in a form   *)
-(*   that evaluation decides (CAN3AUX_safe_exp_eval).  The other EVALs are  *)
-(*   rewriting with the definitions of the states and of the NAME_refs      *)
-(*   constants.                                                              *)
+(*   HOL Light's Compute: with the compset can3aux_dec_cs made here, and    *)
+(*   for prog_syntax_ok with ML_PROG_SYNTAX_OK_CONV (ml_progSyntaxOkLib);   *)
+(*   for safe_dec, safe_exp is first restated in a form that evaluation     *)
+(*   decides (CAN3AUX_safe_exp_eval).  The other EVALs are rewriting with   *)
+(*   the definitions of the states and of the NAME_refs constants.          *)
 (* - HOL4 LLOOKUP l n is oEL n l; HOL4's s with clock := k is               *)
 (*   state_clock_fupd (K k) s; HOL4's names eval_state_ok, env_ok, v_ok,     *)
 (*   state_ok, kernel_loc_ok, ref_ok, simple_dec, STATE and CONTEXT are      *)
@@ -69,6 +69,7 @@ needs "basis/basisProg.ml";;
 needs "candle/standard/ml_kernel/ml_hol_kernel_funsProg.ml";;
 needs "translator/ml_prog.ml";;
 needs "translator/ml_progLib.ml";;
+needs "translator/ml_progSyntaxOkLib.ml";;
 needs "hol4/llist.ml";;
 needs "hol4/lprefix_lub.ml";;
 
@@ -168,68 +169,9 @@ let basis_decs_ok =
                           (AP_TERM tm basisProg_basis_def)) in
   CONJ (ev `ALL candle_simple_dec`) (ev `ALL safe_dec`);;
 
-(* HOL4 EVAL of prog_syntax_ok.  The constructor lookups (ALOOKUP on the    *)
-(* literal constructor environment) are done in one pass each, with a cache  *)
-(* of the theorems, and the mlstring comparisons are cached too: the same    *)
-(* few dozen lookups recur thousands of times in the kernel's code.          *)
-let can3aux_mlstring_eq_cache = (Hashtbl.create 1000 : (string * string, thm) Hashtbl.t);;
-
-let CAN3AUX_MLSTRING_EQ_CONV tm =
-  let a,b = dest_eq tm in
-  let key = (ml_prog_dest_mlstring a, ml_prog_dest_mlstring b) in
-  try Hashtbl.find can3aux_mlstring_eq_cache key with Not_found ->
-  let th = ML_PROG_MLSTRING_EQ_CONV tm in
-  Hashtbl.add can3aux_mlstring_eq_cache key th; th;;
-
-let can3aux_alookup_nil = CONJUNCT1 ALOOKUP_THM;;
-let can3aux_alookup_cons = CONJUNCT2 ALOOKUP_THM;;
-let can3aux_T_tm = `T`;;
-let can3aux_cond_t = prove (`!a b:A. (if T then a else b) = a`, REWRITE_TAC[]);;
-let can3aux_cond_f = prove (`!a b:A. (if F then a else b) = b`, REWRITE_TAC[]);;
-
-(* ALOOKUP l q for a literal list l with literal mlstring keys and a literal *)
-(* key q (HOL4 ALOOKUP_def, step by step)                                    *)
-let rec CAN3AUX_ALOOKUP_CONV tm =
-  let l = rand (rator tm) in
-  if is_const l then REWR_CONV can3aux_alookup_nil tm else
-  let th1 = REWR_CONV can3aux_alookup_cons tm in
-  let c = rand (concl th1) in
-  let gab,b = dest_comb c in
-  let ga,a = dest_comb gab in
-  let cnd,g = dest_comb ga in
-  let eqth = CAN3AUX_MLSTRING_EQ_CONV g in
-  let th2 = AP_THM (AP_THM (AP_TERM cnd eqth) a) b in
-  if rand (concl eqth) = can3aux_T_tm then
-    TRANS th1 (TRANS th2 (ISPECL [a;b] can3aux_cond_t))
-  else
-    let th3 = TRANS th1 (TRANS th2 (ISPECL [a;b] can3aux_cond_f)) in
-    TRANS th3 (CAN3AUX_ALOOKUP_CONV b);;
-
-let can3aux_alookup_cache = (Hashtbl.create 1000 : (term,thm) Hashtbl.t);;
-
-let CAN3AUX_ALOOKUP_CACHED_CONV tm =
-  try Hashtbl.find can3aux_alookup_cache tm with Not_found ->
-  let th = CAN3AUX_ALOOKUP_CONV tm in
-  Hashtbl.add can3aux_alookup_cache tm th; th;;
-
-let can3aux_cons_cs =
-  let cs = Compute.bool_compset () in
-  Compute.set_skip cs `COND: bool -> A -> A -> A` (Some 1);
-  num_compute_add_convs cs;
-  Compute.add_conv (`(=):A->A->bool`,2,ml_prog_lit_eq_conv) cs;
-  Compute.add_conv (`ALOOKUP:(A#B)list->A->B option`,2,CAN3AUX_ALOOKUP_CACHED_CONV) cs;
-  Compute.add_thms
-    [prog_syntax_ok_def; check_cons_dec_list_def; one_con_check_def; do_con_check_def;
-     every_exp_def; build_tdefs_def; build_constrs_def; alist_to_ns_def; nsAppend_def;
-     nsLift_def; nsSing_def; nsEmpty_def; nsLookup_def; REVERSE; APPEND; MAP;
-     LENGTH; ALL; IS_SOME_DEF; sem_env_INFO.ri_accessors; ml_init_env_def;
-     case_def "dec"; case_def "exp"; case_def "option"; case_def "list"; case_def "prod";
-     case_def "id"; case_def "namespace"; injectivity "option"; PAIR_EQ] cs;
-  cs;;
-
 (* the constructor environment of the basis program *)
 let CAN3AUX_check_cons_basis =
-  CONV_RULE (RAND_CONV (Compute.CBV_CONV can3aux_cons_cs))
+  CONV_RULE (RAND_CONV ML_PROG_SYNTAX_OK_CONV)
     (AP_TERM `check_cons_dec_list (sem_env_c ml_init_env)` basisProg_basis_def);;
 
 (* HOL4 proves it inside env_ok_basis_env by EVAL_TAC *)
@@ -845,7 +787,7 @@ let prog_syntax_ok_candle_code =
     TRANS candle_code_def (SYM (TRANS th (append_conv (rand (concl th))))) in
   let app = SPEC ks (MATCH_MP (SPEC `basisProg_basis` CAN3AUX_check_cons_APPEND)
                               CAN3AUX_check_cons_basis) in
-  let ev = Compute.CBV_CONV can3aux_cons_cs (rand (concl app)) in
+  let ev = ML_PROG_SYNTAX_OK_CONV (rand (concl app)) in
   let th1 = REWR_CONV prog_syntax_ok_def `prog_syntax_ok candle_code` in
   let th2 = AP_TERM `IS_SOME:((mlstring,mlstring,num#stamp)namespace)option->bool`
               (AP_TERM `check_cons_dec_list (sem_env_c ml_init_env)` split) in

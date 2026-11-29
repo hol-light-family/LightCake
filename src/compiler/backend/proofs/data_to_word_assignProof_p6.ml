@@ -3851,8 +3851,10 @@ let assign_ConsExtend = prove
                    ARITH; adjust_var_NEQ_1; BIGPAUX_USHR_4; WORD_OR_0;
                    wl_state_INFO.ri_accfupds; K_THM; ASP6AUX_set_store_fields;
                    FLOOKUP_UPDATE; distinctness "store_name"; adjust_var_eq_numeral;
-                   GEN_ALL(ISPECL [`tt:(A,C,FFI)wl_state`; `adjust_var a2`; `nn:num`;
-                     `word (4 * startptr):A word`] ASP6AUX_word_exp_ShiftVar_Lsl)]) THEN (ASM_CASES_TAC `len = 0` THENL
+                   GEN_ALL(ADD_ASSUM `lookup (adjust_var a2) (wl_state_locals (s1:(A,C,FFI)wl_state)) =
+                                      SOME (wl_Word (word (4 * startptr)))`
+                     (ISPECL [`tt:(A,C,FFI)wl_state`; `adjust_var a2`; `nn:num`;
+                     `word (4 * startptr):A word`] ASP6AUX_word_exp_ShiftVar_Lsl))]) THEN (ASM_CASES_TAC `len = 0` THENL
     [FIRST_X_ASSUM SUBST_ALL_TAC THEN
      REWRITE_TAC[MULT_CLAUSES; asm_word_cmp_def; WORD_AND_0] THEN
      RULE_ASSUM_TAC(REWRITE_RULE[ADD_CLAUSES; TAKE_0; APPEND_NIL; MULT_CLAUSES]) THEN

@@ -1383,7 +1383,7 @@ let evaluate_CURRY_I = prove
   QSPECL_THEN ["es"; "env"; "bvi_initial_state ffi code co (state_cc (CURRY I) cc) k"; "r"; "s";
                "cc"; "SND:S#C->C"] MP_TAC bvi_evaluate_adj_orac THEN
   ASM_REWRITE_TAC[adj_orac_ok_initial_state; adj_orac_initial_state] THEN STRIP_TAC THEN
-  ASM_EXISTS_TAC THEN REWRITE_TAC[adj_orac_simps]);;
+  ASM_EXISTS_SEARCH_TAC THEN REWRITE_TAC[adj_orac_simps]);;
 
 (* a local helper: an equation with a pair on the right, componentwise *)
 let BVLPROPSAUX_PAIR_EQ_FST_SND = prove

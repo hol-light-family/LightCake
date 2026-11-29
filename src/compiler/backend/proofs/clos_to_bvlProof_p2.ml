@@ -987,7 +987,7 @@ let C2BP2AUX_cer_NIL = prove
   C2BP2AUX_CER_INTRO_TAC THEN
   FS[clos_evaluate_def; clos_to_bvl_compile_exps_def] THEN RVEQ_TAC THEN
   FS[bvl_evaluate_def] THEN
-  MAP_EVERY EXISTS_TAC [`0`; `f1:(num,num)fmap`] THEN
+  EXISTS_TAC `f1:(num,num)fmap` THEN
   ASM_REWRITE_TAC[SUBMAP_REFL; ADD_CLAUSES]);;
 
 (* HOL4: THEN1 (* CONS *) *)
@@ -1078,8 +1078,7 @@ let C2BP2AUX_cer_If = prove
   RVEQ_TAC THEN FS[HD] THEN
   IMP_RES_TAC compile_exps_IMP_code_installed THEN
   C2BP2AUX_IH_ON_TAC `[tmp:clos_exp]` [] THEN
-  ANTS_TAC THENL [CONJ_TAC THENL [DISCH_THEN SUBST_ALL_TAC THEN FS[]; ASM_MESON_TAC[]];
-                  ALL_TAC] THEN
+  ANTS_TAC THENL [DISCH_THEN SUBST_ALL_TAC THEN FS[]; ALL_TAC] THEN
   DISCH_THEN(X_CHOOSE_THEN `ck:num` (X_CHOOSE_THEN `r1:(bvl_v list,bvl_v)result`
    (X_CHOOSE_THEN `t2:(C,FFI)bvl_state` (X_CHOOSE_THEN `f2:(num,num)fmap`
     STRIP_ASSUME_TAC)))) THEN
@@ -1358,7 +1357,7 @@ let C2BP2AUX_cer_App = prove
            `bvl_state_clock_fupd (combin_K (clos_state_clock (s1:(C,FFI)clos_state) + ck + ck' + ck''))
               (t1:(C,FFI)bvl_state)`; `v':bvl_v list`;
            `bvl_state_clock_fupd (combin_K (bvl_state_clock (t2:(C,FFI)bvl_state) + ck' + ck'')) t2`;
-           `y:bvl_v`; `bvl_state_clock_fupd (combin_K (bvl_state_clock (t3:(C,FFI)bvl_state) + ck'')) t3`]
+           `h':bvl_v`; `bvl_state_clock_fupd (combin_K (bvl_state_clock (t3:(C,FFI)bvl_state) + ck'')) t3`]
            C2BP2AUX_app_NONE) THEN
           ASM_REWRITE_TAC[] THEN DISCH_THEN SUBST1_TAC THEN ASM_REWRITE_TAC[] THEN
           C2BP2AUX_FINISH_TAC `f4:(num,num)fmap`);
@@ -1366,13 +1365,13 @@ let C2BP2AUX_cer_App = prove
            `bvl_state_clock_fupd (combin_K (clos_state_clock (s1:(C,FFI)clos_state) + ck + ck' + ck''))
               (t1:(C,FFI)bvl_state)`; `v':bvl_v list`;
            `bvl_state_clock_fupd (combin_K (bvl_state_clock (t2:(C,FFI)bvl_state) + ck' + ck'')) t2`;
-           `y:bvl_v`; `bvl_state_clock_fupd (combin_K (bvl_state_clock (t3:(C,FFI)bvl_state) + ck'')) t3`;
-           `a'' + num_stubs (clos_state_max_app (s1:(C,FFI)clos_state))`]
+           `h':bvl_v`; `bvl_state_clock_fupd (combin_K (bvl_state_clock (t3:(C,FFI)bvl_state) + ck'')) t3`;
+           `a' + num_stubs (clos_state_max_app (s1:(C,FFI)clos_state))`]
            C2BP2AUX_app_SOME) THEN
           ASM_REWRITE_TAC[] THEN DISCH_THEN SUBST1_TAC THEN
           REWRITE_TAC[bvl_state_INFO.ri_accfupds; bvl_state_INFO.ri_fupdfupds; K_THM; K_o_THM] THEN
-          C2BP2AUX_CASES_ON `bvl_find_code (SOME (a'' + num_stubs (clos_state_max_app (s1:(C,FFI)clos_state))))
-             (APPEND v' [y:bvl_v]) (bvl_state_code (t3:(C,FFI)bvl_state))` THEN FS[]) THENL
+          C2BP2AUX_CASES_ON `bvl_find_code (SOME (a' + num_stubs (clos_state_max_app (s1:(C,FFI)clos_state))))
+             (APPEND v' [h':bvl_v]) (bvl_state_code (t3:(C,FFI)bvl_state))` THEN FS[]) THENL
          [(RVEQ_TAC THEN FS[]);
           (C2BP2AUX_FINISH_TAC `f4:(num,num)fmap`)]];
       (RVEQ_TAC THEN EXISTS_TAC `ck + ck'` THEN
@@ -1668,7 +1667,7 @@ let C2BP2AUX_cer_app_CONS = prove
                            `rem_args <= num_args`] THEN
     ARITH_TAC;
     ALL_TAC] THEN
-  SUBGOAL_THEN `ptr = a' + num_stubs (clos_state_max_app (s:(C,FFI)clos_state))` SUBST_ALL_TAC THENL
+  SUBGOAL_THEN `ptr = a + num_stubs (clos_state_max_app (s:(C,FFI)clos_state))` SUBST_ALL_TAC THENL
    [MATCH_MP_TAC C2BP2AUX_ptr_loc THEN
     MAP_EVERY EXISTS_TAC [`f1:(num,num)fmap`;
       `bvl_state_refs (t1:(C,FFI)bvl_state)`; `bvl_state_code (t1:(C,FFI)bvl_state)`;
@@ -1700,7 +1699,7 @@ let C2BP2AUX_cer_app_CONS = prove
     CAKE_REWRITE_TAC[PAIR_EQ] THEN ASM_MESON_TAC[];
     ALL_TAC] THEN
   C2BP2AUX_MP_INST_TAC [(`tag:num`,"tag");
-    (`a' + num_stubs (clos_state_max_app (s:(C,FFI)clos_state))`,"ptr");
+    (`a + num_stubs (clos_state_max_app (s:(C,FFI)clos_state))`,"ptr");
     (`LENGTH (args':bvl_v list) - 1`,"n"); (`rest:bvl_v list`,"env'")] v_rel_run THEN
   ANTS_TAC THENL [REWRITE_TAC[LENGTH; NOT_SUC]; ALL_TAC] THEN
   DISCH_THEN(X_CHOOSE_THEN `ck':num` (X_CHOOSE_THEN `body':bvl_exp`
@@ -1716,12 +1715,12 @@ let C2BP2AUX_cer_app_CONS = prove
     STRIP_ASSUME_TAC)))) THEN
   SUBGOAL_THEN `exp':bvl_exp = exp` SUBST_ALL_TAC THENL
    [FIRST_X_ASSUM(MP_TAC o check (fun th -> concl th =
-      `lookup (a' + num_stubs (clos_state_max_app (s:(C,FFI)clos_state)))
+      `lookup (a + num_stubs (clos_state_max_app (s:(C,FFI)clos_state)))
          (bvl_state_code (t1:(C,FFI)bvl_state)) = SOME (LENGTH (args':bvl_v list) - 1 + 2,exp')`)) THEN
     ASM_REWRITE_TAC[injectivity "option"; PAIR_EQ] THEN MESON_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `bvl_evaluate ([exp],
       APPEND (args':bvl_v list)
-        [bvl_Block tag (CONS (bvl_CodePtr (a' + num_stubs (clos_state_max_app (s:(C,FFI)clos_state))))
+        [bvl_Block tag (CONS (bvl_CodePtr (a + num_stubs (clos_state_max_app (s:(C,FFI)clos_state))))
            (CONS (bvl_Number (&(LENGTH args' - 1))) rest))],
       bvl_state_clock_fupd (combin_K (((clos_state_clock s - LENGTH args') + ck'') + ck'))
         (t1:(C,FFI)bvl_state)) = (r2,t2)` ASSUME_TAC THENL
@@ -2854,7 +2853,7 @@ let C2BP2AUX_op_Constant = prove
     (fun th -> ASSUME_TAC th THEN REWRITE_TAC[th]))) THEN
   CAKE_REWRITE_TAC[] THEN
   MP_TAC (ISPECL [`clos_constantProof_to_parts c`; `t1:(C,FFI)bvl_state`; `v:bvl_v`;
-    `rs:(num,bvl_v bvl_ref)fmap`; `f:(num,num)fmap`; `s2:(C,FFI)clos_state`;
+    `rs:(num,bvl_v bvl_ref)fmap`; `f:(num,num)fmap`; `s1:(C,FFI)clos_state`;
     `f:(num,num)fmap`; `t1:(C,FFI)bvl_state`] do_build_const_thm) THEN
   ASM_REWRITE_TAC[SUBMAP_REFL] THEN
   DISCH_THEN(X_CHOOSE_THEN `f2:(num,num)fmap` STRIP_ASSUME_TAC) THEN
@@ -3073,7 +3072,7 @@ let C2BP2AUX_do_install_inv = prove
   TRY (MESON_TAC[] THEN NO_TAC) THEN
   REPEAT STRIP_TAC THEN
   MAP_EVERY EXISTS_TAC [`a0:clos_v`; `a0':clos_v`; `x:C`; `x''':clos_exp list`;
-    `y''':(num#num#clos_exp)list`; `y'':C`] THEN
+    `y':(num#num#clos_exp)list`; `y'':C`] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[shift_seq_def; ADD_CLAUSES]) THEN RULE_ASSUM_TAC BETA_RULE THEN
   ASM_REWRITE_TAC[THE_DEF; IS_SOME_DEF; shift_seq_def]);;
 
@@ -3770,7 +3769,7 @@ let C2BP2AUX_cer_Op = prove
           CASES_ON `r3:(clos_v list,clos_v)result` THEN
           RULE_ASSUM_TAC(CAKE_REWRITE_RULE[]) THENL
          [(* the application returns: the thunk is updated *)
-          C2BP2AUX_CASES_ON `clos_update_thunk [clos_RefPtr F ptr] (clos_state_refs (s3:(C,FFI)clos_state)) a'` THEN
+          C2BP2AUX_CASES_ON `clos_update_thunk [clos_RefPtr F ptr] (clos_state_refs (s3:(C,FFI)clos_state)) a` THEN
             RULE_ASSUM_TAC(CAKE_REWRITE_RULE[PAIR_EQ]) THEN
             TRY(FIRST_X_ASSUM(CONJUNCTS_THEN ASSUME_TAC o check (is_conj o concl)) THEN
                 RVEQ_TAC THEN FIRST_ASSUM(fun th -> CONTR_TAC (REWRITE_RULE[] th)) THEN NO_TAC) THEN
@@ -3821,7 +3820,7 @@ let C2BP2AUX_cer_Op = prove
             CASES_ON `res2:(bvl_v list,bvl_v)result` THEN
             RULE_ASSUM_TAC(REWRITE_RULE[result_rel_def; distinctness "result"; injectivity "result"]) THEN
             TRY(FIRST_ASSUM CONTR_TAC) THEN CAKE_REWRITE_TAC[] THEN
-            MAP_EVERY EXISTS_TAC [`Rerr a'':(bvl_v list,bvl_v)result`; `t3:(C,FFI)bvl_state`;
+            MAP_EVERY EXISTS_TAC [`Rerr a':(bvl_v list,bvl_v)result`; `t3:(C,FFI)bvl_state`;
                                   `f3:(num,num)fmap`] THEN
             ASM_REWRITE_TAC[result_rel_def] THEN ASM_MESON_TAC[SUBMAP_TRANS]]];
     ALL_TAC] THEN

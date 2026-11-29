@@ -2057,14 +2057,14 @@ let state_rel_do_app_err = prove
     CAKE_REWRITE_TAC[] THENL
      [BVITAILAUX_PAIR_TAC THEN REWRITE_TAC[distinctness "result"];
       DISCH_TAC THEN
-      SUBGOAL_THEN `bvl_do_app op vs (bvi_to_bvl (t:(C,FFI)bvi_state)) = Rerr a'` MP_TAC THENL
+      SUBGOAL_THEN `bvl_do_app op vs (bvi_to_bvl (t:(C,FFI)bvi_state)) = Rerr a` MP_TAC THENL
        [REWRITE_TAC[BVITAILAUX_bvi_to_bvl_REC] THEN
         MATCH_MP_TAC (INST_TYPE [`:num#C`,`:A`] BVITAILAUX_bvl_do_app_frame_err2) THEN
         EXISTS_TAC `bvi_to_bvl (s:(num#C,FFI)bvi_state)` THEN
         ASM_REWRITE_TAC[bvi_bvi_to_bvl_refs; bvi_to_bvl_ffi];
         ALL_TAC] THEN
       DISCH_THEN SUBST1_TAC THEN CAKE_REWRITE_TAC[] THEN
-      POP_ASSUM MP_TAC THEN CASES_ON `a':(bvl_v)error_result` THEN
+      POP_ASSUM MP_TAC THEN CASES_ON `a:(bvl_v)error_result` THEN
       CAKE_REWRITE_TAC[injectivity "result"] THEN SIMP_TAC[]];
     BVITAILAUX_PAIR_TAC THEN REWRITE_TAC[distinctness "result"]]);;
 

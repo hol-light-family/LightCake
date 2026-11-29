@@ -161,11 +161,10 @@ let monotonic_labels_bvl = prove
   RULE_ASSUM_TAC(REWRITE_RULE[]) THEN
   ASM_REWRITE_TAC[set_MAP_code_sort] THEN SIMP[] THEN
   REWRITE_TAC[MAP_APPEND; SET_OF_LIST_APPEND; UNION_SUBSET] THEN
-  REWRITE_TAC[GSYM CONJ_ASSOC] THEN REPEAT CONJ_TAC THENL
-  [REWRITE_TAC[SUBSET; IN_SET_OF_LIST; toAList_domain; IN_COUNT] THEN
-   MESON_TAC[domain_init_code_lt_num_stubs; ARITH_RULE `x < n ==> x < m + n:num`];
-   REWRITE_TAC[num_stubs_def] THEN ARITH_TAC;
-   REWRITE_TAC[num_stubs_def] THEN ARITH_TAC]);;
+  REWRITE_TAC[GSYM CONJ_ASSOC] THEN REPEAT CONJ_TAC THEN
+  FIRST [REWRITE_TAC[num_stubs_def] THEN ARITH_TAC;
+         REWRITE_TAC[SUBSET; IN_SET_OF_LIST; toAList_domain; IN_COUNT] THEN
+         MESON_TAC[domain_init_code_lt_num_stubs; ARITH_RULE `x < n ==> x < m + n:num`]]);;
 
 let BKP2AUX_ile_0 = prove
  (`good_dimindex (:A) ==> word_ile (word_neg (word 8)) (word 0:A word) /\ word_ile (word 0:A word) (word 8)`,

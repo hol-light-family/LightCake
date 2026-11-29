@@ -702,16 +702,8 @@ let MLP_ORD_CONV =
          | None -> let th = conv0 tm in memo.(k) <- Some th; th)
     | _ -> failwith "MLP_ORD_CONV";;
 
-let MLP_CHR_CONV =
-  let memo = Hashtbl.create 256 in
-  let conv0 = REWR_CONV CHR_DEF THENC NUM_REDUCE_CONV in
-  fun tm ->
-    match tm with
-      Comb(Const("CHR",_),n) when is_numeral n ->
-        let k = dest_numeral n in
-        (try Hashtbl.find memo k with Not_found ->
-           let th = conv0 tm in Hashtbl.replace memo k th; th)
-    | _ -> failwith "MLP_CHR_CONV";;
+(* CHR n (n a numeral) to its literal: the kit's CAKE_CHR_CONV (kit/simp.ml) *)
+let MLP_CHR_CONV = CAKE_CHR_CONV;;
 
 (* ------------------------------------------------------------------------- *)
 (* Equality of values: numerals, integers, characters and strings by the     *)

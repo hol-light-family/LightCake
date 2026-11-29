@@ -2475,7 +2475,7 @@ let W2SP2AUX_wInst_FPMovFromReg = prove
     ASM_SIMP_TAC[word_to_stackProof_state_rel_set_fp_var] THEN SIMP[stack_set_fp_var_def];
     ALL_TAC] THEN
   MP_TAC(ISPECL [`2 * m`; `k:num`; `f:num`; `f':num`; `x':(num#num)list`; `y':num`;
-                 `s:(A,num#C,FFI)wl_state`; `wl_Word (a''':A word)`; `ac:(A)asm_config`;
+                 `s:(A,num#C,FFI)wl_state`; `wl_Word (a'':A word)`; `ac:(A)asm_config`;
                  `t:(A,C,FFI)stack_state`; `lens:num list`] W2SP2AUX_one_load) THEN
   ASM_REWRITE_TAC[EVEN_DOUBLE] THEN
   DISCH_THEN(X_CHOOSE_THEN `t1:(A,C,FFI)stack_state` STRIP_ASSUME_TAC) THEN
@@ -3912,13 +3912,13 @@ let word_to_stackProof_comp_correct_Alloc = prove
                    `f:num`; `f':num`; `q1:(A)stack_prog`; `bs':(A word)app_list`;
                    `n'':num`; `ac:(A)asm_config`; `s:(A,num#C,FFI)wl_state`;
                    `t:(A,C,FFI)stack_state`; `lens:num list`;
-                   `a'':((A)word_loc)spt#((A)word_loc)spt`] evaluate_wLive) THEN
+                   `a:((A)word_loc)spt#((A)word_loc)spt`] evaluate_wLive) THEN
     ASM_REWRITE_TAC[] THEN
     DISCH_THEN(X_CHOOSE_THEN `t5:(A,C,FFI)stack_state` STRIP_ASSUME_TAC) THEN
     MP_TAC(ISPECL [`a':A word`; `names:(1)spt#(1)spt`; `s:(A,num#C,FFI)wl_state`;
                    `res:((A)wl_result)option`; `s1:(A,num#C,FFI)wl_state`; `k:num`;
                    `f:num`; `ac:(A)asm_config`; `f':num`; `t5:(A,C,FFI)stack_state`;
-                   `lens:num list`; `a'':((A)word_loc)spt#((A)word_loc)spt`]
+                   `lens:num list`; `a:((A)word_loc)spt#((A)word_loc)spt`]
            alloc_IMP_alloc) THEN
     ASM_REWRITE_TAC[] THEN
     DISCH_THEN(X_CHOOSE_THEN `t1:(A,C,FFI)stack_state` (X_CHOOSE_THEN
@@ -4275,7 +4275,7 @@ let W2SP2AUX_StoreConsts_inv = prove
    [ALL_TAC; MESON_TAC[]] THEN
   CASES_ON `wl_get_var offset (s:(A,C,FFI)wl_state)` THEN
   CAKE_REWRITE_TAC[PAIR_EQ] THENL [MESON_TAC[]; ALL_TAC] THEN
-  CASES_ON `a'':(A)word_loc` THEN CAKE_REWRITE_TAC[PAIR_EQ] THENL
+  CASES_ON `a:(A)word_loc` THEN CAKE_REWRITE_TAC[PAIR_EQ] THENL
    [ALL_TAC; MESON_TAC[]] THEN
   COND_CASES_TAC THEN REWRITE_TAC[PAIR_EQ] THENL [MESON_TAC[]; ALL_TAC] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[option_INJ] THEN

@@ -12,12 +12,13 @@
 (* - no theory data, no theorem database: the translator's tables are OCaml *)
 (*   values (snapshots per translation file, see translation_extends), the  *)
 (*   generated theorems are returned and also kept in a name table          *)
-(*   (tr_fetch "fst_v_thm");                                                 *)
+(*   (tr_fetch "fst_v_thm"), by translation and name too (HOL4's            *)
+(*   std_preludeTheory.fst_v_thm: tr_fetch_thy "std_prelude" "fst_v_thm");  *)
 (* - no deletion of constants: temporary code constants are avoided (the    *)
 (*   code terms stay explicit);                                              *)
 (* - one global name space for constants: generated names are checked       *)
 (*   against the whole session (doc/CONVENTIONS.md);                        *)
-(* - one-line forms (PLAN 1c.8 H7): HOL Light's definitions by clauses do   *)
+(* - one-line forms: HOL Light's definitions by clauses do                  *)
 (*   not give ARB for the cases no clause covers (HD [] is unspecified).    *)
 (*   Rule: the kit's ONELINE (one equation, ARB where no clause matches)    *)
 (*   when it proves the equation (complete patterns, overlapping clauses    *)
@@ -55,6 +56,13 @@
 (*   tables in ml_translatorSyntax.ml).                                     *)
 (* HOL4's ml_translator_test was ported as the translator's regression      *)
 (* test; it is not part of this repository.                                  *)
+(* The translator's own uses of the kit (its simplifier, tactics and        *)
+(* definition principles, in the preconditions, side definitions,           *)
+(* invariant definitions, EqualityType and induction proofs) run under the  *)
+(* kit's cake_with_legacy_kit, the kit of release 015, so that certificates *)
+(* and side definitions stay the same when the kit's tactics change (the     *)
+(* function bodies are wrapped, so that the monadic translator's calls are  *)
+(* pinned too).                                                              *)
 (* ========================================================================= *)
 
 needs "translator/ml_translatorSyntax.ml";;
@@ -197,11 +205,24 @@ let tr_eval_thms = ref ([] : (string * term * thm) list);;
 let tr_cons_name_state = ref ([] : (string * (term * string list)) list);;
 let tr_type_mod_state = ref ([] : (string * string list) list);;
 
-(* the generated theorems by HOL4 name (HOL4 save_thm / fetch "-") *)
+(* the generated theorems by HOL4 name (HOL4 save_thm): tr_saved_thms has  *)
+(* the newest save of each name (HOL4 fetch "-" in the saving script: here *)
+(* tr_fetch NAME), tr_saved_thms_thy every save by translation (the HOL4    *)
+(* theory, ml_prog_current_theory ()) and name, as HOL4 keeps THY1.NAME and *)
+(* THY2.NAME apart: tr_fetch_thy THY NAME is HOL4's THY.NAME, and the CF    *)
+(* tools find translator specifications there (cfTacticsLib, as HOL4's      *)
+(* DB.matchp sees the theorems of every theory of the ancestry).  A second  *)
+(* save of a name in the same translation replaces the first, as in HOL4    *)
 let tr_saved_thms = (Hashtbl.create 1000 : (string, thm) Hashtbl.t);;
-let tr_save_thm name th = Hashtbl.replace tr_saved_thms name th; th;;
+let tr_saved_thms_thy = (Hashtbl.create 1000 : (string * string, thm) Hashtbl.t);;
+let tr_save_thm name th =
+  Hashtbl.replace tr_saved_thms name th;
+  Hashtbl.replace tr_saved_thms_thy (ml_prog_current_theory (), name) th; th;;
 let tr_fetch name =
   try Hashtbl.find tr_saved_thms name with Not_found -> failwith ("tr_fetch: " ^ name);;
+let tr_fetch_thy thy name =
+  try Hashtbl.find tr_saved_thms_thy (thy, name)
+  with Not_found -> failwith ("tr_fetch_thy: " ^ thy ^ "." ^ name);;
 
 let get_ml_name (_,nm,_,_,_,_) = nm;;
 let get_const (_,_,tm,_,_,_) = tm;;
@@ -985,14 +1006,14 @@ let tr_inv_measure fns =
 
 (* the termination conditions: the kit's TERM_TAC, with pair_size unfolded *)
 (* for the elements of a list of pairs (PAIR_TYPE_SIMP's FST x, SND x)     *)
-let tr_inv_term_tac : tactic =
-  REPEAT BOSS_STRIP_TAC THEN RVEQ_TAC THEN
-  (fun g -> let c = cake_term_rw_conv () in
-            (RULE_ASSUM_TAC (CONV_RULE c) THEN CONV_TAC c) g) THEN
-  MEM_SIZE_TAC THEN
-  RULE_ASSUM_TAC (REWRITE_RULE [pair_size_THM; pair_size]) THEN
-  REWRITE_TAC [pair_size] THEN
-  ASM_ARITH_TAC;;
+let tr_inv_term_tac : tactic = fun g -> cake_with_legacy_kit (fun () ->
+  (REPEAT BOSS_STRIP_TAC THEN RVEQ_TAC THEN
+   (fun g -> let c = cake_term_rw_conv () in
+             (RULE_ASSUM_TAC (CONV_RULE c) THEN CONV_TAC c) g) THEN
+   MEM_SIZE_TAC THEN
+   RULE_ASSUM_TAC (REWRITE_RULE [pair_size_THM; pair_size]) THEN
+   REWRITE_TAC [pair_size] THEN
+   ASM_ARITH_TAC) g);;
 
 (* ------------------------------------------------------------------------- *)
 (* The definition of a recursive refinement invariant (one function, one     *)
@@ -1237,7 +1258,7 @@ let tr_fast_inv_def (r:term) (tac:tactic) (tm:term) : thm =
 (* defined name fail (HOL Light has one name space: HOL4 would define the  *)
 (* constant again in another theory).  Recursive invariants by the measure *)
 (* (cake_def as the fallback).                                              *)
-let tr_define_benign name def_tm =
+let tr_define_benign name def_tm = cake_with_legacy_kit (fun () ->
   let cvars = setify (map (fun c -> fst (strip_comb (lhs (snd (strip_forall c)))))
                           (conjuncts def_tm)) in
   let cnames = map (fun v -> fst (dest_var v)) cvars in
@@ -1256,7 +1277,7 @@ let tr_define_benign name def_tm =
      with Failure s ->
        failwith ("define: " ^ String.concat " " cnames ^
                  " already defined with other clauses (" ^ s ^ ")"))
-  else define def_tm;;
+  else define def_tm);;
 
 let define_ref_inv is_exn_type tys =
   let is_pair_type = tys_is_pair_type tys in
@@ -1649,14 +1670,14 @@ let tr_option_case_def = (case_info_of_tyname "option").ci_def;;
 (* from these two lemmas, the shape inv (C xs) v ==> ?vs. v = Conv (SOME st) *)
 (* vs of each constructor (once) and one literal inequality, instead of the  *)
 (* rewriting of both invariants for each of the n^2 pairs                    *)
-let tr_eq_pairB = prove
+let tr_eq_pairB = cake_with_legacy_kit (fun () -> prove
  (`!(P1:bool) (P2:bool) (x1:A) (x2:A) (v:v) (v2:v) (st1:stamp) (st2:stamp).
      (P1 ==> ?vs. v = Conv (SOME st1) vs) /\ (P2 ==> ?vs. v2 = Conv (SOME st2) vs) /\
      ~(st1 = st2) /\ ~(x1 = x2) ==> (P1 /\ P2 ==> (v = v2 <=> x1 = x2))`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN STRIP_TAC THEN RES_TAC THEN
-  ASM_REWRITE_TAC [injectivity "v"; injectivity "option"]);;
+  ASM_REWRITE_TAC [injectivity "v"; injectivity "option"]));;
 
-let tr_eq_pairC = prove
+let tr_eq_pairC = cake_with_legacy_kit (fun () -> prove
  (`!(P1:bool) (P2:bool) (v:v) (v2:v) s1 s2 n.
      (P1 ==> ?vs. v = Conv (SOME (TypeStamp s1 n)) vs) /\
      (P2 ==> ?vs. v2 = Conv (SOME (TypeStamp s2 n)) vs) /\
@@ -1664,7 +1685,7 @@ let tr_eq_pairC = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN STRIP_TAC THEN RES_TAC THEN
   ASM_REWRITE_TAC [types_match_def; ctor_same_type_def; same_type_def; injectivity "option";
                    injectivity "stamp"] THEN CAKE_REWRITE_TAC [same_type_def] THEN
-  ASM_REWRITE_TAC [injectivity "option"; injectivity "stamp"]);;
+  ASM_REWRITE_TAC [injectivity "option"; injectivity "stamp"]));;
 
 let tr_vs_var = `vs:v list`;;
 
@@ -1850,7 +1871,7 @@ let tr_eqat_case_tac inv_defs nchs type_rws =
 let tr_eq_dbg = ref (`T`, ([]:term list));;
 let tr_EqualityType_at_tm = `EqualityType_at:(A->v->bool)->A->bool`;;
 
-let mk_EqualityType_group tys =
+let mk_EqualityType_group tys = cake_with_legacy_kit (fun () ->
   let ind = tr_induction_of_group (hd tys) in
   let ps,body = strip_forall (concl ind) in
   let ind_p,ind_c = dest_imp body in
@@ -1880,7 +1901,7 @@ let mk_EqualityType_group tys =
     REWRITE_TAC [EqualityType_eq_at] THEN
     MATCH_MP_TAC ind' THEN REPEAT CONJ_TAC THEN
     tr_eqat_case_tac inv_defs nchs type_rws in
-  (assums, prove (goal, tac));;
+  (assums, prove (goal, tac)));;
 (* the EqualityType lemma of each type of a group, with the hypotheses the  *)
 (* eq lemmas prove removed (HOL4 simp_eq_lemma); TRUTH if the proof fails  *)
 let tr_simp_eq_hyps th =
@@ -2017,7 +2038,7 @@ let tr_type_rep_ss_rws () = [injectivity "v"; CONS_11; injectivity "option"];;
 (* a nested group has clauses such as fn3 (a0,a1) = f4 a1 a0 (fn0 a0) that  *)
 (* the recursion package does not match), then skolemized over params       *)
 let tr_new_recursive_definition rth def params =
-  try kit_new_recursive_definition rth def with Failure _ ->
+  try cake_with_legacy_kit (fun () -> kit_new_recursive_definition rth def) with Failure _ ->
   let user = map (fun c -> let l,r = dest_eq (snd (strip_forall c)) in
                            let opapp,pat = dest_comb l in
                            (fst (strip_comb opapp), pat, r)) (conjuncts def) in
@@ -2588,7 +2609,7 @@ let find_ind_thm def =
   let const = fst (strip_comb (lhs (concl (SPEC_ALL (hd (CONJUNCTS (SPEC_ALL def))))))) in
   let name = fst (dest_const const) in
   try assoc name !tr_ind_overrides with Failure _ ->
-  try cake_ind name with Failure _ -> TRUTH;;
+  try cake_with_legacy_kit (fun () -> cake_ind name) with Failure _ -> TRUTH;;
 
 (* HOL Light's let terms: LET (\x. LET_END b) e becomes LET (\x. b) e *)
 let tr_LET_END_CONV = REWRITE_CONV [LET_END_DEF];;
@@ -2614,7 +2635,7 @@ let split_let_and_conv tm =
 (* function; when the patterns are incomplete (HOL Light leaves the other  *)
 (* arguments unspecified) a conditional form                                *)
 (*   PRECONDITION (some clause matches) ==> f v1 .. vn = case .. ARB ..      *)
-(* (PLAN 1c.8 H7)                                                           *)
+(* (the one-line forms of this file's header)                               *)
 let tr_group_by_function def =
   let cls = map SPEC_ALL (CONJUNCTS (SPEC_ALL def)) in
   let head c = fst (strip_comb (lhs (concl c))) in
@@ -2749,9 +2770,9 @@ let tr_conditional_oneline f cls =
                                (EQ_MP (SYM (REWR_CONV ml_PRECONDITION_def pre)) (SPECL actual cov)))
   | None -> th;;
 
-let tr_oneline f cls =
+let tr_oneline f cls = cake_with_legacy_kit (fun () ->
   let def = end_itlist CONJ (map GEN_ALL cls) in
-  try ONELINE def with Failure _ -> tr_conditional_oneline f cls;;
+  try ONELINE def with Failure _ -> tr_conditional_oneline f cls);;
 
 (* structural induction for the first pattern argument of a definition by  *)
 (* clauses (HOL4 get_induction_for_def's fallback from TypeBase)            *)
@@ -3725,14 +3746,14 @@ let tr_int_simps =
    NUM_OF_INT_OF_NUM; tr_INT_OF_NUM; INT_ABS_POS; INT_ABS_NEG; INT_ABS_ABS;
    INT_ABS_ZERO; GSYM INT_ABS_NZ; INT_ADD_LINV; INT_ADD_RINV];;
 
-let clean_precondition pre_def =
+let clean_precondition pre_def = cake_with_legacy_kit (fun () ->
   let th = CAKE_SIMP_RULE tr_int_simps pre_def in
   let th = REWRITE_RULE [ml_CONTAINER_def] th in
-  SPEC_ALL (rename_bound_vars_rule "v" (GEN_ALL th));;
+  SPEC_ALL (rename_bound_vars_rule "v" (GEN_ALL th)));;
 
 let tr_EVAL_PRECONDITION_T = PRECONDITION_T;;
 
-let extract_precondition_non_rec th pre_var =
+let extract_precondition_non_rec th pre_var = cake_with_legacy_kit (fun () ->
   if not (is_imp (concl th)) then (th, None) else
   let c = REWRITE_CONV [ml_CONTAINER_def; ml_PRECONDITION_def] THENC
           ONCE_REWRITE_CONV [GSYM ml_PRECONDITION_def] THENC
@@ -3777,7 +3798,7 @@ let extract_precondition_non_rec th pre_var =
     let th = tr_UNDISCH_ALL (CONV_RULE c th) in
     let pre_def = clean_precondition pre_def in
     let _ = tr_save_thm (fst (dest_var (fst (strip_comb pre_var))) ^ "_def") pre_def in
-    (th, Some pre_def);;
+    (th, Some pre_def));;
 
 (* ------------------------------------------------------------------------- *)
 (* Removing the Eq of the parameters (HOL4 remove_Eq)                        *)
@@ -4347,7 +4368,7 @@ let derive_split =
 let tr_prerec_dbg = ref ([] : (string * string * thm * thm) list);;
 let tr_split_dbg = ref (TRUTH, TRUTH);;
 
-let extract_precondition_rec thms =
+let extract_precondition_rec thms = cake_with_legacy_kit (fun () ->
   tr_prerec_dbg := thms;
   let rephrase_pre (fname,ml_fname,def,th) =
     let (lhs,_) = dest_eq (concl def) in
@@ -4439,7 +4460,7 @@ let extract_precondition_rec thms =
     let lemma = MATCH_MP IMP_PreImp_LEMMA (CONV_RULE c (INST ss lemma)) in
     let pre = PURE_REWRITE_RULE [ml_CONTAINER_def] pre in
     (fname,ml_fname,def,lemma,Some pre) in
-  map compact_pre thms3;;
+  map compact_pre thms3);;
 
 (* ------------------------------------------------------------------------- *)
 (* The induction (HOL4 get_ind_thm_goal, prove_ind_thm, hide_ind_goal_rule)   *)
@@ -4504,7 +4525,7 @@ let get_custom_ind_with_pre ind ind_thm_goal =
 let tr_prove_ind_dbg = ref (TRUTH, `T`);;
 let tr_ind_meson = ref true;;
 
-let prove_ind_thm ind ind_thm_goal =
+let prove_ind_thm ind ind_thm_goal = cake_with_legacy_kit (fun () ->
   match ind with
     None -> failwith "prove_ind_thm: no induction theorem"
   | Some ith ->
@@ -4539,7 +4560,7 @@ let prove_ind_thm ind ind_thm_goal =
     try tr_auto_prove "prove_ind_thm" (ind_thm_goal, tac)
     with Failure _ ->
       if not !tr_ind_meson then failwith "prove_ind_thm: tac2 off" else
-      tr_auto_prove "prove_ind_thm" (ind_thm_goal, tac2);;
+      tr_auto_prove "prove_ind_thm" (ind_thm_goal, tac2));;
 
 (* the induction goal as a hypothesis f_ind (:A) .. (HOL4 hide_ind_goal_rule) *)
 let hide_ind_goal_rule name th1 =
@@ -4598,7 +4619,8 @@ let translate_main_rec options thms ind original_def =
     tr_unroll_dbg := gs;
     let pre_defs = map (fun (_,_,_,_,pre) -> match pre with None -> TRUTH | Some t -> t) thms in
     (* HOL4's tactic step by step *)
-    let lem = tr_time "translate: rec unroll_pre_in_ind" (tr_auto_prove "unroll_pre_in_ind") (gs,
+    let lem = tr_time "translate: rec unroll_pre_in_ind" (fun gs -> cake_with_legacy_kit (fun () ->
+      tr_auto_prove "unroll_pre_in_ind" (gs,
       REPEAT STRIP_TAC THEN
       TRY (MATCH_MP_TAC PreImp_LEMMA THEN
            CONV_TAC (RATOR_CONV (ONCE_REWRITE_CONV pre_defs)) THEN STRIP_TAC) THEN
@@ -4609,7 +4631,7 @@ let translate_main_rec options thms ind original_def =
            FS [] THEN NO_TAC) THEN
       (* HOL4's gvs decides the linear arithmetic of builtin preconditions *)
       (* (n < length v under ~(length v <= n)); here ASM_ARITH_TAC        *)
-      TRY (GVS []) THEN TRY ASM_ARITH_TAC) in
+      TRY (GVS []) THEN TRY ASM_ARITH_TAC))) gs in
     MP lem lemma1 in
   let th = MP lemma lemma1 in
   tr_latest_ind := ind;

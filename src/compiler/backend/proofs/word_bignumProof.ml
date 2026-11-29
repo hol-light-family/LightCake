@@ -788,7 +788,8 @@ let evaluate_LoadRegs = prove
   FS[LoadRegs_def; list_update_def; ALL2; MAP; ALL; ALL_DISTINCT] THEN REPEAT STRIP_TAC THENL
    [AP_TERM_TAC THEN FS[wl_state_component_equality]; ALL_TAC] THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP WBIGPAUX_state_rel_IMP) THEN RES_TAC THEN
-  FS[WBIGPAUX_ev_Seq; WBIGPAUX_ev_Get; wl_get_store_def] THEN
+  (* the goal only: FS would simplify the resolvent FLOOKUP .. = SOME .. to T *)
+  SIMP[WBIGPAUX_ev_Seq; WBIGPAUX_ev_Get; wl_get_store_def] THEN
   FIRST_X_ASSUM (QSPECL_THEN ["a1"; "wl_set_var (h + 2) (wl_Word a0) t1"] MP_TAC) THEN
   FS[WBIGPAUX_state_rel_set_var; wl_set_var_def; WBIGPAUX_list_update_insert; MEM_MAP;
      EQ_ADD_RCANCEL]);;
@@ -867,7 +868,7 @@ let copy_vars_const = prove
      word_bignumProof_state_clock s3 = word_bignumProof_state_clock s2 /\
      word_bignumProof_state_arrays s3 = word_bignumProof_state_arrays s2`,
   LIST_INDUCT_TAC THEN FS[word_bignumProof_copy_vars_def] THEN REPEAT STRIP_TAC THEN
-  FULL_CASE_TAC THEN FS[] THEN RES_TAC THEN FS[WBIGPAUX_reg_write_simp]);;
+  FULL_CASE_TAC THEN FS[] THEN RES_TAC THEN ASM_REWRITE_TAC[WBIGPAUX_reg_write_simp]);;
 
 let lookup_list_update_ADD_2 = prove
  (`!save_regs (ws:A list).
@@ -1241,7 +1242,13 @@ let word_bignumProof_compile_thm = prove
                  wl_state_stack t5 = wl_state_stack t1"
       (EXPAND_TAC "t5" THEN SIMP[wl_get_var_set_var; ARITH_ss; WBIGPAUX_state_rel_set_var]) THEN
     LAST_X_ASSUM DRULE THEN DISCH_THEN (QSPECL_THEN ["cs2"; "t5"; "ret_val"; "p9"] MP_TAC) THEN
-    SIMP[WBIGPAUX_ev_Seq; ARITH_ss] THEN MATCH_MP_TAC MONO_EXISTS THEN SIMP[];
+    SIMP[WBIGPAUX_ev_Seq; ARITH_ss] THEN
+    (ANTS_TAC THENL
+      [MATCH_MP_TAC(ISPECL [`cs':num#((A)mini#num#(A)wl_prog)list`;
+                            `cs1:num#((A)mini#num#(A)wl_prog)list`;
+                            `cs2:num#((A)mini#num#(A)wl_prog)list`] code_subset_trans) THEN
+       ASM_REWRITE_TAC[];
+       MATCH_MP_TAC MONO_EXISTS THEN SIMP[]]);
     (* Load *)
     FS[word_bignum_compile_def] THEN RVEQ_TAC THEN
     FS[word_bignumProof_syntax_ok_def; syntax_ok_aux_def] THEN
@@ -1249,7 +1256,10 @@ let word_bignumProof_compile_thm = prove
                  MATCH_MP WBIGPAUX_state_rel_IMP) THEN
     RES_TAC THEN
     QCASES_ON "a" THEN IMP_RES_TAC WBIGPAUX_word_list_EL THEN
-    FS[SeqIndex_def; WBIGPAUX_ev_Seq; WBIGPAUX_ev_Assign; WBIGPAUX_ev_Set; wl_word_exp_def;
+    (* the resolvents with w (the goal's form), then the goal only: FS would *)
+    (* simplify them to T with the state relation's general facts            *)
+    RULE_ASSUM_TAC(REWRITE_RULE[WORD_VAL]) THEN
+    SIMP[SeqIndex_def; WBIGPAUX_ev_Seq; WBIGPAUX_ev_Assign; WBIGPAUX_ev_Set; wl_word_exp_def;
        wl_get_store_def; the_words_def; word_op_def; WBIGPAUX_word_sh_shift; wl_mem_load_def;
        wl_get_var_set_var; WORD_VAL; WORD_ADD_0; ARITH_ss] THEN
     IRULE_AT (Pos hd) EQ_REFL THEN
@@ -1261,7 +1271,8 @@ let word_bignumProof_compile_thm = prove
        `((p:((A word#(A)word_loc)->bool)->bool) STAR q) STAR r = q STAR (p STAR r)`] o
        REWRITE_RULE[array_rel_def] o MATCH_MP WBIGPAUX_state_rel_IMP) THEN
     RES_TAC THEN IMP_RES_TAC WBIGPAUX_word_list_EL THEN
-    FS[SeqTemp_def; SeqIndex_def; WBIGPAUX_ev_Seq; WBIGPAUX_ev_Assign; WBIGPAUX_ev_Store;
+    RULE_ASSUM_TAC(REWRITE_RULE[WORD_VAL]) THEN
+    SIMP[SeqTemp_def; SeqIndex_def; WBIGPAUX_ev_Seq; WBIGPAUX_ev_Assign; WBIGPAUX_ev_Store;
        wl_word_exp_def; wl_get_store_def; the_words_def; word_op_def; WBIGPAUX_word_sh_shift;
        wl_mem_store_def; wl_get_var_set_var; WORD_VAL; WORD_ADD_0; ARITH_ss] THEN
     IRULE_AT (Pos hd) EQ_REFL THEN

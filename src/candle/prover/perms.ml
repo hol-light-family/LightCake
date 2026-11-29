@@ -456,7 +456,7 @@ let perms_ok_do_opapp = prove
     GVS[CONS_11; perms_ok_def; find_recfun_ALOOKUP] THEN
     FIRST_ASSUM (ASSUME_TAC o MATCH_MP ALOOKUP_MEM) THEN CONJ_TAC THENL
      [FS[ALL_MAP; GSYM ALL_MEM; o_THM] THEN
-      FIRST_X_ASSUM (MP_TAC o SPEC `(n':varN,n'':varN,e':exp)`) THEN ASM_REWRITE_TAC[];
+      FIRST_X_ASSUM (MP_TAC o SPEC `(n':varN,n'':varN,e:exp)`) THEN ASM_REWRITE_TAC[];
       ALL_TAC] THEN
     SIMP[perms_ok_env_def] THEN X_GEN_TAC `x:(modN,varN)id` THEN X_GEN_TAC `w:v` THEN
     STRIP_TAC THEN
@@ -468,7 +468,7 @@ let perms_ok_do_opapp = prove
       MATCH_MP_TAC PERMSAUX_IN_UNIONS_rec THEN ASM_MESON_TAC[];
       ALL_TAC] THEN
     SUBGOAL_THEN `MEM (n':varN) (MAP FST (funs:(varN#varN#exp)list))` ASSUME_TAC THENL
-     [REWRITE_TAC[MEM_MAP] THEN EXISTS_TAC `(n':varN,n'':varN,e':exp)` THEN
+     [REWRITE_TAC[MEM_MAP] THEN EXISTS_TAC `(n':varN,n'':varN,e:exp)` THEN
       ASM_REWRITE_TAC[FST];
       ALL_TAC] THEN
     CASES_ON `x:(modN,varN)id` THEN

@@ -285,7 +285,7 @@ let vb_eq_size_IMP_vb_size = prove
     TRY ARITH_TAC THEN FS[] THEN
     REPEAT GEN_TAC THEN REWRITE_TAC(option_DISTINCT :: option_INJ :: PAIR_EQ :: all_case_eqs()) THEN
     STRIP_TAC THEN RVEQ_TAC THEN
-    FIRST_X_ASSUM(MP_TAC o SPECL [`x:num`; `y:bool`]) THEN
+    FIRST_X_ASSUM(MP_TAC o SPEC `x:num`) THEN
     FIRST_X_ASSUM(MP_TAC o SPECL [`x:num`; `y:bool`]) THEN
     ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN
     TRY(FIRST_X_ASSUM(MP_TAC o SPECL [`x':num`; `b:bool`]) THEN ASM_REWRITE_TAC[]) THEN

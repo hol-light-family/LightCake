@@ -58,8 +58,10 @@ let numchars_self = prove
 
 (* nextFD lemmas *)
 
-(* the two properties of the least unused descriptor (HOL4's proofs use     *)
-(* numLib.LEAST_ELIM_TAC with MAX_SET_ELIM or SUM for the existence)        *)
+(* the two properties of the least unused descriptor, for the nextFD         *)
+(* lemmas: HOL4's proofs use numLib.LEAST_ELIM_TAC with DEEP_INTRO_TAC       *)
+(* MAX_SET_ELIM (or a SUM bound) for the existence in each lemma; the kit    *)
+(* has neither tactic, so the two facts are proved once here (from MINIMAL)  *)
 let BAS4AUX_nextFD_LEAST = prove
  (`!fs. ~MEM (fsFFI_nextFD fs) (MAP FST (IO_fs_infds fs)) /\
         (!m. m < fsFFI_nextFD fs ==> MEM m (MAP FST (IO_fs_infds fs)))`,
@@ -348,7 +350,8 @@ let inFS_fname_numchars = prove
 (* ffi lengths *)
 
 (* HOL4's simp rewrites the unit value x of OPTION_GUARD b = SOME x to ()  *)
-(* and then decides the equation; the kit's simpset does not, hence:       *)
+(* and then decides the equation, as the kit's simpset does; the port's      *)
+(* steps name the rewrite:                                                   *)
 let BAS4AUX_OPTION_GUARD_SOME = prove
  (`!b (x:1). OPTION_GUARD b = SOME x <=> b`,
   ONCE_REWRITE_TAC[one] THEN REWRITE_TAC[OPTION_GUARD_EQ_THM]);;

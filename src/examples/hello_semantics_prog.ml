@@ -13,7 +13,7 @@
 (* says that prog_syntax_ok prog implies semantics_dec_list st ml_init_env   *)
 (* prog = semantics_prog st ml_init_env prog.  So hello_semantics holds for  *)
 (* the official semantics because prog_syntax_ok hello_prog holds, which     *)
-(* this file proves by evaluation (EX1AUX_prog_syntax_ok_hello).  The        *)
+(* this file proves by evaluation (prog_syntax_ok_hello_prog).  The          *)
 (* corollary hello_semantics_prog is hello_semantics with semantics_prog in  *)
 (* place of semantics_dec_list, bound as the OCaml term                      *)
 (* hello_semantics_prog_statement (checked here to be                        *)
@@ -34,26 +34,16 @@
 (* The evaluation: prog_syntax_ok hello_prog is IS_SOME                      *)
 (* (check_cons_dec_list (sem_env_c ml_init_env) hello_prog), decided by      *)
 (* call-by-value evaluation (Compute) of the program term of hello_prog_def  *)
-(* with the compset EX1AUX_cons_cs.  It is a copy of                         *)
-(* can3aux_cons_cs (HOL4's EVAL of prog_syntax_ok, in                        *)
-(* candle/prover/candle_prover_semantics.ml), with its cached conversions    *)
-(* for ALOOKUP on literal lists and for mlstring equations; loading that     *)
-(* file would bring the Candle prover into the load closure of this one.     *)
-(* The evaluation takes about 40 seconds of CPU time (39.1 s on 2026-11-28;  *)
-(* this file prints the time).                                               *)
-(* Local helpers are EX1AUX_.                                                *)
+(* with ml_prog_syntax_ok_rule (translator/ml_progSyntaxOkLib.ml, HOL4's     *)
+(* EVAL of prog_syntax_ok).  It takes about 40 seconds of CPU time; this     *)
+(* file prints the time.                                                     *)
 (* ========================================================================= *)
 
 needs "examples/hello_semantics_statement.ml";;
 needs "examples/helloProg.ml";;
-needs "hol4/vocab.ml";;
-needs "semantics/ast.ml";;
-needs "semantics/namespace.ml";;
-needs "semantics/semanticPrimitives.ml";;
 needs "semantics/semantics.ml";;
-needs "translator/evaluate_dec.ml";;
 needs "translator/ml_prog.ml";;
-needs "translator/ml_progLib.ml";;
+needs "translator/ml_progSyntaxOkLib.ml";;
 
 prioritize_num();;
 type_invention_error := true;;
@@ -83,76 +73,12 @@ let () =
   then () else failwith "hello_semantics_prog_statement is not hello_semantics_statement";;
 
 (* ------------------------------------------------------------------------- *)
-(* prog_syntax_ok hello_prog by evaluation.  The compset and its             *)
-(* conversions are a copy of those in candle_prover_semantics.ml             *)
-(* (can3aux_mlstring_eq_cache, CAN3AUX_MLSTRING_EQ_CONV,                     *)
-(* CAN3AUX_ALOOKUP_CONV, can3aux_alookup_cache, CAN3AUX_ALOOKUP_CACHED_CONV, *)
-(* can3aux_cons_cs): the constructor lookups (ALOOKUP on the literal         *)
-(* constructor environment) are done in one pass each, with a cache of the   *)
-(* theorems, and the mlstring comparisons are cached too.                    *)
+(* prog_syntax_ok hello_prog by evaluation (ml_progSyntaxOkLib.ml)           *)
 (* ------------------------------------------------------------------------- *)
 
-let EX1AUX_mlstring_eq_cache = (Hashtbl.create 1000 : (string * string, thm) Hashtbl.t);;
-
-let EX1AUX_MLSTRING_EQ_CONV tm =
-  let a,b = dest_eq tm in
-  let key = (ml_prog_dest_mlstring a, ml_prog_dest_mlstring b) in
-  try Hashtbl.find EX1AUX_mlstring_eq_cache key with Not_found ->
-  let th = ML_PROG_MLSTRING_EQ_CONV tm in
-  Hashtbl.add EX1AUX_mlstring_eq_cache key th; th;;
-
-let EX1AUX_alookup_nil = CONJUNCT1 ALOOKUP_THM;;
-let EX1AUX_alookup_cons = CONJUNCT2 ALOOKUP_THM;;
-let EX1AUX_T_tm = `T`;;
-let EX1AUX_cond_t = prove (`!a b:A. (if T then a else b) = a`, REWRITE_TAC[]);;
-let EX1AUX_cond_f = prove (`!a b:A. (if F then a else b) = b`, REWRITE_TAC[]);;
-
-(* ALOOKUP l q for a literal list l with literal mlstring keys and a literal *)
-(* key q (HOL4 ALOOKUP_def, step by step)                                    *)
-let rec EX1AUX_ALOOKUP_CONV tm =
-  let l = rand (rator tm) in
-  if is_const l then REWR_CONV EX1AUX_alookup_nil tm else
-  let th1 = REWR_CONV EX1AUX_alookup_cons tm in
-  let c = rand (concl th1) in
-  let gab,b = dest_comb c in
-  let ga,a = dest_comb gab in
-  let cnd,g = dest_comb ga in
-  let eqth = EX1AUX_MLSTRING_EQ_CONV g in
-  let th2 = AP_THM (AP_THM (AP_TERM cnd eqth) a) b in
-  if rand (concl eqth) = EX1AUX_T_tm then
-    TRANS th1 (TRANS th2 (ISPECL [a;b] EX1AUX_cond_t))
-  else
-    let th3 = TRANS th1 (TRANS th2 (ISPECL [a;b] EX1AUX_cond_f)) in
-    TRANS th3 (EX1AUX_ALOOKUP_CONV b);;
-
-let EX1AUX_alookup_cache = (Hashtbl.create 1000 : (term,thm) Hashtbl.t);;
-
-let EX1AUX_ALOOKUP_CACHED_CONV tm =
-  try Hashtbl.find EX1AUX_alookup_cache tm with Not_found ->
-  let th = EX1AUX_ALOOKUP_CONV tm in
-  Hashtbl.add EX1AUX_alookup_cache tm th; th;;
-
-let EX1AUX_cons_cs =
-  let cs = Compute.bool_compset () in
-  Compute.set_skip cs `COND: bool -> A -> A -> A` (Some 1);
-  num_compute_add_convs cs;
-  Compute.add_conv (`(=):A->A->bool`,2,ml_prog_lit_eq_conv) cs;
-  Compute.add_conv (`ALOOKUP:(A#B)list->A->B option`,2,EX1AUX_ALOOKUP_CACHED_CONV) cs;
-  Compute.add_thms
-    [prog_syntax_ok_def; check_cons_dec_list_def; one_con_check_def; do_con_check_def;
-     every_exp_def; build_tdefs_def; build_constrs_def; alist_to_ns_def; nsAppend_def;
-     nsLift_def; nsSing_def; nsEmpty_def; nsLookup_def; REVERSE; APPEND; MAP;
-     LENGTH; ALL; IS_SOME_DEF; sem_env_INFO.ri_accessors; ml_init_env_def;
-     case_def "dec"; case_def "exp"; case_def "option"; case_def "list"; case_def "prod";
-     case_def "id"; case_def "namespace"; injectivity "option"; PAIR_EQ] cs;
-  cs;;
-
-(* the definition of the program is used by congruence only (no rewriting    *)
-(* of the program term), as for the Candle prover's basis_decs_ok            *)
-let EX1AUX_prog_syntax_ok_hello =
+let prog_syntax_ok_hello_prog =
   let t0 = Sys.time () in
-  let th = EQT_ELIM (CONV_RULE (RAND_CONV (Compute.CBV_CONV EX1AUX_cons_cs))
-                       (AP_TERM `prog_syntax_ok` hello_prog_def)) in
+  let th = ml_prog_syntax_ok_rule hello_prog_def in
   Format.print_string ("prog_syntax_ok hello_prog by evaluation: " ^
                        Printf.sprintf "%.1f" (Sys.time () -. t0) ^ " seconds\n");
   Format.print_flush ();
@@ -164,7 +90,7 @@ let EX1AUX_prog_syntax_ok_hello =
 
 let hello_semantics_prog = prove
  (hello_semantics_prog_statement,
-  REWRITE_TAC[GSYM (MATCH_MP prog_syntax_ok_semantics EX1AUX_prog_syntax_ok_hello)] THEN
+  REWRITE_TAC[GSYM (MATCH_MP prog_syntax_ok_semantics prog_syntax_ok_hello_prog)] THEN
   ACCEPT_TAC hello_semantics);;
 
 (* ------------------------------------------------------------------------- *)

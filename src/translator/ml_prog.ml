@@ -616,14 +616,16 @@ let init_state_env_thm = prove
  (`THE (prim_sem_env (ffi:(FFI)ffi_state)) = (ml_init_state ffi,ml_init_env)`,
   REWRITE_TAC[prim_sem_env_eq; THE_DEF; ml_init_state_def; ml_init_env_def]);;
 
-let nsLookup_init_env_pfun_eqs =
+(* the lookups in ml_init_env, simplified by the kit of release 015         *)
+(* (cake_with_legacy_kit: the theorem does not change with the kit)         *)
+let nsLookup_init_env_pfun_eqs = cake_with_legacy_kit (fun () ->
   end_itlist CONJ
     (map (CAKE_SIMP_CONV[ml_init_env_def; nsLookup_Short_Bind; nsLookup_Mod1_def;
                          ETA_AX])
          [`nsLookup_Short (sem_env_c ml_init_env)`;
           `nsLookup_Short (sem_env_v ml_init_env)`;
           `nsLookup_Mod1 (sem_env_c ml_init_env)`;
-          `nsLookup_Mod1 (sem_env_v ml_init_env)`]);;
+          `nsLookup_Mod1 (sem_env_v ml_init_env)`]));;
 
 let ML_code_NIL = prove
  (`ML_code ml_init_env
@@ -1025,11 +1027,12 @@ let nsLookup_nsBind_compute = prove
   MATCH_MP_TAC (CONJUNCT2 nsLookup_nsBind) THEN SIMP[]);;
 
 (* HOL4 [compute]: nsLookup_merge_env on the components of two sem_env     *)
-(* records, simplified                                                       *)
-let nsLookup_nsAppend =
+(* records, simplified (by the kit of release 015, cake_with_legacy_kit:     *)
+(* the theorem does not change with the kit)                                 *)
+let nsLookup_nsAppend = cake_with_legacy_kit (fun () ->
   CONV_RULE (CAKE_SIMP_CONV[merge_env_def])
     (INST [`sem_env_REC e1v e1c:v sem_env`,`e1:v sem_env`;
-           `sem_env_REC e2v e2c:v sem_env`,`e2:v sem_env`] nsLookup_merge_env);;
+           `sem_env_REC e2v e2c:v sem_env`,`e2:v sem_env`] nsLookup_merge_env));;
 
 (* Base case for mod_defined (?) *)
 (* HOL4 [compute] *)

@@ -778,6 +778,17 @@ let TAKE_EQ_NIL = prove
   REWRITE_TAC[TAKE_DEF; NOT_CONS_NIL] THEN
   COND_CASES_TAC THEN ASM_REWRITE_TAC[NOT_CONS_NIL]);;
 
+(* HOL4 TAKE_TAKE_MIN (TAKE_TAKE_MIN is word_to_stackProof's own variant) *)
+let list_TAKE_TAKE_MIN = prove
+ (`!m n (l:A list). TAKE n (TAKE m l) = TAKE (MIN n m) l`,
+  SUBGOAL_THEN `!(l:A list) m n. TAKE n (TAKE m l) = TAKE (MIN n m) l`
+    (fun th -> REWRITE_TAC[th]) THEN
+  LIST_INDUCT_TAC THEN REWRITE_TAC[TAKE_DEF] THEN
+  INDUCT_TAC THEN INDUCT_TAC THEN
+  ASM_REWRITE_TAC[TAKE_DEF; NOT_SUC; SUC_SUB1; CONS_11;
+                  ARITH_RULE `MIN 0 m = 0 /\ MIN n 0 = 0`;
+                  ARITH_RULE `MIN (SUC n) (SUC m) = SUC (MIN n m)`]);;
+
 let DROP_EQ_NIL = prove
  (`!ls:A list n. DROP n ls = [] <=> LENGTH ls <= n`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[DROP_DEF; LENGTH; LE_0] THEN

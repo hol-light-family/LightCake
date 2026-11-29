@@ -69,7 +69,7 @@ let call_main_thm1 = prove
      `h_f:heap`; `h_g:heap`; `env2:v sem_env`;
      `sem_env_REC (alist_to_ns []) nsEmpty:v sem_env`; `st2:(FFI)state`] THEN
   SIMP[] THEN REPEAT CONJ_TAC THENL
-   [ASM_EXISTS_TAC;
+   [ASM_EXISTS_TAC THEN FS[];
     MAP_EVERY EXISTS_TAC [`ck + ck2 + 1`; `ck2 + state_clock (st':(FFI)state)`] THEN
     SIMP[evaluate_dec_list_def; pat_bindings_def; evaluate_def; do_con_check_def;
          build_conv_def; nsLookup_merge_env; dec_clock_def] THEN
@@ -115,7 +115,7 @@ let prog_SNOC_semantics_dec_list = prove
   QPAT_X_ASSUM "_ = (_,_)" MP_TAC THEN
   DXRULE evaluate_dec_list_set_clock THEN
   (* HOL4's drule gives !ck. _ ==> ?ck1. _ (its MP_GENEQ_CANON moves the forall *)
-  (* to the front); the kit's leaves it after the antecedent                    *)
+  (* to the front), as the kit's DRULE does; the REWRITE_RULE then changes none *)
   DISCH_THEN (QSPEC_THEN "k" ASSUME_TAC o REWRITE_RULE[RIGHT_IMP_FORALL_THM]) THEN GVS[] THEN
   RENAME_TAC ["evaluate_dec_list (state_clock_fupd (combin_K ck5) st1) _ _ = (_,Rval env2)"] THEN
   PAIRARG_TAC THEN GVS[] THEN
@@ -173,7 +173,7 @@ let call_main_thm2 = prove
     REPEAT (DISCH_THEN DRULE) THEN
     SIMP[] THEN STRIP_TAC THEN
     ASM_EXISTS_TAC THEN SIMP[];
-    ASM_EXISTS_TAC THEN CONJ_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    ASM_EXISTS_TAC THEN FS[] THEN CONJ_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
     FS[ml_Decls_def] THEN
     IMP_RES_TAC evaluate_dec_list_call_FFI_rel_imp THEN FS[]]);;
 

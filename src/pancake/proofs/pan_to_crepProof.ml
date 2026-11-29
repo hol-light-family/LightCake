@@ -1029,8 +1029,7 @@ let PP2CAUX_pc_Assign = prove
                        `ns:num list`; `flatten (ev:(A)pan_v)`] opt_mmap_disj_zip_flookup) THEN
         ANTS_TAC THENL [ASM_REWRITE_TAC[]; DISCH_THEN SUBST1_TAC THEN FIRST_ASSUM ACCEPT_TAC];
         REWRITE_TAC[map_var_cexp_eq_var] THEN ONCE_REWRITE_TAC[distinct_lists_commutes] THEN
-        FIRST_ASSUM ACCEPT_TAC;
-        MP_TAC(ISPEC `w:(A)pan_v` length_flatten_eq_size_of_shape) THEN ASM_REWRITE_TAC[]];
+        FIRST_ASSUM ACCEPT_TAC];
       ALL_TAC] THEN
     REWRITE_TAC[case_def "prod"] THEN DISCH_THEN SUBST1_TAC THEN
     REWRITE_TAC[PAIR_EQ; RIGHT_EXISTS_AND_THM; UNWIND_THM1; EXISTS_REFL] THEN
@@ -1542,14 +1541,14 @@ let PP2CAUX_pc_Dec = prove
   STRIP_TAC THEN RVEQ_TAC THEN
   PAIR_CASES_ON `pan_to_crep_compile_exp (ctxt:(A)pan_to_crep_context) (e:(A)panLang_exp)` THEN
   MP_TAC(ISPECL [`s:(A,B)pan_state`; `e:(A)panLang_exp`; `value:(A)pan_v`; `t:(A,B)crep_state`;
-                 `ctxt:(A)pan_to_crep_context`; `p0':((A)crep_exp)list`; `p1':shape`]
+                 `ctxt:(A)pan_to_crep_context`; `p0:((A)crep_exp)list`; `p1':shape`]
     compile_exp_val_rel) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
   FIRST_X_ASSUM(SUBST_ALL_TAC o SYM o check (fun th -> rhs(concl th) = `p1':shape`)) THEN
   REWRITE_TAC[pan_to_crep_compile_def] THEN
   QPAT_ASSUM "pan_to_crep_compile_exp ctxt e = _" SUBST1_TAC THEN
   REWRITE_TAC[case_def "prod"] THEN CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
-  QPAT_ASSUM "LENGTH p0' = _" (fun th -> REWRITE_TAC[EQT_INTRO(SYM th)]) THEN
+  QPAT_ASSUM "LENGTH p0 = _" (fun th -> REWRITE_TAC[EQT_INTRO(SYM th)]) THEN
   ABBREV_TAC `nvars = list_of_seq
                         (\x. pan_to_crep_context_vmax (ctxt:(A)pan_to_crep_context) + SUC x)
                         (size_of_shape (shape_of (value:(A)pan_v)))` THEN
@@ -1561,7 +1560,7 @@ let PP2CAUX_pc_Dec = prove
   QPAT_ASSUM "pan_to_crepProof_locals_rel _ _ _"
     (STRIP_ASSUME_TAC o REWRITE_RULE[pan_to_crepProof_locals_rel_def]) THEN
   SUBGOAL_THEN `ALL_DISTINCT (nvars:num list) /\
-                LENGTH nvars = LENGTH (p0':((A)crep_exp)list) /\
+                LENGTH nvars = LENGTH (p0:((A)crep_exp)list) /\
                 LENGTH nvars = LENGTH (flatten (value:(A)pan_v)) /\
                 (!k. MEM k nvars ==> pan_to_crep_context_vmax (ctxt:(A)pan_to_crep_context) < k)`
     STRIP_ASSUME_TAC THENL
@@ -1569,7 +1568,7 @@ let PP2CAUX_pc_Dec = prove
     ASM_SIMP_TAC[ALL_DISTINCT_GENLIST; LENGTH_LIST_OF_SEQ; MEM_GENLIST;
                  length_flatten_eq_size_of_shape] THEN ARITH_TAC;
     ALL_TAC] THEN
-  SUBGOAL_THEN `distinct_lists nvars (FLAT (MAP var_cexp (p0':((A)crep_exp)list)))`
+  SUBGOAL_THEN `distinct_lists nvars (FLAT (MAP var_cexp (p0:((A)crep_exp)list)))`
     ASSUME_TAC THENL
    [EXPAND_TAC "nvars" THEN MATCH_MP_TAC PP2CAUX_genlist_distinct_max THEN
     REWRITE_TAC[MEM_FLAT; MEM_MAP] THEN REPEAT STRIP_TAC THEN RVEQ_TAC THEN
@@ -1577,7 +1576,7 @@ let PP2CAUX_pc_Dec = prove
     MAP_EVERY EXISTS_TAC [`e:(A)panLang_exp`; `x:(A)crep_exp`] THEN
     ASM_REWRITE_TAC[FST];
     ALL_TAC] THEN
-  MP_TAC(ISPECL [`p0':((A)crep_exp)list`; `nvars:num list`; `t:(A,B)crep_state`;
+  MP_TAC(ISPECL [`p0:((A)crep_exp)list`; `nvars:num list`; `t:(A,B)crep_state`;
                  `flatten (value:(A)pan_v)`;
                  `pan_to_crep_compile nctxt (prog:(A)panLang_prog)`]
     eval_nested_decs_seq_res_var_eq) THEN
@@ -1711,15 +1710,15 @@ let PP2CAUX_pc_Store = prove
   PAIR_CASES_ON `pan_to_crep_compile_exp (ctxt:(A)pan_to_crep_context) (src:(A)panLang_exp)` THEN
   MP_TAC(ISPECL [`s:(A,B)pan_state`; `src:(A)panLang_exp`; `value:(A)pan_v`;
                  `t:(A,B)crep_state`; `ctxt:(A)pan_to_crep_context`;
-                 `p0':((A)crep_exp)list`; `p1':shape`] compile_exp_val_rel) THEN
+                 `p0:((A)crep_exp)list`; `p1:shape`] compile_exp_val_rel) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
-  FIRST_X_ASSUM(SUBST_ALL_TAC o SYM o check (fun th -> rhs(concl th) = `p1':shape`)) THEN
+  FIRST_X_ASSUM(SUBST_ALL_TAC o SYM o check (fun th -> rhs(concl th) = `p1:shape`)) THEN
   REWRITE_TAC[pan_to_crep_compile_def] THEN
   QPAT_ASSUM "pan_to_crep_compile_exp ctxt dst = _" SUBST1_TAC THEN
   QPAT_ASSUM "pan_to_crep_compile_exp ctxt src = _" SUBST1_TAC THEN
   REWRITE_TAC[case_def "prod"; case_def "list"] THEN
   CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
-  QPAT_ASSUM "LENGTH p0' = _" (fun th -> REWRITE_TAC[EQT_INTRO(SYM th)]) THEN
+  QPAT_ASSUM "LENGTH p0 = _" (fun th -> REWRITE_TAC[EQT_INTRO(SYM th)]) THEN
   ABBREV_TAC `temps = list_of_seq
     (\x. (pan_to_crep_context_vmax (ctxt:(A)pan_to_crep_context) + 1) + SUC x)
     (size_of_shape (shape_of (value:(A)pan_v)))` THEN
@@ -1728,7 +1727,7 @@ let PP2CAUX_pc_Store = prove
   SUBGOAL_THEN
     `ALL_DISTINCT (CONS (pan_to_crep_context_vmax (ctxt:(A)pan_to_crep_context) + 1) temps) /\
      LENGTH (CONS (pan_to_crep_context_vmax ctxt + 1) temps) =
-     LENGTH (CONS (x0:(A)crep_exp) p0') /\
+     LENGTH (CONS (x0:(A)crep_exp) p0) /\
      LENGTH temps = LENGTH (flatten (value:(A)pan_v)) /\
      (!k. MEM k (CONS (pan_to_crep_context_vmax ctxt + 1) temps) ==>
           pan_to_crep_context_vmax ctxt < k)`
@@ -1740,7 +1739,7 @@ let PP2CAUX_pc_Store = prove
     ALL_TAC] THEN
   SUBGOAL_THEN
     `distinct_lists (CONS (pan_to_crep_context_vmax (ctxt:(A)pan_to_crep_context) + 1) temps)
-       (FLAT (MAP var_cexp (CONS (x0:(A)crep_exp) p0')))` ASSUME_TAC THENL
+       (FLAT (MAP var_cexp (CONS (x0:(A)crep_exp) p0)))` ASSUME_TAC THENL
    [REWRITE_TAC[distinct_lists_def; EVERY_MEM] THEN X_GEN_TAC `k:num` THEN DISCH_TAC THEN
     REWRITE_TAC[MEM_FLAT; MEM_MAP; MEM; NOT_EXISTS_THM] THEN
     REWRITE_TAC[LEFT_AND_EXISTS_THM; NOT_EXISTS_THM] THEN
@@ -1757,7 +1756,7 @@ let PP2CAUX_pc_Store = prove
         ASM_REWRITE_TAC[]];
       ASM_MESON_TAC[ARITH_RULE `~(m < k /\ k <= m)`]];
     ALL_TAC] THEN
-  MP_TAC(ISPECL [`CONS (x0:(A)crep_exp) p0'`;
+  MP_TAC(ISPECL [`CONS (x0:(A)crep_exp) p0`;
                  `CONS (pan_to_crep_context_vmax (ctxt:(A)pan_to_crep_context) + 1) temps`;
                  `t:(A,B)crep_state`; `CONS (Word addr) (flatten (value:(A)pan_v))`;
                  `crep_nested_seq
@@ -1772,8 +1771,8 @@ let PP2CAUX_pc_Store = prove
   ASM_REWRITE_TAC[case_def "prod"] THEN DISCH_THEN SUBST1_TAC THEN
   MP_TAC(ISPECL [`temps:num list`; `flatten (value:(A)pan_v)`;
                  `pan_to_crep_context_vmax (ctxt:(A)pan_to_crep_context) + 1`;
-                 `word 0:A word`; `t:(A,B)crep_state`; `p0'':((A)crep_result)option`;
-                 `p1'':(A,B)crep_state`; `addr:A word`; `m:A word->(A)word_lab`]
+                 `word 0:A word`; `t:(A,B)crep_state`; `p0':((A)crep_result)option`;
+                 `p1:(A,B)crep_state`; `addr:A word`; `m:A word->(A)word_lab`]
     evaluate_seq_stores_mem_state_rel) THEN
   ANTS_TAC THENL
    [RULE_ASSUM_TAC(REWRITE_RULE[ALL_DISTINCT; ZIP; HD; TL]) THEN ASM_REWRITE_TAC[WORD_ADD_0] THEN
@@ -1789,7 +1788,7 @@ let PP2CAUX_pc_Store = prove
     check (fun th -> try fst(dest_const(fst(strip_comb(lhs(concl th))))) = "crep_evaluate"
                      with Failure _ -> false)) THEN
   SUBGOAL_THEN
-   `FOLDL crep_res_var (crep_state_locals (p1'':(A,B)crep_state))
+   `FOLDL crep_res_var (crep_state_locals (p1:(A,B)crep_state))
       (ZIP (CONS (pan_to_crep_context_vmax (ctxt:(A)pan_to_crep_context) + 1) temps)
            (MAP (FLOOKUP (crep_state_locals (t:(A,B)crep_state)))
                 (CONS (pan_to_crep_context_vmax ctxt + 1) temps))) =
@@ -1800,7 +1799,7 @@ let PP2CAUX_pc_Store = prove
     ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN REWRITE_TAC[case_def "option"] THEN
   MAP_EVERY EXISTS_TAC [`NONE:((A)crep_result)option`;
-    `crep_state_locals_fupd (combin_K (crep_state_locals (t:(A,B)crep_state))) (p1'':(A,B)crep_state)`] THEN
+    `crep_state_locals_fupd (combin_K (crep_state_locals (t:(A,B)crep_state))) (p1:(A,B)crep_state)`] THEN
   QPAT_X_ASSUM "pan_to_crepProof_state_rel s t" MP_TAC THEN
   ASM_REWRITE_TAC[pan_to_crepProof_state_rel_def; pan_state_INFO.ri_accfupds;
                   crep_state_INFO.ri_accfupds; K_THM] THEN
@@ -1816,9 +1815,9 @@ let PP2CAUX_PC_STORE_W_TAC (storefn:string) : tactic =
   REWRITE_TAC[pan_evaluate_def] THEN
   GVS(option_case_eq :: COND_CASE_EQ :: all_case_eqs()) THEN
   STRIP_TAC THEN RVEQ_TAC THEN
-  RENAME_TAC ["pan_eval s dst = SOME (pan_Val (Word adr))";
-              "pan_eval s src = SOME (pan_Val (Word w))";
-              storefn ^ " _ _ _ _ _ = SOME m"] THEN
+  MATCH_ASSUM_RENAME_TAC "pan_eval s dst = SOME (pan_Val (Word adr))" THEN
+  MATCH_ASSUM_RENAME_TAC "pan_eval s src = SOME (pan_Val (Word w))" THEN
+  MATCH_ASSUM_RENAME_TAC (storefn ^ " _ _ _ _ _ = SOME m") THEN
   MAP_EVERY (fun (ex,wd) ->
       let ce = mk_comb(`pan_to_crep_compile_exp (ctxt:(A)pan_to_crep_context):
                           (A)panLang_exp->((A)crep_exp)list#shape`, ex) in
@@ -1979,8 +1978,8 @@ let PP2CAUX_pc_ShMemStore = prove
   REWRITE_TAC[pan_evaluate_def] THEN
   GVS(option_case_eq :: COND_CASE_EQ :: all_case_eqs()) THEN
   STRIP_TAC THEN RVEQ_TAC THEN
-  RENAME_TAC ["pan_eval s ad = SOME (pan_Val (Word addr))";
-              "pan_eval s e = SOME (pan_Val (Word bytes))"] THEN
+  MATCH_ASSUM_RENAME_TAC "pan_eval s ad = SOME (pan_Val (Word addr))" THEN
+  MATCH_ASSUM_RENAME_TAC "pan_eval s e = SOME (pan_Val (Word bytes))" THEN
   MAP_EVERY (fun (ex,wd) ->
      let ce = mk_comb(`pan_to_crep_compile_exp (ctxt:(A)pan_to_crep_context):
                          (A)panLang_exp->((A)crep_exp)list#shape`, ex) in
@@ -2066,7 +2065,7 @@ let PP2CAUX_compile_exp_no_load_glob = prove
   REC_IND_TAC pan_to_crep_compile_exp_ind THEN REPEAT CONJ_TAC THEN REPEAT STRIP_TAC THEN
   FS[pan_to_crep_compile_exp_def] THEN EVERY_CASE_TAC THEN
   GVS[crep_exps_def; MEM; MEM_MAP; MEM_FLAT; MEM_APPEND] THEN RES_TAC THEN FS[] THENL
-   [ASM_MESON_TAC[]; PP2CAUX_NLG_FIELD_TAC; PP2CAUX_NLG_LOAD_TAC;
+   [PP2CAUX_NLG_FIELD_TAC; PP2CAUX_NLG_LOAD_TAC;
     PP2CAUX_NLG_OP_TAC; PP2CAUX_NLG_OP_TAC]);;
 
 let compile_exp_not_mem_load_glob = prove
@@ -4594,10 +4593,10 @@ let PP2CAUX_A_REWR_ASM_HEAD_TAC (c:string) : tactic =
 (* restore the locals                                                      *)
 
 let PP2CAUX_A_EXTCALL_TAC : tactic =
-  RENAME_TAC ["pan_eval s ptr1 = SOME (pan_Val (Word w1))";
-              "pan_eval s len1 = SOME (pan_Val (Word w2))";
-              "pan_eval s ptr2 = SOME (pan_Val (Word w3))";
-              "pan_eval s len2 = SOME (pan_Val (Word w4))"] THEN
+  MATCH_ASSUM_RENAME_TAC "pan_eval s ptr1 = SOME (pan_Val (Word w1))" THEN
+  MATCH_ASSUM_RENAME_TAC "pan_eval s len1 = SOME (pan_Val (Word w2))" THEN
+  MATCH_ASSUM_RENAME_TAC "pan_eval s ptr2 = SOME (pan_Val (Word w3))" THEN
+  MATCH_ASSUM_RENAME_TAC "pan_eval s len2 = SOME (pan_Val (Word w4))" THEN
   MAP_EVERY (fun (ex,wd) ->
      let ce = mk_comb(`pan_to_crep_compile_exp (ctxt:(A)pan_to_crep_context):
                          (A)panLang_exp->((A)crep_exp)list#shape`, ex) in

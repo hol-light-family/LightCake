@@ -1646,6 +1646,19 @@ let INT_MUL_CALCULATE = prove
    (!x:int. --(--x) = x)`,
   REWRITE_TAC[INT_OF_NUM_MUL; INT_MUL_LNEG; INT_MUL_RNEG; INT_NEG_NEG]);;
 
+let INT_ADD_CALCULATE = prove
+ (`!p:int n m.
+     (&0 + p = p) /\ (p + &0 = p) /\
+     ((&n:int) + &m = &(n + m)) /\
+     ((&n:int) + -- &m = if m <= n then &(n - m) else -- &(m - n)) /\
+     (-- (&n:int) + &m = if n <= m then &(m - n) else -- &(n - m)) /\
+     (-- (&n:int) + -- &m = -- &(n + m))`,
+  let tac = COND_CASES_TAC THEN
+    TRY (FIRST_ASSUM (ASSUME_TAC o MATCH_MP (ARITH_RULE `~(m <= n) ==> n <= m:num`))) THEN
+    ASM_SIMP_TAC[GSYM INT_OF_NUM_SUB] THEN INT_ARITH_TAC in
+  REPEAT GEN_TAC THEN REWRITE_TAC[INT_ADD_LID; INT_ADD_RID; INT_OF_NUM_ADD] THEN
+  REPEAT CONJ_TAC THENL [tac; tac; REWRITE_TAC[GSYM INT_OF_NUM_ADD] THEN INT_ARITH_TAC]);;
+
 let INT_ADD = INT_OF_NUM_ADD;;
 
 let INT_MUL = INT_OF_NUM_MUL;;

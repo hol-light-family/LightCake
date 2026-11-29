@@ -524,7 +524,7 @@ let lex_aux_make_str_safe = prove
     ONCE_REWRITE_TAC[mlsexp_lex_aux_def] THEN REWRITE_TAC PURE3AUX_CHAR_SIMPS THEN
     QPAT_X_ASSUM "is_safe_char a0"
       (STRIP_ASSUME_TAC o REWRITE_RULE[is_safe_char_def; MEM; DE_MORGAN_THM]) THEN
-    ASM_REWRITE_TAC[] THEN ASM_SIMP_TAC[read_symbol_thm; REVERSE; APPEND; pair_CASE];
+    ASM_REWRITE_TAC[] THEN SIMP[read_symbol_thm; REVERSE; APPEND; pair_CASE];
     (* any other string is an escaped string literal *)
     REWRITE_TAC[escape_str_def; explode_thm; GSYM APPEND_ASSOC; APPEND] THEN
     ONCE_REWRITE_TAC[mlsexp_lex_aux_def] THEN REWRITE_TAC PURE3AUX_CHAR_SIMPS THEN

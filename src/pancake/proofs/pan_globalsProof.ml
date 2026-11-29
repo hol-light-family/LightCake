@@ -148,7 +148,8 @@ let pan_globalsProof_compile_exp_correct = prove
     (* LoadByte *) mem_tac pan_mem_load_byte_def;
     (* Op *) GVS defs THEN FIRST_ASSUM(IRULE_AT (Pos last)) THEN mmap_tac;
     (* Panop *) GVS defs THEN FIRST_ASSUM(IRULE_AT (Pos last)) THEN mmap_tac;
-    (* Cmp *) ih_tac THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[];
+    (* Cmp: HOL4's catch-all gvs, whose bool_ss has EXCLUDED_MIDDLE *)
+    GVS(EXCLUDED_MIDDLE::defs);
     (* Shift *) ih_tac;
     (* BaseAddr *) sr_tac;
     (* TopAddr *) sr_tac;
@@ -1024,7 +1025,7 @@ let PPASS2AUX_cc_While = prove
     [ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN
      ASM_MESON_TAC[];
      ALL_TAC] THEN
-   REMOVE_THEN "ihBody" (MP_TAC o SPEC `a':A word`) THEN ASM_REWRITE_TAC[] THEN
+   REMOVE_THEN "ihBody" (MP_TAC o SPEC `a:A word`) THEN ASM_REWRITE_TAC[] THEN
    DISCH_THEN(MP_TAC o SPECL [`res1:((A)pan_result)option`; `ctxt:(A)pan_globals_context`;
                               `pan_dec_clock (t:(A,FFI)pan_state)`; `s1:(A,FFI)pan_state`]) THEN
    ASM_SIMP_TAC[state_rel_dec_clock] THEN
@@ -1032,18 +1033,18 @@ let PPASS2AUX_cc_While = prove
    ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
    QCASES_ON "res1" THEN CAKE_REWRITE_TAC[] THENL
     [DISCH_TAC THEN
-     REMOVE_THEN "ihNone" (MP_TAC o SPECL [`a':A word`; `s1:(A,FFI)pan_state`]) THEN
+     REMOVE_THEN "ihNone" (MP_TAC o SPECL [`a:A word`; `s1:(A,FFI)pan_state`]) THEN
      ASM_REWRITE_TAC[] THEN
      DISCH_THEN(MP_TAC o SPECL [`res:((A)pan_result)option`; `ctxt:(A)pan_globals_context`;
                                 `t1:(A,FFI)pan_state`; `s':(A,FFI)pan_state`]) THEN
      RULE_ASSUM_TAC(REWRITE_RULE[good_res_def]) THEN
      ASM_REWRITE_TAC[pan_globals_compile_def];
-     QCASES_ON "a''" THEN CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THENL
+     QCASES_ON "a'" THEN CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THENL
       [ASM_MESON_TAC[];
        STRIP_TAC THEN RVEQ_TAC THEN EXISTS_TAC `t1:(A,FFI)pan_state` THEN ASM_REWRITE_TAC[];
        STRIP_TAC THEN RVEQ_TAC THEN EXISTS_TAC `t1:(A,FFI)pan_state` THEN FS[good_res_def];
        DISCH_TAC THEN
-       REMOVE_THEN "ihCont" (MP_TAC o SPECL [`a':A word`; `s1:(A,FFI)pan_state`]) THEN
+       REMOVE_THEN "ihCont" (MP_TAC o SPECL [`a:A word`; `s1:(A,FFI)pan_state`]) THEN
        ASM_REWRITE_TAC[] THEN
        DISCH_THEN(MP_TAC o SPECL [`res:((A)pan_result)option`; `ctxt:(A)pan_globals_context`;
                                   `t1:(A,FFI)pan_state`; `s':(A,FFI)pan_state`]) THEN
@@ -1059,7 +1060,7 @@ let state_rel_lookup_code = prove
    ==> pan_lookup_code (pan_state_code t) fname args =
        SOME (pan_globals_compile ctxt prog,newlocals)`,
   RW[] THEN GVS(pan_globalsProof_state_rel_def::pan_lookup_code_def::all_case_eqs()) THEN
-  RES_TAC THEN FS[]);;
+  RES_TAC THEN RFS[]);;
 
 (* Simplifier doesn't trigger if flag is left symbolic *)
 
@@ -2411,7 +2412,7 @@ let PPASS2AUX_cc_DecCall = prove
       [REWRITE_TAC[PAIR_EQ] THEN ASM_MESON_TAC[];
        ALL_TAC] THEN
      RULE_ASSUM_TAC(REWRITE_RULE[option_INJ]) THEN
-     QCASES_ON "a''" THEN CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN
+     QCASES_ON "a'" THEN CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN
      RULE_ASSUM_TAC(REWRITE_RULE[good_res_def]) THENL
    [PPASS2AUX_err_tac; PPASS2AUX_fin_tac; PPASS2AUX_err_tac; PPASS2AUX_err_tac;
     RENAME1 "pan_evaluate (prog,_) = (SOME (pan_Return retv),st)" THEN
@@ -2733,20 +2734,20 @@ let PPASS2AUX_ef_While = prove
    COND_CASES_TAC THEN ASM_REWRITE_TAC[] THENL
     [REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN RVEQ_TAC THEN REWRITE_TAC[PPASS2AUX_code_fupd_comm]; ALL_TAC] THEN
   NAMED_CASES_ON "pan_evaluate (c,pan_dec_clock s)" ["res1 s1"] THEN CAKE_REWRITE_TAC[] THEN
-   REMOVE_THEN "ihBody" (MP_TAC o SPEC `a':A word`) THEN ASM_REWRITE_TAC[] THEN
+   REMOVE_THEN "ihBody" (MP_TAC o SPEC `a:A word`) THEN ASM_REWRITE_TAC[] THEN
    DISCH_THEN(MP_TAC o SPECL [`res1:((A)pan_result)option`; `s1:(A,FFI)pan_state`]) THEN
    ASM_REWRITE_TAC[PPASS2AUX_code_fupd_comm] THEN DISCH_THEN SUBST1_TAC THEN
    CAKE_REWRITE_TAC[] THEN
    QCASES_ON "res1" THEN CAKE_REWRITE_TAC[] THENL
     [DISCH_TAC THEN
-     REMOVE_THEN "ihNone" (MP_TAC o SPECL [`a':A word`; `s1:(A,FFI)pan_state`]) THEN
+     REMOVE_THEN "ihNone" (MP_TAC o SPECL [`a:A word`; `s1:(A,FFI)pan_state`]) THEN
      ASM_REWRITE_TAC[fperm_def] THEN DISCH_THEN MATCH_MP_TAC THEN ASM_REWRITE_TAC[];
      ALL_TAC] THEN
-   QCASES_ON "a''" THEN CAKE_REWRITE_TAC[] THEN
+   QCASES_ON "a'" THEN CAKE_REWRITE_TAC[] THEN
    TRY(REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN RVEQ_TAC THEN
        REWRITE_TAC[PPASS2AUX_code_fupd_comm] THEN NO_TAC) THEN
    DISCH_TAC THEN
-   REMOVE_THEN "ihCont" (MP_TAC o SPECL [`a':A word`; `s1:(A,FFI)pan_state`]) THEN
+   REMOVE_THEN "ihCont" (MP_TAC o SPECL [`a:A word`; `s1:(A,FFI)pan_state`]) THEN
    ASM_REWRITE_TAC[fperm_def] THEN DISCH_THEN MATCH_MP_TAC THEN ASM_REWRITE_TAC[]);;
 
 

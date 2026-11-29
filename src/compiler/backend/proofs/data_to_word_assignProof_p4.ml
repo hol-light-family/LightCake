@@ -1819,6 +1819,7 @@ let assign_WordFromInt = prove
   SUBGOAL_THEN `~(32 - data_to_word_config_len_size c = 0) /\
                 32 - data_to_word_config_len_size c < 32 /\
                 ~(32 - data_to_word_config_len_size c >= 32) /\
+                ~(32 >= data_to_word_config_len_size c + 32) /\
                 32 - data_to_word_config_len_size c < dimindex (:A)` STRIP_ASSUME_TAC THENL
    [FIRST_ASSUM(MP_TAC o MATCH_MP ASP4AUX_memory_rel_len_size_nz) THEN
     UNDISCH_TAC `data_to_word_config_len_size c + 7 < dimindex (:A)` THEN

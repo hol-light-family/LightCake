@@ -80,14 +80,6 @@ add_cakeml_at (40,18) {|
 
 let EX1AUX_cat_st = get_ml_prog_state ();;
 
-(* HOL4's unabbrev_all_tac for the named abbreviations (the kit has none):  *)
-(* each equation t = v of ABBREV_TAC, v one of the names, substituted back  *)
-(* and removed                                                               *)
-let EX1AUX_CAT_UNABBREV_TAC (names:string list) : tactic =
-  REPEAT (FIRST_X_ASSUM (SUBST_ALL_TAC o SYM o
-    check (fun th -> let c = concl th in is_eq c && is_var (rhs c) &&
-                     mem (fst (dest_var (rhs c))) names)));;
-
 (* HOL4's script step by step (renderings as in echoProg.ml: Induct_on and   *)
 (* Induct are HOL4_INDUCT_ON and HOL4_INDUCT_TAC, qexistsl is QEXISTS_TAC of *)
 (* each witness, drule_then assume_tac is DRULE_THEN ASSUME_TAC, the empty   *)
@@ -161,9 +153,9 @@ let print_stream_spec = prove
   SIMP[ARITH_LIN_ss] THEN xsimpl);;
 let _ = cf_save_spec "catProg" "print_stream_spec" print_stream_spec;;
 
-(* drule_all_then assume_tac is DRULE_ALL then DISCH_TAC (the kit has no     *)
-(* DRULE_ALL_THEN); the names fd1, fs1, fs2 are HOL4's subscripted ones;     *)
-(* unabbrev_all_tac is EX1AUX_CAT_UNABBREV_TAC of the three abbreviations  *)
+(* drule_all_then assume_tac is DRULE_ALL then DISCH_TAC (the kit's          *)
+(* DRULE_ALL_THEN, HOL4's drule_all_then, would do the same); the names fd1, *)
+(* fs1, fs2 are HOL4's subscripted ones                                      *)
 let do_onefile_spec = prove
  (`FILENAME fnm fnv /\
    CARD (set_of_list (MAP FST (IO_fs_infds fs))) < MIN (IO_fs_maxFD fs) (256 EXP 8)
@@ -197,7 +189,7 @@ let do_onefile_spec = prove
     xapp_spec closeIn_spec_str THEN xsimpl THEN
     MATCH_GOALSUB_ABBREV_TAC "STDIO fs2" THEN
     MAP_EVERY QEXISTS_TAC ["set_sep_emp"; "\"\""; "fs2"; "fd1"] THEN xsimpl THEN
-    EX1AUX_CAT_UNABBREV_TAC ["fs2"; "fs1"; "fd1"] THEN SIMP[ARITH_LIN_ss] THEN
+    UNABBREV_ALL_TAC THEN SIMP[ARITH_LIN_ss] THEN
     CONJ_TAC THENL
      [DEP_REWRITE_TAC[INSTREAM_STR_add_stdout; STD_streams_fastForwardFD;
                       STD_streams_openFileFS] THEN
@@ -233,10 +225,11 @@ let catfiles_string_def = cake_def
 
 (* HOL4 [local].  Renderings: fs with HOL4's srw_ss, which has NOT_ss, is   *)
 (* RFS with the NOT_ss marker; HOL4's res_tac closes the goal when a        *)
-(* resolvent contradicts an assumption (CHECK_ASSUME_TAC), the kit's RES_TAC *)
-(* not: ASM_MESON_TAC[] after it; SimpR (==>>) in the simp list             *)
-(* (the simplification of the right side of the entailment only) is         *)
-(* CAKE_SIMP_CONV on that side, with the assumptions (the kit has no SimpR) *)
+(* resolvent contradicts an assumption (CHECK_ASSUME_TAC), as the kit's      *)
+(* RES_TAC does (the ASM_MESON_TAC[] after it then meets no goal); SimpR     *)
+(* (==>>) in the simp list (the simplification of the right side of the      *)
+(* entailment only) is CAKE_SIMP_CONV on that side, with the assumptions     *)
+(* (the kit's SIMPR marker is HOL4's SimpR)                                  *)
 let cat_spec0 = prove
  (`!fns fnsv fs.
      LIST_TYPE FILENAME fns fnsv /\
@@ -263,16 +256,18 @@ let cat_spec0 = prove
   xapp THEN xsimpl THEN
   RW[catfiles_string_def] THEN
   MATCH_GOALSUB_ABBREV_TAC "STDIO fs0" THEN
-  CONV_TAC (GEN_REWRITE_CONV I [SWAP_EXISTS_THM]) THEN QEXISTS_TAC "fs0" THEN xsimpl THEN
+  CONV_TAC SWAP_EXISTS_CONV THEN QEXISTS_TAC "fs0" THEN xsimpl THEN
   IMP_RES_TAC STD_streams_stdout THEN IMP_RES_TAC add_stdo_o THEN
-  QPAT_X_ASSUM "_ = fs0" (SUBST_ALL_TAC o SYM) THEN SIMP[ARITH_LIN_ss] THEN
+  SIMP[ARITH_LIN_ss; ABBR "fs0"] THEN
   ASM (fun asms -> CONV_TAC (RAND_CONV (CAKE_SIMP_CONV
          (ARITH_LIN_ss :: ONCE file_contents_def :: concat_cons :: asms)))) [] THEN
   SIMP[ARITH_LIN_ss; file_contents_add_stdout] THEN xsimpl THEN
   GVS([ARITH_LIN_ss; file_content_def] @ all_case_eqs ()) THEN xsimpl);;
 
 (* HOL4: cat_spec0 |> SIMP_RULE (srw_ss()) [] *)
-let cat_spec = CAKE_SIMP_RULE [] cat_spec0;;
+(* the kit's simplifier of release 015 (cake_with_legacy_kit): the stored *)
+(* statement depends on the simplifier's normal form                       *)
+let cat_spec = cake_with_legacy_kit (fun () -> CAKE_SIMP_RULE [] cat_spec0);;
 let _ = cf_save_spec "catProg" "cat_spec" cat_spec;;
 
 let catfile_string_def = cake_def
@@ -337,9 +332,8 @@ let cat_main_spec = prove
   RFS[ARITH_LIN_ss; validArg_def; EVERY_MEM]);;
 let _ = cf_save_spec "catProg" "cat_main_spec" cat_main_spec;;
 
-(* as hello_whole_prog_spec (helloProg.ml): the ABBREV_TAC workaround for    *)
-(* the kit's MATCH_GOALSUB_ABBREV_TAC, Abbr as substitution plus removal,    *)
-(* MP_CANON as REWRITE_RULE[IMP_IMP]; disch_then assume_tac is DISCH_TAC     *)
+(* as hello_whole_prog_spec (helloProg.ml): MP_CANON as                      *)
+(* REWRITE_RULE[IMP_IMP]; disch_then assume_tac is DISCH_TAC                 *)
 let cat_whole_prog_spec = prove
  (`ALL (inFS_fname fs) (TL cl) /\
    CARD (set_of_list (MAP FST (IO_fs_infds fs))) < MIN (IO_fs_maxFD fs) (256 EXP 8) ==>
@@ -347,10 +341,9 @@ let cat_whole_prog_spec = prove
      ((=) (TextIOProof_add_stdo 1 "stdout" fs (catfiles_string fs (TL cl))))`,
   DISCH_TAC THEN
   SIMP[whole_prog_spec_def] THEN
-  ABBREV_TAC `fs1 = TextIOProof_add_stdo 1 "stdout" fs (catfiles_string fs (TL cl))` THEN
+  MATCH_GOALSUB_ABBREV_TAC "fs1 = IO_fs_numchars_fupd _ _" THEN
   QEXISTS_TAC "fs1" THEN
-  QPAT_X_ASSUM "_ = fs1" (SUBST1_TAC o SYM) THEN
-  SIMP[GSYM add_stdo_with_numchars; with_same_numchars] THEN
+  SIMP[ABBR "fs1"; GSYM add_stdo_with_numchars; with_same_numchars] THEN
   MATCH_MP_TAC (REWRITE_RULE[IMP_IMP] (MATCH_MP app_wgframe (UNDISCH cat_main_spec))) THEN
   xsimpl);;
 

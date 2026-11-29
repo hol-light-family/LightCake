@@ -1692,7 +1692,7 @@ let D2WPAUX_Call_SOME_NONE = prove
   ASM_REWRITE_TAC[LENGTH_MAP] THEN
   MP_TAC(ISPECL [`c:data_to_word_config`; `n:num`; `l:num`; `s2:(C,FFI)data_state`;
                  `t1:(A,C,FFI)wl_state`; `v:data_v list`; `ws2:(A word_loc)list`;
-                 `CONS (l1,l2) (locs:(num#num)list)`; `ns:num list`; `a''':(C,FFI)data_state`]
+                 `CONS (l1,l2) (locs:(num#num)list)`; `ns:num list`; `a':(C,FFI)data_state`]
          state_rel_pop_env_set_vars_IMP) THEN
   ASM_REWRITE_TAC[] THEN
   DISCH_THEN(X_CHOOSE_THEN `t2:(A,C,FFI)wl_state` (X_CHOOSE_THEN `l8:num`
@@ -1931,7 +1931,7 @@ let D2WPAUX_Call_SOME_SOME = prove
     ASM_REWRITE_TAC[LENGTH_MAP] THEN
     MP_TAC(ISPECL [`c:data_to_word_config`; `n:num`; `l:num`; `s2:(C,FFI)data_state`;
                    `t1:(A,C,FFI)wl_state`; `v:data_v list`; `ws2:(A word_loc)list`;
-                   `CONS (l1,l2) (locs:(num#num)list)`; `ns:num list`; `a''':(C,FFI)data_state`]
+                   `CONS (l1,l2) (locs:(num#num)list)`; `ns:num list`; `a':(C,FFI)data_state`]
            state_rel_pop_env_set_vars_IMP) THEN
     ASM_REWRITE_TAC[] THEN
     DISCH_THEN(X_CHOOSE_THEN `t2:(A,C,FFI)wl_state` (X_CHOOSE_THEN `l8:num`
@@ -2903,7 +2903,7 @@ let D2WPAUX_Force = prove
   REWRITE_TAC[LENGTH; ARITH_RULE `SUC 0 = 1`]) THEN
   (MP_TAC(ISPECL [`c:data_to_word_config`; `n:num`; `l:num`; `s2:(C,FFI)data_state`;
                  `t1:(A,C,FFI)wl_state`; `v0:data_v`; `w0:A word_loc`;
-                 `CONS (l1,l2) (locs:(num#num)list)`; `a''':(C,FFI)data_state`; `dest:num`]
+                 `CONS (l1,l2) (locs:(num#num)list)`; `a':(C,FFI)data_state`; `dest:num`]
          state_rel_pop_env_set_var_IMP) THEN
   ASM_REWRITE_TAC[] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[ZIP]) THEN ASM_REWRITE_TAC[] THEN

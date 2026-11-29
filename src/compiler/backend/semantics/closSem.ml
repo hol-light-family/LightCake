@@ -658,9 +658,7 @@ let dest_closure_length = prove
      ==> LENGTH args2 < LENGTH args`,
   REPEAT GEN_TAC THEN CASES_ON `f:clos_v` THEN REWRITE_TAC[dest_closure_def] THEN
   SIMP[] THEN TRY PAIRARG_TAC THEN RW[] THEN
-  FS[LENGTH_REVERSE; LENGTH_DROP; DE_MORGAN_THM] THEN
-  MATCH_MP_TAC (ARITH_RULE `~(a + b < c) /\ b < c ==> a - (c - b) < a`) THEN
-  ASM_REWRITE_TAC[]);;
+  FS[LENGTH_REVERSE; LENGTH_DROP; DE_MORGAN_THM] THEN ASM_ARITH_TAC);;
 let clos_env_def = cake_def
   `clos_env restrict names (env:A list) =
      if restrict then lookup_vars names env else SOME env`;;

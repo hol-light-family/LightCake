@@ -544,7 +544,9 @@ let TYSYS2AUX_constrain_op_success_conv =
                 LENGTH; MAP; I_THM; PAIR_EQ] @ all_case_eqs()) THENC
   CAKE_SIMP_CONV[];;
 
-let constrain_op_success =
+(* the kit's simplifier of release 015 (cake_with_legacy_kit): the stored *)
+(* statement depends on the simplifier's normal form                       *)
+let constrain_op_success = cake_with_legacy_kit (fun () ->
   let nch = nchotomy_of_type `:op` in
   let disjs = disjuncts (snd(dest_forall(concl nch))) in
   let pats = map (fun d -> rand(snd(strip_exists d))) disjs in
@@ -553,7 +555,7 @@ let constrain_op_success =
                            [p; `ts:infer_t list`; `st:infer_st`]) in
     let tm = mk_eq(lhs, `(M_success v:(infer_t,locs option#mlstring)exc,st':infer_st)`) in
     GEN_ALL(TYSYS2AUX_constrain_op_success_conv tm) in
-  end_itlist CONJ (map mk pats);;
+  end_itlist CONJ (map mk pats));;
 
 let get_next_uvar_success = prove
  (`!st v st'.
