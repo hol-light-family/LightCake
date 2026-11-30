@@ -199,19 +199,41 @@ code part (`basisProg`, `ListProg`, `mlbasicsProg`, `MarshallingProg`, `DoublePr
 `Word8Prog`: the definitions, translations and CakeML declarations, in HOL4's order and with
 HOL4's names) and, in `basisProg_part2`, `ListProg_part2`, ..., the rest: the CF
 specifications and the registrations for the CF tactics (for `DoubleProg` the lemmas about
-floating-point numbers that need `binary_ieeeProps`). Not yet ported, of CakeML's `basis/` and
-`characteristic/` directories: the theory part of `cfDiv` with `cfDivLib` (CF reasoning about
-programs that do not terminate; the code part of `cfDiv`, the function `repeat` of the basis
-program, is ported), the proof scripts `ArrayProof`, `HashtableProof` and `ListProof`, the
-`Unsafe` module (`UnsafeProg`, `UnsafeProof`; not part of the basis program), `DoubleFFI`,
-`MapProgLib` and `basis_cv`. None of the theorems above needs them.
+floating-point numbers that need `binary_ieeeProps`). `cfDiv` of `characteristic/` is split in
+the same way: `cfDiv.ml` declares the function `repeat` of the basis program, and
+`cfDiv_part2.ml` has the theory (see the next paragraph). The theorems above do not need the
+following parts of `basis/` and `characteristic/`, which are ported too: the proof scripts
+`ArrayProof`, `HashtableProof` and `ListProof` (the specifications of the `Array` and
+`Hashtable` modules and of `List.app`), the `Unsafe` module (`UnsafeProg`, `UnsafeProof`:
+array, byte-array and vector operations without bounds checks; not part of the basis
+program), and the theory part of `cfDiv` with `cfDivLib`. Not yet ported, of these two
+directories: `DoubleFFI`, `MapProgLib`, `basis_cv` and the CF examples
+(`characteristic/examples/` and `cf_examples_pmatch.sml`); none of the theorems above needs
+them either.
+
+Divergence: `src/characteristic/cfDiv_part2.ml`, with its two parts `cfDiv_part2_p1.ml` and
+`cfDiv_part2_p2.ml`, is the theory of HOL4's `cfDivScript.sml`, CF reasoning about calls that
+do not terminate. A specification with the postcondition `POSTd Q` says that the call diverges
+and that `Q` holds of its I/O events, a possibly infinite lazy list. The theory derives such
+specifications from specifications of the single steps of a loop: for the function `repeat`
+of the basis program (`repeat_POSTd`; `repeat_POSTe` is the case of a step that raises an
+exception) and for a recursive function that calls itself only in tail position
+(`IMP_app_POSTd`, with the FFI in the heap as `FFI_full`, and `IMP_app_POSTd_one_FFI_part`,
+with one `FFI_part` for all FFI calls). Its lemmas about lazy lists use `LGENLIST` and
+`LREPEAT` of HOL4's llist theory (`src/hol4/llist_part2.ml`). `src/characteristic/cfDivLib.ml`
+has HOL4's tactics `xcf_div` (with `IMP_app_POSTd_one_FFI_part`), `xcf_div_FFI_full` (with
+`IMP_app_POSTd`) and `xcf_div_rule` (with a given theorem of this form), which start such a
+proof for a recursive CakeML function: they unfold the function's closure, apply the theorem
+and turn the application of the step into its characteristic formula. HOL4's two example
+programs that use these tools, `examples/divScript.sml` and `examples/filterProgScript.sml`,
+are not ported.
 
 ## Contents
 
 | directory | files |
 |---|---|
 | `src/kit/` | the proof kit (see below) |
-| `src/hol4/` | the HOL4 library layer (64 files): `alist`, `alist_tree`, `alist_treeLib`, `ASCIInumbers`, `bag`, `balanced_map`, `balanced_map_part2`, `basic`, `binary_ieee`, `binary_ieee_part2`, `binary_ieeeProps`, `bitstring`, `collapse`, `comparison`, `ConseqConv`, `cps`, `errorLogMonad`, `errorMonad`, `finite_map`, `fmsp`, `gcd`, `grammar`, `int_bitwise`, `itreeTau`, `libext`, `list`, `llist`, `location`, `lprefix_lub`, `machine_ieee`, `mc_multiword`, `mergesort`, `multiword`, `NTproperties`, `numposrep`, `path`, `peg`, `pegexec`, `rat`, `regexp_compiler`, `rich_list`, `rmfmap`, `set_sep`, `simpleSexp`, `simpleSexpParse`, `simpleSexpPEG`, `sorting`, `spt_closure`, `sptree`, `state_transformer`, `string4`, `subst`, `tailrec`, `tcallUnif`, `term`, `ternaryComparisons`, `toto`, `transfer`, `unifDef`, `unifProps`, `vocab`, `walk`, `walkstar`, `words4` |
+| `src/hol4/` | the HOL4 library layer (65 files): `alist`, `alist_tree`, `alist_treeLib`, `ASCIInumbers`, `bag`, `balanced_map`, `balanced_map_part2`, `basic`, `binary_ieee`, `binary_ieee_part2`, `binary_ieeeProps`, `bitstring`, `collapse`, `comparison`, `ConseqConv`, `cps`, `errorLogMonad`, `errorMonad`, `finite_map`, `fmsp`, `gcd`, `grammar`, `int_bitwise`, `itreeTau`, `libext`, `list`, `llist`, `llist_part2`, `location`, `lprefix_lub`, `machine_ieee`, `mc_multiword`, `mergesort`, `multiword`, `NTproperties`, `numposrep`, `path`, `peg`, `pegexec`, `rat`, `regexp_compiler`, `rich_list`, `rmfmap`, `set_sep`, `simpleSexp`, `simpleSexpParse`, `simpleSexpPEG`, `sorting`, `spt_closure`, `sptree`, `state_transformer`, `string4`, `subst`, `tailrec`, `tcallUnif`, `term`, `ternaryComparisons`, `toto`, `transfer`, `unifDef`, `unifProps`, `vocab`, `walk`, `walkstar`, `words4` |
 | `src/misc/` | `misc`, `misc_p1`, `misc_p2`, `misc_p3` |
 | `src/basis/pure/` | `mlint`, `mllist`, `mlmap`, `mloption`, `mlprettyprinter`, `mlrat`, `mlset`, `mlsexp`, `mlstring`, `mlvector` |
 | `src/semantics/` | `ast`, `cmlPtreeConversion`, `evaluate`, `fpSem`, `gram`, `lexer_fun`, `namespace`, `primTypes`, `sem1aux_tfl`, `semanticPrimitives`, `semantics`, `tokenUtils`, `tokens`, `typeSystem` |
@@ -252,9 +274,9 @@ program, is ported), the proof scripts `ArrayProof`, `HashtableProof` and `ListP
 | `src/candle/standard/semantics/` | `candle_logic_statement`, `holAxioms`, `holBool`, `holConsistency`, `holExtension`, `holLightConsistency`, `holSemantics`, `holSemanticsExtra`, `holSoundness` |
 | `src/translator/` | `evaluate_dec`, `ml_optimise`, `ml_parseLib`, `ml_prog`, `ml_progLib`, `ml_progSyntaxOkLib`, `ml_translator`, `ml_translatorLib`, `ml_translatorSyntax`, `std_prelude` |
 | `src/translator/monadic/` | `cfMonad`, `ml_monadStore`, `ml_monadStoreLib`, `ml_monad_translator`, `ml_monad_translatorBase`, `ml_monad_translatorLib`, `ml_monad_translator_interfaceLib` |
-| `src/characteristic/` | `cf`, `cfApp`, `cfAppLib`, `cfAppSyntax`, `cfComputeLib`, `cfDiv`, `cfFFIType`, `cfHeaps`, `cfHeapsBase`, `cfHeapsBaseLib`, `cfHeapsBaseSyntax`, `cfHeapsLib`, `cfHol4TermOrder`, `cfLetAuto`, `cfLetAutoLib`, `cfMain`, `cfNormalise`, `cfStore`, `cfSyntax`, `cfTactics`, `cfTacticsBaseLib`, `cfTacticsLib`, `cf_p1`, `cf_p2`, `cf_p3`, `cf_p4`, `eqSolveRewriteLib`, `evarsConseqConvLib`, `xcf`, `xcf_lib` |
+| `src/characteristic/` | `cf`, `cfApp`, `cfAppLib`, `cfAppSyntax`, `cfComputeLib`, `cfDiv`, `cfDivLib`, `cfDiv_part2`, `cfDiv_part2_p1`, `cfDiv_part2_p2`, `cfFFIType`, `cfHeaps`, `cfHeapsBase`, `cfHeapsBaseLib`, `cfHeapsBaseSyntax`, `cfHeapsLib`, `cfHol4TermOrder`, `cfLetAuto`, `cfLetAutoLib`, `cfMain`, `cfNormalise`, `cfStore`, `cfSyntax`, `cfTactics`, `cfTacticsBaseLib`, `cfTacticsLib`, `cf_p1`, `cf_p2`, `cf_p3`, `cf_p4`, `eqSolveRewriteLib`, `evarsConseqConvLib`, `xcf`, `xcf_lib` |
 | `src/compiler/printing/` | `typeDecToPP` |
-| `src/basis/` | `ArrayProg`, `CharProg`, `CommandLineProg`, `CommandLineProof`, `DoubleProg`, `DoubleProg_part2`, `HashtableProg`, `IntProg`, `ListProg`, `ListProg_part2`, `MapProg`, `Marshalling`, `MarshallingProg`, `MarshallingProg_part2`, `OptionProg`, `PrettyPrinterProg`, `RatProg`, `RuntimeProg`, `RuntimeProof`, `SetProg`, `SexpProg`, `SexpProg_part2`, `StringProg`, `TextIOProg`, `TextIOProof_p1`, `TextIOProof_p2`, `TextIOProof_p3`, `TextIOProof_p4`, `TextIOProof_p5`, `TextIOProof_p6`, `VectorProg`, `Word64Prog`, `Word8ArrayProg`, `Word8ArrayProof`, `Word8Prog`, `Word8Prog_part2`, `addPrettyPrintersLib`, `basisFunctionsLib`, `basisProg`, `basisProg_part2`, `basis_ffi`, `basis_ffiLib`, `clFFI`, `fsFFI`, `fsFFIProps`, `mlbasicsProg`, `mlbasicsProg_part2`, `runtimeFFI` |
+| `src/basis/` | `ArrayProg`, `ArrayProof`, `CharProg`, `CommandLineProg`, `CommandLineProof`, `DoubleProg`, `DoubleProg_part2`, `HashtableProg`, `HashtableProof`, `IntProg`, `ListProg`, `ListProg_part2`, `ListProof`, `MapProg`, `Marshalling`, `MarshallingProg`, `MarshallingProg_part2`, `OptionProg`, `PrettyPrinterProg`, `RatProg`, `RuntimeProg`, `RuntimeProof`, `SetProg`, `SexpProg`, `SexpProg_part2`, `StringProg`, `TextIOProg`, `TextIOProof_p1`, `TextIOProof_p2`, `TextIOProof_p3`, `TextIOProof_p4`, `TextIOProof_p5`, `TextIOProof_p6`, `UnsafeProg`, `UnsafeProof`, `VectorProg`, `Word64Prog`, `Word8ArrayProg`, `Word8ArrayProof`, `Word8Prog`, `Word8Prog_part2`, `addPrettyPrintersLib`, `basisFunctionsLib`, `basisProg`, `basisProg_part2`, `basis_ffi`, `basis_ffiLib`, `clFFI`, `fsFFI`, `fsFFIProps`, `mlbasicsProg`, `mlbasicsProg_part2`, `runtimeFFI` |
 | `src/candle/standard/monadic/` | `holKernel`, `holKernelProof` |
 | `src/candle/standard/ml_kernel/` | `ml_hol_kernel_funsProg`, `print_thm`, `runtime_check`, `runtime_checkLib` |
 | `src/candle/prover/compute/` | `compute`, `computeProof`, `compute_eval`, `compute_evalProof`, `compute_exec`, `compute_execProof`, `compute_syntax`, `compute_syntaxProof` |
@@ -290,8 +312,8 @@ session; `check.ml` was run this way with two versions of HOL Light:
 
 | HOL Light | time of `check.ml` |
 |---|---|
-| commit `1cd9471` of jrh13/hol-light (master, 26 November 2026) | 2.8 hours |
-| commit `e18b839` of jargh/hol-light-dev (pull request #219 of jrh13/hol-light: no uses of `genvar` in the core and its libraries) | 2.8 hours |
+| commit `1cd9471` of jrh13/hol-light (master, 26 November 2026) | 2.86 hours |
+| commit `e18b839` of jargh/hol-light-dev (pull request #219 of jrh13/hol-light: no uses of `genvar` in the core and its libraries) | 2.85 hours |
 
 After `loadt "src/prelude.ml";;` any single
 file can be loaded on its own with `needs`, for example `needs "semantics/namespace.ml";;`

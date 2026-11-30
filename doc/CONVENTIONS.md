@@ -258,8 +258,9 @@
 - Comments of the translator, basis and CF files refer to the design decisions of these parts
   of the port: D2 (a basis script that mixes CakeML code with CF specifications is ported as
   two files: `XProg.ml`, the code part, and `XProg_part2.ml`, which loads later with the rest:
-  the CF specifications, or for `DoubleProg` the lemmas that need `binary_ieeeProps`; the theory
-  part of `cfDiv` is not ported yet), D4 (the CakeML identifiers are
-  HOL4's), D5 (pattern matching is translated from the case constants; PMATCH is not ported),
-  D6 (`rat` is a subtype of `real`), D8 (the corollary `semantics_thm_strong` without the
-  hypothesis `prog_syntax_ok candle_code`).
+  the CF specifications, or for `DoubleProg` the lemmas that need `binary_ieeeProps`; in the
+  same way `characteristic/cfDiv.ml` declares the function `repeat`, and `cfDiv_part2.ml`, in
+  two parts `cfDiv_part2_p1.ml` and `cfDiv_part2_p2.ml`, has the theory of `cfDivScript.sml`),
+  D4 (the CakeML identifiers are HOL4's), D5 (pattern matching is translated from the case
+  constants; PMATCH is not ported), D6 (`rat` is a subtype of `real`), D8 (the corollary
+  `semantics_thm_strong` without the hypothesis `prog_syntax_ok candle_code`).

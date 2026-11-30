@@ -369,6 +369,7 @@ src/compiler/backend/ag32/proofs/ag32_configProof.ml	220	15	0
 src/candle/syntax-lib/holSyntaxLib.ml	309	37	12
 src/candle/set-theory/setSpec.ml	443	43	30
 src/candle/set-theory/setModel.ml	180	13	6
+src/hol4/llist_part2.ml	232	19	2
 src/pancake/semantics/panSem.ml	1025	10	39
 src/pancake/semantics/pan_commonProps.ml	504	61	2
 src/pancake/semantics/loopSem.ml	759	12	24
@@ -496,6 +497,7 @@ src/basis/MarshallingProg.ml	99	5	0
 src/basis/TextIOProg.ml	647	0	12
 src/basis/SexpProg.ml	217	3	0
 src/basis/basisProg.ml	104	1	1
+src/basis/UnsafeProg.ml	73	0	1
 src/candle/standard/ml_kernel/ml_hol_kernel_funsProg.ml	804	9	16
 src/candle/prover/candle_kernelProg.ml	291	2	0
 src/candle/prover/candle_kernel_vals.ml	1657	110	17
@@ -537,11 +539,19 @@ src/characteristic/cfComputeLib.ml	32	0	0
 src/characteristic/xcf_lib.ml	330	0	0
 src/characteristic/cfAppLib.ml	200	2	0
 src/characteristic/cfTacticsLib.ml	1045	1	0
+src/characteristic/cfDiv_part2_p1.ml	2263	42	14
+src/characteristic/cfDiv_part2_p2.ml	2442	50	8
+src/characteristic/cfDiv_part2.ml	15	0	0
+src/characteristic/cfDivLib.ml	125	0	0
 src/translator/monadic/cfMonad.ml	481	15	0
 src/basis/ListProg_part2.ml	122	2	0
 src/characteristic/cfLetAutoLib.ml	1602	0	0
+src/basis/ListProof.ml	105	1	0
 src/basis/Word8Prog_part2.ml	19	0	0
 src/basis/mlbasicsProg_part2.ml	50	2	0
+src/basis/ArrayProof.ml	1203	33	0
+src/basis/HashtableProof.ml	1542	42	10
+src/basis/UnsafeProof.ml	141	5	0
 src/basis/Word8ArrayProof.ml	298	13	1
 src/basis/RuntimeProof.ml	129	4	1
 src/basis/CommandLineProof.ml	446	16	4
@@ -569,4 +579,4 @@ src/examples/wordcountProg.ml	297	4	2
 src/examples/wordcount_semantics_statement.ml	123	0	0
 src/examples/wordcount_semantics_prog.ml	135	1	0
 src/examples/hello_semantics_prog.ml	103	1	0
-total	697686	28497	6278
+total	705827	28689	6313
