@@ -18,8 +18,6 @@
 (*   is STAR, () is one, add_stdout fs s is TextIOProof_add_stdo 1 "stdout"  *)
 (*   fs s, the mlstring literal is implode of the string, fs with numchars  *)
 (*   := l is IO_fs_numchars_fupd (combin_K l) fs.                            *)
-(* - hello_whole_prog_spec: HOL4's MP_CANON in HOL Light terms (comment      *)
-(*   there).                                                                 *)
 (* - HOL4's val name, code_const_name and spec are written in the call of   *)
 (*   prove_sem_thm (no OCaml bindings of such common names).                 *)
 (* ========================================================================= *)
@@ -57,9 +55,6 @@ let hello_spec = prove
                 STDIO (TextIOProof_add_stdo 1 "stdout" fs (implode "Hello World!\n")))`,
   xcf "hello" EX1AUX_st THEN xapp THEN xsimpl);;
 
-(* HOL4's MP_CANON: the antecedents conjoined (REWRITE_RULE[IMP_IMP]; the    *)
-(* free variables p and fs of hello_spec stay free, so that match_mp_tac     *)
-(* leaves ?H2 as in HOL4)                                                    *)
 let hello_whole_prog_spec = prove
  (`whole_prog_spec hello_v cl fs NONE
      ((=) (TextIOProof_add_stdo 1 "stdout" fs (implode "Hello World!\n")))`,
@@ -67,7 +62,7 @@ let hello_whole_prog_spec = prove
   MATCH_GOALSUB_ABBREV_TAC "fs1 = IO_fs_numchars_fupd _ _" THEN
   QEXISTS_TAC "fs1" THEN
   SIMP[ABBR "fs1"; GSYM add_stdo_with_numchars; with_same_numchars] THEN
-  MATCH_MP_TAC (REWRITE_RULE[IMP_IMP] (MATCH_MP app_wgframe hello_spec)) THEN
+  MATCH_MP_TAC (MP_CANON (MATCH_MP app_wgframe hello_spec)) THEN
   xsimpl);;
 
 (* HOL4: Theorem hello_semantics = prove_sem_thm name code_const_name spec, *)

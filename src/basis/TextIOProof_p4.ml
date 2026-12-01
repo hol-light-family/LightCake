@@ -5,25 +5,25 @@
 (* SEG lemmas, forwardFD_lineForwardFD_not_in_buffer; the specifications    *)
 (* input_aux .. input and print_list.                                        *)
 (*                                                                           *)
-(* Plain layer, as in TextIOProof_p1.ml and _p3.ml (notation                *)
-(* and names; HOL4's completeInduct_on `LENGTH l` used for the tail only is *)
-(* a structural induction).  Helpers that are not HOL4                     *)
-(* theorems have the prefix BAS6PAUX_.  Proofs that do not follow HOL4's    *)
-(* steps: NULL_LAST_FIELDS (through BAS6PAUX_NULL_LAST_FIELDS, by length    *)
-(* induction and BAS6PAUX_FIELDS_EX), the splitlines length lemmas (the     *)
-(* first line of splitlines, BAS6PAUX_splitlines_EX, and                    *)
-(* BAS6PAUX_LENGTH_splitlines), isPREFIX_dropUntilIncl_LENGTH_FILTER and     *)
-(* the SEG/prefix lemmas (TAKE forms instead of length inductions),          *)
-(* forwardFD_lineForwardFD_not_in_buffer (BAS6PAUX_LENGTH_takeUntilIncl).    *)
+(* Plain layer (notation and names as in TextIOProof_p1.ml).  Where HOL4's  *)
+(* completeInduct_on `LENGTH l` uses its hypothesis for the tail only, the  *)
+(* proof here is a structural induction.  Helpers that are not HOL4         *)
+(* theorems have the prefix BAS6PAUX_.  Documented route differences (the   *)
+(* proof takes another route than HOL4's): NULL_LAST_FIELDS (through        *)
+(* BAS6PAUX_NULL_LAST_FIELDS, by length induction and BAS6PAUX_FIELDS_EX),  *)
+(* the splitlines length lemmas (the first line of splitlines,              *)
+(* BAS6PAUX_splitlines_EX, and BAS6PAUX_LENGTH_splitlines),                 *)
+(* isPREFIX_dropUntilIncl_LENGTH_FILTER, LENGTH_FILTER_dropUntilIncl (from  *)
+(* its _one_less version), the SEG/prefix lemmas (TAKE forms instead of     *)
+(* length inductions), forwardFD_lineForwardFD_not_in_buffer                *)
+(* (BAS6PAUX_LENGTH_takeUntilIncl).                                         *)
 (*                                                                           *)
 (* CF layer: the specifications input_aux_w_content_spec,                   *)
 (* input_aux_spec, input_spec and print_list_spec, with HOL4's statements   *)
 (* and HOL4's tactic scripts                                                *)
 (* step by step with the CF tools; each local difference from HOL4's step  *)
-(* has a comment at the step (mostly the kit's arithmetic).  Its helpers    *)
-(* have the prefix BAS6TAUX_ (the section                                   *)
-(* before input_aux_w_content_spec).  Every spec is registered for xapp     *)
-(* with cf_save_spec (HOL4 save_thm).                                       *)
+(* has a comment at the step (mostly the kit's arithmetic).  Every spec is  *)
+(* registered for xapp with cf_save_spec (HOL4 save_thm).                   *)
 (* ========================================================================= *)
 
 needs "basis/TextIOProof_p3.ml";;
@@ -69,8 +69,9 @@ let isPREFIX_dropUntilIncl_LENGTH_FILTER = prove
      ls <<= dropUntilIncl P bs ==>
      (EX P bs ==> LENGTH (FILTER P ls) < LENGTH (FILTER P (bs:A list))) /\
      (~EX P bs ==> LENGTH (FILTER P ls) = 0)`,
-  (* HOL4: completeInduct_on LENGTH ls with a case analysis; here from the  *)
-  (* prefix of the filtered lists (isPREFIX_FILTER, FILTER_dropUntilIncl)    *)
+  (* Route difference: HOL4's proof is completeInduct_on LENGTH ls with a   *)
+  (* case analysis; this one derives the theorem from the prefix of the     *)
+  (* filtered lists (isPREFIX_FILTER, FILTER_dropUntilIncl)                 *)
   REPEAT STRIP_TAC THEN
   FIRST_ASSUM(MP_TAC o MATCH_MP isPREFIX_FILTER) THEN
   MP_TAC(SPEC `bs:A list` FILTER_dropUntilIncl) THEN
@@ -227,7 +228,8 @@ let LENGTH_FILTER_dropUntilIncl_one_less = prove
 let LENGTH_FILTER_dropUntilIncl = prove
  (`!ls. ~(ls = []) /\ EX P (BUTLAST ls) ==>
         LENGTH (FILTER P (dropUntilIncl P ls)) < LENGTH (FILTER P (ls:A list))`,
-  (* HOL4: completeInduct_on LENGTH ls; here from the _one_less version   *)
+  (* Route difference: HOL4's proof is completeInduct_on LENGTH ls; this   *)
+  (* one derives the theorem from its _one_less version                    *)
   REPEAT STRIP_TAC THEN
   MP_TAC(SPEC `ls:A list` LENGTH_FILTER_dropUntilIncl_one_less) THEN
   ASM_REWRITE_TAC[] THEN DISCH_THEN SUBST1_TAC THEN
@@ -256,9 +258,10 @@ let LENGTH_splitlines_dropUntilIncl = prove
  (`!ls (n:B).
      EX ((=) (CHR 10)) ls ==>
      LENGTH (splitlines (dropUntilIncl ((=) (CHR 10)) ls)) < LENGTH (splitlines ls)`,
-  (* HOL4: completeInduct_on LENGTH ls through LENGTH_splitlines and the     *)
-  (* FRONT/LAST lemmas; here splitlines ls is the first line followed by     *)
-  (* splitlines (dropUntilIncl ..) (BAS6PAUX_splitlines_EX)                 *)
+  (* Route difference: HOL4's proof is completeInduct_on LENGTH ls through  *)
+  (* LENGTH_splitlines and the FRONT/LAST lemmas; this one uses that        *)
+  (* splitlines ls is the first line followed by splitlines (dropUntilIncl  *)
+  (* ..) (BAS6PAUX_splitlines_EX)                                            *)
   REPEAT STRIP_TAC THEN
   FIRST_ASSUM(fun th -> GEN_REWRITE_TAC (RAND_CONV o RAND_CONV)
     [MATCH_MP BAS6PAUX_splitlines_EX th]) THEN
@@ -282,9 +285,10 @@ let DROP_LENGTH_takeUntil_eq_dropUntil = prove
 let LENGTH_splitlines_append_exists_r = prove
  (`!ls rs. ~EX ((=) (CHR 10)) ls /\ EX ((=) (CHR 10)) rs ==>
            LENGTH (splitlines (APPEND ls rs)) = LENGTH (splitlines rs)`,
-  (* HOL4: completeInduct_on LENGTH ls through splitlines_append_not_exists_l *)
-  (* and LENGTH_splitlines_dropUntilIncl_one_less; here both first lines     *)
-  (* are followed by the same lines (splitlines_append_exists_r)              *)
+  (* Route difference: HOL4's proof is completeInduct_on LENGTH ls through  *)
+  (* splitlines_append_not_exists_l and                                      *)
+  (* LENGTH_splitlines_dropUntilIncl_one_less; this one uses that both first *)
+  (* lines are followed by the same lines (splitlines_append_exists_r)       *)
   REPEAT STRIP_TAC THEN
   MP_TAC(INST [`rs:char list`,`r:char list`] (SPEC `ls:char list` splitlines_append_exists_r)) THEN
   ASM_REWRITE_TAC[] THEN
@@ -362,7 +366,8 @@ let SEG_dropUntilIncl_SEG_takeUntilIncl = prove
 let isPREFIX_dropUntilIncl_eq_SEG_LENGTH_takeUntilIncl = prove
  (`!ls rs. ls <<= dropUntilIncl P rs ==>
            ls = SEG (LENGTH ls) (LENGTH (takeUntilIncl P rs)) (rs:A list)`,
-  (* HOL4: completeInduct_on LENGTH ls; here by the TAKE form of prefixes *)
+  (* Route difference: HOL4's proof is completeInduct_on LENGTH ls; this  *)
+  (* one uses the TAKE form of prefixes                                    *)
   REWRITE_TAC[isPREFIX_TAKE_LENGTH; SEG_DEF; GSYM dropUntilIncl_takeUntilIncl] THEN
   MESON_TAC[]);;
 
@@ -425,16 +430,6 @@ let forwardFD_lineForwardFD_not_in_buffer = prove
    [FIRST_X_ASSUM(MP_TAC o check (is_disj o concl)) THEN
     REWRITE_TAC[MAP; dropUntilIncl_def; dropUntil_def; DROP_DEF; isPREFIX_NILR];
     REWRITE_TAC[LENGTH; takeUntilIncl_def; ADD_CLAUSES; forwardFD_0]]);;
-
-(* Helpers of the CF theorems (prefix BAS6TAUX_)                             *)
-
-(* HOL4's imp_res_tac takes a theorem !xs. A <=> B in its RES_CANON form,    *)
-(* the implications !xs. A ==> B and !xs. B ==> A; the kit's IMP_RES_TAC     *)
-(* resolves implications only (an iff adds nothing; BAS6SAUX_IFF_RES_CANON   *)
-(* is the same for !xs. A ==> (B <=> C))                                     *)
-let BAS6TAUX_EQ_RES_CANON (th:thm) : thm =
-  let lr,rl = EQ_IMP_RULE (SPEC_ALL th) in
-  CONJ (GEN_ALL lr) (GEN_ALL rl);;
 
 (* input_aux_w_content_spec (HOL4 lines 5063-5090) *)
 (* HOL4's script step by step *)
@@ -509,25 +504,15 @@ let input_aux_spec = prove
 let _ = cf_save_spec "TextIOProof" "input_aux_spec" input_aux_spec;;
 
 (* input_spec (HOL4 lines 5121-5472) *)
-(* HOL4's script step by step.  Local workarounds: the list equations that   *)
-(* HOL4's last fs of a read case proves are closed by hand (close_tac in the *)
-(* first two cases; in the third the lengths of the two TAKEs are given      *)
-(* before that fs, which then leaves an equation of two DROPs of buf;        *)
-(* without those two facts the fs proves the list equation alone); in the    *)
-(* last xlet the facts that need the conditional rewrites                    *)
-(* LENGTH_explode_fromI and LENGTH_insert_atI, whose side conditions the     *)
-(* kit's simp does not discharge, are proved conjunct by conjunct; some      *)
-(* facts that HOL4's fs or simp proves have extra steps after it, an         *)
-(* ASM_ARITH_TAC (w - r > 0, the file position in input_aux_tac) or a case   *)
-(* split on MIN with ASM_ARITH_TAC (the two MIN facts near the end): the fs  *)
-(* and the simp prove these facts alone, so those steps find no goal; HOL4's *)
-(* facts stated in its simp normal form (the counts of raw_input, the MIN    *)
-(* facts) are stated in the kit's form; HOL4's script has the input_aux      *)
-(* branch after reverse xif twice (input_aux_tac) and four xlet_auto before  *)
-(* the second input_aux, where the CF tools give three lets (three steps);   *)
-(* imp_res_tac with an iff is BAS6TAUX_EQ_RES_CANON; HOL4's names of the     *)
-(* pulled variables x'3' and x' are x''' and x' here, x'' and x'''' in the   *)
-(* first branch (see there)                                                  *)
+(* HOL4's script step by step.  The last fs of the first two read cases has *)
+(* LIST_EQ_ss (HOL4's srw_ss has it); in the last xlet the facts that need  *)
+(* the conditional rewrites LENGTH_explode_fromI and LENGTH_insert_atI,     *)
+(* whose side conditions the kit's simp does not discharge, are proved      *)
+(* conjunct by conjunct; HOL4's facts about the counts of raw_input are     *)
+(* stated in the kit's arithmetic normal form (see there); HOL4's script has *)
+(* the input_aux branch after reverse xif twice (input_aux_tac); HOL4's     *)
+(* names of the pulled variables x'3' and x' are x''' and x' here, x'' and  *)
+(* x'''' in the first branch (see there)                                     *)
 let input_spec = prove
  (`!fd (fdv:A) fs content pos off offv req reqv buf bufv bactive (pbactive:B).
      ml_NUM off offv /\ ml_NUM req reqv /\
@@ -553,17 +538,6 @@ let input_spec = prove
          (\e. set_sep_cond (IllegalArgument_exn e /\ LENGTH buf < req + off) STAR
               STDIO fs STAR cf_W8ARRAY bufv buf STAR
               TextIOProof_INSTREAM_BUFFERED_FD bactive fd is))`,
-  let close_tac =
-    (* the list equation HOL4's last fs proves: the two DROPs of the copied   *)
-    (* parts are empty and the offsets of the last DROP agree (by hand: the   *)
-    (* side conditions need the context)                                       *)
-    SUBGOAL_THEN `LENGTH (TAKE (w - r) (DROP r (bcontent:byte list))) = w - r` ASSUME_TAC THENL
-     [MATCH_MP_TAC LENGTH_TAKE THEN REWRITE_TAC[LENGTH_DROP] THEN ASM_ARITH_TAC; ALL_TAC] THEN
-    SUBGOAL_THEN `DROP (off + req) (TAKE off (buf:byte list)) = []` SUBST1_TAC THENL
-     [REWRITE_TAC[DROP_NIL; LENGTH_TAKE_EQ_MIN] THEN ARITH_TAC; ALL_TAC] THEN
-    SUBGOAL_THEN `DROP req (TAKE (w - r) (DROP r (bcontent:byte list))) = []` SUBST1_TAC THENL
-     [ASM_REWRITE_TAC[DROP_NIL] THEN ASM_ARITH_TAC; ALL_TAC] THEN
-    ASM_REWRITE_TAC[APPEND; DROP_DROP_T] THEN AP_THM_TAC THEN AP_TERM_TAC THEN ASM_ARITH_TAC in
   (* rpt strip_tac \\ xcf_with_def TextIO_input_v_def \\                            *)
   (* fs[INSTREAM_BUFFERED_FD_def, REF_NUM_def] \\ xpull \\ xmatch \\                 *)
   (* xlet_auto >- xsimpl \\ xlet_auto >- xsimpl \\ fs[NUM_def] \\ xlet_auto >- xsimpl \\ *)
@@ -667,9 +641,7 @@ let input_spec = prove
         (* by fs[] \\ `w-r <= LENGTH bcontent - 4` by fs[] \\                           *)
         (* fs[TAKE_TAKE_MIN, MIN_DEF] \\ fs[DROP_NIL,LENGTH_TAKE, LENGTH_DROP,           *)
         (* LENGTH_APPEND, TAKE_APPEND, TAKE_APPEND1, TAKE_APPEND2, DROP_APPEND,          *)
-        (* DROP_APPEND1, DROP_APPEND2, DROP_DROP]): the length of the TAKE of the        *)
-        (* content is given before the last fs (the fs leaves the same goal without      *)
-        (* it), and the list equation it leaves is closed by hand (close_tac)            *)
+        (* DROP_APPEND1, DROP_APPEND2, DROP_DROP]) (LIST_EQ_ss: HOL4's srw_ss has it)    *)
         xsimpl THEN SIMP[ARITH_LIN_ss; TAKE_TAKE; insert_atI_def; LENGTH_TAKE; TAKE_APPEND2] THEN
         QBY "pos < LENGTH (MAP ((word:num->byte) o ORD) content)" (RFS[ARITH_LIN_ss]) THEN
         QBY "LENGTH (bcontent:byte list) - 4 < req"
@@ -677,42 +649,35 @@ let input_spec = prove
         QBY "w - r <= req" (RFS[ARITH_LIN_ss]) THEN
         QBY "w - r <= LENGTH (bcontent:byte list) - 4" (RFS[ARITH_LIN_ss]) THEN
         RFS[ARITH_LIN_ss; list_TAKE_TAKE_MIN; MIN_DEF] THEN
-        QBY "LENGTH (TAKE ((r + req) - w) (DROP pos (MAP ((word:num->byte) o ORD) content))) = (r + req) - w"
-          (MATCH_MP_TAC LENGTH_TAKE THEN REWRITE_TAC[LENGTH_DROP; LENGTH_MAP] THEN ASM_ARITH_TAC) THEN
-        RFS[ARITH_LIN_ss; DROP_NIL; LENGTH_TAKE; LENGTH_DROP; LENGTH_APPEND; TAKE_APPEND; TAKE_APPEND1;
-            TAKE_APPEND2; DROP_APPEND; DROP_APPEND1; DROP_APPEND2; DROP_DROP] THEN
-        close_tac;
+        RFS[ARITH_LIN_ss; LIST_EQ_ss; DROP_NIL; LENGTH_TAKE; LENGTH_DROP; LENGTH_APPEND; TAKE_APPEND;
+            TAKE_APPEND1; TAKE_APPEND2; DROP_APPEND; DROP_APPEND1; DROP_APPEND2; DROP_DROP];
         ALL_TAC] THEN
        (* >-(fs[] \\ `LENGTH content - pos <= req` by fs[] \\ `LENGTH bcontent - 4 <    *)
        (* req` by (fs[INT_SUB_CALCULATE, INT_ADD_CALCULATE] \\ rfs[]) \\ `w-r <= req`   *)
        (* by fs[] \\ `w-r > 0` by fs[] \\ `w - r + (STRLEN content - pos) >= STRLEN     *)
        (* content - pos` by fs[] \\ `req - (w-r) < STRLEN content - pos` by             *)
        (* fs[LESS_ADD] \\ xsimpl \\ simp[TAKE_TAKE, insert_atI_def, LENGTH_TAKE,         *)
-       (* TAKE_APPEND2] \\ fs[TAKE_TAKE_MIN, MIN_DEF] \\ fs[DROP_NIL, ..., DROP_DROP]):  *)
-       (* the fs proves w - r > 0 (the ASM_ARITH_TAC after it finds no goal); the list   *)
-       (* equation the last fs leaves is closed as in the case above                     *)
+       (* TAKE_APPEND2] \\ fs[TAKE_TAKE_MIN, MIN_DEF] \\ fs[DROP_NIL, ..., DROP_DROP])   *)
+       (* (LIST_EQ_ss: HOL4's srw_ss has it)                                             *)
        RFS[ARITH_LIN_ss] THEN
        QBY "LENGTH (content:char list) - pos <= req" (RFS[ARITH_LIN_ss]) THEN
        QBY "LENGTH (bcontent:byte list) - 4 < req"
          (RFS[ARITH_LIN_ss; INT_SUB; INT_ADD_CALCULATE] THEN FS[ARITH_LIN_ss]) THEN
        QBY "w - r <= req" (RFS[ARITH_LIN_ss]) THEN
-       QBY "w - r > 0" (RFS[ARITH_LIN_ss] THEN ASM_ARITH_TAC) THEN
+       QBY "w - r > 0" (RFS[ARITH_LIN_ss]) THEN
        QBY "w - r + (LENGTH (content:char list) - pos) >= LENGTH content - pos" (RFS[ARITH_LIN_ss]) THEN
        QBY "req - (w - r) < LENGTH (content:char list) - pos" (RFS[ARITH_LIN_ss; LESS_ADD]) THEN
        xsimpl THEN SIMP[ARITH_LIN_ss; TAKE_TAKE; insert_atI_def; LENGTH_TAKE; TAKE_APPEND2] THEN
        RFS[ARITH_LIN_ss; list_TAKE_TAKE_MIN; MIN_DEF] THEN
-       RFS[ARITH_LIN_ss; DROP_NIL; LENGTH_TAKE; LENGTH_DROP; LENGTH_APPEND; TAKE_APPEND; TAKE_APPEND1;
-           TAKE_APPEND2; DROP_APPEND; DROP_APPEND1; DROP_APPEND2; DROP_DROP] THEN
-       close_tac;
+       RFS[ARITH_LIN_ss; LIST_EQ_ss; DROP_NIL; LENGTH_TAKE; LENGTH_DROP; LENGTH_APPEND; TAKE_APPEND;
+           TAKE_APPEND1; TAKE_APPEND2; DROP_APPEND; DROP_APPEND1; DROP_APPEND2; DROP_DROP];
        ALL_TAC] THEN
     (* >-(fs[] \\ `LENGTH content - pos <= req` by fs[] \\ `LENGTH bcontent - 4 < req` *)
     (* by (fs[INT_SUB_CALCULATE, INT_ADD_CALCULATE] \\ rfs[]) \\ `w-r <= req` by fs[]   *)
     (* \\ `w-r >= 0` by fs[] \\ `w - r + (STRLEN content - pos) >= STRLEN content -    *)
     (* pos` by fs[] \\ xsimpl \\ simp[TAKE_TAKE, insert_atI_def, LENGTH_TAKE,           *)
     (* TAKE_APPEND2] \\ fs[TAKE_TAKE_MIN, MIN_DEF] \\ fs[DROP_LENGTH_TOO_LONG,DROP_NIL, *)
-    (* ..., DROP_DROP_T]): the lengths of the two TAKEs are given before the last fs,   *)
-    (* which then leaves an equation of two DROPs of buf, closed by hand (without       *)
-    (* those two facts the fs proves the list equation alone)                           *)
+    (* ..., DROP_DROP_T])                                                               *)
     RFS[ARITH_LIN_ss] THEN
     QBY "LENGTH (content:char list) - pos <= req" (RFS[ARITH_LIN_ss]) THEN
     QBY "LENGTH (bcontent:byte list) - 4 < req"
@@ -722,14 +687,8 @@ let input_spec = prove
     QBY "w - r + (LENGTH (content:char list) - pos) >= LENGTH content - pos" (RFS[ARITH_LIN_ss]) THEN
     xsimpl THEN SIMP[ARITH_LIN_ss; TAKE_TAKE; insert_atI_def; LENGTH_TAKE; TAKE_APPEND2] THEN
     RFS[ARITH_LIN_ss; list_TAKE_TAKE_MIN; MIN_DEF] THEN
-    QBY "LENGTH (TAKE (w - r) (DROP r (bcontent:byte list))) = w - r"
-      (MATCH_MP_TAC LENGTH_TAKE THEN REWRITE_TAC[LENGTH_DROP] THEN ASM_ARITH_TAC) THEN
-    QBY "LENGTH (TAKE ((r + req) - w) (DROP pos (MAP ((word:num->byte) o ORD) content))) = LENGTH content - pos"
-      (REWRITE_TAC[LENGTH_TAKE_EQ_MIN; LENGTH_DROP; LENGTH_MAP; MIN] THEN COND_CASES_TAC THEN
-       ASM_ARITH_TAC) THEN
     RFS[ARITH_LIN_ss; DROP_LENGTH_TOO_LONG; DROP_NIL; LENGTH_TAKE; LENGTH_DROP; LENGTH_APPEND; TAKE_APPEND;
-        TAKE_APPEND1; TAKE_APPEND2; DROP_APPEND; DROP_APPEND1; DROP_APPEND2; DROP_DROP_T] THEN
-    AP_THM_TAC THEN AP_TERM_TAC THEN ASM_ARITH_TAC;
+        TAKE_APPEND1; TAKE_APPEND2; DROP_APPEND; DROP_APPEND1; DROP_APPEND2; DROP_DROP_T];
     ALL_TAC] THEN
   (* \\ xlet_auto >- xsimpl \\ reverse xif \\ fs [] >- (..) >- (..): the fs splits the *)
   (* negated condition of the last xif, so HOL4's script has the next branch           *)
@@ -746,8 +705,7 @@ let input_spec = prove
       (* `r + req - w = 0` by fs[NOT_LESS] \\ simp[TAKE_0] \\                             *)
       (* `pos + (r + (req + x'3')) - (w + x') = pos` by fs[] \\ rw[] \\                  *)
       (* simp[MIN_DEF, MAX_DEF] \\ simp[fsupdate_unchanged] \\ xsimpl \\ fs [] \\         *)
-      (* `r - w = 0` by fs [] \\ asm_rewrite_tac [TAKE_0]): the fs proves the pos fact    *)
-      (* (the ASM_ARITH_TAC after it finds no goal); after the last xsimpl only           *)
+      (* `r - w = 0` by fs [] \\ asm_rewrite_tac [TAKE_0]): after the last xsimpl only    *)
       (* the first of the two uses has a goal left                                        *)
       xapp THEN CONV_TAC (RESORT_EXISTS_CONV rev) THEN
       MAP_EVERY QEXISTS_TAC ["bactive"; "fd"; "req"; "off"; "buf"] THEN SIMP[ARITH_LIN_ss] THEN
@@ -758,7 +716,7 @@ let input_spec = prove
       SIMP[ARITH_LIN_ss] THEN MAP_EVERY QEXISTS_TAC ["x'"; "x'''"] THEN SIMP[ARITH_LIN_ss] THEN
       SIMP[ARITH_LIN_ss; TAKE_TAKE_T] THEN QBY "(r + req) - w = 0" (RFS[ARITH_LIN_ss; NOT_LESS]) THEN
       SIMP[ARITH_LIN_ss; TAKE_0] THEN
-      QBY "(pos + (r + (req + x'''))) - (w + x') = pos" (RFS[ARITH_LIN_ss] THEN ASM_ARITH_TAC) THEN
+      QBY "(pos + (r + (req + x'''))) - (w + x') = pos" (RFS[ARITH_LIN_ss]) THEN
       RW[ARITH_LIN_ss] THEN SIMP[ARITH_LIN_ss; MIN_DEF; MAX_DEF] THEN SIMP[ARITH_LIN_ss; fsupdate_unchanged] THEN
       xsimpl THEN RFS[ARITH_LIN_ss] THEN QBY "r - w = 0" (RFS[ARITH_LIN_ss]) THEN ASM_REWRITE_TAC[TAKE_0] in
    (REVERSE_TAC xif THEN RFS[ARITH_LIN_ss]) THENL [input_aux_tac; input_aux_tac; ALL_TAC]) THEN
@@ -796,11 +754,11 @@ let input_spec = prove
   (* simp[TAKE_TAKE] \\ `0 <= req /\ 0 <= off` by fs[] \\ imp_res_tac INT_OF_NUM_LESS \\  *)
   (* imp_res_tac INT_OF_NUM_LE \\ `req <= LENGTH bcontent - 4` by                         *)
   (* fs[INT_OF_NUM_SUBS_2] \\ `r + req - w <= LENGTH bcontent - 4` by                    *)
-  (* fs[INT_OF_NUM_SUBS_2] (imp_res_tac with an iff: BAS6TAUX_EQ_RES_CANON)              *)
+  (* fs[INT_OF_NUM_SUBS_2]                                                                *)
   QABBREV_TAC "take_n = MIN (MIN (LENGTH (bcontent:byte list) - 4) (LENGTH (content:char list) - pos)) ((r + req) - w)" THEN
   QABBREV_TAC "bactive = TAKE (w - r) (DROP r (bcontent:byte list))" THEN SIMP[ARITH_LIN_ss; TAKE_TAKE] THEN
   QBY "0 <= req /\\ 0 <= off" (RFS[ARITH_LIN_ss]) THEN
-  IMP_RES_TAC (BAS6TAUX_EQ_RES_CANON INT_OF_NUM_LESS) THEN IMP_RES_TAC (BAS6TAUX_EQ_RES_CANON cf_INT_OF_NUM_LE) THEN
+  IMP_RES_TAC INT_OF_NUM_LESS THEN IMP_RES_TAC cf_INT_OF_NUM_LE THEN
   QBY "req <= LENGTH (bcontent:byte list) - 4" (RFS[ARITH_LIN_ss; INT_OF_NUM_SUBS_2]) THEN
   QBY "(r + req) - w <= LENGTH (bcontent:byte list) - 4" (RFS[ARITH_LIN_ss; INT_OF_NUM_SUBS_2]) THEN
   (* \\ xlet `POSTv rv. &(NUM take_n rv) STAR W8ARRAY bufv (insert_atI (TAKE take_n     *)
@@ -901,15 +859,14 @@ let input_spec = prove
   (* asm_rewrite_tac [] \\ `LENGTH bactive = w-r` by simp[Abbr`bactive`, LENGTH_TAKE] \\    *)
   (* pop_assum mp_tac \\ ntac 2 (pop_assum kall_tac) \\ simp[insert_atI_insert_atI,        *)
   (* Abbr`bactive`] \\ simp[MIN_DEF, TAKE_LENGTH_TOO_LONG] \\ CASE_TAC >-(simp[            *)
-  (* TAKE_LENGTH_TOO_LONG])): the simp proves the MIN facts (the case split with            *)
-  (* ASM_ARITH_TAC after it finds no goal)                                                  *)
+  (* TAKE_LENGTH_TOO_LONG]))                                                                *)
   SIMP[ARITH_LIN_ss] THEN CONJ_TAC THENL
    [SIMP[ARITH_LIN_ss; explode_fromI_def; take_fromI_def] THEN
     QBY "MIN (MIN (LENGTH (bcontent:byte list) - 4) (LENGTH (content:char list) - pos)) ((r + req) - w) = MIN (LENGTH content - pos) ((r + req) - w)"
-      (SIMP[ARITH_LIN_ss; MIN_DEF] THEN REWRITE_TAC[MIN] THEN REPEAT COND_CASES_TAC THEN ASM_ARITH_TAC) THEN
+      (SIMP[ARITH_LIN_ss; MIN_DEF]) THEN
     SIMP[ARITH_LIN_ss] THEN SIMP[ARITH_LIN_ss; list_TAKE_TAKE_MIN] THEN
     QBY "MIN (MIN (LENGTH (content:char list) - pos) ((r + req) - w)) (LENGTH (bcontent:byte list) - 4) = MIN (LENGTH content - pos) ((r + req) - w)"
-      (SIMP[ARITH_LIN_ss; MIN_DEF] THEN REWRITE_TAC[MIN] THEN REPEAT COND_CASES_TAC THEN ASM_ARITH_TAC) THEN
+      (SIMP[ARITH_LIN_ss; MIN_DEF]) THEN
     ASM_REWRITE_TAC[] THEN
     QBY "LENGTH (bactive:byte list) = w - r"
       (QUNABBREV_TAC "bactive" THEN MATCH_MP_TAC LENGTH_TAKE THEN REWRITE_TAC[LENGTH_DROP] THEN

@@ -11,8 +11,9 @@
 (* The proofs follow HOL4's steps with the CF tool tactics: hchanges         *)
 (* (characteristic/cfHeapsLib.ml), hinst and hsimpl (cfHeapsBaseLib.ml),     *)
 (* cf_instantiate (HOL4's instantiate) and progress (cfTacticsBaseLib.ml).   *)
-(* HOL4's w2w is word_zx: its w2w_def step is WORD_ZX_TRIVIAL, with          *)
-(* WORD_SHL_ZERO for the shift by 0 that HOL4's srw_ss does by SHIFT_ZERO.   *)
+(* HOL4's w2w is word_zx: its w2w_def step is WORD_ZX_TRIVIAL; the shift by  *)
+(* 0 is simplified by the kit's default simpset (WORD_SHL_ZERO), as by       *)
+(* HOL4's srw_ss (SHIFT_ZERO).                                               *)
 (* BOOL_T and BOOL_F are HOL4's EVAL theorems, proved by rewriting.          *)
 (* ========================================================================= *)
 
@@ -85,12 +86,12 @@ let _ = cake_add_simps [STRING_Litv];;
 
 let WORD8_Litv = prove
  (`ml_WORD w (Litv (Word8 w')) <=> (w = w')`,
-  FS[ml_WORD_def; WORD_ZX_TRIVIAL; WORD_SHL_ZERO] THEN EQ_TAC THEN FS[]);;
+  FS[ml_WORD_def; WORD_ZX_TRIVIAL] THEN EQ_TAC THEN FS[]);;
 let _ = cake_add_simps [WORD8_Litv];;
 
 let WORD64_Litv = prove
  (`ml_WORD w (Litv (Word64 w')) <=> (w = w')`,
-  FS[ml_WORD_def; WORD_ZX_TRIVIAL; WORD_SHL_ZERO] THEN EQ_TAC THEN FS[]);;
+  FS[ml_WORD_def; WORD_ZX_TRIVIAL] THEN EQ_TAC THEN FS[]);;
 let _ = cake_add_simps [WORD64_Litv];;
 
 let UNIT_Conv = prove

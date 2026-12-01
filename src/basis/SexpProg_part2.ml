@@ -6,6 +6,11 @@
 (* and the CF specifications read_string_aux_imp_spec .. inputSexp_spec), in *)
 (* HOL4's order, with HOL4's statements and steps (the CF tactics of         *)
 (* characteristic/cfTacticsLib.ml and cfLetAutoLib.ml).                      *)
+(* The file uses HOL4's case names (cake_hol4_case_names () after the needs *)
+(* lines: h and t for a list, as in HOL4).  HOL4's character literals #"c"   *)
+(* are CHR n in the mlsexp definitions and HOL Light's literals in the       *)
+(* CakeML program; the kit's simpset decides their equations, as HOL4's.     *)
+(* Helpers of the port have the prefix BAS8AUX_.                             *)
 (* ========================================================================= *)
 
 needs "basis/SexpProg.ml";;
@@ -17,35 +22,11 @@ needs "characteristic/cfTacticsLib.ml";;
 needs "characteristic/cfLetAutoLib.ml";;
 
 type_invention_error := true;;
+cake_hol4_case_names ();;
 
 (* HOL4: val st = get_ml_prog_state () after the code part: the program     *)
 (* state of SexpProg, which the CF tactics read                              *)
 translation_extends "SexpProg";;
-
-(* ------------------------------------------------------------------------- *)
-(* Helpers of the port (prefix BAS8AUX_)                                     *)
-(* ------------------------------------------------------------------------- *)
-
-(* Character literals: HOL4's #"c" is CHR n in the mlsexp definitions (as in *)
-(* string4.ml), the literals of the CakeML program are HOL Light's character *)
-(* literals (ASCII b7 .. b0); HOL4's simp decides equations of character     *)
-(* literals, and so does the kit's simpset (it puts CHR n into the literal   *)
-(* form).  The HOL4 simp steps that compare them have BAS8AUX_CHAR_SIMPS     *)
-(* (as the CHR_DEF in TextIOProof_p6; ORD_DEF for isSpace of a literal), and *)
-(* BAS8AUX_CHAR_TAC decides the conditions of an induction hypothesis that   *)
-(* HOL4's xapp simplifies away.                                              *)
-let BAS8AUX_CHAR_SIMPS = [CHR_DEF; injectivity "char"; ORD_DEF; BITVAL_CLAUSES];;
-
-let BAS8AUX_CHAR_TAC : tactic =
-  CONV_TAC (DEPTH_CONV MLP_CHR_CONV THENC REWRITE_CONV[injectivity "char"]);;
-
-(* HOL4 drule_all_then ttac th: ttac of th with every antecedent discharged *)
-(* by the assumptions (also the kit's DRULE_ALL_THEN; DRULE_ALL MP_TACs the  *)
-(* result)                                                                   *)
-let BAS8AUX_DRULE_ALL_THEN (ttac:thm_tactic) (th:thm) : tactic = fun (asl,w as g) ->
-  let th' = IMP_CURRY_RULE (GEN_ALL th) in
-  if not (is_imp (snd (strip_forall (concl th')))) then failwith "BAS8AUX_DRULE_ALL_THEN"
-  else ttac (drule_all_with (map snd asl) th') g;;
 
 (* ------------------------------------------------------------------------- *)
 (* Prove equivalence to mlsexp (HOL4 lines 216-631)                          *)
@@ -68,8 +49,7 @@ let read_string_aux_imp_post_def = cake_def
 (* HOL4 lines 236-240: fun read_string_aux_imp_base_tac k, for the base      *)
 (* cases of read_string_aux_imp_spec (k: how far forwardFD moved)            *)
 let BAS8AUX_read_string_aux_imp_base_tac (k:string) : tactic =
-  SIMP([ARITH_LIN_ss; read_string_aux_imp_post_def; read_string_aux_def] @
-       BAS8AUX_CHAR_SIMPS) THEN
+  SIMP[ARITH_LIN_ss; read_string_aux_imp_post_def; read_string_aux_def] THEN
   xsimpl THEN QEXISTS_TAC k THEN xsimpl THEN SIMP[ARITH_LIN_ss; mlbasicsProg_Fail_exn_def];;
 
 (* HOL4 lines 242-248: val STDIO_forwardFD_INSTREAM_STR_tac, for the         *)
@@ -126,15 +106,12 @@ let read_string_aux_imp_spec = prove
        MAP_EVERY QEXISTS_TAC ["set_sep_emp"; "s"; "forwardFD fs fd k"; "fd"] THEN
        SIMP[ARITH_LIN_ss; forwardFD_o] THEN xsimpl;
        ALL_TAC]) THEN
-    NAMED_CASES_ON "s" [""; "h t"] THEN GVS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THENL
+    QCASES_ON "s" THEN GVS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THENL
      [(* nothing after the backslash *)
       xmatch THEN xapp THEN
-      (* HOL4's xapp decides the conditions of the induction hypothesis *)
-      BAS8AUX_CHAR_TAC THEN
       FIRST_ASSUM (IRULE_AT (Pos hd)) THEN
       MAP_EVERY QEXISTS_TAC ["forwardFD fs fd (k + k1)"; "fd"; "set_sep_emp"] THEN
-      SIMP([ARITH_LIN_ss; read_string_aux_imp_post_def; read_string_aux_def] @
-           BAS8AUX_CHAR_SIMPS) THEN
+      SIMP[ARITH_LIN_ss; read_string_aux_imp_post_def; read_string_aux_def] THEN
       BAS8AUX_STDIO_forwardFD_INSTREAM_STR_tac;
       ALL_TAC] THEN
     xmatch THEN
@@ -142,12 +119,11 @@ let read_string_aux_imp_spec = prove
     REPLICATE_TAC 6
      (xlet_autop THEN
       xif THENL
-       [xlet_autop THEN GVS([ARITH_LIN_ss] @ BAS8AUX_CHAR_SIMPS) THEN
+       [xlet_autop THEN GVS[ARITH_LIN_ss] THEN
         xapp THEN
         SIMP[ARITH_LIN_ss; LIST_TYPE_def] THEN
         MAP_EVERY QEXISTS_TAC ["set_sep_emp"; "forwardFD fs fd (k + k1)"; "fd"] THEN
-        SIMP([ARITH_LIN_ss; read_string_aux_imp_post_def; read_string_aux_def] @
-             BAS8AUX_CHAR_SIMPS) THEN
+        SIMP[ARITH_LIN_ss; read_string_aux_imp_post_def; read_string_aux_def] THEN
         REPLICATE_TAC 2 CASE_TAC THEN
         BAS8AUX_STDIO_forwardFD_INSTREAM_STR_tac;
         ALL_TAC]) THEN
@@ -156,12 +132,11 @@ let read_string_aux_imp_spec = prove
     BAS8AUX_read_string_aux_imp_base_tac "k + k1";
     ALL_TAC] THEN
   (* simply push c and recurse *)
-  xlet_autop THEN GVS([ARITH_LIN_ss] @ BAS8AUX_CHAR_SIMPS) THEN
+  xlet_autop THEN GVS[ARITH_LIN_ss] THEN
   xapp THEN
   SIMP[ARITH_LIN_ss; LIST_TYPE_def] THEN
   MAP_EVERY QEXISTS_TAC ["set_sep_emp"; "forwardFD fs fd k"; "fd"] THEN
-  SIMP([ARITH_LIN_ss; read_string_aux_imp_post_def; read_string_aux_def] @
-       BAS8AUX_CHAR_SIMPS) THEN
+  SIMP[ARITH_LIN_ss; read_string_aux_imp_post_def; read_string_aux_def] THEN
   REPLICATE_TAC 2 CASE_TAC THEN
   BAS8AUX_STDIO_forwardFD_INSTREAM_STR_tac);;
 let _ = cf_save_local_spec "SexpProg" "read_string_aux_imp_spec" read_string_aux_imp_spec;;
@@ -190,8 +165,7 @@ let read_string_imp_spec = prove
 let _ = cf_save_spec "SexpProg" "read_string_imp_spec" read_string_imp_spec;;
 
 (* read_symbol_imp_spec (HOL4 lines 355-424, [local]): HOL4's script step by *)
-(* step. HOL4's #")" is CHR 41; HOL4's Induct is HOL4_INDUCT_TAC, its        *)
-(* IF_CASES_TAC COND_CASES_TAC.                                              *)
+(* step. HOL4's #")" is CHR 41; HOL4's Induct is HOL4_INDUCT_TAC.           *)
 let read_symbol_imp_spec = prove
  (CASE_TERM
   `!s acc accv p is fs fd.
@@ -232,14 +206,11 @@ let read_symbol_imp_spec = prove
          "TextIOProof_INSTREAM_STR fd is (CONS h s) (forwardFD fs fd k) STAR " ^
          "set_sep_cond (ml_BOOL (h = CHR 41 \\/ isSpace h) b)") THENL
     [xlog THEN
-     (* HOL4 IF_CASES_TAC *)
-     COND_CASES_TAC THENL
-      [xsimpl THEN GVS([ARITH_LIN_ss] @ BAS8AUX_CHAR_SIMPS); ALL_TAC] THEN
+     IF_CASES_TAC THENL
+      [xsimpl THEN GVS[ARITH_LIN_ss]; ALL_TAC] THEN
      xapp THEN
      FIRST_ASSUM (IRULE_AT (Pos hd)) THEN
-     xsimpl THEN
-     (* HOL4's xsimpl closes this (character literals: BAS8AUX_CHAR_SIMPS) *)
-     SIMP([ARITH_LIN_ss] @ BAS8AUX_CHAR_SIMPS);
+     xsimpl;
      ALL_TAC]) THEN
   SIMP[ARITH_LIN_ss; read_symbol_def] THEN
   xif THENL
@@ -286,16 +257,15 @@ let MLSEXP_TOKEN_TYPE_def = tr_fetch "MLSEXP_TOKEN_TYPE_def";;
 (* HOL4 lines 442-446: fun lex_aux_imp_base_tac k (analogous to              *)
 (* read_string_aux_imp_base_tac)                                             *)
 let BAS8AUX_lex_aux_imp_base_tac (k:string) : tactic =
-  SIMP([ARITH_LIN_ss; lex_aux_imp_post_def; mlsexp_lex_aux_def] @ BAS8AUX_CHAR_SIMPS) THEN
+  SIMP[ARITH_LIN_ss; lex_aux_imp_post_def; mlsexp_lex_aux_def] THEN
   xsimpl THEN QEXISTS_TAC k THEN xsimpl THEN
   SIMP[ARITH_LIN_ss; LIST_TYPE_def; MLSEXP_TOKEN_TYPE_def; mlbasicsProg_Fail_exn_def];;
 
 (* lex_aux_imp_spec (HOL4 lines 448-566): HOL4's script step by step. HOL4's *)
-(* TL s1 is DROP 1 s1 (as in read_string_aux_imp_spec). Before each xapp of  *)
-(* an induction hypothesis, GVS with BAS8AUX_CHAR_SIMPS removes the          *)
-(* hypotheses of the other branches (their conditions compare character      *)
-(* literals; HOL4's xapp meets only the hypothesis of the branch). HOL4's    *)
-(* drule_all_then is BAS8AUX_DRULE_ALL_THEN.                                 *)
+(* TL s1 is DROP 1 s1 (as in read_string_aux_imp_spec). Before the xapp of  *)
+(* an induction hypothesis in three of the branches, a GVS removes the       *)
+(* hypotheses of the other branches, whose conditions compare character      *)
+(* literals (HOL4's xapp meets only the hypothesis of the branch there).     *)
 let lex_aux_imp_spec = prove
  (`!depth s acc depthv accv p is fs fd.
      ml_NUM depth depthv /\ LIST_TYPE MLSEXP_TOKEN_TYPE acc accv ==>
@@ -328,20 +298,20 @@ let lex_aux_imp_spec = prove
   xmatch THEN
   xlet_autop THEN
   xif THENL
-   [LAST_X_ASSUM (BAS8AUX_DRULE_ALL_THEN ASSUME_TAC) THEN
+   [LAST_X_ASSUM (DRULE_ALL_THEN ASSUME_TAC) THEN
     xapp THEN
     MAP_EVERY QEXISTS_TAC ["set_sep_emp"; "forwardFD fs fd k"; "fd"] THEN
-    SIMP([ARITH_LIN_ss; lex_aux_imp_post_def; mlsexp_lex_aux_def] @ BAS8AUX_CHAR_SIMPS) THEN
+    SIMP[ARITH_LIN_ss; lex_aux_imp_post_def; mlsexp_lex_aux_def] THEN
     REPLICATE_TAC 2 CASE_TAC THEN
     BAS8AUX_STDIO_forwardFD_INSTREAM_STR_tac;
     ALL_TAC] THEN
   xlet_autop THEN
   xif THENL
    [REPLICATE_TAC 3 xlet_autop THEN
-    GVS([ARITH_LIN_ss] @ BAS8AUX_CHAR_SIMPS) THEN
+    GVS[ARITH_LIN_ss] THEN
     xapp THEN
     MAP_EVERY QEXISTS_TAC ["set_sep_emp"; "forwardFD fs fd k"; "fd"] THEN
-    GVS([ARITH_LIN_ss; lex_aux_imp_post_def; mlsexp_lex_aux_def] @ BAS8AUX_CHAR_SIMPS) THEN
+    GVS[ARITH_LIN_ss; lex_aux_imp_post_def; mlsexp_lex_aux_def] THEN
     CONJ_TAC THENL [SIMP[ARITH_LIN_ss; LIST_TYPE_def; MLSEXP_TOKEN_TYPE_def]; ALL_TAC] THEN
     REPLICATE_TAC 2 CASE_TAC THEN
     BAS8AUX_STDIO_forwardFD_INSTREAM_STR_tac;
@@ -353,18 +323,20 @@ let lex_aux_imp_spec = prove
     xlet_autop THEN
     xif THENL [xlet_autop THEN xcon THEN BAS8AUX_lex_aux_imp_base_tac "k"; ALL_TAC] THEN
     REPLICATE_TAC 3 xlet_autop THEN
-    GVS([ARITH_LIN_ss] @ BAS8AUX_CHAR_SIMPS) THEN
     xapp THEN
     MAP_EVERY QEXISTS_TAC ["set_sep_emp"; "forwardFD fs fd k"; "fd"] THEN
-    GVS([ARITH_LIN_ss; lex_aux_imp_post_def; mlsexp_lex_aux_def] @ BAS8AUX_CHAR_SIMPS) THEN
+    GVS[ARITH_LIN_ss; lex_aux_imp_post_def; mlsexp_lex_aux_def] THEN
     CONJ_TAC THENL [SIMP[ARITH_LIN_ss; LIST_TYPE_def; MLSEXP_TOKEN_TYPE_def]; ALL_TAC] THEN
     REPLICATE_TAC 2 CASE_TAC THEN
     BAS8AUX_STDIO_forwardFD_INSTREAM_STR_tac;
     ALL_TAC] THEN
   xlet_autop THEN
+  (* in the first branch HOL4's simp evaluates ORD of the character         *)
+  (* literals of isSpace; the kit's simpset does not, so ORD_DEF and       *)
+  (* BITVAL_CLAUSES are given                                              *)
   xif THENL
-   [SIMP([ARITH_LIN_ss; lex_aux_imp_post_def; mlsexp_lex_aux_def; isSpace_def] @
-         BAS8AUX_CHAR_SIMPS) THEN
+   [SIMP[ARITH_LIN_ss; lex_aux_imp_post_def; mlsexp_lex_aux_def; isSpace_def;
+         ORD_DEF; BITVAL_CLAUSES] THEN
     NAMED_CASES_ON "mlsexp_read_string s" ["l"; "r"] THENL
      [NAMED_CASES_ON "l" ["msg rest"] THEN
       (xlet ("POSTe exn. SEP_EXISTS k. " ^
@@ -393,14 +365,14 @@ let lex_aux_imp_spec = prove
       BAS8AUX_lex_aux_imp_base_tac "k";
       ALL_TAC] THEN
     REPLICATE_TAC 2 xlet_autop THEN
-    GVS([ARITH_LIN_ss] @ BAS8AUX_CHAR_SIMPS) THEN
+    GVS[ARITH_LIN_ss] THEN
     xapp THEN
     MAP_EVERY QEXISTS_TAC ["set_sep_emp"; "forwardFD fs fd k"; "fd"] THEN
     SIMP[ARITH_LIN_ss; LIST_TYPE_def; MLSEXP_TOKEN_TYPE_def; lex_aux_imp_post_def] THEN
     REPLICATE_TAC 2 CASE_TAC THEN
     BAS8AUX_STDIO_forwardFD_INSTREAM_STR_tac;
     ALL_TAC] THEN
-  SIMP([ARITH_LIN_ss; lex_aux_imp_post_def; mlsexp_lex_aux_def] @ BAS8AUX_CHAR_SIMPS) THEN
+  SIMP[ARITH_LIN_ss; lex_aux_imp_post_def; mlsexp_lex_aux_def] THEN
   REPLICATE_TAC 2 xlet_autop THEN
   NAMED_CASES_ON "read_symbol s [c]" ["sym rest"] THEN
   (xlet ("POSTv symv. SEP_EXISTS k. STDIO (forwardFD fs fd k) STAR " ^
@@ -416,7 +388,7 @@ let lex_aux_imp_spec = prove
    [REPLICATE_TAC 2 xlet_autop THEN xcon THEN BAS8AUX_lex_aux_imp_base_tac "k";
     ALL_TAC] THEN
   REPLICATE_TAC 2 xlet_autop THEN
-  GVS([ARITH_LIN_ss] @ BAS8AUX_CHAR_SIMPS) THEN
+  GVS[ARITH_LIN_ss] THEN
   xapp THEN
   MAP_EVERY QEXISTS_TAC ["set_sep_emp"; "forwardFD fs fd k"; "fd"] THEN
   SIMP[ARITH_LIN_ss; LIST_TYPE_def; MLSEXP_TOKEN_TYPE_def; lex_aux_imp_post_def] THEN

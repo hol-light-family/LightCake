@@ -313,7 +313,7 @@ session; `check.ml` was run this way with two versions of HOL Light:
 | HOL Light | time of `check.ml` |
 |---|---|
 | commit `1cd9471` of jrh13/hol-light (master, 26 November 2026) | 2.85 hours |
-| commit `e18b839` of jargh/hol-light-dev (pull request #219 of jrh13/hol-light: no uses of `genvar` in the core and its libraries) | 2.84 hours |
+| commit `e18b839` of jargh/hol-light-dev (pull request #219 of jrh13/hol-light: no uses of `genvar` in the core and its libraries) | 2.81 hours |
 
 After `loadt "src/prelude.ml";;` any single
 file can be loaded on its own with `needs`, for example `needs "semantics/namespace.ml";;`
@@ -449,6 +449,11 @@ compiles HOL4-style `match` expressions.
   the kit's simplifier or of names of variables) the difference is commented. HOL4's `>-` and
   `THEN1` are `THENL [t; ALL_TAC]`. The evaluation in the CF tactics treats `EL` and the
   `type_num` constants of the semantics as HOL4's `the_compset` does (since update 018).
+  Since update 019 these proofs, and those of the CF theories, use HOL4's own steps or the
+  kit's features in place of most of the local workarounds that they had for differences of
+  the kit that updates 016 and 018 removed (for example HOL4's `completeInduct_on` scripts in
+  42 lemmas of `TextIOProof_p3`), and 15 of their files name the new variables of case splits
+  as HOL4 does (`cake_hol4_case_names`; `doc/CONVENTIONS.md` lists them).
 - **HOL4's TL.** HOL4's `TL []` is `[]`, HOL Light's is unspecified. Where a statement
   applies HOL4's `TL` to a list that may be empty, the port writes `DROP 1`, which is HOL4's
   `TL` on every list: in eight specifications of `TextIOProof` (`input1_spec_str`,

@@ -21,8 +21,8 @@
 (*   string, toString of a character is chr_to_str, fs.files is             *)
 (*   IO_fs_files fs, fs.inode_tbl is IO_fs_inode_tbl fs, hasFreeFD fs is     *)
 (*   written out (fsFFIProps), concat is mlstring_concat.                    *)
-(* - HOL4's temp_delsimps of NORMEQ_CONV: the kit has no such conversion in *)
-(*   its simpset.                                                            *)
+(* - HOL4's temp_delsimps of NORMEQ_CONV is not needed: the kit's default    *)
+(*   simpset leaves an equation c = t with c closed as it is.                *)
 (* ========================================================================= *)
 
 needs "misc/misc.ml";;
@@ -153,9 +153,7 @@ let print_stream_spec = prove
   SIMP[ARITH_LIN_ss] THEN xsimpl);;
 let _ = cf_save_spec "catProg" "print_stream_spec" print_stream_spec;;
 
-(* drule_all_then assume_tac is DRULE_ALL then DISCH_TAC (the kit's          *)
-(* DRULE_ALL_THEN, HOL4's drule_all_then, would do the same); the names fd1, *)
-(* fs1, fs2 are HOL4's subscripted ones                                      *)
+(* the names fd1, fs1, fs2 are HOL4's subscripted ones *)
 let do_onefile_spec = prove
  (`FILENAME fnm fnv /\
    CARD (set_of_list (MAP FST (IO_fs_infds fs))) < MIN (IO_fs_maxFD fs) (256 EXP 8)
@@ -178,7 +176,7 @@ let do_onefile_spec = prove
   QCASES_ON "inFS_fname fs fnm" THENL
    [DRULE_ALL inFS_fname_file_content_SOME THEN STRIP_TAC THEN
     RENAME_TAC ["file_content _ _ = SOME content"] THEN
-    DRULE_ALL validFileFD_nextFD THEN DISCH_TAC THEN
+    DRULE_ALL_THEN ASSUME_TAC validFileFD_nextFD THEN
     xlet_auto_spec (Some openIn_spec_str) THENL [xsimpl; ALL_TAC] THEN
     MATCH_GOALSUB_ABBREV_TAC "TextIOProof_INSTREAM_STR fd1 _ _ fs1" THEN
     xlet ("POSTv u. STDIO (TextIOProof_add_stdo 1 \"stdout\" (fastForwardFD fs1 fd1) " ^
@@ -224,12 +222,8 @@ let catfiles_string_def = cake_def
   `catfiles_string fs fns = mlstring_concat (MAP (\fnm. file_contents fnm fs) fns)`;;
 
 (* HOL4 [local].  Renderings: fs with HOL4's srw_ss, which has NOT_ss, is   *)
-(* RFS with the NOT_ss marker; HOL4's res_tac closes the goal when a        *)
-(* resolvent contradicts an assumption (CHECK_ASSUME_TAC), as the kit's      *)
-(* RES_TAC does (the ASM_MESON_TAC[] after it then meets no goal); SimpR     *)
-(* (==>>) in the simp list (the simplification of the right side of the      *)
-(* entailment only) is CAKE_SIMP_CONV on that side, with the assumptions     *)
-(* (the kit's SIMPR marker is HOL4's SimpR)                                  *)
+(* RFS with the NOT_ss marker; HOL4's SimpR (==>>) in the simp list is SIMPR *)
+(* of the constant SEP_IMP (written ==>>) at the type of heap predicates      *)
 let cat_spec0 = prove
  (`!fns fnsv fs.
      LIST_TYPE FILENAME fns fnsv /\
@@ -249,7 +243,7 @@ let cat_spec0 = prove
   QCASES_ON "consistentFS fs" THENL
    [ALL_TAC;
     RFS[ARITH_LIN_ss; STDIO_def; IOFS_def; wfFS_def] THEN xpull THEN
-    RFS[ARITH_LIN_ss; NOT_ss; consistentFS_def] THEN RES_TAC THEN ASM_MESON_TAC[]] THEN
+    RFS[ARITH_LIN_ss; NOT_ss; consistentFS_def] THEN RES_TAC] THEN
   xmatch THEN
   progress inFS_fname_ALOOKUP_EXISTS THEN
   xlet_auto_spec (Some (SPEC_ALL do_onefile_spec)) THENL [xsimpl; xsimpl; ALL_TAC] THEN
@@ -259,8 +253,8 @@ let cat_spec0 = prove
   CONV_TAC SWAP_EXISTS_CONV THEN QEXISTS_TAC "fs0" THEN xsimpl THEN
   IMP_RES_TAC STD_streams_stdout THEN IMP_RES_TAC add_stdo_o THEN
   SIMP[ARITH_LIN_ss; ABBR "fs0"] THEN
-  ASM (fun asms -> CONV_TAC (RAND_CONV (CAKE_SIMP_CONV
-         (ARITH_LIN_ss :: ONCE file_contents_def :: concat_cons :: asms)))) [] THEN
+  SIMP[ARITH_LIN_ss; ONCE file_contents_def; SIMPR `SEP_IMP:hprop->hprop->bool`;
+       concat_cons] THEN
   SIMP[ARITH_LIN_ss; file_contents_add_stdout] THEN xsimpl THEN
   GVS([ARITH_LIN_ss; file_content_def] @ all_case_eqs ()) THEN xsimpl);;
 
@@ -332,8 +326,7 @@ let cat_main_spec = prove
   RFS[ARITH_LIN_ss; validArg_def; EVERY_MEM]);;
 let _ = cf_save_spec "catProg" "cat_main_spec" cat_main_spec;;
 
-(* as hello_whole_prog_spec (helloProg.ml): MP_CANON as                      *)
-(* REWRITE_RULE[IMP_IMP]; disch_then assume_tac is DISCH_TAC                 *)
+(* HOL4's disch_then assume_tac is DISCH_TAC *)
 let cat_whole_prog_spec = prove
  (`ALL (inFS_fname fs) (TL cl) /\
    CARD (set_of_list (MAP FST (IO_fs_infds fs))) < MIN (IO_fs_maxFD fs) (256 EXP 8) ==>
@@ -344,7 +337,7 @@ let cat_whole_prog_spec = prove
   MATCH_GOALSUB_ABBREV_TAC "fs1 = IO_fs_numchars_fupd _ _" THEN
   QEXISTS_TAC "fs1" THEN
   SIMP[ABBR "fs1"; GSYM add_stdo_with_numchars; with_same_numchars] THEN
-  MATCH_MP_TAC (REWRITE_RULE[IMP_IMP] (MATCH_MP app_wgframe (UNDISCH cat_main_spec))) THEN
+  MATCH_MP_TAC (MP_CANON (MATCH_MP app_wgframe (UNDISCH cat_main_spec))) THEN
   xsimpl);;
 
 (* HOL4: Theorem cat_semantics_thm = prove_sem_thm "cat_main" "cat_prog"   *)

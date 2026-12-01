@@ -8,8 +8,8 @@
 (*   HOL4's local theorem encode_11 is runtimeFFI_encode_11.                 *)
 (* - HOL4's unit type is :1 and () is one; K is combin_K; word8 is byte;     *)
 (*   the ffi value function List is cf_List; an mlstring literal is implode  *)
-(*   of a string literal.  HOL4's simp rewrites every value of the unit      *)
-(*   type to (): here that is ONCE_REWRITE_TAC[one].                         *)
+(*   of a string literal.  The kit's simplification rewrites every value of *)
+(*   the unit type to one, as HOL4's simp does.                              *)
 (* ========================================================================= *)
 
 needs "misc/misc.ml";;
@@ -37,12 +37,11 @@ let runtimeFFI_decode_def = cake_def
 (* HOL4: encode_11 (local) *)
 let runtimeFFI_encode_11 = prove
  (`!x y. runtimeFFI_encode x = runtimeFFI_encode y <=> x = y`,
-  RW[runtimeFFI_encode_def] THEN ONCE_REWRITE_TAC[one] THEN REWRITE_TAC[]);;
+  RW[runtimeFFI_encode_def]);;
 
 let runtimeFFI_decode_encode = prove
  (`runtimeFFI_decode (runtimeFFI_encode cls) = SOME cls`,
-  RW[runtimeFFI_decode_def; runtimeFFI_encode_def] THEN
-  ONCE_REWRITE_TAC[one] THEN REWRITE_TAC[]);;
+  RW[runtimeFFI_decode_def; runtimeFFI_encode_def]);;
 
 let runtime_ffi_part_def = cake_def
   `runtime_ffi_part = (runtimeFFI_encode,runtimeFFI_decode,

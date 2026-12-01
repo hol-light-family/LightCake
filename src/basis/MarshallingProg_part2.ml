@@ -12,11 +12,13 @@
 (* its >- THENL [t; ALL_TAC], its fs RFS[ARITH_LIN_ss; ..]                 *)
 (* (HOL4's fs takes the newest assumption first, as the kit's RFS, and has  *)
 (* ARITH_ss, which normalises linear arithmetic: the kit's ARITH_LIN_ss),   *)
-(* its Cases_on `b` a case split with HOL4's names h and t (NAMED_CASES_ON), *)
-(* integerTheory.INT_ADD is INT_ADD (hol4/words4.ml).  Notation: STAR       *)
+(* its Cases_on `b` QCASES_ON "b", integerTheory.INT_ADD is INT_ADD          *)
+(* (hol4/words4.ml). The file uses HOL4's case names (cake_hol4_case_names   *)
+(* () after the needs lines: h and t for a list, as in HOL4). Notation: STAR *)
 (* for HOL4's star, set_sep_cond for its ampersand, cf_W8ARRAY, ml_NUM,      *)
-(* ml_INT, () one, HOL4's power of numbers EXP.  Each specification is      *)
-(* registered for xapp and xlet_auto (cf_save_spec, HOL4's theory and name). *)
+(* ml_INT, () one, HOL4's power of numbers EXP.                              *)
+(* Each specification is registered for xapp and xlet_auto (cf_save_spec,  *)
+(* HOL4's theory and name).                                                  *)
 (* HOL4's ancestors DoubleProg, Marshalling and Word8ArrayProof are loaded   *)
 (* (the Word8Array specifications are what xlet_auto uses here).             *)
 (* ========================================================================= *)
@@ -31,6 +33,7 @@ needs "basis/Word8Prog_part2.ml";;
 needs "basis/Word8ArrayProof.ml";;
 
 type_invention_error := true;;
+cake_hol4_case_names ();;
 
 (* the program state of MarshallingProg, which the CF tactics read (HOL4:   *)
 (* the theory's own state, after its close_module)                           *)
@@ -56,8 +59,8 @@ let n2w2_spec = prove
   REPLICATE_TAC 6 (xlet_auto THENL [xsimpl; ALL_TAC]) THEN
   xcon THEN xsimpl THEN
   RFS[ARITH_LIN_ss; n2w2_def] THEN
-  NAMED_CASES_ON "b" [""; "h t"] THENL [RFS[ARITH_LIN_ss]; ALL_TAC] THEN
-  NAMED_CASES_ON "t" [""; "h t"] THEN
+  QCASES_ON "b" THENL [RFS[ARITH_LIN_ss]; ALL_TAC] THEN
+  QCASES_ON "t" THEN
   RFS[ARITH_LIN_ss; insert_atI_CONS; insert_atI_def; LUPDATE_commutes]);;
 let _ = cf_save_spec "MarshallingProg" "n2w2_spec" n2w2_spec;;
 

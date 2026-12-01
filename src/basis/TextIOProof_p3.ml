@@ -11,15 +11,23 @@
 (* LENGTH, STRCAT is APPEND, isPREFIX is the infix <<=.  HOL4's lineForwardFD *)
 (* of this theory is TextIOProof_lineForwardFD (fsFFIProps' is              *)
 (* fsFFIProps_lineForwardFD).  Vacuous binders of HOL4 statements get type  *)
-(* variables.  Proofs: HOL4's completeInduct_on `LENGTH l` whose induction   *)
-(* hypothesis is used for the tail only is a structural induction here      *)
-(* (HOL4_INDUCT_ON); the other steps follow HOL4.  Helpers that are not     *)
-(* HOL4 theorems have the prefix BAS6PAUX_.                                  *)
+(* variables. The file uses HOL4's case names (cake_hol4_case_names ()).     *)
+(* Proofs: HOL4's scripts, its completeInduct_on `LENGTH l` as               *)
+(* COMPLETE_INDUCT_ON, rveq as HOL4_RVEQ_TAC, fs and simp as RFS and SIMP    *)
+(* with ARITH_LIN_ss. Route differences, each with a comment at the proof:   *)
+(* six lemmas that HOL4 proves by completeInduct_on are derived from other   *)
+(* lemmas here (LENGTH_dropUntilIncl, exists_chr_isSuffix,                   *)
+(* not_exists_chr_not_isSuffix, FIELDS_takeUntil, splitlines_append_exists_l *)
+(* and _r), and take_drop_eq_hd_cons, chr_neq_ord_o_w8_neq,                  *)
+(* isSuffix_char_implode_strcat and the splitlines lemmas (through           *)
+(* BAS6PAUX_splitlines_EX) take other routes. Helpers that are not HOL4      *)
+(* theorems have the prefix BAS6PAUX_.                                       *)
 (* ========================================================================= *)
 
 needs "basis/TextIOProof_p2.ml";;
 
 type_invention_error := true;;
+cake_hol4_case_names ();;
 
 translation_extends "TextIOProg";;
 
@@ -42,9 +50,15 @@ let dropUntil_drop_drop = prove
 let dropUntilIncl_drop_drop = prove
  (`!P (l:A list) x.
      ALL ((~) o P) (TAKE x l) ==> dropUntilIncl P l = dropUntilIncl P (DROP x l)`,
-  (* HOL4: completeInduct_on LENGTH l, unfolding dropUntilIncl; here from   *)
-  (* dropUntil_drop_drop                                                     *)
-  SIMP[dropUntilIncl_def] THEN MESON_TAC[dropUntil_drop_drop]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [RFS[ARITH_LIN_ss; dropUntilIncl_def];
+    QCASES_ON "0 < x" THENL
+     [QBY "~(P:A->bool) h" (RFS[ARITH_LIN_ss; ALL; TAKE]) THEN
+      SIMP[ARITH_LIN_ss; dropUntilIncl_def; dropUntil_def] THEN
+      RFS[ARITH_LIN_ss; GSYM dropUntilIncl_def];
+      RFS[ARITH_LIN_ss; DROP_0]]]);;
 
 let takeUntil_length_cons = prove
  (`!P (l:B) (x:C).
@@ -68,135 +82,250 @@ let takeUntilIncl_cons = prove
      ((~) o P) (h:A) ==> takeUntilIncl P (CONS h t) = CONS h (takeUntilIncl P t)`,
   REPEAT STRIP_TAC THEN SIMP[takeUntilIncl_def] THEN CASE_TAC THEN FS[o_THM]);;
 
-(* HOL4's completeInduct_on `LENGTH l` with the hypothesis for the tail and *)
-(* x - 1: structural induction, then the cases of x                         *)
-let BAS6PAUX_TAKE_IND_TAC : tactic =
-  GEN_TAC THEN HOL4_INDUCT_TAC THENL [SIMP[TAKE_0; DROP_0]; ALL_TAC] THEN
-  GEN_TAC THEN QCASES_ON "x" THENL [SIMP[]; ALL_TAC] THEN
-  SIMP[TAKE_DEF; DROP_DEF; ALL; EX; o_THM; NOT_SUC; SUC_SUB1];;
-
-(* the induction hypothesis instantiated with the tail's x - 1 (HOL4:        *)
-(* last_assum (qspecl_then [`t`, `x - 1`] mp_tac) \\ disch_tac)             *)
-let BAS6PAUX_TAKE_IH_TAC : tactic =
-  FIRST_X_ASSUM(MP_TAC o SPEC `n:num`) THEN ASM_REWRITE_TAC[] THEN DISCH_TAC;;
-
 let takeUntil_length_drop = prove
  (`!P (l:A list) x.
      ALL ((~) o P) (TAKE x l) ==>
      LENGTH (takeUntil P l) = LENGTH (TAKE x l) + LENGTH (takeUntil P (DROP x l))`,
-  BAS6PAUX_TAKE_IND_TAC THEN STRIP_TAC THEN BAS6PAUX_TAKE_IH_TAC THEN
-  SIMP[takeUntil_def; LENGTH; ADD_CLAUSES]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [SIMP[ARITH_LIN_ss; TAKE_0; DROP_0];
+    QCASES_ON "0 < x" THENL
+     [SIMP[ARITH_LIN_ss; TAKE_cons] THEN
+      QBY "((~) o P) (h:A)" (RFS[ARITH_LIN_ss; ALL]) THEN
+      SIMP[ARITH_LIN_ss; takeUntil_length_cons] THEN
+      SIMP[ARITH_LIN_ss; GSYM ADD_SUC] THEN
+      LAST_ASSUM (MP_TAC o SPECL [`t:A list`; `x - 1`]) THEN DISCH_TAC THEN RFS[ARITH_LIN_ss];
+      RFS[ARITH_LIN_ss]]]);;
 
 let takeUntilIncl_length_drop = prove
  (`!P (l:A list) x.
      ALL ((~) o P) (TAKE x l) ==>
      LENGTH (takeUntilIncl P l) = LENGTH (TAKE x l) + LENGTH (takeUntilIncl P (DROP x l))`,
-  BAS6PAUX_TAKE_IND_TAC THEN STRIP_TAC THEN BAS6PAUX_TAKE_IH_TAC THEN
-  SIMP[takeUntilIncl_def; LENGTH; ADD_CLAUSES]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [SIMP[ARITH_LIN_ss; TAKE_0; DROP_0];
+    QCASES_ON "0 < x" THENL
+     [SIMP[ARITH_LIN_ss; TAKE_cons] THEN
+      QBY "((~) o P) (h:A)" (RFS[ARITH_LIN_ss; ALL]) THEN
+      SIMP[ARITH_LIN_ss; takeUntilIncl_length_cons] THEN
+      SIMP[ARITH_LIN_ss; GSYM ADD_SUC] THEN
+      LAST_ASSUM (MP_TAC o SPECL [`t:A list`; `x - 1`]) THEN DISCH_TAC THEN RFS[ARITH_LIN_ss];
+      RFS[ARITH_LIN_ss]]]);;
 
 let takeUntil_drop = prove
  (`!P (l:A list) x.
      ALL ((~) o P) (TAKE x l) ==>
      takeUntil P l = APPEND (TAKE x l) (takeUntil P (DROP x l))`,
-  BAS6PAUX_TAKE_IND_TAC THEN STRIP_TAC THEN BAS6PAUX_TAKE_IH_TAC THEN
-  SIMP[takeUntil_def; APPEND]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [SIMP[ARITH_LIN_ss; TAKE_0; DROP_0];
+    QCASES_ON "0 < x" THENL
+     [SIMP[ARITH_LIN_ss; TAKE_cons] THEN
+      QBY "((~) o P) (h:A)" (RFS[ARITH_LIN_ss; ALL]) THEN
+      SIMP[ARITH_LIN_ss; takeUntil_cons] THEN
+      LAST_ASSUM (MP_TAC o SPECL [`t:A list`; `x - 1`]) THEN DISCH_TAC THEN RFS[ARITH_LIN_ss];
+      RFS[ARITH_LIN_ss]]]);;
 
 let takeUntilIncl_drop = prove
  (`!P (l:A list) x.
      ALL ((~) o P) (TAKE x l) ==>
      takeUntilIncl P l = APPEND (TAKE x l) (takeUntilIncl P (DROP x l))`,
-  BAS6PAUX_TAKE_IND_TAC THEN STRIP_TAC THEN BAS6PAUX_TAKE_IH_TAC THEN
-  SIMP[takeUntilIncl_def; APPEND]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [SIMP[ARITH_LIN_ss; TAKE_0; DROP_0];
+    QCASES_ON "0 < x" THENL
+     [SIMP[ARITH_LIN_ss; TAKE_cons] THEN
+      QBY "((~) o P) (h:A)" (RFS[ARITH_LIN_ss; ALL]) THEN
+      SIMP[ARITH_LIN_ss; takeUntilIncl_cons] THEN
+      LAST_ASSUM (MP_TAC o SPECL [`t:A list`; `x - 1`]) THEN DISCH_TAC THEN RFS[ARITH_LIN_ss];
+      RFS[ARITH_LIN_ss]]]);;
 
 let takeUntil_exists_in_prefix = prove
  (`!P (l:A list) x.
      EX P (TAKE x l) ==> takeUntil P l = takeUntil P (TAKE x l)`,
-  BAS6PAUX_TAKE_IND_TAC THEN QCASES_ON "P h" THEN SIMP[takeUntil_def] THEN
-  DISCH_TAC THEN BAS6PAUX_TAKE_IH_TAC THEN SIMP[]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [SIMP[ARITH_LIN_ss; TAKE_0; DROP_0];
+    QCASES_ON "0 < x" THENL
+     [SIMP[ARITH_LIN_ss; TAKE_cons] THEN
+      QCASES_ON "(P:A->bool) h" THENL
+       [SIMP[ARITH_LIN_ss; takeUntil_def];
+        SIMP[ARITH_LIN_ss; takeUntil_cons] THEN
+        LAST_ASSUM (MP_TAC o SPECL [`t:A list`; `x - 1`]) THEN DISCH_TAC THEN RFS[ARITH_LIN_ss]];
+      RFS[ARITH_LIN_ss]]]);;
 
 let takeUntilIncl_exists_in_prefix = prove
  (`!P (l:A list) x.
      EX P (TAKE x l) ==> takeUntilIncl P l = takeUntilIncl P (TAKE x l)`,
-  BAS6PAUX_TAKE_IND_TAC THEN QCASES_ON "P h" THEN SIMP[takeUntilIncl_def] THEN
-  DISCH_TAC THEN BAS6PAUX_TAKE_IH_TAC THEN SIMP[]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [SIMP[ARITH_LIN_ss; TAKE_0; DROP_0];
+    QCASES_ON "0 < x" THENL
+     [SIMP[ARITH_LIN_ss; TAKE_cons] THEN
+      QCASES_ON "(P:A->bool) h" THENL
+       [SIMP[ARITH_LIN_ss; takeUntilIncl_def];
+        SIMP[ARITH_LIN_ss; takeUntilIncl_cons] THEN
+        LAST_ASSUM (MP_TAC o SPECL [`t:A list`; `x - 1`]) THEN DISCH_TAC THEN RFS[ARITH_LIN_ss]];
+      RFS[ARITH_LIN_ss]]]);;
 
 let dropUntil_take_isPrefix = prove
  (`!P (l:A list) x. dropUntil P (TAKE x l) <<= dropUntil P l`,
-  BAS6PAUX_TAKE_IND_TAC THEN
-  QCASES_ON "P h" THEN SIMP[dropUntil_def; isPREFIX_TAKE]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [SIMP[ARITH_LIN_ss; TAKE_0; DROP_0];
+    QCASES_ON "0 < x" THENL
+     [SIMP[ARITH_LIN_ss; TAKE_cons] THEN
+      QCASES_ON "(P:A->bool) h" THENL
+       [SIMP[ARITH_LIN_ss; dropUntil_def; isPREFIX_TAKE];
+        SIMP[ARITH_LIN_ss; dropUntil_def]];
+      RFS[ARITH_LIN_ss; dropUntil_def]]]);;
 
 let dropUntilIncl_take_isPrefix = prove
  (`!P (l:A list) x. dropUntilIncl P (TAKE x l) <<= dropUntilIncl P l`,
-  SIMP[dropUntilIncl_def] THEN
-  BAS6PAUX_TAKE_IND_TAC THEN
-  QCASES_ON "P h" THEN SIMP[dropUntil_def; isPREFIX_TAKE] THEN
-  (* DROP 1 of a prefix: the tail *)
-  ASM_MESON_TAC[]);;
-
-(* the single-list inductions: HOL4's completeInduct_on `LENGTH l` with the *)
-(* hypothesis for the tail, here structural (the list cases, then P h; the  *)
-(* step case keeps its head quantified, as HOL4's Induct: GEN_TAC first)    *)
-let BAS6PAUX_LIST_IND_TAC : tactic =
-  GEN_TAC THEN HOL4_INDUCT_TAC THENL [ALL_TAC; GEN_TAC THEN QCASES_ON "P h"];;
+  SIMP[ARITH_LIN_ss; dropUntilIncl_def] THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [SIMP[ARITH_LIN_ss; TAKE_0; DROP_0];
+    QCASES_ON "0 < x" THENL
+     [SIMP[ARITH_LIN_ss; TAKE_cons] THEN
+      QCASES_ON "(P:A->bool) h" THENL
+       [SIMP[ARITH_LIN_ss; dropUntil_def; isPREFIX_TAKE];
+        SIMP[ARITH_LIN_ss; dropUntil_def]];
+      RFS[ARITH_LIN_ss; dropUntil_def]]]);;
 
 let dropUntil_length_gt_0 = prove
  (`!P (l:A list) (x:B). EX P l ==> 0 < LENGTH (dropUntil P l)`,
-  BAS6PAUX_LIST_IND_TAC THEN SIMP[EX; dropUntil_def; LENGTH; LT_0]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [RFS[ARITH_LIN_ss; EX];
+    QCASES_ON "(P:A->bool) h" THENL
+     [SIMP[ARITH_LIN_ss; dropUntil_def; NOT_NIL_EQ_LENGTH_NOT_0];
+      SIMP[ARITH_LIN_ss; dropUntil_def] THEN
+      LAST_ASSUM (MP_TAC o SPECL [`t:A list`]) THEN DISCH_TAC THEN RFS[ARITH_LIN_ss]]]);;
 
 let LENGTH_dropUntil_takeUntil = prove
  (`!P (l:A list) (x:B).
      EX P l ==> LENGTH l = LENGTH (dropUntil P l) + LENGTH (takeUntil P l)`,
-  BAS6PAUX_LIST_IND_TAC THEN SIMP[EX; dropUntil_def; takeUntil_def; LENGTH; ADD_CLAUSES]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [SIMP[ARITH_LIN_ss; dropUntil_def; takeUntil_def];
+    QCASES_ON "(P:A->bool) h" THENL
+     [SIMP[ARITH_LIN_ss; dropUntil_def; takeUntil_def];
+      SIMP[ARITH_LIN_ss; dropUntil_def; takeUntil_def] THEN
+      RFS[ARITH_LIN_ss; GSYM SUC_ADD_SYM; SUC_ONE_ADD]]]);;
 
 let LENGTH_takeUntil_takeUntilIncl = prove
  (`!P (l:A list).
      EX P l ==> SUC (LENGTH (takeUntil P l)) = LENGTH (takeUntilIncl P l)`,
-  BAS6PAUX_LIST_IND_TAC THEN SIMP[EX; takeUntil_def; takeUntilIncl_def; LENGTH]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [RFS[ARITH_LIN_ss; EX];
+    QCASES_ON "(P:A->bool) h" THENL
+     [SIMP[ARITH_LIN_ss; takeUntilIncl_def; takeUntil_def];
+      SIMP[ARITH_LIN_ss; takeUntilIncl_def; takeUntil_def] THEN
+      LAST_ASSUM (MP_TAC o SPECL [`t:A list`]) THEN RFS[ARITH_LIN_ss]]]);;
 
 (* HOL4's LENGTH .. + LENGTH .. - 1 is (LENGTH .. + LENGTH ..) - 1 *)
 let LENGTH_dropUntil_takeUntilIncl = prove
  (`!P (l:A list) (x:B).
      EX P l ==>
      LENGTH l = (LENGTH (dropUntil P l) + LENGTH (takeUntilIncl P l)) - 1`,
-  BAS6PAUX_LIST_IND_TAC THEN SIMP[EX; dropUntil_def; takeUntilIncl_def; LENGTH] THENL
-   [ARITH_TAC;
-    DISCH_TAC THEN
-    MP_TAC(ISPECL [`P:A->bool`; `l:A list`] LENGTH_takeUntil_takeUntilIncl) THEN
-    ASM_REWRITE_TAC[] THEN ARITH_TAC]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [SIMP[ARITH_LIN_ss; dropUntil_def; takeUntilIncl_def];
+    QCASES_ON "(P:A->bool) h" THENL
+     [SIMP[ARITH_LIN_ss; dropUntil_def; takeUntilIncl_def];
+      SIMP[ARITH_LIN_ss; dropUntil_def; takeUntilIncl_def] THEN
+      RFS[ARITH_LIN_ss; GSYM SUC_ADD_SYM; SUC_ONE_ADD; GSYM LENGTH_takeUntil_takeUntilIncl]]]);;
 
 let LENGTH_dropUntil_leq = prove
  (`!P (l:A list). LENGTH (dropUntil P l) <= LENGTH l`,
-  BAS6PAUX_LIST_IND_TAC THEN SIMP[dropUntil_def; LENGTH] THEN
-  ASM_ARITH_TAC);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [SIMP[ARITH_LIN_ss; dropUntil_def];
+    QCASES_ON "(P:A->bool) h" THENL
+     [SIMP[ARITH_LIN_ss; dropUntil_def];
+      SIMP[ARITH_LIN_ss; dropUntil_def] THEN
+      LAST_ASSUM (MP_TAC o SPECL [`t:A list`]) THEN STRIP_TAC THEN
+      RFS[ARITH_LIN_ss; EX] THEN RES_TAC THEN SIMP[ARITH_LIN_ss]]]);;
 
 let LENGTH_takeUntil_exists = prove
  (`!P (l:A list). EX P l <=> LENGTH (takeUntil P l) < LENGTH l`,
-  BAS6PAUX_LIST_IND_TAC THEN SIMP[EX; takeUntil_def; LENGTH; LT_SUC; LT_0]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [RFS[ARITH_LIN_ss; EX];
+    QCASES_ON "(P:A->bool) h" THENL
+     [SIMP[ARITH_LIN_ss; takeUntil_def];
+      SIMP[ARITH_LIN_ss; takeUntil_def] THEN
+      LAST_ASSUM (MP_TAC o SPECL [`t:A list`]) THEN STRIP_TAC THEN
+      RFS[ARITH_LIN_ss; EX] THEN RES_TAC]]);;
 
 let takeUntil_not_exists = prove
  (`!P (l:A list). ~EX P l <=> takeUntil P l = l`,
-  BAS6PAUX_LIST_IND_TAC THEN FS[EX; takeUntil_def; NOT_CONS_NIL; CONS_11]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [RFS[ARITH_LIN_ss; EX; takeUntil_def];
+    QCASES_ON "(P:A->bool) h" THENL
+     [SIMP[ARITH_LIN_ss; takeUntil_def];
+      SIMP[ARITH_LIN_ss; takeUntil_def] THEN
+      LAST_ASSUM (MP_TAC o SPECL [`t:A list`]) THEN STRIP_TAC THEN
+      RFS[ARITH_LIN_ss; EX] THEN RES_TAC]]);;
 
 let LENGTH_takeUntilIncl_exists_geq_1 = prove
  (`!P (l:A list). EX P l ==> 1 <= LENGTH (takeUntilIncl P l)`,
-  BAS6PAUX_LIST_IND_TAC THEN SIMP[EX; takeUntilIncl_def; LENGTH] THEN ARITH_TAC);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [RFS[ARITH_LIN_ss; EX];
+    QCASES_ON "(P:A->bool) h" THENL
+     [RFS[ARITH_LIN_ss; takeUntilIncl_def];
+      RFS[ARITH_LIN_ss; takeUntilIncl_def]]]);;
 
 let takeUntilIncl_not_exists = prove
  (`!P (l:A list). ~EX P l ==> takeUntilIncl P l = l`,
-  BAS6PAUX_LIST_IND_TAC THEN SIMP[EX; takeUntilIncl_def]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [RFS[ARITH_LIN_ss; ALL; takeUntilIncl_def];
+    QCASES_ON "(P:A->bool) h" THENL
+     [RFS[ARITH_LIN_ss; ALL];
+      RFS[ARITH_LIN_ss; takeUntilIncl_def]]]);;
 
 let dropUntilIncl_not_exists = prove
  (`!P (l:A list). ~EX P l ==> dropUntilIncl P l = []`,
-  BAS6PAUX_LIST_IND_TAC THEN SIMP[EX; dropUntilIncl_def; dropUntil_def; DROP_DEF] THEN
-  FS[dropUntilIncl_def]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [RFS[ARITH_LIN_ss; ALL; dropUntilIncl_def; dropUntil_def];
+    QCASES_ON "(P:A->bool) h" THENL
+     [RFS[ARITH_LIN_ss; ALL];
+      RFS[ARITH_LIN_ss; dropUntilIncl_def; dropUntil_def]]]);;
 
 let LENGTH_dropUntilIncl = prove
  (`!P (l:A list).
      (EX P l ==> LENGTH (dropUntilIncl P l) < LENGTH l) /\
      (~EX P l ==> LENGTH (dropUntilIncl P l) = 0) /\
      LENGTH (dropUntilIncl P l) <= LENGTH l`,
-  (* HOL4: completeInduct_on LENGTH l with a case analysis; here from        *)
-  (* dropUntil's length lemmas and dropUntilIncl_not_exists                  *)
+  (* Route difference: HOL4 proves the three conjuncts together by          *)
+  (* completeInduct_on LENGTH l, case splits on l and P h and fs / metis_tac  *)
+  (* steps; that script does not go through here (MESON, for metis_tac, goes  *)
+  (* too deep on a goal that the kit's fs leaves in another form), so the     *)
+  (* port derives the lemma from dropUntil's length lemmas and                *)
+  (* dropUntilIncl_not_exists                                                 *)
   REPEAT GEN_TAC THEN
   MP_TAC(ISPECL [`P:A->bool`; `l:A list`] LENGTH_dropUntil_leq) THEN
   MP_TAC(ISPECL [`P:A->bool`; `l:A list`; `0`] dropUntil_length_gt_0) THEN
@@ -228,19 +357,40 @@ let chr_eq_ord_o_w8_eq = prove
 
 let takeUntilIncl_length_gt_0 = prove
  (`!P (l:A list) (x:B). EX P l ==> 0 < LENGTH (takeUntilIncl P l)`,
-  BAS6PAUX_LIST_IND_TAC THEN SIMP[EX; takeUntilIncl_def; LENGTH; LT_0]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [RFS[ARITH_LIN_ss; EX];
+    QCASES_ON "(P:A->bool) h" THENL
+     [SIMP[ARITH_LIN_ss; takeUntilIncl_def; NOT_NIL_EQ_LENGTH_NOT_0];
+      SIMP[ARITH_LIN_ss; takeUntilIncl_def] THEN
+      LAST_ASSUM (MP_TAC o SPECL [`t:A list`]) THEN DISCH_TAC THEN RFS[ARITH_LIN_ss]]]);;
 
 let takeUntilIncl_length_leq = prove
  (`!P (l:A list). LENGTH (takeUntilIncl P l) <= LENGTH l`,
-  BAS6PAUX_LIST_IND_TAC THEN SIMP[takeUntilIncl_def; LENGTH] THEN ASM_ARITH_TAC);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [RFS[ARITH_LIN_ss; takeUntilIncl_def];
+    QCASES_ON "(P:A->bool) h" THENL
+     [SIMP[ARITH_LIN_ss; takeUntilIncl_def; NOT_NIL_EQ_LENGTH_NOT_0];
+      SIMP[ARITH_LIN_ss; takeUntilIncl_def] THEN
+      LAST_ASSUM (MP_TAC o SPECL [`t:A list`]) THEN DISCH_TAC THEN RFS[ARITH_LIN_ss]]]);;
 
 let takeUntilIncl_exists_last = prove
  (`!P (l:A list) (x:B). EX P l ==> P (LAST (takeUntilIncl P l))`,
-  BAS6PAUX_LIST_IND_TAC THEN SIMP[EX; takeUntilIncl_def; LAST] THEN
-  DISCH_TAC THEN
-  SUBGOAL_THEN `~(takeUntilIncl P (l:A list) = [])` (fun th -> SIMP[th]) THEN
-  MP_TAC(ISPECL [`P:A->bool`; `l:A list`; `0`] takeUntilIncl_length_gt_0) THEN
-  SIMP[LENGTH_EQ_NIL] THEN ASM_MESON_TAC[LENGTH; LT_REFL]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [RFS[ARITH_LIN_ss; EX];
+    QCASES_ON "(P:A->bool) h" THENL
+     [SIMP[ARITH_LIN_ss; takeUntilIncl_def; NOT_NIL_EQ_LENGTH_NOT_0; LAST_DEF];
+      RFS[ARITH_LIN_ss; takeUntilIncl_def; LAST_DEF; EX] THEN
+      QBY "~(t = [])" (IMP_RES_TAC EXISTS_MEM THEN IMP_RES_TAC NOT_NULL_MEM THEN RFS[ARITH_LIN_ss; NULL_EQ]) THEN
+      CASE_TAC THENL
+       [IMP_RES_TAC takeUntilIncl_length_gt_0 THEN FS[ARITH_LIN_ss; NOT_NIL_EQ_LENGTH_NOT_0];
+        ALL_TAC] THEN
+      LAST_ASSUM (MP_TAC o SPECL [`t:A list`]) THEN DISCH_TAC THEN RFS[ARITH_LIN_ss]]]);;
 
 (* the suffix test of a one-character string is a test of the last          *)
 (* character (HOL4 goes through isStringThere_SEG and SEG1 in each proof)    *)
@@ -266,8 +416,9 @@ let exists_chr_isSuffix = prove
      EX ((=) c) l ==>
      (isSuffix (chr_to_str c) (implode (takeUntilIncl ((=) c) l)) <=>
       ((=) c) (LAST (takeUntilIncl ((=) c) l)))`,
-  (* HOL4: completeInduct_on LENGTH l through isStringThere_SEG, SEG1 and the *)
-  (* elements; here by BAS6PAUX_isSuffix_chr                                *)
+  (* Route difference: HOL4 proves it by completeInduct_on LENGTH l through  *)
+  (* isStringThere_SEG, SEG1 and the elements; the port by                    *)
+  (* BAS6PAUX_isSuffix_chr                                                    *)
   REPEAT STRIP_TAC THEN REWRITE_TAC[BAS6PAUX_isSuffix_chr] THEN
   MP_TAC(ISPECL [`(=) (c:char)`; `l:char list`; `0`] takeUntilIncl_length_gt_0) THEN
   ASM_REWRITE_TAC[] THEN
@@ -277,8 +428,9 @@ let exists_chr_isSuffix = prove
 
 let not_exists_chr_not_isSuffix = prove
  (`!l. 0 < LENGTH l /\ ~EX ((=) c) l ==> ~isSuffix (chr_to_str c) (implode l)`,
-  (* HOL4: completeInduct_on LENGTH l with SEG_CONS and SEG1; here the last *)
-  (* character is a member of l (BAS6PAUX_isSuffix_chr)                      *)
+  (* Route difference: HOL4 proves it by completeInduct_on LENGTH l with     *)
+  (* SEG_CONS and SEG1; the port from the last character, a member of l       *)
+  (* (BAS6PAUX_isSuffix_chr)                                                  *)
   REWRITE_TAC[BAS6PAUX_isSuffix_chr; GSYM LENGTH_EQ_NIL] THEN REPEAT STRIP_TAC THEN
   MP_TAC(ISPECL [`c:char`; `l:char list`] MEM_LAST_NOT_NIL) THEN
   ASM_REWRITE_TAC[GSYM LENGTH_EQ_NIL] THEN
@@ -287,7 +439,15 @@ let not_exists_chr_not_isSuffix = prove
 
 let isSuffix_char_strlen_gt_0 = prove
  (`!(P:B) l. isSuffix (chr_to_str (c:char)) (implode l) ==> 0 < LENGTH l`,
-  SIMP[BAS6PAUX_isSuffix_chr; LT_NZ; LENGTH_EQ_NIL]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH (l:char list)" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [RFS[ARITH_LIN_ss; isSuffix_def; chr_to_str_def];
+    QCASES_ON "((=) (c:char)) h" THENL
+     [SIMP[ARITH_LIN_ss; takeUntilIncl_def; isSuffix_def; chr_to_str_def; NOT_NIL_EQ_LENGTH_NOT_0;
+           isStringThere_SEG];
+      SIMP[ARITH_LIN_ss; takeUntilIncl_def; isSuffix_def; chr_to_str_def; NOT_NIL_EQ_LENGTH_NOT_0;
+           isStringThere_SEG]]]);;
 
 let STRCAT_eq_MAP_n2w_o_ORD_append = prove
  (`APPEND l r =
@@ -324,104 +484,202 @@ let BAS6PAUX_word_ORD_eq = prove
 let exists_eq_o_map = prove
  (`!(P:B) l.
      EX ((=) ((word o ORD) x)) l <=> EX ((=) x) (MAP (CHR o val) (l:byte list))`,
-  GEN_TAC THEN HOL4_INDUCT_TAC THEN FS[EX; MAP; o_THM; BAS6PAUX_word_ORD_eq]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH (l:byte list)" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [RFS[ARITH_LIN_ss; EX];
+    QCASES_ON "((=) (((word:num->byte) o ORD) x)) h" THENL
+     [RFS[ARITH_LIN_ss; EX] THEN DISJ1_TAC THEN ASM_MESON_TAC[CHR_w2n_n2w_ORD_simp; o_THM];
+      RFS[ARITH_LIN_ss; EX] THEN EQ_TAC THENL
+       [STRIP_TAC THEN DISJ2_TAC THEN RFS[ARITH_LIN_ss];
+        STRIP_TAC THEN IMP_RES_TAC chr_eq_ord_o_w8_eq THEN RFS[ARITH_LIN_ss; o_THM]]]]);;
 
 let exists_eq_o_map2 = prove
  (`!(P:B) l.
      EX ((=) ((word o ORD) x)) (MAP ((word:num->byte) o ORD) l) <=> EX ((=) x) (l:char list)`,
-  GEN_TAC THEN HOL4_INDUCT_TAC THEN
-  FS[EX; MAP; o_THM; BAS6PAUX_word_ORD_eq; CHR_w2n_n2w_ORD_simp]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH (l:char list)" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [RFS[ARITH_LIN_ss; EX];
+    QCASES_ON "((=) (x:char)) h" THENL
+     [RFS[ARITH_LIN_ss; EX] THEN DISJ1_TAC THEN ASM_MESON_TAC[CHR_w2n_n2w_ORD_simp; o_THM];
+      RFS[ARITH_LIN_ss; EX] THEN EQ_TAC THENL
+       [(* HOL4: Cases_on `x` \\ Cases_on `h` \\ fs [] (HOL4's characters are CHR n  *)
+        (* with n < 256); here ORD_BOUND, MOD_LT and ORD_11                    *)
+        STRIP_TAC THEN RFS[ARITH_LIN_ss; ORD_BOUND; MOD_LT; ORD_11];
+        STRIP_TAC THEN DISJ2_TAC THEN RFS[ARITH_LIN_ss]]]]);;
 
 let map_w82c_takeUntilIncl_eq_takeUntilIncl_map_c2w8 = prove
  (`!(P:B) l.
      takeUntilIncl ((=) c) (MAP (CHR o val) (l:byte list)) =
      MAP (CHR o (val:byte->num))
        (takeUntilIncl ((=) (((word:num->byte) o ORD) c)) (l:byte list))`,
-  GEN_TAC THEN HOL4_INDUCT_TAC THEN REPEAT GEN_TAC THEN
-  SIMP[takeUntilIncl_def; MAP; o_THM; BAS6PAUX_word_ORD_eq] THEN
-  COND_CASES_TAC THEN SIMP[MAP; o_THM]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH (l:byte list)" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [RFS[ARITH_LIN_ss; takeUntilIncl_def];
+    QCASES_ON "c = CHR (val (h:byte))" THENL
+     [RFS[ARITH_LIN_ss; takeUntilIncl_def];
+      RFS[ARITH_LIN_ss; takeUntilIncl_def] THEN
+      IMP_RES_TAC chr_neq_ord_o_w8_neq THEN RFS[ARITH_LIN_ss; o_THM]]]);;
 
 let map_w82c_takeUntilIncl_eq_takeUntilIncl_map_c2w8_2 = prove
  (`!(P:B) l.
      takeUntilIncl ((=) c) (l:char list) =
      MAP (CHR o (val:byte->num))
        (takeUntilIncl ((=) (((word:num->byte) o ORD) c)) (MAP ((word:num->byte) o ORD) l))`,
-  GEN_TAC THEN HOL4_INDUCT_TAC THEN REPEAT GEN_TAC THEN
-  SIMP[takeUntilIncl_def; MAP; o_THM; BAS6PAUX_word_ORD_eq; CHR_w2n_n2w_ORD_simp] THEN
-  COND_CASES_TAC THEN SIMP[MAP; o_THM; CHR_w2n_n2w_ORD_simp]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH (l:char list)" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [RFS[ARITH_LIN_ss; takeUntilIncl_def];
+    QCASES_ON "c = h" THENL
+     [RFS[ARITH_LIN_ss; takeUntilIncl_def];
+      RFS[ARITH_LIN_ss; takeUntilIncl_def] THEN
+      IMP_RES_TAC chr_neq_ord_o_w8_neq THEN RFS[ARITH_LIN_ss; o_THM]]]);;
 
 let map_w82c_dropUntilIncl_eq_dropUntilIncl_map_c2w8 = prove
  (`!(P:B) l.
      dropUntilIncl ((=) c) (MAP (CHR o val) (l:byte list)) =
      MAP (CHR o (val:byte->num))
        (dropUntilIncl ((=) (((word:num->byte) o ORD) c)) (l:byte list))`,
-  GEN_TAC THEN REWRITE_TAC[dropUntilIncl_def] THEN HOL4_INDUCT_TAC THEN REPEAT GEN_TAC THEN
-  SIMP[dropUntil_def; MAP; o_THM; BAS6PAUX_word_ORD_eq] THEN
-  COND_CASES_TAC THEN SIMP[MAP; o_THM; DROP_DEF] THEN
-  CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[DROP_0]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH (l:byte list)" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [RFS[ARITH_LIN_ss; dropUntilIncl_def; dropUntil_def];
+    QCASES_ON "c = CHR (val (h:byte))" THENL
+     [RFS[ARITH_LIN_ss; dropUntilIncl_def; dropUntil_def];
+      RFS[ARITH_LIN_ss; dropUntilIncl_def; dropUntil_def] THEN
+      IMP_RES_TAC chr_neq_ord_o_w8_neq THEN RFS[ARITH_LIN_ss; o_THM]]]);;
 
 let map_w82c_dropUntilIncl_eq_dropUntilIncl_map_c2w8_2 = prove
  (`!(P:B) l.
      dropUntilIncl ((=) c) (l:char list) =
      MAP (CHR o (val:byte->num))
        (dropUntilIncl ((=) (((word:num->byte) o ORD) c)) (MAP ((word:num->byte) o ORD) l))`,
-  GEN_TAC THEN REWRITE_TAC[dropUntilIncl_def] THEN HOL4_INDUCT_TAC THEN REPEAT GEN_TAC THEN
-  SIMP[dropUntil_def; MAP; o_THM; BAS6PAUX_word_ORD_eq; CHR_w2n_n2w_ORD_simp] THEN
-  COND_CASES_TAC THEN SIMP[MAP; o_THM; DROP_DEF] THEN
-  CONV_TAC NUM_REDUCE_CONV THEN
-  REWRITE_TAC[DROP_0; MAP_MAP_o; GSYM o_ASSOC; CHR_w2n_n2w_ORD; MAP_I; I_THM]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH (l:char list)" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [RFS[ARITH_LIN_ss; dropUntilIncl_def; dropUntil_def];
+    QCASES_ON "c = h" THENL
+     [RFS[ARITH_LIN_ss; dropUntilIncl_def; dropUntil_def] THEN
+      RFS[ARITH_LIN_ss; MAP_MAP_o; CHR_w2n_n2w_ORD];
+      RFS[ARITH_LIN_ss; dropUntilIncl_def; dropUntil_def] THEN
+      IMP_RES_TAC chr_neq_ord_o_w8_neq THEN RFS[ARITH_LIN_ss; o_THM]]]);;
 
 let takeUntilIncl_exists = prove
  (`!P (l:A list) (x:B). EX P l ==> EX P (takeUntilIncl P l)`,
-  BAS6PAUX_LIST_IND_TAC THEN SIMP[EX; takeUntilIncl_def]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [RFS[ARITH_LIN_ss; EX];
+    QCASES_ON "(P:A->bool) h" THENL
+     [SIMP[ARITH_LIN_ss; takeUntilIncl_def; NOT_NIL_EQ_LENGTH_NOT_0];
+      RFS[ARITH_LIN_ss; takeUntilIncl_def; EX]]]);;
 
 let takeUntilIncl_append_exists_l = prove
  (`!P (l:A list) (x:B). EX P l ==> takeUntilIncl P (APPEND l r) = takeUntilIncl P l`,
-  BAS6PAUX_LIST_IND_TAC THEN SIMP[EX; takeUntilIncl_def; APPEND]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [RFS[ARITH_LIN_ss; EX];
+    SIMP[ARITH_LIN_ss; APPEND_EQ_CONS] THEN
+    QCASES_ON "(P:A->bool) h" THENL
+     [SIMP[ARITH_LIN_ss; takeUntilIncl_def; NOT_NIL_EQ_LENGTH_NOT_0];
+      RFS[ARITH_LIN_ss; takeUntilIncl_def; EX]]]);;
 
 let takeUntil_append_exists_l = prove
  (`!P (l:A list) (x:B). EX P l ==> takeUntil P (APPEND l r) = takeUntil P l`,
-  BAS6PAUX_LIST_IND_TAC THEN SIMP[EX; takeUntil_def; APPEND]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [RFS[ARITH_LIN_ss; EX];
+    SIMP[ARITH_LIN_ss; APPEND_EQ_CONS] THEN
+    QCASES_ON "(P:A->bool) h" THENL
+     [SIMP[ARITH_LIN_ss; takeUntil_def; NOT_NIL_EQ_LENGTH_NOT_0];
+      SIMP[ARITH_LIN_ss; takeUntil_def; EX] THEN
+      LAST_ASSUM (MP_TAC o SPECL [`t:A list`]) THEN DISCH_TAC THEN RFS[ARITH_LIN_ss]]]);;
 
 let takeUntil_append_not_exists_l = prove
  (`!P (l:A list) (x:B). ~EX P l ==> takeUntil P (APPEND l r) = APPEND l (takeUntil P r)`,
-  BAS6PAUX_LIST_IND_TAC THEN FS[EX; takeUntil_def; APPEND]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [RFS[ARITH_LIN_ss; EX];
+    QCASES_ON "(P:A->bool) h" THENL
+     [RFS[ARITH_LIN_ss; ALL];
+      SIMP[ARITH_LIN_ss; takeUntil_def] THEN
+      LAST_ASSUM (MP_TAC o SPECL [`t:A list`]) THEN DISCH_TAC THEN RFS[ARITH_LIN_ss]]]);;
 
 let takeUntilIncl_append_not_exists_l = prove
  (`!P (l:A list) (x:B).
      ~EX P l ==> takeUntilIncl P (APPEND l r) = APPEND l (takeUntilIncl P r)`,
-  BAS6PAUX_LIST_IND_TAC THEN FS[EX; takeUntilIncl_def; APPEND]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [RFS[ARITH_LIN_ss; EX];
+    QCASES_ON "(P:A->bool) h" THENL
+     [RFS[ARITH_LIN_ss; ALL];
+      SIMP[ARITH_LIN_ss; takeUntilIncl_def] THEN
+      LAST_ASSUM (MP_TAC o SPECL [`t:A list`]) THEN DISCH_TAC THEN RFS[ARITH_LIN_ss]]]);;
 
 let dropUntilIncl_append_exists_l = prove
  (`!P (l:A list) (x:B).
      EX P l ==> dropUntilIncl P (APPEND l r) = APPEND (dropUntilIncl P l) r`,
-  REWRITE_TAC[dropUntilIncl_def] THEN
-  BAS6PAUX_LIST_IND_TAC THEN SIMP[EX; dropUntil_def; APPEND] THEN
-  SIMP[DROP_DEF] THEN CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[DROP_0]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [RFS[ARITH_LIN_ss; EX];
+    QCASES_ON "(P:A->bool) h" THENL
+     [RFS[ARITH_LIN_ss; dropUntil_def; dropUntilIncl_def];
+      RFS[ARITH_LIN_ss; dropUntilIncl_def; dropUntil_def]]]);;
 
 let dropUntilIncl_append_not_exists_l = prove
  (`!P (l:A list) (x:B).
      ~EX P l ==> dropUntilIncl P (APPEND l r) = dropUntilIncl P r`,
-  REWRITE_TAC[dropUntilIncl_def] THEN
-  BAS6PAUX_LIST_IND_TAC THEN FS[EX; dropUntil_def; APPEND]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [RFS[ARITH_LIN_ss; EX];
+    QCASES_ON "(P:A->bool) h" THENL
+     [RFS[ARITH_LIN_ss; dropUntil_def; dropUntilIncl_def];
+      RFS[ARITH_LIN_ss; dropUntilIncl_def; dropUntil_def]]]);;
 
 let LENGTH_dropUntil_takeUntilIncl2 = prove
  (`!P (l:A list) (x:B).
      EX P l ==> SUC (LENGTH l) = LENGTH (dropUntil P l) + LENGTH (takeUntilIncl P l)`,
-  BAS6PAUX_LIST_IND_TAC THEN SIMP[EX; dropUntil_def; takeUntilIncl_def; LENGTH] THEN
-  ARITH_TAC);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [RFS[ARITH_LIN_ss; ALL];
+    QCASES_ON "(P:A->bool) h" THENL
+     [SIMP[ARITH_LIN_ss; dropUntil_def; takeUntilIncl_def];
+      SIMP[ARITH_LIN_ss; dropUntil_def; takeUntilIncl_def] THEN
+      RFS[ARITH_LIN_ss; GSYM SUC_ADD_SYM; SUC_ONE_ADD; GSYM LENGTH_takeUntil_takeUntilIncl]]]);;
 
 let LENGTH_dropUntilIncl_takeUntilIncl = prove
  (`!P (l:A list). LENGTH l = LENGTH (dropUntilIncl P l) + LENGTH (takeUntilIncl P l)`,
-  (* HOL4: the case EX P l by completeInduct_on LENGTH l, the other by the   *)
-  (* not_exists lemmas; here one induction                                  *)
-  REWRITE_TAC[dropUntilIncl_def] THEN
-  BAS6PAUX_LIST_IND_TAC THEN SIMP[dropUntil_def; takeUntilIncl_def; LENGTH; LENGTH_DROP] THEN
-  POP_ASSUM MP_TAC THEN REWRITE_TAC[LENGTH_DROP] THEN ARITH_TAC);;
+  QBY "!P (l:A list). EX P l ==> LENGTH l = LENGTH (dropUntilIncl P l) + LENGTH (takeUntilIncl P l)"
+    (STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+     REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+     QCASES_ON "l" THENL
+      [SIMP[ARITH_LIN_ss; dropUntil_def; dropUntilIncl_def; takeUntilIncl_def];
+       QCASES_ON "(P:A->bool) h" THENL
+        [SIMP[ARITH_LIN_ss; dropUntil_def; dropUntilIncl_def; takeUntilIncl_def];
+         SIMP[ARITH_LIN_ss; dropUntil_def; dropUntilIncl_def; takeUntilIncl_def] THEN
+         RFS[ARITH_LIN_ss; GSYM SUC_ADD_SYM; SUC_ONE_ADD; GSYM LENGTH_takeUntil_takeUntilIncl] THEN
+         RFS[ARITH_LIN_ss; dropUntilIncl_def]]]) THEN
+  REPEAT STRIP_TAC THEN REVERSE_TAC (QCASES_ON "EX (P:A->bool) l") THENL
+   [RFS[ARITH_LIN_ss; dropUntilIncl_not_exists; takeUntilIncl_not_exists]; ALL_TAC] THEN
+  LAST_ASSUM (MP_TAC o SPECL [`P:A->bool`; `l:A list`]) THEN STRIP_TAC THEN RFS[ARITH_LIN_ss]);;
 
 let LENGTH_dropUntilIncl_dropUntil = prove
  (`!P (ls:A list). LENGTH (dropUntilIncl P ls) = LENGTH (dropUntil P ls) - 1`,
-  SIMP[dropUntilIncl_def; LENGTH_DROP]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH ls" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "ls" THENL [RFS[ARITH_LIN_ss; dropUntilIncl_def; dropUntil_def]; ALL_TAC] THEN
+  QCASES_ON "(P:A->bool) h" THENL
+   [RFS[ARITH_LIN_ss; dropUntilIncl_def; dropUntil_def];
+    RFS[ARITH_LIN_ss; dropUntilIncl_def; dropUntil_def]]);;
 
 (* HOL4: LENGTH extra + STRLEN l + (if NULL r then 0 else 1) is             *)
 (* (LENGTH extra + STRLEN l) + ..; extra is polymorphic, as in HOL4         *)
@@ -452,8 +710,11 @@ let gen_inputLine_def = cake_def
 
 let SPLITP_takeUntil_dropUntil = prove
  (`!P (ls:A list). SPLITP P ls = (takeUntil P ls, dropUntil P ls)`,
-  GEN_TAC THEN HOL4_INDUCT_TAC THEN REPEAT GEN_TAC THEN
-  SIMP[SPLITP_DEF; takeUntil_def; dropUntil_def] THEN COND_CASES_TAC THEN SIMP[]);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH ls" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "ls" THENL [RFS[ARITH_LIN_ss; SPLITP_DEF; takeUntil_def; dropUntil_def]; ALL_TAC] THEN
+  QCASES_ON "(P:A->bool) h" THENL [RFS[ARITH_LIN_ss; SPLITP_DEF; takeUntil_def; dropUntil_def]; ALL_TAC] THEN
+  RFS[ARITH_LIN_ss; SPLITP_DEF; takeUntil_def; dropUntil_def]);;
 
 let LENGTH_dropUntil = prove
  (`!P (ls:A list).
@@ -497,11 +758,23 @@ let BAS6PAUX_dropUntil_DROP = prove
 let SPLITP_takeUntil = prove
  (`!l. SPLITP ((=) (CHR 10)) l =
        (takeUntil ((=) (CHR 10)) l, DROP (LENGTH (takeUntil ((=) (CHR 10)) l)) l)`,
-  REWRITE_TAC[SPLITP_takeUntil_dropUntil; GSYM BAS6PAUX_dropUntil_DROP]);;
+  COMPLETE_INDUCT_ON "LENGTH (l:char list)" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [RFS[ARITH_LIN_ss; SPLITP_DEF; takeUntil_def];
+    QCASES_ON "h = CHR 10" THENL
+     [RFS[ARITH_LIN_ss; SPLITP_DEF; takeUntil_def];
+      RFS[ARITH_LIN_ss; SPLITP_DEF; takeUntil_def]]]);;
 
 let LENGTH_takeUntil = prove
  (`!P (l:A list). LENGTH (takeUntil P l) <= LENGTH l`,
-  BAS6PAUX_LIST_IND_TAC THEN SIMP[takeUntil_def; LENGTH] THEN ASM_ARITH_TAC);;
+  STRIP_TAC THEN COMPLETE_INDUCT_ON "LENGTH l" THEN
+  REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
+  QCASES_ON "l" THENL
+   [RFS[ARITH_LIN_ss; takeUntil_def];
+    RFS[ARITH_LIN_ss; takeUntil_def] THEN
+    CASE_TAC THENL [RFS[ARITH_LIN_ss]; ALL_TAC] THEN
+    RFS[ARITH_LIN_ss; LENGTH]]);;
 
 (* FIELDS by takeUntil and dropUntil: the first field and the rest         *)
 let BAS6PAUX_FIELDS_EX = prove
@@ -523,8 +796,8 @@ let FIELDS_takeUntil = prove
        FIELDS ((=) (CHR 10)) l =
        CONS (takeUntil ((=) (CHR 10)) l)
             (FIELDS ((=) (CHR 10)) (TL (DROP (LENGTH (takeUntil ((=) (CHR 10)) l)) l)))`,
-  (* HOL4: completeInduct_on LENGTH l with FIELDS_def and SPLITP_takeUntil;  *)
-  (* here BAS6PAUX_FIELDS_EX                                                 *)
+  (* Route difference: HOL4 proves it by completeInduct_on LENGTH l with     *)
+  (* FIELDS_def and SPLITP_takeUntil; the port by BAS6PAUX_FIELDS_EX          *)
   REWRITE_TAC[GSYM LENGTH_takeUntil_exists; GSYM BAS6PAUX_dropUntil_DROP] THEN
   REPEAT STRIP_TAC THEN GEN_REWRITE_TAC LAND_CONV [BAS6PAUX_FIELDS_EX] THEN
   ASM_REWRITE_TAC[]);;
@@ -589,8 +862,9 @@ let splitlines_append_exists_l = prove
        splitlines (APPEND l r) =
        CONS (takeUntil ((=) (CHR 10)) l)
             (splitlines (APPEND (TL (DROP (LENGTH (takeUntil ((=) (CHR 10)) l)) l)) r))`,
-  (* HOL4: completeInduct_on LENGTH (splitlines (l ++ r)) and the cases of l; *)
-  (* here the first line of l ++ r is the first line of l                   *)
+  (* Route difference: HOL4 proves it by completeInduct_on                   *)
+  (* LENGTH (splitlines (l ++ r)) and the cases of l; the port from the first *)
+  (* line of l ++ r, the first line of l                                      *)
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `EX ((=) (CHR 10)) (APPEND l r)` ASSUME_TAC THENL
    [ASM_REWRITE_TAC[EXISTS_APPEND]; ALL_TAC] THEN
@@ -609,6 +883,9 @@ let splitlines_append_exists_r = prove
        splitlines (APPEND l r) =
        CONS (APPEND l (takeUntil ((=) (CHR 10)) r))
             (splitlines (TL (DROP (LENGTH (takeUntil ((=) (CHR 10)) r)) r)))`,
+  (* Route difference: HOL4 proves it by completeInduct_on                   *)
+  (* LENGTH (splitlines (l ++ r)) and the cases of r; the port from the first *)
+  (* line of l ++ r, l followed by the first line of r                        *)
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `EX ((=) (CHR 10)) (APPEND l r)` ASSUME_TAC THENL
    [ASM_REWRITE_TAC[EXISTS_APPEND]; ALL_TAC] THEN

@@ -114,9 +114,7 @@ let prog_SNOC_semantics_dec_list = prove
   GVS[evaluate_dec_list_with_clock_def] THEN
   QPAT_X_ASSUM "_ = (_,_)" MP_TAC THEN
   DXRULE evaluate_dec_list_set_clock THEN
-  (* HOL4's drule gives !ck. _ ==> ?ck1. _ (its MP_GENEQ_CANON moves the forall *)
-  (* to the front), as the kit's DRULE does; the REWRITE_RULE then changes none *)
-  DISCH_THEN (QSPEC_THEN "k" ASSUME_TAC o REWRITE_RULE[RIGHT_IMP_FORALL_THM]) THEN GVS[] THEN
+  DISCH_THEN (QSPEC_THEN "k" ASSUME_TAC) THEN GVS[] THEN
   RENAME_TAC ["evaluate_dec_list (state_clock_fupd (combin_K ck5) st1) _ _ = (_,Rval env2)"] THEN
   PAIRARG_TAC THEN GVS[] THEN
   STRIP_TAC THEN GVS[] THEN
@@ -226,8 +224,7 @@ let call_main_thm2_ffidiv = prove
       SIMP[nsLookup_merge_env] THEN
       FS[ml_lookup_var_def; evaluate_ck_def] THEN
       QREFINE_TAC "SUC k" THEN FS[] THEN
-      (* HOL4's simp has SUC_SUB1 *)
-      SIMP[dec_clock_def; SUC_SUB1] THEN
+      SIMP[dec_clock_def] THEN
       QEXISTS_TAC "ck" THEN SIMP[];
       ALL_TAC] THEN
     CONJ_TAC THENL [ASM_METIS_TAC[]; ALL_TAC] THEN

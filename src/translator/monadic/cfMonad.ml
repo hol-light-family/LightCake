@@ -13,6 +13,8 @@
 (* (names.tsv).  The SML functions of the HOL4 script (dest_pure_fact,        *)
 (* PURE_FACTS_FIRST_CONV, EXTRACT_PURE_FACTS_CONV, EXTRACT_PURE_FACTS_TAC,    *)
 (* copies of ml_monadStoreLib's) are not used by its proofs and not ported.  *)
+(* The file uses HOL4's case names (cake_hol4_case_names () after the needs *)
+(* lines: q and r for a pair, as in HOL4).                                   *)
 (* ========================================================================= *)
 
 needs "translator/monadic/ml_monad_translatorBase.ml";;
@@ -29,6 +31,7 @@ needs "translator/ml_prog.ml";;
 needs "characteristic/cfTacticsBaseLib.ml";;
 
 type_invention_error := true;;
+cake_hol4_case_names ();;
 
 (* HOL4 [local] *)
 let REFS_PRED_lemma = prove
@@ -135,7 +138,7 @@ let ArrowP_MONAD_to_app = prove
   ASM_EXISTS_TAC THEN FS[] THEN
   (* HOL4: Cases_on `res3` \\ Cases_on `f x refs` \\ Cases_on `q` \\ fs [MONAD_def],  *)
   (* with HOL4's names e, q, r; the exc value is b in both cases; HOL4's fs is RFS   *)
-  NAMED_CASES_ON "res3" ["a"; "e"] THEN NAMED_CASES_ON "f x refs" ["q r"] THEN
+  NAMED_CASES_ON "res3" ["a"; "e"] THEN QCASES_ON "f x refs" THEN
   NAMED_CASES_ON "q" ["b"; "b"] THEN RFS[MONAD_def] THEN
   TRY (QCASES_ON "e" THEN FS[]) THEN
   IMP_RES_TAC evaluate_sing THEN RVEQ_TAC THEN FS[] THEN
@@ -183,7 +186,7 @@ let ArrowP_MONAD_EqSt_to_app = prove
   ASM_EXISTS_TAC THEN FS[] THEN
   (* HOL4: Cases_on `res3` \\ Cases_on `f x refs` \\ Cases_on `q` \\ fs [MONAD_def],  *)
   (* with HOL4's names e, q, r; the exc value is b in both cases; HOL4's fs is RFS   *)
-  NAMED_CASES_ON "res3" ["a"; "e"] THEN NAMED_CASES_ON "f x refs" ["q r"] THEN
+  NAMED_CASES_ON "res3" ["a"; "e"] THEN QCASES_ON "f x refs" THEN
   NAMED_CASES_ON "q" ["b"; "b"] THEN RFS[MONAD_def] THEN
   TRY (QCASES_ON "e" THEN FS[]) THEN
   IMP_RES_TAC evaluate_sing THEN RVEQ_TAC THEN FS[] THEN
@@ -375,13 +378,9 @@ let EvalM_from_app_unit_gen = prove
   SIMP[MONAD_def] THEN
   FIRST_X_ASSUM (QSPECL_THEN ["st"] STRIP_ASSUME_TAC) THEN FS[] THEN
   FIRST_ASSUM DRULE THEN
-  (* HOL4 reverses xv ret new_s (RESORT_FORALL_CONV rev), its fs eliminates ret   *)
-  (* and new_s and rpt (disch_then drule) below meets UNIT_TYPE () xv first; the  *)
-  (* kit's FS keeps the equations of ret and new_s under the antecedent           *)
-  (* UNIT_TYPE one xv, so that antecedent is discharged first, as the gen proof   *)
-  (* does with ARG_TYPE x xv                                                       *)
-  DISCH_THEN DRULE THEN
-  DISCH_THEN (MP_TAC o CONV_RULE (REWR_CONV SWAP_FORALL_THM)) THEN
+  (* HOL4: RESORT_FORALL_CONV rev, here of the three variables xv ret new_s *)
+  DISCH_THEN (MP_TAC o CONV_RULE (REWR_CONV SWAP_FORALL_THM THENC
+    BINDER_CONV (REWR_CONV SWAP_FORALL_THM) THENC REWR_CONV SWAP_FORALL_THM)) THEN
   FS[REFS_PRED_def; STAR_def] THEN
   (* HOL4 abbreviates s.refs ++ refs' as rss for this subgoal only *)
   QSUBGOAL "?hk. SPLIT (st2heap p (state_refs_fupd (combin_K (APPEND (state_refs s) refs')) s))
@@ -431,9 +430,6 @@ let EvalM_from_app_unit_gen = prove
      FS[IN_DISJOINT; EXTENSION; IN_UNION; IN_DIFF; SPLIT_def] THEN
      ASM_METIS_TAC[]) THEN
   FIRST_X_ASSUM DRULE THEN
-  (* HOL4's fs [UNIT_TYPE_def] above also unwinds xv = Conv NONE [] in the spec; *)
-  (* the kit's FS leaves it, so it is unwound here                              *)
-  DISCH_THEN (MP_TAC o CONV_RULE FORALL_UNWIND_CONV) THEN
   DISCH_THEN DRULE THEN
   DISCH_THEN DRULE THEN
   RW[] THEN

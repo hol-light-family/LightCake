@@ -157,8 +157,8 @@ let two_byte_sum = prove
 
 let LESS_LENGTH_EXISTS = prove
  (`!(xs:A list) n. n < LENGTH xs ==> ?ys y ts. xs = APPEND ys (CONS y ts) /\ LENGTH ys = n`,
-  (* HOL4's simp has ARITH_ss (n < 0); its Cases_on n needs the GEN_TAC *)
-  HOL4_INDUCT_TAC THEN FS[ARITH_ss] THEN GEN_TAC THEN QCASES_ON "n" THEN
+  (* HOL4's simp has ARITH_ss (n < 0) *)
+  HOL4_INDUCT_TAC THEN FS[ARITH_ss] THEN QCASES_ON "n" THEN
   FS[ARITH_ss] THEN RW[] THEN RES_TAC THEN FS[] THEN RVEQ_TAC THEN FS[] THEN
   QEXISTS_TAC "CONS h ys" THEN FS[]);;
 
@@ -291,7 +291,8 @@ let CommandLine_cloop_spec = prove
 let _ = cf_save_spec "CommandLineProof" "CommandLine_cloop_spec" CommandLine_cloop_spec;;
 
 (* HOL4 lines 215-263, step by step; fs [EVAL (REPLICATE 2 x)] is            *)
-(* REWRITE_TAC with REPLICATE (the kit has no EVAL).                         *)
+(* REWRITE_TAC with REPLICATE (HOL4's EVAL steps are rewritings with the     *)
+(* definitions involved here).                                               *)
 let CommandLine_cline_spec = prove
  (`UNIT_TYPE u uv ==>
    cfApp_app (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list))
@@ -346,9 +347,7 @@ let _ = cf_save_spec "CommandLineProof" "CommandLine_cline_spec" CommandLine_cli
 let hd_v_thm = tr_fetch "hd_v_thm";;
 let mlstring_hd_v_thm = INST_TYPE [`:mlstring`,`:A`] hd_v_thm;;
 
-(* HOL4 lines 268-281; ?u. UNIT_TYPE u uv, which HOL4's rw [] \\ fs []       *)
-(* closes (one[simp]: values of type :1 are one, as in the kit's simpset),   *)
-(* is closed from the assumption                                             *)
+(* HOL4 lines 268-281 *)
 let CommandLine_name_spec = prove
  (`UNIT_TYPE u uv ==>
    cfApp_app (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list))
@@ -358,7 +357,7 @@ let CommandLine_name_spec = prove
   REPEAT STRIP_TAC THEN
   xcf_with_def (ml_prog_fetch "CommandLine_name_v_def") THEN
   xlet "POSTv cs. set_sep_cond (LIST_TYPE STRING_TYPE cl cs) STAR COMMANDLINE cl" THENL
-   [xapp THEN RW[] THEN RFS[ARITH_ss] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [xapp THEN RW[] THEN RFS[ARITH_ss]; ALL_TAC] THEN
   QCASES_ON "cl = []" THENL
    [RFS[ARITH_ss; COMMANDLINE_def] THEN xpull THEN RFS[ARITH_ss; wfcl_def]; ALL_TAC] THEN
   xapp_spec mlstring_hd_v_thm THEN
@@ -373,9 +372,7 @@ let mlstring_tl_v_thm = INST_TYPE [`:mlstring`,`:A`] tl_v_thm;;
 let CommandLineProof_name_def = cake_def
   `CommandLineProof_name one = (\cl:A list. ((M_success (HD cl):(A,B)exc), cl))`;;
 
-(* HOL4 lines 290-300; HOL4's rw [name_def] has FORALL_ONE and one in its   *)
-(* simpset: here FORALL_ONE_THM first, so that the definition's left side   *)
-(* CommandLineProof_name one matches                                         *)
+(* HOL4 lines 290-300 *)
 let EvalM_name = prove
  (`ml_Eval env exp (UNIT_TYPE u) /\
    nsLookup (sem_env_v env) (Long (implode "CommandLine") (Short (implode "name"))) =
@@ -385,12 +382,12 @@ let EvalM_name = prove
      (MONAD STRING_TYPE (exc_ty:B->v->bool) (CommandLineProof_name u))
      (COMMANDLINE, (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list)))`,
   MATCH_MP_TAC EvalM_from_app THEN
-  REWRITE_TAC[FORALL_ONE_THM] THEN RW[CommandLineProof_name_def] THEN
+  RW[CommandLineProof_name_def] THEN
   ASM_MESON_TAC[CommandLine_name_spec]);;
 
-(* HOL4 lines 302-316; ?u. UNIT_TYPE u uv as in CommandLine_name_spec;      *)
-(* HOL4's rw [TL_DEF] needs tl_side_def here too: TL [] is unspecified in   *)
-(* HOL Light, so ListProg's tl_v_thm has the side condition tl_side          *)
+(* HOL4 lines 302-316; HOL4's rw [TL_DEF] needs tl_side_def here too: TL [] *)
+(* is unspecified in HOL Light, so ListProg's tl_v_thm has the side          *)
+(* condition tl_side                                                         *)
 let CommandLine_arguments_spec = prove
  (`UNIT_TYPE u uv ==>
    cfApp_app (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list))
@@ -400,7 +397,7 @@ let CommandLine_arguments_spec = prove
   REPEAT STRIP_TAC THEN
   xcf_with_def (ml_prog_fetch "CommandLine_arguments_v_def") THEN
   xlet "POSTv cs. set_sep_cond (LIST_TYPE STRING_TYPE cl cs) STAR COMMANDLINE cl" THENL
-   [xapp THEN RW[] THEN RFS[ARITH_ss] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [xapp THEN RW[] THEN RFS[ARITH_ss]; ALL_TAC] THEN
   QCASES_ON "cl = []" THENL
    [RFS[ARITH_ss; COMMANDLINE_def] THEN xpull THEN RFS[ARITH_ss; wfcl_def]; ALL_TAC] THEN
   xapp_spec mlstring_tl_v_thm THEN xsimpl THEN cf_instantiate THEN
@@ -411,7 +408,7 @@ let _ = cf_save_spec "CommandLineProof" "CommandLine_arguments_spec" CommandLine
 let CommandLineProof_arguments_def = cake_def
   `CommandLineProof_arguments one = (\cl:A list. ((M_success (TL cl):(A list,B)exc), cl))`;;
 
-(* HOL4 lines 322-332; FORALL_ONE_THM as in EvalM_name *)
+(* HOL4 lines 322-332 *)
 let EvalM_arguments = prove
  (`ml_Eval env exp (UNIT_TYPE u) /\
    nsLookup (sem_env_v env) (Long (implode "CommandLine") (Short (implode "arguments"))) =
@@ -421,7 +418,7 @@ let EvalM_arguments = prove
      (MONAD (LIST_TYPE STRING_TYPE) (exc_ty:B->v->bool) (CommandLineProof_arguments u))
      (COMMANDLINE, (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list)))`,
   MATCH_MP_TAC EvalM_from_app THEN
-  REWRITE_TAC[FORALL_ONE_THM] THEN RW[CommandLineProof_arguments_def] THEN
+  RW[CommandLineProof_arguments_def] THEN
   ASM_MESON_TAC[CommandLine_arguments_spec]);;
 
 (* HOL4: fun prove_hprop_inj_tac thm *)
@@ -435,8 +432,7 @@ let UNIQUE_COMMANDLINE = prove
      (COMMANDLINE cl1 STAR H1) s /\ (COMMANDLINE cl2 STAR H2) s ==> cl2 = cl1`,
   RW[COMMANDLINE_def; cf_IOx_def; cl_ffi_part_def; GSYM STAR_ASSOC] THEN
   IMP_RES_TAC FRAME_UNIQUE_IO THEN
-  (* HOL4's simp proves ?pn. MEM pn l /\ MEM pn l; here EXISTS_OR_THM *)
-  FS[EXISTS_OR_THM] THEN RW[] THEN
+  FS[] THEN RW[] THEN
   ASM_MESON_TAC[clFFI_decode_encode; SOME_11]);;
 
 let COMMANDLINE_HPROP_INJ = prove

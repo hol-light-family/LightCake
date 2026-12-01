@@ -14,13 +14,14 @@
 (* CF theorems: HOL4's statements and HOL4's tactic scripts                  *)
 (* step by step with the CF tools (xcf_with_def, xlet, xlet_auto, xapp,      *)
 (* xapp_spec, xsimpl, xpull, xmatch, xcon, xhandle, xcases, xfun_spec, ...); *)
-(* each proof has HOL4's script in comments beside its steps, and the local  *)
-(* workarounds of the kit's differences from HOL4 have comments in          *)
-(* place.  Conventions as in TextIOProof_p1.ml: HOL4's fs / rw / simp / gvs *)
-(* are RFS / RW / SIMP / GVS with ARITH_LIN_ss, >- and THEN1 are THENL       *)
-(* [t; ALL_TAC], reverse is REVERSE_TAC, HOL4's                              *)
-(* std_preludeTheory.OPTION_TYPE_def is the translator's saved theorem       *)
-(* (tr_fetch), Cases_on a list with HOL4's names NAMED_CASES_ON .. [""; "h t"].*)
+(* each proof has HOL4's script in comments beside its steps, and each      *)
+(* local difference from HOL4's step has a comment in place.  Conventions   *)
+(* as in TextIOProof_p1.ml: HOL4's fs / rw / simp / gvs are RFS / RW /      *)
+(* SIMP / GVS with ARITH_LIN_ss, >- and THEN1 are THENL [t; ALL_TAC],        *)
+(* reverse is REVERSE_TAC, HOL4's std_preludeTheory.OPTION_TYPE_def is the  *)
+(* translator's saved theorem (tr_fetch); HOL4's srw_ss has                  *)
+(* listSimps.LIST_EQ_ss, the kit's opt-in marker LIST_EQ_ss, given in the   *)
+(* lists of the steps that need it.                                          *)
 (* DEVIATION (listed in the README): HOL4's TL is written DROP 1 in         *)
 (* inputLineTokens_spec_lines, inputLineWith_spec_lines_and_terminator,      *)
 (* inputLine_spec_lines_and_terminator, inputLineWith_spec_lines and         *)
@@ -28,6 +29,8 @@
 (* The xapp registry (HOL4's DB): the specs are registered with              *)
 (* cf_save_spec "TextIOProof" NAME, HOL4's [local] ones (inputBuff_spec,     *)
 (* inputAll_aux_spec) with cf_save_local_spec.                               *)
+(*                                                                           *)
+(* The case splits of this file use HOL4's case names (cake_hol4_case_names).*)
 (* ========================================================================= *)
 
 needs "basis/TextIOProof_p5.ml";;
@@ -39,13 +42,9 @@ needs "characteristic/cfLetAutoLib.ml";;
 needs "basis/ListProg.ml";;
 
 type_invention_error := true;;
+cake_hol4_case_names ();;
 
 translation_extends "TextIOProg";;
-
-(* ------------------------------------------------------------------------- *)
-(* The CF proofs of this part use the helpers of p1 (BAS6SAUX_...) and p5    *)
-(* (BAS6TAUX_...) where they apply.                                          *)
-(* ------------------------------------------------------------------------- *)
 
 (* inputLineTokens_spec_lines (HOL4 lines 6958-7016) *)
 (* HOL4's script step by step.  HOL4's fs on ~(a ==> b) splits it            *)
@@ -105,7 +104,7 @@ let inputLineTokens_spec_lines = prove
     (* \\ fs [strcat_def,concat_def]                                          *)
     (* \\ qpat_x_assum `OPTION_TYPE _ _ _` mp_tac \\ EVAL_TAC                *)
     (* \\ fs [] \\ EVAL_TAC                                                    *)
-    NAMED_CASES_ON "text" [""; "h t"] THEN RFS[ARITH_LIN_ss] THEN
+    QCASES_ON "text" THEN RFS[ARITH_LIN_ss] THEN
     RFS[ARITH_LIN_ss; splitlines_at_hd_c0] THEN
     RFS[ARITH_LIN_ss; strcat_def; mlstring_concat_def] THEN
     QPAT_X_ASSUM "OPTION_TYPE _ _ _" MP_TAC THEN
@@ -115,7 +114,7 @@ let inputLineTokens_spec_lines = prove
   (* `EXISTS ($= c0) rest` by (fs [] \\ Cases_on `text` \\ fs [])            *)
   (* \\ drule splitlines_at_takeUntil_exists2 \\ fs []                        *)
   QBY "EX ((=) c0) rest"
-    (RFS[ARITH_LIN_ss] THEN NAMED_CASES_ON "text" [""; "h t"] THEN RFS[ARITH_LIN_ss]) THEN
+    (RFS[ARITH_LIN_ss] THEN QCASES_ON "text" THEN RFS[ARITH_LIN_ss]) THEN
   DRULE splitlines_at_takeUntil_exists2 THEN RFS[ARITH_LIN_ss] THEN
   (* `takeUntil ($= c0) (STRCAT to_read text) = to_read` by                  *)
   (*  (`~EXISTS ($= c0) to_read` by fs [EXISTS_MEM,EVERY_MEM]               *)
@@ -124,16 +123,15 @@ let inputLineTokens_spec_lines = prove
   QBY "takeUntil ((=) c0) (APPEND to_read text) = to_read"
     (QBY "~EX ((=) c0) to_read" (RFS[ARITH_LIN_ss; EXISTS_MEM; EVERY_MEM]) THEN
      DRULE takeUntil_append_not_exists_l THEN RFS[ARITH_LIN_ss] THEN
-     NAMED_CASES_ON "text" [""; "h t"] THEN RFS[ARITH_LIN_ss] THEN SIMP[takeUntil_def]) THEN
+     QCASES_ON "text" THEN RFS[ARITH_LIN_ss] THEN SIMP[takeUntil_def]) THEN
   (* `DROP (SUC (STRLEN to_read)) (STRCAT to_read text) = TL text` by        *)
   (*  (Cases_on `text` \\ fs [] \\ qmatch_goalsub_abbrev_tac `DROP k (xs ++ ys)` *)
   (*   \\ qsuff_tac `k = LENGTH xs` \\ fs [DROP_LENGTH_APPEND]               *)
   (*   \\ unabbrev_all_tac \\ fs []); HOL4's LIST_EQ_ss has the buffer       *)
-  (* to_read ++ h::t as to_read ++ [h] ++ t (p5's BAS6TAUX_APPEND_CONS_SNOC,  *)
-  (* once), which the abbreviation needs (k = LENGTH xs)                     *)
+  (* to_read ++ h::t as to_read ++ [h] ++ t, which the abbreviation needs    *)
+  (* (k = LENGTH xs): LIST_EQ_ss in the fs after the case split              *)
   QBY "DROP (SUC (LENGTH to_read)) (APPEND to_read text) = DROP 1 text"
-    (NAMED_CASES_ON "text" [""; "h t"] THEN RFS[ARITH_LIN_ss] THEN
-     ONCE_REWRITE_TAC[BAS6TAUX_APPEND_CONS_SNOC] THEN
+    (QCASES_ON "text" THEN RFS[ARITH_LIN_ss; LIST_EQ_ss] THEN
      MATCH_GOALSUB_ABBREV_TAC "DROP k (APPEND xs ys)" THEN
      QSUFF_TAC "k = LENGTH xs" THEN RFS[ARITH_LIN_ss; DROP_LENGTH_APPEND] THEN
      UNABBREV_ALL_TAC THEN RFS[ARITH_LIN_ss]) THEN
@@ -149,8 +147,8 @@ let _ = cf_save_spec "TextIOProof" "inputLineTokens_spec_lines" inputLineTokens_
 
 (* inputAllTokens_aux_spec (HOL4 lines 7018-7061) *)
 (* HOL4's script step by step.  HOL4's completeInduct_on is                  *)
-(* BAS6SAUX_COMPLETE_INDUCT_ON (TextIOProof_p1.ml); ListProgTheory's         *)
-(* reverse_v_thm is the translator's saved certificate (tr_fetch).           *)
+(* COMPLETE_INDUCT_ON; ListProgTheory's reverse_v_thm is the translator's    *)
+(* saved certificate (tr_fetch).                                             *)
 (* xlet's DROP 1 lines: HOL4 TL; DROP 1 as TL [] = [] in HOL4:             *)
 (* see the README.                                                           *)
 let inputAllTokens_aux_spec = prove
@@ -168,7 +166,7 @@ let inputAllTokens_aux_spec = prove
             set_sep_cond (LIST_TYPE (LIST_TYPE a)
                             (APPEND (REVERSE acc) (MAP (MAP g o tokens f) lines)) v))`,
   (* gen_tac \\ completeInduct_on `LENGTH lines` \\ rpt strip_tac           *)
-  GEN_TAC THEN BAS6SAUX_COMPLETE_INDUCT_ON "LENGTH (lines:mlstring list)" THEN REPEAT STRIP_TAC THEN
+  GEN_TAC THEN COMPLETE_INDUCT_ON "LENGTH (lines:mlstring list)" THEN REPEAT STRIP_TAC THEN
   (* xcf_with_def TextIO_inputAllTokens_aux_v_def \\ rveq \\ fs [PULL_FORALL] *)
   xcf_with_def (ml_prog_fetch "TextIO_inputAllTokens_aux_v_def") THEN
   RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
@@ -181,7 +179,7 @@ let inputAllTokens_aux_spec = prove
    [xapp_spec inputLineTokens_spec_lines THEN RFS[ARITH_LIN_ss]; ALL_TAC] THEN
   (* Cases_on `lines` \\ fs [std_preludeTheory.OPTION_TYPE_def] \\ rveq     *)
   (* \\ xmatch \\ fs []                                                       *)
-  NAMED_CASES_ON "lines" [""; "h t"] THEN RFS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN
+  QCASES_ON "lines" THEN RFS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN
   RVEQ_TAC THEN xmatch THEN RFS[ARITH_LIN_ss] THENL
    [(* xapp_spec (ListProgTheory.reverse_v_thm |> GEN_ALL |>               *)
     (*   Q.ISPEC `LIST_TYPE (a:'a->v->bool)`)                              *)
@@ -817,12 +815,11 @@ let inputLineWith_spec_lines_and_terminator = prove
   (* THEN1 (Cases_on `text` \\ fs [] \\ fs [splitlines_at_hd_c0]             *)
   (*   \\ fs [strcat_def,concat_def,chr_to_str_def,AllCaseEqs()])            *)
   (* (HOL4's fs closes ?s0. [c0] = explode s0 ++ [c0] with listTheory's      *)
-  (* APPEND_EQ_SELF [simp], which the kit's simpset lacks: p5's              *)
-  (* BAS6TAUX_APPEND_EQ_SELF in the list)                                     *)
+  (* APPEND_EQ_SELF [simp]: here LIST_EQ_ss in the list)                     *)
   QCASES_ON "to_read = []" THEN RFS[ARITH_LIN_ss] THENL
-   [NAMED_CASES_ON "text" [""; "h t"] THEN RFS[ARITH_LIN_ss] THEN
+   [QCASES_ON "text" THEN RFS[ARITH_LIN_ss] THEN
     RFS[ARITH_LIN_ss; splitlines_at_hd_c0] THEN
-    RFS([ARITH_LIN_ss; strcat_def; mlstring_concat_def; chr_to_str_def; BAS6TAUX_APPEND_EQ_SELF] @
+    RFS([ARITH_LIN_ss; strcat_def; mlstring_concat_def; chr_to_str_def; LIST_EQ_ss] @
         all_case_eqs());
     ALL_TAC] THEN
   (* `EXISTS ($= c0) rest` by (fs [] \\ Cases_on `text` \\ fs [])            *)
@@ -832,18 +829,17 @@ let inputLineWith_spec_lines_and_terminator = prove
   (*    \\ drule takeUntil_append_not_exists_l \\ fs []                       *)
   (*    \\ Cases_on `text` \\ fs [] \\ EVAL_TAC)                              *)
   (* \\ `DROP (SUC (STRLEN to_read)) (STRCAT to_read text) = TL text` by      *)
-  (*   (as in inputLineTokens_spec_lines, BAS6TAUX_APPEND_CONS_SNOC first)   *)
+  (*   (as in inputLineTokens_spec_lines, with LIST_EQ_ss)                   *)
   (* \\ fs [] \\ Cases_on `to_read` \\ fs [strcat_def,concat_def,chr_to_str_def] *)
   QBY "EX ((=) c0) rest"
-    (RFS[ARITH_LIN_ss] THEN NAMED_CASES_ON "text" [""; "h t"] THEN RFS[ARITH_LIN_ss]) THEN
+    (RFS[ARITH_LIN_ss] THEN QCASES_ON "text" THEN RFS[ARITH_LIN_ss]) THEN
   DRULE splitlines_at_takeUntil_exists2 THEN RFS[ARITH_LIN_ss] THEN
   QBY "takeUntil ((=) c0) (APPEND to_read text) = to_read"
     (QBY "~EX ((=) c0) to_read" (RFS[ARITH_LIN_ss; EXISTS_MEM; EVERY_MEM]) THEN
      DRULE takeUntil_append_not_exists_l THEN RFS[ARITH_LIN_ss] THEN
-     NAMED_CASES_ON "text" [""; "h t"] THEN RFS[ARITH_LIN_ss] THEN SIMP[takeUntil_def]) THEN
+     QCASES_ON "text" THEN RFS[ARITH_LIN_ss] THEN SIMP[takeUntil_def]) THEN
   QBY "DROP (SUC (LENGTH to_read)) (APPEND to_read text) = DROP 1 text"
-    (NAMED_CASES_ON "text" [""; "h t"] THEN RFS[ARITH_LIN_ss] THEN
-     ONCE_REWRITE_TAC[BAS6TAUX_APPEND_CONS_SNOC] THEN
+    (QCASES_ON "text" THEN RFS[ARITH_LIN_ss; LIST_EQ_ss] THEN
      MATCH_GOALSUB_ABBREV_TAC "DROP k (APPEND xs ys)" THEN
      QSUFF_TAC "k = LENGTH xs" THEN RFS[ARITH_LIN_ss; DROP_LENGTH_APPEND] THEN
      UNABBREV_ALL_TAC THEN RFS[ARITH_LIN_ss]) THEN
@@ -855,8 +851,8 @@ let _ = cf_save_spec "TextIOProof" "inputLineWith_spec_lines_and_terminator" inp
 (* HOL4's script step by step; xapp takes                                     *)
 (* inputLineWith_spec_lines_and_terminator (HOL4's order: before the [local] *)
 (* inputLineWith_spec_STR).  DROP 1 lines: HOL4 TL; DROP 1 as TL [] = [] in *)
-(* HOL4 (see the README).  HOL4's #"\n" is CHR 10; the program's literal     *)
-(* is the ASCII constructor form, so simp[CHAR_def] has CHR_DEF too.        *)
+(* HOL4 (see the README).  HOL4's #"\n" is CHR 10, which the default        *)
+(* simpset puts in the literal form of the program's character.             *)
 let inputLine_spec_lines_and_terminator = prove
  (`cfApp_app (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list))
      TextIO_inputLine_v [is]
@@ -869,7 +865,7 @@ let inputLine_spec_lines_and_terminator = prove
                         !s. oHD lines = SOME s ==> ?s0. s = strcat s0 (chr_to_str (CHR 10))))`,
   (* xcf_with_def TextIO_inputLine_v_def >> xapp >> simp[CHAR_def]           *)
   xcf_with_def (ml_prog_fetch "TextIO_inputLine_v_def") THEN
-  xapp THEN SIMP[ARITH_LIN_ss; ml_CHAR_def; CHR_DEF]);;
+  xapp THEN SIMP[ARITH_LIN_ss; ml_CHAR_def]);;
 let _ = cf_save_spec "TextIOProof" "inputLine_spec_lines_and_terminator" inputLine_spec_lines_and_terminator;;
 
 (* inputLineWith_spec_lines (HOL4 lines 7596-7610) *)
@@ -898,9 +894,8 @@ let inputLineWith_spec_lines = prove
 let _ = cf_save_spec "TextIOProof" "inputLineWith_spec_lines" inputLineWith_spec_lines;;
 
 (* inputLine_spec_lines (HOL4 lines 7612-7623) *)
-(* HOL4's script step by step; simp[CHAR_def] with CHR_DEF                 *)
-(* (the program's literal is the ASCII constructor form).  DROP 1 lines:    *)
-(* HOL4 TL; DROP 1 as TL [] = [] in HOL4 (see the README).                 *)
+(* HOL4's script step by step, as inputLine_spec_lines_and_terminator.     *)
+(* DROP 1 lines: HOL4 TL; DROP 1 as TL [] = [] in HOL4 (see the README).    *)
 let inputLine_spec_lines = prove
  (`cfApp_app (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list))
      TextIO_inputLine_v [is]
@@ -913,7 +908,7 @@ let inputLine_spec_lines = prove
   (* xcf_with_def TextIO_inputLine_v_def >> xapp_spec inputLineWith_spec_lines *)
   (* >> simp[CHAR_def]                                                          *)
   xcf_with_def (ml_prog_fetch "TextIO_inputLine_v_def") THEN
-  xapp_spec inputLineWith_spec_lines THEN SIMP[ARITH_LIN_ss; ml_CHAR_def; CHR_DEF]);;
+  xapp_spec inputLineWith_spec_lines THEN SIMP[ARITH_LIN_ss; ml_CHAR_def]);;
 let _ = cf_save_spec "TextIOProof" "inputLine_spec_lines" inputLine_spec_lines;;
 
 (* inputLines_aux_spec (HOL4 lines 7625-7665) *)
@@ -933,7 +928,7 @@ let inputLines_aux_spec = prove
             set_sep_cond (LIST_TYPE STRING_TYPE (APPEND (REVERSE acc) lines) v))`,
   (* gen_tac \\ completeInduct_on `LENGTH lines` \\ rpt strip_tac           *)
   (* \\ xcf_with_def TextIO_inputLines_aux_v_def \\ rveq \\ fs [PULL_FORALL] *)
-  GEN_TAC THEN BAS6SAUX_COMPLETE_INDUCT_ON "LENGTH (lines:mlstring list)" THEN REPEAT STRIP_TAC THEN
+  GEN_TAC THEN COMPLETE_INDUCT_ON "LENGTH (lines:mlstring list)" THEN REPEAT STRIP_TAC THEN
   xcf_with_def (ml_prog_fetch "TextIO_inputLines_aux_v_def") THEN
   RVEQ_TAC THEN RFS[ARITH_LIN_ss; PULL_FORALL] THEN
   (* xlet `POSTv v. SEP_EXISTS k. STDIO (forwardFD fs fd k) *               *)
@@ -944,7 +939,7 @@ let inputLines_aux_spec = prove
    [xapp_spec inputLineWith_spec_lines THEN GVS[ARITH_LIN_ss]; ALL_TAC] THEN
   (* Cases_on `lines` \\ fs [std_preludeTheory.OPTION_TYPE_def] \\ rveq     *)
   (* \\ xmatch \\ fs []                                                       *)
-  NAMED_CASES_ON "lines" [""; "h t"] THEN RFS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN
+  QCASES_ON "lines" THEN RFS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN
   RVEQ_TAC THEN xmatch THEN RFS[ARITH_LIN_ss] THENL
    [(* xapp_spec (ListProgTheory.reverse_v_thm |> GEN_ALL |>               *)
     (*   Q.ISPEC `STRING_TYPE`)                                             *)
@@ -970,8 +965,6 @@ let _ = cf_save_spec "TextIOProof" "inputLines_aux_spec" inputLines_aux_spec;;
 
 (* inputLines_spec (HOL4 lines 7667-7705) *)
 (* HOL4's script step by step; HOL4's gs is RFS.  HOL4's                    *)
-(* simplifier also uses pair_map_eq [simp] flipped ((a,b) = (I ## (+) x) z): *)
-(* p5's BAS6TAUX_pair_map_eq_flip in the gs list.  HOL4's                    *)
 (* qmatch_assum_rename_tac is RENAME_TAC.  HOL4's PairCases_on `x'` is       *)
 (* PAIR_CASES_ON `x:inode#mode#num`: HOL4 names the descriptor triple x'     *)
 (* (an x is free already), HOL Light's variants (names and types compared)   *)
@@ -1002,7 +995,7 @@ let inputLines_spec = prove
   (* \\ qmatch_assum_rename_tac `get_file_content _ _ = SOME (c,off)`         *)
   (* \\ gs[] \\ rveq \\ simp [GSYM PULL_EXISTS]                               *)
   RFS[ARITH_LIN_ss; TextIOProof_INSTREAM_LINES_def; TextIOProof_INSTREAM_STR_def] THEN xsimpl THEN
-  RW[ARITH_LIN_ss] THEN RFS[ARITH_LIN_ss; lines_of_gen_def; BAS6TAUX_pair_map_eq_flip] THEN
+  RW[ARITH_LIN_ss] THEN RFS[ARITH_LIN_ss; lines_of_gen_def] THEN
   RVEQ_TAC THEN RENAME_TAC ["fsFFI_get_file_content _ _ = SOME (c,off)"] THEN
   RFS[ARITH_LIN_ss] THEN RVEQ_TAC THEN SIMP[ARITH_LIN_ss; GSYM PULL_EXISTS] THEN
   (* conj_tac                                                                 *)
@@ -1176,10 +1169,8 @@ let map_n2w_ord = prove
   REWRITE_TAC[MAP_MAP_o; GSYM o_ASSOC; CHR_w2n_n2w_ORD; MAP_I; I_THM]);;
 
 (* inputBuff_spec (HOL4 lines 7822-7870) *)
-(* HOL4's script step by step.  HOL4's intLib.COOPER_TAC on                  *)
-(* &w - &r = &(w - r): the equation moved to num (INT_EQ_SUB_RADD,           *)
-(* INT_OF_NUM_ADD, INT_OF_NUM_EQ) and ASM_ARITH_TAC (as p2's                 *)
-(* CFT2AUX_COOPER_TAC does for comparisons); HOL4's EQ_IMPLIES is EQ_IMP.    *)
+(* HOL4's script step by step; HOL4's intLib.COOPER_TAC is COOPER_TAC,      *)
+(* EQ_IMPLIES is EQ_IMP.                                                     *)
 let inputBuff_spec = prove
  (`!fd is text fs ne ie.
      cfApp_app (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list))
@@ -1215,8 +1206,7 @@ let inputBuff_spec = prove
   (* \\ xsimpl \\ conj_tac >- gvs [instream_buffered_inv_def] \\ rw []         *)
   QBY "&w - &r = &(w - r):int"
     (GVS[ARITH_LIN_ss; LESS_EQ_EXISTS; instream_buffered_inv_def] THEN
-     REWRITE_TAC[GSYM INT_OF_NUM_ADD] THEN
-     REWRITE_TAC[INT_EQ_SUB_RADD; INT_OF_NUM_ADD; INT_OF_NUM_EQ] THEN ASM_ARITH_TAC) THEN
+     REWRITE_TAC[GSYM INT_OF_NUM_ADD] THEN COOPER_TAC) THEN
   RFS[ARITH_LIN_ss] THEN FIRST_ASSUM (IRULE_AT Any) THEN
   QEXISTS_TAC "bcontent" THEN SIMP[ARITH_LIN_ss] THEN xsimpl THEN
   CONJ_TAC THENL [GVS[ARITH_LIN_ss; instream_buffered_inv_def]; ALL_TAC] THEN RW[ARITH_LIN_ss] THEN
@@ -1233,7 +1223,7 @@ let inputBuff_spec = prove
   QBY "STRING_TYPE (implode active) v_res"
     (POP_ASSUM MP_TAC THEN MATCH_MP_TAC EQ_IMP THEN AP_THM_TAC THEN AP_TERM_TAC THEN
      IMP_RES_TAC map_n2w_ord THEN RFS[ARITH_LIN_ss]) THEN
-  GVS[ARITH_LIN_ss] THEN NAMED_CASES_ON "active" [""; "h t"] THEN GVS[ARITH_LIN_ss]);;
+  GVS[ARITH_LIN_ss] THEN QCASES_ON "active" THEN GVS[ARITH_LIN_ss]);;
 let _ = cf_save_local_spec "TextIOProof" "inputBuff_spec" inputBuff_spec;;
 
 (* inputAll_aux_spec (HOL4 lines 7872-7925) *)
@@ -1241,9 +1231,7 @@ let _ = cf_save_local_spec "TextIOProof" "inputBuff_spec" inputBuff_spec;;
 (* passes ASSUME t (its variables fixed): here IRULE_AT Any o ASSUME o       *)
 (* concl, as IRULE_AT generalises the free variables of a theorem without    *)
 (* hypotheses (the ASSUME_TAC'd instance of INSTREAM_STR_fastForwardFD); AC  *)
-(* STAR_ASSOC STAR_COMM is set_sep's LSORTAUX_STAR_AC; HOL4's simplifier     *)
-(* uses pair_map_eq flipped                                                  *)
-(* (p5's BAS6TAUX_pair_map_eq_flip in the last gvs).                          *)
+(* STAR_ASSOC STAR_COMM is set_sep's LSORTAUX_STAR_AC.                       *)
 let inputAll_aux_spec = prove
  (`!text acc is fd fs ne ie accv.
      LIST_TYPE STRING_TYPE acc accv ==>
@@ -1260,7 +1248,7 @@ let inputAll_aux_spec = prove
   (* \\ qspecl_then [`fd`,`is`,`text`,`fs`,`ne`,`ie`] mp_tac inputBuff_spec  *)
   (* \\ strip_tac                                                              *)
   STRIP_TAC THEN
-  BAS6SAUX_COMPLETE_INDUCT_ON "2 * LENGTH (text:char list) + (if ne then 0 else 1)" THEN
+  COMPLETE_INDUCT_ON "2 * LENGTH (text:char list) + (if ne then 0 else 1)" THEN
   REPEAT STRIP_TAC THEN GVS[ARITH_LIN_ss; PULL_FORALL] THEN
   xcf_with_def (ml_prog_fetch "TextIO_inputAll_aux_v_def") THEN
   QSPECL_THEN ["fd"; "is"; "text"; "fs"; "ne"; "ie"] MP_TAC inputBuff_spec THEN STRIP_TAC THEN
@@ -1296,7 +1284,7 @@ let inputAll_aux_spec = prove
     RFS[ARITH_LIN_ss; LSORTAUX_STAR_AC] THEN
     POP_ASSUM (IRULE_AT Any o ASSUME o concl) THEN
     SIMP[ARITH_LIN_ss; TextIOProof_INSTREAM_STR'_def; TextIOProof_INSTREAM_STR_def] THEN
-    xpull THEN xsimpl THEN GVS[ARITH_LIN_ss; BAS6TAUX_pair_map_eq_flip];
+    xpull THEN xsimpl THEN GVS[ARITH_LIN_ss];
     ALL_TAC] THEN
   (* simp [Once INSTREAM_STR'_get_file_content] \\ xpull \\ xapp \\ xsimpl    *)
   (* \\ qexistsl [`emp`,`ys`,`T`,`F`,`forwardFD fs fd nr`,`fd`,                *)
@@ -1613,9 +1601,7 @@ let _ = cf_save_spec "TextIOProof" "fold_lines_loop_thm" fold_lines_loop_thm;;
 (* foldChars_SOME (HOL4 lines 8156-8228) *)
 (* HOL4's script step by step.  HOL4's SIMP_RULE std_ss []                  *)
 (* evaluates 256 ** 8 (std_ss has numSimps.REDUCE_ss) as the assumption has *)
-(* it; HOL4's fs uses MEM, here IN set_of_list (IN_SET_OF_LIST); drule's     *)
-(* antecedents are curried here: REWRITE_RULE[IMP_IMP] before HOL4's         *)
-(* impl_tac (ANTS_TAC); metis_tac is ASM_MESON_TAC.                          *)
+(* it; metis_tac is ASM_MESON_TAC.                                           *)
 let foldChars_SOME = prove
  (`(ml_CHAR --> a --> a) f fv /\ (a:A->v->bool) x xv /\
    OPTION_TYPE FILENAME (SOME s) fnv /\
@@ -1651,7 +1637,7 @@ let foldChars_SOME = prove
       FIRST_ASSUM (IRULE_AT Any) THEN RFS[ARITH_LIN_ss] THEN
       RFS([ARITH_LIN_ss; file_content_def; inFS_fname_def] @ all_case_eqs()) THEN
       RFS[ARITH_LIN_ss; consistentFS_def] THEN RES_TAC THEN
-      RFS[ARITH_LIN_ss; MEM_MAP; ALOOKUP_NONE; IN_SET_OF_LIST] THEN ASM_MESON_TAC[];
+      RFS[ARITH_LIN_ss; MEM_MAP; ALOOKUP_NONE] THEN ASM_MESON_TAC[];
       ALL_TAC] THEN
     GVS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN xmatch THEN xcon THEN xsimpl;
     ALL_TAC] THEN
@@ -1694,7 +1680,7 @@ let foldChars_SOME = prove
   (*   \\ imp_res_tac fsFFIPropsTheory.nextFD_leX \\ fs []                       *)
   (*   \\ imp_res_tac fsFFIPropsTheory.STD_streams_nextFD \\ fs [])              *)
   LAST_X_ASSUM DRULE THEN
-  DISCH_THEN (QSPECL_THEN ["forwardFD fs1 (fsFFI_nextFD fs) k"; "[]"] (MP_TAC o REWRITE_RULE[IMP_IMP])) THEN
+  DISCH_THEN (QSPECL_THEN ["forwardFD fs1 (fsFFI_nextFD fs) k"; "[]"] MP_TAC) THEN
   ANTS_TAC THENL
    [RFS[ARITH_LIN_ss; ABBR "fs1"; validFileFD_forwardFD] THEN
     IRULE_AT Any validFileFD_nextFD THEN RFS[ARITH_LIN_ss] THEN
@@ -1798,7 +1784,7 @@ let foldLines_SOME = prove
       FIRST_ASSUM (IRULE_AT Any) THEN RFS[ARITH_LIN_ss] THEN
       RFS([ARITH_LIN_ss; file_content_def; inFS_fname_def] @ all_case_eqs()) THEN
       RFS[ARITH_LIN_ss; consistentFS_def] THEN RES_TAC THEN
-      RFS[ARITH_LIN_ss; MEM_MAP; ALOOKUP_NONE; IN_SET_OF_LIST] THEN ASM_MESON_TAC[];
+      RFS[ARITH_LIN_ss; MEM_MAP; ALOOKUP_NONE] THEN ASM_MESON_TAC[];
       ALL_TAC] THEN
     GVS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN xmatch THEN xcon THEN xsimpl;
     ALL_TAC] THEN
@@ -1850,7 +1836,7 @@ let foldLines_SOME = prove
   (*   \\ imp_res_tac fsFFIPropsTheory.nextFD_leX \\ fs []                       *)
   (*   \\ imp_res_tac fsFFIPropsTheory.STD_streams_nextFD \\ fs [])              *)
   LAST_X_ASSUM DRULE THEN
-  DISCH_THEN (QSPECL_THEN ["forwardFD fs1 (fsFFI_nextFD fs) k"; "[]"] (MP_TAC o REWRITE_RULE[IMP_IMP])) THEN
+  DISCH_THEN (QSPECL_THEN ["forwardFD fs1 (fsFFI_nextFD fs) k"; "[]"] MP_TAC) THEN
   ANTS_TAC THENL
    [RFS[ARITH_LIN_ss; ABBR "fs1"; validFileFD_forwardFD] THEN
     IRULE_AT Any validFileFD_nextFD THEN RFS[ARITH_LIN_ss] THEN

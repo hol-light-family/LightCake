@@ -26,8 +26,8 @@
 (* runtimeFFI_encode; the model operations of fsFFI have the prefix fsFFI_;  *)
 (* the mlstring literal of HOL4 (French quotes) is implode of the string;   *)
 (* HOL4's () is one, K is combin_K, word8 is byte, n2w word, w2n val.        *)
-(* - HOL4's temp_delsimps of lift_disj_eq and lift_imp_disj: the kit has no  *)
-(*   such rewrites in its simpset.                                           *)
+(* - HOL4's temp_delsimps of lift_disj_eq and lift_imp_disj is not needed:   *)
+(*   these HOL4 rewrites are not in the kit's default simpset.               *)
 (* - The commented-out HOL4 material (extract_stdo, extract_writes,          *)
 (*   extract_stdout, fs_ffi_NONE_irrel) is not ported.                       *)
 (* - HOL4's [local] theorems are global here.                                *)
@@ -37,10 +37,9 @@
 (*   the one-call step of RTC_call_FFI_rel_IMP_basis_events, oracle_parts    *)
 (*   and _div (basis_proj1 by its FLOOKUP at each FFI name), parts_ok_basis_ *)
 (*   st and IMP_STDIO_general/_RUNTIME (BASP2AUX_parts_ok_basis_ffi, the     *)
-(*   precond theorems and append_hprop), the end of                         *)
+(*   precond theorems and append_hprop), and the end of                     *)
 (*   whole_prog_spec2_semantics_prog and whole_prog_spec_semantics_prog_     *)
-(*   ffidiv (the FFI part of STDIO in st2heap), the five IMP theorems        *)
-(*   (the semantics theorem instantiated instead of irule_at steps).         *)
+(*   ffidiv (the FFI part of STDIO in st2heap).                              *)
 (* ========================================================================= *)
 
 needs "misc/misc.ml";;
@@ -318,11 +317,10 @@ let BASP2AUX_keeps_frame = prove
 
 let BASP2AUX_keeps_read = prove
  (`fsFFI_read fd0 fs n = SOME (l,fs1) ==> BASP2AUX_keeps fs fs1`,
-  RW[fsFFI_read_def] THEN RFS[option_eq_some; BAS4AUX_OPTION_GUARD_SOME] THEN
+  RW[fsFFI_read_def] THEN RFS[option_eq_some] THEN
   REPEAT PAIRARG_TAC THEN RFS[] THEN RVEQ_TAC THEN
   RENAME1 "ALOOKUP (IO_fs_inode_tbl fs) ino = SOME content" THEN
   RENAME1 "LHD (IO_fs_numchars fs) = SOME strm" THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[BAS4AUX_OPTION_GUARD_SOME]) THEN
   REWRITE_TAC[BASP2AUX_keeps_def; fsFFI_bumpFD_def] THEN SIMP[AFUPDKEY_ALOOKUP] THEN
   MAP_EVERY X_GEN_TAC [`fd:num`; `nm:mlstring`; `md':mode`; `off':num`] THEN
   ASM_CASES_TAC `fd:num = fd0` THENL
@@ -347,11 +345,10 @@ let BASP2AUX_keeps_read = prove
 
 let BASP2AUX_keeps_write = prove
  (`fsFFI_write fd0 n chars fs = SOME (nw,fs1) ==> BASP2AUX_keeps fs fs1`,
-  RW[fsFFI_write_def] THEN RFS[option_eq_some; BAS4AUX_OPTION_GUARD_SOME] THEN
+  RW[fsFFI_write_def] THEN RFS[option_eq_some] THEN
   REPEAT PAIRARG_TAC THEN RFS[] THEN RVEQ_TAC THEN
   RENAME1 "ALOOKUP (IO_fs_inode_tbl fs) ino = SOME content" THEN
   RENAME1 "LHD (IO_fs_numchars fs) = SOME strm" THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[BAS4AUX_OPTION_GUARD_SOME]) THEN
   ASM_REWRITE_TAC[BASP2AUX_keeps_def; fsFFI_fsupdate_def; pair_CASE_def] THEN
   CAKE_REWRITE_TAC[] THEN SIMP[AFUPDKEY_ALOOKUP] THEN
   MAP_EVERY X_GEN_TAC [`fd:num`; `nm:mlstring`; `md':mode`; `off':num`] THEN
@@ -382,13 +379,13 @@ let BASP2AUX_keeps_write = prove
 
 let BASP2AUX_keeps_openFile = prove
  (`fsFFI_openFile fnm fs md0 pos = SOME (fd1,fs1) ==> BASP2AUX_keeps fs fs1`,
-  RW[fsFFI_openFile_def] THEN RFS[option_eq_some; BAS4AUX_OPTION_GUARD_SOME] THEN RVEQ_TAC THEN
+  RW[fsFFI_openFile_def] THEN RFS[option_eq_some] THEN RVEQ_TAC THEN
   MATCH_MP_TAC BASP2AUX_keeps_frame THEN SIMP[ALOOKUP_THM] THEN
   REPEAT GEN_TAC THEN COND_CASES_TAC THEN SIMP[]);;
 
 let BASP2AUX_keeps_openFile_truncate = prove
  (`fsFFI_openFile_truncate fnm fs md0 = SOME (fd1,fs1) ==> BASP2AUX_keeps fs fs1`,
-  RW[fsFFI_openFile_truncate_def] THEN RFS[option_eq_some; BAS4AUX_OPTION_GUARD_SOME] THEN
+  RW[fsFFI_openFile_truncate_def] THEN RFS[option_eq_some] THEN
   RVEQ_TAC THEN MATCH_MP_TAC BASP2AUX_keeps_frame THEN SIMP[ALOOKUP_THM; AFUPDKEY_ALOOKUP] THEN
   CONJ_TAC THENL
    [REPEAT GEN_TAC THEN COND_CASES_TAC THEN SIMP[];
@@ -396,39 +393,39 @@ let BASP2AUX_keeps_openFile_truncate = prove
 
 let BASP2AUX_keeps_closeFD = prove
  (`fsFFI_closeFD fd0 fs = SOME (u,fs1) ==> BASP2AUX_keeps fs fs1`,
-  RW[fsFFI_closeFD_def] THEN RFS[option_eq_some; BAS4AUX_OPTION_GUARD_SOME] THEN
+  RW[fsFFI_closeFD_def] THEN RFS[option_eq_some] THEN
   REPEAT PAIRARG_TAC THEN RFS[] THEN RVEQ_TAC THEN
   MATCH_MP_TAC BASP2AUX_keeps_frame THEN SIMP[ALOOKUP_ADELKEY]);;
 
 let BASP2AUX_keeps_ffi_open_in = prove
  (`ffi_open_in conf bytes fs = SOME (FFIreturn bytes' fs1) ==> BASP2AUX_keeps fs fs1`,
-  RW[ffi_open_in_def] THEN RFS[option_eq_some; BAS4AUX_OPTION_GUARD_SOME] THEN
+  RW[ffi_open_in_def] THEN RFS[option_eq_some] THEN
   REPEAT PAIRARG_TAC THEN RFS[] THEN RVEQ_TAC THEN REWRITE_TAC[BASP2AUX_keeps_refl] THEN
   ASM_MESON_TAC[BASP2AUX_keeps_openFile]);;
 
 let BASP2AUX_keeps_ffi_open_out = prove
  (`ffi_open_out conf bytes fs = SOME (FFIreturn bytes' fs1) ==> BASP2AUX_keeps fs fs1`,
-  RW[ffi_open_out_def] THEN RFS[option_eq_some; BAS4AUX_OPTION_GUARD_SOME] THEN
+  RW[ffi_open_out_def] THEN RFS[option_eq_some] THEN
   REPEAT PAIRARG_TAC THEN RFS[] THEN RVEQ_TAC THEN REWRITE_TAC[BASP2AUX_keeps_refl] THEN
   ASM_MESON_TAC[BASP2AUX_keeps_openFile_truncate]);;
 
 let BASP2AUX_keeps_ffi_read = prove
  (`ffi_read conf bytes fs = SOME (FFIreturn bytes' fs1) ==> BASP2AUX_keeps fs fs1`,
   RW[ffi_read_def] THEN RFS[option_case_eq; list_case_eq] THEN
-  RFS[option_eq_some; BAS4AUX_OPTION_GUARD_SOME] THEN
+  RFS[option_eq_some] THEN
   REPEAT PAIRARG_TAC THEN RFS[] THEN RVEQ_TAC THEN REWRITE_TAC[BASP2AUX_keeps_refl] THEN
   ASM_MESON_TAC[BASP2AUX_keeps_read]);;
 
 let BASP2AUX_keeps_ffi_write = prove
  (`ffi_write conf bytes fs = SOME (FFIreturn bytes' fs1) ==> BASP2AUX_keeps fs fs1`,
   RW[ffi_write_def] THEN RFS[option_case_eq; list_case_eq] THEN
-  RFS[option_eq_some; BAS4AUX_OPTION_GUARD_SOME] THEN
+  RFS[option_eq_some] THEN
   REPEAT PAIRARG_TAC THEN RFS[] THEN RVEQ_TAC THEN REWRITE_TAC[BASP2AUX_keeps_refl] THEN
   ASM_MESON_TAC[BASP2AUX_keeps_write]);;
 
 let BASP2AUX_keeps_ffi_close = prove
  (`ffi_close conf bytes fs = SOME (FFIreturn bytes' fs1) ==> BASP2AUX_keeps fs fs1`,
-  RW[ffi_close_def] THEN RFS[option_eq_some; BAS4AUX_OPTION_GUARD_SOME] THEN
+  RW[ffi_close_def] THEN RFS[option_eq_some] THEN
   REPEAT PAIRARG_TAC THEN RFS[] THEN RVEQ_TAC THEN REWRITE_TAC[BASP2AUX_keeps_refl] THEN
   ASM_MESON_TAC[BASP2AUX_keeps_closeFD]);;
 
@@ -915,7 +912,7 @@ let BASP2AUX_FLOOKUP_basis_proj1 = prove
               runtime_ffi_part_def; MAP; APPEND; FST] THEN
   CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN
   REWRITE_TAC[flookup_fupdate_list; REVERSE; APPEND; ALOOKUP_THM; FLOOKUP_EMPTY; MEM] THEN
-  RW[injectivity "char"]);;
+  RW[]);;
 
 let BASP2AUX_FAPPLY_basis_proj1 = prove
  (`!cls fs k.
@@ -926,8 +923,7 @@ let BASP2AUX_FAPPLY_basis_proj1 = prove
       FAPPLY (basis_proj1 (cls,fs)) k = fsFFI_encode fs) /\
      (k = implode "exit" ==> FAPPLY (basis_proj1 (cls,fs)) k = runtimeFFI_encode one)`,
   REPEAT GEN_TAC THEN MP_TAC(SPEC_ALL BASP2AUX_FLOOKUP_basis_proj1) THEN
-  REWRITE_TAC[FLOOKUP_DEF] THEN RW[injectivity "char"] THEN
-  POP_ASSUM MP_TAC THEN RW[injectivity "char"]);;
+  REWRITE_TAC[FLOOKUP_DEF] THEN RW[]);;
 
 let BASP2AUX_basis_proj1_cl = prove
  (`!cls fs cls'.
@@ -937,8 +933,7 @@ let BASP2AUX_basis_proj1_cl = prove
      basis_proj1 (cls',fs)`,
   REWRITE_TAC[fmap_eq_flookup; flookup_fupdate_list; BASP2AUX_FLOOKUP_basis_proj1;
               REVERSE; APPEND; ALOOKUP_THM] THEN
-  (* RW leaves goals with ~T assumed (two conditionals on one condition) *)
-  RW[injectivity "char"] THEN FS[]);;
+  RW[]);;
 
 let BASP2AUX_basis_proj1_fs = prove
  (`!cls fs fs'.
@@ -949,7 +944,7 @@ let BASP2AUX_basis_proj1_fs = prove
      basis_proj1 (cls,fs')`,
   REWRITE_TAC[fmap_eq_flookup; flookup_fupdate_list; BASP2AUX_FLOOKUP_basis_proj1;
               REVERSE; APPEND; ALOOKUP_THM] THEN
-  RW[injectivity "char"] THEN FS[]);;
+  RW[]);;
 
 (* This is used to show one of the parts of parts_ok for the state after a  *)
 (* spec.  Proof: as HOL4's (unfold the parts, a case per FFI name), with    *)
@@ -969,9 +964,9 @@ let oracle_parts = prove
   ASM_REWRITE_TAC[] THEN
   QPAT_X_ASSUM "MEM _ _" (REPEAT_TCL DISJ_CASES_THEN SUBST_ALL_TAC o REWRITE_RULE[MEM]) THEN
   RULE_ASSUM_TAC(SIMP_RULE[BASP2AUX_FAPPLY_basis_proj1; MEM]) THEN
-  RFS[mk_ffi_next_def; injectivity "char"; option_eq_some; runtimeFFI_decode_encode;
+  RFS[mk_ffi_next_def; option_eq_some; runtimeFFI_decode_encode;
       ffi_exit_def] THEN
-  QCASES_ON "x" THEN GVS[] THEN SIMP[basis_ffi_oracle_def; injectivity "char"] THEN
+  QCASES_ON "x" THEN GVS[] THEN SIMP[basis_ffi_oracle_def] THEN
   REWRITE_TAC[BASP2AUX_basis_proj1_cl; BASP2AUX_basis_proj1_fs]);;
 
 (* HOL4: TODO: move to fsFFI? *)
@@ -984,7 +979,7 @@ let fs_ffi_no_ffi_div = prove
   REPEAT CONJ_TAC THEN
   RW[ffi_open_in_def; ffi_open_out_def; ffi_read_def; ffi_close_def; ffi_write_def] THEN
   RFS[option_case_eq; list_case_eq] THEN
-  RFS[option_eq_some; BAS4AUX_OPTION_GUARD_SOME] THEN
+  RFS[option_eq_some] THEN
   REPEAT PAIRARG_TAC THEN RFS[]);;
 
 (* HOL4: TODO: move to clFFI? *)
@@ -1007,12 +1002,12 @@ let oracle_parts_div = prove
   ASM_REWRITE_TAC[] THEN
   QPAT_X_ASSUM "MEM _ _" (REPEAT_TCL DISJ_CASES_THEN SUBST_ALL_TAC o REWRITE_RULE[MEM]) THEN
   RULE_ASSUM_TAC(SIMP_RULE[BASP2AUX_FAPPLY_basis_proj1; MEM]) THEN
-  RFS[mk_ffi_next_def; injectivity "char"; option_eq_some; runtimeFFI_decode_encode;
+  RFS[mk_ffi_next_def; option_eq_some; runtimeFFI_decode_encode;
       ffi_exit_def] THEN
   TRY (QCASES_ON "x" THEN GVS[] THEN
        ASM_MESON_TAC[cl_ffi_no_ffi_div; fs_ffi_no_ffi_div] THEN NO_TAC) THEN
   (* the exit case *)
-  SIMP[basis_ffi_oracle_def; injectivity "char"; ffi_exit_def]);;
+  SIMP[basis_ffi_oracle_def; ffi_exit_def]);;
 
 let BASP2AUX_mk_ffi_next_SOME = prove
  (`!(encode:A->E) (decode:S->(B)option) (ls:(K#(C->D->B->((A)cf_ffi_result)option))list)
@@ -1036,7 +1031,7 @@ let BASP2AUX_parts_length = prove
   STRIP_TAC THEN REPEAT(FIRST_X_ASSUM(SUBST_ALL_TAC o check (is_var o lhs o concl))) THEN
   QPAT_X_ASSUM "MEM _ _" (REPEAT_TCL DISJ_CASES_THEN SUBST_ALL_TAC o REWRITE_RULE[MEM]) THEN
   FIRST_X_ASSUM(STRIP_ASSUME_TAC o REWRITE_RULE[BASP2AUX_mk_ffi_next_SOME]) THEN
-  RFS[ALOOKUP_THM; injectivity "char"] THEN RVEQ_TAC THEN
+  RFS[ALOOKUP_THM] THEN RVEQ_TAC THEN
   IMP_RES_TAC basis_ffi_length_thms THEN ASM_REWRITE_TAC[]);;
 
 let BASP2AUX_parts_ok_basis_ffi = prove
@@ -1046,7 +1041,7 @@ let BASP2AUX_parts_ok_basis_ffi = prove
   REPEAT GEN_TAC THEN DISCH_TAC THEN REWRITE_TAC[parts_ok_def] THEN
   REPEAT CONJ_TAC THENL
    [SIMP[basis_proj2_def; mk_proj2_def; cl_ffi_part_def; fs_ffi_part_def;
-         runtime_ffi_part_def; FLAT; ALL_DISTINCT; injectivity "char"];
+         runtime_ffi_part_def; FLAT; ALL_DISTINCT];
     ASM_REWRITE_TAC[basis_ffi_def] THEN SIMP[ALL];
     REWRITE_TAC[basis_proj2_def; mk_proj2_def; cl_ffi_part_def; fs_ffi_part_def;
                 runtime_ffi_part_def; MEM; PAIR_EQ; MAP; FST] THEN REPEAT GEN_TAC THEN
@@ -1055,7 +1050,7 @@ let BASP2AUX_parts_ok_basis_ffi = prove
      [EXISTS_TAC `clFFI_encode cls`; EXISTS_TAC `fsFFI_encode fs`;
       EXISTS_TAC `runtimeFFI_encode one`] THEN
     REWRITE_TAC[MEM] THEN REPEAT STRIP_TAC THEN
-    ASM_REWRITE_TAC[BASP2AUX_FLOOKUP_basis_proj1; MEM] THEN SIMP[injectivity "char"];
+    ASM_REWRITE_TAC[BASP2AUX_FLOOKUP_basis_proj1; MEM] THEN SIMP[];
     REPEAT STRIP_TAC THEN MATCH_MP_TAC oracle_parts_div THEN
     ASM_REWRITE_TAC[] THEN SIMP[basis_ffi_def];
     REPEAT GEN_TAC THEN STRIP_TAC THEN CONJ_TAC THENL
@@ -1171,9 +1166,8 @@ let IMP_STDIO_general = prove
                             `MAP FST (SND (SND fs_ffi_part))`; `[]:(io_event)list`]] THEN
     REWRITE_TAC[] THEN
     SIMP[basis_proj2_def; mk_proj2_def; cl_ffi_part_def; fs_ffi_part_def;
-         runtime_ffi_part_def; basis_ffi_def; BASP2AUX_FLOOKUP_basis_proj1;
-         injectivity "char"] THEN
-    REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN SIMP[injectivity "char"];
+         runtime_ffi_part_def; basis_ffi_def; BASP2AUX_FLOOKUP_basis_proj1] THEN
+    REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN SIMP[];
     ALL_TAC] THEN
   MATCH_MP_TAC (REWRITE_RULE[IMP_IMP] append_hprop) THEN REPEAT CONJ_TAC THENL
    [MATCH_MP_TAC (REWRITE_RULE[IMP_IMP] append_hprop) THEN REPEAT CONJ_TAC THENL
@@ -1185,7 +1179,7 @@ let IMP_STDIO_general = prove
                        `bs2:byte list`,`v:byte list`] (DISCH_ALL STDIO_precond))) THEN
       ASM_REWRITE_TAC[GE];
       REWRITE_TAC[IN_DISJOINT; IN_UNION; IN_SING] THEN
-      SIMP[cl_ffi_part_def; fs_ffi_part_def; injectivity "char"]];
+      SIMP[cl_ffi_part_def; fs_ffi_part_def]];
     ASM_REWRITE_TAC[];
     REWRITE_TAC[IN_DISJOINT; IN_UNION; IN_SING] THEN STRIP_TAC THEN
     ASM_MESON_TAC[SUBSET; FFI_part_NOT_IN_store2heap_aux; store2heap_aux_IN_bound;
@@ -1239,9 +1233,8 @@ let IMP_STDIO_RUNTIME = prove
                             `MAP FST (SND (SND runtime_ffi_part))`; `[]:(io_event)list`]] THEN
     REWRITE_TAC[] THEN
     SIMP[basis_proj2_def; mk_proj2_def; cl_ffi_part_def; fs_ffi_part_def;
-         runtime_ffi_part_def; basis_ffi_def; BASP2AUX_FLOOKUP_basis_proj1;
-         injectivity "char"] THEN
-    REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN SIMP[injectivity "char"];
+         runtime_ffi_part_def; basis_ffi_def; BASP2AUX_FLOOKUP_basis_proj1] THEN
+    REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN SIMP[];
     ALL_TAC] THEN
   MATCH_MP_TAC (REWRITE_RULE[IMP_IMP] append_hprop) THEN REPEAT CONJ_TAC THENL
    [MATCH_MP_TAC (REWRITE_RULE[IMP_IMP] append_hprop) THEN REPEAT CONJ_TAC THENL
@@ -1253,10 +1246,10 @@ let IMP_STDIO_RUNTIME = prove
                        `bs2:byte list`,`v:byte list`] (DISCH_ALL STDIO_precond))) THEN
       ASM_REWRITE_TAC[GE];
       REWRITE_TAC[IN_DISJOINT; IN_UNION; IN_SING] THEN
-      SIMP[cl_ffi_part_def; fs_ffi_part_def; injectivity "char"]];
+      SIMP[cl_ffi_part_def; fs_ffi_part_def]];
     REWRITE_TAC[INST [`[]:(io_event)list`,`events:(io_event)list`] RUNTIME_precond];
     REWRITE_TAC[IN_DISJOINT; IN_UNION; IN_SING] THEN
-    SIMP[cl_ffi_part_def; fs_ffi_part_def; runtime_ffi_part_def; injectivity "char"]]);;
+    SIMP[cl_ffi_part_def; fs_ffi_part_def; runtime_ffi_part_def]]);;
 
 let whole_prog_spec_IMP' = prove
  (`whole_prog_spec main_v cl fs NONE post /\
@@ -1282,17 +1275,15 @@ let whole_prog_spec_IMP' = prove
          (Terminate Success io_events) /\
        extract_fs ext (cl,fs) io_events = SOME result /\
        post result`,
-  (* HOL4: irule whole_prog_spec_semantics_prog, the antecedents from the   *)
-  (* assumptions (irule_at) and IMP_STDIO; here the theorem is instantiated *)
   SIMP[] THEN REPEAT STRIP_TAC THEN
-  MP_TAC (SPECL [`main_name:mlstring`; `main_v:v`]
-    (INST [`ml_init_env`,`env1:v sem_env`;
-           `decs:(dec)list`,`prog:(dec)list`; `res_env:v sem_env`,`env2:v sem_env`;
-           `res_st:((mlstring)list#IO_fs)state`,`st2:((mlstring)list#IO_fs)state`;
-           `NONE:(hprop)option`,`sprop:(hprop)option`; `post:IO_fs->bool`,`Q:IO_fs->bool`]
-       whole_prog_spec_semantics_prog)) THEN
-  ASM_REWRITE_TAC[ml_lookup_var_def] THEN CAKE_REWRITE_TAC[] THEN
-  ANTS_TAC THENL [MATCH_MP_TAC IMP_STDIO THEN ASM_MESON_TAC[]; REWRITE_TAC[]]);;
+  IRULE whole_prog_spec_semantics_prog THEN
+  GVS[ml_lookup_var_def] THEN
+  LAST_X_ASSUM (IRULE_AT Any) THEN
+  POP_ASSUM (ASSUME_TAC o GSYM) THEN RFS[] THEN
+  LAST_X_ASSUM (IRULE_AT Any) THEN RFS[] THEN
+  DRULE_ALL IMP_STDIO THEN STRIP_TAC THEN
+  POP_ASSUM (IRULE_AT Any) THEN
+  POP_ASSUM (IRULE_AT Any));;
 
 let whole_prog_spec_IMP = prove
  (`whole_prog_spec main_v cl fs NONE post /\
@@ -1315,20 +1306,19 @@ let whole_prog_spec_IMP = prove
          (Terminate Success io_events) /\
        extract_fs ext (cl,fs) io_events = SOME result /\
        post result`,
-  (* HOL4: init_state = init_state with eval_state := its eval_state, then   *)
-  (* as whole_prog_spec_IMP'; here same_eval_state removes the update        *)
   SIMP[] THEN REPEAT STRIP_TAC THEN
-  MP_TAC (SPECL [`main_name:mlstring`; `main_v:v`]
-    (INST [`ml_init_env`,`env1:v sem_env`;
-           `state_eval_state (ml_init_state (basis_ffi ext cl fs):((mlstring)list#IO_fs)state)`,
-             `es:(eval_state)option`;
-           `decs:(dec)list`,`prog:(dec)list`; `res_env:v sem_env`,`env2:v sem_env`;
-           `res_st:((mlstring)list#IO_fs)state`,`st2:((mlstring)list#IO_fs)state`;
-           `NONE:(hprop)option`,`sprop:(hprop)option`; `post:IO_fs->bool`,`Q:IO_fs->bool`]
-       whole_prog_spec_semantics_prog)) THEN
-  REWRITE_TAC[same_eval_state] THEN ASM_REWRITE_TAC[ml_lookup_var_def] THEN
-  CAKE_REWRITE_TAC[] THEN
-  ANTS_TAC THENL [MATCH_MP_TAC IMP_STDIO THEN ASM_MESON_TAC[]; REWRITE_TAC[]]);;
+  QBY "ml_init_state (basis_ffi ext cl fs) =
+       state_eval_state_fupd (combin_K (state_eval_state (ml_init_state (basis_ffi ext cl fs))))
+         (ml_init_state (basis_ffi ext cl fs))" (GVS[ml_init_state_def]) THEN
+  FIRST_ASSUM (fun th -> ONCE_REWRITE_TAC[th]) THEN
+  IRULE whole_prog_spec_semantics_prog THEN
+  GVS[ml_lookup_var_def] THEN
+  LAST_X_ASSUM (IRULE_AT Any) THEN
+  POP_ASSUM (ASSUME_TAC o GSYM) THEN RFS[] THEN
+  LAST_X_ASSUM (IRULE_AT Any) THEN RFS[] THEN
+  DRULE_ALL IMP_STDIO THEN STRIP_TAC THEN
+  POP_ASSUM (IRULE_AT Any) THEN
+  POP_ASSUM (IRULE_AT Any));;
 
 let whole_prog_spec_SOME_IMP = prove
  (`whole_prog_spec main_v cl fs (SOME p) post /\
@@ -1352,19 +1342,19 @@ let whole_prog_spec_SOME_IMP = prove
          (Terminate Success io_events) /\
        extract_fs ext (cl,fs) io_events = SOME result /\
        post result`,
-  (* as whole_prog_spec_IMP, with IMP_STDIO_general for the frame p *)
   SIMP[] THEN REPEAT STRIP_TAC THEN
-  MP_TAC (SPECL [`main_name:mlstring`; `main_v:v`]
-    (INST [`ml_init_env`,`env1:v sem_env`;
-           `state_eval_state (ml_init_state (basis_ffi ext cl fs):((mlstring)list#IO_fs)state)`,
-             `es:(eval_state)option`;
-           `decs:(dec)list`,`prog:(dec)list`; `res_env:v sem_env`,`env2:v sem_env`;
-           `res_st:((mlstring)list#IO_fs)state`,`st2:((mlstring)list#IO_fs)state`;
-           `SOME (p:hprop)`,`sprop:(hprop)option`; `post:IO_fs->bool`,`Q:IO_fs->bool`]
-       whole_prog_spec_semantics_prog)) THEN
-  REWRITE_TAC[same_eval_state] THEN ASM_REWRITE_TAC[ml_lookup_var_def] THEN
-  CAKE_REWRITE_TAC[] THEN
-  ANTS_TAC THENL [MATCH_MP_TAC IMP_STDIO_general THEN ASM_MESON_TAC[]; REWRITE_TAC[]]);;
+  QBY "ml_init_state (basis_ffi ext cl fs) =
+       state_eval_state_fupd (combin_K (state_eval_state (ml_init_state (basis_ffi ext cl fs))))
+         (ml_init_state (basis_ffi ext cl fs))" (GVS[ml_init_state_def]) THEN
+  FIRST_ASSUM (fun th -> ONCE_REWRITE_TAC[th]) THEN
+  IRULE whole_prog_spec_semantics_prog THEN
+  GVS[ml_lookup_var_def] THEN
+  LAST_X_ASSUM (IRULE_AT Any) THEN
+  POP_ASSUM (ASSUME_TAC o GSYM) THEN RFS[] THEN
+  LAST_X_ASSUM (IRULE_AT Any) THEN RFS[] THEN
+  DRULE_ALL (CAKE_SIMP_RULE [PULL_EXISTS] IMP_STDIO_general) THEN STRIP_TAC THEN
+  POP_ASSUM (IRULE_AT Any) THEN
+  POP_ASSUM (IRULE_AT Any));;
 
 let whole_prog_spec2_IMP = prove
  (`whole_prog_spec2 main_v cl fs NONE post /\
@@ -1387,21 +1377,19 @@ let whole_prog_spec2_IMP = prove
          (Terminate Success io_events) /\
        extract_fs ext (cl,fs) io_events = SOME result /\
        post result`,
-  (* HOL4: init_state = init_state with eval_state := its eval_state, then   *)
-  (* irule whole_prog_spec2_semantics_prog and IMP_STDIO; here the theorem   *)
-  (* is instantiated and same_eval_state removes the update                  *)
   SIMP[] THEN REPEAT STRIP_TAC THEN
-  MP_TAC (SPECL [`main_name:mlstring`; `main_v:v`]
-    (INST [`ml_init_env`,`env1:v sem_env`;
-           `state_eval_state (ml_init_state (basis_ffi ext cl fs):((mlstring)list#IO_fs)state)`,
-             `es:(eval_state)option`;
-           `decs:(dec)list`,`prog:(dec)list`; `res_env:v sem_env`,`env2:v sem_env`;
-           `res_st:((mlstring)list#IO_fs)state`,`st2:((mlstring)list#IO_fs)state`;
-           `NONE:(hprop)option`,`sprop:(hprop)option`; `post:IO_fs->bool`,`Q:IO_fs->bool`]
-       whole_prog_spec2_semantics_prog)) THEN
-  REWRITE_TAC[same_eval_state] THEN ASM_REWRITE_TAC[ml_lookup_var_def] THEN
-  CAKE_REWRITE_TAC[] THEN
-  ANTS_TAC THENL [MATCH_MP_TAC IMP_STDIO THEN ASM_MESON_TAC[]; REWRITE_TAC[]]);;
+  QBY "ml_init_state (basis_ffi ext cl fs) =
+       state_eval_state_fupd (combin_K (state_eval_state (ml_init_state (basis_ffi ext cl fs))))
+         (ml_init_state (basis_ffi ext cl fs))" (GVS[ml_init_state_def]) THEN
+  FIRST_ASSUM (fun th -> ONCE_REWRITE_TAC[th]) THEN
+  IRULE whole_prog_spec2_semantics_prog THEN
+  GVS[ml_lookup_var_def] THEN
+  LAST_X_ASSUM (IRULE_AT Any) THEN
+  POP_ASSUM (ASSUME_TAC o GSYM) THEN RFS[] THEN
+  LAST_X_ASSUM (IRULE_AT Any) THEN RFS[] THEN
+  DRULE_ALL IMP_STDIO THEN STRIP_TAC THEN
+  POP_ASSUM (IRULE_AT Any) THEN
+  POP_ASSUM (IRULE_AT Any));;
 
 let whole_prog_spec_ffidiv_IMP = prove
  (`whole_prog_ffidiv_spec main_v cl fs Q /\
@@ -1423,17 +1411,19 @@ let whole_prog_spec_ffidiv_IMP = prove
          all_decs
          (Terminate (FFI_outcome (Final_event (ExtCall n) c b FFI_diverged)) io_events) /\
        extract_fs ext (cl,fs) io_events = SOME fs' /\ Q n c b fs'`,
-  (* as whole_prog_spec2_IMP, with IMP_STDIO_RUNTIME *)
   SIMP[] THEN REPEAT STRIP_TAC THEN
-  MP_TAC (SPECL [`main_name:mlstring`; `main_v:v`]
-    (INST [`ml_init_env`,`env1:v sem_env`;
-           `state_eval_state (ml_init_state (basis_ffi ext cl fs):((mlstring)list#IO_fs)state)`,
-             `es:(eval_state)option`;
-           `decs:(dec)list`,`prog:(dec)list`; `res_env:v sem_env`,`env2:v sem_env`;
-           `res_st:((mlstring)list#IO_fs)state`,`st2:((mlstring)list#IO_fs)state`]
-       whole_prog_spec_semantics_prog_ffidiv)) THEN
-  REWRITE_TAC[same_eval_state] THEN ASM_REWRITE_TAC[ml_lookup_var_def] THEN
-  ANTS_TAC THENL [MATCH_MP_TAC IMP_STDIO_RUNTIME THEN ASM_MESON_TAC[]; REWRITE_TAC[]]);;
+  QBY "ml_init_state (basis_ffi ext cl fs) =
+       state_eval_state_fupd (combin_K (state_eval_state (ml_init_state (basis_ffi ext cl fs))))
+         (ml_init_state (basis_ffi ext cl fs))" (GVS[ml_init_state_def]) THEN
+  FIRST_ASSUM (fun th -> ONCE_REWRITE_TAC[th]) THEN
+  IRULE whole_prog_spec_semantics_prog_ffidiv THEN
+  GVS[ml_lookup_var_def] THEN
+  LAST_X_ASSUM (IRULE_AT Any) THEN
+  POP_ASSUM (ASSUME_TAC o GSYM) THEN RFS[] THEN
+  LAST_X_ASSUM (IRULE_AT Any) THEN RFS[] THEN
+  DRULE_ALL IMP_STDIO_RUNTIME THEN STRIP_TAC THEN
+  POP_ASSUM (IRULE_AT Any) THEN
+  POP_ASSUM (IRULE_AT Any));;
 
 (* HOL4: val ref_eq_nil_pat (local here) and the conjunction of the        *)
 (* NAME_refs = [] theorems (HOL4 find "refs_def"): BASP2AUX_basis_refs_defs *)

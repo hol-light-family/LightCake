@@ -8,15 +8,9 @@
 (* HOL4's xcf "tabulate" st is xcf_with_def with their definitions.         *)
 (* Vocabulary: GENLIST is list_of_seq, FUNPOW f n is ITER n f, ++ APPEND,    *)
 (* NUM ml_NUM, BOOL ml_BOOL, & and cond set_sep_cond, * STAR.                *)
-(* Local HOL Light steps for HOL4's (commented; the kit also has HOL4's      *)
-(* tactics QINDUCT_ON_TERM and COOPER_TAC for the first two):                *)
-(* - Induct_on `m - n` (a term): CFT2AUX_INDUCT_ON_TERM, HOL4's primInduct  *)
-(*   for a term (v = m - n chosen, m and n generalised, induction on v);     *)
-(* - intLib.COOPER_TAC on &n >= &m and on the ml_INT facts: the casts        *)
-(*   rewritten to num (INT_OF_NUM_ADD, _GE, _LE, _LT, _GT, _EQ), then         *)
-(*   ASM_ARITH_TAC;                                                          *)
-(* - HOL4's simp reduces GENLIST f 0, as the kit's simpset reduces           *)
-(*   list_of_seq f 0; list_of_seq is also given.                             *)
+(* HOL4's Induct_on `m - n` (a term) is QINDUCT_ON_TERM "m - n" and its      *)
+(* intLib.COOPER_TAC is COOPER_TAC; HOL4's simp, fs and gvs, whose simpset   *)
+(* has ARITH_ss, are SIMP, RFS and GVS with ARITH_LIN_ss.                    *)
 (* Both specifications are registered for xapp (cf_save_spec, HOL4's theory *)
 (* and names).                                                               *)
 (* ========================================================================= *)
@@ -27,26 +21,6 @@ needs "characteristic/cfTacticsLib.ml";;
 type_invention_error := true;;
 
 translation_extends "ListProg";;
-
-(* HOL4 Induct_on for a term M that is free in the goal and not a variable  *)
-(* (BasicProvers.primInduct, ind_non_var): ?v. v = M chosen, the            *)
-(* assumptions with M's variables undischarged, M's variables (HOL4's       *)
-(* free_vars order) and v generalised, then induction on v                  *)
-let CFT2AUX_INDUCT_ON_TERM (m:term) : tactic = fun (asl,c as g) ->
-  let mfrees = evarsConseqConvLib_free_vars m in
-  let tms = filter (fun (_,th) -> exists (fun v -> vfree_in v (concl th)) mfrees) asl in
-  let newvar = variant (freesl (c :: map (concl o snd) asl)) (mk_var("v", type_of m)) in
-  let th = EXISTS (mk_exists(newvar, mk_eq(newvar, m)), m) (REFL m) in
-  (MAP_EVERY (fun (_,th) -> UNDISCH_TAC (concl th)) tms THEN
-   CHOOSE_THEN MP_TAC th THEN
-   MAP_EVERY (fun v -> SPEC_TAC (v,v)) mfrees THEN
-   SPEC_TAC (newvar, newvar) THEN
-   INDUCT_TAC) g;;
-
-(* HOL4 intLib.COOPER_TAC on the goals of the integer comparisons here *)
-let CFT2AUX_COOPER_TAC : tactic =
-  REWRITE_TAC[INT_OF_NUM_ADD; INT_OF_NUM_GE; INT_OF_NUM_LE; INT_OF_NUM_LT;
-              INT_OF_NUM_GT; INT_OF_NUM_EQ] THEN ASM_ARITH_TAC;;
 
 let tabulate_aux_inv_spec = prove
  (`!(f:num->A) fv (A:A->v->bool) heap_inv n m nv mv acc accv ls.
@@ -59,22 +33,22 @@ let tabulate_aux_inv_spec = prove
      cfApp_app p tabulate_aux_v [nv;mv;fv;accv] heap_inv
        (POSTv lv. set_sep_cond (LIST_TYPE A ls lv) STAR heap_inv)`,
   (* ntac 6 gen_tac \\ Induct_on `m-n` *)
-  REPLICATE_TAC 6 GEN_TAC THEN CFT2AUX_INDUCT_ON_TERM `m - n:num` THENL
+  REPLICATE_TAC 6 GEN_TAC THEN QINDUCT_ON_TERM "m - n" THENL
    [(* rw[] \\ xcf "tabulate" st \\ simp [] *)
     RW[] THEN xcf_with_def (ml_prog_fetch "tabulate_aux_v_def") THEN SIMP[ARITH_LIN_ss] THEN
     (* xlet `POSTv boolv. &BOOL (n >= m) boolv * heap_inv` >- (xint_cmp \\ xsimpl \\ *)
     (* fs[NUM_def, INT_def] \\ intLib.COOPER_TAC)                                   *)
     xlet "POSTv boolv. set_sep_cond (ml_BOOL (n >= m) boolv) STAR heap_inv" THENL
-     [xint_cmp THEN xsimpl THEN RFS[ARITH_LIN_ss; ml_NUM_def; ml_INT_def] THEN CFT2AUX_COOPER_TAC;
+     [xint_cmp THEN xsimpl THEN RFS[ARITH_LIN_ss; ml_NUM_def; ml_INT_def] THEN COOPER_TAC;
       ALL_TAC] THEN
     (* xif \\ gvs[] \\ xapp \\ instantiate \\ xsimpl \\ `m - n = 0` by simp[] \\ simp[] *)
     xif THEN GVS[ARITH_LIN_ss] THEN xapp THEN cf_instantiate THEN xsimpl THEN
-    QBY "m - n = 0" (SIMP[ARITH_LIN_ss]) THEN SIMP[ARITH_LIN_ss; list_of_seq];
+    QBY "m - n = 0" (SIMP[ARITH_LIN_ss]) THEN SIMP[ARITH_LIN_ss];
     ALL_TAC] THEN
   (* rw[] \\ xcf "tabulate" st \\ simp [] *)
   RW[] THEN xcf_with_def (ml_prog_fetch "tabulate_aux_v_def") THEN SIMP[ARITH_LIN_ss] THEN
   xlet "POSTv boolv. set_sep_cond (ml_BOOL (n >= m) boolv) STAR heap_inv" THENL
-   [xint_cmp THEN xsimpl THEN RFS[ARITH_LIN_ss; ml_NUM_def; ml_INT_def] THEN CFT2AUX_COOPER_TAC;
+   [xint_cmp THEN xsimpl THEN RFS[ARITH_LIN_ss; ml_NUM_def; ml_INT_def] THEN COOPER_TAC;
     ALL_TAC] THEN
   (* xif \\ gvs [] \\ Cases_on`m` \\ fs[] \\ rename1`SUC v = SUC m - n` \\        *)
   (* `v = m - n` by decide_tac \\ qpat_x_assum`SUC v = _`(assume_tac o SYM) \\    *)
@@ -89,7 +63,7 @@ let tabulate_aux_inv_spec = prove
   (* xlet `POSTv nv. &NUM (n+1) nv * heap_inv` >-( xarith \\  xsimpl \\           *)
   (* fs[NUM_def,INT_def] \\ intLib.COOPER_TAC)                                    *)
   xlet "POSTv nv. set_sep_cond (ml_NUM (n+1) nv) STAR heap_inv" THENL
-   [xarith THEN xsimpl THEN RFS[ARITH_LIN_ss; ml_NUM_def; ml_INT_def] THEN CFT2AUX_COOPER_TAC;
+   [xarith THEN xsimpl THEN RFS[ARITH_LIN_ss; ml_NUM_def; ml_INT_def] THEN COOPER_TAC;
     ALL_TAC] THEN
   (* xlet `POSTv av. &LIST_TYPE A (f n::acc) av * heap_inv` >-( xcon \\ xsimpl \\  *)
   (* fs[LIST_TYPE_def] )                                                          *)

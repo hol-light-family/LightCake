@@ -89,9 +89,6 @@ let echo_spec = prove
   SIMP[ARITH_LIN_ss; chr_to_str_def] THEN
   IMP_RES_TAC add_stdo_o THEN xsimpl);;
 
-(* as hello_whole_prog_spec (helloProg.ml): MP_CANON is REWRITE_RULE[IMP_IMP] *)
-(* (the free variables of echo_spec stay free, so that match_mp_tac leaves   *)
-(* ?H2 as in HOL4)                                                           *)
 let echo_whole_prog_spec = prove
  (`whole_prog_spec echo_v cl fs NONE
      ((=) (TextIOProof_add_stdo 1 "stdout" fs
@@ -100,7 +97,7 @@ let echo_whole_prog_spec = prove
   MATCH_GOALSUB_ABBREV_TAC "fs1 = IO_fs_numchars_fupd _ _" THEN
   QEXISTS_TAC "fs1" THEN
   SIMP[ABBR "fs1"; GSYM add_stdo_with_numchars; with_same_numchars] THEN
-  MATCH_MP_TAC (REWRITE_RULE[IMP_IMP] (MATCH_MP app_wgframe echo_spec)) THEN
+  MATCH_MP_TAC (MP_CANON (MATCH_MP app_wgframe echo_spec)) THEN
   xsimpl);;
 
 (* HOL4: Theorem echo_semantics = prove_sem_thm "echo" "echo_prog"           *)

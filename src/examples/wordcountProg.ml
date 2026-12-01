@@ -24,8 +24,10 @@
 (*   mlint toString is toString, fs.numchars is IO_fs_numchars fs,          *)
 (*   lines_of is fsFFIProps_lines_of, stdin_content is                       *)
 (*   TextIOProof_stdin_content, hasFreeFD fs is written out (fsFFIProps).    *)
-(* - HOL4's temp_delsimps of NORMEQ_CONV: the kit has no such conversion in *)
-(*   its simpset.                                                            *)
+(* - HOL4's temp_delsimps of NORMEQ_CONV is not needed: the kit's default    *)
+(*   simpset leaves an equation c = t with c closed as it is.                *)
+(* - The file uses HOL4's case names (cake_hol4_case_names () after the      *)
+(*   needs lines: h and t for a list, as in HOL4).                           *)
 (* ========================================================================= *)
 
 needs "misc/misc.ml";;
@@ -51,6 +53,7 @@ needs "basis/basis_ffi.ml";;
 needs "examples/splitwords.ml";;
 
 type_invention_error := true;;
+cake_hol4_case_names ();;
 
 translation_extends "basisProg";;
 
@@ -69,12 +72,11 @@ add_cakeml_at (26,18) {|
 |};;
 
 (* HOL4's script step by step.  The char literal #"\n" of the program is     *)
-(* HOL Light's ASCII literal here, the lemmas lines_of_gen_lines_of and      *)
-(* all_lines_file_gen_all_lines_file are stated with CHR 10 (the port's      *)
-(* convention for HOL4's #"\n"): their forms with the literal, by            *)
-(* ml_parseLib's MLP_CHR_CONV, are given to HOL4's fs and to the simp after  *)
-(* xsimpl; first_x_assum                                                     *)
-(* (irule_at Any) is FIRST_X_ASSUM (IRULE_AT Any)                            *)
+(* HOL Light's ASCII literal here; the lemma lines_of_gen_lines_of, stated   *)
+(* with CHR 10 (the port's convention for HOL4's #"\n"), is given to HOL4's  *)
+(* fs as it is: the kit's simplification puts CHR 10 into the literal form   *)
+(* in listed theorems too.  first_x_assum (irule_at Any) is FIRST_X_ASSUM    *)
+(* (IRULE_AT Any)                                                            *)
 let inputLinesFrom_spec = prove
  (CASE_TERM
   `OPTION_TYPE FILENAME fo fov /\
@@ -94,14 +96,13 @@ let inputLinesFrom_spec = prove
   QCASES_ON "fo" THEN RFS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN xmatch THENL
    [xlet_auto THEN xsimpl THEN
     xcon THEN xsimpl THEN
-    RFS[ARITH_LIN_ss; CONV_RULE (ONCE_DEPTH_CONV MLP_CHR_CONV) lines_of_gen_lines_of];
+    RFS[ARITH_LIN_ss; lines_of_gen_lines_of];
     ALL_TAC] THEN
   xapp THEN xsimpl THEN
   FIRST_X_ASSUM (IRULE_AT Any) THEN
   SIMP[ARITH_LIN_ss] THEN
   FIRST_X_ASSUM (IRULE_AT Any) THEN
-  xsimpl THEN
-  SIMP[ARITH_LIN_ss; CONV_RULE (ONCE_DEPTH_CONV MLP_CHR_CONV) all_lines_file_gen_all_lines_file]);;
+  xsimpl);;
 let _ = cf_save_spec "wordcountProg" "inputLinesFrom_spec" inputLinesFrom_spec;;
 
 add_cakeml_at (62,18) {|
@@ -130,8 +131,8 @@ let wordcount_precond_numchars = prove
  (`wordcount_precond cl fs contens fs' ==> IO_fs_numchars fs' = IO_fs_numchars fs`,
   RW[wordcount_precond_def] THEN EVERY_CASE_TAC THEN RFS[ARITH_LIN_ss]);;
 
-(* HOL4's script step by step. Renderings: Cases_on with HOL4's names h, t,  *)
-(* t' is NAMED_CASES_ON (the kit's CASES_ON names a0, a1); reverse conj_tac  *)
+(* HOL4's script step by step. Renderings: Cases_on is QCASES_ON (with HOL4's *)
+(* names h, t, t', the file's case names); reverse conj_tac                  *)
 (* >- t is CONJ_TAC THENL [ALL_TAC; t]; HOL4's EVAL_TAC on the validate_pat  *)
 (* side conditions of xmatch is the CF compset's eval_tac (cfTacticsLib), on *)
 (* OPTION_TYPE NONE (a constructor value) the rewriting with                 *)
@@ -167,14 +168,14 @@ let wordcount_spec = prove
   THENL
    [xmatch THEN
     RFS[ARITH_LIN_ss; wfcl_def] THEN
-    NAMED_CASES_ON "cl" ["";"h t"] THEN RFS[ARITH_LIN_ss] THEN
-    NAMED_CASES_ON "t" ["";"h' t'"] THEN RFS[ARITH_LIN_ss; LIST_TYPE_def] THENL
+    QCASES_ON "cl" THEN RFS[ARITH_LIN_ss] THEN
+    QCASES_ON "t" THEN RFS[ARITH_LIN_ss; LIST_TYPE_def] THENL
      [CONJ_TAC THENL [ALL_TAC; eval_tac THEN RW[]] THEN
       CONJ_TAC THENL [ALL_TAC; eval_tac THEN RW[]] THEN
       xcon THEN xsimpl THEN
       REWRITE_TAC[tr_fetch "OPTION_TYPE_def"];
       ALL_TAC] THEN
-    NAMED_CASES_ON "t'" ["";"h'' t''"] THEN RFS[ARITH_LIN_ss; LIST_TYPE_def] THENL
+    QCASES_ON "t'" THEN RFS[ARITH_LIN_ss; LIST_TYPE_def] THENL
      [CONJ_TAC THENL [ALL_TAC; eval_tac THEN RW[]] THEN
       xcon THEN
       xsimpl THEN
@@ -191,15 +192,15 @@ let wordcount_spec = prove
   xlet_auto THENL
    [xsimpl THEN
     RFS[ARITH_LIN_ss; wordcount_precond_def; wfcl_def] THEN
-    NAMED_CASES_ON "cl" ["";"h t"] THEN RFS[ARITH_LIN_ss] THEN
-    NAMED_CASES_ON "t" ["";"h' t'"] THEN RFS[ARITH_LIN_ss] THEN
-    NAMED_CASES_ON "t'" ["";"h'' t''"] THEN RFS[ARITH_LIN_ss];
+    QCASES_ON "cl" THEN RFS[ARITH_LIN_ss] THEN
+    QCASES_ON "t" THEN RFS[ARITH_LIN_ss] THEN
+    QCASES_ON "t'" THEN RFS[ARITH_LIN_ss];
     ALL_TAC] THEN
   MATCH_ASMSUB_ABBREV_TAC "OPTION_TYPE _ fo fov" THEN
   MATCH_ASMSUB_ABBREV_TAC "OPTION_TYPE _ so sv" THEN
   QBY "?lines. so = SOME lines"
     (RFS[ARITH_LIN_ss; wordcount_precond_def; wfcl_def] THEN
-     NAMED_CASES_ON "cl" ["";"h t"] THEN RFS[ARITH_LIN_ss] THEN
+     QCASES_ON "cl" THEN RFS[ARITH_LIN_ss] THEN
      SIMP[ARITH_LIN_ss; ABBR "so"] THEN
      SIMP[ARITH_LIN_ss; IS_SOME_EXISTS] THEN
      SIMP[ARITH_LIN_ss; ABBR "fo"] THEN
@@ -232,10 +233,10 @@ let wordcount_spec = prove
   MATCH_GOALSUB_ABBREV_TAC "STDIO (_ output) ==>> STDIO (_ output') STAR cf_GC" THEN
   SUFF_TAC `output:mlstring = output'` THENL
    [RFS([ARITH_LIN_ss; wordcount_precond_def; ABBR "fo"; IS_SOME_EXISTS] @ [case_eq "list"]) THEN
-    NAMED_CASES_ON "cl" ["";"h t"] THEN RFS[ARITH_LIN_ss; wfcl_def] THEN
+    QCASES_ON "cl" THEN RFS[ARITH_LIN_ss; wfcl_def] THEN
     RW[] THEN RFS[ARITH_LIN_ss] THEN RVEQ_TAC THEN xsimpl THEN
-    NAMED_CASES_ON "t" ["";"h' t'"] THEN RFS[ARITH_LIN_ss] THEN xsimpl THEN
-    NAMED_CASES_ON "t'" ["";"h'' t''"] THEN RFS[ARITH_LIN_ss] THEN xsimpl;
+    QCASES_ON "t" THEN RFS[ARITH_LIN_ss] THEN xsimpl THEN
+    QCASES_ON "t'" THEN RFS[ARITH_LIN_ss] THEN xsimpl;
     ALL_TAC] THEN
   SIMP[ARITH_LIN_ss; ABBR "output"; ABBR "output'"] THEN
   RFS[ARITH_LIN_ss; toString_thm; strcat_def; mlstring_concat_def] THEN
@@ -248,14 +249,14 @@ let wordcount_spec = prove
    [ALL_TAC;
     SIMP[ARITH_LIN_ss; all_lines_file_def; fsFFIProps_lines_of_def] THEN
     RFS[ARITH_LIN_ss; wordcount_precond_def; ABBR "fo"] THEN
-    NAMED_CASES_ON "cl" ["";"h t"] THEN RFS[ARITH_LIN_ss; wfcl_def] THEN
-    NAMED_CASES_ON "t" ["";"h' t'"] THEN RFS[ARITH_LIN_ss] THEN
-    NAMED_CASES_ON "t'" ["";"h'' t''"] THEN RFS[ARITH_LIN_ss]] THEN
+    QCASES_ON "cl" THEN RFS[ARITH_LIN_ss; wfcl_def] THEN
+    QCASES_ON "t" THEN RFS[ARITH_LIN_ss] THEN
+    QCASES_ON "t'" THEN RFS[ARITH_LIN_ss]] THEN
   SIMP[ARITH_LIN_ss; GSYM MAP_MAP_o; GSYM LENGTH_FLAT] THEN
   RFS[ARITH_LIN_ss; wordcount_precond_def; ABBR "fo"] THEN
-  NAMED_CASES_ON "cl" ["";"h t"] THEN RFS[ARITH_LIN_ss; wfcl_def] THEN
-  NAMED_CASES_ON "t" ["";"h' t'"] THEN RFS[ARITH_LIN_ss] THEN
-  TRY (NAMED_CASES_ON "t'" ["";"h'' t''"] THEN RFS[ARITH_LIN_ss]) THEN
+  QCASES_ON "cl" THEN RFS[ARITH_LIN_ss; wfcl_def] THEN
+  QCASES_ON "t" THEN RFS[ARITH_LIN_ss] THEN
+  TRY (QCASES_ON "t'" THEN RFS[ARITH_LIN_ss]) THEN
   SIMP[ARITH_LIN_ss; all_lines_file_def; splitwords_lines_of; splitwords_def;
        TOKENS_eq_tokens_sym]);;
 
@@ -278,7 +279,7 @@ let wordcount_whole_prog_spec = prove
   MATCH_GOALSUB_ABBREV_TAC "fs1 = IO_fs_numchars_fupd _ _" THEN
   QEXISTS_TAC "fs1" THEN
   SIMP[ABBR "fs1"; GSYM add_stdo_with_numchars; with_same_numchars] THEN
-  MATCH_MP_TAC (REWRITE_RULE[IMP_IMP] (MATCH_MP app_wgframe (UNDISCH wordcount_spec))) THEN
+  MATCH_MP_TAC (MP_CANON (MATCH_MP app_wgframe (UNDISCH wordcount_spec))) THEN
   xsimpl);;
 
 (* HOL4: Theorem wordcount_semantics = prove_sem_thm "wordcount"             *)
