@@ -1524,7 +1524,7 @@ let PL2WAUX_compile_correct_Call = prove
              `loop_dec_clock (loop_state_locals_fupd (combin_K (sptree_inter (loop_state_locals s) (live:num_set)))
                                (s:(A,FFI)loop_state))`; `st:(A,FFI)loop_state`] o
              check (fun th -> try let vs,_ = strip_forall(concl th) in
-                                  map (fst o dest_var) vs = ["retvs"; "s'"; "st"]
+                                  map (fst o dest_var) vs = ["retvs"; "s'"; "st'"]
                               with Failure _ -> false)) THEN
            ASM_REWRITE_TAC[cut_res_def; cut_state_def] THEN SIMP[] THEN ASM_REWRITE_TAC[] THEN
            SIMP[]) THEN
@@ -1591,7 +1591,7 @@ let PL2WAUX_compile_correct_Call = prove
              `loop_dec_clock (loop_state_locals_fupd (combin_K (sptree_inter (loop_state_locals s) (live:num_set)))
                                (s:(A,FFI)loop_state))`; `st:(A,FFI)loop_state`] o
              check (fun th -> try let vs,_ = strip_forall(concl th) in
-                                  map (fst o dest_var) vs = ["exn"; "s'"; "st"]
+                                  map (fst o dest_var) vs = ["exn"; "s'"; "st'"]
                               with Failure _ -> false)) THEN
            ASM_REWRITE_TAC[cut_res_def; cut_state_def] THEN SIMP[] THEN ASM_REWRITE_TAC[] THEN
            SIMP[] THEN

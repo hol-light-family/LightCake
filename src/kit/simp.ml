@@ -100,7 +100,15 @@ let cake_with_legacy_kit (f:unit -> 'a) : 'a =
 (* (literal injectivity), CL1b (CHR numerals), A01 (ARITH_ss), A05b (the  *)
 (* arithmetic rewrites), X01 (strips), N04 (variable equations in GVS, GS  *)
 (* and RW), N04r (in HOL4_RVEQ_TAC and HOL4_VAR_EQ_TAC), H01c              *)
-(* (clean assumptions), R05b (protected abbreviations).                    *)
+(* (clean assumptions), R05b (protected abbreviations); since update 018:  *)
+(* BINDR (binders renamed), SIMPR5 (strict congruences first), ABBC        *)
+(* (strict Abbrev congruence), NOTT (~T in RW), EM (excluded middle),      *)
+(* ASMCTX (assumption contexts), A04 (all arithmetic facts), MULC          *)
+(* (products), SIZE (size definitions), PSET (pred_set rewrites) and       *)
+(* ABBREV (HOL4's ABBREV_ss fragment, see diminish_srw_ss).  The items of  *)
+(* the kit's tactics and definitions since update 018 (kit/tactics.ml,    *)
+(* kit/define.ml): QBY1, IND1, IND2, FREEUP, CTIDY, IRFULL, STRIND and     *)
+(* A14; of the CF tools (characteristic/): CFEL, CFLTN and CFUNION.        *)
 
 let kit_hol4_off = ref ([] : string list);;
 
@@ -666,6 +674,19 @@ let kit_with_chain (c:term list) (f:'a -> 'b) (x:'a) : 'b =
   try let r = f x in kit_rw_chain := old; r
   with e -> (kit_rw_chain := old; raise e);;
 
+(* mk_primed_var with the kit's table of constants (parse.ml) instead of   *)
+(* get_const_type, a search of the list of all constants for every name   *)
+(* tried: the same variables (HOL4's variant: primed past the names of the *)
+(* variables of avoid, of any type, and the names of constants)           *)
+let kit_primed_var (avoid:term list) (v:term) : term =
+  cake_ptab_sync ();
+  let names = mapfilter (fst o dest_var) avoid in
+  let s,ty = dest_var v in
+  let rec svariant s =
+    if mem s names || (Hashtbl.mem cake_ptab_consts s && not (is_hidden s))
+    then svariant (s^"'") else s in
+  mk_var(svariant s,ty);;
+
 let KIT_TOP_DEPTH_SQCONV =
   let nonlooping th =
     let l,r = dest_eq(rand(concl th)) in
@@ -724,6 +745,17 @@ let KIT_TOP_DEPTH_SQCONV =
   (* GEN_SUB_CONV gives the theorem and whether a congruence rule that      *)
   (* leaves an argument as it is (partial, below) made it                    *)
   let GEN_SUB_CONV strat ss lev pconvs tm =
+    (* HOL4 mode (SIMPR5): the strict congruence rules (priority 5: SIMPL,  *)
+    (* SIMPR, the Abbrev rule) are tried before the others (HOL Light's      *)
+    (* implication rule would else simplify the antecedent and use it as    *)
+    (* context), as HOL4 tries the rules of a tactic's list first; the net  *)
+    (* keeps the entries of one key sorted by priority                       *)
+    let pconvs =
+      if exists (fun (n,_) -> n = 5) pconvs && kit_hol4 "SIMPR5" &&
+         exists (fun (n,_) -> n = 4) pconvs then
+        (kit_hol4_touch "SIMPR5";
+         let strict,others = partition (fun (n,_) -> n = 5) pconvs in strict @ others)
+      else pconvs in
     try tryfind (fun (n,cnv) ->
           if n < 4 then fail() else
           let th = cnv tm in
@@ -744,9 +776,8 @@ let KIT_TOP_DEPTH_SQCONV =
         else if is_abs tm then
           let v,bod = dest_abs tm in
           let via_genvar () =
-            let gv = genvar(type_of v) in
-            let gbod = vsubst[gv,v] bod in
-            let gth = ABS gv (strat ss lev gbod) in
+            (* a fresh _vN for v, apart from bod and the context (fresh.ml) *)
+            let gth = kit_fresh_abs v bod (Lazy.force !kit_context_frees) (strat ss lev) in
             let gtm = concl gth in
             let l,r = dest_eq gtm in
             let v' = variant (frees gtm) v in
@@ -756,6 +787,17 @@ let KIT_TOP_DEPTH_SQCONV =
             let th = strat ss lev bod in
             try ABS v th with Failure _ -> via_genvar () in
           let in_context = mem v (Lazy.force !kit_context_frees) in
+          (* HOL4 mode (BINDR): a binder that is free in the context is      *)
+          (* renamed before the body is simplified, as HOL4's EQ_CONGPROC     *)
+          (* does (Opening.sml), to HOL4's variant of the context's and the  *)
+          (* body's free variables; an unchanged body leaves the term, and   *)
+          (* so the name, as it is                                            *)
+          if in_context && kit_hol4 "BINDR" then
+            (let v' = kit_primed_var (Lazy.force !kit_context_frees @ frees bod) v in
+             let bth = strat ss lev (vsubst [v',v] bod) in
+             kit_hol4_touch "BINDR";
+             (try TRANS (ALPHA_CONV v' tm) (ABS v' bth) with Failure _ -> via_genvar ()),false)
+          else
           (* HOL4 mode: with a ONCE rewrite pending, the binder is renamed   *)
           (* before the body is simplified, as HOL4's EQ_CONGPROC does       *)
           (* (Opening.sml): the direct attempt would spend the ONCE rewrite  *)
@@ -835,7 +877,48 @@ let kit_simplify_conv ss thl tm =
 (* ASM_SIMP_TAC and their PURE_ versions, is HOL Light's own: the kit       *)
 (* redefined them with its strategy in earlier versions, which made HOL    *)
 (* Light's libraries loaded after LightCake see a different simplifier)     *)
-let CAKE_SIMPLIFY_CONV ss thl tm = kit_simplify_conv ss thl tm;;
+(* For the attribution of a fallback measurement (kit_hol4_touch, set by   *)
+(* the measurement driver after the kit is loaded): the rewrites of the    *)
+(* default simpset's items EM, PSET and SIZE count as used when the        *)
+(* simplified term has what they apply to (a disjunction; a set constant;  *)
+(* a size function)                                                         *)
+let kit_touch_hook0 = !kit_hol4_touch_hook;;
+
+let kit_touch_simpset_items =
+  let pset = ["IN"; "UNION"; "INTER"; "DIFF"; "DELETE"; "INSERT"; "EMPTY"; "UNIV"; "IMAGE";
+              "SUBSET"; "FINITE"; "CARD"; "CROSS"; "UNIONS"; "INTERS"; "DISJOINT"] in
+  let is_size n = let l = String.length n in l > 5 && String.sub n (l - 5) 5 = "_size" in
+  fun (tm:term) ->
+    if !kit_hol4_touch_hook != kit_touch_hook0 && kit_hol4_mode () then
+      let em = ref false and ps = ref false and sz = ref false in
+      let rec go t =
+        match t with
+          Const(n,_) -> (if not !ps && mem n pset then ps := true);
+                        (if not !sz && is_size n then sz := true)
+        | Comb(Comb(Const("\\/",_),a),b) -> em := true; go a; go b
+        | Comb(f,x) -> go f; go x
+        | Abs(_,b) -> go b
+        | _ -> () in
+      go tm;
+      (if !em && kit_hol4 "EM" then kit_hol4_touch "EM");
+      (if !ps && kit_hol4 "PSET" then kit_hol4_touch "PSET");
+      (if !sz && kit_hol4 "SIZE" then kit_hol4_touch "SIZE");;
+
+let CAKE_SIMPLIFY_CONV ss thl tm = kit_touch_simpset_items tm; kit_simplify_conv ss thl tm;;
+
+(* HOL4 mode (ASMCTX): the assumptions of a goal as the context of a       *)
+(* simplification are ASSUMEs of their conclusions, as in HOL4, so their   *)
+(* free variables are fixed, also for an assumption theorem without        *)
+(* hypotheses (ASSUME_TAC of a theorem with free variables), which the      *)
+(* simplifier would else use as a general rule; the theorems themselves    *)
+(* discharge the ASSUMEs in the result.  No change when every assumption   *)
+(* theorem is the ASSUME of its conclusion (KIT7S's prototype of CONS2).   *)
+let KIT_ASM_SIMPLIFY_CONV ss (asms:thm list) (tm:term) : thm =
+  let plain th = match hyp th with [h] -> h == concl th || h = concl th | _ -> false in
+  if forall plain asms || not (kit_hol4 "ASMCTX") then CAKE_SIMPLIFY_CONV ss asms tm else
+  (kit_hol4_touch "ASMCTX";
+   let r = CAKE_SIMPLIFY_CONV ss (map (fun th -> if plain th then th else ASSUME (concl th)) asms) tm in
+   itlist (fun th r -> if plain th then r else PROVE_HYP th r) asms r);;
 
 (* HOL Light's SIMP_TAC and ASM_SIMP_TAC (basic_ss, no project simpset) on  *)
 (* the kit's strategy, for the proofs that need it: with HOL Light's own,   *)
@@ -884,7 +967,9 @@ let cake_basic_rewrites =
 (* INT_LT), values of type :1 (oneTheory's one), list_of_seq f 0 = [] (HOL4 *)
 (* GENLIST f 0 = []), NOT_IMP (HOL4's NOT_ss has it; the rest of NOT_ss,    *)
 (* De Morgan, stays the opt-in marker NOT_ss), MEM for x IN set_of_list l   *)
-(* (one term in HOL4) and the injectivity of character literals.           *)
+(* (one term in HOL4), the injectivity of character literals, HOL4's       *)
+(* EXCLUDED_MIDDLE both ways (EM), the pred_set rewrites (PSET, below) and *)
+(* the size definitions of the datatypes (SIZE, kit_hol4_base_ss).        *)
 (* ------------------------------------------------------------------------- *)
 
 let kit_hol4_arith_rewrites =
@@ -980,6 +1065,60 @@ let kit_hol4_arith_rewrites =
    ar `!x y w. y + x < x + w <=> y < w`;
    CONJUNCT1 LT];;
 
+(* ------------------------------------------------------------------------- *)
+(* HOL4 mode (PSET): HOL4's pred_set rewrites of srw_ss.  The [simp]         *)
+(* theorems of pred_setScript that HOL Light's sets.ml has with the same    *)
+(* statement (IN_INSERT, IN_UNION, NOT_IN_EMPTY, IMAGE_CLAUSES for          *)
+(* IMAGE_EMPTY and IMAGE_INSERT, CARD_CLAUSES for CARD_EMPTY and           *)
+(* CARD_INSERT, UNIONS_0 for BIGUNION_EMPTY, ..); IN_CROSS, IN_BIGUNION,   *)
+(* IN_BIGINTER, DISJOINT_INSERT' and DISJOINT_UNION_BOTH in HOL4's forms;  *)
+(* and the X_applied forms that pred_setScript's add_applied hook makes of *)
+(* its IN_X theorems: x IN s on the left as the application s x            *)
+(* (INSERT_applied: (y INSERT s) x <=> x = y \/ x IN s), with UNIV_applied *)
+(* and EMPTY_applied.  hol4/basic.ml binds the HOL4 names.                 *)
+(* ------------------------------------------------------------------------- *)
+
+(* the X_applied form of a theorem !vs. x IN s <=> t (also x IN s and      *)
+(* ~(x IN s)): !vs. s x <=> t (pred_setScript's add_applied, SIMP_RULE     *)
+(* bool_ss [SimpLHS, IN_DEF])                                              *)
+let kit_applied_form (th:thm) : thm =
+  let vs,b = strip_forall (concl th) in
+  let is_in t = is_comb t && is_comb (rator t) &&
+                (match rator (rator t) with Const("IN",_) -> true | _ -> false) in
+  let cnv = if is_iff b && is_in (lhand b) then LAND_CONV (REWR_CONV IN)
+            else if is_in b then REWR_CONV IN
+            else if is_neg b && is_in (rand b) then RAND_CONV (REWR_CONV IN)
+            else failwith "kit_applied_form" in
+  GENL vs (CONV_RULE cnv (SPECL vs th));;
+
+let kit_hol4_pset_rewrites =
+  let in_cross = prove
+   (`!(P:A->bool) (Q:B->bool) x. x IN P CROSS Q <=> FST x IN P /\ SND x IN Q`,
+    REWRITE_TAC[FORALL_PAIR_THM; IN_CROSS; FST; SND])
+  and in_bigunion = prove
+   (`!(x:A) sos. x IN UNIONS sos <=> ?s. x IN s /\ s IN sos`,
+    REWRITE_TAC[IN_UNIONS] THEN MESON_TAC[])
+  and in_biginter = prove
+   (`!(x:A) B. x IN INTERS B <=> !P. P IN B ==> x IN P`,
+    REWRITE_TAC[IN_INTERS])
+  and disjoint_insert' = prove
+   (`!(x:A) s t. DISJOINT t (x INSERT s) <=> DISJOINT t s /\ ~(x IN t)`,
+    ONCE_REWRITE_TAC[DISJOINT_SYM] THEN REWRITE_TAC[DISJOINT_INSERT])
+  and disjoint_union_both = prove
+   (`!(s:A->bool) t u.
+       (DISJOINT (s UNION t) u <=> DISJOINT s u /\ DISJOINT t u) /\
+       (DISJOINT u (s UNION t) <=> DISJOINT s u /\ DISJOINT t u)`,
+    MESON_TAC[DISJOINT_UNION; DISJOINT_SYM]) in
+  let ins = [IN_INSERT; IN_UNION; IN_INTER; IN_DIFF; IN_DELETE; IN_SING; IN_IMAGE;
+             in_cross; in_bigunion; in_biginter] in
+  ins @
+  [NOT_IN_EMPTY; IN_UNIV; UNION_EMPTY; INTER_EMPTY; EMPTY_SUBSET; SUBSET_REFL; SUBSET_EMPTY;
+   NOT_INSERT_EMPTY; EMPTY_DELETE; IMAGE_CLAUSES; IMAGE_EQ_EMPTY; FINITE_EMPTY;
+   FINITE_INSERT; FINITE_UNION; FINITE_DELETE; FINITE_SING; FINITE_DIFF; CARD_CLAUSES;
+   UNIONS_0; UNIONS_INSERT; INTERS_0; INTERS_INSERT; DISJOINT_INSERT; disjoint_insert';
+   disjoint_union_both; UNION_UNIV; INTER_UNIV; SUBSET_UNIV; UNIV_SUBSET; EMPTY_DIFF] @
+  map kit_applied_form (ins @ [IN_UNIV; NOT_IN_EMPTY]);;
+
 let kit_hol4_default_groups =
   ["S09a",[WORD_SHL_ZERO; WORD_USHR_ZERO; WORD_ISHR_ZERO; WORD_ROR_ZERO; WORD_ROL_ZERO;
            INT_OF_NUM_EQ; INT_OF_NUM_LE; INT_OF_NUM_LT];
@@ -987,7 +1126,10 @@ let kit_hol4_default_groups =
    "S09e",[NOT_IMP];
    "S09g",[IN_SET_OF_LIST];
    "S10a",[injectivity "char"];
-   "A05b",kit_hol4_arith_rewrites];;
+   "A05b",kit_hol4_arith_rewrites;
+   (* EM: HOL4's EXCLUDED_MIDDLE and EXCLUDED_MIDDLE' (bool_ss, BOOL_ss)   *)
+   "EM",[EXCLUDED_MIDDLE; TAUT `!t. ~t \/ t`];
+   "PSET",kit_hol4_pset_rewrites];;
 
 let kit_hol4_default_rewrites = flat (map snd kit_hol4_default_groups);;
 
@@ -1185,10 +1327,25 @@ let kit_hol4_base_ss =
   let chr,abb = kit_hol4_avail () in
   let ss = if chr && kit_hol4 "CL1b"
            then ss_of_conv (mk_comb(mk_const("CHR",[]),n_var)) CAKE_CHR_CONV ss else ss in
-  let ss = if abb && kit_hol4 "R05b" then
-             ss_of_congs [kit_abbrev_cong ()]
-               (ss_of_conv (mk_comb(mk_const("Abbrev",[]),p_var)) kit_tidy_abbrev_conv ss)
+  (* HOL4's ABBREV_ss: Abbrev_CONG and TIDY_ABBREV_CONV (the folding rewrite *)
+  (* of an Abbrev assumption is the rewrite maker's, as in HOL4); not in a   *)
+  (* file that called diminish_srw_ss ["ABBREV"]                            *)
+  let ss = if abb && kit_hol4 "R05b" && kit_hol4 "ABBREV" then
+             let ss1 = ss_of_conv (mk_comb(mk_const("Abbrev",[]),p_var)) kit_tidy_abbrev_conv ss in
+             (* ABBC: Abbrev_CONG as a strict congruence (only t of Abbrev   *)
+             (* (v = t) is simplified, else the Abbrev is left as it is), as *)
+             (* HOL4's congruences                                           *)
+             if kit_hol4 "ABBC" then
+               let Simpset(net,prover,provers,rewmaker) = ss1 in
+               let rule = kit_abbrev_cong () in
+               let cnv tm = let th = GEN_PART_MATCH (lhand o rand) rule tm in
+                            kit_hol4_touch "ABBC"; th in
+               Simpset(enter [] (lhs (rand (concl rule)),(5,cnv)) net,prover,provers,rewmaker)
+             else ss_of_congs [kit_abbrev_cong ()] ss1
            else ss in
+  (* SIZE: the size definition of every datatype, as HOL4's srw_ss has them *)
+  (* (TypeBase); those of later types are added by kit_sync_size_defs       *)
+  let ss = if kit_hol4 "SIZE" then ss_of_thms (!the_size_defs) ss else ss in
   ss_of_thms (flat (map (fun (id,l) -> if kit_hol4 id then l else []) kit_hol4_default_groups)) ss;;
 
 (* HOL4 mode: a global simpset and a cache of context simpsets for each set *)
@@ -1196,7 +1353,8 @@ let kit_hol4_base_ss =
 type kit_hol4_cfg_ss =
   { cfg_avail : (bool * bool) ref;
     cfg_global : simpset ref;
-    cfg_cache : (string * simpset * thm list list) list ref };;
+    cfg_cache : (string * simpset * thm list list) list ref;
+    cfg_sizes : thm list ref };;   (* the_size_defs as last added (SIZE) *)
 
 let kit_hol4_cfgs = ref ([] : (string list * kit_hol4_cfg_ss) list);;
 
@@ -1295,6 +1453,7 @@ let kit_ss_for_in (cache:(string * simpset * thm list list) list ref) (global:si
 (* built with the items of kit_hol4_off off (the current setting) *)
 let kit_rebuild_hol4_cfg (c:kit_hol4_cfg_ss) =
   c.cfg_avail := kit_hol4_avail ();
+  c.cfg_sizes := !the_size_defs;
   c.cfg_global := ss_of_thms (!cake_simp_thms) (kit_hol4_base_ss());
   c.cfg_cache := [];;
 
@@ -1302,17 +1461,66 @@ let kit_hol4_cfg () : kit_hol4_cfg_ss =
   let key = !kit_hol4_off in
   try assoc key !kit_hol4_cfgs with Failure _ ->
     let c = { cfg_avail = ref (false,false); cfg_global = ref (cake_basic_ss []);
-              cfg_cache = ref [] } in
+              cfg_cache = ref []; cfg_sizes = ref [] } in
     kit_rebuild_hol4_cfg c;
     kit_hol4_cfgs := (key,c) :: !kit_hol4_cfgs; c;;
 
+(* SIZE: the size definitions made since the simpsets of c were built (the  *)
+(* datatype package conses them onto the_size_defs) are added to them, as  *)
+(* cake_add_global_simps adds a new type's theorems                        *)
+let kit_sync_size_defs (c:kit_hol4_cfg_ss) =
+  let cur = !the_size_defs and old = !(c.cfg_sizes) in
+  if cur != old then
+    let rec prefix l =
+      if l == old then Some [] else
+      match l with
+        [] -> None
+      | h::t -> (match prefix t with Some p -> Some (h::p) | None -> None) in
+    match prefix cur with
+      Some news ->
+        c.cfg_sizes := cur;
+        if kit_hol4 "SIZE" then
+          (c.cfg_global := ss_of_thms news (!(c.cfg_global));
+           c.cfg_cache := map (fun (k,ss,p) -> k,ss,news::p) (!(c.cfg_cache)))
+    | None -> kit_rebuild_hol4_cfg c;;
+
+(* HOL4's diminish_srw_ss (BasicProvers): the fragments named are removed   *)
+(* from the simpset of the file being loaded (or of the file named by       *)
+(* cake_begin), from then on; HOL4's fragment names: "ABBREV" (ABBREV_ss:   *)
+(* the Abbrev congruence and TIDY_ABBREV_CONV; the folding rewrite of an    *)
+(* Abbrev assumption is the rewrite maker's and stays, as in HOL4), and     *)
+(* "NORMEQ" (accepted: HOL4's NORMEQ_ss is not in the kit's simpset); other *)
+(* names fail (HOL4 raises an exception when no fragment is removed).  HOL  *)
+(* mode only: the legacy mode has no such fragment.                         *)
+let kit_diminished = ref ([] : (string * string list) list);;
+
+let kit_srw_fragments = ["ABBREV","ABBREV"; "NORMEQ",""];;
+
+let diminish_srw_ss (names:string list) : unit =
+  let ids = map (fun n -> try assoc n kit_srw_fragments with Failure _ ->
+                   failwith ("diminish_srw_ss: the kit's simpset has no fragment " ^ n))
+                names in
+  let ids = filter (fun i -> i <> "") ids in
+  let f = match !cake_loading with
+      f::_ -> f
+    | [] -> (match !cake_context with Some f -> f | None -> "*") in
+  let old = try assoc f !kit_diminished with Failure _ -> [] in
+  kit_diminished := (f,sort (<) (setify (ids @ old))) ::
+                    filter (fun (g,_) -> g <> f) !kit_diminished;;
+
 (* the simpset of a context, in the current mode (in HOL4 mode, built again *)
-(* when CHR or Abbrev has been defined since)                               *)
+(* when CHR or Abbrev has been defined since; a diminished file's simpset   *)
+(* is that of the configuration with its fragments off)                     *)
 let cake_ss_for key =
   if kit_hol4_mode () then
-    let c = kit_hol4_cfg () in
-    ((if kit_hol4_avail () <> !(c.cfg_avail) then kit_rebuild_hol4_cfg c);
-     kit_ss_for_in c.cfg_cache (!(c.cfg_global)) key)
+    let get () =
+      let c = kit_hol4_cfg () in
+      (if kit_hol4_avail () <> !(c.cfg_avail) then kit_rebuild_hol4_cfg c);
+      kit_sync_size_defs c;
+      kit_ss_for_in c.cfg_cache (!(c.cfg_global)) key in
+    match (try assoc key !kit_diminished with Failure _ -> []) with
+      [] -> get ()
+    | ids -> cake_with_hol4_off ids get
   else kit_ss_for_in cake_ss_cache (!cake_global_ss) key;;
 
 (* the simpset of the current context *)
@@ -1595,20 +1803,84 @@ let kit_arith_max_facts = ref 10;;
 
 let kit_arith_cache = (Hashtbl.create 1000 : (term,thm option) Hashtbl.t);;
 
-(* |- p from facts (the context), by ARITH_RULE on the relevant facts *)
-let kit_arith_decide (facts:thm list) (p:term) : thm =
-  let rel = kit_relevant_facts p facts in
-  let rel = if length rel > !kit_arith_max_facts
-            then fst (chop_list (!kit_arith_max_facts) rel) else rel in
-  let key = itlist (curry mk_imp o concl) rel p in
+(* |- p from the facts fs, by ARITH_RULE on fs ==> p (cached, also failures); *)
+(* with wide, the exceptions other than Failure that HOL Light's ARITH_RULE  *)
+(* raises on some terms are failures too (Match_failure on comparisons of    *)
+(* symbolic numerals such as NUMERAL (BIT1 n) < NUMERAL (BIT0 m), calc_num.ml) *)
+let kit_arith_attempt (wide:bool) (fs:thm list) (p:term) : thm option =
+  let key = itlist (curry mk_imp o concl) fs p in
   let res =
     try Hashtbl.find kit_arith_cache key with Not_found ->
-      let r = try Some (ARITH_RULE key) with Failure _ -> None in
-      (if Hashtbl.length kit_arith_cache > 50000 then Hashtbl.reset kit_arith_cache);
-      Hashtbl.add kit_arith_cache key r; r in
+      match (try Some (Some (ARITH_RULE key)) with
+               Failure _ -> Some None
+             | (Match_failure _ | Invalid_argument _ | Not_found) when wide -> None) with
+        Some r ->
+          (if Hashtbl.length kit_arith_cache > 50000 then Hashtbl.reset kit_arith_cache);
+          Hashtbl.add kit_arith_cache key r; r
+      | None -> None in
   match res with
-    Some ith -> rev_itlist (fun f th -> MP th f) rel ith
-  | None -> failwith "kit_arith_decide";;
+    Some ith -> Some (rev_itlist (fun f th -> MP th f) fs ith)
+  | None -> None;;
+
+(* the facts in groups that share no atom (HOL4's connected components,     *)
+(* Cache.RCACHE); a fact without atoms is a group of its own                *)
+let kit_arith_components (facts:thm list) : thm list list =
+  let rec close atoms chosen rest =
+    let new_,rest' = partition (fun (_,ats) -> exists (fun a -> mem a atoms) ats) rest in
+    if new_ = [] then chosen,rest else
+    close (itlist (fun (_,ats) acc -> union ats acc) new_ atoms) (chosen @ new_) rest' in
+  let rec comps rest =
+    match rest with
+      [] -> []
+    | (th,ats)::rest' ->
+        let chosen,rest'' = if ats = [] then [th,ats],rest' else close ats [th,ats] rest' in
+        map fst chosen :: comps rest'' in
+  comps (map (fun th -> th,kit_arith_atoms (concl th)) facts);;
+
+(* HOL4 mode (A04): the most facts given to ARITH_RULE in one attempt after *)
+(* the first one failed                                                     *)
+let kit_arith_all_facts = ref 30;;
+
+let kit_arith_false_tm = `F`;;
+
+(* |- p from facts (the context), by ARITH_RULE on the relevant facts; HOL4 *)
+(* mode (A04): HOL4's ARITH_ss gives its decision procedure every           *)
+(* arithmetic fact of the context (numSimps CTXT_ARITH, through             *)
+(* Cache.RCACHE: the facts that share atoms with p, then a contradiction    *)
+(* among each group of the others), so when the first attempt fails, all   *)
+(* the facts that share atoms with p are tried (if they were more than     *)
+(* kit_arith_max_facts), then each group of the others for F; such a       *)
+(* contradiction proves p but not ~p, so that a relation becomes T (HOL4's *)
+(* CTXT_ARITH tries the relation before its negation).  These attempts use  *)
+(* the facts of HOL4's arithmetic context (numSimps is_arith_thm: a theorem  *)
+(* with hypotheses, or without free variables; so not a rule of the        *)
+(* tactic's list with pattern variables)                                    *)
+let kit_arith_decide (facts:thm list) (p:term) : thm =
+  let rel0 = kit_relevant_facts p facts in
+  let rel = if length rel0 > !kit_arith_max_facts
+            then fst (chop_list (!kit_arith_max_facts) rel0) else rel0 in
+  match kit_arith_attempt false rel p with
+    Some th -> th
+  | None ->
+      if length rel = length facts || not (kit_hol4 "A04") then failwith "kit_arith_decide" else
+      let ctx th = not (hyp th = []) || frees (concl th) = [] in
+      let cap l = if length l > !kit_arith_all_facts
+                  then fst (chop_list (!kit_arith_all_facts) l) else l in
+      let rel1 = if length rel0 > length rel then filter ctx rel0 else [] in
+      let others = if is_neg p then [] else
+                   filter (fun th -> ctx th && not (exists (fun r -> r == th) rel0)) facts in
+      if rel1 = [] && others = [] then failwith "kit_arith_decide" else
+      (kit_hol4_touch "A04";
+       match (if rel1 = [] then None else kit_arith_attempt true (cap rel1) p) with
+         Some th -> th
+       | None ->
+           let rec contra cs =
+             match cs with
+               [] -> failwith "kit_arith_decide"
+             | c::rest -> (match kit_arith_attempt true (cap c) kit_arith_false_tm with
+                             Some fth -> CONTR p fth
+                           | None -> contra rest) in
+           contra (kit_arith_components others));;
 
 let kit_arith_prover =
   let apply facts tm =
@@ -1679,6 +1951,14 @@ let ARITH_LIN_ss = CONJUNCT2 (CONJ TRUTH (CONJ TRUTH TRUTH));;
 (* the linear form of a num term: (atom, coefficient) list sorted by atom, *)
 (* and a constant; a subtraction gives negative coefficients (HOL4         *)
 (* lin_of_term: +, -, numerals, numeral times t; anything else an atom)   *)
+(* a numeral NUMERAL n with n not a binary numeral (a variable: rewrite    *)
+(* rules about numerals), on which HOL Light's ARITH_RULE can raise          *)
+(* Match_failure (calc_num.ml); MULC leaves the products with one alone      *)
+let kit_has_symbolic_numeral (tm:term) : bool =
+  can (find_term (fun t -> match t with
+                             Comb(Const("NUMERAL",_),_) -> not (is_numeral t)
+                           | _ -> false)) tm;;
+
 let kit_lin_of_term (tm:term) : (term * num) list * num =
   let add t c l =
     let rec ins l = match l with
@@ -1691,6 +1971,11 @@ let kit_lin_of_term (tm:term) : (term * num) list * num =
     | Comb(Comb(Const("-",_),a),b) -> go b (minus_num sign) (go a sign (l,k))
     | Comb(Comb(Const("*",_),a),b) when is_numeral a ->
         add b (sign */ dest_numeral a) l,k
+    (* HOL4 mode (MULC): t times a numeral is a multiple of t as well (HOL4's *)
+    (* MUL_CANON_CONV puts the numeral first)                                *)
+    | Comb(Comb(Const("*",_),a),b)
+        when is_numeral b && kit_hol4 "MULC" && not (kit_has_symbolic_numeral a) ->
+        kit_hol4_touch "MULC"; add a (sign */ dest_numeral b) l,k
     | _ -> if is_numeral tm then l,k +/ (sign */ dest_numeral tm)
            else add tm sign l,k in
   let l,k = go tm (num 1) ([],num 0) in
@@ -1738,9 +2023,21 @@ let kit_lin_norm_conv (tm:term) : thm =
       Hashtbl.add kit_lin_cache eq r; r in
     match r with Some th -> th | None -> failwith "kit_lin_norm_conv";;
 
+(* HOL4 mode (MULC): t times k, k a numeral and t not, as k times t (HOL4's *)
+(* MUL_CANON_CONV of ARITH_ss; here only the numerals are moved, the        *)
+(* factors are not sorted)                                                   *)
+let kit_mul_canon_conv : conv = fun tm ->
+  match tm with
+    Comb(Comb(Const("*",_),a),b)
+      when is_numeral b && not (is_numeral a) && kit_hol4 "MULC" &&
+           not (kit_has_symbolic_numeral a) ->
+      kit_hol4_touch "MULC"; ISPECL [a;b] MULT_SYM
+  | _ -> failwith "kit_mul_canon_conv";;
+
 let kit_arith_lin_ss (ss:simpset) : simpset =
-  ss_of_conv `m + n:num` kit_lin_norm_conv
-    (ss_of_conv `m - n:num` kit_lin_norm_conv (kit_arith_ss ss));;
+  ss_of_conv `m * n:num` kit_mul_canon_conv
+    (ss_of_conv `m + n:num` kit_lin_norm_conv
+      (ss_of_conv `m - n:num` kit_lin_norm_conv (kit_arith_ss ss)));;
 
 (* ------------------------------------------------------------------------- *)
 (* ------------------------------------------------------------------------- *)
@@ -2155,7 +2452,7 @@ let CAKE_AUGMENTED_SS thl =
   ss';;
 
 (* simplify the goal with the assumptions and an augmented simpset *)
-let SIMP_SS ss : tactic = ASM (fun l -> CONV_TAC (CAKE_SIMPLIFY_CONV ss l)) [];;
+let SIMP_SS ss : tactic = ASM (fun l -> CONV_TAC (KIT_ASM_SIMPLIFY_CONV ss l)) [];;
 
 let CAKE_SIMP_CONV thl tm = CAKE_SIMPLIFY_CONV (CAKE_AUGMENTED_SS thl) [] tm;;
 
@@ -2214,18 +2511,6 @@ let cake_distinct_names () =
   | [] -> (match !cake_context with
              Some f -> kit_distinct_files := f :: !kit_distinct_files
            | None -> kit_distinct_names := true);;
-
-(* mk_primed_var with the kit's table of constants (parse.ml) instead of   *)
-(* get_const_type, a search of the list of all constants for every name   *)
-(* tried: the same variables                                               *)
-let kit_primed_var (avoid:term list) (v:term) : term =
-  cake_ptab_sync ();
-  let names = mapfilter (fst o dest_var) avoid in
-  let s,ty = dest_var v in
-  let rec svariant s =
-    if mem s names || (Hashtbl.mem cake_ptab_consts s && not (is_hidden s))
-    then svariant (s^"'") else s in
-  mk_var(svariant s,ty);;
 
 let kit_fresh_var (avoid:term list) (v:term) : term =
   let old = variant avoid v in
@@ -2366,7 +2651,7 @@ let FS thl : tactic =
    (POP_ASSUM_LIST (fun asms ->
       let simped =
         rev_itlist (fun th acc -> reset ();
-                                  CONV_RULE (CAKE_SIMPLIFY_CONV ss acc) th :: acc)
+                                  CONV_RULE (KIT_ASM_SIMPLIFY_CONV ss acc) th :: acc)
                    (rev asms) [] in
       let av = itlist (union o thm_frees) simped [] in
       MAP_EVERY (CAKE_ASSUME_AV av) (rev simped)) THEN
@@ -2389,7 +2674,7 @@ let RFS thl : tactic =
    (POP_ASSUM_LIST (fun asms ->
       let simped =
         rev_itlist (fun th acc -> reset ();
-                                  CONV_RULE (CAKE_SIMPLIFY_CONV ss acc) th :: acc)
+                                  CONV_RULE (KIT_ASM_SIMPLIFY_CONV ss acc) th :: acc)
                    asms [] in
       let av = itlist (union o thm_frees) simped [] in
       MAP_EVERY (CAKE_ASSUME_AV av) simped) THEN
@@ -2553,7 +2838,7 @@ let KIT_GVS_ASSUME_TAC ss th =
 let GVS_STEP_SS ss : tactic =
   POP_LAST_ASSUM (fun th ->
     ASSUM_LIST (fun asms ->
-      let th' = CONV_RULE (CAKE_SIMPLIFY_CONV ss asms) th in
+      let th' = CONV_RULE (KIT_ASM_SIMPLIFY_CONV ss asms) th in
       if is_eliminable (concl th') then VSUBST_ASM_TAC th'
       else KIT_GVS_ASSUME_TAC ss th'));;
 
@@ -2592,7 +2877,7 @@ let GVS_ASM thl : tactic =
 let GS_STEP_SS ss : tactic =
   POP_LAST_ASSUM (fun th ->
     ASSUM_LIST (fun asms ->
-      KIT_GVS_ASSUME_TAC ss (CONV_RULE (CAKE_SIMPLIFY_CONV ss asms) th)));;
+      KIT_GVS_ASSUME_TAC ss (CONV_RULE (KIT_ASM_SIMPLIFY_CONV ss asms) th)));;
 
 let GS_ONE_PASS_SS ss : tactic =
   fun (asl,w as gl) -> EVERY (replicate (GS_STEP_SS ss) (length asl)) gl;;
@@ -2621,12 +2906,21 @@ let rw_breakable tm =
 let rw_not_breakable tm =
   is_neg tm && (let t = rand tm in is_disj t || is_imp t || is_exists t || is_forall t);;
 
+let kit_not_true_tm = `~T` and kit_not_false_tm = `~F`;;
+
 let RW thl : tactic =
   fun gl ->
    let ss = CAKE_AUGMENTED_SS thl in
-   let breakable =
+   let breakable0 =
      if exists (fun th -> th == NOT_ss) thl
      then (fun tm -> rw_breakable tm || rw_not_breakable tm) else rw_breakable in
+   (* HOL4 mode (NOTT): an assumption ~T (from a split of contradictory     *)
+   (* conditionals) or ~F is broken up too (HOL4's breakable): simplified to *)
+   (* F, which closes the goal, or to T, which is dropped                    *)
+   let breakable tm =
+     breakable0 tm ||
+     ((tm = kit_not_true_tm || tm = kit_not_false_tm) && kit_hol4 "NOTT" &&
+      (kit_hol4_touch "NOTT"; true)) in
    kit_with_simp_tac
    (REPEAT (GEN_TAC ORELSE CONJ_TAC) THEN
     RVEQ_TAC THEN
@@ -2740,7 +3034,7 @@ let kit_full_simp_tac_ss (newest_first:bool) (ss:simpset) (thl:thm list) : tacti
      let order = if newest_first then asms else rev asms in
      let simped =
        rev_itlist (fun th acc -> reset ();
-                                 CONV_RULE (CAKE_SIMPLIFY_CONV ss' acc) th :: acc) order [] in
+                                 CONV_RULE (KIT_ASM_SIMPLIFY_CONV ss' acc) th :: acc) order [] in
      let av = itlist (union o thm_frees) simped [] in
      MAP_EVERY (CAKE_ASSUME_AV av) (if newest_first then simped else rev simped)) THEN
    (fun g -> reset (); SIMP_SS ss' g)) g;;

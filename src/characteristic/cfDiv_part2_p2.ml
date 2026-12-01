@@ -10,26 +10,17 @@
 (* both theory parts.  The proofs follow HOL4's tactic steps with the kit's  *)
 (* tactics (cake_hol4_case_names); every local step has a comment.           *)
 (* Vocabulary: HOL4's app and app_basic are cfApp_app and cfApp_app_basic,   *)
-(* st.clock is state_clock st, st with clock := c is                         *)
-(* state_clock_fupd (combin_K c) st, env.v is sem_env_v env, the mlstring    *)
-(* literal of x is implode "x", HOL4's separation star, one and & are STAR,  *)
-(* set_sep_one and set_sep_cond, GENLIST is list_of_seq, fromList is         *)
-(* llist_fromList, [||] is LNIL, LEAST is minimal, EVERY is ALL; HOL4's fs   *)
-(* is RFS and its rfs is FS (doc/CONVENTIONS.md, Proofs).  HOL4's            *)
-(* ^repeat_clos and ^repeat_body are the terms cfDiv_repeat_clos and         *)
-(* cfDiv_repeat_body of cfDiv_part2_p1.ml.  Helpers that are not HOL4's:     *)
-(* DIV2AUX_ theorems and cfDiv_ ML values.  Local workarounds of kit         *)
-(* differences from HOL4: HOL4_INDUCT_TAC frees a                            *)
-(* list head (PAIR_CASES_ON), or fails with a variable free elsewhere        *)
-(* (LIST_INDUCT_TAC); SIMP with do_opapp_def and find_recfun_def loops       *)
-(* (ONCE find_recfun_def); SIMPR of ==> simplifies the antecedent (DISCH_TAC *)
-(* then SIMP); RFS does not use an assumption made by ASSUME_TAC of a closed *)
-(* theorem as HOL4's fs (MP_TAC then DISCH_TAC); HOL4 pred_set [simp]        *)
-(* theorems missing from the kit's simpset (cfDiv_pred_set_simps,            *)
-(* DIV2AUX_IMAGE_applied); HOL4 tactics missing from the kit                 *)
-(* (cfDiv_CONJ_ASM2_TAC, cfDiv_IMPL_KEEP_TAC, cfDiv_SPOSE_NOT_THEN); HOL4's  *)
-(* metis_tac calls that METIS and MESON do not finish (the facts first, then *)
-(* IMP_RES_TAC).                                                             *)
+(* st.clock is state_clock st, st with clock := c is state_clock_fupd        *)
+(* (combin_K c) st, env.v is sem_env_v env, the mlstring literal of x is     *)
+(* implode "x", HOL4's separation star, one and & are STAR, set_sep_one and  *)
+(* set_sep_cond, GENLIST is list_of_seq, fromList is llist_fromList, [||] is *)
+(* LNIL, LEAST is minimal, EVERY is ALL; HOL4's fs is RFS and its rfs is FS  *)
+(* (doc/CONVENTIONS.md, Proofs).  HOL4's ^repeat_clos and ^repeat_body are   *)
+(* the terms cfDiv_repeat_clos and cfDiv_repeat_body of cfDiv_part2_p1.ml.   *)
+(* Helpers that are not HOL4's: cfDiv_ ML values.  Local steps where the kit *)
+(* differs from HOL4: SIMP with do_opapp_def and find_recfun_def loops (ONCE *)
+(* find_recfun_def); HOL4's metis_tac calls that METIS and MESON do not      *)
+(* finish (the facts first, then IMP_RES_TAC).                               *)
 (* ========================================================================= *)
 
 needs "characteristic/cfDiv_part2_p1.ml";;
@@ -42,8 +33,9 @@ type_invention_error := true;;
 
 cake_hol4_case_names ();;
 
-(* HOL4: temp_delsimps ["NORMEQ_CONV"] (cfDiv_part2_p1.ml): the kit has no  *)
-(* NORMEQ_ss (documented difference), so it is a no-op here as well.        *)
+(* HOL4's header, as in cfDiv_part2_p1.ml: temp_delsimps ["NORMEQ_CONV"] is  *)
+(* a no-op here as well (the kit has no NORMEQ_ss: documented difference)    *)
+diminish_srw_ss ["ABBREV"];;
 
 (* HOL4's ^repeat_clos and ^repeat_body (cfDiv_part2_p1.ml binds the terms  *)
 (* cfDiv_repeat_clos and cfDiv_repeat_body): the variables repeat_clos and   *)
@@ -114,14 +106,11 @@ let dest_opapp_not_NIL = prove
   RFS[list_case_eq; option_case_eq; pair_case_eq]);;
 let _ = cake_add_simps [dest_opapp_not_NIL];;
 
-(* kit difference: HOL4's Induct leaves the step goal !h. P (h::pes), which *)
-(* FORALL_PROD splits; HOL4_INDUCT_TAC frees h, split by PAIR_CASES_ON      *)
 let make_single_appps_MAP_FST = prove
  (`!pes x b pes'.
      make_single_appps x b pes = SOME pes' ==>
      MAP FST pes = MAP FST pes'`,
-  HOL4_INDUCT_TAC THENL [ALL_TAC; PAIR_CASES_ON `h:pat#exp`] THEN
-  RFS[make_single_app_def; FORALL_PAIR_THM] THEN
+  HOL4_INDUCT_TAC THEN RFS[make_single_app_def; FORALL_PROD] THEN
   RW[] THEN RFS[] THEN RES_TAC THEN RFS[]);;
 
 (* HOL4's srw_ss has LIST_EQ_ss; the kit's is opt-in: given where HOL4's fs *)
@@ -237,7 +226,7 @@ let make_single_app_NONE_evaluate = prove
     RW[make_single_app_def] THEN RFS[] THEN RENAME_TAC ["CONS (p,_) _"] THEN
     CASE_TAC THEN RFS[] THEN
     RFS[evaluate_def; mk_tyerr_res_def] THEN
-    COND_CASES_TAC THEN RFS[] THEN HOL4_RVEQ_TAC THEN RFS[mk_tyerr_res_def] THEN
+    IF_CASES_TAC THEN RFS[] THEN HOL4_RVEQ_TAC THEN RFS[mk_tyerr_res_def] THEN
     CASE_TAC THEN RFS[] THEN HOL4_RVEQ_TAC THEN RFS[mk_tyerr_res_def] THEN
     CASE_TAC THEN RFS[] THEN HOL4_RVEQ_TAC THEN RFS[mk_tyerr_res_def];
     RFS[evaluate_def; mk_tyerr_res_def; make_single_app_def]]);;
@@ -276,11 +265,9 @@ let part_evaluates_to_match_def = cake_def
          (?res. evaluate_match st env mv pr2 err_v = (st',res))
      | (st',Rerr err) -> evaluate_match st env mv pr2 err_v = (st',Rerr err)`;;
 
-(* Local steps: LIST_EQ_ss as in make_single_app_NONE_evaluate; in the       *)
-(* Letrec case HOL4_INDUCT_TAC refuses a bound recfuns that is also free in *)
-(* the assumptions (HOL4's Induct takes it), so LIST_INDUCT_TAC; in the     *)
-(* last case the kit's RFS leaves the induction hypotheses in another order *)
-(* than HOL4's fs, so HOL4's last_x_assum drule (the hypothesis for pes) is  *)
+(* Local steps: LIST_EQ_ss as in make_single_app_NONE_evaluate; in the last  *)
+(* case the kit's RFS leaves the induction hypotheses in another order than  *)
+(* HOL4's fs, so HOL4's last_x_assum drule (the hypothesis for pes) is       *)
 (* FIRST_X_ASSUM DRULE here                                                  *)
 let make_single_app_SOME_evaluate = prove
  (`(!fname allow_fname e e' (st:(FFI)state) env f fv.
@@ -316,7 +303,7 @@ let make_single_app_SOME_evaluate = prove
     REVERSE_TAC CASE_TAC THEN RFS[] THENL
      [EVERY_CASE_TAC THEN RFS[]; ALL_TAC] THEN
     IMP_RES_TAC make_single_appps_MAP_FST THEN RFS[] THEN
-    COND_CASES_TAC THEN RFS[] THEN
+    IF_CASES_TAC THEN RFS[] THEN
     FIRST_X_ASSUM DRULE THEN
     RENAME_TAC ["evaluate_match st2"] THEN
     DISCH_THEN (QSPECL_THEN ["st2"; "a"; "a"] STRIP_ASSUME_TAC) THEN
@@ -330,7 +317,7 @@ let make_single_app_SOME_evaluate = prove
     IMP_RES_TAC make_single_app_F_unchanged THEN RFS[] THEN HOL4_RVEQ_TAC THEN
     RFS[part_evaluates_to_def] THEN
     RFS[evaluate_def; mk_tyerr_res_def] THEN
-    COND_CASES_TAC THEN RFS[mk_tyerr_res_def] THEN
+    IF_CASES_TAC THEN RFS[mk_tyerr_res_def] THEN
     CASE_TAC THEN RFS[] THEN
     REVERSE_TAC CASE_TAC THEN RFS[mk_tyerr_res_def] THENL
      [EVERY_CASE_TAC THEN RFS[]; ALL_TAC] THEN
@@ -372,8 +359,8 @@ let make_single_app_SOME_evaluate = prove
     REVERSE_TAC (QCASES_ON "r") THEN RFS[] THENL
      [EVERY_CASE_TAC THEN RFS[]; ALL_TAC] THEN
     RFS[do_if_def] THEN
-    COND_CASES_TAC THEN RFS[] THEN
-    COND_CASES_TAC THEN RFS[];
+    IF_CASES_TAC THEN RFS[] THEN
+    IF_CASES_TAC THEN RFS[];
     (* Mat *)
     RW[make_single_app_def] THEN RFS[] THEN RENAME_TAC ["Mat _ _"] THEN
     HOL4_RVEQ_TAC THEN RFS[] THEN FS[] THEN
@@ -385,7 +372,7 @@ let make_single_app_SOME_evaluate = prove
     REVERSE_TAC (QCASES_ON "r") THEN RFS[mk_tyerr_res_def] THEN FS[] THENL
      [EVERY_CASE_TAC THEN RFS[]; ALL_TAC] THEN
     IMP_RES_TAC make_single_appps_MAP_FST THEN RFS[] THEN
-    COND_CASES_TAC THEN RFS[] THEN
+    IF_CASES_TAC THEN RFS[] THEN
     RENAME_TAC ["evaluate_match st2"] THEN
     REVERSE_TAC CASE_TAC THEN RFS[] THEN
     FIRST_X_ASSUM DRULE THEN
@@ -437,13 +424,13 @@ let make_single_app_SOME_evaluate = prove
     IMP_RES_TAC make_single_app_F_unchanged THEN RFS[] THEN HOL4_RVEQ_TAC THEN FS[] THEN
     HOL4_RVEQ_TAC THEN RFS[] THEN RFS[part_evaluates_to_def] THEN
     RFS[evaluate_def; mk_tyerr_res_def] THENL
-     [COND_CASES_TAC THEN RFS[] THEN
+     [IF_CASES_TAC THEN RFS[] THEN
       DRULE make_single_app_NONE_evaluate_exp THEN RFS[] THEN
       CASE_TAC THEN RFS[mk_tyerr_res_def] THEN
       QCASES_ON "r" THEN RFS[mk_tyerr_res_def] THEN
       EVERY_CASE_TAC THEN RFS[];
       ALL_TAC] THEN
-    COND_CASES_TAC THEN RFS[] THEN
+    IF_CASES_TAC THEN RFS[] THEN
     MATCH_GOALSUB_ABBREV_TAC "evaluate st env1" THEN
     FIRST_X_ASSUM (QSPECL_THEN ["st"; "env1"; "fv"] MP_TAC) THEN
     REVERSE_TAC ANTS_TAC THENL [RFS[]; ALL_TAC] THEN
@@ -453,7 +440,7 @@ let make_single_app_SOME_evaluate = prove
     LAST_X_ASSUM MP_TAC THEN
     SPEC_TAC (`recfuns:(mlstring#mlstring#exp)list`,
               `recfuns:(mlstring#mlstring#exp)list`) THEN
-    LIST_INDUCT_TAC THEN RFS[];
+    HOL4_INDUCT_TAC THEN RFS[];
     (* App *)
     RW[] THEN RENAME_TAC ["App _ _"] THEN
     QCASES_ON "dest_opapp (App op es)" THENL
@@ -514,7 +501,7 @@ let make_single_app_SOME_evaluate = prove
     RFS[evaluate_def; mk_tyerr_res_def] THENL
      [DRULE make_single_app_NONE_evaluate_exp THEN
       SIMP[part_evaluates_to_match_def; evaluate_def] THEN
-      REVERSE_TAC COND_CASES_TAC THEN RFS[] THEN
+      REVERSE_TAC IF_CASES_TAC THEN RFS[] THEN
       REVERSE_TAC CASE_TAC THEN RFS[] THENL
        [CASE_TAC THEN RFS[mk_tyerr_res_def] THEN
         QCASES_ON "r" THEN RFS[mk_tyerr_res_def] THEN
@@ -524,7 +511,7 @@ let make_single_app_SOME_evaluate = prove
       ALL_TAC] THEN
     FIRST_X_ASSUM DRULE THEN STRIP_TAC THEN
     SIMP[part_evaluates_to_match_def; evaluate_def] THEN
-    REVERSE_TAC COND_CASES_TAC THEN RFS[] THEN
+    REVERSE_TAC IF_CASES_TAC THEN RFS[] THEN
     CASE_TAC THEN RFS[] THENL
      [RFS[part_evaluates_to_match_def; evaluate_def]; ALL_TAC] THEN
     MATCH_GOALSUB_ABBREV_TAC "evaluate st env1" THEN
@@ -644,7 +631,7 @@ let evaluate_repeat_diverge_lemma =
   SIMP[] THEN STRIP_TAC THEN
   QREFINE_TAC "ck1 + extra" THEN
   SIMP[] THEN FIRST_X_ASSUM (K ALL_TAC) THEN
-  TOP_CASE_TAC THEN RFS[] THEN HOL4_RVEQ_TAC THEN
+  PURE_TOP_CASE_TAC THEN RFS[] THEN HOL4_RVEQ_TAC THEN
   RFS[LEFT_EXISTS_IMP_THM] THEN
   DRULE make_single_app_SOME_evaluate_exp THEN
   DISCH_THEN(QSPECL_THEN ["state_clock_fupd (combin_K ck1) st"; env_v] MP_TAC) THEN RFS[] THEN
@@ -654,7 +641,7 @@ let evaluate_repeat_diverge_lemma =
   HOL4_RVEQ_TAC THEN
   REVERSE_TAC (QCASES_ON "ck1 < ck") THENL
    [DISCH_THEN (K ALL_TAC) THEN
-    REFUTE_THEN STRIP_ASSUME_TAC THEN
+    SPOSE_NOT_THEN STRIP_ASSUME_TAC THEN
     RFS[NOT_LESS; LESS_EQ_EXISTS] THEN
     RENAME1 "ck1 = ck + ck2" THEN
     QCASES_ON ("evaluate (state_clock_fupd (combin_K ck) st) (" ^ env_v ^ ") [fbody]") THEN
@@ -765,7 +752,7 @@ let evaluate_repeat_div_ind_lemma = prove (cfDiv_repeat_subst
   SIMP[pmatch_def] THEN
   SIMP[evaluate_def] THEN
   SIMP[do_opapp_def; ONCE find_recfun_def] THEN
-  COND_CASES_TAC THENL
+  IF_CASES_TAC THENL
    [STRIP_TAC THEN RFS[ABBR "ast"; do_opapp_def; ONCE find_recfun_def] THEN
     ASM_EXISTS_TAC THEN SIMP[];
     ALL_TAC] THEN
@@ -780,7 +767,7 @@ let evaluate_repeat_div_ind_lemma = prove (cfDiv_repeat_subst
   SIMP[build_rec_env_def; part_evaluates_to_def] THEN
   SIMP[do_opapp_def; ONCE find_recfun_def] THEN STRIP_TAC THEN
   FS[] THEN
-  COND_CASES_TAC THENL
+  IF_CASES_TAC THENL
    [RFS[dec_clock_def] THEN
     STRIP_TAC THEN HOL4_RVEQ_TAC THEN
     QEXISTS_TAC "ck1" THEN
@@ -809,10 +796,8 @@ let evaluate_repeat_div_ind_lemma = prove (cfDiv_repeat_subst
   ASM_EXISTS_TAC THEN FIRST_X_ASSUM ACCEPT_TAC);;
 
 (* HOL4 [local].  Local steps: ARITH_ss for HOL4's clock arithmetic; ONCE    *)
-(* find_recfun_def with do_opapp_def (as above); HOL4's fs [EVAL of        *)
-(* do_opapp [Recclosure ..; e1]] is RFS[do_opapp_def; ONCE find_recfun_def];*)
-(* HOL4's HINT_EXISTS_TAC (not in the kit) takes the witness                 *)
-(* state_clock q - 1 from the assumption evaluate (q with clock := ..) ..   *)
+(* find_recfun_def with do_opapp_def (as above); HOL4's fs [EVAL of do_opapp *)
+(* [Recclosure ..; e1]] is RFS[do_opapp_def; ONCE find_recfun_def]           *)
 let evaluate_repeat_div_ind_lemma2 = prove (cfDiv_repeat_subst
  `!ck fbody gbody env env' (st:(FFI)state) farg x v fname st' (res:A).
    make_single_app (SOME fname) T fbody = SOME gbody /\
@@ -895,20 +880,14 @@ let evaluate_repeat_div_ind_lemma2 = prove (cfDiv_repeat_subst
     ALL_TAC] THEN
   FIRST_X_ASSUM(MATCH_MP_TAC o MP_CANON) THEN
   RFS[dec_clock_def; build_rec_env_def] THEN
-  QEXISTS_TAC "state_clock q - 1" THEN SIMP[] THEN
+  HOL4_HINT_EXISTS_TAC THEN SIMP[] THEN
   IMP_RES_TAC evaluate_clock THEN RFS[ARITH_ss]);;
 
-(* Local steps: HOL4's three asm_exists_tac are two here (the kit's          *)
-(* ASM_EXISTS_TAC and RFS leave no existential for the third);               *)
-(* conj_asm1_tac is MATCH_MP_TAC (a /\ (a ==> b) ==> a /\ b); ARITH_ss for    *)
-(* HOL4's clock arithmetic; ONCE find_recfun_def with do_opapp_def (kit's    *)
-(* simplifier loops otherwise); HOL4's metis_tac by ASM_MESON_TAC (METIS is   *)
-(* much slower here); HOL4's simp[SimpR of ==>, lprefix_lub_def] >>          *)
-(* strip_tac is DISCH_TAC THEN SIMP[lprefix_lub_def] (the kit's SIMPR does   *)
-(* not keep the antecedent); the kit's DRULE leaves the lprefix_lub_unskip   *)
-(* instance quantified as !g l (HOL4: !l g); the clock instantiations take   *)
-(* the existing ck before UNABBREV_ALL_TAC, and ck + 1 for HOL4's i + 1     *)
-(* (the kit tidies the variable abbreviation Abbrev (ck = i) to ck)          *)
+(* Local steps: ARITH_ss for HOL4's clock arithmetic; ONCE find_recfun_def   *)
+(* with do_opapp_def (kit's simplifier loops otherwise); HOL4's metis_tac by *)
+(* ASM_MESON_TAC (METIS is much slower here); the kit's DRULE leaves the     *)
+(* lprefix_lub_unskip instance quantified as !g l (HOL4: !l g); the clock    *)
+(* instantiation takes the existing ck before UNABBREV_ALL_TAC               *)
 let make_repeat_closure_sound_basic = prove
  (`!fv env.
      make_repeat_closure(Recclosure env [(fname,farg,fbody)] fname) = SOME fv
@@ -923,10 +902,11 @@ let make_repeat_closure_sound_basic = prove
   ASM_EXISTS_TAC THEN RFS[do_opapp_def] THEN
   SIMP[find_recfun_def] THEN
   ASM_EXISTS_TAC THEN
+  ASM_EXISTS_TAC THEN
   SIMP[] THEN HOL4_RVEQ_TAC THEN QCASES_ON "r" THEN
   RFS[POSTd_def; POST_def; set_sep_cond_def] THEN HOL4_RVEQ_TAC THEN RFS[] THEN
   RFS[evaluate_to_heap_def] THEN
-  MATCH_MP_TAC(TAUT `!a b. a /\ (a ==> b) ==> a /\ b`) THEN CONJ_TAC THENL
+  CONJ_ASM1_TAC THENL
    [STRIP_TAC THEN
     QPAT_X_ASSUM "!ck. ?st. _" MP_TAC THEN
     SIMP[GSYM LEFT_EXISTS_IMP_THM] THEN
@@ -944,7 +924,7 @@ let make_repeat_closure_sound_basic = prove
                     evaluate_repeat_diverge_lemma) THEN
     ASM_EXISTS_TAC THEN SIMP[] THEN
     ASM_MESON_TAC[];
-    DISCH_TAC] THEN
+    ALL_TAC] THEN
   MATCH_ASMSUB_ABBREV_TAC "lprefix_lub (IMAGE f _)" THEN
   QBY "!i. LPREFIX(f i) (f (i + 1))"
     (RW[ABBR "f"; LPREFIX_fromList; from_toList] THEN
@@ -955,12 +935,13 @@ let make_repeat_closure_sound_basic = prove
        (SIMP[state_component_equality]) THEN
      ASM_MESON_TAC[io_events_mono_def; evaluate_add_to_clock_io_events_mono]) THEN
   DRULE(GEN_ALL lprefix_lub_unskip) THEN
-  DISCH_TAC THEN SIMP[lprefix_lub_def] THEN
+  SIMP[SIMPR `(==>)`; lprefix_lub_def] THEN
+  STRIP_TAC THEN
   CONJ_TAC THENL
    [POP_ASSUM(QSPECL_THEN ["\\ck. ck + 2"; "l"] MP_TAC) THEN
     SIMP[] THEN
     ANTS_TAC THENL [SIMP[ETA_THM]; ALL_TAC] THEN
-    QPAT_X_ASSUM "lprefix_lub _ _" (K ALL_TAC) THEN STRIP_TAC THEN
+    QHDTM_X_ASSUM "lprefix_lub" (K ALL_TAC) THEN STRIP_TAC THEN
     QUNABBREV_TAC "f" THEN
     REPEAT STRIP_TAC THEN
     RFS[lprefix_lub_def] THEN
@@ -984,7 +965,7 @@ let make_repeat_closure_sound_basic = prove
   POP_ASSUM(QSPECL_THEN ["\\ck. ck + 3"; "l"] MP_TAC) THEN
   SIMP[] THEN
   ANTS_TAC THENL [SIMP[ETA_THM]; ALL_TAC] THEN
-  QPAT_X_ASSUM "lprefix_lub _ _" (K ALL_TAC) THEN STRIP_TAC THEN
+  QHDTM_X_ASSUM "lprefix_lub" (K ALL_TAC) THEN STRIP_TAC THEN
   QUNABBREV_TAC "f" THEN
   RFS[lprefix_lub_def] THEN
   REPEAT STRIP_TAC THEN LAST_X_ASSUM MATCH_MP_TAC THEN
@@ -1004,7 +985,7 @@ let make_repeat_closure_sound_basic = prove
   STRIP_TAC THEN
   DRULE evaluate_repeat_div_ind_lemma THEN
   REPEAT(DISCH_THEN DRULE) THEN
-  DISCH_THEN(QSPEC_THEN "ck + 1" MP_TAC) THEN SIMP[ARITH_ss] THEN
+  DISCH_THEN(QSPEC_THEN "i + 1" MP_TAC) THEN SIMP[ARITH_ss] THEN
   SIMP[build_rec_env_def] THEN
   SIMP[evaluate_ck_def] THEN
   DISCH_THEN DRULE THEN
@@ -1033,15 +1014,12 @@ let cfDiv_rename_conv s tm =
 
 let cfDiv_let_a = rand (rand (rand (rand (rator cfDiv_repeat_clos))));;
 
-(* Local steps: EXCLUDED_MIDDLE (both forms) and NOT_ss where HOL4's fs uses  *)
-(* them (not in the kit's default simpset); goal_assum (first_assum o        *)
-(* mp_then Any mp_tac) is FIRST_ASSUM (IRULE_AT Any); AC UNION_COMM          *)
-(* UNION_ASSOC is UNION_ACI; ARITH_ss for HOL4's clock arithmetic; HOL4's    *)
-(* fs [FORALL_PROD] >> metis_tac [] by ASM_MESON_TAC; HOL4's pop_assum        *)
-(* mp_tac >> simp [Once LESS_EQ_EXISTS] is done on the assumption SUC i <= n  *)
-(* (the kit's ONCE rewrites the consequent first); METIS_PROVE is MESON;     *)
-(* the function equation's bound variable is renamed ck as in HOL4; the      *)
-(* kit's RFS rewrites the folded abbreviations, FS finishes                   *)
+(* Local steps: NOT_ss where HOL4's fs uses it (opt-in in the kit); AC       *)
+(* UNION_COMM UNION_ASSOC is UNION_ACI; ARITH_ss for HOL4's clock            *)
+(* arithmetic; HOL4's fs [FORALL_PROD] >> metis_tac [] by ASM_MESON_TAC;     *)
+(* HOL4's pop_assum mp_tac >> simp [Once LESS_EQ_EXISTS] is done on the      *)
+(* assumption SUC i <= n (the kit's ONCE rewrites the consequent first);     *)
+(* METIS_PROVE is MESON                                                      *)
 let repeat_POSTd0 = prove
  (`!(p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list)) env fv xv H Q.
      (?Hs events vs io.
@@ -1064,7 +1042,7 @@ let repeat_POSTd0 = prove
   RFS[evaluate_ck_def; evaluate_def; PULL_EXISTS; st2heap_clock] THEN
   QBY "SPLIT3 (st2heap p st) (h_i,h_k,EMPTY)" (RFS[SPLIT3_def; SPLIT_def]) THEN
   ASM_EXISTS_TAC THEN RFS[] THEN
-  FIRST_ASSUM (fun th -> IRULE_AT Any th) THEN
+  GOAL_ASSUM (DRULE_AT Any) THEN
   REPEAT STRIP_TAC THEN
   RENAME_TAC ["SPLIT (st2heap p st1) (h_j,h_l)"] THEN
   QEXISTS_TAC "cf_Div io" THEN
@@ -1072,7 +1050,7 @@ let repeat_POSTd0 = prove
   QEXISTS_TAC "UNIV DIFF h_l" THEN
   QEXISTS_TAC "UNIV" THEN
   CONJ_TAC THENL
-   [RFS[NOT_ss; SPLIT3_def; IN_DISJOINT; EXTENSION; EXCLUDED_MIDDLE; TAUT `!t. ~t \/ t`];
+   [RFS[NOT_ss; SPLIT3_def; IN_DISJOINT; EXTENSION];
     ALL_TAC] THEN
   RFS[evaluate_to_heap_def] THEN
   RFS[cfApp_app_def; cfApp_app_basic_def; POSTv_eq; PULL_EXISTS] THEN
@@ -1229,8 +1207,8 @@ let repeat_POSTd0 = prove
   MATCH_MP_TAC (MESON[] `!(x:num->(io_event)llist) y u io.
      x = y ==> lprefix_lub (IMAGE x u) io ==> lprefix_lub (IMAGE y u) io`) THEN
   RFS[FUN_EQ_THM] THEN RW[] THEN
-  RENAME1 "SUM (list_of_seq cks ck)" THEN
-  FIRST_X_ASSUM (QSPEC_THEN "ck" STRIP_ASSUME_TAC) THEN RFS[] THEN FS[]);;
+  (* HOL4's qspec_then `ck`: the variable here is x (from FUN_EQ_THM) *)
+  FIRST_X_ASSUM (QSPEC_THEN "x" STRIP_ASSUME_TAC) THEN RFS[]);;
 
 let IMP_app_POSTd = prove
  (`make_stepfun_closure env fname farg fbody = SOME stepv /\
@@ -1289,9 +1267,7 @@ let limited_FFI_part_IN_st2heap_IMP = prove
   IRULE((snd o EQ_IMP_RULE o SPEC_ALL) FILTER_EQ_ID) THEN
   RFS[parts_ok_def; limited_parts_def]);;
 
-(* Local steps as in repeat_POSTd0; in addition, HOL4's irule                 *)
-(* limited_FFI_part_IN_st2heap_IMP is followed by qexists_tac for ns p s u:  *)
-(* the kit's IRULE orders the existentials s u ns p                          *)
+(* Local steps as in repeat_POSTd0 *)
 let repeat_POSTd_one_FFI_part = prove
  (`!(p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list)) env fv xv H Q ns.
      limited_parts ns p /\
@@ -1315,7 +1291,7 @@ let repeat_POSTd_one_FFI_part = prove
   RFS[evaluate_ck_def; evaluate_def; PULL_EXISTS; st2heap_clock] THEN
   QBY "SPLIT3 (st2heap p st) (h_i,h_k,EMPTY)" (RFS[SPLIT3_def; SPLIT_def]) THEN
   ASM_EXISTS_TAC THEN RFS[] THEN
-  FIRST_ASSUM (fun th -> IRULE_AT Any th) THEN
+  GOAL_ASSUM (DRULE_AT Any) THEN
   REPEAT STRIP_TAC THEN
   RENAME_TAC ["SPLIT (st2heap p st1) (h_j,h_l)"] THEN
   QEXISTS_TAC "cf_Div io" THEN
@@ -1323,7 +1299,7 @@ let repeat_POSTd_one_FFI_part = prove
   QEXISTS_TAC "UNIV DIFF h_l" THEN
   QEXISTS_TAC "UNIV" THEN
   CONJ_TAC THENL
-   [RFS[NOT_ss; SPLIT3_def; IN_DISJOINT; EXTENSION; EXCLUDED_MIDDLE; TAUT `!t. ~t \/ t`];
+   [RFS[NOT_ss; SPLIT3_def; IN_DISJOINT; EXTENSION];
     ALL_TAC] THEN
   RFS[evaluate_to_heap_def] THEN
   RFS[cfApp_app_def; cfApp_app_basic_def; POSTv_eq; PULL_EXISTS] THEN
@@ -1344,7 +1320,7 @@ let repeat_POSTd_one_FFI_part = prove
    DRULE SPLIT_of_SPLIT3_2u3 THEN
    STRIP_TAC THEN
      CONV_TAC SWAP_EXISTS_CONV THEN
-   QEXISTS_TAC "state_clock_fupd (combin_K 0) st'" THEN
+   QEXISTS_TAC "state_clock_fupd (combin_K 0) st''" THEN
    SIMP[st2heap_clock] THEN
    ASM_EXISTS_TAC THEN SIMP[] THEN
    PURE_ONCE_REWRITE_TAC[CONJ_SYM] THEN
@@ -1433,7 +1409,7 @@ let repeat_POSTd_one_FFI_part = prove
       LAST_X_ASSUM (QSPEC_THEN "i" MP_TAC) THEN
       RW[] THEN RFS[] THEN RFS[STAR_def; set_sep_one_def; SPLIT_def; EXTENSION] THEN
       IRULE limited_FFI_part_IN_st2heap_IMP THEN
-      MAP_EVERY QEXISTS_TAC ["ss i"; "u"; "ns"; "p"] THEN
+      MAP_EVERY QEXISTS_TAC ["ns"; "p"; "ss i"; "u"] THEN
       ASM_MESON_TAC[];
       ALL_TAC] THEN
     SIMP[ONCE evaluate_def; ABBR "body"; evaluate_ck_def] THEN
@@ -1499,9 +1475,9 @@ let repeat_POSTd_one_FFI_part = prove
    MATCH_MP_TAC (MESON[] `!(x:num->(io_event)llist) y u io.
       x = y ==> lprefix_lub (IMAGE x u) io ==> lprefix_lub (IMAGE y u) io`) THEN
    RFS[FUN_EQ_THM] THEN RW[] THEN
-   RENAME1 "SUM (list_of_seq cks ck)" THEN
-   FIRST_X_ASSUM (QSPEC_THEN "ck" STRIP_ASSUME_TAC) THEN
-   UNABBREV_ALL_TAC THEN RFS[] THEN FS[]);;
+   (* HOL4's qspec_then `ck`: the variable here is x (from FUN_EQ_THM) *)
+   FIRST_X_ASSUM (QSPEC_THEN "x" STRIP_ASSUME_TAC) THEN
+   UNABBREV_ALL_TAC THEN RFS[]);;
 let IMP_app_POSTd_one_FFI_part = prove
  (`make_stepfun_closure env fname farg fbody = SOME stepv /\
    ~(fname = farg) /\
@@ -1565,7 +1541,7 @@ let repeat_POSTd = prove
   RFS[evaluate_ck_def; evaluate_def; PULL_EXISTS; st2heap_clock] THEN
   QBY "SPLIT3 (st2heap p st) (h_i,h_k,EMPTY)" (RFS[SPLIT3_def; SPLIT_def]) THEN
   ASM_EXISTS_TAC THEN RFS[] THEN
-  FIRST_ASSUM (fun th -> IRULE_AT Any th) THEN
+  GOAL_ASSUM (DRULE_AT Any) THEN
   REPEAT STRIP_TAC THEN
   RENAME_TAC ["SPLIT (st2heap p st1) (h_j,h_l)"] THEN
   QEXISTS_TAC "cf_Div io" THEN
@@ -1573,7 +1549,7 @@ let repeat_POSTd = prove
   QEXISTS_TAC "UNIV DIFF h_l" THEN
   QEXISTS_TAC "UNIV" THEN
   CONJ_TAC THENL
-   [RFS[NOT_ss; SPLIT3_def; IN_DISJOINT; EXTENSION; EXCLUDED_MIDDLE; TAUT `!t. ~t \/ t`];
+   [RFS[NOT_ss; SPLIT3_def; IN_DISJOINT; EXTENSION];
     ALL_TAC] THEN
   RFS[evaluate_to_heap_def] THEN
   RFS[cfApp_app_def; cfApp_app_basic_def; POSTv_eq; PULL_EXISTS] THEN
@@ -1726,8 +1702,8 @@ let repeat_POSTd = prove
   MATCH_MP_TAC (MESON[] `!(x:num->(io_event)llist) y u io.
      x = y ==> lprefix_lub (IMAGE x u) io ==> lprefix_lub (IMAGE y u) io`) THEN
   RFS[FUN_EQ_THM] THEN RW[] THEN
-  RENAME1 "SUM (list_of_seq cks ck)" THEN
-  FIRST_X_ASSUM (QSPEC_THEN "ck" STRIP_ASSUME_TAC) THEN RFS[] THEN FS[]);;
+  (* HOL4's qspec_then `ck`: the variable here is x (from FUN_EQ_THM) *)
+  FIRST_X_ASSUM (QSPEC_THEN "x" STRIP_ASSUME_TAC) THEN RFS[]);;
 
 (* HOL4's st (the program state after the repeat declaration, which is in  *)
 (* characteristic/cfDiv.ml): the state of cfDiv's translation, for xcf     *)
@@ -1849,7 +1825,8 @@ let evaluate_ck_history_irrelevance = prove
   SIMP[state_component_equality; ffi_state_component_equality]);;
 
 (* Local step: HOL4's FUN_EQ_THM with the applied-set simp rules of pred_set *)
-(* (UNION_applied, IMAGE_applied, ..) is EXTENSION here (the same cases)     *)
+(* (UNION_applied, IMAGE_applied, .., in the kit's simpset as in HOL4's)     *)
+(* gives five goals in the kit's RW, HOL4's four: EXTENSION (HOL4's cases)   *)
 let remove_events_IMAGE = prove
  (CASE_TERM
   `parts_ok (state_ffi (st:(FFI)state)) p ==>
@@ -1941,11 +1918,9 @@ let LFLATTEN_NOT_NIL_IMP = prove
    ==> ?n ll2. LNTH n ll = SOME ll2 /\ ~(ll2 = LNIL)`,
   RW[LFLATTEN_EQ_NIL; cf_every_LNTH] THEN ASM_METIS_TAC[]);;
 
-(* HOL4's Cases (on the leading !n) is GEN_TAC THEN QCASES_ON; qid_spec_tac *)
-(* is SPEC_TAC; HOL Light's GEN_ALL quantifies f first; in the kit, an      *)
-(* assumption from ASSUME_TAC of a closed theorem is not used by RFS as by  *)
-(* HOL4's fs, so it is added with MP_TAC .. DISCH_TAC; HOL4's simp has      *)
-(* ARITH_ss (kit opt-in)                                                    *)
+(* HOL4's Cases (on the leading !n) is QCASES_ON "n"; qid_spec_tac is        *)
+(* SPEC_TAC; HOL Light's GEN_ALL quantifies f first; HOL4's simp has         *)
+(* ARITH_ss (kit opt-in)                                                     *)
 let LFINITE_LFLATTEN_LGENERATE = prove
  (`LFINITE(LFLATTEN(LGENLIST (f:num->(A)llist) NONE))
    ==> ?n. LFLATTEN(LGENLIST (f o (+) n) NONE) = LNIL`,
@@ -1954,15 +1929,14 @@ let LFINITE_LFLATTEN_LGENERATE = prove
   POP_ASSUM MP_TAC THEN
   MAP_EVERY (fun t -> SPEC_TAC(t,t)) [`f:num->(A)llist`; `n:num`] THEN
   MATCH_MP_TAC num_WF THEN
-  GEN_TAC THEN QCASES_ON "n" THENL
+  QCASES_ON "n" THENL
    [RW[] THEN QEXISTS_TAC "0" THEN SIMP[]; ALL_TAC] THEN
   RW[] THEN
   QBY "~(LFLATTEN(LGENLIST f NONE) = LNIL)" (CCONTR_TAC THEN RFS[]) THEN
   DXRULE LFLATTEN_NOT_NIL_IMP THEN
   DISCH_THEN(STRIP_ASSUME_TAC o REWRITE_RULE[LEAST_EXISTS]) THEN
   MATCH_ASMSUB_ABBREV_TAC "LNTH a1" THEN
-  QSPECL_THEN ["f"; "a1"] MP_TAC (GEN_ALL LGENLIST_CHUNK_GENLIST) THEN
-  DISCH_TAC THEN
+  QSPECL_THEN ["f"; "a1"] ASSUME_TAC (GEN_ALL LGENLIST_CHUNK_GENLIST) THEN
   RFS[] THEN
   RFS[LFLATTEN_LAPPEND_fromList] THEN
   QBY "list_of_seq f a1 = REPLICATE a1 LNIL"
@@ -2054,16 +2028,9 @@ let MEM_FLAT_MAP_FST_SING = prove
   QBY "LENGTH ns = 0" COOPER_TAC THEN
   RFS[LIST_EQ_ss; ARITH_ss; LENGTH_EQ_NIL]);;
 
-(* HOL4's CONJ_ASM2_TAC (src/1/Tactic.sml, CONJ_ASM2_TAC: CONJ_TAC         *)
-(* THEN_LT USE_SG_THEN ASSUME_TAC 2 1): A /\ B gives the goals A (with B    *)
-(* assumed) and B; not in the kit                                           *)
-let cfDiv_CONJ_ASM2_TAC : tactic =
-  MATCH_MP_TAC (TAUT `!a b. (b ==> a) /\ b ==> a /\ b`) THEN
-  CONJ_TAC THENL [DISCH_TAC; ALL_TAC];;
-
-(* HOL4's PURE_FULL_CASE_TAC: FULL_CASE_TAC; HOL4's rewrite maker splits a  *)
-(* disjunctive condition (IMP_CANON), the kit keeps it whole: DISJ_IMP_THM  *)
-(* and FORALL_AND_THM; metis_tac as MESON (faster here)                     *)
+(* HOL4's rewrite maker splits a disjunctive condition (IMP_CANON), the kit  *)
+(* keeps it whole: DISJ_IMP_THM and FORALL_AND_THM; metis_tac as MESON       *)
+(* (faster here)                                                             *)
 let limited_parts_unique_part = prove
  (`limited_parts ns (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list)) /\
    cf_FFI_part s u ns events IN st2heap p (st:(FFI)state) /\
@@ -2073,23 +2040,16 @@ let limited_parts_unique_part = prove
   STRIP_TAC THEN
   QCASES_ON "p" THEN RFS[st2heap_def; limited_parts_def] THEN
   RFS[cfApp_FFI_part_NOT_IN_store2heap; ffi2heap_def] THEN
-  FULL_CASE_TAC THEN RFS[] THEN HOL4_RVEQ_TAC THEN
+  PURE_FULL_CASE_TAC THEN RFS[] THEN HOL4_RVEQ_TAC THEN
   RFS[parts_ok_def] THEN
-  cfDiv_CONJ_ASM2_TAC THENL
+  CONJ_ASM2_TAC THENL
    [RFS[] THEN HOL4_RVEQ_TAC THEN RFS[] THEN QCASES_ON "FLAT (MAP FST r)" THEN
     RFS[DISJ_IMP_THM; FORALL_AND_THM];
     ALL_TAC] THEN
   ASM_MESON_TAC[MEM_FLAT_MAP_FST_SING]);;
 
-(* HOL4's pred_set makes an applied form NAME_applied [simp] of each        *)
-(* theorem IN_NAME (pred_setScript.sml, add_applied); the one of IN_IMAGE,  *)
-(* used by HOL4's simp[IN_DEF] below, is not in LightCake                   *)
-let DIV2AUX_IMAGE_applied = prove
- (`!(f:A->B) s x. IMAGE f s x <=> ?x'. x = f x' /\ s x'`,
-  REWRITE_TAC[REWRITE_RULE[IN] IN_IMAGE]);;
-
-(* HOL4's Cases on the leading !x: GEN_TAC THEN QCASES_ON; HOL4's           *)
-(* PURE_FULL_CASE_TAC: FULL_CASE_TAC; HOL4's rw has NOT_ss (kit opt-in)      *)
+(* HOL4's Cases on the leading !x: QCASES_ON "x"; HOL4's rw has NOT_ss (kit  *)
+(* opt-in)                                                                   *)
 let IMAGE_purge_parts_no_parts = prove
  (CASE_TERM
   `(!s u ns es. ~(cf_FFI_part s u ns es IN h))
@@ -2101,12 +2061,13 @@ let IMAGE_purge_parts_no_parts = prove
             | cf_FFI_split -> x
             | cf_FFI_part s u ns l -> cf_FFI_part s u ns []
             | cf_FFI_full v13 -> x) h = h`,
-  SIMP[IN_DEF; FUN_EQ_THM; DIV2AUX_IMAGE_applied] THEN STRIP_TAC THEN
-  GEN_TAC THEN QCASES_ON "x" THEN RFS[] THEN
-  RW[NOT_ss; EQ_IMP_THM] THEN REPEAT(FULL_CASE_TAC THEN HOL4_RVEQ_TAC THEN RFS[]) THEN
+  SIMP[IN_DEF; FUN_EQ_THM] THEN STRIP_TAC THEN
+  QCASES_ON "x" THEN RFS[] THEN
+  RW[NOT_ss; EQ_IMP_THM] THEN REPEAT(PURE_FULL_CASE_TAC THEN HOL4_RVEQ_TAC THEN RFS[]) THEN
   MATCH_ASMSUB_ABBREV_TAC "h a1" THEN
   QEXISTS_TAC "a1" THEN SIMP[ABBR "a1"]);;
 
+(* as IMAGE_purge_parts_no_parts *)
 let IMAGE_purge_parts_no_parts2 = prove
  (CASE_TERM
   `(!s u ns es. ~(cf_FFI_part s u ns es IN h))
@@ -2118,9 +2079,9 @@ let IMAGE_purge_parts_no_parts2 = prove
             | cf_FFI_split -> x
             | cf_FFI_part s u ns l -> cf_FFI_part s u ns (f ns)
             | cf_FFI_full v13 -> x) h = h`,
-  SIMP[IN_DEF; FUN_EQ_THM; DIV2AUX_IMAGE_applied] THEN STRIP_TAC THEN
-  GEN_TAC THEN QCASES_ON "x" THEN RFS[] THEN
-  RW[NOT_ss; EQ_IMP_THM] THEN REPEAT(FULL_CASE_TAC THEN HOL4_RVEQ_TAC THEN RFS[]) THEN
+  SIMP[IN_DEF; FUN_EQ_THM] THEN STRIP_TAC THEN
+  QCASES_ON "x" THEN RFS[] THEN
+  RW[NOT_ss; EQ_IMP_THM] THEN REPEAT(PURE_FULL_CASE_TAC THEN HOL4_RVEQ_TAC THEN RFS[]) THEN
   MATCH_ASMSUB_ABBREV_TAC "h a1" THEN
   QEXISTS_TAC "a1" THEN SIMP[ABBR "a1"]);;
 
@@ -2128,49 +2089,15 @@ let LFLATTEN_fromList_REPLICATE_LNIL = prove
  (`LFLATTEN (llist_fromList (REPLICATE a1 (LNIL:A llist))) = LNIL`,
   RW[LFLATTEN_EQ_NIL; cf_every_LNTH; LNTH_fromList; EL_REPLICATE]);;
 
-(* HOL4's impl_keep_tac (src/1/Tactic.sml, impl_keep_tac: disch_then with  *)
-(* provehyp_then): (A ==> B) ==> C gives the goals A and B ==> C with A     *)
-(* assumed; not in the kit                                                  *)
-let cfDiv_IMPL_KEEP_TAC : tactic =
-  DISCH_THEN (fun th ->
-    let l = fst (dest_imp (concl th)) in
-    SUBGOAL_THEN l (fun lth -> ASSUME_TAC lth THEN MP_TAC (MP th lth)));;
-
-(* HOL4's SPOSE_NOT_THEN (src/basicProof/BasicProvers.sml, SPOSE_NOT_THEN): *)
-(* CCONTR_TAC, then ttac on the negated goal simplified by bool_ss with     *)
-(* GSYM IMP_DISJ_THM; not in the kit                                        *)
-let cfDiv_SPOSE_NOT_THEN (ttac:thm_tactic) : tactic =
-  CCONTR_TAC THEN
-  POP_ASSUM (fun th ->
-    ttac (CONV_RULE (CAKE_SIMPLIFY_CONV bool_ss [GSYM IMP_DISJ_THM]) th));;
-
-(* HOL4 pred_set [simp] theorems that the kit's simpset lacks              *)
-(* (DISJOINT_INSERT is HOL Light's; HOL4's DISJOINT_INSERT' and             *)
-(* DISJOINT_UNION_BOTH as DIV2AUX_ lemmas), given where HOL4's simp uses    *)
-(* them                                                                      *)
-let DIV2AUX_DISJOINT_INSERT' = prove
- (`!(x:A) s t. DISJOINT t (x INSERT s) <=> DISJOINT t s /\ ~(x IN t)`,
-  ONCE_REWRITE_TAC[DISJOINT_SYM] THEN REWRITE_TAC[DISJOINT_INSERT]);;
-
-let DIV2AUX_DISJOINT_UNION_BOTH = prove
- (`!(s:A->bool) t u.
-     (DISJOINT (s UNION t) u <=> DISJOINT s u /\ DISJOINT t u) /\
-     (DISJOINT u (s UNION t) <=> DISJOINT s u /\ DISJOINT t u)`,
-  MESON_TAC[DISJOINT_UNION; DISJOINT_SYM]);;
-
-let cfDiv_pred_set_simps =
-  [DISJOINT_INSERT; DIV2AUX_DISJOINT_INSERT'; DIV2AUX_DISJOINT_UNION_BOTH];;
-
-(* Local steps: LISTAUX_list_of_seq_1 for HOL4's GENLIST numeral expansion *)
-(* (documented difference); HOL4's simp has ARITH_ss (kit opt-in) and the   *)
-(* pred_set [simp] theorems cfDiv_pred_set_simps; HOL4's metis_tac calls on *)
-(* these contexts do not finish in 100 s with METIS or MESON: the           *)
-(* memberships are shown first and limited_parts_unique_part applied by     *)
-(* IMP_RES_TAC (MESON where it is fast); metis up to eta: ETA_AX; HOL4's    *)
-(* UNION is left-associative (the abbreviation pattern is parenthesized);   *)
-(* HOL Light's GEN_ALL quantifies f first; the kit turns x + SUC m into     *)
-(* SUC (x + m) before HOL4's GENLIST_APPEND split, so GENLIST_APPEND is     *)
-(* applied to the instance of the prefix fact first                         *)
+(* Local steps: LISTAUX_list_of_seq_1 for HOL4's GENLIST numeral expansion   *)
+(* (documented difference); HOL4's simp has ARITH_ss (kit opt-in); HOL4's    *)
+(* metis_tac calls on these contexts do not finish in 100 s with METIS or    *)
+(* MESON: the memberships are shown first and limited_parts_unique_part      *)
+(* applied by IMP_RES_TAC (MESON where it is fast); metis up to eta: ETA_AX; *)
+(* HOL4's UNION is left-associative (the abbreviation pattern is             *)
+(* parenthesized); HOL Light's GEN_ALL quantifies f first; the kit turns x + *)
+(* SUC m into SUC (x + m) before HOL4's GENLIST_APPEND split, so             *)
+(* GENLIST_APPEND is applied to the instance of the prefix fact first        *)
 let repeat_POSTd_one_FFI_part_FLATTEN = prove
  (`!(p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list)) env fv xv H Q ns.
      limited_parts ns p /\
@@ -2211,11 +2138,11 @@ let repeat_POSTd_one_FFI_part_FLATTEN = prove
     FIRST_X_ASSUM(QSPECL_THEN ["h_i'"; "h_k";
       "state_ffi_fupd (combin_K (ffi_state_io_events_fupd (combin_K []) (state_ffi st))) st"]
       MP_TAC) THEN
-    cfDiv_IMPL_KEEP_TAC THENL
+    IMPL_KEEP_TAC THENL
      [RFS[ABBR "h_i'"; SPLIT_SING_2] THEN
       RFS[remove_events_IMAGE; SPLIT_def] THEN
       QPAT_X_ASSUM "_ = st2heap _ _" (ASSUME_TAC o GSYM) THEN
-      RFS[DISJOINT_INSERT] THEN
+      RFS[] THEN
       REVERSE_TAC CONJ_TAC THENL
        [CCONTR_TAC THEN RFS[] THEN
         QBY "cf_FFI_part (ss i) u ns [] IN st2heap p st" (ASM_MESON_TAC[IN_UNION]) THEN
@@ -2226,14 +2153,14 @@ let repeat_POSTd_one_FFI_part_FLATTEN = prove
       MATCH_GOALSUB_ABBREV_TAC "(_ INSERT a1) UNION a2 = (_ INSERT a3) UNION a4" THEN
       QSUFFICES_BY "a3 = a1 /\\ a4 = a2" (SIMP[]) THEN
       CONJ_TAC THEN UNABBREV_ALL_TAC THEN MATCH_MP_TAC IMAGE_purge_parts_no_parts THEN
-      RW[] THEN cfDiv_SPOSE_NOT_THEN STRIP_ASSUME_TAC THEN
+      RW[] THEN SPOSE_NOT_THEN STRIP_ASSUME_TAC THEN
       QBY "cf_FFI_part s u' ns' es IN st2heap p st" (RFS[]) THEN
       QBY "cf_FFI_part (ss i) u ns (FLAT (list_of_seq events (SUC i))) IN st2heap p st"
         (RFS[]) THEN
       IMP_RES_TAC limited_parts_unique_part THEN RFS[];
       ALL_TAC] THEN
     SIMP[PULL_EXISTS] THEN DISCH_THEN(QSPEC_THEN "u1" MP_TAC) THEN
-    cfDiv_IMPL_KEEP_TAC THENL
+    IMPL_KEEP_TAC THENL
      [SIMP[] THEN RFS[SPLIT_SING_2] THEN RFS[SPLIT_def] THEN
       CCONTR_TAC THEN RFS[] THEN
       QBY "cf_FFI_part (ss i) u ns [] IN st2heap p st"
@@ -2246,6 +2173,9 @@ let repeat_POSTd_one_FFI_part_FLATTEN = prove
     QCASES_ON "r" THEN RFS[set_sep_cond_def; SPLIT_emp1] THEN
     HOL4_RVEQ_TAC THEN
     RENAME1 "SPLIT h_f (u2, _)" THEN
+    (* HOL4's script names this state st'; the kit's simplifier renamed the  *)
+    (* binder st'' (BINDR) on the way here: the name st' is restored         *)
+    RENAME1 "SPLIT3 (st2heap p st') _" THEN
     QABBREV_TAC "h_f' = cf_FFI_part (ss (SUC i)) u ns
       (FLAT (list_of_seq events (SUC (SUC i)))) INSERT u2" THEN
     QBY "SPLIT3 (st2heap p (state_ffi_fupd (combin_K (ffi_state_io_events_fupd
@@ -2274,7 +2204,7 @@ let repeat_POSTd_one_FFI_part_FLATTEN = prove
       DISCH_THEN DRULE THEN DISCH_THEN (K ALL_TAC) THEN
       RFS[SPLIT_def; SPLIT3_def; ABBR "h_f'"] THEN HOL4_RVEQ_TAC THEN RFS[] THEN
       QPAT_X_ASSUM "_ = st2heap _ _" (ASSUME_TAC o GSYM) THEN
-      RFS cfDiv_pred_set_simps THEN
+      RFS[] THEN
       REVERSE_TAC CONJ_TAC THENL
        [CONJ_TAC THEN CCONTR_TAC THEN RFS[] THEN
         QBY "cf_FFI_part (ss (SUC i)) u ns (FLAT (list_of_seq events (SUC (SUC i)))) IN
@@ -2293,7 +2223,7 @@ let repeat_POSTd_one_FFI_part_FLATTEN = prove
         (SIMP[IN_DEF; UNION_DEF; INSERT_DEF; FUN_EQ_THM] THEN HOL4_RVEQ_TAC THEN
          ASM_METIS_TAC[]) THEN
       UNABBREV_ALL_TAC THEN REPEAT CONJ_TAC THEN MATCH_MP_TAC IMAGE_purge_parts_no_parts2 THEN
-      RW[] THEN cfDiv_SPOSE_NOT_THEN STRIP_ASSUME_TAC THEN
+      RW[] THEN SPOSE_NOT_THEN STRIP_ASSUME_TAC THEN
       QBY "cf_FFI_part s u' ns' es IN st2heap p st'" (RFS[]) THEN
       QBY "cf_FFI_part (ss (SUC i)) u (FLAT (MAP FST (SND p))) (events (SUC i)) IN st2heap p st'"
         (RFS[]) THEN

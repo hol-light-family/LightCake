@@ -827,7 +827,8 @@ let PSEMAUX_evaluate_add_clock_io_events_mono = prove
   let is_forall_extra th =
     let c = concl th in
     is_forall c &&
-    (let v,_ = dest_forall c in fst(dest_var v) = "extra" && type_of v = `:num`) in
+    (let v,_ = dest_forall c in
+     mem (fst(dest_var v)) ["extra"; "extra'"] && type_of v = `:num`) in
   REC_IND_TAC pan_evaluate_ind THEN RW[] THEN
   ONCE_REWRITE_TAC[pan_evaluate_def] THEN
   QPAT_X_ASSUM "pan_evaluate _ = _" (MP_TAC o ONCE_REWRITE_RULE[pan_evaluate_def]) THEN
@@ -1138,7 +1139,7 @@ let evaluate_is_wf_shape_invariant = prove
   IMP_RES_TAC evaluate_structs_invariant THEN
   IMP_RES_TAC (REWRITE_RULE[IMP_CONJ] lookup_code_wf_shape_invariant_step) THEN
   IMP_RES_TAC (REWRITE_RULE[IMP_CONJ] eval_is_wf_shape_v) THEN
-  IMP_RES_TAC pan_primop_is_wf_shape_v THEN
+  IMP_RES_TAC (INST_TYPE [`:struct_info`,`:B`] pan_primop_is_wf_shape_v) THEN
   GVS(simps @ all_case_eqs()) THEN REPEAT(TOP_CASE_TAC THEN GVS(simps @ all_case_eqs())));;
 
 (* every_exp: the quotations are split where a variable name (i, sh)     *)

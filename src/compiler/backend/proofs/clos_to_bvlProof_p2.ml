@@ -3070,9 +3070,8 @@ let C2BP2AUX_do_install_inv = prove
   REPEAT (TOP_CASE_TAC THEN ASM_REWRITE_TAC[PAIR_EQ; injectivity "result"; distinctness "result"]) THEN
   CONV_TAC(TOP_DEPTH_CONV BETA_CONV) THEN
   TRY (MESON_TAC[] THEN NO_TAC) THEN
+  (* the tidy-up of the case tactics (HOL4's) has instantiated the existentials *)
   REPEAT STRIP_TAC THEN
-  MAP_EVERY EXISTS_TAC [`a0:clos_v`; `a0':clos_v`; `x:C`; `x''':clos_exp list`;
-    `y':(num#num#clos_exp)list`; `y'':C`] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[shift_seq_def; ADD_CLAUSES]) THEN RULE_ASSUM_TAC BETA_RULE THEN
   ASM_REWRITE_TAC[THE_DEF; IS_SOME_DEF; shift_seq_def]);;
 

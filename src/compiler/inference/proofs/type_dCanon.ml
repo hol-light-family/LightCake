@@ -1457,9 +1457,9 @@ let INFER1AUX_TDC_DMOD_TAC =
 (* the common part of the Dlocal and the cons cases: instantiate the two     *)
 (* induction hypotheses; leaves the final existential with g1 g2 mt1 mt2   *)
 let INFER1AUX_TDC_TWO_IH_TAC =
-  REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2
-    (CONJUNCTS_THEN2 ASSUME_TAC (LABEL_TAC "ih1"))
-    (CONJUNCTS_THEN2 (CONJUNCTS_THEN2 ASSUME_TAC (LABEL_TAC "ih2")) ASSUME_TAC)) THEN
+  REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC
+    (CONJUNCTS_THEN2 (LABEL_TAC "ih1")
+    (CONJUNCTS_THEN2 ASSUME_TAC (CONJUNCTS_THEN2 (LABEL_TAC "ih2") ASSUME_TAC)))) THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   REMOVE_THEN "ih1" (MP_TAC o SPECL [`tids:num->bool`; `f:num->num`; `n:num`;
                                      `mapped_tenv:type_env`]) THEN

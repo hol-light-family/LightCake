@@ -1140,17 +1140,16 @@ let recorded_orac_wf_step = prove
   REWRITE_TAC[recorded_orac_wf_def; compiler_agrees_def] THEN
   REWRITE_TAC[ARITH_RULE `~(n + 1 = 0) /\ n + 1 = SUC n /\ 0 < SUC n`; NOT_SUC] THEN
   EVERY_CASE_TAC THEN REWRITE_TAC[] THEN
-  STRIP_TAC THEN CONJ_TAC THENL
-   [ASM_MESON_TAC[FST];
-    X_GEN_TAC `j:num` THEN STRIP_TAC THEN
-    SUBGOAL_THEN `~(j = 0) /\ ~(j = SUC (FST (FST ((orac:eval_oracle_fun) 0))))`
-      (fun th -> REWRITE_TAC[th]) THENL [ASM_ARITH_TAC; ALL_TAC] THEN
-    ASM_CASES_TAC `j = FST (FST ((orac:eval_oracle_fun) 0))` THEN
-    ASM_REWRITE_TAC[FST; SND] THENL
-     [SUBGOAL_THEN `0 < FST (FST ((orac:eval_oracle_fun) 0))` ASSUME_TAC THENL
-       [ASM_ARITH_TAC; ALL_TAC] THEN ASM_MESON_TAC[];
-      SUBGOAL_THEN `j < FST (FST ((orac:eval_oracle_fun) 0))` ASSUME_TAC THENL
-       [ASM_ARITH_TAC; ALL_TAC] THEN ASM_MESON_TAC[]]]);;
+  (* the case tidy-up proves the first conjunct (the new entry 0) *)
+  STRIP_TAC THEN X_GEN_TAC `j:num` THEN STRIP_TAC THEN
+  SUBGOAL_THEN `~(j = 0) /\ ~(j = SUC (FST (FST ((orac:eval_oracle_fun) 0))))`
+    (fun th -> REWRITE_TAC[th]) THENL [ASM_ARITH_TAC; ALL_TAC] THEN
+  ASM_CASES_TAC `j = FST (FST ((orac:eval_oracle_fun) 0))` THEN
+  ASM_REWRITE_TAC[FST; SND] THENL
+   [SUBGOAL_THEN `0 < FST (FST ((orac:eval_oracle_fun) 0))` ASSUME_TAC THENL
+     [ASM_ARITH_TAC; ALL_TAC] THEN ASM_MESON_TAC[];
+    SUBGOAL_THEN `j < FST (FST ((orac:eval_oracle_fun) 0))` ASSUME_TAC THENL
+     [ASM_ARITH_TAC; ALL_TAC] THEN ASM_MESON_TAC[]]);;
 
 let SEVPAUX_WITNESS_TAC : tactic = fun (asl,w as gl) ->
   if not (is_exists w) then failwith "SEVPAUX_WITNESS_TAC" else
@@ -2580,19 +2579,8 @@ let record_forward_refl = prove
 
 let record_forward_trans = prove
  (`record_forward es1 es2 /\ record_forward es2 es3 ==> record_forward es1 es3`,
-  REWRITE_TAC[record_forward_def] THEN EVERY_CASE_TAC THEN
-  REWRITE_TAC[injectivity "option"; injectivity "eval_state"; distinctness "option";
-              distinctness "eval_state"] THEN
-  DISCH_THEN(CONJUNCTS_THEN2 (X_CHOOSE_THEN `s2:eval_oracle_state` STRIP_ASSUME_TAC)
-                             (X_CHOOSE_THEN `s3:eval_oracle_state` STRIP_ASSUME_TAC)) THEN
-  FIRST_X_ASSUM(SUBST_ALL_TAC o check (fun th -> is_eq(concl th) && is_var(lhs(concl th)) &&
-                                                 is_var(rhs(concl th)))) THEN
-  EXISTS_TAC `s3:eval_oracle_state` THEN ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
-   [ASM_MESON_TAC[LE_TRANS];
-    X_GEN_TAC `j:num` THEN STRIP_TAC THEN
-    SUBGOAL_THEN `j < FST (FST (eval_oracle_state_oracle s2 0)) + 1` ASSUME_TAC THENL
-     [ASM_ARITH_TAC; ALL_TAC] THEN
-    ASM_MESON_TAC[]]);;
+  REWRITE_TAC[record_forward_def] THEN EVERY_CASE_TAC THEN RW[] THEN
+  ASM_MESON_TAC[LE_TRANS; ARITH_RULE `!j a b. j < a + 1 /\ a <= b ==> j < b + 1`]);;
 
 let orac_agrees_backward = prove
  (`orac_agrees orac es2 /\ record_forward es1 es2 ==> orac_agrees orac es1`,

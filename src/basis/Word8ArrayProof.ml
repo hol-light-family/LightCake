@@ -246,12 +246,12 @@ let w8array_find_aux_spec = prove
       (IRULE findi_spec_SOME_rev THEN
        REWRITE_TAC[EL_APPEND; LT_REFL; SUB_REFL; EL; HD; LENGTH_APPEND; LENGTH] THEN
        REPEAT CONJ_TAC THENL
-        [ARITH_TAC;
-         FIRST_X_ASSUM (MP_TAC o check (fun th -> is_comb (concl th) && is_var (rator (concl th)))) THEN
+        [FIRST_X_ASSUM (MP_TAC o check (fun th -> is_comb (concl th) && is_var (rator (concl th)))) THEN
          REWRITE_TAC[EL_APPEND; LT_REFL; SUB_REFL; EL; HD];
          X_GEN_TAC `m:num` THEN DISCH_TAC THEN ASM_REWRITE_TAC[] THEN
          MP_TAC (ISPECL [`f:byte->bool`; `old:byte list`; `m:num`] findi_spec_NONE) THEN
-         ASM_MESON_TAC[]]) THEN
+         ASM_MESON_TAC[];
+         ARITH_TAC]) THEN
     ASM_REWRITE_TAC[tr_fetch "OPTION_TYPE_def"; PAIR_TYPE_def] THEN
     RFS[ARITH_ss; EL_APPEND; LT_REFL; SUB_REFL; EL; HD];
     ALL_TAC] THEN

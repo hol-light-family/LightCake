@@ -1063,7 +1063,8 @@ let evaluate_ListLength_code = prove
     POP_ASSUM MP_TAC THEN POP_ASSUM MP_TAC THEN
     TOP_CASE_TAC THEN REWRITE_TAC[option_DISTINCT; option_INJ] THEN
     REPEAT STRIP_TAC THEN RVEQ_TAC THEN
-    FIRST_X_ASSUM(MP_TAC o SPECL [`a:bvl_v list`; `1 + n`; `s:(C,FFI)bvi_state`]) THEN
+    (* the tidy-up of TOP_CASE_TAC has instantiated the IH's vs (HOL4: qspec_then n+1) *)
+    FIRST_X_ASSUM(MP_TAC o SPECL [`1 + n`; `s:(C,FFI)bvi_state`]) THEN
     ASM_REWRITE_TAC[] THEN DISCH_THEN(X_CHOOSE_TAC `c:num`) THEN EXISTS_TAC `c + 1` THEN
     REWRITE_TAC[ListLength_code_def; SND] THEN
     B2BP1AUX_BVI_EV_TAC B2BP1AUX_STUB_RWS THEN
@@ -1130,7 +1131,15 @@ let evaluate_FromListByte_code = prove
     [EXISTS_TAC `word x0:byte` THEN REWRITE_TAC[INT_OF_NUM_EQ; VAL_WORD; DIMINDEX_8] THEN
      CONV_TAC NUM_REDUCE_CONV THEN ASM_SIMP_TAC[MOD_LT];
      ALL_TAC]) THEN
-   (FIRST_X_ASSUM(MP_TAC o SPECL [`t0:num list`; `1 + m`; `LUPDATE (word x0:byte) m bs`;
+   (SUBGOAL_THEN `LENGTH (bs:byte list) - LENGTH (t0:num list) = 1 + m` ASSUME_TAC THENL
+    [EXPAND_TAC "m" THEN UNDISCH_TAC `SUC (LENGTH (t0:num list)) <= LENGTH (bs:byte list)` THEN
+     ARITH_TAC;
+     ALL_TAC] THEN
+   (* the tidy-up of TOP_CASE_TAC has instantiated the IH's n (HOL4: qspecl_then with   *)
+   (* t, LUPDATE .. and s with refs := refs); its LENGTH bs - LENGTH vs is 1 + m here  *)
+   FIRST_X_ASSUM(MP_TAC o REWRITE_RULE[LENGTH_LUPDATE; ASSUME
+       `LENGTH (bs:byte list) - LENGTH (t0:num list) = 1 + m`] o
+     SPECL [`t0:num list`; `LUPDATE (word x0:byte) m bs`;
      `bvi_state_refs_fupd (combin_K (bvi_state_refs s |+ (p,bvl_ByteArray fl
         (LUPDATE (word x0:byte) m bs)))) (s:(C,FFI)bvi_state)`; `p:num`; `fl:bool`; `b:bool`] o
      check (is_forall o concl)) THEN
@@ -1292,11 +1301,17 @@ let evaluate_ConcatByte_code = prove
        can (find_term ((=) `LENGTH (ds2:byte list)`)) (concl th))) THEN ARITH_TAC;
      ALL_TAC] THEN
    FIRST_ASSUM(ASSUME_TAC o SPEC `ds1:byte list` o MATCH_MP B2BP1AUX_copy_array_concat)) THEN
-   (FIRST_X_ASSUM(MP_TAC o SPECL [`t0:num list`; `t0':(byte list)list`;
+   (SUBGOAL_THEN `LENGTH (APPEND ds1 (x0':byte list)) = LENGTH x0' + LENGTH (ds1:byte list)`
+     ASSUME_TAC THENL [REWRITE_TAC[LENGTH_APPEND] THEN ARITH_TAC; ALL_TAC] THEN
+   (* the tidy-up of TOP_CASE_TAC has instantiated the IH's n (as HOL4's rw): its      *)
+   (* LENGTH ds1 is LENGTH x0' + LENGTH ds1 here                                      *)
+   FIRST_X_ASSUM(MP_TAC o REWRITE_RULE[ASSUME
+       `LENGTH (APPEND ds1 (x0':byte list)) = LENGTH x0' + LENGTH (ds1:byte list)`] o
+     SPECL [`t0:num list`; `t0':(byte list)list`;
      `bvi_state_refs_fupd (combin_K (bvi_state_refs s |+ (dst,bvl_ByteArray T
         (APPEND (APPEND ds1 x0') (DROP (LENGTH (x0':byte list)) (ds2:byte list)))))) (s:(C,FFI)bvi_state)`;
      `APPEND ds1 (x0':byte list)`; `DROP (LENGTH (x0':byte list)) (ds2:byte list)`;
-     `LENGTH (x0':byte list) + LENGTH (ds1:byte list)`; `dst:num`; `b:bool`] o
+     `dst:num`; `b:bool`] o
      check (is_forall o concl)) THEN
    ANTS_TAC) THENL
    [(REWRITE_TAC[bvi_state_INFO.ri_accfupds; K_THM; FLOOKUP_UPDATE; LENGTH_APPEND;

@@ -1039,11 +1039,14 @@ let proves_substitutable_aux = prove
   SUBGOAL_THEN
    `!a (c:hol_term). a |- c ==> CLITAUX_psa (FST (FST a)) (SND (FST a)) (SND a) c`
   ASSUME_TAC THENL
-   [MATCH_MP_TAC proves_strongind THEN REWRITE_TAC[FST; SND] THEN
-    REWRITE_TAC[CLITAUX_psa_Abs; CLITAUX_psa_Assume; CLITAUX_psa_Beta;
-                CLITAUX_psa_DeductAntisym; CLITAUX_psa_EQ_MP; CLITAUX_psa_INST;
-                CLITAUX_psa_INST_TYPE; CLITAUX_psa_MK_COMB; CLITAUX_psa_Refl;
-                CLITAUX_psa_Axioms];
+   [(* the rules as they are (release 017's grouping of the clauses of      *)
+    (* proves_strongind) and right-associated (HOL4's, since update 018)    *)
+    MATCH_MP_TAC proves_strongind THEN REWRITE_TAC[FST; SND] THEN
+    (let rules = [CLITAUX_psa_Abs; CLITAUX_psa_Assume; CLITAUX_psa_Beta;
+                  CLITAUX_psa_DeductAntisym; CLITAUX_psa_EQ_MP; CLITAUX_psa_INST;
+                  CLITAUX_psa_INST_TYPE; CLITAUX_psa_MK_COMB; CLITAUX_psa_Refl;
+                  CLITAUX_psa_Axioms] in
+     REWRITE_TAC(rules @ map (PURE_REWRITE_RULE[GSYM CONJ_ASSOC]) rules));
     REPEAT STRIP_TAC THEN
     FIRST_X_ASSUM(MP_TAC o SPECL [`((sig,axs),h):thy#(hol_term)list`; `c:hol_term`]) THEN
     ASM_REWRITE_TAC[CLITAUX_psa_def; FST; SND] THEN ASM_MESON_TAC[]]);;

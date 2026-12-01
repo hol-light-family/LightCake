@@ -3274,8 +3274,8 @@ let jump_exc_IMP = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[data_jump_exc_def] THEN
   COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT] THEN
   REPEAT TOP_CASE_TAC THEN REWRITE_TAC[option_DISTINCT; option_INJ] THEN
+  (* the case tidy-up has instantiated n e ls xs *)
   DISCH_THEN (SUBST1_TAC o SYM) THEN
-  MAP_EVERY EXISTS_TAC [`a2:num`; `a1':data_v spt`; `a0':num option`; `a1:stack list`] THEN
   REWRITE_TAC[data_state_component_equality; data_state_INFO.ri_accfupds; K_THM]);;
 
 let do_app_Rerr = prove
@@ -3860,7 +3860,8 @@ let v_to_list_SOME_CONS_IMP = prove
   REPEAT GEN_TAC THEN
   REPEAT (COND_CASES_TAC ORELSE TOP_CASE_TAC) THEN
   REWRITE_TAC[option_DISTINCT; option_INJ; NOT_CONS_NIL; NOT_NIL_CONS; CONS_11] THEN
-  STRIP_TAC THEN MAP_EVERY EXISTS_TAC [`ts:num`; `bt:data_v`] THEN ASM_REWRITE_TAC[]);;
+  (* the case tidy-up has instantiated ts' ys *)
+  STRIP_TAC THEN ASM_REWRITE_TAC[]);;
 
 (*fs[] is slower than full_simp_tac(srw_ss())[]*)
 let do_app_safe_for_space_mono = prove
@@ -5012,7 +5013,8 @@ let do_app_cc_co_only_diff_rval = prove
   CAKE_REWRITE_TAC DSEMAUX_DO_APP_RWS THEN ASM_REWRITE_TAC[] THEN
   REPEAT ((COND_CASES_TAC ORELSE TOP_CASE_TAC) THEN CAKE_REWRITE_TAC DSEMAUX_DO_APP_RWS THEN
           ASM_REWRITE_TAC[]) THEN
-  REWRITE_TAC[injectivity "result"; distinctness "result"; PAIR_EQ] THEN
+  (* GSYM DE_MORGAN_THM: the case tidy-up leaves an impossible case as ~a \/ ~b *)
+  REWRITE_TAC[injectivity "result"; distinctness "result"; PAIR_EQ; GSYM DE_MORGAN_THM] THEN
   REPEAT STRIP_TAC THEN RVEQ_TAC THEN
   REWRITE_TAC[GSYM CONJ_ASSOC; RIGHT_EXISTS_AND_THM; UNWIND_THM1] THEN
   RULE_ASSUM_TAC (REWRITE_RULE DSEMAUX_FINISH_RWS) THEN TRY (FIRST_ASSUM CONTR_TAC) THEN

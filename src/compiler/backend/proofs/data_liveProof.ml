@@ -666,7 +666,9 @@ let DATAPAUX_LIVE_ASSIGN_PURE_TAC : tactic =
   REWRITE_TAC[data_evaluate_def; IS_NONE_DEF; data_cut_state_opt_def; option_CASE] THEN
   COND_CASES_TAC THENL [REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN RVEQ_TAC THEN FS[]; ALL_TAC] THEN
   TOP_CASE_TAC THENL [REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN RVEQ_TAC THEN FS[]; ALL_TAC] THEN
-  TOP_CASE_TAC THEN TRY(TOP_CASE_TAC) THEN REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN RVEQ_TAC THENL
+  (* the tidy-up of the case tactics (HOL4's) leaves the Rerr case as ~(..) \/ ~(..) *)
+  TOP_CASE_TAC THEN TRY(TOP_CASE_TAC) THEN REWRITE_TAC[PAIR_EQ; GSYM DE_MORGAN_THM] THEN
+  STRIP_TAC THEN RVEQ_TAC THENL
    [MP_TAC(ISPECL [`op:clos_op`; `a:data_v list`; `s:(C,FFI)data_state`;
                    `x:data_v`; `y:(C,FFI)data_state`] is_pure_do_app_Rval_IMP) THEN
     ASM_REWRITE_TAC[] THEN STRIP_TAC THEN RVEQ_TAC THEN

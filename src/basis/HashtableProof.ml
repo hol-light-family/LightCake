@@ -21,21 +21,18 @@
 (* HashtableProof_HASHTABLE (TextIOProof has its own REF_NUM).              *)
 (* HOL4's case names (cake_hol4_case_names).  Each specification is        *)
 (* registered for xapp with cf_save_spec (HOL4's theory and name).          *)
-(* Local workarounds, each commented at its place (differences              *)
-(* from HOL4): K1 QCASES_ON of a bound variable after X_GEN_TAC; K2 the     *)
-(* terms of QCASES_ON and QBY annotated where HOL4 finds the subterm in the *)
-(* goal; K3 MULT_SYM for HOL4's MUL_CANON_CONV; K4 MapProg's certificates   *)
-(* have the type variables K and A (HOL4: the goal's 'a and 'b):            *)
-(* HASH1AUX_map_spec instantiates them for xapp_spec, and the invariant     *)
-(* witnesses follow the kit's existential order; K5 the two witnesses of   *)
-(* the Int mod certificate swapped; K6 vacuous binders of tactic           *)
-(* quotations typed.  Documented differences of the kit: NOT_ss opt-in,     *)
-(* GENLIST_NUMERALS (LISTAUX_list_of_seq_1), HOL4's integer srw_ss fragment *)
-(* (INT_OF_NUM_MUL), EVAL_TAC as simplification (INT_MOD), ASSUME_TAC of a  *)
-(* theorem with free variables (MP_TAC THEN DISCH_TAC), fs keeping T       *)
-(* assumptions (the pops of list_union_empty_maps).  The variables that    *)
-(* HOL4's goals name size' and length' are size and length here.  Helpers: *)
-(* HASH1AUX_map_spec, HASH1AUX_sort_vars (HOL4's sort_vars).                 *)
+(* Local workarounds, each commented at its place (differences from HOL4):   *)
+(* K2 the terms of QCASES_ON and QBY annotated where HOL4 finds the subterm  *)
+(* in the goal; K4 MapProg's certificates have the type variables K and A    *)
+(* (HOL4: the goal's 'a and 'b): HASH1AUX_map_spec instantiates them for     *)
+(* xapp_spec, and the invariant witnesses follow the kit's existential       *)
+(* order; K5 the two witnesses of the Int mod certificate swapped; K6        *)
+(* vacuous binders of tactic quotations typed.  Documented differences of    *)
+(* the kit: NOT_ss opt-in, GENLIST_NUMERALS (LISTAUX_list_of_seq_1), HOL4's  *)
+(* integer srw_ss fragment (INT_OF_NUM_MUL), EVAL_TAC as simplification      *)
+(* (INT_MOD), fs keeping T assumptions (the pops of list_union_empty_maps).  *)
+(* The variables that HOL4's goals name size' and length' are size and       *)
+(* length here.  Helper: HASH1AUX_map_spec.                                  *)
 (* ========================================================================= *)
 
 needs "misc/misc.ml";;
@@ -253,9 +250,8 @@ let lookup_union_left_none = prove
     cmp_of m1 = cmp_of m2 /\
     mlmap_lookup m1 k = NONE ==>
       mlmap_lookup m2 k = mlmap_lookup (mlmap_union m1 m2) k`,
-  (* kit K1: QCASES_ON takes no bound variable (HOL4's Cases_on frees it) *)
-  X_GEN_TAC `m1:(A,B)map` THEN QCASES_ON "m1" THEN
-  X_GEN_TAC `m2:(A,B)map` THEN QCASES_ON "m2" THEN
+  QCASES_ON "m1" THEN
+  QCASES_ON "m2" THEN
   STRIP_TAC THEN
   IMP_RES_TAC mlmap_union_thm THEN
   IMP_RES_TAC mlmap_lookup_thm THEN
@@ -270,8 +266,6 @@ let lookup_union_right_none = prove
     cmp_of m1 = cmp_of m2 /\
     mlmap_lookup m2 k = NONE ==>
       mlmap_lookup m1 k = mlmap_lookup (mlmap_union m1 m2) k`,
-  (* kit K1: QCASES_ON takes no bound variable (HOL4's Cases_on frees it) *)
-  REPEAT GEN_TAC THEN
   QCASES_ON "m2" THEN
   QCASES_ON "m1" THEN
   STRIP_TAC THEN
@@ -433,15 +427,13 @@ let lookup_left_right_none = prove
       ALL (\m. mlmap_lookup m k = NONE) (DROP (i + 1) bs)`,
   STRIP_TAC THEN STRIP_TAC THEN
   QBY "i < LENGTH bs" (RFS[ARITH_ss; MOD_LESS]) THEN
-  (* HOL4's assume_tac of the lemma: MP_TAC THEN DISCH_TAC (its variables  *)
-  (* hf and k stay fixed, as in a HOL4 assumption)                          *)
   QBY "!j. j < (i:num) ==> mlmap_lookup (EL j (TAKE i bs)) (k:A) = NONE"
     (SIMP[ARITH_ss; EL_TAKE] THEN
-     MP_TAC lookup_wrong_hash_none THEN DISCH_TAC THEN
+     ASSUME_TAC lookup_wrong_hash_none THEN
      RES_TAC THEN
      RFS[ARITH_ss]) THEN
   QBY "!j. j < LENGTH bs - (i + 1) ==> mlmap_lookup (EL j (DROP (i + 1) bs)) (k:A) = NONE"
-    (RFS[ARITH_ss; EL_DROP] THEN MP_TAC lookup_wrong_hash_none THEN DISCH_TAC THEN
+    (RFS[ARITH_ss; EL_DROP] THEN ASSUME_TAC lookup_wrong_hash_none THEN
      RFS[ARITH_ss]) THEN
   SIMP[ARITH_ss; EVERY_EL]);;
 
@@ -970,19 +962,6 @@ let hashtable_staticInsert_spec = prove
     IMP_RES_TAC list_union_lupdate_insert THEN
     GVS[ARITH_ss; every_cmp_of_insert; buckets_ok_insert; list_rel_insert; every_map_ok_insert]]);;
 let _ = cf_save_spec "HashtableProof" "hashtable_staticInsert_spec" hashtable_staticInsert_spec;;
-(* HOL4 HolKernel sort_vars names: the variables named in names first, in    *)
-(* that order, then the others in their order (Portable.pull_prefix); the    *)
-(* kit has no sort_vars                                                       *)
-let HASH1AUX_sort_vars (names:string list) (vs:term list) : term list =
-  let rec pull ns rest =
-    match ns with
-      [] -> rest
-    | n::ns' ->
-        (match filter (fun v -> fst (dest_var v) = n) rest with
-           v::_ -> v :: pull ns' (filter (fun u -> not (u = v)) rest)
-         | [] -> pull ns' rest) in
-  pull names vs;;
-
 let list_app_pairs_spec = prove
  (`!(a:A->v->bool) (b:B->v->bool) l start lv.
     LIST_TYPE (PAIR_TYPE a b) l lv /\
@@ -1000,7 +979,7 @@ let list_app_pairs_spec = prove
   xmatch THEN
   xlet "POSTv v. set_sep_cond (UNIT_TYPE one v) STAR eff (start + 1)" THENL
    [xapp THEN
-    CONV_TAC (RESORT_EXISTS_CONV (HASH1AUX_sort_vars ["n"])) THEN
+    CONV_TAC (RESORT_EXISTS_CONV (sort_vars ["n"])) THEN
     QEXISTS_TAC "0" THEN xsimpl;
     ALL_TAC] THEN
   FIRST_X_ASSUM DRULE THEN
@@ -1049,7 +1028,7 @@ let hashtable_insertList_spec = prove
     xapp THEN
     FS[ARITH_ss];
     xapp_spec list_app_pairs_spec THEN
-    CONV_TAC (RESORT_EXISTS_CONV (HASH1AUX_sort_vars ["l'"; "start"; "eff"])) THEN
+    CONV_TAC (RESORT_EXISTS_CONV (sort_vars ["l'"; "start"; "eff"])) THEN
     QEXISTS_TAC "l" THEN
     QEXISTS_TAC "0" THEN
     QEXISTS_TAC "\\n1. HashtableProof_HASHTABLE a b hf cmp (h |++ TAKE n1 l) htv" THEN
@@ -1062,7 +1041,7 @@ let hashtable_insertList_spec = prove
     xsimpl THEN
     REPEAT STRIP_TAC THEN
     xapp THEN
-    CONV_TAC (RESORT_EXISTS_CONV (HASH1AUX_sort_vars ["n'"; "h'"])) THEN
+    CONV_TAC (RESORT_EXISTS_CONV (sort_vars ["n'"; "h'"])) THEN
     QEXISTS_TAC "n" THEN
     QEXISTS_TAC "h" THEN
     xsimpl THEN
@@ -1233,9 +1212,7 @@ let hashtable_doubleCapacity_spec = prove
     QEXISTS_TAC "b" THEN RFS[ARITH_ss] THEN
     RW[ARITH_ss] THEN
     REPEAT (ASM_EXISTS_TAC THEN RFS[ARITH_ss]) THEN
-    (* kit K3: HOL4's ARITH_ss puts products in a canonical order            *)
-    (* (MUL_CANON_CONV): MULT_SYM (ordered rewriting) is given               *)
-    RFS[ARITH_ss; HashtableProof_REF_ARRAY_def; MULT_SYM] THEN xsimpl;
+    RFS[ARITH_ss; HashtableProof_REF_ARRAY_def] THEN xsimpl;
     ALL_TAC] THEN
   xlet_auto THENL [xsimpl; ALL_TAC] THEN
   xapp THEN
@@ -1432,8 +1409,7 @@ let hashtable_delete_spec = prove
     (* kit K4: MapProg certificate at A, B (HASH1AUX_map_spec) *)
     xapp_spec (HASH1AUX_map_spec "mlmap_null_v_thm") THEN
     xsimpl THEN
-    (* HOL4's goal_assum (first_assum o mp_then Any mp_tac) *)
-    FIRST_ASSUM (IRULE_AT Any) THEN
+    GOAL_ASSUM (DRULE_AT Any) THEN
     RW[ARITH_ss];
     ALL_TAC] THEN
   xlet "POSTv jv. set_sep_cond (ml_BOOL (~(mlmap_null (EL (hf k MOD LENGTH vlv) buckets)) /\\
@@ -1473,8 +1449,7 @@ let hashtable_delete_spec = prove
   xcon THEN
   xsimpl THEN
   xsimpl THEN
-  (* HOL4's goal_assum (first_assum o mp_then Any mp_tac) *)
-  FIRST_ASSUM (IRULE_AT Any) THEN
+  GOAL_ASSUM (DRULE_AT Any) THEN
   QEXISTS_TAC "LUPDATE (mlmap_delete (EL (hf k MOD LENGTH vlv) buckets) k)
                  (hf k MOD LENGTH vlv) buckets" THEN
   IMP_RES_TAC list_union_lupdate_delete THEN FS[ARITH_ss] THEN

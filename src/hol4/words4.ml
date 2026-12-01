@@ -1659,6 +1659,15 @@ let INT_ADD_CALCULATE = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[INT_ADD_LID; INT_ADD_RID; INT_OF_NUM_ADD] THEN
   REPEAT CONJ_TAC THENL [tac; tac; REWRITE_TAC[GSYM INT_OF_NUM_ADD] THEN INT_ARITH_TAC]);;
 
+(* HOL4's integerTheory INT_NUM_CASES (HOL4's Cases_on an int splits with it: *)
+(* the nchotomy of int in its TypeBase)                                       *)
+let INT_NUM_CASES = prove
+ (`!p:int. (?n. p = &n /\ ~(n = 0)) \/ (?n. p = -- &n /\ ~(n = 0)) \/ p = &0`,
+  GEN_TAC THEN ASM_CASES_TAC `p:int = &0` THEN ASM_REWRITE_TAC[] THEN
+  DISJ_CASES_THEN (X_CHOOSE_TAC `n:num`) (SPEC `p:int` INT_IMAGE) THENL
+   [DISJ1_TAC; DISJ2_TAC] THEN EXISTS_TAC `n:num` THEN ASM_REWRITE_TAC[] THEN
+  UNDISCH_TAC `~(p:int = &0)` THEN ASM_REWRITE_TAC[INT_NEG_EQ_0; INT_OF_NUM_EQ]);;
+
 let INT_ADD = INT_OF_NUM_ADD;;
 
 let INT_MUL = INT_OF_NUM_MUL;;

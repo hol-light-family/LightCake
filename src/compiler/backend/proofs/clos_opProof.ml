@@ -102,7 +102,7 @@ let dont_lift_thm = prove
    (?t w. x = clos_Op t (BlockOp (Constant (ConstWord64 w))) [])`,
   SIMP[dont_lift_def] THEN REPEAT TOP_CASE_TAC THEN
   FS[dest_Op_Nil_thm; dest_Const_thm; dest_Cons_thm; dest_Constant_thm] THEN
-  STRIP_TAC THEN RVEQ_TAC THEN
+  REPEAT STRIP_TAC THEN RVEQ_TAC THEN
   FS[dest_Op_Nil_def; dest_Op_def; dest_Const_def; dest_Cons_pmatch;
      clos_op_dest_Constant_pmatch]);;
 
@@ -403,7 +403,9 @@ let CLOSP2AUX_op_eval_pure2 = prove
   QSPECL_THEN ["x"; "env"; "s"] MP_TAC pure_correct THEN
   EVERY_CASE_TAC THEN GVS[] THEN
   QSPECL_THEN ["y"; "env"; "s"] MP_TAC pure_correct THEN
-  EVERY_CASE_TAC THEN GVS[LENGTH_EQ_NUM_compute] THEN RW[] THEN GVS[]);;
+  EVERY_CASE_TAC THEN GVS[LENGTH_EQ_NUM_compute] THEN RW[] THEN GVS[] THEN
+  (* the type-error case: the tidy-up leaves ~(y' = s) \/ .. *)
+  ASM_MESON_TAC[PAIR_EQ; distinctness "result"]);;
 
 let CLOSP2AUX_op_evaluate_EL_REVERSE = prove
  (`!xs vs i env (s:(C,FFI)clos_state).

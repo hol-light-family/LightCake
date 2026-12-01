@@ -25,7 +25,9 @@
 (*   merge_env, ml_write, ml_write_mod, ml_write_cons and empty_env stay      *)
 (*   symbolic, nsLookup_conv knows them (HOL4 unfolds them: the normal forms *)
 (*   of the lookups are the same).  HOL4's eval is CBV_CONV cs THENC EVAL;   *)
-(*   here CBV_CONV cs.                                                        *)
+(*   here CBV_CONV cs.  In HOL4 mode two more points of the_compset: EL by   *)
+(*   EL_restricted only, and every type_num definition (CFEL, CFLTN; the     *)
+(*   compsets of the settings at cfTacticsLib_mk_cs).                         *)
 (* - HOL4's DEPTH_CONV and REPEATC stop when the conversion changes nothing  *)
 (*   (QCHANGED); HOL Light's only on failure: the conversions inside are     *)
 (*   wrapped by CHANGED_CONV (cfTacticsLib_DEPTH_CONV).                      *)
@@ -208,10 +210,35 @@ let cfTacticsLib_cs_roots =
    "EX"; "FILTER"; "MEM"; "ALL_DISTINCT"; "ITLIST"; "FLAT"; "NULL"; "THE";
    "OPTION_MAP"; "FST"; "SND"];;
 
-let cs =
+(* Two HOL4-mode items of the compset (CONS3): in legacy mode, and with an  *)
+(* item switched off (cake_with_hol4_off ["CFEL"]), the compset is release  *)
+(* 017's.  HOL4's cs is computeLib's the_compset, which has                 *)
+(* - CFEL: for EL only listTheory's EL_restricted and EL_simp_restricted     *)
+(*   (EL_compute is deliberately left out, listScript.sml 5710): EL 0 = HD,  *)
+(*   EL (SUC n) (h::t) = EL n t and the numeral cases; so EL n l with a      *)
+(*   variable n, or with a list that is not a cons, stays (017: EL's         *)
+(*   definition, which unfolds EL n l to if n = 0 then HD l else             *)
+(*   EL (n - 1) (TL l)); the port's EL_restricted and EL_simp_restricted     *)
+(*   (hol4/list.ml), EL itself kept opaque in the closure;                  *)
+(* - CFLTN: every definition, so every type_num constant of                  *)
+(*   semanticPrimitives (017: those that the closure reaches; 1 =            *)
+(*   list_type_num stayed undecided).                                        *)
+(* One compset per setting, all made here (cfTacticsLib_mk_cs; cfDivLib's   *)
+(* compset is made the same way); eval and eval_pat take the compset of the  *)
+(* setting when they run (cfTacticsLib_cs_of).                               *)
+let cfTacticsLib_type_num_defs =
+  [bool_type_num_def; list_type_num_def; option_type_num_def; lit_type_num_def;
+   id_type_num_def; ast_t_type_num_def; pat_type_num_def; lop_type_num_def;
+   opn_type_num_def; opb_type_num_def; opw_type_num_def; shift_type_num_def;
+   word_size_type_num_def; fp_uop_type_num_def; fp_bop_type_num_def;
+   fp_top_type_num_def; fp_cmp_type_num_def; op_type_num_def; locn_type_num_def;
+   locs_type_num_def; exp_type_num_def; dec_type_num_def];;
+
+let cfTacticsLib_mk_cs (name:string) (rootnames:string list) (cfel:bool) (cfltn:bool) =
   let sem_env = record_info "sem_env" in
-  let roots = map (fun n -> mk_const (n,[])) cfTacticsLib_cs_roots in
-  let ov = ["nsLookup",[nsLookup_eq]; "merge_env",[]; "ml_write",[]; "ml_write_mod",[];
+  let roots = map (fun n -> mk_const (n,[])) rootnames in
+  let ov = (if cfel then ["EL",[]] else []) @
+           ["nsLookup",[nsLookup_eq]; "merge_env",[]; "ml_write",[]; "ml_write_mod",[];
             "ml_write_cons",[]; "empty_env",[];
             "sem_env_v",[sem_env.ri_accessors; sem_env.ri_accfupds];
             "sem_env_c",[sem_env.ri_accessors; sem_env.ri_accfupds];
@@ -220,14 +247,34 @@ let cs =
     mlp_with_overrides ov (fun () ->
       mlp_closure ~handled:["nsLookup_Short"; "nsLookup_Mod1"] roots) in
   if missing <> [] then
-    failwith ("cfTacticsLib.cs: no equations for " ^ String.concat ", " missing) else
-  let cs = mlp_new_compset ths in
-  Mlp_compute.add_thms [nsLookup_eq] cs;
-  List.iter (fun c -> Mlp_compute.add_conv (c,2,nsLookup_conv) cs)
+    failwith (name ^ ": no equations for " ^ String.concat ", " missing) else
+  let cset = mlp_new_compset ths in
+  Mlp_compute.add_thms [nsLookup_eq] cset;
+  List.iter (fun c -> Mlp_compute.add_conv (c,2,nsLookup_conv) cset)
     [mk_const ("nsLookup_Short",[]); mk_const ("nsLookup_Mod1",[])];
-  add_cf_aux_compset cs;;
+  (if cfel then Mlp_compute.add_thms [EL_restricted; EL_simp_restricted] cset);
+  (if cfltn then Mlp_compute.add_thms cfTacticsLib_type_num_defs cset);
+  add_cf_aux_compset cset;;
 
-let eval (tm:term) = Mlp_compute.CBV_CONV cs tm;;
+(* the compsets of the four settings (CFEL, CFLTN): off off, on off, off on, *)
+(* on on; the one of the current setting                                     *)
+let cfTacticsLib_mk_cs4 (name:string) (rootnames:string list) =
+  (cfTacticsLib_mk_cs name rootnames false false, cfTacticsLib_mk_cs name rootnames true false,
+   cfTacticsLib_mk_cs name rootnames false true, cfTacticsLib_mk_cs name rootnames true true);;
+
+let cfTacticsLib_cs_of (c00,c10,c01,c11) =
+  match kit_hol4 "CFEL", kit_hol4 "CFLTN" with
+    false,false -> c00
+  | true,false -> c10
+  | false,true -> c01
+  | true,true -> c11;;
+
+let cfTacticsLib_cs4 = cfTacticsLib_mk_cs4 "cfTacticsLib.cs" cfTacticsLib_cs_roots;;
+
+(* release 017's compset (HOL4's name cs) *)
+let cs = let c,_,_,_ = cfTacticsLib_cs4 in c;;
+
+let eval (tm:term) = Mlp_compute.CBV_CONV (cfTacticsLib_cs_of cfTacticsLib_cs4) tm;;
 let eval_tac : tactic = CONV_TAC eval;;
 
 (* HOL4 cfTacticsBaseLib compute_pat cs pat: the evaluation of a term that  *)
@@ -235,7 +282,7 @@ let eval_tac : tactic = CONV_TAC eval;;
 let compute_pat (cs':Mlp_compute.compset) (pat:term) (tm:term) =
   if can (term_match [] pat) tm then Mlp_compute.CBV_CONV cs' tm else NO_CONV tm;;
 
-let eval_pat (t:term) = compute_pat cs t;;
+let eval_pat (t:term) = fun tm -> compute_pat (cfTacticsLib_cs_of cfTacticsLib_cs4) t tm;;
 let eval_pat_tac (pat:term) : tactic = CONV_TAC (cfTacticsLib_DEPTH_CONV (eval_pat pat));;
 
 (* HOL4 SIMP_CONV / SIMP_RULE with srw_ss, LET_ss and ARITH_ss *)

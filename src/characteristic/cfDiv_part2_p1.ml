@@ -28,14 +28,16 @@ needs "characteristic/cfTacticsLib.ml";;
 type_invention_error := true;;
 cake_hol4_case_names ();;
 
-(* HOL4's header: temp_delsimps ["NORMEQ_CONV"] is a no-op here (the kit    *)
+(* HOL4's header: temp_delsimps ["NORMEQ_CONV"] is a no-op here (the kit     *)
 (* does not adopt HOL4's NORMEQ_ss: decision D5, a documented difference,    *)
-(* doc/CONVENTIONS.md, Proofs); diminish_srw_ss ["ABBREV"] and the trace     *)
-(* BasicProvers.var_eq_old have no kit counterpart (no step below needs     *)
-(* them).  HOL4's option monad syntax (do .. od) is written with OPTION_BIND; *)
-(* HOL4's st.clock is state_clock st, env.v is sem_env_v env, env with v := *)
-(* x is sem_env_v_fupd (combin_K x) env, the mlstring literal of x is        *)
-(* implode "x".  Helper lemmas that are not HOL4 theorems are DIV1AUX_.      *)
+(* doc/CONVENTIONS.md, Proofs); the trace BasicProvers.var_eq_old has no kit *)
+(* counterpart (no step below needs it).  HOL4's option monad syntax (do ..  *)
+(* od) is written with OPTION_BIND; HOL4's st.clock is state_clock st, env.v *)
+(* is sem_env_v env, env with v := x is sem_env_v_fupd (combin_K x) env, the *)
+(* mlstring literal of x is implode "x".  Helper lemmas that are not HOL4    *)
+(* theorems are DIV1AUX_.                                                    *)
+
+diminish_srw_ss ["ABBREV"];;
 
 (* -- general set up -- *)
 
@@ -47,13 +49,11 @@ let POSTd_eq = prove
 
 (* HOL4's append_prog is cfDiv_append_prog of characteristic/cfDiv.ml *)
 
-let DIV1AUX_exp_size_def = REWRITE_RULE (size_aux_eqs "exp") (type_size_def "exp");;
-
 let dest_opapp_exp_size = prove
  (`!tm f arg. dest_opapp tm = SOME(f,arg)
    ==> list_size exp_size arg < exp_size tm`,
   MATCH_MP_TAC dest_opapp_ind THEN RW[dest_opapp_def] THEN EVERY_CASE_TAC THEN
-  GVS[list_size_append; DIV1AUX_exp_size_def; ARITH_ss]);;
+  GVS[list_size_append; ARITH_ss]);;
 
 let dest_opapp_eq_nil_IMP = prove
  (`dest_opapp exp = SOME (f,[]) ==> F`,
@@ -326,9 +326,7 @@ let evaluate_inl = prove
          (st,Rval v) -> (st,mk_inl_res (Rval v))
        | (st,rerr) -> (st,rerr)`,
   RW[evaluate_def; mk_inl_def; nsOptBind_def; nsLookup_nsBind_compute; mk_inl_res_def] THEN
-  (* HOL4's PURE_TOP_CASE_TAC: the kit's TOP_CASE_TAC (a case on a pair, as  *)
-  (* HOL4's; the reduction of the case it also makes is HOL4's next fs)      *)
-  REPLICATE_TAC 2 (TOP_CASE_TAC THEN RFS[] THEN HOL4_RVEQ_TAC) THEN
+  REPLICATE_TAC 2 (PURE_TOP_CASE_TAC THEN RFS[] THEN HOL4_RVEQ_TAC) THEN
   IMP_RES_TAC evaluate_length THEN
   RFS[LIST_LENGTH_1]);;
 
@@ -348,7 +346,7 @@ let evaluate_IMP_inl = prove
    evaluate (st:(FFI)state) env [e] = (st',res)
    ==> evaluate st env [mk_inl e] = (st',mk_inl_res res)`,
   RW[evaluate_def; mk_inl_def; nsOptBind_def; nsLookup_nsBind_compute] THEN
-  TOP_CASE_TAC THEN RFS[mk_inl_res_def] THEN
+  PURE_TOP_CASE_TAC THEN RFS[mk_inl_res_def] THEN
   IMP_RES_TAC evaluate_length THEN
   RFS[LIST_LENGTH_1]);;
 
@@ -362,7 +360,7 @@ let evaluate_inr = prove
          (st,Rval v) -> (st,mk_inr_res (Rval v))
        | (st,rerr) -> (st,rerr)`,
   RW[evaluate_def; mk_inr_def; nsOptBind_def; nsLookup_nsBind_compute; mk_inr_res_def] THEN
-  REPLICATE_TAC 2 (TOP_CASE_TAC THEN RFS[] THEN HOL4_RVEQ_TAC) THEN
+  REPLICATE_TAC 2 (PURE_TOP_CASE_TAC THEN RFS[] THEN HOL4_RVEQ_TAC) THEN
   IMP_RES_TAC evaluate_length THEN
   RFS[LIST_LENGTH_1]);;
 
@@ -373,7 +371,7 @@ let evaluate_IMP_inr = prove
    evaluate (st:(FFI)state) env [e] = (st',res)
    ==> evaluate st env [mk_inr e] = (st',mk_inr_res res)`,
   RW[evaluate_def; mk_inr_def; nsOptBind_def; nsLookup_nsBind_compute] THEN
-  TOP_CASE_TAC THEN RFS[mk_inr_res_def] THEN
+  PURE_TOP_CASE_TAC THEN RFS[mk_inr_res_def] THEN
   IMP_RES_TAC evaluate_length THEN
   RFS[LIST_LENGTH_1]);;
 
@@ -381,10 +379,7 @@ let mk_single_appps_MAP_FST = prove
  (`!pes x b pes'.
      mk_single_appps x b pes = SOME pes' ==>
      MAP FST pes = MAP FST pes'`,
-  (* HOL4's Induct leaves the head quantified (!h. ..), which FORALL_PROD    *)
-  (* splits; HOL4_INDUCT_TAC frees it: SPEC_TAC quantifies it again          *)
-  HOL4_INDUCT_TAC THENL [ALL_TAC; SPEC_TAC(`h:pat#exp`,`h:pat#exp`)] THEN
-  RFS[mk_single_app_def; FORALL_PROD] THEN
+  HOL4_INDUCT_TAC THEN RFS[mk_single_app_def; FORALL_PROD] THEN
   RW[] THEN RFS[] THEN RES_TAC THEN RFS[]);;
 
 (* HOL4 [local] *)
@@ -405,8 +400,7 @@ let mk_single_app_NONE_evaluate = prove
          match evaluate_match st env v pes err_v with
            (st',res) -> (st', mk_inr_res res))`,
   MATCH_MP_TAC evaluate_ind THEN REPEAT STRIP_TAC THEN
-  (* HOL4's PURE_TOP_CASE_TAC (a case on a pair): TOP_CASE_TAC *)
-  TOP_CASE_TAC THENL
+  PURE_TOP_CASE_TAC THENL
    [(* Nil *)
     RFS[mk_single_app_def] THEN HOL4_RVEQ_TAC THEN RFS[evaluate_def; mk_inr_res_def];
     (* Sequence *)
@@ -465,15 +459,15 @@ let mk_single_app_NONE_evaluate = prove
     RENAME1 "dest_opapp (App Opapp (CONS exp exps))" THEN
     REVERSE_TAC (CASES_ON `exps:exp list`) THENL
      [RFS[dest_opapp_def] THEN
-      (* HOL4's PURE_FULL_CASE_TAC: FULL_CASE_TAC; LIST_EQ_ss (in HOL4's     *)
-      (* srw_ss, opt-in in the kit) for APPEND r [h] = [h']                    *)
-      SIMP[] THEN REPEAT(FULL_CASE_TAC THEN RFS[LIST_EQ_ss] THEN HOL4_RVEQ_TAC) THEN
+      (* LIST_EQ_ss (in HOL4's srw_ss, opt-in in the kit) for APPEND r [h] = *)
+      (* [h']                                                                *)
+      SIMP[] THEN REPEAT(PURE_FULL_CASE_TAC THEN RFS[LIST_EQ_ss] THEN HOL4_RVEQ_TAC) THEN
       RFS[mk_single_app_def] THEN HOL4_RVEQ_TAC THEN
       IMP_RES_TAC mk_single_app_F_unchanged THEN HOL4_RVEQ_TAC THEN
       RFS[evaluate_IMP_inr] THEN
       RFS[mk_inr_def] THEN
       SIMP[] THEN SIMP[evaluate_def] THEN
-      TOP_CASE_TAC THEN RFS[mk_inr_res_def] THEN
+      PURE_TOP_CASE_TAC THEN RFS[mk_inr_res_def] THEN
       FS[] THEN IMP_RES_TAC evaluate_length THEN
       RFS[LIST_LENGTH_1] THEN HOL4_RVEQ_TAC THEN
       FS[] THEN
@@ -524,10 +518,10 @@ let mk_single_app_NONE_evaluate = prove
     (* Pmatch empty row *)
     RFS[mk_single_app_def] THEN HOL4_RVEQ_TAC THEN RFS[evaluate_def] THEN HOL4_RVEQ_TAC THEN
     RFS[mk_inr_res_def];
-    (* Pmatch cons (HOL4's IF_CASES_TAC: COND_CASES_TAC) *)
+    (* Pmatch cons *)
     RFS[mk_single_app_def] THEN HOL4_RVEQ_TAC THEN
     RFS[ONCE evaluate_def] THEN HOL4_RVEQ_TAC THEN
-    REVERSE_TAC COND_CASES_TAC THENL
+    REVERSE_TAC IF_CASES_TAC THENL
      [RFS[] THEN HOL4_RVEQ_TAC THEN RFS[mk_inr_res_def]; ALL_TAC] THEN
     RFS[] THEN HOL4_RVEQ_TAC THEN RFS[mk_inr_res_def] THEN
     TOP_CASE_TAC THEN GS[] THEN HOL4_RVEQ_TAC THEN RFS[mk_inr_res_def]]);;
@@ -583,42 +577,6 @@ let partially_evaluates_to_match_def = cake_def
                  else evaluate (dec_clock st') env' [e3] = (st'',res)
              | NONE -> res = Rerr (Rabort Rtype_error))
      | (st',rerr) -> evaluate_match st env mv pr2 err_v = (st',rerr)`;;
-
-(* Local workarounds of two kit differences from HOL4:                       *)
-(* DIV1AUX_FULL_CASE_TAC is FULL_CASE_TAC that                                *)
-(* skips a case term whose scrutinee has a variable bound at its position:    *)
-(* the kit keeps a binder name that is free in the context where HOL4's       *)
-(* simplifier renames it, so HOL4's PURE_FULL_CASE_TAC never sees such a      *)
-(* term and the kit's loops on it.  DIV1AUX_EVERY_CASE_TAC is EVERY_CASE_TAC  *)
-(* with HOL4's tidy-up (the case tactics end with HOL4's bool_ss              *)
-(* simplification, which unwinds existentials; the kit's do not).             *)
-let DIV1AUX_FULL_CASE_TAC : tactic =
-  fun (asl,w as gl) ->
-    let whole = list_mk_conj(w :: map (concl o snd) asl) in
-    let ok bvs t =
-      (is_cond t || is_case_app t) &&
-      (let x = scrutinee_of t in
-       not (x = cake_true_tm) && not (x = cake_false_tm) &&
-       free_in x whole && not (exists (fun v -> vfree_in v x) bvs)) in
-    let rec find bvs t =
-      if ok bvs t then (bvs,t) else
-      match t with
-        Abs(v,b) -> find (v::bvs) b
-      | Comb(f,a) -> (try find bvs f with Failure _ -> find bvs a)
-      | _ -> failwith "DIV1AUX_FULL_CASE_TAC" in
-    (* innermost first, as HOL4's case_find_subterm *)
-    let rec refine (bvs,t) =
-      match t with
-        Comb(f,a) -> (try refine (find bvs f) with Failure _ ->
-                        try refine (find bvs a) with Failure _ -> (bvs,t))
-      | Abs(v,b) -> (try refine (find (v::bvs) b) with Failure _ -> (bvs,t))
-      | _ -> (bvs,t) in
-    let _,t = refine (find [] whole) in
-    (CASES_ON (scrutinee_of t) THEN CASE_ASM_TIDY_TAC THEN CASE_TIDY_TAC) gl;;
-
-let DIV1AUX_EVERY_CASE_TAC : tactic =
-  REPEAT (FULL_CASE_TAC THEN TRY (CONV_TAC (CAKE_SIMPLIFY_CONV bool_ss [])) THEN
-          CAKE_REWRITE_TAC[]);;
 
 (* HOL4 [local] *)
 let mk_single_app_evaluate = prove
@@ -726,8 +684,8 @@ let mk_single_app_evaluate = prove
     RENAME1 "dest_opapp (App Opapp (CONS exp exps))" THEN
     REVERSE_TAC (CASES_ON `exps:exp list`) THENL
      [RFS[dest_opapp_def] THEN
-      (* HOL4's PURE_FULL_CASE_TAC: FULL_CASE_TAC; LIST_EQ_ss (opt-in) *)
-      SIMP[] THEN REPEAT(FULL_CASE_TAC THEN RFS[LIST_EQ_ss] THEN HOL4_RVEQ_TAC) THEN
+      (* LIST_EQ_ss (opt-in), as above *)
+      SIMP[] THEN REPEAT(PURE_FULL_CASE_TAC THEN RFS[LIST_EQ_ss] THEN HOL4_RVEQ_TAC) THEN
       RFS[mk_single_app_def] THEN HOL4_RVEQ_TAC THEN
       IMP_RES_TAC mk_single_app_F_unchanged THEN HOL4_RVEQ_TAC THEN
       TRY(MATCH_GOALSUB_ABBREV_TAC "Letrec l e" THEN
@@ -735,14 +693,13 @@ let mk_single_app_evaluate = prove
           FULL_SIMP_TAC_SS std_ss [] THEN
           IMP_RES_TAC mk_single_app_F_unchanged THEN HOL4_RVEQ_TAC THEN
           RFS[partially_evaluates_to_def; evaluate_inr; evaluate_inl] THEN
-          (* DIV1AUX_FULL_CASE_TAC: the kit keeps binder names (see above) *)
-          REPEAT(DIV1AUX_FULL_CASE_TAC THEN HOL4_RVEQ_TAC THEN RFS[]) THEN
+          REPEAT(PURE_FULL_CASE_TAC THEN HOL4_RVEQ_TAC THEN RFS[]) THEN
           IMP_RES_TAC evaluate_length THEN
           RFS[LIST_LENGTH_1] THEN HOL4_RVEQ_TAC THEN
           RFS[mk_inr_res_def] THEN HOL4_RVEQ_TAC THEN RFS[dest_inr_v_def]) THEN
       TRY(MATCH_GOALSUB_ABBREV_TAC "mk_inr" THEN
           RFS[partially_evaluates_to_def; evaluate_inr; evaluate_inl] THEN
-          REPEAT(DIV1AUX_FULL_CASE_TAC THEN HOL4_RVEQ_TAC THEN RFS[]) THEN
+          REPEAT(PURE_FULL_CASE_TAC THEN HOL4_RVEQ_TAC THEN RFS[]) THEN
           IMP_RES_TAC evaluate_length THEN
           RFS[LIST_LENGTH_1] THEN HOL4_RVEQ_TAC THEN
           RFS[mk_inr_res_def] THEN HOL4_RVEQ_TAC THEN RFS[dest_inr_v_def] THEN
@@ -750,7 +707,7 @@ let mk_single_app_evaluate = prove
       IMP_RES_TAC dest_opapp_eq_nil_IMP THEN
       RFS[partially_evaluates_to_def; evaluate_inl] THEN
       RFS[evaluate_def] THEN
-      REPEAT(DIV1AUX_FULL_CASE_TAC THEN HOL4_RVEQ_TAC THEN RFS[]) THEN
+      REPEAT(PURE_FULL_CASE_TAC THEN HOL4_RVEQ_TAC THEN RFS[]) THEN
       IMP_RES_TAC evaluate_length THEN
       RFS[LIST_LENGTH_1] THEN HOL4_RVEQ_TAC THEN
       RFS[mk_inl_res_def] THEN HOL4_RVEQ_TAC THEN
@@ -758,7 +715,7 @@ let mk_single_app_evaluate = prove
       RFS[getOpClass_def] THEN
       MATCH_GOALSUB_ABBREV_TAC "a1 = _" THEN
       MAP_EVERY QEXISTS_TAC ["FST a1"; "SND a1"] THEN
-      SIMP[] THEN TOP_CASE_TAC THEN SIMP[];
+      SIMP[] THEN PURE_TOP_CASE_TAC THEN SIMP[];
       ALL_TAC] THEN
     RFS[dest_opapp_def] THEN
     HOL4_RVEQ_TAC THEN
@@ -796,7 +753,7 @@ let mk_single_app_evaluate = prove
     REVERSE_TAC (QCASES_ON "result") THENL [RFS[evaluate_def]; ALL_TAC] THEN
     RFS[evaluate_def; partially_evaluates_to_match_def; PULL_EXISTS] THEN
     IMP_RES_TAC mk_single_appps_MAP_FST THEN
-    COND_CASES_TAC THEN RFS [] THEN
+    IF_CASES_TAC THEN RFS [] THEN
     REPEAT(FIRST_X_ASSUM DRULE THEN REPEAT(DISCH_THEN DRULE) THEN REPEAT STRIP_TAC) THEN
     REPEAT(TOP_CASE_TAC THEN RFS[] THEN HOL4_RVEQ_TAC);
     (* Let (HOL4's >- after reverse(Cases_on `result`): the first of 4 goals) *)
@@ -818,8 +775,7 @@ let mk_single_app_evaluate = prove
     DISCH_THEN(QSPECL_THEN ["a1"; "a2"] MP_TAC) THEN
     UNABBREV_ALL_TAC THEN
     SIMP[] THEN DISCH_THEN(K ALL_TAC) THEN
-    (* DIV1AUX_EVERY_CASE_TAC: HOL4's case tactics unwind (see above) *)
-    DIV1AUX_EVERY_CASE_TAC THEN RFS[mk_inr_res_def] THEN
+    EVERY_CASE_TAC THEN RFS[mk_inr_res_def] THEN
     HOL4_RVEQ_TAC THEN
     IMP_RES_TAC evaluate_length THEN
     RFS[LIST_LENGTH_1] THEN
@@ -827,7 +783,7 @@ let mk_single_app_evaluate = prove
     (* Letrec *)
     RFS[mk_single_app_def] THEN HOL4_RVEQ_TAC THEN
     IMP_RES_TAC mk_single_app_F_unchanged THEN HOL4_RVEQ_TAC THEN
-    FULL_CASE_TAC THEN FULL_SIMP_TAC_SS std_ss [] THEN
+    PURE_FULL_CASE_TAC THEN FULL_SIMP_TAC_SS std_ss [] THEN
     RFS[partially_evaluates_to_def; evaluate_def] THEN
     RW[] THEN RFS[PULL_EXISTS] THEN
     REPEAT(FIRST_X_ASSUM DRULE THEN REPEAT(DISCH_THEN DRULE) THEN REPEAT STRIP_TAC) THEN
@@ -837,8 +793,7 @@ let mk_single_app_evaluate = prove
     DISCH_THEN(QSPECL_THEN ["a1"; "a2"] MP_TAC) THEN
     UNABBREV_ALL_TAC THEN
     SIMP[] THEN DISCH_THEN(K ALL_TAC) THEN
-    (* DIV1AUX_EVERY_CASE_TAC: HOL4's case tactics unwind (see above) *)
-    DIV1AUX_EVERY_CASE_TAC THEN RFS[mk_inr_res_def] THEN
+    EVERY_CASE_TAC THEN RFS[mk_inr_res_def] THEN
     HOL4_RVEQ_TAC THEN
     IMP_RES_TAC evaluate_length THEN
     RFS[LIST_LENGTH_1] THEN
@@ -858,7 +813,7 @@ let mk_single_app_evaluate = prove
     SIMP[partially_evaluates_to_match_def; evaluate_def];
     (* Pmatch cons *)
     RFS[mk_single_app_def] THEN HOL4_RVEQ_TAC THEN
-    FULL_CASE_TAC THEN FULL_SIMP_TAC_SS std_ss [] THEN
+    PURE_FULL_CASE_TAC THEN FULL_SIMP_TAC_SS std_ss [] THEN
     RFS[partially_evaluates_to_match_def; evaluate_def] THEN
     RW[] THEN
     RFS[PULL_EXISTS] THEN
@@ -1216,7 +1171,7 @@ let evaluate_tailrec_diverge_lemma = prove
   SIMP[] THEN STRIP_TAC THEN
   QREFINE_TAC "ck1 + extra" THEN
   SIMP[] THEN FIRST_X_ASSUM(K ALL_TAC) THEN
-  TOP_CASE_TAC THEN RFS[] THEN HOL4_RVEQ_TAC THEN
+  PURE_TOP_CASE_TAC THEN RFS[] THEN HOL4_RVEQ_TAC THEN
   RFS[LEFT_EXISTS_IMP_THM] THEN
   DRULE mk_single_app_evaluate_single THEN
   DISCH_THEN(QSPECL_THEN ["state_clock_fupd (combin_K ck1) st";
@@ -1237,8 +1192,7 @@ let evaluate_tailrec_diverge_lemma = prove
   HOL4_RVEQ_TAC THEN
   REVERSE_TAC (QCASES_ON "ck1 < ck") THENL
    [DISCH_THEN(K ALL_TAC) THEN
-    CCONTR_TAC THEN
-    POP_ASSUM (fun th -> STRIP_ASSUME_TAC (CONV_RULE (CAKE_SIMPLIFY_CONV bool_ss [GSYM IMP_DISJ_THM]) th)) THEN
+    SPOSE_NOT_THEN STRIP_ASSUME_TAC THEN
     RFS[NOT_LESS; LESS_EQ_EXISTS] THEN
     RENAME1 "ck1 = ck + ck2" THEN
     QCASES_ON "evaluate (state_clock_fupd (combin_K ck) st) (sem_env_v_fupd (combin_K (nsBind farg v (nsBind fname (Recclosure env [(fname,farg,fbody)] fname) (sem_env_v env)))) env) [fbody]" THEN
@@ -1384,8 +1338,7 @@ let evaluate_tailrec_div_ind_lemma = prove
     SIMP[pmatch_def; can_pmatch_all_def; ARITH_ss] THEN
     SIMP[evaluate_def; ARITH_ss] THEN
     SIMP[do_opapp_def; ONCE find_recfun_def; ARITH_ss] THEN
-    (* HOL4's IF_CASES_TAC: COND_CASES_TAC *)
-    COND_CASES_TAC THENL
+    IF_CASES_TAC THENL
      [STRIP_TAC THEN RFS[ABBR "ast"; do_opapp_def; ONCE find_recfun_def; ARITH_ss] THEN
       ASM_EXISTS_TAC THEN SIMP[];
       ALL_TAC] THEN
@@ -1400,7 +1353,7 @@ let evaluate_tailrec_div_ind_lemma = prove
     SIMP[build_rec_env_def; partially_evaluates_to_def] THEN
     RFS[dest_inr_v_def] THEN
     SIMP[do_opapp_def; ONCE find_recfun_def] THEN STRIP_TAC THEN
-    COND_CASES_TAC THENL
+    IF_CASES_TAC THENL
      [RFS[dec_clock_def] THEN
       STRIP_TAC THEN HOL4_RVEQ_TAC THEN
       QEXISTS_TAC "ck1" THEN
@@ -1513,9 +1466,8 @@ let evaluate_tailrec_div_ind_lemma2 = prove
     IMP_RES_TAC build_conv_check_IMP_nsLookup THEN
     SIMP[same_type_def; same_ctor_def; ARITH_ss] THEN
     RFS[do_opapp_def; ONCE find_recfun_def; ARITH_ss] THEN
-    (* HOL4: qhdtm_x_assum `COND` mp_tac; IF_CASES_TAC is COND_CASES_TAC *)
-    QPAT_X_ASSUM "if _ then _ else _" MP_TAC THEN
-    COND_CASES_TAC THENL
+    QHDTM_X_ASSUM "COND" MP_TAC THEN
+    IF_CASES_TAC THENL
      [STRIP_TAC THEN HOL4_RVEQ_TAC THEN QEXISTS_TAC "0" THEN
       SIMP[evaluate_def; do_opapp_def; ONCE find_recfun_def; state_component_equality];
       ALL_TAC] THEN
@@ -1530,8 +1482,7 @@ let evaluate_tailrec_div_ind_lemma2 = prove
     SIMP[dec_clock_def; ARITH_ss] THEN
     FIRST_X_ASSUM(MATCH_MP_TAC o MP_CANON) THEN
     RFS[dec_clock_def] THEN
-    (* HOL4's HINT_EXISTS_TAC (not in the kit): the witness it finds *)
-    QEXISTS_TAC "state_clock q - 1" THEN SIMP[] THEN
+    HOL4_HINT_EXISTS_TAC THEN SIMP[] THEN
     IMP_RES_TAC evaluate_clock THEN RFS[ARITH_ss]]);;
 
 (* HOL4 [local] *)
@@ -1598,8 +1549,7 @@ let mk_tailrec_closure_sound_basic = prove
   RFS[evaluate_to_heap_def] THEN
   TRY(
     RENAME1 "lprefix_lub _ _" THEN
-    (* HOL4's conj_asm1_tac (not in the kit) *)
-    MATCH_MP_TAC (TAUT `!a b. a /\ (a ==> b) ==> a /\ b`) THEN CONJ_TAC THENL
+    CONJ_ASM1_TAC THENL
      [STRIP_TAC THEN
       QPAT_X_ASSUM "!ck. ?st. _" MP_TAC THEN
       SIMP[GSYM LEFT_EXISTS_IMP_THM] THEN
@@ -1619,7 +1569,7 @@ let mk_tailrec_closure_sound_basic = prove
                       evaluate_tailrec_diverge_lemma) THEN
       ASM_EXISTS_TAC THEN SIMP[] THEN
       ASM_EXISTS_TAC THEN SIMP[];
-      DISCH_TAC] THEN
+      ALL_TAC] THEN
     MATCH_ASMSUB_ABBREV_TAC "lprefix_lub (IMAGE f _)" THEN
     QBY "!i. LPREFIX (f i) (f (i + 1))"
       (RW[ABBR "f"; LPREFIX_fromList; from_toList] THEN
@@ -1631,16 +1581,13 @@ let mk_tailrec_closure_sound_basic = prove
        ASM_METIS_TAC[io_events_mono_def; evaluate_add_to_clock_io_events_mono]) THEN
     (* HOL4's GEN_ALL (the quantifier order of its qspecl_then below) *)
     DRULE(kit_hol4_gen_all lprefix_lub_unskip) THEN
-    (* HOL4: simp[SimpR ``$==>``, lprefix_lub_def], which unfolds only the   *)
-    (* conclusion; the kit's SIMPR does not restrict SIMP on ==>              *)
-    CONV_TAC (RAND_CONV (CAKE_SIMPLIFY_CONV (srw_ss ()) [lprefix_lub_def])) THEN
+    SIMP[SIMPR `(==>)`; lprefix_lub_def] THEN
     STRIP_TAC THEN
     CONJ_TAC THENL
      [POP_ASSUM(QSPECL_THEN ["l"; "\\ck. ck + 2"] MP_TAC) THEN
       SIMP[ARITH_ss] THEN
       ANTS_TAC THENL [SIMP[ETA_THM]; ALL_TAC] THEN
-      (* HOL4: qhdtm_x_assum `lprefix_lub` kall_tac *)
-      QPAT_X_ASSUM "lprefix_lub _ _" (K ALL_TAC) THEN STRIP_TAC THEN
+      QHDTM_X_ASSUM "lprefix_lub" (K ALL_TAC) THEN STRIP_TAC THEN
       QUNABBREV_TAC "f" THEN
       REPEAT STRIP_TAC THEN
       RFS[lprefix_lub_def] THEN
@@ -1665,12 +1612,14 @@ let mk_tailrec_closure_sound_basic = prove
       POP_ASSUM(QSPECL_THEN ["l"; "\\ck. ck + 3"] MP_TAC) THEN
       SIMP[ARITH_ss] THEN
       ANTS_TAC THENL [SIMP[ETA_THM]; ALL_TAC] THEN
-      QPAT_X_ASSUM "lprefix_lub _ _" (K ALL_TAC) THEN STRIP_TAC THEN
+      QHDTM_X_ASSUM "lprefix_lub" (K ALL_TAC) THEN STRIP_TAC THEN
       QUNABBREV_TAC "f" THEN
       RFS[lprefix_lub_def] THEN
       REPEAT STRIP_TAC THEN LAST_X_ASSUM MATCH_MP_TAC THEN
       REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
       HOL4_RVEQ_TAC THEN
+      (* HOL4's name i of the clock *)
+      RENAME1 "evaluate_ck (i + 3) _ _ _" THEN
       MATCH_GOALSUB_ABBREV_TAC "evaluate_ck (ck + 3) ast aenv aexp" THEN
       QCASES_ON "evaluate_ck (ck + 3) ast aenv aexp" THEN
       QPAT_ASSUM "!ck. ?st'. evaluate_ck ck ast aenv aexp = _"
@@ -1684,8 +1633,7 @@ let mk_tailrec_closure_sound_basic = prove
       STRIP_TAC THEN
       DRULE evaluate_tailrec_div_ind_lemma THEN
       REPEAT(DISCH_THEN DRULE) THEN
-      (* HOL4's script names this clock i; the port's is ck *)
-      DISCH_THEN(QSPEC_THEN "ck + 1" MP_TAC) THEN SIMP[ARITH_ss] THEN
+      DISCH_THEN(QSPEC_THEN "i + 1" MP_TAC) THEN SIMP[ARITH_ss] THEN
       SIMP[build_rec_env_def] THEN
       SIMP[evaluate_ck_def] THEN
       DISCH_THEN DRULE THEN
@@ -1793,9 +1741,7 @@ let SUM_GENLIST_SUC = prove
 
 let SUM_GENLIST_LESS_EQ = prove
  (`!n m f. n <= m ==> SUM (list_of_seq f n) <= SUM (list_of_seq f m)`,
-  (* HOL4's Cases_on `m` frees the bound m first (FREEUP); the kit's CASES_ON *)
-  (* does not: GEN_TAC first                                                *)
-  HOL4_INDUCT_TAC THEN GEN_TAC THEN CASES_ON `m:num` THEN RFS[GENLIST_CONS]);;
+  HOL4_INDUCT_TAC THEN CASES_ON `m:num` THEN RFS[GENLIST_CONS]);;
 
 let tailrec_POSTd = prove
  (`!(p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list)) env fv xv H Q.
@@ -1822,9 +1768,7 @@ let tailrec_POSTd = prove
   RFS[evaluate_ck_def; evaluate_def; PULL_EXISTS; st2heap_clock] THEN
   QBY "SPLIT3 (st2heap p st) (h_i,h_k,{})" (RFS[SPLIT3_def; SPLIT_def]) THEN
   ASM_EXISTS_TAC THEN RFS[] THEN
-  (* HOL4's goal_assum (first_assum o mp_then Any mp_tac) (not in the kit): *)
-  (* the witness it finds                                                   *)
-  QEXISTS_TAC "H" THEN RFS[] THEN
+  GOAL_ASSUM (DRULE_AT Any) THEN
   REPEAT STRIP_TAC THEN
   RENAME_TAC ["SPLIT (st2heap p st1) (h_j,h_l)"] THEN
   QEXISTS_TAC "cf_Div io" THEN
@@ -1832,10 +1776,8 @@ let tailrec_POSTd = prove
   QEXISTS_TAC "(:heap_part) DIFF h_l" THEN
   QEXISTS_TAC "(:heap_part)" THEN
   CONJ_TAC THENL
-   [RFS[SPLIT3_def; IN_DISJOINT; EXTENSION] THEN
-    (* EXCLUDED_MIDDLE and NOT_ss: in HOL4's fs, not in the kit's default  *)
-    (* simpset (documented)                                                *)
-    RFS[EXCLUDED_MIDDLE; NOT_ss];
+   [(* NOT_ss: in HOL4's fs, opt-in in the kit (documented) *)
+    RFS[SPLIT3_def; IN_DISJOINT; EXTENSION; NOT_ss];
     ALL_TAC] THEN
   RFS[evaluate_to_heap_def] THEN
   RFS[cfApp_app_def; cfApp_app_basic_def; POSTv_eq; PULL_EXISTS] THEN
@@ -1989,10 +1931,8 @@ let tailrec_POSTd = prove
     `!(x:num->(io_event)llist) y (u:num->bool) io.
        x = y ==> lprefix_lub (IMAGE x u) io ==> lprefix_lub (IMAGE y u) io`) THEN
   RFS[FUN_EQ_THM] THEN RW[] THEN
-  (* HOL4's qspec_then `ck`: the variable here is x (from FUN_EQ_THM)        *)
-  (* FS, not HOL4's fs (RFS): the kit's RFS[FUN_EQ_THM] unwrapped the Abbrevs *)
-  (* cks_sum and nth_env, which HOL4 keeps                                    *)
-  FIRST_X_ASSUM (QSPEC_THEN "x" STRIP_ASSUME_TAC) THEN FS[]);;
+  (* HOL4's qspec_then `ck`: the variable here is x (from FUN_EQ_THM) *)
+  FIRST_X_ASSUM (QSPEC_THEN "x" STRIP_ASSUME_TAC) THEN RFS[]);;
 
 (* HOL4's variables body, args and argsv are not used (types A, B, C)      *)
 let app_opapp_intro = prove

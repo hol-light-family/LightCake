@@ -145,8 +145,7 @@ let deBruijn_inc_deBruijn_inc = prove
  (`!sk i2 t i1.
      deBruijn_inc sk i1 (deBruijn_inc sk i2 t) = deBruijn_inc sk (i1 + i2) t`,
   MATCH_MP_TAC deBruijn_inc_ind THEN RW[deBruijn_inc_def] THENL
-   [FS[];
-    COND_CASES_TAC THEN REWRITE_TAC[injectivity "t"] THEN ASM_ARITH_TAC;
+   [COND_CASES_TAC THEN REWRITE_TAC[injectivity "t"] THEN ASM_ARITH_TAC;
     TPROPSAUX_MAP_EQ_TAC]);;
 
 let deBuijn_inc_lem1 = prove
@@ -1579,11 +1578,10 @@ let ctMap_ok_type_defs = prove
     FIRST_X_ASSUM(MP_TAC o MATCH_MP TPROPSAUX_FRANGE_ctors) THEN
     ASM_MESON_TAC[];
     FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN ASM SET_TAC[];
-    MATCH_MP_TAC TPROPSAUX_ctMap_ok_ctors THEN ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
-     [REPEAT STRIP_TAC THEN FIRST_X_ASSUM(MP_TAC o GEN_REWRITE_RULE I [GSYM ALL_MEM]) THEN
-      DISCH_THEN(MP_TAC o SPEC `(cn,ts):mlstring#ast_t list`) THEN ASM_REWRITE_TAC[] THEN
-      CAKE_REWRITE_TAC[] THEN SIMP_TAC[];
-      ASM_MESON_TAC[IN_DISJOINT; IN_INSERT; IN_SET_OF_LIST]]]);;
+    MATCH_MP_TAC TPROPSAUX_ctMap_ok_ctors THEN ASM_REWRITE_TAC[] THEN
+    REPEAT STRIP_TAC THEN FIRST_X_ASSUM(MP_TAC o GEN_REWRITE_RULE I [GSYM ALL_MEM]) THEN
+    DISCH_THEN(MP_TAC o SPEC `(cn,ts):mlstring#ast_t list`) THEN ASM_REWRITE_TAC[] THEN
+    CAKE_REWRITE_TAC[] THEN SIMP_TAC[]]);;
 
 let all_distinct_map_fst_lemma = prove
  (CASE_TERM `!l (v:C).

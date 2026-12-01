@@ -110,7 +110,7 @@ let do_app_Rval_swap = prove
               K_THM] THEN
   REPEAT (TOP_CASE_TAC ORELSE COND_CASES_TAC) THEN
   REWRITE_TAC[injectivity "result"; distinctness "result"; PAIR_EQ] THEN
-  REWRITE_TAC[distinctness "clos_op"] THEN STRIP_TAC THEN RVEQ_TAC THEN
+  REWRITE_TAC[distinctness "clos_op"] THEN REPEAT STRIP_TAC THEN RVEQ_TAC THEN
   REWRITE_TAC[bvl_state_INFO.ri_accfupds; bvl_state_INFO.ri_accessors; K_THM] THEN
   ASM SET_TAC[]);;
 

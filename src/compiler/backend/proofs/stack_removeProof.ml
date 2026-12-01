@@ -621,11 +621,7 @@ let state_rel_get_var_k = prove
   REPEAT GEN_TAC THEN
   REWRITE_TAC[stack_removeProof_state_rel_def; LET_DEF; LET_END_DEF; stack_get_var_def] THEN
   STRIP_TAC THEN POP_ASSUM MP_TAC THEN EVERY_CASE_TAC THEN REWRITE_TAC[] THEN STRIP_TAC THEN
-  (fun (asl,w as g) ->
-     let th = find (fun (_,th) -> try let l,r = dest_eq (concl th) in
-                     l = `FLOOKUP (stack_state_regs (t:(A,C,FFI)stack_state)) (k + 1)`
-                     with Failure _ -> false) asl in
-     EXISTS_TAC (rand(rand(rhs(concl(snd th))))) g) THEN
+  (* the case tidy-up has instantiated c *)
   ASM_REWRITE_TAC[] THEN
   FIRST_X_ASSUM(MP_TAC o check (fun th -> try fst(dest_const(fst(strip_comb(rator(concl th))))) =
                                              "STAR" with Failure _ -> false)) THEN

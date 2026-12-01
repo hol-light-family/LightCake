@@ -3039,8 +3039,12 @@ let next_lab_EQ_MAX = prove
     (fun th -> MESON_TAC[th]) THEN
   MATCH_MP_TAC next_lab_ind THEN REPEAT GEN_TAC THEN CASES_ON `p:(A)stack_prog` THEN
   CONV_TAC(RAND_CONV(ONCE_REWRITE_CONV[next_lab_def])) THEN
-  CAKE_REWRITE_TAC[] THEN EVERY_CASE_TAC THEN
-  TRY (DISCH_THEN (fun th ->
+  CAKE_REWRITE_TAC[] THEN
+  (* the induction hypotheses go to the assumptions first (HOL4: rw): as an       *)
+  (* antecedent of the goal, the tidy-up of EVERY_CASE_TAC would use them as     *)
+  (* looping rewrites                                                            *)
+  TRY (DISCH_THEN (LABEL_TAC "IH")) THEN EVERY_CASE_TAC THEN
+  TRY (REMOVE_THEN "IH" (fun th ->
     MAP_EVERY (fun c -> ONCE_REWRITE_TAC[c]) (CONJUNCTS (CAKE_SIMP_RULE [] th)))) THEN
   GEN_TAC THEN ARITH_TAC);;
 

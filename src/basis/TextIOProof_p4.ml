@@ -509,16 +509,22 @@ let input_aux_spec = prove
 let _ = cf_save_spec "TextIOProof" "input_aux_spec" input_aux_spec;;
 
 (* input_spec (HOL4 lines 5121-5472) *)
-(* HOL4's script step by step.  Local workarounds: the kit's                 *)
-(* ARITH_LIN_ss does not decide a linear fact from two assumptions as        *)
-(* HOL4's ARITH_ss does, nor discharge such side conditions of conditional   *)
-(* rewrites: there ASM_ARITH_TAC follows HOL4's fs, and the                  *)
-(* list equations that HOL4's last fs of a case proves are closed by hand    *)
-(* (close_tac and the steps after the fs); HOL4's facts stated in its simp   *)
-(* normal form (the counts of raw_input, the MIN facts) are stated in the    *)
-(* kit's form; HOL4's script has the input_aux branch after reverse xif      *)
-(* twice (input_aux_tac) and four xlet_auto before the second input_aux,     *)
-(* where the CF tools give three lets (three steps);                         *)
+(* HOL4's script step by step.  Local workarounds: the list equations that   *)
+(* HOL4's last fs of a read case proves are closed by hand (close_tac in the *)
+(* first two cases; in the third the lengths of the two TAKEs are given      *)
+(* before that fs, which then leaves an equation of two DROPs of buf;        *)
+(* without those two facts the fs proves the list equation alone); in the    *)
+(* last xlet the facts that need the conditional rewrites                    *)
+(* LENGTH_explode_fromI and LENGTH_insert_atI, whose side conditions the     *)
+(* kit's simp does not discharge, are proved conjunct by conjunct; some      *)
+(* facts that HOL4's fs or simp proves have extra steps after it, an         *)
+(* ASM_ARITH_TAC (w - r > 0, the file position in input_aux_tac) or a case   *)
+(* split on MIN with ASM_ARITH_TAC (the two MIN facts near the end): the fs  *)
+(* and the simp prove these facts alone, so those steps find no goal; HOL4's *)
+(* facts stated in its simp normal form (the counts of raw_input, the MIN    *)
+(* facts) are stated in the kit's form; HOL4's script has the input_aux      *)
+(* branch after reverse xif twice (input_aux_tac) and four xlet_auto before  *)
+(* the second input_aux, where the CF tools give three lets (three steps);   *)
 (* imp_res_tac with an iff is BAS6TAUX_EQ_RES_CANON; HOL4's names of the     *)
 (* pulled variables x'3' and x' are x''' and x' here, x'' and x'''' in the   *)
 (* first branch (see there)                                                  *)
@@ -608,9 +614,7 @@ let input_spec = prove
     (* map_every qexists_tac [`w`,`r`,`fd`, `(w-r)`, `off`] \\ fs[REF_NUM_def] \\     *)
     (* xsimpl \\ fs[INSTREAM_BUFFERED_FD_def, REF_NUM_def, instream_buffered_inv_def] *)
     (* \\ rpt strip_tac \\ xsimpl \\ qexists_tac `x'3'` \\ `x'3' = x'` by fs[] \\    *)
-    (* rveq \\ xsimpl \\ qexists_tac `x'` \\ xsimpl): HOL4's fs after the second      *)
-    (* fs[REF_NUM_def] proves 4 <= w from 4 <= r and r <= w (ARITH_ss with the       *)
-    (* context; the kit's ARITH_LIN_ss does not), here ASM_ARITH_TAC;                 *)
+    (* rveq \\ xsimpl \\ qexists_tac `x'` \\ xsimpl):                                 *)
     (* HOL4's x'3' and x' (the pulled read and write positions) are x'' and x''''    *)
     (* (the CF tools' names do not reach HOL4's: the                                 *)
     (* kit's RFS[PULL_EXISTS] renames the spec's binders when it unwinds bactive')   *)
@@ -622,7 +626,6 @@ let input_spec = prove
       MAP_EVERY QEXISTS_TAC ["w"; "r"; "fd"; "w - r"; "off"] THEN
       RFS[ARITH_LIN_ss; REF_NUM_def] THEN xsimpl THEN
       RFS[ARITH_LIN_ss; TextIOProof_INSTREAM_BUFFERED_FD_def; REF_NUM_def; instream_buffered_inv_def] THEN
-      CONJ_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
       REPEAT STRIP_TAC THEN xsimpl THEN QEXISTS_TAC "x''" THEN QBY "x'' = x''''" (RFS[ARITH_LIN_ss]) THEN
       RVEQ_TAC THEN xsimpl THEN QEXISTS_TAC "x''''" THEN xsimpl;
       ALL_TAC] THEN
@@ -664,10 +667,9 @@ let input_spec = prove
         (* by fs[] \\ `w-r <= LENGTH bcontent - 4` by fs[] \\                           *)
         (* fs[TAKE_TAKE_MIN, MIN_DEF] \\ fs[DROP_NIL,LENGTH_TAKE, LENGTH_DROP,           *)
         (* LENGTH_APPEND, TAKE_APPEND, TAKE_APPEND1, TAKE_APPEND2, DROP_APPEND,          *)
-        (* DROP_APPEND1, DROP_APPEND2, DROP_DROP]): the kit's conditional rewriting      *)
-        (* does not discharge the arithmetic side conditions from the context as HOL4's *)
-        (* ARITH_ss does: the length of the TAKE of the content is given                 *)
-        (* before the last fs, and the list equation it leaves is closed by hand         *)
+        (* DROP_APPEND1, DROP_APPEND2, DROP_DROP]): the length of the TAKE of the        *)
+        (* content is given before the last fs (the fs leaves the same goal without      *)
+        (* it), and the list equation it leaves is closed by hand (close_tac)            *)
         xsimpl THEN SIMP[ARITH_LIN_ss; TAKE_TAKE; insert_atI_def; LENGTH_TAKE; TAKE_APPEND2] THEN
         QBY "pos < LENGTH (MAP ((word:num->byte) o ORD) content)" (RFS[ARITH_LIN_ss]) THEN
         QBY "LENGTH (bcontent:byte list) - 4 < req"
@@ -687,7 +689,7 @@ let input_spec = prove
        (* content - pos` by fs[] \\ `req - (w-r) < STRLEN content - pos` by             *)
        (* fs[LESS_ADD] \\ xsimpl \\ simp[TAKE_TAKE, insert_atI_def, LENGTH_TAKE,         *)
        (* TAKE_APPEND2] \\ fs[TAKE_TAKE_MIN, MIN_DEF] \\ fs[DROP_NIL, ..., DROP_DROP]):  *)
-       (* w - r > 0 needs two assumptions (ASM_ARITH_TAC after the fs); the list         *)
+       (* the fs proves w - r > 0 (the ASM_ARITH_TAC after it finds no goal); the list   *)
        (* equation the last fs leaves is closed as in the case above                     *)
        RFS[ARITH_LIN_ss] THEN
        QBY "LENGTH (content:char list) - pos <= req" (RFS[ARITH_LIN_ss]) THEN
@@ -709,7 +711,8 @@ let input_spec = prove
     (* pos` by fs[] \\ xsimpl \\ simp[TAKE_TAKE, insert_atI_def, LENGTH_TAKE,           *)
     (* TAKE_APPEND2] \\ fs[TAKE_TAKE_MIN, MIN_DEF] \\ fs[DROP_LENGTH_TOO_LONG,DROP_NIL, *)
     (* ..., DROP_DROP_T]): the lengths of the two TAKEs are given before the last fs,   *)
-    (* and the list equation it leaves is closed by hand                                *)
+    (* which then leaves an equation of two DROPs of buf, closed by hand (without       *)
+    (* those two facts the fs proves the list equation alone)                           *)
     RFS[ARITH_LIN_ss] THEN
     QBY "LENGTH (content:char list) - pos <= req" (RFS[ARITH_LIN_ss]) THEN
     QBY "LENGTH (bcontent:byte list) - 4 < req"
@@ -726,10 +729,7 @@ let input_spec = prove
        ASM_ARITH_TAC) THEN
     RFS[ARITH_LIN_ss; DROP_LENGTH_TOO_LONG; DROP_NIL; LENGTH_TAKE; LENGTH_DROP; LENGTH_APPEND; TAKE_APPEND;
         TAKE_APPEND1; TAKE_APPEND2; DROP_APPEND; DROP_APPEND1; DROP_APPEND2; DROP_DROP_T] THEN
-    REWRITE_TAC[list_TAKE_TAKE_MIN] THEN
-    SUBGOAL_THEN `MIN ((off + w) - r) off = off /\ MIN (w - r) (w - r) = w - r /\
-                  LENGTH (content:char list) - pos + (off + w) - r = off + w - r + LENGTH content - pos`
-      (fun th -> REWRITE_TAC[th]) THEN ASM_ARITH_TAC;
+    AP_THM_TAC THEN AP_TERM_TAC THEN ASM_ARITH_TAC;
     ALL_TAC] THEN
   (* \\ xlet_auto >- xsimpl \\ reverse xif \\ fs [] >- (..) >- (..): the fs splits the *)
   (* negated condition of the last xif, so HOL4's script has the next branch           *)
@@ -746,8 +746,9 @@ let input_spec = prove
       (* `r + req - w = 0` by fs[NOT_LESS] \\ simp[TAKE_0] \\                             *)
       (* `pos + (r + (req + x'3')) - (w + x') = pos` by fs[] \\ rw[] \\                  *)
       (* simp[MIN_DEF, MAX_DEF] \\ simp[fsupdate_unchanged] \\ xsimpl \\ fs [] \\         *)
-      (* `r - w = 0` by fs [] \\ asm_rewrite_tac [TAKE_0]): the pos fact needs two        *)
-      (* assumptions (ASM_ARITH_TAC after the fs); the steps after xsimpl have no goal    *)
+      (* `r - w = 0` by fs [] \\ asm_rewrite_tac [TAKE_0]): the fs proves the pos fact    *)
+      (* (the ASM_ARITH_TAC after it finds no goal); after the last xsimpl only           *)
+      (* the first of the two uses has a goal left                                        *)
       xapp THEN CONV_TAC (RESORT_EXISTS_CONV rev) THEN
       MAP_EVERY QEXISTS_TAC ["bactive"; "fd"; "req"; "off"; "buf"] THEN SIMP[ARITH_LIN_ss] THEN
       RFS[ARITH_LIN_ss; TextIOProof_INSTREAM_BUFFERED_FD_def; REF_NUM_def; instream_buffered_inv_def] THEN
@@ -900,7 +901,8 @@ let input_spec = prove
   (* asm_rewrite_tac [] \\ `LENGTH bactive = w-r` by simp[Abbr`bactive`, LENGTH_TAKE] \\    *)
   (* pop_assum mp_tac \\ ntac 2 (pop_assum kall_tac) \\ simp[insert_atI_insert_atI,        *)
   (* Abbr`bactive`] \\ simp[MIN_DEF, TAKE_LENGTH_TOO_LONG] \\ CASE_TAC >-(simp[            *)
-  (* TAKE_LENGTH_TOO_LONG])): the MIN facts need the context (ASM_ARITH_TAC after the simp) *)
+  (* TAKE_LENGTH_TOO_LONG])): the simp proves the MIN facts (the case split with            *)
+  (* ASM_ARITH_TAC after it finds no goal)                                                  *)
   SIMP[ARITH_LIN_ss] THEN CONJ_TAC THENL
    [SIMP[ARITH_LIN_ss; explode_fromI_def; take_fromI_def] THEN
     QBY "MIN (MIN (LENGTH (bcontent:byte list) - 4) (LENGTH (content:char list) - pos)) ((r + req) - w) = MIN (LENGTH content - pos) ((r + req) - w)"

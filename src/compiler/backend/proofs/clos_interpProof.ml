@@ -2609,7 +2609,8 @@ let CLOSP2AUX_co_Fn = prove
   REPEAT(TOP_CASE_TAC THEN ASM_REWRITE_TAC[PAIR_EQ]) THEN REWRITE_TAC[PAIR_EQ] THEN
   REPEAT STRIP_TAC THEN RVEQ_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[]) THEN
   TRY(FIRST_ASSUM CONTR_TAC) THEN
-  EXISTS_TAC `t1:(C,FFI)clos_state` THEN ASM_REWRITE_TAC[res_ok_def; v_ok_def; ALL] THEN
+  (* the case tidy-up has instantiated the target state t1 *)
+  ASM_REWRITE_TAC[res_ok_def; v_ok_def; ALL] THEN
   MATCH_MP_TAC lookup_vars_ok THEN ASM_MESON_TAC[]);;
 
 let CLOSP2AUX_co_rc_ok = prove

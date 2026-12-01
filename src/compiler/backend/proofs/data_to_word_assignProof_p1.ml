@@ -4061,10 +4061,8 @@ let ASP1AUX_do_install_IMP = prove
   (REPEAT GEN_TAC THEN REWRITE_TAC[data_do_install_def; LET_DEF; LET_END_DEF] THEN
    REPEAT (TOP_CASE_TAC ORELSE COND_CASES_TAC) THEN
    REWRITE_TAC[injectivity "result"; distinctness "result"; PAIR_EQ]) THEN
+  (* the tidy-up of the case tactics (HOL4's) has instantiated the existentials *)
   (STRIP_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[DE_MORGAN_THM]) THEN
-   MAP_EVERY EXISTS_TAC [`a0:data_v`; `a0':data_v`; `x':byte list`; `x'':int64 list`; `x:C`;
-     `CONS (x''':num,y:num#data_prog) a1`; `x''':num`; `y:num#data_prog`;
-     `a1:(num#num#data_prog)list`; `y'':C`] THEN
    ASM_REWRITE_TAC[]));;
 
 (* ASP1AUX: the stub locations are below data_num_stubs *)

@@ -129,7 +129,8 @@ let same_classD = prove
             lookup c (copy_state_from_eq cs) = SOME rep)`,
   ASM_CASES_TAC `x:num = y` THEN ASM_REWRITE_TAC[] THEN
   REWRITE_TAC[lookup_eq_def; CPstate_inv_def] THEN
-  EVERY_CASE_TAC THEN STRIP_TAC THEN
+  (* the tidy-up of EVERY_CASE_TAC (HOL4's) leaves some cases as disjunctions *)
+  EVERY_CASE_TAC THEN
   ASM_MESON_TAC[option_INJ; option_DISTINCT]);;
 
 let same_classD' = prove
@@ -138,7 +139,8 @@ let same_classD' = prove
            lookup y (copy_state_to_eq cs) = SOME c /\
            lookup c (copy_state_from_eq cs) = SOME rep`,
   REWRITE_TAC[lookup_store_eq_def; lookup_eq_def; CPstate_inv_def] THEN
-  EVERY_CASE_TAC THEN REWRITE_TAC[option_DISTINCT; option_INJ] THEN STRIP_TAC THEN
+  (* the tidy-up of EVERY_CASE_TAC (HOL4's) leaves some cases as disjunctions *)
+  EVERY_CASE_TAC THEN REWRITE_TAC[option_DISTINCT; option_INJ] THEN
   ASM_MESON_TAC[option_INJ; option_DISTINCT]);;
 
 let lookup_eqI = prove

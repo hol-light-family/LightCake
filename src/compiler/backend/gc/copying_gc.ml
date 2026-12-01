@@ -410,7 +410,7 @@ let copying_gc_gc_move_loop_thm = prove
     RVEQ_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[APPEND]) THEN
     (* the invariant moves on past the scanned element *)
     IMP_RES_TAC GC1AUX_gc_inv_shift THEN IMP_RES_TAC(CAKE_SIMP_RULE[] ih)) THEN
-  FS[] THEN FIRST_X_ASSUM(MP_TAC o SPEC_ALL) THEN ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
+  FS[] THEN FIRST_X_ASSUM DRULE THEN STRIP_TAC THEN
   ASM_EXISTS_TAC THEN IMP_RES_TAC SUBMAP_TRANS THEN ASM_REWRITE_TAC[]);;
 
 let copying_gc_gc_inv_init = prove

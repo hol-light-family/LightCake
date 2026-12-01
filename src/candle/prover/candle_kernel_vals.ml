@@ -722,7 +722,7 @@ let CAN2AAUX_LIST_CHECK_GEN = prove
   FIRST_X_ASSUM (MP_TAC o SPEC `h':v` o
     check (fun th -> is_forall (concl th) &&
                      fst (dest_var (fst (dest_forall (concl th)))) = "v'")) THEN
-  REWRITE_TAC[CAN2AAUX_v_size_cons2] THEN
+  ANTS_TAC THENL [ARITH_TAC; ALL_TAC] THEN
   DISCH_THEN (MP_TAC o SPEC `state_clock_fupd (combin_K k) (s:(FFI)state)`) THEN
   REWRITE_TAC[CAN2AAUX_do_opapp_Recclosure1; option_INJ; PAIR_EQ] THEN
   STRIP_TAC THEN GVS(CAN2AAUX_IGN @ [CAN2AAUX_clock_lemmas; same_clock_exists]) THEN

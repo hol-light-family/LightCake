@@ -126,8 +126,8 @@ let UnsafeProof_w8array_update_spec = prove
   ARR1AUX_unsafe_prove_w8array_spec (ml_prog_fetch "Unsafe_w8update_v_def"));;
 let _ = cf_save_spec "UnsafeProof" "w8array_update_spec" UnsafeProof_w8array_update_spec;;
 
-(* HOL4's vacuous binders n, nv and xor_res get the type variables A, B, C; *)
-(* HOL4's Cases (on the leading variable s) is GEN_TAC THEN QCASES_ON "s"   *)
+(* HOL4's vacuous binders n, nv and xor_res get the type variables A, B, C;  *)
+(* HOL4's Cases (on the leading variable s) is QCASES_ON "s"                 *)
 let w8xor_str_spec = prove
  (`!s sv (n:A) (nv:B) (xor_res:C) a.
      STRING_TYPE s sv /\ LENGTH (explode s) <= LENGTH a ==>
@@ -136,6 +136,6 @@ let w8xor_str_spec = prove
        (cf_W8ARRAY av a)
        (POSTv v. set_sep_cond (UNIT_TYPE one v) STAR
          cf_W8ARRAY av (THE (xor_bytes (MAP (word o ORD) (explode s)) a)))`,
-  GEN_TAC THEN QCASES_ON "s" THEN SIMP[ARITH_LIN_ss] THEN
+  QCASES_ON "s" THEN SIMP[ARITH_LIN_ss] THEN
   ARR1AUX_unsafe_prove_w8array_spec (ml_prog_fetch "Unsafe_w8xor_str_v_def"));;
 let _ = cf_save_spec "UnsafeProof" "w8xor_str_spec" w8xor_str_spec;;

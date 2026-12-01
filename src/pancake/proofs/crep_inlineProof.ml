@@ -480,7 +480,7 @@ let PCINLAUX_SLS_CALL_TAC : tactic =
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   EVERY_CASE_TAC THEN GVS[] THEN
   TRY(FS[crep_inlineProof_state_rel_def; crep_empty_locals_def] THEN NO_TAC) THEN
-  TRY(FIRST_X_ASSUM(QSPEC_THEN "crep_state_locals_fupd (combin_K (crep_state_locals t)) t'" MP_TAC) THEN
+  TRY(FIRST_X_ASSUM(QSPEC_THEN "crep_state_locals_fupd (combin_K (crep_state_locals t)) t''" MP_TAC) THEN
       FS[crep_inlineProof_locals_rel_def; crep_inlineProof_state_rel_def; locals_ext_rel_def] THEN
       STRIP_TAC THEN ASM_EXISTS_TAC THEN FS[] THEN NO_TAC) THEN
   TRY(IMP_RES_TAC opt_mmap_some_then_subset_fdom THEN
@@ -1888,7 +1888,7 @@ let PCINLAUX_C_TE_WHILE_AGAIN (res1:term) : tactic =
     ALL_TAC] THEN
   FIRST_X_ASSUM(fun th ->
     if is_forall(concl th) &&
-       can (find_term (aconv `transform_eoc rts (crep_While e (c:(A)crep_prog))`))
+       can (find_term (aconv `transform_eoc rts' (crep_While e (c:(A)crep_prog))`))
            (concl th)
     then (let n = length(fst(strip_forall(concl th))) in
           let args = if n = 2 then [`NONE:(early_exit)option`; `rts:num list`]
@@ -2187,10 +2187,10 @@ let PCINLAUX_C_TB_WHILE_AGAIN (res1:term) : tactic =
     ALL_TAC] THEN
   FIRST_X_ASSUM(fun th ->
     if is_forall(concl th) &&
-       can (find_term (aconv `transform_branch ld rts (crep_While e (c:(A)crep_prog))`))
+       can (find_term (aconv `transform_branch ld' rts' (crep_While e (c:(A)crep_prog))`))
            (concl th)
     then MP_TAC(PCINLAUX_C_SPEC_TYPED [`r:((A)crep_result)option`; `s':(A,FFI)crep_state`;
-                                       `ld:num`] th)
+                                       `ld:num`; `rts:num list`] th)
     else failwith "WHILE_AGAIN") THEN
   ANTS_TAC THENL
    [ASM_REWRITE_TAC[var_prog_def; MEM_APPEND; DE_MORGAN_THM] THEN
@@ -2276,7 +2276,7 @@ let PCINLAUX_C_TB_CALL_TAC : tactic =
   DISCH_TAC THEN GVS_ASM(crep_empty_locals_def :: all_case_eqs()) THEN
   ASM_REWRITE_TAC[] THEN SIMP[crep_empty_locals_def; crep_inlineProof_state_rel_def;
                              locals_strong_rel_def] THEN
-    PCINLAUX_C_ASSUM_WITH `transform_branch ld rts (hdl:(A)crep_prog)`
+    PCINLAUX_C_ASSUM_WITH `transform_branch ld rts' (hdl:(A)crep_prog)`
     (MP_TAC o SPECL [`ld:num`; `rts:num list`]) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
   STRIP_TAC THEN ASM_EXISTS_TAC THEN

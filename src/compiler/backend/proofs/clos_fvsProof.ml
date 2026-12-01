@@ -612,7 +612,7 @@ let clos_fvsProof_semantics_compile = prove
    clos_semantics ffi max_app FEMPTY (pure_co clos_fvs_compile_inc o co) cc
      (clos_fvs_compile xs) =
    clos_semantics ffi max_app FEMPTY co (pure_cc clos_fvs_compile_inc cc) xs`,
-  REPEAT STRIP_TAC THEN IRULE clos_IMP_semantics_eq THEN
+  REPEAT STRIP_TAC THEN IRULE clos_IMP_semantics_eq THEN ASM_REWRITE_TAC[] THEN
   QEXISTS_TAC "\\c1 o1 k1 e1 c2 o2 k2 e2. T" THEN FS[clos_eval_sim_def] THEN RW[] THEN
   DRULE remove_fvs_correct THEN
   DISCH_THEN (QSPECL_THEN ["[]"; "clos_initial_state ffi max_app FEMPTY

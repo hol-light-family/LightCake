@@ -18,8 +18,6 @@
 (* Notation: HOL4's app is cfApp_app, its star STAR, its ampersand          *)
 (* set_sep_cond, () one; the type 'ffi ffi_proj is written out as            *)
 (* (FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list).               *)
-(* Local helpers (not in the kit): ARR1AUX_sort_vars (HOL4 HolKernel         *)
-(* sort_vars) and ARR1AUX_SWAP_FORALL_CONV (HOL4 Conv.SWAP_FORALL_CONV).     *)
 (* The specification is registered for xapp (cf_save_spec, HOL4's theory     *)
 (* and name).                                                                *)
 (* ========================================================================= *)
@@ -47,27 +45,6 @@ cake_hol4_case_names ();;
 (* HOL4: val _ = translation_extends "ListProg" *)
 translation_extends "ListProg";;
 
-(* HOL4 HolKernel sort_vars names: the variables named in names first, in    *)
-(* that order, then the others in their order (Portable.pull_prefix)         *)
-let ARR1AUX_sort_vars (names:string list) (vs:term list) : term list =
-  let rec pull ns rest =
-    match ns with
-      [] -> rest
-    | n::ns' ->
-        (match filter (fun v -> fst (dest_var v) = n) rest with
-           v::_ -> v :: pull ns' (filter (fun u -> not (u = v)) rest)
-         | [] -> pull ns' rest) in
-  pull names vs;;
-
-(* HOL4 Conv.SWAP_FORALL_CONV: !x y. t = !y x. t, the bound names kept      *)
-let ARR1AUX_SWAP_FORALL_CONV (tm:term) : thm =
-  let x,b = dest_forall tm in
-  let y,t = dest_forall b in
-  let tm' = mk_forall(y,mk_forall(x,t)) in
-  IMP_ANTISYM_RULE
-    (DISCH tm (GEN y (GEN x (SPEC y (SPEC x (ASSUME tm))))))
-    (DISCH tm' (GEN x (GEN y (SPEC x (SPEC y (ASSUME tm'))))));;
-
 let app_spec =
   prove
    (`!l start lv (A:A->v->bool).
@@ -86,7 +63,7 @@ let app_spec =
     xmatch THEN
     xlet "POSTv v. set_sep_cond (UNIT_TYPE one v) STAR eff (start+1)" THENL
      [xapp THEN
-      CONV_TAC (RESORT_EXISTS_CONV (ARR1AUX_sort_vars ["n"])) THEN
+      CONV_TAC (RESORT_EXISTS_CONV (sort_vars ["n"])) THEN
       QEXISTS_TAC "0" THEN xsimpl;
       ALL_TAC] THEN
     FIRST_X_ASSUM DRULE THEN
@@ -98,7 +75,7 @@ let app_spec =
       SIMP[ARITH_LIN_ss; rich_list_EL_CONS; PRE_SUB1];
       ALL_TAC] THEN
     STRIP_TAC THEN xapp)
-  |> CONV_RULE ARR1AUX_SWAP_FORALL_CONV
+  |> CONV_RULE SWAP_FORALL_CONV
   |> SPEC `0`
   |> CONV_RULE (CAKE_SIMPLIFY_CONV (srw_ss ()) [])
   |> GENL [`eff:num->(heap_part->bool)->bool`; `fv:v`];;

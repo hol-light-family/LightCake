@@ -11,7 +11,8 @@
 (*                    against an assumption (conjunctions curried first).    *)
 (*   DXRULE th        dxrule: the same, removing the assumption used.        *)
 (*   DRULE_ALL th     drule_all: every antecedent matched.                   *)
-(*   IRULE th         irule: backward chaining, antecedents as subgoals.     *)
+(*   IRULE th         irule: backward chaining; the antecedents as one       *)
+(*                    goal (a conjunction, their own variables existential). *)
 (*   IMP_RES_TAC th   imp_res_tac: resolve th with all assumptions.          *)
 (*   RES_TAC          res_tac: resolve implicational assumptions with the    *)
 (*                    others.                                                *)
@@ -230,8 +231,41 @@ let kit_case_nchotomy (ty:hol_type) : thm =
      not (can (assoc n) (!inductive_type_store)) then th
   else try kit_rename_nchotomy None th with Failure _ -> th;;
 
-let CASES_ON (tm:term) : tactic =
+(* every free variable of a goal: conclusion, assumptions and their hypotheses *)
+
+let kit_goal_frees ((asl,w):goal) =
+  itlist (fun (_,th) acc -> union (freesl (concl th :: hyp th)) acc) asl (frees w);;
+
+(* HOL4's FREEUP: the leading universal quantifiers stripped (the variables  *)
+(* renamed apart from the goal's), those of tofree left free, the others     *)
+(* quantified again in their order; and m with the freed variables renamed   *)
+let kit_freeup (tofree:term list) (m:term) ((asl,w) as g:goal) : tactic * term =
+  if tofree = [] then ALL_TAC,m else
+  let vs,_ = strip_forall w in
+  let rec away av l =
+    match l with
+      [] -> []
+    | v::r -> let v' = kit_primed_var av v in (v,v') :: away (v'::av) r in
+  let vmap = away (kit_goal_frees g) vs in
+  let theta = filter (fun (v,_) -> mem v tofree) vmap in
+  let rebind = map snd (filter (fun (v,_) -> not (mem v tofree)) vmap) in
+  (MAP_EVERY X_GEN_TAC (map snd vmap) THEN MAP_EVERY (fun v -> SPEC_TAC(v,v)) (rev rebind)),
+  vsubst (map (fun (v,v') -> v',v) theta) m;;
+
+(* HOL4 mode (item FREEUP): a variable that is free neither in the goal nor  *)
+(* in an assumption but bound by the goal's leading universal quantifiers   *)
+(* is freed first (HOL4's Cases_on: find_subterm's Bound case and FREEUP),  *)
+(* then split; release 017's CASES_ON split a new free variable of that     *)
+(* name (two copies of the goal)                                             *)
+let kit_freeup_case (tm:term) ((asl,w):goal) : bool =
+  is_var tm && kit_hol4 "FREEUP" && mem tm (fst (strip_forall w)) &&
+  not (vfree_in tm w) && not (exists (fun (_,th) -> vfree_in tm (concl th)) asl);;
+
+let rec CASES_ON (tm:term) : tactic =
   fun (asl,w as gl) ->
+    if kit_freeup_case tm gl then
+      (kit_hol4_touch "FREEUP";
+       let tac,tm' = kit_freeup [tm] tm gl in (tac THEN CASES_ON tm') gl) else
     let ty = type_of tm in
     if ty = bool_ty then
       (if is_var tm then BOOL_CASES_TAC tm gl
@@ -304,11 +338,65 @@ let inner_case_scrutinee whole tm =
 (* (functions of the goal, so that the case net is read when they run, not  *)
 (* when the kit is loaded)                                                   *)
 
+(* HOL4 mode (item CTIDY): HOL4's case tactics end with use_new_assum and    *)
+(* SIMP_CONV (bool_ss ++ the case rewrites) [] on the goal (BasicProvers.sml *)
+(* case_conv_of): after the reflexive assumptions are dropped and            *)
+(* ASM_REWRITE_TAC[], the goal's trivial lets are reduced (HOL4's            *)
+(* TRIV_LET_CONV) and the goal is simplified with the kit's bool_ss and the  *)
+(* case equations, distinctness and injectivity theorems of every datatype  *)
+(* (kit_case_ss: so ?y. y = t /\ P y becomes P t); release 017's             *)
+(* CASE_TIDY_TAC rewrote with the case net only (CAKE_REWRITE_TAC[])         *)
+
+(* HOL4's Literal.is_literal: numerals, character and string literals, and   *)
+(* the integer and word literals (&n, -- &n, word n)                         *)
+let kit_hol4_is_literal (t:term) : bool =
+  is_numeral t || can dest_char t || can dest_string t || is_intconst t ||
+  (match t with Comb(Const("word",_),n) -> is_numeral n | _ -> false);;
+
+(* HOL4's TRIV_LET_CONV: let x = a in t is t[a/x] when a is a variable, a    *)
+(* constant or a literal                                                     *)
+let kit_hol4_triv_let_conv : conv = fun tm ->
+  match tm with
+    Comb(Comb(Const("LET",_),Abs(_,_)),a)
+      when is_var a || is_const a || kit_hol4_is_literal a ->
+      (REWR_CONV LET_DEF THENC BETA_CONV THENC TRY_CONV (REWR_CONV LET_END_DEF)) tm
+  | _ -> failwith "kit_hol4_triv_let_conv";;
+
+(* HOL4's case_ss: bool_ss with the case equation, distinctness and          *)
+(* injectivity theorems of every case type, built once and kept; the         *)
+(* theorems of the types registered later are added when it is next used    *)
+let kit_case_ss : unit -> simpset =
+  let memo_infos = ref ([] : (string * case_info) list) in
+  let memo_ss = ref (None : simpset option) in
+  let thms_of infos =
+    itlist (fun (_,ci) l -> ci.ci_def :: ci.ci_distinct @ ci.ci_inject @ l) infos [] in
+  fun () ->
+    let cur = !the_case_infos in
+    match !memo_ss with
+      Some ss when cur == !memo_infos -> ss
+    | old ->
+        let rec news l acc =
+          if l == !memo_infos then Some (rev acc) else
+          match l with [] -> None | e::r -> news r (e::acc) in
+        let ss = match old,news cur [] with
+                   Some ss,Some ns -> ss_of_thms (thms_of ns) ss
+                 | _ -> ss_of_thms (thms_of cur) bool_ss in
+        memo_infos := cur; memo_ss := Some ss; ss;;
+
 let CASE_TIDY_TAC : tactic =
   fun gl ->
-   (REPEAT (FIRST_X_ASSUM (fun th ->
-      let c = concl th in
-      if is_eq c && lhs c = rhs c then ALL_TAC else failwith "keep")) THEN
+   let drop_refl =
+     REPEAT (FIRST_X_ASSUM (fun th ->
+       let c = concl th in
+       if is_eq c && lhs c = rhs c then ALL_TAC else failwith "keep")) in
+   if kit_hol4 "CTIDY" then
+     (kit_hol4_touch "CTIDY";
+      (drop_refl THEN
+       ASM_REWRITE_TAC[] THEN
+       CONV_TAC (DEPTH_CONV kit_hol4_triv_let_conv) THEN
+       CONV_TAC (CAKE_SIMPLIFY_CONV (kit_case_ss ()) [])) gl)
+   else
+   (drop_refl THEN
     ASM_REWRITE_TAC[] THEN
     CAKE_REWRITE_TAC[]) gl;;
 
@@ -354,6 +442,38 @@ let FULL_CASE_TAC : tactic =
     (CASES_ON x THEN CASE_ASM_TIDY_TAC THEN CASE_TIDY_TAC) gl;;
 
 let EVERY_CASE_TAC : tactic = REPEAT FULL_CASE_TAC;;
+
+(* HOL4's PURE_TOP_CASE_TAC, PURE_CASE_TAC, PURE_FULL_CASE_TAC                *)
+(* (BasicProvers.sml): the split of TOP_CASE_TAC, CASE_TAC, FULL_CASE_TAC     *)
+(* without the tidy-up                                                       *)
+let PURE_TOP_CASE_TAC : tactic =
+  fun (asl,w as gl) -> CASES_ON (first_case_scrutinee w w) gl;;
+
+let PURE_CASE_TAC : tactic =
+  fun (asl,w as gl) -> CASES_ON (inner_case_scrutinee w w) gl;;
+
+let PURE_FULL_CASE_TAC : tactic =
+  fun (asl,w as gl) ->
+    let whole = list_mk_conj(w :: map (concl o snd) asl) in
+    CASES_ON (inner_case_scrutinee whole whole) gl;;
+
+(* HOL4's IF_CASES_TAC (Tactic.sml, GEN_COND_CASES_TAC): the first           *)
+(* conditional of the goal (pre-order) that has no variable bound around it  *)
+(* and whose condition c is neither a constant nor a conditional: c is       *)
+(* replaced by T, and by F, in the goal, that conditional reduced, and c,    *)
+(* and ~c, assumed.  (COND_CASES_TAC is HOL Light's.)                        *)
+let IF_CASES_TAC : tactic = fun (asl,w as g) ->
+  let test tm =
+    is_cond tm && (let b = lhand (rator tm) in not (is_const b || is_cond b)) in
+  let cnd = try find_term (fun tm -> test tm && free_in tm w) w
+            with Failure _ -> failwith "IF_CASES_TAC: no conditional" in
+  let b,(larm,rarm) = dest_cond cnd in
+  let ct,cf = CONJ_PAIR (ISPECL [larm; rarm] COND_CLAUSES) in
+  let subst_tac th c = SUBST1_TAC th THEN SUBST1_TAC (SUBS [th] c) in
+  DISJ_CASES_THEN2
+    (fun th -> subst_tac (EQT_INTRO th) ct THEN ASSUME_TAC th)
+    (fun th -> subst_tac (EQF_INTRO th) cf THEN ASSUME_TAC th)
+    (SPEC b EXCLUDED_MIDDLE) g;;
 
 (* ------------------------------------------------------------------------- *)
 (* HOL4's matching, term order and names, for the tactics below that follow  *)
@@ -623,12 +743,89 @@ let kit_uncurry_rule th =
   let parts = kit_conj_split_n (length ants) (ASSUME ant) in
   GENL vs (DISCH ant (itlist PROVE_HYP parts thc));;
 
-let IRULE th : tactic = fun g ->
+(* release 017's IRULE (legacy mode, and the fallback of HOL4's below)       *)
+let kit_legacy_irule th : tactic = fun g ->
   try kit_irule_plain th g with Failure _ as e ->
   match (try Some (kit_uncurry_rule th) with Failure _ -> None) with
     None -> raise e
   | Some th' -> (try let r = kit_irule_plain th' g in kit_note "IRULE curried"; r
                  with Failure _ -> raise e);;
+
+(* HOL4's IRULE_CANON (Drule.sml): th with its quantifiers and antecedents   *)
+(* stripped (conjunctive antecedents split), the antecedents (in Term.compare *)
+(* order) grouped by the variables that they share and that are free neither *)
+(* in the conclusion nor in the hypotheses of th (HOL4's group_hyps), each    *)
+(* group one conjunct ?vs. a1 /\ .. /\ ak (vs in Term.compare order), the     *)
+(* conjuncts in the reverse order of the groups: |- !xs. e1 /\ .. /\ en ==> c *)
+let kit_hol4_irule_canon (th:thm) : thm =
+  let rec norm th =
+    let c = concl th in
+    if is_forall c then norm (SPEC_ALL th)
+    else if is_imp c then
+      let l,_ = dest_imp c in
+      if is_conj l then
+        let c1,c2 = dest_conj l in
+        norm (DISCH c1 (DISCH c2 (MP th (CONJ (ASSUME c1) (ASSUME c2)))))
+      else norm (UNDISCH th)
+    else th in
+  let th1 = norm (GEN_ALL th) in
+  let orighyps = hyp th in
+  let gfvs = freesl (concl th1 :: orighyps) in
+  let newhyps = List.stable_sort kit_hol4_term_compare
+                  (filter (fun h -> not (exists (aconv h) orighyps)) (hyp th1)) in
+  let rec group acc l =
+    match l with
+      [] -> acc
+    | t::ts ->
+        let tfvs = subtract (frees t) gfvs in
+        let ov,rest = partition (fun (fvs,_) -> intersect fvs tfvs <> []) acc in
+        if ov = [] then group ((tfvs,[t]) :: acc) ts
+        else group (rev_itlist (fun (f1,t1) (f2,t2) -> union f1 f2,t1 @ t2) ov (tfvs,[t])
+                    :: rest) ts in
+  let conjl ts th =
+    let c = list_mk_conj ts in
+    itlist PROVE_HYP (CONJUNCTS (ASSUME c)) th,c in
+  let choosel vs t th =
+    itlist (fun v (t,th) -> let e = mk_exists(v,t) in e,CHOOSE (v,ASSUME e) th) vs (t,th) in
+  let cs,th2 =
+    rev_itlist (fun (fvs,ts) (acc,th) ->
+                  let th1,c = conjl ts th in
+                  let e,th2 = choosel (List.stable_sort kit_hol4_var_compare fvs) c th1 in
+                  e :: acc,th2)
+               (group [] newhyps) ([],th1) in
+  if cs = [] then GEN_ALL th2 else
+  let th3,c = conjl cs th2 in
+  GEN_ALL (DISCH c th3);;
+
+(* HOL4's MATCH_MP_TAC (Tactic.sml) for a theorem of IRULE_CANON's form: the *)
+(* goal's leading universal quantifiers are stripped for the match and       *)
+(* quantified again in the justification (fails if one of their variables    *)
+(* is free in the new goal)                                                  *)
+let kit_hol4_match_mp_tac (th:thm) : tactic = fun (asl,w as g) ->
+  let vs,w' = strip_forall w in
+  if vs = [] then MATCH_MP_TAC th g else
+  let ith = PART_MATCH (snd o dest_imp) th w' in
+  let ant = lhand (concl ith) in
+  if exists (fun v -> vfree_in v ant) vs
+  then failwith "IRULE: a variable of the goal's quantifiers in the new goal" else
+  MATCH_MP_TAC (DISCH ant (GENL vs (UNDISCH ith))) g;;
+
+(* HOL4's irule (Tactic.sml): IRULE_CANON, then MATCH_MP_TAC (or             *)
+(* MATCH_ACCEPT_TAC for a theorem without antecedents): ONE new goal, the    *)
+(* conjunction of the grouped antecedents                                    *)
+let kit_hol4_irule (th:thm) : tactic = fun g ->
+  let th' = kit_hol4_irule_canon th in
+  if is_imp (snd (strip_forall (concl th'))) then kit_hol4_match_mp_tac th' g
+  else MATCH_ACCEPT_TAC th' g;;
+
+(* IRULE th: HOL4 mode (item IRFULL) HOL4's irule, release 017's IRULE when  *)
+(* that fails; release 017's (the antecedents as separate goals, REPEAT      *)
+(* CONJ_TAC, the existential variables in the theorem's order) otherwise     *)
+let IRULE th : tactic = fun g ->
+  if kit_hol4 "IRFULL" then
+    (kit_hol4_touch "IRFULL";
+     try kit_hol4_irule th g with Failure _ -> kit_legacy_irule th g)
+  else kit_legacy_irule th g;;
 
 (* imp_res_tac: resolve the antecedents of th with every assumption, as far *)
 (* as they go; add every result (stripped)                                   *)
@@ -997,11 +1194,6 @@ let EXISTS_PERM_CONV (vs':term list) (tm:term) : thm =
 let kit_variants (avoid:term list) (vs:term list) =
   rev (itlist (fun v acc -> variant (acc @ avoid) v :: acc) (rev vs) []);;
 
-(* every free variable of a goal: conclusion, assumptions and their hypotheses *)
-
-let kit_goal_frees ((asl,w):goal) =
-  itlist (fun (_,th) acc -> union (freesl (concl th :: hyp th)) acc) asl (frees w);;
-
 (* |- ?vs. b from |- b[vals/vs] (vals: one value per variable of vs, in order) *)
 
 let kit_exists_build (w:term) (vals:term list) (th:thm) : thm =
@@ -1332,6 +1524,8 @@ let kit_full_unify (fixed_tys:hol_type list) (fixed:term list) (t1:term) (t2:ter
     : (hol_type * hol_type) list * (term * term) list =
   let tyi = ref ([] : (hol_type * hol_type) list) in
   let ti = ref ([] : (term * term) list) in
+  (* the common name of the binders at depth k: _v(n0 + k), apart from t1 and t2 *)
+  let n0 = kit_genvar_index [t1; t2] in
   let rec occ_ty v ty = (ty = v) || (match ty with Tyapp(_,a) -> exists (occ_ty v) a | _ -> false) in
   let bind_ty v ty =
     if occ_ty v ty then failwith "kit_full_unify: type occurs" else
@@ -1375,7 +1569,7 @@ let kit_full_unify (fixed_tys:hol_type list) (fixed:term list) (t1:term) (t2:ter
         unify_types (type_of x1) (type_of x2);
         un bvs f1 f2; un bvs x1 x2
     | Abs(v1,b1),Abs(v2,b2) ->
-        let gv = genvar (type_of v1) in
+        let gv = kit_mk_genvar(n0 + length bvs,type_of v1) in
         un (gv::bvs) (vsubst [gv,v1] b1) (vsubst [gv,v2] b2)
     | _ -> failwith "kit_full_unify" in
   unify_types (type_of t1) (type_of t2);
@@ -1622,14 +1816,10 @@ let kit_part_match' (f:term -> term) (th:thm) (t:term) : thm =
   let hypfvs = freesl hyps in
   let hyptyvs = itlist (union o type_vars_in_term) hyps [] in
   let dontspec = union (frees t) hypfvs in
-  let rec spec acc th =
-    let c = concl th in
-    if is_forall c then
-      let v,_ = dest_forall c in
-      let g = genvar (type_of v) in
-      spec ((v,g)::acc) (SPEC g th)
-    else rev acc,th in
-  let vgs,sth = spec [] th in
+  (* the specialisation variables: fresh, apart from th, t and the hypotheses *)
+  let vs0,_ = strip_forall (concl th) in
+  let gs0 = kit_genvars (concl th :: t :: hyps) (map type_of vs0) in
+  let vgs = zip vs0 gs0 and sth = SPECL gs0 th in
   (* HOL4's names (avSPEC_ALL: variants of the names, in order, avoiding     *)
   (* dontspec and the names chosen before)                                   *)
   let rec names avds l =
@@ -2233,15 +2423,56 @@ let QSPEC_THEN (s:string) (ttac:thm_tactic) (th:thm) : tactic = fun g ->
 let QSPECL_THEN (sl:string list) (ttac:thm_tactic) (th:thm) : tactic =
   itlist (fun s k th -> QSPEC_THEN s k th) sl ttac th;;
 
+(* HOL4 mode (item FREEUP): a name that no free variable of the goal has but  *)
+(* a variable bound by the goal's leading universal quantifiers has names    *)
+(* that variable (HOL4's find_subterm: free variables first, by name, then   *)
+(* the leading quantifiers), which CASES_ON frees                            *)
+let kit_freeup_name (s:string) ((asl,w) as g:goal) : term option =
+  if not (kit_hol4 "FREEUP") then None else
+  let n = String.trim s in
+  if exists (fun v -> name_of v = n) (kit_visible_frees g) then None else
+  try Some (find (fun v -> name_of v = n) (fst (strip_forall w))) with Failure _ -> None;;
+
+(* HOL4 mode (item A14): a string that does not typecheck with the goal's    *)
+(* free variables (a polymorphic constant whose type only the goal's subterm *)
+(* fixes) is read with its types left open (invented), and taken as the      *)
+(* first subterm of the goal, then of the assumptions (newest first), that   *)
+(* it matches by an instantiation of those types (HOL4 parses Cases_on's     *)
+(* term in the goal's context and finds it there)                            *)
+let kit_q_typed_by_goal (fr:term list) (s:string) ((asl,w):goal) : term option =
+  match (try Some (kit_parse_in fr s) with Failure _ -> None) with
+    None -> None
+  | Some t ->
+      let tvs = type_vars_in_term t in
+      let open_tys = filter (fun ty -> let n = dest_vartype ty in
+                                       String.length n > 0 && n.[0] = '?') tvs in
+      if open_tys = [] then None else
+      let fixed_tys = subtract tvs open_tys and fixed = frees t in
+      let matches u = can (kit_fo_match fixed_tys fixed t) u in
+      let rec first l =
+        match l with
+          [] -> None
+        | u::r -> (try Some (find_term matches u) with Failure _ -> first r) in
+      match first (w :: map (concl o snd) asl) with
+        None -> None
+      | Some u -> let _,tyi = kit_fo_match fixed_tys fixed t u in Some (inst tyi t);;
+
 (* HOL4 Cases_on `t`: CASES_ON with t parsed in the goal context, so that it *)
 (* needs no annotation (QCASES_ON "res"); a type that cannot be inferred is *)
-(* an error, as for any term                                                 *)
+(* an error, as for any term (HOL4 mode: after the goal's subterms are       *)
+(* tried, A14 above; a name of a bound variable: FREEUP above)               *)
 (* a name of several free variables of the goal (of                          *)
 (* different types) is the first in kit_goal_frees; when CASES_ON fails on   *)
 (* it (no cases theorem for its type), the others are tried                  *)
 let QCASES_ON (s:string) : tactic = fun g ->
+  match kit_freeup_name s g with
+    Some v -> kit_hol4_touch "FREEUP"; CASES_ON v g
+  | None ->
   let fr = kit_goal_frees g in
-  let tm = kit_q_parse fr None false false s in
+  let tm = try kit_q_parse fr None false false s with Failure _ as e ->
+             match (if kit_hol4 "A14" then kit_q_typed_by_goal fr s g else None) with
+               Some t -> kit_hol4_touch "A14"; t
+             | None -> raise e in
   try CASES_ON tm g with Failure _ as e ->
     let others = if is_var tm then
                    filter (fun v -> name_of v = name_of tm && not (v = tm)) fr
@@ -2296,7 +2527,10 @@ let kit_rename_one ((r:term),(l:term)) : tactic = fun g ->
 let kit_rename_bindings (binds:(term * term) list) : tactic = fun g ->
   let binds = filter (fun (r,l) -> not (r = l)) binds in
   if binds = [] then ALL_TAC g else
-  let gs = map (fun (r,l) -> genvar (type_of l)) binds in
+  let gs = kit_genvars (let (asl,w) = g in
+                        w :: flat (map (fun (_,th) -> concl th :: hyp th) asl) @
+                        flat (map (fun (r,l) -> [r; l]) binds))
+                       (map (fun (_,l) -> type_of l) binds) in
   let step1 = MAP_EVERY kit_rename_one (zip (map fst binds) gs) in
   let step2 = fun g ->
     let fr = kit_goal_frees g in
@@ -2425,7 +2659,9 @@ let kit_hol4_rename_with (sel:string list) (s:string) (k:tactic) : tactic =
 let kit_hol4_rename_tac (sl:string list) : tactic =
   CAKE_CLEAN_ASM_TAC THEN (fun g ->
     let fr = kit_goal_frees g in
-    let gs = map (fun v -> genvar (type_of v)) fr in
+    let gs = kit_genvars (let (asl,w) = g in
+                          w :: flat (map (fun (_,th) -> concl th :: hyp th) asl))
+                         (map type_of fr) in
     let back : tactic = fun g' ->
       let fr' = kit_goal_frees g' in
       MAP_EVERY (fun (v,gv) -> if mem gv fr' then kit_hol4_rename_one (gv,v) else ALL_TAC)
@@ -2844,9 +3080,19 @@ let kit_with_abbrs (tac:thm list -> tactic) (thl:thm list) : tactic = fun g ->
 (*   QSUBGOAL "t"         the goals t, then the goal with t assumed.        *)
 (* ------------------------------------------------------------------------- *)
 
+(* HOL4 mode (item QBY1): HOL4's by is SUBGOAL_THEN t STRIP_ASSUME_TAC      *)
+(* gTHEN1 (tac THEN NO_TAC) (BasicProvers.sml by0): tac on the first goal    *)
+(* only, so the strip of t may also close the goal or split it (release     *)
+(* 017's QBY used THENL [..; ALL_TAC] and failed then)                       *)
 let QBY (s:string) (tac:tactic) : tactic = fun g ->
   let t = kit_parse_typed (kit_goal_frees g) bool_ty s in
-  (SUBGOAL_THEN t CAKE_STRIP_ASSUME_TAC THENL [tac THEN NO_TAC; ALL_TAC]) g;;
+  let st = SUBGOAL_THEN t CAKE_STRIP_ASSUME_TAC in
+  if kit_hol4 "QBY1" then
+    let _,gls,_ = st g in
+    if length gls = 2 then (st THENL [tac THEN NO_TAC; ALL_TAC]) g else
+    (kit_hol4_touch "QBY1";
+     (st THENL ((tac THEN NO_TAC) :: replicate ALL_TAC (length gls - 1))) g)
+  else (st THENL [tac THEN NO_TAC; ALL_TAC]) g;;
 
 let QSUFFICES_BY (s:string) (tac:tactic) : tactic = fun g ->
   let t = kit_parse_typed (kit_goal_frees g) bool_ty s in
@@ -2871,7 +3117,15 @@ let kit_named_nchotomy (names:string list) (ty:hol_type) : thm =
   if length tys > 1 && length names = 1 then
     let ns = words (hd names) in
     if length ns <> length tys then failwith "NAMED_CASES_ON: wrong number of names" else
-    let vs = map2 (fun n t -> if n = "_" || n = "-" then genvar t else mk_var(n,t)) ns tys in
+    (* the components "_": fresh variables apart from the named ones *)
+    let wild n = (n = "_" || n = "-") in
+    let nts = zip ns tys in
+    let rec assign l gs =
+      match l with
+        [] -> []
+      | (n,t)::r -> if wild n then hd gs :: assign r (tl gs) else mk_var(n,t) :: assign r gs in
+    let vs = assign nts (kit_genvars (map (fun (n,t) -> mk_var(n,t)) (filter (fun (n,_) -> not (wild n)) nts))
+                                     (map snd (filter (fun (n,_) -> wild n) nts))) in
     let x = variant vs (mk_var("x",ty)) in
     let tup = end_itlist (curry mk_pair) vs in
     let rec projs t l =
@@ -2897,7 +3151,14 @@ let kit_named_nchotomy (names:string list) (ty:hol_type) : thm =
     let tm' = mk_forall(x,list_mk_disj(map rename (zip names' ds))) in
     EQ_MP (ALPHA (concl nch) tm') nch;;
 
-let NAMED_CASES_ON (s:string) (names:string list) : tactic = fun (asl,w as g) ->
+let rec NAMED_CASES_ON (s:string) (names:string list) : tactic = fun (asl,w as g) ->
+  (* HOL4 mode (item FREEUP): a variable bound by the goal's leading          *)
+  (* quantifiers is freed first, as for QCASES_ON (HOL4's namedCases_on)     *)
+  match kit_freeup_name s g with
+    Some v -> kit_hol4_touch "FREEUP";
+              let tac,v' = kit_freeup [v] v g in
+              (tac THEN NAMED_CASES_ON (name_of v') names) g
+  | None ->
   let fr = kit_goal_frees g in
   let tm = kit_q_parse fr None false false s in
   let nch = ISPEC tm (kit_named_nchotomy names (type_of tm)) in
@@ -3073,7 +3334,7 @@ let HOL4_SELECT_ELIM_TAC : tactic = fun (asl,w as g) ->
   go [] w;
   let try_one t =
     let p = rand t in
-    let v = genvar (type_of t) in
+    let v = kit_gv [w] (type_of t) in
     let q = mk_abs(v,subst [v,t] w) in
     let th = ISPECL [p; q] HOL4_SELECT_ELIM_THM in
     (MATCH_MP_TAC (CONV_RULE (RAND_CONV BETA_CONV) th) THEN BETA_TAC) g in
@@ -3087,10 +3348,13 @@ let HOL4_SELECT_ELIM_TAC : tactic = fun (asl,w as g) ->
 (* each case as it comes out of MATCH_MP_TAC with the induction theorem      *)
 (* (!a0 a1. P a1 ==> P (CONS a0 a1)), and existing proofs are written for    *)
 (* that; HOL4 strips each case: the arguments of the type of x are named     *)
-(* after x (x, x', ..), the others keep their names (the head of a list is  *)
+(* after x (x, x', ..), the others keep their names (the head of a list is   *)
 (* h, as in HOL4's list_INDUCT), and each induction hypothesis becomes an    *)
 (* assumption (ASSUME_TAC), so a HOL4 proof                                  *)
-(* Induct_on l >> rw[..] ports as HOL4_INDUCT_ON "l" THEN RW[..].            *)
+(* Induct_on l >> rw[..] ports as HOL4_INDUCT_ON "l" THEN RW[..].  As in     *)
+(* HOL4, the arguments that no induction hypothesis mentions stay            *)
+(* quantified (!h. P (h::l)) and a case without a hypothesis is left as it   *)
+(* is (the legacy mode strips them too).                                     *)
 (* As in HOL4, the assumptions that mention x are first moved into the goal  *)
 (* (and so are part of the induction hypotheses), and a variable x bound by  *)
 (* the goal's leading quantifiers is freed (the others stay quantified).     *)
@@ -3126,10 +3390,23 @@ let kit_hol4_induct (x:term) : tactic = fun (asl,w as g) ->
       let v0 = if type_of v = xty then mk_var(name_of x,xty)
                else if is_list then mk_var("h",type_of v) else v in
       let v' = kit_primed_var !avoid v0 in avoid := v' :: !avoid; v' in
+    (* HOL4 mode (item IND1): as with HOL4's induction theorems              *)
+    (* (!t. P t ==> !h. P (h::t), and !a. P (SOME a) for a case without a     *)
+    (* hypothesis) and INDUCT_THEN, the arguments that no induction          *)
+    (* hypothesis mentions stay quantified, in their order; a case without   *)
+    (* a hypothesis is left as it is                                         *)
+    if kit_hol4 "IND1" && m = 0 then
+      ((if vs <> [] then kit_hol4_touch "IND1"); ALL_TAC g) else
     let vs' = map fresh vs in
+    let keep =
+      if not (kit_hol4 "IND1") then [] else
+      let ants = fst (dest_imp (snd (strip_forall w))) in
+      map snd (filter (fun (v,_) -> not (vfree_in v ants)) (zip vs vs')) in
+    (if keep <> [] then kit_hol4_touch "IND1");
     (MAP_EVERY X_GEN_TAC vs' THEN
      (if m = 0 then ALL_TAC
-      else DISCH_THEN (fun th -> MAP_EVERY ASSUME_TAC (split_th m th)))) g in
+      else DISCH_THEN (fun th -> MAP_EVERY ASSUME_TAC (split_th m th))) THEN
+     MAP_EVERY (fun v -> SPEC_TAC(v,v)) (rev keep)) g in
   let rec cases_tac l =
     match l with
       [] -> ALL_TAC
@@ -3165,8 +3442,17 @@ let HOL4_INDUCT_ON (s:string) : tactic = fun (asl,w as g) ->
 let HOL4_INDUCT_TAC : tactic = fun (asl,w as g) ->
   let v = try fst(dest_forall w) with Failure _ -> failwith "HOL4_INDUCT_TAC: not universal" in
   let vs,_ = strip_forall w in
-  if exists (fun (_,th) -> free_in v (concl th)) asl || length (filter ((=) v) vs) > 1
+  let free_elsewhere = exists (fun (_,th) -> free_in v (concl th)) asl in
+  if (free_elsewhere && not (kit_hol4 "IND2")) || length (filter ((=) v) vs) > 1
   then failwith "HOL4_INDUCT_TAC: the variable is free elsewhere" else
+  (* HOL4 mode (item IND2): a variable that is also free in an assumption    *)
+  (* (or in a hypothesis of one) is renamed apart first, with the other      *)
+  (* leading variables (HOL4's FREEUP in Induct), and the induction is on    *)
+  (* the new name                                                            *)
+  if kit_hol4 "IND2" && mem v (kit_goal_frees g) then
+    (kit_hol4_touch "IND2";
+     let tac,v' = kit_freeup [v] v g in
+     (tac THEN kit_hol4_induct v') g) else
   let fr = kit_goal_frees g in
   let avoid = ref fr in
   let vs' = map (fun u -> if u = v then v else
@@ -3331,22 +3617,6 @@ let kit_find_subterm (s:string) ((asl,w) as g:goal) : kit_tmkind =
       else if free_in tm body then Kit_bound (intersect (frees tm) vs,tm)
       else Kit_alien tm;;
 
-(* HOL4's FREEUP: the leading universal quantifiers stripped (the variables  *)
-(* renamed apart from the goal's), those of tofree left free, the others     *)
-(* quantified again in their order; and m with the freed variables renamed   *)
-let kit_freeup (tofree:term list) (m:term) ((asl,w) as g:goal) : tactic * term =
-  if tofree = [] then ALL_TAC,m else
-  let vs,_ = strip_forall w in
-  let rec away av l =
-    match l with
-      [] -> []
-    | v::r -> let v' = kit_primed_var av v in (v,v') :: away (v'::av) r in
-  let vmap = away (kit_goal_frees g) vs in
-  let theta = filter (fun (v,_) -> mem v tofree) vmap in
-  let rebind = map snd (filter (fun (v,_) -> not (mem v tofree)) vmap) in
-  (MAP_EVERY X_GEN_TAC (map snd vmap) THEN MAP_EVERY (fun v -> SPEC_TAC(v,v)) (rev rebind)),
-  vsubst (map (fun (v,v') -> v',v) theta) m;;
-
 (* HOL4's primInduct: induction ind_tac on the variable m (the assumptions   *)
 (* that mention it moved into the goal first), or for another term m on a    *)
 (* new variable v with v = m: the assumptions with m's variables moved into  *)
@@ -3474,3 +3744,110 @@ let LIST_FORALL_SIMP_CONV (t:term) : thm =
 (* HOL4's REVERSE tac: the goals of tac in the reverse order                 *)
 let REVERSE_TAC (tac:tactic) : tactic = fun g ->
   let (m,gls,j) = tac g in (m,rev gls,fun i ths -> j i (rev ths));;
+
+(* ========================================================================= *)
+(* More HOL4 tactics and conversions (consolidation round 3).                *)
+(*                                                                           *)
+(*   CONJ_ASM1_TAC, CONJ_ASM2_TAC  HOL4's (Tactic.sml): CONJ_TAC with the    *)
+(*                    first (second) conjunct assumed in the goal of the     *)
+(*                    other one.                                             *)
+(*   IMPL_KEEP_TAC    HOL4's impl_keep_tac (Tactic.sml): (!xs. l ==> r) ==> w *)
+(*                    gives the goals l, then (!xs. r) ==> w with l assumed. *)
+(*   SPOSE_NOT_THEN ttac  HOL4's (BasicProvers.sml): proof by contradiction: *)
+(*                    the goal F, and ttac given the negation of the goal    *)
+(*                    simplified with bool_ss (~a \/ b written a ==> b).     *)
+(*   sort_vars names vs  HOL4's (HolKernel.sml): the variables of vs with    *)
+(*                    the names of names first, in that order, then the      *)
+(*                    others in their order (for RESORT_EXISTS_CONV).        *)
+(*   SWAP_FORALL_CONV HOL4's (Conv.sml): |- (!x y. t) <=> (!y x. t).         *)
+(*   HOL4_HINT_EXISTS_TAC  HOL4's HINT_EXISTS_TAC (Tactic.sml): the witness  *)
+(*                    of ?x. .. /\ c /\ .. from the first conjunct c (without *)
+(*                    the inner existential variables) that matches an       *)
+(*                    assumption; HOL Light's HINT_EXISTS_TAC (impconv.ml)   *)
+(*                    is another tactic.                                      *)
+(*   QHDTM_X_ASSUM "c" ttac, QHDTM_ASSUM  HOL4's Q.hdtm_x_assum, hdtm_assum: *)
+(*                    ttac on the newest assumption (removed, or kept) whose *)
+(*                    head symbol (of its left side when it is an equation)  *)
+(*                    is the constant c.                                      *)
+(*   GOAL_ASSUM ttac  HOL4's goal_assum (Tactical.sml): ttac given the       *)
+(*                    negation of the existential goal as an assumption      *)
+(*                    (GOAL_ASSUM_DRULE_TAC is GOAL_ASSUM with HOL4's drule). *)
+(* PURE_TOP_CASE_TAC, PURE_CASE_TAC, PURE_FULL_CASE_TAC and IF_CASES_TAC are *)
+(* with the case tactics (above).                                            *)
+(* ========================================================================= *)
+
+let CONJ_ASM1_TAC : tactic = fun (asl,w) ->
+  let a,b = try dest_conj w with Failure _ -> failwith "CONJ_ASM1_TAC: not a conjunction" in
+  (null_meta,[asl,a; ("",ASSUME a)::asl,b],
+   fun i ths -> match ths with
+                  [tha; thb] -> CONJ tha (PROVE_HYP tha thb)
+                | _ -> failwith "CONJ_ASM1_TAC: justification");;
+
+let CONJ_ASM2_TAC : tactic = fun (asl,w) ->
+  let a,b = try dest_conj w with Failure _ -> failwith "CONJ_ASM2_TAC: not a conjunction" in
+  (null_meta,[("",ASSUME b)::asl,a; asl,b],
+   fun i ths -> match ths with
+                  [tha; thb] -> CONJ (PROVE_HYP thb tha) thb
+                | _ -> failwith "CONJ_ASM2_TAC: justification");;
+
+let IMPL_KEEP_TAC : tactic = fun (asl,w as g) ->
+  let ant,_ = try dest_imp w with Failure _ -> failwith "IMPL_KEEP_TAC: not an implication" in
+  let vs,body = strip_forall ant in
+  let l,_ = try dest_imp body
+            with Failure _ -> failwith "IMPL_KEEP_TAC: the antecedent is not an implication" in
+  if exists (fun v -> vfree_in v l) vs
+  then failwith "IMPL_KEEP_TAC: a quantified variable in the antecedent" else
+  DISCH_THEN (fun th ->
+    SUBGOAL_THEN l (fun lth -> ASSUME_TAC lth THEN
+                               MP_TAC (GENL vs (MP (SPECL vs th) lth)))) g;;
+
+let SPOSE_NOT_THEN =
+  let not_or_imp = TAUT `!t1 t2. ~t1 \/ t2 <=> (t1 ==> t2)` in
+  fun (ttac:thm_tactic) ((asl,w):goal) ->
+    let sth = CONV_RULE (CAKE_SIMPLIFY_CONV bool_ss [not_or_imp]) (ASSUME (mk_neg w)) in
+    let (m,gls,j) = ttac sth (asl,cake_false_tm) in
+    ((m,gls,fun i ths -> CCONTR w (j i ths)) : goalstate);;
+
+let sort_vars (names:string list) (vs:term list) : term list =
+  let rec pull ns l =
+    match ns with
+      [] -> l
+    | n::ns' -> let s,l0 = partition (fun v -> name_of v = n) l in s @ pull ns' l0 in
+  pull names vs;;
+
+let SWAP_FORALL_CONV (tm:term) : thm =
+  let x,yt = dest_forall tm in
+  let y,t = dest_forall yt in
+  let tm' = mk_forall(y,mk_forall(x,t)) in
+  IMP_ANTISYM_RULE
+    (DISCH tm (GENL [y; x] (SPECL [x; y] (ASSUME tm))))
+    (DISCH tm' (GENL [x; y] (SPECL [y; x] (ASSUME tm'))));;
+
+let HOL4_HINT_EXISTS_TAC : tactic = fun (asl,w as g) ->
+  let v,b = try dest_exists w with Failure _ -> failwith "HOL4_HINT_EXISTS_TAC: not an existential" in
+  let vs,c' = strip_exists b in
+  let hyp_match c h =
+    if exists (fun u -> mem u vs) (frees c) then failwith "HOL4_HINT_EXISTS_TAC" else
+    filter (fun (t,u) -> not (t = u)) (fst (kit_fo_match [] [] c h)) in
+  let subs = tryfind (fun c -> tryfind (hyp_match c) (map (concl o snd) asl)) (conjuncts c') in
+  let witness =
+    match subs with
+      [] -> v
+    | [t,u] -> if u = v then t else failwith "HOL4_HINT_EXISTS_TAC: not applicable"
+    | _ -> failwith "HOL4_HINT_EXISTS_TAC: not applicable" in
+  EXISTS_TAC witness g;;
+
+let kit_qhdtm (sel:thm_tactic -> tactic) (s:string) (ttac:thm_tactic) : tactic = fun g ->
+  let c = kit_parse_in (kit_goal_frees g) s in
+  if not (is_const c) then failwith ("QHDTM_X_ASSUM: not a constant: " ^ s) else
+  let n = fst (dest_const c) in
+  let hdsym t = fst (strip_comb (try lhs t with Failure _ -> t)) in
+  sel (fun th -> let h = hdsym (concl th) in
+                 if is_const h && fst (dest_const h) = n then ttac th
+                 else failwith "QHDTM_X_ASSUM") g;;
+
+let QHDTM_X_ASSUM (s:string) (ttac:thm_tactic) : tactic = kit_qhdtm FIRST_X_ASSUM s ttac;;
+
+let QHDTM_ASSUM (s:string) (ttac:thm_tactic) : tactic = kit_qhdtm FIRST_ASSUM s ttac;;
+
+let GOAL_ASSUM (ttac:thm_tactic) : tactic = kit_goal_assum ttac;;

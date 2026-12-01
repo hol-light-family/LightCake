@@ -44,15 +44,8 @@
 (* Local steps that differ from HOL4's, each with a comment at its place:   *)
 (* - documented differences of the kit (doc/CONVENTIONS.md, Proofs):        *)
 (*   no NORMEQ_ss (array_fromList_spec), LIST_EQ_ss opt-in (tabulate,       *)
-(*   copy_aux, the markers), no INT_ARITH_ss, no cases theorem for int      *)
-(*   (ARR1AUX_INT_NUM_CASES, HOL4's INT_NUM_CASES, in array_update_any_spec),*)
-(*   the arithmetic normal form (array_updateResize_spec);                  *)
-(* - kit and CF tool differences from HOL4, worked around:                  *)
-(*   QBY when the new fact closes the goal                                  *)
-(*   (ARR1AUX_QBY, HOL4's by), RW leaving an assumption ~T                  *)
-(*   (ARR1AUX_NOT_T_TAC), the CF compset without list_type_num_def          *)
-(*   (array_fromList_spec) and with EL unfolded for a variable index        *)
-(*   (array_exists_aux_spec, array_all_aux_spec);                           *)
+(*   copy_aux, the markers), no INT_ARITH_ss, INT_NUM_CASES is not the       *)
+(*   cases theorem of int (array_update_any_spec);                           *)
 (* - METIS: the needed conjunct of EqualityType_NUM_BOOL (num_eq_thm), the  *)
 (*   eta-redex removed first (array_modifyi_spec).                          *)
 (* ========================================================================= *)
@@ -83,19 +76,6 @@ cake_hol4_case_names ();;
 translation_extends "ArrayProg";;
 
 (* HOL4: val array_st = get_ml_prog_state () *)
-
-(* HOL4's `t` by tac where the new fact closes the goal (HOL4's            *)
-(* STRIP_ASSUME_TAC with CHECK_ASSUME): the kit's QBY uses THENL with two   *)
-(* goals and fails there ("seqapply: Length mismatch"); this is              *)
-(* HOL4's by, THEN1 on the subgoal                                           *)
-let ARR1AUX_QBY (s:string) (tac:tactic) : tactic =
-  cfTacticsLib_THEN1 (QSUBGOAL s) (tac THEN NO_TAC);;
-
-(* A goal F with an assumption ~T, which HOL4's rw closes (its strip       *)
-(* simplifies the assumption to F); the kit's RW leaves it                  *)
-let ARR1AUX_NOT_T_TAC : tactic =
-  FIRST_ASSUM (fun th -> if concl th = mk_neg `T` then CONTR_TAC (REWRITE_RULE [] th)
-                         else failwith "ARR1AUX_NOT_T_TAC");;
 
 (* HOL4 prove_array_spec op_name *)
 let ARR1AUX_prove_array_spec (op_name:string) : tactic =
@@ -188,12 +168,7 @@ let array_fromList_spec = prove
       xsimpl;
       ALL_TAC] THEN
     RW[ARITH_LIN_ss; LIST_TYPE_def] THEN
-    (* HOL4's fs [v_to_list_def] leaves 1 = list_type_num, and its xmatch     *)
-    (* evaluates list_type_num (HOL4's cs is the_compset with every           *)
-    (* definition; the port's CF compset has no list_type_num_def): the      *)
-    (* definition is given here, so that no assumption 1 = list_type_num      *)
-    (* rewrites the type stamps of the goal before xmatch                    *)
-    RFS[ARITH_LIN_ss; v_to_list_def; list_type_num_def] THEN
+    RFS[ARITH_LIN_ss; v_to_list_def] THEN
     QPAT_X_ASSUM "_ = SOME _" MP_TAC THEN CASE_TAC THEN RW[ARITH_LIN_ss] THEN
     LAST_X_ASSUM MATCH_MP_TAC THEN
     xmatch THEN
@@ -318,9 +293,7 @@ let array_tabulate_spec = prove
      [xsimpl;
       ALL_TAC] THEN
     xapp THEN xsimpl THEN QCASES_ON "rest" THENL
-     [(* HOL4: `xv = nv` by fs [..], which here closes the goal (the kit's   *)
-      (* QBY then fails: ARR1AUX_QBY, below the kit's tactics)                *)
-      ARR1AUX_QBY "xv = nv" (RFS[ARITH_LIN_ss; ml_NUM_def; ml_INT_def]);
+     [QBY "xv = nv" (RFS[ARITH_LIN_ss; ml_NUM_def; ml_INT_def]);
       ALL_TAC] THEN
     QEXISTS_TAC "t" THEN QEXISTS_TAC "APPEND l_pre [val']" THEN
     (* HOL4's srw_ss has LIST_EQ_ss (opt-in in the kit: doc/CONVENTIONS.md,   *)
@@ -602,10 +575,7 @@ let _ = cf_save_spec "ArrayProof" "array_appi_spec" array_appi_spec;;
 let list_rel_take_thm = prove
  (`!(A:A->B->bool) xs ys n.
      ALL2 A xs ys ==> ALL2 A (TAKE n xs) (TAKE n ys)`,
-  HOL4_INDUCT_ON "xs" THEN HOL4_INDUCT_ON "ys" THEN RW[ARITH_LIN_ss; LIST_REL_def; TAKE_def] THEN
-  (* the kit's RW leaves goals F with an assumption ~T, which HOL4's rw      *)
-  (* closes: ARR1AUX_NOT_T_TAC                                              *)
-  TRY ARR1AUX_NOT_T_TAC);;
+  HOL4_INDUCT_ON "xs" THEN HOL4_INDUCT_ON "ys" THEN RW[ARITH_LIN_ss; LIST_REL_def; TAKE_def]);;
 
 (* HOL4: Theorem drop_pre_length_thm[local] *)
 let drop_pre_length_thm = prove
@@ -681,8 +651,8 @@ let array_modify_aux_spec = prove
     RW[ARITH_LIN_ss] THEN QBY "z = n" DECIDE_TAC THEN SIMP[ARITH_LIN_ss];
     ALL_TAC] THEN
   FS[ARITH_LIN_ss; LIST_REL_EL_EQN; EL_MAP; EL_DROP; EL_LUPDATE; EL_TAKE] THEN
-  (* HOL4's Cases (on the leading variable): GEN_TAC THEN QCASES_ON *)
-  (GEN_TAC THEN QCASES_ON "n'" THEN RFS[ARITH_LIN_ss]) THENL
+  (* HOL4's Cases (on the leading variable): QCASES_ON *)
+  (QCASES_ON "n'" THEN RFS[ARITH_LIN_ss]) THENL
    [REPEAT (FIRST_X_ASSUM (QSPEC_THEN "n" MP_TAC) THEN SIMP[ARITH_LIN_ss]);
     ALL_TAC] THEN
   MATCH_GOALSUB_RENAME_TAC "A _ (EL z l2)" THEN
@@ -778,8 +748,8 @@ let array_modifyi_aux_spec = prove
     RW[ARITH_LIN_ss] THEN QBY "z = n" DECIDE_TAC THEN SIMP[ARITH_LIN_ss];
     ALL_TAC] THEN
   FS[ARITH_LIN_ss; LIST_REL_EL_EQN; EL_MAP; EL_DROP; EL_LUPDATE; EL_TAKE] THEN
-  (* HOL4's Cases (on the leading variable): GEN_TAC THEN QCASES_ON *)
-  (GEN_TAC THEN QCASES_ON "n'" THEN RFS[ARITH_LIN_ss]) THENL
+  (* HOL4's Cases (on the leading variable): QCASES_ON *)
+  (QCASES_ON "n'" THEN RFS[ARITH_LIN_ss]) THENL
    [REPEAT (FIRST_X_ASSUM (QSPEC_THEN "n" MP_TAC) THEN SIMP[ARITH_LIN_ss]);
     ALL_TAC] THEN
   MATCH_GOALSUB_RENAME_TAC "A _ (EL z l2)" THEN
@@ -945,15 +915,6 @@ let array_lookup_spec = prove
   RFS[ARITH_LIN_ss; st2heap_def]);;
 let _ = cf_save_spec "ArrayProof" "array_lookup_spec" array_lookup_spec;;
 
-(* HOL4's cases of an integer (integerTheory INT_NUM_CASES, which HOL4's  *)
-(* Cases_on uses for int; the kit's QCASES_ON has no cases theorem for int) *)
-let ARR1AUX_INT_NUM_CASES = prove
- (`!p:int. (?n. p = &n /\ ~(n = 0)) \/ (?n. p = -- &n /\ ~(n = 0)) \/ p = &0`,
-  GEN_TAC THEN ASM_CASES_TAC `p:int = &0` THEN ASM_REWRITE_TAC[] THEN
-  DISJ_CASES_THEN (X_CHOOSE_TAC `n:num`) (SPEC `p:int` INT_IMAGE) THENL
-   [DISJ1_TAC; DISJ2_TAC] THEN EXISTS_TAC `n:num` THEN ASM_REWRITE_TAC[] THEN
-  UNDISCH_TAC `~(p:int = &0)` THEN ASM_REWRITE_TAC[INT_NEG_EQ_0; INT_OF_NUM_EQ]);;
-
 (* HOL4: Theorem array_update_any_spec[local] *)
 let array_update_any_spec = prove
  (`!a av i iv v.
@@ -994,9 +955,9 @@ let array_update_any_spec = prove
     GVS([ARITH_LIN_ss; ml_INT_def] @ all_case_eqs () @ [PULL_EXISTS]) THEN
     QEXISTS_TAC "0" THEN QEXISTS_TAC "state_refs st" THEN RFS[ARITH_LIN_ss] THEN
     QEXISTS_TAC "state_ffi st" THEN RFS[ARITH_LIN_ss; st2heap_def] THEN
-    (* HOL4's Cases_on `i` (int: INT_NUM_CASES; the kit's QCASES_ON has no *)
-    (* cases theorem for int): ARR1AUX_INT_NUM_CASES                       *)
-    REPEAT_TCL DISJ_CASES_THEN STRIP_ASSUME_TAC (SPEC `i:int` ARR1AUX_INT_NUM_CASES) THEN
+    (* HOL4's Cases_on `i` (int: INT_NUM_CASES, the cases theorem of int in  *)
+    (* HOL4's TypeBase; the kit's CASES_ON on an int fails: documented)      *)
+    REPEAT_TCL DISJ_CASES_THEN STRIP_ASSUME_TAC (SPEC `i:int` INT_NUM_CASES) THEN
     RFS[ARITH_LIN_ss] THEN
     (* HOL4's fs decides -&n < 0 (its integer srw_ss fragment, not in the  *)
     (* kit's simpset: doc/CONVENTIONS.md, Proofs): COOPER_TAC              *)
@@ -1010,8 +971,8 @@ let array_update_any_spec = prove
   RFS[ARITH_LIN_ss] THEN
   MATCH_MP_TAC (METIS [] `!(x:A) y (f:A->bool). x = y ==> f x ==> f y`) THEN
   RFS[ARITH_LIN_ss; FUN_EQ_THM] THEN
-  (* HOL4's Cases (on the leading variable): GEN_TAC THEN QCASES_ON *)
-  GEN_TAC THEN QCASES_ON "x" THEN RFS[ARITH_LIN_ss; set_sep_cond_def; SEP_F_def]);;
+  (* HOL4's Cases (on the leading variable): QCASES_ON *)
+  QCASES_ON "x" THEN RFS[ARITH_LIN_ss; set_sep_cond_def; SEP_F_def]);;
 let _ = cf_save_local_spec "ArrayProof" "array_update_any_spec" array_update_any_spec;;
 
 let array_updateResize_spec = prove
@@ -1049,16 +1010,11 @@ let array_updateResize_spec = prove
     xsimpl;
     ALL_TAC] THEN
   RFS[ARITH_LIN_ss; update_resize_def] THEN
-  (* HOL4's k = (2 * n + 1 - LENGTH arrlsv) in the form the goal has here: *)
-  (* HOL4's arithmetic normalises update_resize_def's n * 2 + 1 to         *)
-  (* 2 * n + 1, the kit's ARITH_LIN_ss keeps n * 2 + 1                     *)
-  QABBREV_TAC "k = (n * 2 + 1) - LENGTH arrlsv" THEN
+  QABBREV_TAC "k = (2 * n + 1) - LENGTH arrlsv" THEN
   QBY "?ts. REPLICATE (2 * n + 1) defaultv = APPEND ts (REPLICATE k defaultv) /\\
             LENGTH ts = LENGTH arrlsv"
    (QEXISTS_TAC "REPLICATE (LENGTH arrlsv) defaultv" THEN
-    RFS[ARITH_LIN_ss; REPLICATE_APPEND; ABBR "k"] THEN
-    (* HOL4's ARITH_ss normalises 2 * n and n * 2 alike, the kit's does not *)
-    RFS[ARITH_LIN_ss; ISPECL [`2`; `n:num`] MULT_SYM]) THEN
+    RFS[ARITH_LIN_ss; REPLICATE_APPEND; ABBR "k"]) THEN
   RFS[ARITH_LIN_ss] THEN
   xlet "POSTv v. cf_ARRAY av (APPEND arrlsv (REPLICATE k defaultv))" THENL
    [xapp_spec array_copy_spec THEN RFS[ARITH_LIN_ss; PULL_EXISTS] THEN xsimpl;
@@ -1103,13 +1059,7 @@ let array_exists_aux_spec = prove
   QBY "DROP n ls = CONS (EL n ls) (DROP (n+1) ls)"
     (IRULE DROP_EL_CONS THEN
      GVS[ARITH_LIN_ss]) THEN
-  (* HOL4: first_x_assum (qspec_then `n` assume_tac) >> gvs[], which puts   *)
-  (* EL n arr into the environment; the port's CF compset evaluates EL n l   *)
-  (* for a variable n into if n = 0 then HD l else EL (n - 1) (TL l) (HOL4's *)
-  (* has EL_restricted only), and xlet_auto then finds no instance of the   *)
-  (* invariant: the result variable of sub is kept                          *)
-  QPAT_X_ASSUM "v' = EL n arr" (ASSUME_TAC o SYM) THEN
-  FIRST_X_ASSUM (QSPEC_THEN "n" ASSUME_TAC) THEN GS[ARITH_LIN_ss] THEN
+  FIRST_X_ASSUM (QSPEC_THEN "n" ASSUME_TAC) THEN GVS[ARITH_LIN_ss] THEN
   xlet_auto THENL [xsimpl; ALL_TAC] THEN
   xif THENL
    [xcon THEN xsimpl;
@@ -1168,13 +1118,7 @@ let array_all_aux_spec = prove
   QBY "DROP n ls = CONS (EL n ls) (DROP (n+1) ls)"
     (IRULE DROP_EL_CONS THEN
      GVS[ARITH_LIN_ss]) THEN
-  (* HOL4: first_x_assum (qspec_then `n` assume_tac) >> gvs[], which puts   *)
-  (* EL n arr into the environment; the port's CF compset evaluates EL n l   *)
-  (* for a variable n into if n = 0 then HD l else EL (n - 1) (TL l) (HOL4's *)
-  (* has EL_restricted only), and xlet_auto then finds no instance of the   *)
-  (* invariant: the result variable of sub is kept                          *)
-  QPAT_X_ASSUM "v' = EL n arr" (ASSUME_TAC o SYM) THEN
-  FIRST_X_ASSUM (QSPEC_THEN "n" ASSUME_TAC) THEN GS[ARITH_LIN_ss] THEN
+  FIRST_X_ASSUM (QSPEC_THEN "n" ASSUME_TAC) THEN GVS[ARITH_LIN_ss] THEN
   xlet_auto THENL [xsimpl; ALL_TAC] THEN
   xif THENL
    [xlet_auto THENL [xsimpl; ALL_TAC] THEN
@@ -1200,4 +1144,3 @@ let array_all_spec = prove
   FIRST_X_ASSUM (IRULE_AT Any) THEN
   SIMP[ARITH_LIN_ss]);;
 let _ = cf_save_spec "ArrayProof" "array_all_spec" array_all_spec;;
-

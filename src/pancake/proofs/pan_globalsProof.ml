@@ -982,7 +982,7 @@ let PPASS2AUX_cc_If = prove
    IMP_RES_TAC pan_globalsProof_compile_exp_correct THEN
    FIRST_X_ASSUM(MP_TAC o SPECL [`ctxt:(A)pan_globals_context`; `t:(A,FFI)pan_state`]) THEN
    ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_SIMP_TAC[] THEN
-   EXISTS_TAC `t':(A,FFI)pan_state` THEN
+   EXISTS_TAC `t'':(A,FFI)pan_state` THEN
    POP_ASSUM MP_TAC THEN POP_ASSUM MP_TAC THEN COND_CASES_TAC THEN SIMP[]);;
 
 let PPASS2AUX_evaluate_clause pat =

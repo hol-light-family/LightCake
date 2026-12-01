@@ -3012,7 +3012,8 @@ let PP2CAUX_TAIL_CREP_TAC : tactic =
               crep_state_INFO.ri_accfupds; K_THM; PP2CAUX_globals_lookup_locals_fupd] THEN
   QPAT_X_ASSUM "pan_to_crepProof_state_rel st t1" MP_TAC THEN
   REWRITE_TAC[pan_to_crepProof_state_rel_def] THEN STRIP_TAC THEN
-  ASM_REWRITE_TAC[pan_state_INFO.ri_accfupds; crep_state_INFO.ri_accfupds; K_THM];;
+  RULE_ASSUM_TAC(REWRITE_RULE[IMP_CONJ_THM]) THEN
+  ASM_REWRITE_TAC[IMP_CONJ_THM; pan_state_INFO.ri_accfupds; crep_state_INFO.ri_accfupds; K_THM];;
 
 (* HOL4: Resume pc_compile_correct[Call] for caltyp = NONE, the clock    *)
 (* zero part, and Resume pc_compile_correct[Call_TailCall]               *)

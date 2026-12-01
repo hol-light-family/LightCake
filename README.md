@@ -312,8 +312,8 @@ session; `check.ml` was run this way with two versions of HOL Light:
 
 | HOL Light | time of `check.ml` |
 |---|---|
-| commit `1cd9471` of jrh13/hol-light (master, 26 November 2026) | 2.86 hours |
-| commit `e18b839` of jargh/hol-light-dev (pull request #219 of jrh13/hol-light: no uses of `genvar` in the core and its libraries) | 2.85 hours |
+| commit `1cd9471` of jrh13/hol-light (master, 26 November 2026) | 2.85 hours |
+| commit `e18b839` of jargh/hol-light-dev (pull request #219 of jrh13/hol-light: no uses of `genvar` in the core and its libraries) | 2.84 hours |
 
 After `loadt "src/prelude.ml";;` any single
 file can be loaded on its own with `needs`, for example `needs "semantics/namespace.ml";;`
@@ -377,8 +377,13 @@ compiles HOL4-style `match` expressions.
   `IMAGE`, `ITLIST`, `OPT_MMAP`, the option monad and `==>` get the contexts of HOL4's
   congruence rules, and the variables are quantified in HOL4's order.
   Every recursive definition gets a HOL4-style induction theorem (`cake_ind`) with one case per
-  clause and one hypothesis per recursive call. Records (`cake_record`) get accessors, updates
-  and their algebra; size functions are generated for every datatype.
+  clause and one hypothesis per recursive call. Inductive relations (`cake_inductive`) get their
+  rules and their induction, cases and strong induction theorems; the strong induction theorem
+  has HOL4's form, with its conjunctions right-associated and the bound variables of its
+  strengthened predicates named after the variables `a0`, `a1`, ... of its conclusion, so that
+  it prints the same in every session (since update 018; the statements are equivalent to the
+  earlier ones). Records (`cake_record`) get accessors, updates and their algebra; size
+  functions are generated for every datatype.
 - **Tactics.** HOL4-style tactics over a project simpset: `SIMP`, `FS`, `GVS`, `RW`,
   `CASES_ON`, `TOP_CASE_TAC`, `EVERY_CASE_TAC`, `INDUCT_ON`, `DRULE`, `IRULE`,
   `IMP_RES_TAC`, `PAIRARG_TAC`, ... so that a HOL4 proof can usually be followed step by step.
@@ -386,13 +391,28 @@ compiles HOL4-style `match` expressions.
   theorems and the simpset in HOL4's order, makes rewrites from theorems as HOL4's does, and
   its default simpset has HOL4's arithmetic rewrites; `DRULE`, `IMP_RES_TAC`, `RES_TAC`,
   `ASM_EXISTS_TAC`, `IRULE_AT`, the renaming tactics and the abbreviations (HOL4's
-  `Abbrev (v = t)`) follow HOL4's code. The kit's behaviour of update 015 is kept as a legacy
-  mode, `cake_with_legacy_kit`: the translator's internal proofs, the kit's own automation (for
-  example the termination and induction proofs of definitions) and four rules whose results
-  are stored as theorems (such as `do_app_cases`) run in it, so that the theorems they make
-  (the translator's certificates and definitions among them) are the same as with update
-  015's kit. `doc/CONVENTIONS.md` lists the tactics with their HOL4 names and the differences
-  from HOL4 that a porter must know.
+  `Abbrev (v = t)`) follow HOL4's code. Since update 018 also: `QBY` is HOL4's `by` and `IRULE`
+  HOL4's `irule` (one goal); the case tactics end with HOL4's tidy-up of the goal, `CASES_ON`
+  first frees a variable that the goal's leading quantifiers bind, and after `HOL4_INDUCT_TAC`
+  the arguments of a case that no induction hypothesis mentions stay quantified
+  (`!h. P (h::t)`); the simplifier renames a bound variable that is free in the context (`x`
+  becomes `x'`), tries the strict congruences (`SIMPL`, `SIMPR`, the one of `Abbrev`) first and
+  fixes the free variables of the assumptions; `ARITH_ss` tries further arithmetic facts of the
+  context and puts numeral factors first; `RW` breaks up the assumptions `~T` and `~F`; and the
+  default simpset has HOL4's `EXCLUDED_MIDDLE`, the size definitions of the datatypes and
+  HOL4's pred_set rewrites. The kit also has more of HOL4's tactics (`CONJ_ASM1_TAC`,
+  `IMPL_KEEP_TAC`, `SPOSE_NOT_THEN`, `IF_CASES_TAC`, `PURE_TOP_CASE_TAC`, `GOAL_ASSUM`, ...)
+  and HOL4's `diminish_srw_ss`, and it names its fresh variables `_v1`, `_v2`, ... after the
+  terms they must avoid (the scheme of HOL Light's pull request #219), so that its tactics
+  choose the same names in every session. The kit's behaviour of update 015 is kept as a
+  legacy mode, `cake_with_legacy_kit`, which the steps of update 018 leave as it was (apart
+  from the names of fresh variables, which reach no stored theorem): the translator's internal
+  proofs, the kit's own automation (for example the termination and induction proofs of
+  recursive definitions) and four rules whose results are stored as theorems (such as
+  `do_app_cases`) run in it, so that the theorems they make (the translator's certificates and
+  definitions among them) are the same as with update 015's kit. `doc/CONVENTIONS.md`
+  describes these steps and lists the tactics with their HOL4 names and the differences from
+  HOL4 that a porter must know.
 - **Names.** One global namespace and no overloading: constants of the backend intermediate
   languages carry the language as a prefix (`clos_`, `bvl_`, `bvi_`, `data_`, `wl_` for
   wordLang, `stack_`, `lab_`, ...), other clashes and constants with short or common-word
@@ -401,8 +421,10 @@ compiles HOL4-style `match` expressions.
   the closure to its HOL Light name; `doc/library_renames.tsv` lists the HOL4 library names that
   had to change (for example the theorems `arithmetic_MAX_LE` and `list_TAKE_TAKE_MIN` of
   `src/hol4/`, HOL4's `MAX_LE` and `TAKE_TAKE_MIN`, whose names lemmas of `word_to_stackProof`
-  have). OCaml-level names do not clash with HOL Light's either (see the previous
-  section).
+  have). `src/hol4/basic.ml` has HOL4's `DISJOINT_INSERT'`, `DISJOINT_UNION_BOTH` and the
+  `X_applied` forms of the pred_set theorems (`INSERT_applied`, `UNION_applied`,
+  `IMAGE_applied`, ...), and `src/hol4/words4.ml` HOL4's `INT_NUM_CASES`, under HOL4's names.
+  OCaml-level names do not clash with HOL Light's either (see the previous section).
   HOL4 library notions that HOL Light already has use HOL Light's constants (`EVERY` is `ALL`,
   `LIST_REL` is `ALL2`, `set` is `set_of_list`, `FUNPOW f n x` is `ITER n f x`, `measure` is
   `MEASURE`, ...). HOL4's rationals are the subtype of HOL Light's reals of the rational numbers
@@ -425,7 +447,8 @@ compiles HOL4-style `match` expressions.
   proofs of the basis library and of the examples follow HOL4's tactic scripts step by step:
   the HOL4 script is in comments beside the steps, and where a step differs (mostly because of
   the kit's simplifier or of names of variables) the difference is commented. HOL4's `>-` and
-  `THEN1` are `THENL [t; ALL_TAC]`.
+  `THEN1` are `THENL [t; ALL_TAC]`. The evaluation in the CF tactics treats `EL` and the
+  `type_num` constants of the semantics as HOL4's `the_compset` does (since update 018).
 - **HOL4's TL.** HOL4's `TL []` is `[]`, HOL Light's is unspecified. Where a statement
   applies HOL4's `TL` to a list that may be empty, the port writes `DROP 1`, which is HOL4's
   `TL` on every list: in eight specifications of `TextIOProof` (`input1_spec_str`,

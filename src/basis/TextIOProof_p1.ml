@@ -1899,12 +1899,11 @@ let output_aux_spec = prove
    [SIMP[ARITH_LIN_ss; ABBR "pfx"; ABBR "sfx"] THEN
     SIMP[ARITH_LIN_ss; MAP_MAP_o; CHR_w2n_n2w_ORD; TAKE_APPEND] THEN
     NAMED_CASES_ON "s" ["l"] THEN SIMP[ARITH_LIN_ss; substring_def] THEN
-    (* HOL4: IF_CASES_TAC >> gvs [] >- (..) >> fs [Abbr off]: gvs proves the    *)
-    (* second case here                                                       *)
-    COND_CASES_TAC THEN GVS[ARITH_LIN_ss] THEN
-    QSUBGOAL "LENGTH (SEG off i l) = off" THENL [SIMP[ARITH_LIN_ss; LENGTH_SEG]; ALL_TAC] THEN
-    SIMP[ARITH_LIN_ss; TAKE_SEG; SEG_SEG; SEG] THEN IRULE SEG_APPEND3 THEN
-    SIMP[ARITH_LIN_ss; ABBR "off"];
+    IF_CASES_TAC THEN GVS[ARITH_LIN_ss] THENL
+     [QSUBGOAL "LENGTH (SEG off i l) = off" THENL [SIMP[ARITH_LIN_ss; LENGTH_SEG]; ALL_TAC] THEN
+      SIMP[ARITH_LIN_ss; TAKE_SEG; SEG_SEG; SEG] THEN IRULE SEG_APPEND3 THEN
+      SIMP[ARITH_LIN_ss; ABBR "off"];
+      RFS[ARITH_LIN_ss; ABBR "off"]];
     ALL_TAC] THEN
   SIMP[ARITH_LIN_ss] THEN
   MATCH_GOALSUB_ABBREV_TAC "IOFS (fsFFI_fsupdate fs fd k' _ _)" THEN

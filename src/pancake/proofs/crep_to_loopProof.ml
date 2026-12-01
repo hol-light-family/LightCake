@@ -4218,7 +4218,8 @@ let crep_to_loopProof_state_rel_imp_semantics = prove
   FIRST_X_ASSUM(X_CHOOSE_TAC `prog:(A)crep_prog`) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[crep_sem_is_wrapper; LET_DEF; LET_END_DEF]) THEN
   REWRITE_TAC[crep_sem_is_wrapper; loop_sem_is_wrapper; LET_DEF; LET_END_DEF] THEN
-  IRULE crep_to_loopProof_semantics_wrapper_eq THEN ASM_REWRITE_TAC[] THENL
+  IRULE crep_to_loopProof_semantics_wrapper_eq THEN ASM_REWRITE_TAC[] THEN
+  REPEAT CONJ_TAC THENL
    [(* a crep run that is no error is matched by a loop run with more clock *)
     REWRITE_TAC[o_THM; PAIR_MAP_DEF; PAIR_EQ] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
     PAIR_CASES_ON `crep_evaluate (crep_Call NONE start [],
@@ -4256,13 +4257,13 @@ let crep_to_loopProof_state_rel_imp_semantics = prove
       FIRST_X_ASSUM(SUBST1_TAC o SYM o
         check (fun th -> rhs(concl th) = `ev:(io_event)list`)) THEN
       FS[crep_to_loopProof_state_rel_def]];
-    (* the loop runs, the crep runs: complete results stay with more clock *)
-    MATCH_MP_TAC PC2LAUX_run_mono THEN
-    EXISTS_TAC `SOME loop_TimeOut:((A)loop_result)option` THEN BETA_TAC THEN
-    CONJ_TAC THENL [CAKE_REWRITE_TAC[]; MATCH_ACCEPT_TAC PC2LAUX_loop_clock_prop];
+    (* the crep runs, the loop runs: complete results stay with more clock *)
     MATCH_MP_TAC PC2LAUX_run_mono THEN
     EXISTS_TAC `SOME crep_TimeOut:((A)crep_result)option` THEN BETA_TAC THEN
     CONJ_TAC THENL [CAKE_REWRITE_TAC[]; MATCH_ACCEPT_TAC PC2LAUX_crep_clock_prop];
+    MATCH_MP_TAC PC2LAUX_run_mono THEN
+    EXISTS_TAC `SOME loop_TimeOut:((A)loop_result)option` THEN BETA_TAC THEN
+    CONJ_TAC THENL [CAKE_REWRITE_TAC[]; MATCH_ACCEPT_TAC PC2LAUX_loop_clock_prop];
     (* the io events grow with the clock *)
     MATCH_MP_TAC PC2LAUX_run_prefix THEN BETA_TAC THEN REPEAT GEN_TAC THEN
     MATCH_ACCEPT_TAC (GEN_ALL (CONJUNCT1 evaluate_io_mono_rephrases));

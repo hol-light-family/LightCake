@@ -134,9 +134,10 @@ let dropUntilIncl_take_isPrefix = prove
   ASM_MESON_TAC[]);;
 
 (* the single-list inductions: HOL4's completeInduct_on `LENGTH l` with the *)
-(* hypothesis for the tail, here structural (the list cases, then P h)      *)
+(* hypothesis for the tail, here structural (the list cases, then P h; the  *)
+(* step case keeps its head quantified, as HOL4's Induct: GEN_TAC first)    *)
 let BAS6PAUX_LIST_IND_TAC : tactic =
-  GEN_TAC THEN HOL4_INDUCT_TAC THENL [ALL_TAC; QCASES_ON "P h"];;
+  GEN_TAC THEN HOL4_INDUCT_TAC THENL [ALL_TAC; GEN_TAC THEN QCASES_ON "P h"];;
 
 let dropUntil_length_gt_0 = prove
  (`!P (l:A list) (x:B). EX P l ==> 0 < LENGTH (dropUntil P l)`,
@@ -336,7 +337,7 @@ let map_w82c_takeUntilIncl_eq_takeUntilIncl_map_c2w8 = prove
      takeUntilIncl ((=) c) (MAP (CHR o val) (l:byte list)) =
      MAP (CHR o (val:byte->num))
        (takeUntilIncl ((=) (((word:num->byte) o ORD) c)) (l:byte list))`,
-  GEN_TAC THEN HOL4_INDUCT_TAC THEN
+  GEN_TAC THEN HOL4_INDUCT_TAC THEN REPEAT GEN_TAC THEN
   SIMP[takeUntilIncl_def; MAP; o_THM; BAS6PAUX_word_ORD_eq] THEN
   COND_CASES_TAC THEN SIMP[MAP; o_THM]);;
 
@@ -345,7 +346,7 @@ let map_w82c_takeUntilIncl_eq_takeUntilIncl_map_c2w8_2 = prove
      takeUntilIncl ((=) c) (l:char list) =
      MAP (CHR o (val:byte->num))
        (takeUntilIncl ((=) (((word:num->byte) o ORD) c)) (MAP ((word:num->byte) o ORD) l))`,
-  GEN_TAC THEN HOL4_INDUCT_TAC THEN
+  GEN_TAC THEN HOL4_INDUCT_TAC THEN REPEAT GEN_TAC THEN
   SIMP[takeUntilIncl_def; MAP; o_THM; BAS6PAUX_word_ORD_eq; CHR_w2n_n2w_ORD_simp] THEN
   COND_CASES_TAC THEN SIMP[MAP; o_THM; CHR_w2n_n2w_ORD_simp]);;
 
@@ -354,7 +355,7 @@ let map_w82c_dropUntilIncl_eq_dropUntilIncl_map_c2w8 = prove
      dropUntilIncl ((=) c) (MAP (CHR o val) (l:byte list)) =
      MAP (CHR o (val:byte->num))
        (dropUntilIncl ((=) (((word:num->byte) o ORD) c)) (l:byte list))`,
-  GEN_TAC THEN REWRITE_TAC[dropUntilIncl_def] THEN HOL4_INDUCT_TAC THEN
+  GEN_TAC THEN REWRITE_TAC[dropUntilIncl_def] THEN HOL4_INDUCT_TAC THEN REPEAT GEN_TAC THEN
   SIMP[dropUntil_def; MAP; o_THM; BAS6PAUX_word_ORD_eq] THEN
   COND_CASES_TAC THEN SIMP[MAP; o_THM; DROP_DEF] THEN
   CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[DROP_0]);;
@@ -364,7 +365,7 @@ let map_w82c_dropUntilIncl_eq_dropUntilIncl_map_c2w8_2 = prove
      dropUntilIncl ((=) c) (l:char list) =
      MAP (CHR o (val:byte->num))
        (dropUntilIncl ((=) (((word:num->byte) o ORD) c)) (MAP ((word:num->byte) o ORD) l))`,
-  GEN_TAC THEN REWRITE_TAC[dropUntilIncl_def] THEN HOL4_INDUCT_TAC THEN
+  GEN_TAC THEN REWRITE_TAC[dropUntilIncl_def] THEN HOL4_INDUCT_TAC THEN REPEAT GEN_TAC THEN
   SIMP[dropUntil_def; MAP; o_THM; BAS6PAUX_word_ORD_eq; CHR_w2n_n2w_ORD_simp] THEN
   COND_CASES_TAC THEN SIMP[MAP; o_THM; DROP_DEF] THEN
   CONV_TAC NUM_REDUCE_CONV THEN
@@ -451,7 +452,7 @@ let gen_inputLine_def = cake_def
 
 let SPLITP_takeUntil_dropUntil = prove
  (`!P (ls:A list). SPLITP P ls = (takeUntil P ls, dropUntil P ls)`,
-  GEN_TAC THEN HOL4_INDUCT_TAC THEN
+  GEN_TAC THEN HOL4_INDUCT_TAC THEN REPEAT GEN_TAC THEN
   SIMP[SPLITP_DEF; takeUntil_def; dropUntil_def] THEN COND_CASES_TAC THEN SIMP[]);;
 
 let LENGTH_dropUntil = prove
@@ -489,7 +490,8 @@ let FIELDS_hd_newline = prove
 (* dropUntil as a DROP (used for HOL4's SPLITP_takeUntil steps) *)
 let BAS6PAUX_dropUntil_DROP = prove
  (`!P (l:A list). dropUntil P l = DROP (LENGTH (takeUntil P l)) l`,
-  GEN_TAC THEN HOL4_INDUCT_TAC THEN SIMP[dropUntil_def; takeUntil_def; DROP_DEF] THEN
+  GEN_TAC THEN HOL4_INDUCT_TAC THEN REPEAT GEN_TAC THEN
+  SIMP[dropUntil_def; takeUntil_def; DROP_DEF] THEN
   COND_CASES_TAC THEN SIMP[LENGTH; DROP_DEF; NOT_SUC; SUC_SUB1]);;
 
 let SPLITP_takeUntil = prove

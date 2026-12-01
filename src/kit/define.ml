@@ -1740,6 +1740,56 @@ let cake_def_clauses tms = cake_def (list_mk_conj tms);;
 (* foo_strongind.                                                            *)
 (* ------------------------------------------------------------------------- *)
 
+(* HOL4 mode (item STRIND): foo_strongind in HOL4's form                    *)
+(* (IndDefRules.sml derive_mono_strong_induction): every conjunction right-  *)
+(* associated (HOL4 ends with REWRITE_RULE [GSYM CONJ_ASSOC]; here only the  *)
+(* association changes), and the bound variables of the predicates          *)
+(* \xs. R .. xs /\ P .. xs that the strengthening substitutes for R (left     *)
+(* where R is not applied to all its arguments, as in LIST_REL R xs ys)      *)
+(* named as HOL4 names them, after the variables of the conclusion           *)
+(* !a0 .. an. R a0 .. an ==> P a0 .. an (primed if taken).  HOL Light's      *)
+(* derive_strong_induction leaves genvars there, whose names differ between  *)
+(* sessions and toolchains.  The theorem is equivalent to HOL Light's.       *)
+let kit_hol4_strongind (sth:thm) : thm =
+  let th = PURE_REWRITE_RULE [GSYM CONJ_ASSOC] sth in
+  let c = concl th in
+  let _,body = strip_forall c in
+  let concls = try conjuncts (snd (dest_imp body)) with Failure _ -> [] in
+  (* each conclusion !cvs. R .. cvs ==> P cvs: the head of R .., P, cvs     *)
+  let info = mapfilter (fun cj ->
+                 let cvs,b = strip_forall cj in
+                 let rel,pred = dest_imp b in
+                 fst (strip_comb rel),fst (strip_comb pred),cvs) concls in
+  let rec last_n n l = if length l <= n then l else last_n n (tl l) in
+  (* the new names of the chain \xs. bod, if it is such a predicate          *)
+  let names xs bod =
+    if not (is_conj bod) then None else
+    let a,b = dest_conj bod in
+    let ha,aargs = strip_comb a and hb,bargs = strip_comb b in
+    let m = length xs in
+    match filter (fun (r,p,cvs) -> r = ha && p = hb && m <= length cvs) info with
+      (_,_,cvs)::_ when m <= length aargs && m <= length bargs &&
+                        last_n m aargs = xs && last_n m bargs = xs ->
+        Some (map name_of (last_n m cvs))
+    | _ -> None in
+  let rec ren t =
+    match t with
+      Comb(f,x) -> mk_comb(ren f,ren x)
+    | Abs(_,_) ->
+        let xs,bod = strip_abs t in
+        let bod' = ren bod in
+        (match names xs bod' with
+           None -> list_mk_abs(xs,bod')
+         | Some ns ->
+             let avoid0 = frees (list_mk_abs(xs,bod')) in
+             let xs' = rev (itlist (fun (x,n) acc ->
+                              kit_hol4_variant (acc @ avoid0) (mk_var(n,type_of x)) :: acc)
+                            (rev (zip xs ns)) []) in
+             list_mk_abs(xs',vsubst (zip xs' xs) bod'))
+    | _ -> t in
+  let c' = ren c in
+  if c' = c then th else EQ_MP (ALPHA c c') th;;
+
 let cake_inductive tm =
   let rules,ind,cases = new_inductive_definition (cases_of_matches tm) in
   if hyp rules <> [] then
@@ -1748,4 +1798,8 @@ let cake_inductive tm =
               string_of_term (hd(hyp rules))) else
   let strongind = try derive_strong_induction(rules,ind)
                   with Failure _ -> ind in
+  let strongind =
+    if strongind == ind || not (kit_hol4 "STRIND") then strongind else
+    (kit_hol4_touch "STRIND";
+     try kit_hol4_strongind strongind with Failure _ -> strongind) in
   rules,ind,cases,strongind;;

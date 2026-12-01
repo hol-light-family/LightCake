@@ -427,9 +427,10 @@ let PPASS1AUX_CALL_HANDLER_TAC : tactic =
   FIRST_X_ASSUM(IRULE o REWRITE_RULE[option_INJ; PAIR_EQ] o
                 check (fun th -> is_forall(concl th) &&
                                  can (find_term (fun t -> is_const t && fst(dest_const t) = "pan_Exception")) (concl th))) THEN
-  MAP_EVERY EXISTS_TAC [`a'2:shape`; `a'0:(A)panLang_prog`; `a'1:(mlstring,(A)pan_v)fmap`;
-                        `x:(varkind#mlstring)option`; `x':mlstring`; `x'':mlstring`;
-                        `a1:(A)pan_v`; `p1:(A,FFI)pan_state`] THEN
+  ASM_REWRITE_TAC[] THEN CONJ_TAC THENL [MESON_TAC[]; ALL_TAC] THEN
+  MAP_EVERY EXISTS_TAC [`x':mlstring`; `x'':mlstring`; `a1:(A)pan_v`;
+                        `a'1:(mlstring,(A)pan_v)fmap`; `a'0:(A)panLang_prog`; `a'2:shape`;
+                        `p1:(A,FFI)pan_state`] THEN
   ASM_REWRITE_TAC[pan_is_valid_value_def; pan_lookup_kvar_def] THEN
   REWRITE_TAC[pan_set_var_def] THEN FS[PPASS1AUX_state_rel_locals];;
 
@@ -834,7 +835,7 @@ let state_rel_imp_evaluate_decls = prove
    FIRST_X_ASSUM(MP_TAC o SPEC `pan_state_globals_fupd (combin_K (pan_state_globals t |+ (v,a:(A)pan_v)))
                                   (t:(A,FFI)pan_state)` o check (is_forall o concl)) THEN
    ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN FS[PPASS1AUX_state_rel_globals]; ALL_TAC] THEN
-   STRIP_TAC THEN EXISTS_TAC `t':(A,FFI)pan_state` THEN ASM_REWRITE_TAC[] THEN
+   STRIP_TAC THEN EXISTS_TAC `t'':(A,FFI)pan_state` THEN ASM_REWRITE_TAC[] THEN
    EXISTS_TAC `a:(A)pan_v` THEN REWRITE_TAC[] THEN
    FIRST_X_ASSUM(MP_TAC o check (is_eq o concl) o
      check (fun th -> try fst(dest_const(fst(strip_comb(lhs(concl th))))) = "evaluate_decls"
@@ -853,7 +854,7 @@ let state_rel_imp_evaluate_decls = prove
      RULE_ASSUM_TAC(REWRITE_RULE[pan_simpProof_state_rel_def]) THEN
      REWRITE_TAC[pan_simpProof_state_rel_def] THEN FS[FLOOKUP_UPDATE] THEN RW[] THEN FS[];
      ALL_TAC] THEN
-   STRIP_TAC THEN EXISTS_TAC `t':(A,FFI)pan_state` THEN ASM_REWRITE_TAC[];
+   STRIP_TAC THEN EXISTS_TAC `t'':(A,FFI)pan_state` THEN ASM_REWRITE_TAC[];
     (* ExnDecl *)
     FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP PPASS1AUX_state_rel_fields) THEN
    FIRST_X_ASSUM(MP_TAC o SPEC
@@ -867,7 +868,7 @@ let state_rel_imp_evaluate_decls = prove
      REWRITE_TAC[pan_simpProof_state_rel_def] THEN FS[] THEN
      FS[pan_state_component_equality];
      ALL_TAC] THEN
-   STRIP_TAC THEN EXISTS_TAC `t':(A,FFI)pan_state` THEN ASM_REWRITE_TAC[]]);;
+   STRIP_TAC THEN EXISTS_TAC `t'':(A,FFI)pan_state` THEN ASM_REWRITE_TAC[]]);;
 
 let decs_stcnames_compile_prog = prove
  (`!ctxt (pan_code:((A)decl)list).

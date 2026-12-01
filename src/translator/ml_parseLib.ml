@@ -747,7 +747,10 @@ let MLP_EQ_CONV tm =
     Comb(Comb(Const("=",_),l),r) ->
       if compare l r = 0 then EQT_INTRO (REFL l) else
       (match type_of l with
-         Tyapp("num",[]) -> NUM_EQ_CONV tm
+         (* two numerals only: on some other num terms NUM_EQ_CONV raises *)
+         (* Match_failure, not Failure                                    *)
+         Tyapp("num",[]) -> if is_numeral l && is_numeral r then NUM_EQ_CONV tm
+                            else failwith "MLP_EQ_CONV"
        | Tyapp("int",[]) -> INT_EQ_CONV tm
        | Tyapp("char",[]) -> CHAR_EQ_CONV tm
        | Tyapp("list",[Tyapp("char",[])])

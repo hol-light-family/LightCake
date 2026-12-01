@@ -781,6 +781,8 @@ let STACKPROPSAUX_LAB_SIMPS =
 let STACKPROPSAUX_LAB_FINAL_TAC : tactic =
   REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN RVEQ_TAC THEN EXISTS_TAC `0` THEN
   (fun (asl,w as g) ->
+     (* the tidy-up of a case split before may have given the target state *)
+     if not (is_exists w) then ALL_TAC g else
      let v,bod = dest_exists w in
      let cs = conjuncts bod in
      let eq = find (fun c -> is_eq c && rhs c = v) (flat (map conjuncts cs)) in

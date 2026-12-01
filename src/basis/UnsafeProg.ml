@@ -17,7 +17,8 @@
 (* are Unsafe_sub_v, Unsafe_update_v, Unsafe_w8sub_v, Unsafe_w8update_v and  *)
 (* Unsafe_w8xor_str_v, their definitions ml_prog_fetch "Unsafe_sub_v_def",   *)
 (* .. (OCaml cannot bind Unsafe_sub_v_def).  HOL4's vsub is UnsafeProg_vsub  *)
-(* (doc/names.tsv: a short name), with the CakeML name vsub                  *)
+(* (doc/names.tsv: a short name; the translator's name table, from           *)
+(* doc/ident_map.tsv, gives its HOL4 name vsub), with the CakeML name vsub   *)
 (* (next_ml_names), so its translation gives HOL4's generated names vsub_v,  *)
 (* vsub_v_def, vsub_v_thm, vsub_side, vsub_side_def.  HOL4's [simp] on       *)
 (* vsub_def is cake_add_simps.                                               *)
@@ -57,12 +58,6 @@ append_decs
 let UnsafeProg_vsub_def = cake_def
   `UnsafeProg_vsub (v:A vector) n = sub_unsafe v n`;;
 let _ = cake_add_simps [UnsafeProg_vsub_def];;
-
-(* The translator names a function after the HOL4 name of its constant     *)
-(* (ml_translatorSyntax.ml's tr_hol4_name_table, decision D4); the table    *)
-(* has no row for UnsafeProg_vsub (HOL4 UnsafeProg vsub), which is added    *)
-(* here, so that the generated names are HOL4's (vsub_v, vsub_side, ..).    *)
-tr_hol4_name_table := ("UnsafeProg_vsub",("UnsafeProg","vsub","vsub")) :: !tr_hol4_name_table;;
 
 next_ml_names := ["vsub"];;
 let _ = translate UnsafeProg_vsub_def;;

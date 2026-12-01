@@ -704,8 +704,8 @@ let ASP3AUX_do_app_ListAppend = prove
           1 < limits_length_limit (data_state_limits s) /\
           3 * SUC (LENGTH xs) < 2 EXP arch_size (data_state_limits s) DIV 8 /\
           size_of_heap_args [x1; x2] s + SUC (LENGTH xs) * 3 <= limits_heap_limit (data_state_limits s))`,
-  REPEAT GEN_TAC THEN ASP3AUX_DO_APP_SPLIT_TAC THEN REPEAT STRIP_TAC THEN RVEQ_TAC THEN
-  MAP_EVERY EXISTS_TAC [`a0:data_v`; `a0':data_v`; `a:data_v list`; `a':data_v list`] THEN
+  (* the tidy-up of the case tactics (HOL4's) has instantiated the existentials *)
+  REPEAT GEN_TAC THEN ASP3AUX_DO_APP_SPLIT_TAC THEN STRIP_TAC THEN RVEQ_TAC THEN
   ASM_REWRITE_TAC[data_state_INFO.ri_accfupds; K_THM; stack_consumed_def; space_consumed_def;
                   lim_safe_def; option_DISTINCT; option_INJ] THEN
   CAKE_REWRITE_TAC[] THEN ASM_REWRITE_TAC[] THEN

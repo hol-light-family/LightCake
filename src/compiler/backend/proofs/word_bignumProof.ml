@@ -1414,7 +1414,9 @@ let word_bignumProof_compile_thm = prove
     DRULE_ALL (GEN_ALL evaluate_SaveRegs) THEN DISCH_TAC THEN
     WBIGPAUX_BY "word_bignumProof_state_rel s3 (wl_state_store_fupd (combin_K (list_store save_regs
                    (MAP wl_Word vals) (wl_state_store t7))) t7) cs2 t0 frame"
-      (IRULE WBIGPAUX_state_rel_copy_vars THEN ASM_EXISTS_TAC THEN
+      (* MATCH_MP_TAC: s1 is free in the lemma and stays the s1 of the goal *)
+      (* (HOL4's irule would quantify it)                                     *)
+      (MATCH_MP_TAC WBIGPAUX_state_rel_copy_vars THEN ASM_EXISTS_TAC THEN
        QPAT_X_ASSUM "_ = t7" (SUBST1_TAC o SYM) THEN
        SIMP[wl_set_vars_def; WBIGPAUX_state_rel_fupds]) THEN
     FS[] THEN IRULE_AT (Pos hd) EQ_REFL THEN FS[] THEN

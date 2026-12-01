@@ -28,28 +28,15 @@ needs "characteristic/cfDiv_part2.ml";;
 type_invention_error := true;;
 
 (* HOL4's EVAL for the step closures: the CF compset with                   *)
-(* make_stepfun_closure and its dependency closure                           *)
-let cfDivLib_cs =
-  let sem_env = record_info "sem_env" in
-  let roots = map (fun n -> mk_const (n,[]))
-                  ("make_stepfun_closure" :: cfTacticsLib_cs_roots) in
-  let ov = ["nsLookup",[nsLookup_eq]; "merge_env",[]; "ml_write",[]; "ml_write_mod",[];
-            "ml_write_cons",[]; "empty_env",[];
-            "sem_env_v",[sem_env.ri_accessors; sem_env.ri_accfupds];
-            "sem_env_c",[sem_env.ri_accessors; sem_env.ri_accfupds];
-            "sem_env_v_fupd",[sem_env.ri_fupds]; "sem_env_c_fupd",[sem_env.ri_fupds]] in
-  let ths,missing =
-    mlp_with_overrides ov (fun () ->
-      mlp_closure ~handled:["nsLookup_Short"; "nsLookup_Mod1"] roots) in
-  if missing <> [] then
-    failwith ("cfDivLib_cs: no equations for " ^ String.concat ", " missing) else
-  let cs = mlp_new_compset ths in
-  Mlp_compute.add_thms [nsLookup_eq] cs;
-  List.iter (fun c -> Mlp_compute.add_conv (c,2,nsLookup_conv) cs)
-    [mk_const ("nsLookup_Short",[]); mk_const ("nsLookup_Mod1",[])];
-  add_cf_aux_compset cs;;
+(* make_stepfun_closure and its dependency closure, one per setting of the  *)
+(* HOL4-mode items CFEL and CFLTN, as cfTacticsLib's (HOL4's EVAL is the    *)
+(* same the_compset); cfDivLib_cs is release 017's                           *)
+let cfDivLib_cs4 =
+  cfTacticsLib_mk_cs4 "cfDivLib_cs" ("make_stepfun_closure" :: cfTacticsLib_cs_roots);;
 
-let cfDivLib_eval (tm:term) = Mlp_compute.CBV_CONV cfDivLib_cs tm;;
+let cfDivLib_cs = let c,_,_,_ = cfDivLib_cs4 in c;;
+
+let cfDivLib_eval (tm:term) = Mlp_compute.CBV_CONV (cfTacticsLib_cs_of cfDivLib_cs4) tm;;
 
 let xcf_div_FFI_full,xcf_div_rule =
   let rec naryFun_repack_conv tm =

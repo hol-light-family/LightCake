@@ -613,8 +613,8 @@ let LTTP3AUX_line_ok_length_pos = prove
   REPEAT GEN_TAC THEN CASES_ON `y:(A)line` THEN REWRITE_TAC[is_Label_def; line_length_def] THEN
   TRY (CASES_ON `a0:(A)asm_with_lab`) THEN
   REWRITE_TAC[line_ok_def; get_label_def; LET_DEF; LET_END_DEF; enc_with_nop_thm] THEN
-  EVERY_CASE_TAC THEN STRIP_TAC THEN
-  FIRST_X_ASSUM(SUBST1_TAC o check (fun th -> is_eq(concl th) && is_var(lhs(concl th)))) THEN
+  (* RVEQ_TAC: the case tidy-up has rewritten the conclusion with LENGTH a2 = a3 *)
+  EVERY_CASE_TAC THEN STRIP_TAC THEN RVEQ_TAC THEN
   REWRITE_TAC[LENGTH_APPEND] THEN
   MATCH_MP_TAC(ARITH_RULE `0 < a ==> 0 < a + b`) THEN ASM_SIMP_TAC[enc_ok_LENGTH_GT_0]);;
 
@@ -2776,7 +2776,8 @@ let LTTP3AUX_share_mem_op_return = prove
   DISCH_THEN(REPEAT_TCL CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN
   RULE_ASSUM_TAC(SIMP_RULE[LTTP3AUX_TAKE_word_to_bytes; ASSUME `good_dimindex(:A)`;
                            ARITH_RULE `1 <= 4 /\ 2 <= 4 /\ 4 <= 4`]) THEN
-  MAP_EVERY EXISTS_TAC [`r0:num`; `off:A word`; `w0:A word`] THEN
+  (* the case tidy-up has instantiated r0 off, and w0 in the MappedWrite cases *)
+  TRY (EXISTS_TAC `w0:A word`) THEN
   ASM_REWRITE_TAC[injectivity "word_loc"; LTTP3AUX_byte_consts] THEN ASM_MESON_TAC[]);;
 (* the labSem shared memory accesses that end the program *)
 let LTTP3AUX_share_mem_op_final = prove
@@ -2821,7 +2822,8 @@ let LTTP3AUX_share_mem_op_final = prove
   DISCH_THEN(REPEAT_TCL CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN
   RULE_ASSUM_TAC(SIMP_RULE[LTTP3AUX_TAKE_word_to_bytes; ASSUME `good_dimindex(:A)`;
                            ARITH_RULE `1 <= 4 /\ 2 <= 4 /\ 4 <= 4`]) THEN
-  MAP_EVERY EXISTS_TAC [`r0:num`; `off:A word`; `w0:A word`] THEN
+  (* the case tidy-up has instantiated r0 off, and w0 in the MappedWrite cases *)
+  TRY (EXISTS_TAC `w0:A word`) THEN
   ASM_REWRITE_TAC[injectivity "word_loc"; LTTP3AUX_byte_consts] THEN ASM_MESON_TAC[]);;
 (* state_rel after a shared memory access: the ffi state makes one call_FFI *)
 (* step, the next ffi interference is used up, a register may change, both  *)

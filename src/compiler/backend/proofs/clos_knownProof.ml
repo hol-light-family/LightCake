@@ -993,11 +993,13 @@ let CLOSP2AUX_do_app_sgc = prove
   REWRITE_TAC[injectivity "result"; distinctness "result"; PAIR_EQ] THEN
   DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN
   REWRITE_TAC[ALL] THEN REPEAT(DISCH_THEN STRIP_ASSUME_TAC) THEN
-  (CONJ_TAC THENL
-    [REWRITE_TAC[vsgc_free_def; ALL; clos_Boolv_def; clos_Unit_def;
+  (* the tidy-up of the case tactics (HOL4's) has proved ssgc_free s where s is s0: *)
+  (* then only the vsgc_free conjunct is left                                      *)
+  (let VSGC_TAC =
+     REWRITE_TAC[vsgc_free_def; ALL; clos_Boolv_def; clos_Unit_def;
                  CLOSP2AUX_vsgc_list_to_v; CLOSP2AUX_vsgc_make_const; ALL_MAP; o_DEF;
-                 ALL_APPEND] THEN ASM_REWRITE_TAC[];
-     CLOSP2AUX_SGC_STATE_TAC]) THEN
+                 ALL_APPEND] THEN ASM_REWRITE_TAC[] in
+   CONJ_TAC THENL [VSGC_TAC; CLOSP2AUX_SGC_STATE_TAC] ORELSE VSGC_TAC) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[vsgc_free_def]) THEN
   FIRST
    [MATCH_ACCEPT_TAC ALL_T;

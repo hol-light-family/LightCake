@@ -522,7 +522,15 @@ let define_size_functions (names:string list) =
         let fi,rargs = strip_comb r in
         let body = if args = [] then kit_num_zero
                    else list_mk_binop kit_num_plus (kit_num_one :: map comp' args) in
-        let rvs = map (fun t -> if is_var t then t else genvar(type_of t)) rargs in
+        (* fresh variables for the arguments that are not variables, apart  *)
+        (* from the clause and the body (fresh.ml)                           *)
+        let rvs =
+          let rec assign l gs =
+            match l with
+              [] -> []
+            | t::r -> if is_var t then t :: assign r gs else hd gs :: assign r (tl gs) in
+          assign rargs (kit_genvars (body :: cl :: rargs)
+                          (map type_of (filter (fun t -> not (is_var t)) rargs))) in
         let body' = subst (filter (fun (v,t) -> v <> t) (zip rvs rargs)) body in
         fi,list_mk_abs(rvs,body') in
       let insts = map inst_of (conjuncts cls') in

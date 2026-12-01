@@ -1954,6 +1954,74 @@ let IN_BIGUNION = prove
  (`!(x:A) sos. x IN UNIONS sos <=> ?s. x IN s /\ s IN sos`,
   REWRITE_TAC[IN_UNIONS] THEN MESON_TAC[]);;
 
+(* HOL4 DISJOINT_INSERT' ([simp]) and DISJOINT_UNION_BOTH                  *)
+(* (export_rewrites); DISJOINT_INSERT is HOL Light's                       *)
+
+let DISJOINT_INSERT' = prove
+ (`!(x:A) s t. DISJOINT t (x INSERT s) <=> DISJOINT t s /\ ~(x IN t)`,
+  ONCE_REWRITE_TAC[DISJOINT_SYM] THEN REWRITE_TAC[DISJOINT_INSERT]);;
+
+let DISJOINT_UNION_BOTH = prove
+ (`!(s:A->bool) t u.
+     (DISJOINT (s UNION t) u <=> DISJOINT s u /\ DISJOINT t u) /\
+     (DISJOINT u (s UNION t) <=> DISJOINT s u /\ DISJOINT t u)`,
+  MESON_TAC[DISJOINT_UNION; DISJOINT_SYM]);;
+
+(* HOL4's X_applied theorems ([simp]): pred_setScript's add_applied hook    *)
+(* states each IN_X theorem with x IN s on the left as the application s x *)
+(* (kit_applied_form; in the kit's HOL4-mode default simpset, PSET);       *)
+(* UNIV_applied and EMPTY_applied are HOL4 theorems of their own; COUNT,   *)
+(* COMPL and PREIMAGE below                                                *)
+
+let INSERT_applied = prove
+ (`!x (y:A) s. (y INSERT s) x <=> x = y \/ x IN s`,
+  ACCEPT_TAC (kit_applied_form IN_INSERT));;
+
+let UNION_applied = prove
+ (`!s t (x:A). (s UNION t) x <=> x IN s \/ x IN t`,
+  ACCEPT_TAC (kit_applied_form IN_UNION));;
+
+let INTER_applied = prove
+ (`!s t (x:A). (s INTER t) x <=> x IN s /\ x IN t`,
+  ACCEPT_TAC (kit_applied_form IN_INTER));;
+
+let DIFF_applied = prove
+ (`!s t (x:A). (s DIFF t) x <=> x IN s /\ ~(x IN t)`,
+  ACCEPT_TAC (kit_applied_form IN_DIFF));;
+
+let DELETE_applied = prove
+ (`!s (x:A) y. (s DELETE y) x <=> x IN s /\ ~(x = y)`,
+  ACCEPT_TAC (kit_applied_form IN_DELETE));;
+
+let SING_applied = prove
+ (`!(x:A) y. {y} x <=> x = y`,
+  ACCEPT_TAC (kit_applied_form IN_SING));;
+
+let IMAGE_applied = prove
+ (`!(y:B) s (f:A->B). IMAGE f s y <=> ?x. y = f x /\ x IN s`,
+  ACCEPT_TAC (kit_applied_form IN_IMAGE));;
+
+let CROSS_applied = prove
+ (`!(P:A->bool) (Q:B->bool) x. (P CROSS Q) x <=> FST x IN P /\ SND x IN Q`,
+  REWRITE_TAC[FORALL_PAIR_THM; REWRITE_RULE[IN] IN_CROSS; FST; SND; IN]);;
+
+let BIGUNION_applied = prove
+ (`!(x:A) sos. UNIONS sos x <=> ?s. x IN s /\ s IN sos`,
+  ACCEPT_TAC (kit_applied_form IN_BIGUNION));;
+
+let BIGINTER_applied = prove
+ (`!(x:A) B. INTERS B x <=> !P. P IN B ==> x IN P`,
+  REPEAT GEN_TAC THEN GEN_REWRITE_TAC LAND_CONV [GSYM IN] THEN
+  REWRITE_TAC[IN_INTERS]);;
+
+let UNIV_applied = prove
+ (`!x:A. (:A) x`,
+  ACCEPT_TAC (kit_applied_form IN_UNIV));;
+
+let EMPTY_applied = prove
+ (`!x:A. {} x <=> F`,
+  REWRITE_TAC[EMPTY]);;
+
 let SUBSET_FINITE = prove
  (`!s:A->bool. FINITE s ==> (!t. t SUBSET s ==> FINITE t)`,
   MESON_TAC[FINITE_SUBSET]);;
@@ -2013,6 +2081,11 @@ let IN_COUNT = prove
  (`!m n. m IN pred_set_count n <=> m < n`,
   REWRITE_TAC[pred_set_count_DEF; IN_ELIM_THM]);;
 
+(* HOL4 COUNT_applied (add_applied, above) *)
+let COUNT_applied = prove
+ (`!m n. pred_set_count n m <=> m < n`,
+  ACCEPT_TAC (kit_applied_form IN_COUNT));;
+
 let COUNT_ZERO = prove
  (`pred_set_count 0 = {}`,
   REWRITE_TAC[EXTENSION; IN_COUNT; NOT_IN_EMPTY] THEN ARITH_TAC);;
@@ -2058,6 +2131,15 @@ let COMPL_INTER = prove
 let IN_PREIMAGE = prove
  (`!(f:A->B) s x. x IN PREIMAGE f s <=> f x IN s`,
   REWRITE_TAC[PREIMAGE_DEF; IN_ELIM_THM]);;
+
+(* HOL4 COMPL_applied and PREIMAGE_applied (add_applied, above) *)
+let COMPL_applied = prove
+ (`!(x:A) s. COMPL s x <=> ~(x IN s)`,
+  ACCEPT_TAC (kit_applied_form IN_COMPL));;
+
+let PREIMAGE_applied = prove
+ (`!(f:A->B) s x. PREIMAGE f s x <=> f x IN s`,
+  ACCEPT_TAC (kit_applied_form IN_PREIMAGE));;
 
 (* MAX_SET and SUM_SET *)
 

@@ -642,7 +642,9 @@ let DATAPAUX_SPACE_do_app_frame = prove
                  (data_state_space_fupd (combin_K (sp - op_space_req op (LENGTH xs)))
                     (data_state_safe_for_space_fupd (combin_K safe)
                        (data_state_peak_heap_length_fupd (combin_K peak) s')))))`,
-  DSEMAUX_DO_APP_SWAP_TAC DSEMAUX_DO_APP_DEFS THEN ASM_ARITH_TAC);;
+  DSEMAUX_DO_APP_SWAP_TAC DSEMAUX_DO_APP_DEFS THEN
+  (* the tidy-up of the case tactics (HOL4's) has computed LENGTH [a0] in the goal *)
+  RULE_ASSUM_TAC(REWRITE_RULE[LENGTH]) THEN ASM_ARITH_TAC);;
 
 let DATAPAUX_SPACE_eval_frame2 = prove
  (`!c (A:(C,FFI)data_state) res X ll sm sf pk.

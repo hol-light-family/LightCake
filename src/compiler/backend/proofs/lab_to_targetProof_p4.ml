@@ -2029,18 +2029,7 @@ let LTTP4AUX_compile_SOME = prove
   TOP_CASE_TAC THEN REWRITE_TAC[option_DISTINCT] THEN
   TOP_CASE_TAC THEN TOP_CASE_TAC THEN REWRITE_TAC[option_INJ; PAIR_EQ] THEN STRIP_TAC THEN
   REPEAT(FIRST_X_ASSUM(SUBST_ALL_TAC o SYM o check (fun th -> is_var(rand(concl th))))) THEN
-  W(fun (asl,w) ->
-    let l = find (fun th -> is_eq(concl th) && is_comb(lhand(concl th)) &&
-                  fst(dest_const(fst(strip_comb(lhand(concl th))))) = "get_shmem_info")
-                 (map snd asl) in
-    let q = hd(snd(strip_comb(lhand(concl l)))) in
-    let ab = rand(concl l) in
-    let r = find (fun th -> is_eq(concl th) && is_comb(lhand(concl th)) &&
-                  fst(dest_const(fst(strip_comb(lhand(concl th))))) = "remove_labels")
-                 (map snd asl) in
-    let lb = snd(dest_pair(rand(rand(concl r)))) in
-    let ffis = hd(tl(rev(snd(strip_comb(lhand(concl r)))))) in
-    MAP_EVERY EXISTS_TAC [ffis; q; lb; fst(dest_pair ab); snd(dest_pair ab)]) THEN
+  (* the case tidy-up has instantiated ffis code2 labs new_ffis shmem_infos *)
   ASM_REWRITE_TAC[] THEN SIMP[]);;
 
 let LTTP4AUX_sec_labels_ok_filter_skip = prove

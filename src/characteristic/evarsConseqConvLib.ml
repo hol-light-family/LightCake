@@ -9,8 +9,10 @@
 (* HOL4's algorithms step by step, with HOL4's orders of variables (they    *)
 (* fix the order of the existentials of the new goals): HOL4's free_vars    *)
 (* lists the free variables in reverse order of first occurrence             *)
-(* (evarsConseqConvLib_free_vars), Portable.union inserts in front           *)
-(* (evarsConseqConvLib_union), HOLset.listItems is Term.compare order,       *)
+(* (evarsConseqConvLib_free_vars), Portable.union inserts in front, but      *)
+(* returns the first list as it is when the second is empty (union S [] = S; *)
+(* evarsConseqConvLib_union, in HOL4 mode: item CFUNION, release 017 without *)
+(* that clause), HOLset.listItems is Term.compare order,                     *)
 (* variables by name and then by type (evarsConseqConvLib_sorted_vars);     *)
 (* HOL Light's SIMPLE_CHOOSE is HOL4's (it chooses in the first             *)
 (* hypothesis).  Differences:                                                *)
@@ -62,10 +64,17 @@ let evarsConseqConvLib_free_vars tm =
          | Abs(v,b) -> fv ((v::bvs,b)::rest) acc) in
   fv [[],tm] [];;
 
-let rec evarsConseqConvLib_union l s =
+let rec evarsConseqConvLib_insert_all l s =
   match l with
     [] -> s
-  | a::rst -> evarsConseqConvLib_union rst (if mem a s then s else a::s);;
+  | a::rst -> evarsConseqConvLib_insert_all rst (if mem a s then s else a::s);;
+
+(* HOL4 Portable.union: union [] S = S, union S [] = S, union (a::r) S =     *)
+(* union r (insert a S); release 017 (legacy mode, CFUNION off) lacked the   *)
+(* second clause, so free_varsl listed the free variables of its last term   *)
+(* in reverse                                                                *)
+let evarsConseqConvLib_union l s =
+  if s = [] && kit_hol4 "CFUNION" then l else evarsConseqConvLib_insert_all l s;;
 
 let evarsConseqConvLib_free_varsl tml =
   itlist (fun t acc -> evarsConseqConvLib_union (evarsConseqConvLib_free_vars t) acc) tml [];;

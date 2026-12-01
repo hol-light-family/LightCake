@@ -1180,11 +1180,9 @@ let B2BP2AUX_do_app_FFI_Rerr = prove
   REPEAT (COND_CASES_TAC ORELSE TOP_CASE_TAC) THEN
   REWRITE_TAC[distinctness "result"; injectivity "result"; injectivity "error_result";
               distinctness "error_result"] THEN
-  TRY(STRIP_TAC THEN RVEQ_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[]) THEN FIRST_ASSUM CONTR_TAC) THEN
-  STRIP_TAC THEN RVEQ_TAC THEN
-  MAP_EVERY EXISTS_TAC [`a0':bool`; `a1':num`; `a0'':bool`; `a1:num`; `a1'':byte list`;
-                        `a1''':byte list`; `a:final_event`] THEN
-  ASM_REWRITE_TAC[]);;
+  (* the tidy-up of the case tactics (HOL4's) has proved the FFI case (its existentials  *)
+  (* instantiated) and left each type-error case as ~(Rabort Rtype_error = e) \/ ..     *)
+  MESON_TAC[]);;
 
 let B2BP2AUX_op_Rerr = prove
  (`!op c1 a (s5:(num#C,FFI)bvl_state) e b2 (t0:(C,FFI)bvi_state) t2 E.
