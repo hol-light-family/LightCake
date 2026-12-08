@@ -35,6 +35,8 @@ become OCaml files `src/foo/barLib.ml`. A basis script that mixes CakeML code wi
 about it becomes two files: `bar.ml`, the code part, and `bar_part2.ml`, which loads later
 (mostly after the CF tools), with the proofs.
 
+<a href="https://hol-light.github.io/benchmark-results/"><img src="https://img.shields.io/badge/hol%20light%20benchmark-8A2BE2" alt="Proofs are continuously checked by HOL Light Benchmarks" /></a>
+
 ## The headline theorems
 
 `src/compiler/proofs/compile_correct_statement.ml` is a short file that states the two
