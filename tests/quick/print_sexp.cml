@@ -1,0 +1,4 @@
+val x = 1;
+fun fact n = if n = 0 then 1 else n * fact (n - 1);
+datatype t = A | B int;
+val y = case B x of A => 0 | B n => fact n;

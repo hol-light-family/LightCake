@@ -1,0 +1,6 @@
+### ERROR: parse error
+Parsing failed at line 1
+
+val x = ;
+^^^^
+

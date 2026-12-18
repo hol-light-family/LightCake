@@ -880,7 +880,19 @@ let mlp_find_defs (n:string) : thm list option =
 
 (* Clauses with the patterns 0 and SUC v (an argument of type num) do not  *)
 (* match numerals: such a pair of clauses (the other arguments variables)    *)
-(* becomes f x1 .. m .. xn = if m = 0 then A else B[m - 1/v].               *)
+(* becomes f x1 .. m .. xn = if m = 0 then A else B[m - 1/v].  An argument  *)
+(* of the SUC clause may also be a tuple of variables, as in clos_call's     *)
+(* insert_each p (SUC n) (g1,g2) = ..: B then has the projections FST x,     *)
+(* SND x, .. of the zero clause's variable x for them.                       *)
+
+(* the projections of t for the variables of the tuple pattern pat *)
+let rec mlp_tuple_proj (pat:term) (t:term) =
+  if is_var pat then [t,pat]
+  else if is_pair pat then
+    let a,b = dest_pair pat in
+    mlp_tuple_proj a (mk_icomb(`FST:A#B->A`,t)) @
+    mlp_tuple_proj b (mk_icomb(`SND:A#B->B`,t))
+  else failwith "mlp_numeral_form";;
 
 let mlp_numeral_form th =
   let cls = map (snd o strip_forall) (conjuncts (snd (strip_forall (concl th)))) in
@@ -899,16 +911,19 @@ let mlp_numeral_form th =
   let others = filter (fun (i,_) -> i <> p) (zip (0 -- (length zargs - 1)) zargs) in
   if not (forall (fun (_,a) -> is_var a) others) then failwith "mlp_numeral_form" else
   let v = rand (el p sargs) in
+  if not (is_var v) then failwith "mlp_numeral_form" else
   let m = variant (frees (concl th)) (mk_var("m",`:num`)) in
   let sub = (mk_comb(mk_comb(`(-):num->num->num`,m),`1`),v) ::
-            map (fun (i,a) -> (a, el i sargs)) others in
+            itlist (fun (i,a) acc -> mlp_tuple_proj (el i sargs) a @ acc) others [] in
+  let tuples = exists (fun (i,_) -> not (is_var (el i sargs))) others in
   let rhs_s = vsubst sub (rhs cs) in
   let args = map (fun i -> if i = p then m else el i zargs) (0 -- (length zargs - 1)) in
   let stm = list_mk_forall(args,
               mk_eq(list_mk_comb(f,args),
                     mk_cond(mk_eq(m,`0`),rhs cz,rhs_s))) in
-  prove(stm, REPEAT GEN_TAC THEN STRUCT_CASES_TAC (SPEC m num_CASES) THEN
-             REWRITE_TAC[th; NOT_SUC; SUC_SUB1]);;
+  prove(stm, (if tuples then REWRITE_TAC[FORALL_PAIR_THM] else ALL_TAC) THEN
+             REPEAT GEN_TAC THEN STRUCT_CASES_TAC (SPEC m num_CASES) THEN
+             REWRITE_TAC([th; NOT_SUC; SUC_SUB1] @ (if tuples then [FST; SND] else [])));;
 
 let mlp_prep_thm th =
   let th = if mem "GABS" (mlp_consts_of (concl th))

@@ -477,7 +477,11 @@ compiles HOL4-style `match` expressions.
     src/<CakeML path>/    the CakeML theories, at the paths of the CakeML sources
     src/examples/         four example programs of CakeML's examples/, their statements and
                           the corollaries for semantics_prog
+    src/driver/           bin/lightcake, the compiler as a native command-line program
+                          (evaluation in the logic; see tools/README.md)
     doc/                  conventions, the naming tables, contents
+    Makefile, tools/      the native build of bin/lightcake
+    tests/                tests of bin/lightcake (make test)
 
 ## Credits and licence
 
