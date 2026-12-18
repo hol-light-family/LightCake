@@ -61,7 +61,7 @@ let BAS8AUX_STDIO_forwardFD_INSTREAM_STR_tac : tactic =
 
 (* read_string_aux_imp_spec (HOL4 lines 250-332, [local]): HOL4's script     *)
 (* step by step. HOL4's TL s1 in the xlet postconditions is DROP 1 s1, as in *)
-(* input1_spec_str (TextIOProof p5; see the README); HOL4's s and k          *)
+(* input1_spec_str (TextIOProof p5; see doc/DETAILS.md); HOL4's s and k      *)
 (* with subscript 1 are s1 and k1.                                           *)
 let read_string_aux_imp_spec = prove
  (`!s acc accv p is fs fd.

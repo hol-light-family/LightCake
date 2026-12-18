@@ -24,7 +24,7 @@
 (* inputLineTokens_spec_STR, with HOL4's statements                         *)
 (* and HOL4's tactic scripts step by step with                              *)
 (* the CF tools; each local difference from HOL4's step has a comment at    *)
-(* the step.  Statement change (see the README): HOL4's TL is DROP 1 in     *)
+(* the step.  Statement change (see doc/DETAILS.md): HOL4's TL is DROP 1 in *)
 (* input1_spec_str, inputLineWith_spec_STR and inputLineTokens_spec_STR, as *)
 (* TL [] = [] in HOL4.  Conventions: HOL4's srw_ss has listSimps.LIST_EQ_ss, *)
 (* the kit's opt-in marker LIST_EQ_ss, given in the lists of the steps that *)
@@ -330,7 +330,7 @@ let MAP_MAP_n2w_ORD = prove
 
 (* input1_spec_str (HOL4 lines 5843-5891) *)
 (* HOL4's script step by step.  HOL4 TL; DROP 1 as TL [] = []               *)
-(* in HOL4, see the README (INSTREAM_STR fd is (DROP 1 s) below).            *)
+(* in HOL4, see doc/DETAILS.md (INSTREAM_STR fd is (DROP 1 s) below).        *)
 (* HOL4's rfs is FS, its fs RFS.  HOL4's srw_ss LIST_EQ_ss removes the       *)
 (* existential read' (read ++ h::t = read' ++ t) and gives the buffer the    *)
 (* shape MAP f read ++ [f h] ++ MAP f t that HOL4's                          *)
@@ -1586,7 +1586,7 @@ let gen_inputLine_cons = prove
 
 (* inputLineWith_spec_STR (HOL4 lines 6849-6900); HOL4 [local] *)
 (* HOL4 [local]; HOL4's script step by step.  HOL4 TL; DROP 1               *)
-(* as TL [] = [] in HOL4, see the README (INSTREAM_STR fd is (DROP 1        *)
+(* as TL [] = [] in HOL4, see doc/DETAILS.md (INSTREAM_STR fd is (DROP 1    *)
 (* text) below).                                                             *)
 let inputLineWith_spec_STR = prove
  (CASE_TERM
@@ -1645,7 +1645,7 @@ let _ = cf_save_local_spec "TextIOProof" "inputLineWith_spec_STR" inputLineWith_
 
 (* inputLineTokens_spec_STR (HOL4 lines 6902-6956); HOL4 [local] *)
 (* HOL4 [local]; HOL4's script step by step.  HOL4 TL; DROP 1               *)
-(* as TL [] = [] in HOL4, see the README (INSTREAM_STR fd is (DROP 1        *)
+(* as TL [] = [] in HOL4, see doc/DETAILS.md (INSTREAM_STR fd is (DROP 1    *)
 (* text) below).  HOL4's EVAL_TAC is simplification with the definitions   *)
 (* it evaluates; HOL4's IF_CASES_TAC is COND_CASES_TAC                       *)
 let inputLineTokens_spec_STR = prove

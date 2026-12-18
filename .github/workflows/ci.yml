@@ -1,0 +1,114 @@
+name: CI
+
+# Builds bin/lightcake (make) against a pinned commit of HOL Light.  Loading
+# or checking the port (make.ml, check.ml) takes hours and is not run here.
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+
+# A new push cancels the runs of the previous one.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The HOL Light commit the port is checked with (doc/DETAILS.md: Loading).
+  HOL_LIGHT_REPO: jrh13/hol-light
+  HOL_LIGHT_REF: 18bf208633d206f69a63d7691630ed5ade0626fb
+  # The opam switch target of HOL Light's Makefile: switch-5 creates the
+  # switch with OCaml 5 (5.5.2 at the commit above).
+  HOL_LIGHT_SWITCH: switch-5
+
+jobs:
+  build:
+    name: Build bin/lightcake
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout LightCake
+        uses: actions/checkout@v4
+        with:
+          path: LightCake
+
+      # The opam switch and the build of HOL Light (hol_lib.cmxa) are the slow
+      # part, so the whole HOL Light directory is cached.  The key must change
+      # whenever it would come out different:
+      # - the HOL Light commit (the Makefile's compiler and the opam file
+      #   come with it),
+      # - the week, so that the packages that opam resolves, and the system
+      #   libraries they are built against, are renewed at least weekly.
+      - name: Cache key of HOL Light
+        id: key
+        run: echo "week=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache HOL Light
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: hol-light
+          key: hol-light-${{ runner.os }}-${{ runner.arch }}-${{ env.HOL_LIGHT_SWITCH }}-${{ env.HOL_LIGHT_REF }}-${{ steps.key.outputs.week }}
+
+      - name: Checkout HOL Light
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.HOL_LIGHT_REPO }}
+          ref: ${{ env.HOL_LIGHT_REF }}
+          path: hol-light
+
+      # xdot is a system dependency of HOL Light's opam file. opam does not
+      # install it by itself here (it is not asked in a non-interactive run).
+      - name: Install opam
+        run: sudo apt-get update && sudo apt-get install -y opam xdot
+
+      - name: Initialize opam
+        run: opam init -y --bare --disable-sandboxing
+
+      # The cache has the switch but not the system packages it needs (gmp,
+      # pcre2, ...), so let opam install those.
+      - name: Install system packages of the cached switch
+        if: steps.cache.outputs.cache-hit == 'true'
+        working-directory: hol-light
+        run: opam install -y --deps-only --depext-only .
+
+      - name: Create opam switch (make ${{ env.HOL_LIGHT_SWITCH }})
+        if: steps.cache.outputs.cache-hit != 'true'
+        working-directory: hol-light
+        run: make ${{ env.HOL_LIGHT_SWITCH }}
+
+      # Only what make needs: hol.sh and the native library hol_lib.cmxa (the
+      # default target also builds HOL Light's unit tests).
+      - name: Build HOL Light (hol.sh, hol_lib.cmxa)
+        if: steps.cache.outputs.cache-hit != 'true'
+        working-directory: hol-light
+        run: HOLLIGHT_USE_MODULE=1 opam exec -- make hol.sh hol_lib.cmxa
+
+      # What the rest of the job runs with, and a check that it is the compiler
+      # that HOL Light's Makefile gives the switch (a wrong cache fails here).
+      - name: Show OCaml and HOL Light
+        working-directory: hol-light
+        run: |
+          compiler=$(sed -n "/^${HOL_LIGHT_SWITCH}:/,/^$/p" Makefile | grep -o 'ocaml-base-compiler\.[0-9.]*' | head -n 1)
+          test -n "$compiler" || { echo "no compiler for '${HOL_LIGHT_SWITCH}' in HOL Light's Makefile"; exit 1; }
+          opam exec -- ocamlc -version
+          git log -1 --format='HOL Light %h %cd'
+          test "$(opam exec -- ocamlc -version)" = "${compiler#ocaml-base-compiler.}"
+          test -f hol_lib.cmxa
+
+      - name: Build bin/lightcake
+        working-directory: LightCake
+        run: make HOLLIGHT_DIR="$GITHUB_WORKSPACE/hol-light"
+
+      # Argument errors are reported before the port loads (which takes
+      # minutes): a quick check that the executable runs.
+      - name: Run bin/lightcake
+        working-directory: LightCake
+        run: |
+          status=0
+          bin/lightcake > /dev/null 2> err.txt || status=$?
+          cat err.txt
+          test "$status" = 2 && grep -q "no input file" err.txt
