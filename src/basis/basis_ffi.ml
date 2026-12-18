@@ -297,7 +297,7 @@ let BASP2AUX_keeps_trans = prove
     MAP_EVERY X_GEN_TAC [`fd':num`; `md':mode`; `off'':num`] THEN DISCH_TAC THEN
     USE_THEN "k01" (MP_TAC o SPECL [`fd':num`; `nm:mlstring`; `md':mode`; `off'':num`]) THEN
     ANTS_TAC THENL [ASM_REWRITE_TAC[]; ALL_TAC] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     ALL_TAC] THEN
   DISCH_THEN(X_CHOOSE_THEN `w1:char list` STRIP_ASSUME_TAC) THEN
   EXISTS_TAC `APPEND (w0:char list) w1` THEN
@@ -332,7 +332,7 @@ let BASP2AUX_keeps_read = prove
     CONJ_TAC THENL [ARITH_TAC; ALL_TAC] THEN
     X_GEN_TAC `content':char list` THEN STRIP_TAC THEN
     SUBGOAL_THEN `content':char list = content` SUBST_ALL_TAC THENL
-     [ASM_MESON_TAC[option_INJ]; ALL_TAC] THEN
+     [ASM_SMT_TAC[option_INJ]; ALL_TAC] THEN
     EXISTS_TAC `[]:char list` THEN
     ASM_REWRITE_TAC[APPEND_NIL; LENGTH] THEN ARITH_TAC;
     ALL_TAC] THEN
@@ -361,7 +361,7 @@ let BASP2AUX_keeps_write = prove
     CONJ_TAC THENL [ARITH_TAC; ALL_TAC] THEN
     X_GEN_TAC `content':char list` THEN STRIP_TAC THEN
     SUBGOAL_THEN `content':char list = content` SUBST_ALL_TAC THENL
-     [ASM_MESON_TAC[option_INJ]; ALL_TAC] THEN
+     [ASM_SMT_TAC[option_INJ]; ALL_TAC] THEN
     EXISTS_TAC `TAKE (MIN n strm) (chars:char list)` THEN
     ASM_REWRITE_TAC[option_INJ; TAKE_LENGTH_ID] THEN
     SUBGOAL_THEN `MIN n strm <= LENGTH (chars:char list)` ASSUME_TAC THENL
@@ -374,7 +374,7 @@ let BASP2AUX_keeps_write = prove
   DISCH_THEN SUBST1_TAC THEN EXISTS_TAC `off':num` THEN REWRITE_TAC[LE_REFL] THEN
   X_GEN_TAC `content':char list` THEN STRIP_TAC THEN
   SUBGOAL_THEN `~(UStream nm = ino)` ASSUME_TAC THENL
-   [DISCH_THEN(SUBST_ALL_TAC o SYM) THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [DISCH_THEN(SUBST_ALL_TAC o SYM) THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   EXISTS_TAC `[]:char list` THEN ASM_REWRITE_TAC[APPEND_NIL; LENGTH; ADD_CLAUSES]);;
 
 let BASP2AUX_keeps_openFile = prove
@@ -401,20 +401,20 @@ let BASP2AUX_keeps_ffi_open_in = prove
  (`ffi_open_in conf bytes fs = SOME (FFIreturn bytes' fs1) ==> BASP2AUX_keeps fs fs1`,
   RW[ffi_open_in_def] THEN RFS[option_eq_some] THEN
   REPEAT PAIRARG_TAC THEN RFS[] THEN RVEQ_TAC THEN REWRITE_TAC[BASP2AUX_keeps_refl] THEN
-  ASM_MESON_TAC[BASP2AUX_keeps_openFile]);;
+  ASM_SMT_TAC[BASP2AUX_keeps_openFile]);;
 
 let BASP2AUX_keeps_ffi_open_out = prove
  (`ffi_open_out conf bytes fs = SOME (FFIreturn bytes' fs1) ==> BASP2AUX_keeps fs fs1`,
   RW[ffi_open_out_def] THEN RFS[option_eq_some] THEN
   REPEAT PAIRARG_TAC THEN RFS[] THEN RVEQ_TAC THEN REWRITE_TAC[BASP2AUX_keeps_refl] THEN
-  ASM_MESON_TAC[BASP2AUX_keeps_openFile_truncate]);;
+  ASM_SMT_TAC[BASP2AUX_keeps_openFile_truncate]);;
 
 let BASP2AUX_keeps_ffi_read = prove
  (`ffi_read conf bytes fs = SOME (FFIreturn bytes' fs1) ==> BASP2AUX_keeps fs fs1`,
   RW[ffi_read_def] THEN RFS[option_case_eq; list_case_eq] THEN
   RFS[option_eq_some] THEN
   REPEAT PAIRARG_TAC THEN RFS[] THEN RVEQ_TAC THEN REWRITE_TAC[BASP2AUX_keeps_refl] THEN
-  ASM_MESON_TAC[BASP2AUX_keeps_read]);;
+  ASM_SMT_TAC[BASP2AUX_keeps_read]);;
 
 let BASP2AUX_keeps_ffi_write = prove
  (`ffi_write conf bytes fs = SOME (FFIreturn bytes' fs1) ==> BASP2AUX_keeps fs fs1`,
@@ -427,7 +427,7 @@ let BASP2AUX_keeps_ffi_close = prove
  (`ffi_close conf bytes fs = SOME (FFIreturn bytes' fs1) ==> BASP2AUX_keeps fs fs1`,
   RW[ffi_close_def] THEN RFS[option_eq_some] THEN
   REPEAT PAIRARG_TAC THEN RFS[] THEN RVEQ_TAC THEN REWRITE_TAC[BASP2AUX_keeps_refl] THEN
-  ASM_MESON_TAC[BASP2AUX_keeps_closeFD]);;
+  ASM_SMT_TAC[BASP2AUX_keeps_closeFD]);;
 
 let BASP2AUX_keeps_fs_ffi = prove
  (`ALOOKUP (SND (SND fs_ffi_part)) name = SOME ffi_fun /\
@@ -448,20 +448,20 @@ let BASP2AUX_keeps_extract = prove
      extract_fs_with_numchars no_ext (cls,fs) ls = SOME (cls',fs') ==> BASP2AUX_keeps fs fs'`,
   LIST_INDUCT_TAC THENL
    [REWRITE_TAC[extract_fs_with_numchars_def; option_INJ; PAIR_EQ] THEN
-    MESON_TAC[BASP2AUX_keeps_refl];
+    SMT_TAC[BASP2AUX_keeps_refl];
     ALL_TAC] THEN
   QCASES_ON "h" THEN RENAME1 "IO_event nm" THEN QCASES_ON "nm" THEN
   REWRITE_TAC[extract_fs_with_numchars_def; BASP2AUX_no_ext] THEN
   CAKE_REWRITE_TAC[] THEN REPEAT GEN_TAC THEN
   TOP_CASE_TAC THEN REWRITE_TAC[option_DISTINCT] THENL
-   [COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT] THEN ASM_MESON_TAC[];
+   [COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT] THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   TOP_CASE_TAC THEN REWRITE_TAC[option_DISTINCT] THEN
   TOP_CASE_TAC THEN REWRITE_TAC[option_DISTINCT] THEN
   COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT] THEN DISCH_TAC THEN
   DRULE_ALL BASP2AUX_keeps_fs_ffi THEN DISCH_TAC THEN
   MATCH_MP_TAC BASP2AUX_keeps_trans THEN EXISTS_TAC `a1':IO_fs` THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let extract_fs_with_numchars_keeps_iostreams = prove
  (`!ls cls fs cls' fs' off.
@@ -527,7 +527,7 @@ let BASP2AUX_oracle_extract = prove
      [POP_ASSUM MP_TAC THEN
       REWRITE_TAC[is_basis_ffi_name_def; fs_ffi_part_def; SND; ALOOKUP_THM; IN_INSERT;
                   NOT_IN_EMPTY] THEN
-      MESON_TAC[];
+      SMT_TAC[];
       ALL_TAC] THEN
     RFS[]] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[is_basis_ffi_name_def; IN_INSERT; NOT_IN_EMPTY]) THEN
@@ -558,7 +558,7 @@ let RTC_call_FFI_rel_IMP_basis_events = prove
   DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC (LABEL_TAC "ih")) THEN
   REPEAT DISCH_TAC THEN
   REMOVE_THEN "ih" (MATCH_MP_TAC o REWRITE_RULE[IMP_IMP]) THEN
-  CONJ_TAC THENL [ASM_MESON_TAC[call_FFI_rel_consts]; ALL_TAC] THEN
+  CONJ_TAC THENL [ASM_SMT_TAC[call_FFI_rel_consts]; ALL_TAC] THEN
   POP_ASSUM MP_TAC THEN POP_ASSUM MP_TAC THEN POP_ASSUM MP_TAC THEN
   REWRITE_TAC[call_FFI_rel_def; call_FFI_def] THEN STRIP_TAC THEN
   POP_ASSUM MP_TAC THEN COND_CASES_TAC THEN REWRITE_TAC[injectivity "ffi_result"] THENL
@@ -567,7 +567,7 @@ let RTC_call_FFI_rel_IMP_basis_events = prove
   COND_CASES_TAC THEN REWRITE_TAC[distinctness "ffi_result"; injectivity "ffi_result"] THEN
   DISCH_THEN(SUBST1_TAC o SYM o CONJUNCT1) THEN REPEAT DISCH_TAC THEN
   SIMP[extract_fs_with_numchars_APPEND] THEN
-  MATCH_MP_TAC BASP2AUX_oracle_extract THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC BASP2AUX_oracle_extract THEN ASM_SMT_TAC[]);;
 
 (* the first condition for the previous theorem holds for the init_state ffi *)
 let extract_fs_basis_ffi = prove
@@ -604,7 +604,7 @@ let IOFS_precond = UNDISCH_ALL (prove
     EXISTS_TAC `v:byte list` THEN ASM_REWRITE_TAC[] THEN
     EXISTS_TAC iobuff_loc_num THEN REWRITE_TAC[ml_prog_fetch "iobuff_loc_def"];
     REWRITE_TAC[DISJOINT; EXTENSION; IN_INTER; IN_SING; NOT_IN_EMPTY] THEN
-    MESON_TAC[distinctness "heap_part"]]));;
+    SMT_TAC[distinctness "heap_part"]]));;
 
 let STDIO_precond = UNDISCH_ALL (prove
  (vsubst [iobuff_loc_num, `iobuff_n:num`]
@@ -760,7 +760,7 @@ let whole_prog_spec2_semantics_prog = prove
     MATCH_MP_TAC FFI_part_hprop_STAR THEN DISJ1_TAC THEN
     MATCH_MP_TAC FFI_part_hprop_STAR THEN DISJ1_TAC THEN
     MATCH_MP_TAC FFI_part_hprop_SEP_EXISTS THEN
-    MESON_TAC[IOFS_FFI_part_hprop];
+    SMT_TAC[IOFS_FFI_part_hprop];
     ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
   EXISTS_TAC `ffi_state_io_events (state_ffi (st3:((mlstring)list#IO_fs)state))` THEN
@@ -820,7 +820,7 @@ let whole_prog_spec_semantics_prog = prove
     DISCH_THEN MATCH_MP_TAC THEN
     xsimpl THEN RW[] THEN
     QEXISTS_TAC "fs'" THEN xsimpl;
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 (* Proof: as whole_prog_spec2_semantics_prog, with call_main_thm2_ffidiv  *)
 let whole_prog_spec_semantics_prog_ffidiv = prove
@@ -851,7 +851,7 @@ let whole_prog_spec_semantics_prog_ffidiv = prove
   ANTS_TAC THENL [ASM_REWRITE_TAC[]; STRIP_TAC] THEN
   SUBGOAL_THEN `n:mlstring = n' /\ c:byte list = c' /\ b:byte list = b'` STRIP_ASSUME_TAC THENL
    [QPAT_X_ASSUM "(_ STAR set_sep_cond _) h3" MP_TAC THEN REWRITE_TAC[cond_STAR] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     ALL_TAC] THEN
   REPEAT(FIRST_X_ASSUM(SUBST_ALL_TAC o check (fun th -> is_var (lhs (concl th)) &&
            mem (fst (dest_var (lhs (concl th)))) ["n"; "c"; "b"]))) THEN
@@ -1005,7 +1005,7 @@ let oracle_parts_div = prove
   RFS[mk_ffi_next_def; option_eq_some; runtimeFFI_decode_encode;
       ffi_exit_def] THEN
   TRY (QCASES_ON "x" THEN GVS[] THEN
-       ASM_MESON_TAC[cl_ffi_no_ffi_div; fs_ffi_no_ffi_div] THEN NO_TAC) THEN
+       ASM_SMT_TAC[cl_ffi_no_ffi_div; fs_ffi_no_ffi_div] THEN NO_TAC) THEN
   (* the exit case *)
   SIMP[basis_ffi_oracle_def; ffi_exit_def]);;
 
@@ -1018,7 +1018,7 @@ let BASP2AUX_mk_ffi_next_SOME = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[mk_ffi_next_def; option_eq_some] THEN
   REWRITE_TAC[case_eq "cf_ffi_result"] THEN
   REWRITE_TAC[option_INJ; injectivity "cf_ffi_result"; distinctness "cf_ffi_result"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let BASP2AUX_parts_length = prove
  (`!ns u m conf bytes s new_bytes w.
@@ -1054,7 +1054,7 @@ let BASP2AUX_parts_ok_basis_ffi = prove
     REPEAT STRIP_TAC THEN MATCH_MP_TAC oracle_parts_div THEN
     ASM_REWRITE_TAC[] THEN SIMP[basis_ffi_def];
     REPEAT GEN_TAC THEN STRIP_TAC THEN CONJ_TAC THENL
-     [ASM_MESON_TAC[BASP2AUX_parts_length];
+     [ASM_SMT_TAC[BASP2AUX_parts_length];
       MATCH_MP_TAC oracle_parts THEN ASM_REWRITE_TAC[] THEN SIMP[basis_ffi_def]]]);;
 
 (* HOL4: val _ = translation_extends "TextIOProg"; val st_f, the state      *)
@@ -1150,7 +1150,7 @@ let IMP_STDIO_general = prove
   CONJ_TAC THENL
    [SUBGOAL_THEN `parts_ok (state_ffi (res_st:((mlstring)list#IO_fs)state))
                            (basis_proj1,basis_proj2)` ASSUME_TAC THENL
-     [MATCH_MP_TAC BASP2AUX_parts_ok_basis_ffi THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+     [MATCH_MP_TAC BASP2AUX_parts_ok_basis_ffi THEN ASM_SMT_TAC[]; ALL_TAC] THEN
     REWRITE_TAC[st2heap_def; ffi2heap_def] THEN ASM_REWRITE_TAC[] THEN
     REWRITE_TAC[store2heap_def; store2heap_aux_def] THEN
     REWRITE_TAC[UNION_SUBSET; SING_SUBSET; IN_UNION; IN_INSERT; IN_ELIM_THM] THEN
@@ -1158,7 +1158,7 @@ let IMP_STDIO_general = prove
     CONJ_TAC THENL
      [ALL_TAC;
       MATCH_MP_TAC SUBSET_TRANS THEN EXISTS_TAC `store2heap_aux 2 rest` THEN
-      ASM_REWRITE_TAC[] THEN REWRITE_TAC[SUBSET; IN_INSERT; IN_UNION] THEN MESON_TAC[]] THEN
+      ASM_REWRITE_TAC[] THEN REWRITE_TAC[SUBSET; IN_INSERT; IN_UNION] THEN SMT_TAC[]] THEN
     CONJ_TAC THEN REPEAT DISJ2_TAC THENL
      [MAP_EVERY EXISTS_TAC [`clFFI_encode cl`; `mk_ffi_next cl_ffi_part`;
                             `MAP FST (SND (SND cl_ffi_part))`; `[]:(io_event)list`];
@@ -1182,7 +1182,7 @@ let IMP_STDIO_general = prove
       SIMP[cl_ffi_part_def; fs_ffi_part_def]];
     ASM_REWRITE_TAC[];
     REWRITE_TAC[IN_DISJOINT; IN_UNION; IN_SING] THEN STRIP_TAC THEN
-    ASM_MESON_TAC[SUBSET; FFI_part_NOT_IN_store2heap_aux; store2heap_aux_IN_bound;
+    ASM_SMT_TAC[SUBSET; FFI_part_NOT_IN_store2heap_aux; store2heap_aux_IN_bound;
                   ARITH_RULE `~(1 >= 2)`]]);;
 
 let IMP_STDIO = prove
@@ -1219,7 +1219,7 @@ let IMP_STDIO_RUNTIME = prove
   CONJ_TAC THENL
    [SUBGOAL_THEN `parts_ok (state_ffi (res_st:((mlstring)list#IO_fs)state))
                            (basis_proj1,basis_proj2)` ASSUME_TAC THENL
-     [MATCH_MP_TAC BASP2AUX_parts_ok_basis_ffi THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+     [MATCH_MP_TAC BASP2AUX_parts_ok_basis_ffi THEN ASM_SMT_TAC[]; ALL_TAC] THEN
     REWRITE_TAC[st2heap_def; ffi2heap_def] THEN ASM_REWRITE_TAC[] THEN
     REWRITE_TAC[store2heap_def; store2heap_aux_def] THEN
     REWRITE_TAC[UNION_SUBSET; SING_SUBSET; IN_UNION; IN_INSERT; IN_ELIM_THM] THEN

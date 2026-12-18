@@ -20,7 +20,7 @@ let clos_fvsProof_LENGTH_remove_fvs = prove
 
 let remove_fvs_SING = prove
  (`!x. ?y. remove_fvs fvs [x] = [y]`,
-  REWRITE_TAC[CONJUNCT1 remove_fvs_sing_eq; CONS_11] THEN MESON_TAC[]);;
+  REWRITE_TAC[CONJUNCT1 remove_fvs_sing_eq; CONS_11] THEN SMT_TAC[]);;
 
 let HD_remove_fvs_SING = prove
  (`!x. [HD (remove_fvs fvs [x])] = remove_fvs fvs [x]`,
@@ -158,7 +158,7 @@ let clos_fvsProof_v_rel_IMP_v_to_bytes_lemma = prove
 
 let clos_fvsProof_v_rel_IMP_v_to_bytes = prove
  (`clos_fvsProof_v_rel x y ==> clos_v_to_bytes y = clos_v_to_bytes x`,
-  MESON_TAC[clos_simple_val_rel_v_to_bytes; CLOSP1AUX_fvs_simple_val_rel]);;
+  SMT_TAC[clos_simple_val_rel_v_to_bytes; CLOSP1AUX_fvs_simple_val_rel]);;
 
 let clos_fvsProof_v_rel_IMP_v_to_words_lemma = prove
  (`!x y.
@@ -171,7 +171,7 @@ let clos_fvsProof_v_rel_IMP_v_to_words_lemma = prove
 
 let clos_fvsProof_v_rel_IMP_v_to_words = prove
  (`clos_fvsProof_v_rel x y ==> clos_v_to_words y = clos_v_to_words x`,
-  MESON_TAC[clos_simple_val_rel_v_to_words; CLOSP1AUX_fvs_simple_val_rel]);;
+  SMT_TAC[clos_simple_val_rel_v_to_words; CLOSP1AUX_fvs_simple_val_rel]);;
 
 (* HOL4: lookup_vars_lemma *)
 let clos_fvsProof_lookup_vars_lemma = prove
@@ -360,7 +360,7 @@ let CLOSP1AUX_fvs_flookup_rel = prove
      clos_fvsProof_state_rel s1 s2 ==>
      OPTREL clos_fvsProof_ref_rel (FLOOKUP (clos_state_refs s1) n)
                                   (FLOOKUP (clos_state_refs s2) n)`,
-  MESON_TAC[clos_fvsProof_state_rel_opt_rel_refs]);;
+  SMT_TAC[clos_fvsProof_state_rel_opt_rel_refs]);;
 
 (* local helpers for the forcing of thunks *)
 let CLOSP1AUX_dest_thunk_NotThunk = prove
@@ -371,7 +371,7 @@ let CLOSP1AUX_dest_thunk_NotThunk = prove
   REWRITE_TAC[clos_dest_thunk_def; CONS_11] THEN
   CASES_ON `h:clos_v` THEN REWRITE_TAC[clos_dest_thunk_def; injectivity "clos_v";
                                       distinctness "clos_v"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 let CLOSP1AUX_fvs_dest_thunk_rel = prove
  (CASE_TERM `!(s:(C,FFI)clos_state) t xs ys.
      clos_fvsProof_state_rel s t /\ ALL2 clos_fvsProof_v_rel xs ys ==>
@@ -394,7 +394,7 @@ let CLOSP1AUX_fvs_dest_thunk_rel = prove
 let CLOSP1AUX_dest_thunk_IsThunk = prove
  (`!xs refs m v. clos_dest_thunk xs refs = clos_IsThunk m v ==>
                  ?b ptr. xs = [clos_RefPtr b ptr]`,
-  MESON_TAC[CLOSP1AUX_dest_thunk_NotThunk; distinctness "clos_dest_thunk_ret"]);;
+  SMT_TAC[CLOSP1AUX_dest_thunk_NotThunk; distinctness "clos_dest_thunk_ret"]);;
 
 (* HOL4: rel_update_thunk [local] *)
 let clos_fvsProof_rel_update_thunk = prove
@@ -530,7 +530,7 @@ let evaluate_remove_fvs = prove
       DRULE (GEN_ALL clos_fvsProof_do_install_lemma) THEN DISCH_THEN DRULE THEN
       SIMP[] THEN STRIP_TAC THEN FS[clos_fvsProof_code_rel_def] THEN RVEQ_TAC THEN
       TRY ih_tac THEN SIMP[] THEN MATCH_MP_TAC LIST_REL_LAST THEN
-      IMP_RES_TAC clos_evaluate_IMP_LENGTH THEN ASM_MESON_TAC[LENGTH_EQ_NIL];
+      IMP_RES_TAC clos_evaluate_IMP_LENGTH THEN ASM_SMT_TAC[LENGTH_EQ_NIL];
       ALL_TAC] THEN
     ASM_CASES_TAC `op = clos_ThunkOp ForceThunk` THENL
      [src_tac THEN DRULE CLOSP1AUX_fvs_dest_thunk_rel THEN DISCH_THEN DRULE THEN
@@ -667,7 +667,7 @@ let CLOSP1AUX_IS_NONE_EQ = prove
 
 let CLOSP1AUX_LENGTH_remove_fvs_let = prove
  (`!m fvs fns. LENGTH (remove_fvs_let m fvs fns) = LENGTH fns`,
-  MESON_TAC[CLOSP1AUX_rfs_code_locs]);;
+  SMT_TAC[CLOSP1AUX_rfs_code_locs]);;
 
 (* a local helper: is a term an application of the constant name *)
 let CLOSP1AUX_is_app name tm =
@@ -697,7 +697,7 @@ let CLOSP1AUX_rfs_fv = prove
 
 let fv_max_remove_fvs = prove
  (`!fvs xs. every_Fn_vs_NONE xs ==> (!v. clos_fv v (remove_fvs fvs xs) ==> v < fvs)`,
-  REWRITE_TAC[CLOSP1AUX_remove_fvs_list] THEN MESON_TAC[CLOSP1AUX_rfs_fv]);;
+  REWRITE_TAC[CLOSP1AUX_remove_fvs_list] THEN SMT_TAC[CLOSP1AUX_rfs_fv]);;
 
 let CLOSP1AUX_rfs_every_Fn = prove
  (`(!fvs e. (every_Fn_SOME [remove_fvs_sing fvs e] <=> every_Fn_SOME [e]) /\

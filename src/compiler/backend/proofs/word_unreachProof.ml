@@ -170,7 +170,7 @@ let lookup_copy_vars = prove
   SPEC_TAC(`h:num#num`,`h:num#num`) THEN REWRITE_TAC[FORALL_PAIR_THM] THEN
   REWRITE_TAC[ALOOKUP_DEF; word_unreachProof_copy_vars_def; lookup_insert] THEN
   REPEAT GEN_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[option_INJ] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4 [local] *)
 
@@ -179,13 +179,13 @@ let get_vars_IS_SOME_lookup = prove
      (?ws. wl_get_vars xs s = SOME ws) <=>
      ALL (\x. IS_SOME (lookup x (wl_state_locals s))) xs`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[wl_get_vars_def; ALL; option_INJ] THENL
-   [MESON_TAC[]; ALL_TAC] THEN
+   [SMT_TAC[]; ALL_TAC] THEN
   GEN_TAC THEN REWRITE_TAC[wl_get_var_def] THEN
   CASES_ON `lookup h (wl_state_locals (s:(A,C,FFI)wl_state))` THEN
   CAKE_REWRITE_TAC[IS_SOME_DEF] THEN REWRITE_TAC[option_DISTINCT] THEN
   FIRST_X_ASSUM(fun th -> if is_forall (concl th) then REWRITE_TAC[GSYM th] else NO_TAC) THEN
   CASES_ON `wl_get_vars t (s:(A,C,FFI)wl_state)` THEN
-  CAKE_REWRITE_TAC[] THEN REWRITE_TAC[option_DISTINCT; option_INJ] THEN MESON_TAC[]);;
+  CAKE_REWRITE_TAC[] THEN REWRITE_TAC[option_DISTINCT; option_INJ] THEN SMT_TAC[]);;
 
 let IMP_EVERY_MAP_SND_anub = prove
  (`!xs acc (p:B->bool).
@@ -222,7 +222,7 @@ let WPROOF1AUX_WU_copy_vars_l2 = prove
                                       (L:(A)spt)))` THEN
     CASES_ON `lookup y (word_unreachProof_copy_vars (l1:(num#num)list) L (L:(A)spt))` THEN
     REWRITE_TAC[IS_SOME_DEF; THE_DEF] THEN
-    MATCH_MP_TAC lookup_copy_vars THEN ASM_MESON_TAC[]]);;
+    MATCH_MP_TAC lookup_copy_vars THEN ASM_SMT_TAC[]]);;
 
 let WPROOF1AUX_WU_merge_moves_reads = prove
  (`!l1 l2 (L:(A)spt).
@@ -282,13 +282,13 @@ let merge_moves_Skip = prove
   REWRITE_TAC[WPROOF1AUX_WU_eval_clause "wl_Seq"; evaluate_Move] THEN
   ASM_CASES_TAC `ALL_DISTINCT (MAP FST (l1:(num#num)list))` THEN
   ASM_REWRITE_TAC[pair_CASE; option_DISTINCT; PAIR_EQ] THENL
-   [ALL_TAC; MESON_TAC[]] THEN
+   [ALL_TAC; SMT_TAC[]] THEN
   CASES_ON `wl_get_vars (MAP SND (l1:(num#num)list)) (s:(A,C,FFI)wl_state)` THEN
-  CAKE_REWRITE_TAC[] THEN REWRITE_TAC[pair_CASE; PAIR_EQ] THENL [MESON_TAC[]; ALL_TAC] THEN
+  CAKE_REWRITE_TAC[] THEN REWRITE_TAC[pair_CASE; PAIR_EQ] THENL [SMT_TAC[]; ALL_TAC] THEN
   ASM_CASES_TAC `ALL_DISTINCT (MAP FST (l2:(num#num)list))` THEN
-  ASM_REWRITE_TAC[PAIR_EQ] THENL [ALL_TAC; MESON_TAC[]] THEN
+  ASM_REWRITE_TAC[PAIR_EQ] THENL [ALL_TAC; SMT_TAC[]] THEN
   WPROOF1AUX_WU_CASES_HEAD_TAC "wl_get_vars" THEN REWRITE_TAC[PAIR_EQ] THENL
-   [MESON_TAC[]; ALL_TAC] THEN
+   [SMT_TAC[]; ALL_TAC] THEN
   STRIP_TAC THEN RVEQ_TAC THEN REWRITE_TAC[ALL_DISTINCT_merge_moves] THEN
   SUBGOAL_THEN
    `ALL (\x. IS_SOME (lookup x (wl_state_locals (s:(A,C,FFI)wl_state))))
@@ -299,7 +299,7 @@ let merge_moves_Skip = prove
    STRIP_ASSUME_TAC THENL
    [CONJ_TAC THENL
      [MP_TAC(ISPECL [`MAP SND (l1:(num#num)list)`; `s:(A,C,FFI)wl_state`]
-                    get_vars_IS_SOME_lookup) THEN ASM_MESON_TAC[];
+                    get_vars_IS_SOME_lookup) THEN ASM_SMT_TAC[];
       MP_TAC(ISPECL [`MAP SND (l2:(num#num)list)`;
                      `wl_state_locals_fupd (combin_K (word_unreachProof_copy_vars l1
                         (wl_state_locals s) (wl_state_locals s))) (s:(A,C,FFI)wl_state)`]
@@ -344,7 +344,7 @@ let WPROOF1AUX_WU_dest_Seq_Move = prove
   GEN_TAC THEN CASES_ON `p:(A)wl_prog` THEN REWRITE_TAC[dest_Seq_Move_def] THEN
   CAKE_REWRITE_TAC[] THEN TRY(CASES_ON `a0:(A)wl_prog` THEN
                               REWRITE_TAC[dest_Seq_Move_def] THEN CAKE_REWRITE_TAC[]) THEN
-  REWRITE_TAC[option_INJ; option_DISTINCT; PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[option_INJ; option_DISTINCT; PAIR_EQ] THEN SMT_TAC[]);;
 
 let WPROOF1AUX_WU_seq_not_none = prove
  (`!p1 p2 (s:(A,C,FFI)wl_state).
@@ -372,7 +372,7 @@ let evaluate_SimpSeq = prove
    wl_evaluate (SimpSeq p1 p2,s) = (res,s1)`,
   REWRITE_TAC[SimpSeq_def; LET_DEF; LET_END_DEF] THEN
   COND_CASES_TAC THENL
-   [ASM_REWRITE_TAC[word_unreachProof_evaluate_Seq_Skip] THEN MESON_TAC[]; ALL_TAC] THEN
+   [ASM_REWRITE_TAC[word_unreachProof_evaluate_Seq_Skip] THEN SMT_TAC[]; ALL_TAC] THEN
   CASES_ON `p1:(A)wl_prog` THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[word_unreachProof_evaluate_Skip_Seq] THEN
   TRY(STRIP_TAC THEN ASM_REWRITE_TAC[] THEN NO_TAC) THEN
@@ -426,13 +426,13 @@ let evaluate_Loop_body_eq = prove
       wl_evaluate (wl_Loop names p1 exit_names, s) = (res, s1) /\
       ~(res = SOME wl_Error) ==>
       wl_evaluate (wl_Loop names p2 exit_names, s) = (res, s1)`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC num_WF THEN X_GEN_TAC `n:num` THEN DISCH_TAC THEN
   MAP_EVERY X_GEN_TAC [`s:(A,C,FFI)wl_state`; `res:((A)wl_result)option`;
                        `s1:(A,C,FFI)wl_state`] THEN
   DISCH_TAC THEN ONCE_REWRITE_TAC[WPROOF1AUX_WU_eval_clause "wl_Loop"] THEN
   CASES_ON `wl_cut_state (names,LN) (s:(A,C,FFI)wl_state)` THEN CAKE_REWRITE_TAC[] THEN
-  REWRITE_TAC[PAIR_EQ] THENL [MESON_TAC[]; ALL_TAC] THEN
+  REWRITE_TAC[PAIR_EQ] THENL [SMT_TAC[]; ALL_TAC] THEN
   MP_TAC(ISPEC `wl_evaluate (p1:(A)wl_prog,a:(A,C,FFI)wl_state)` PAIR_SURJECTIVE) THEN
   DISCH_THEN(X_CHOOSE_THEN `r:((A)wl_result)option` (X_CHOOSE_THEN `t:(A,C,FFI)wl_state`
     ASSUME_TAC)) THEN
@@ -443,7 +443,7 @@ let evaluate_Loop_body_eq = prove
     SIMP[wl_cont_loop_def; wl_exit_loop_def; PAIR_EQ] THEN ASM_MESON_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `wl_evaluate (p2:(A)wl_prog,a:(A,C,FFI)wl_state) = (r,t)` SUBST1_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   REWRITE_TAC[pair_CASE] THEN
   FIRST_X_ASSUM(MP_TAC o check (fun th -> is_eq (concl th) && is_cond (lhs (concl th)))) THEN
   COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
@@ -467,7 +467,7 @@ let evaluate_Loop_body_eq = prove
 let WPROOF1AUX_WU_SKIP_TAC : tactic =
   REPEAT GEN_TAC THEN
   REWRITE_TAC[word_unreach_Seq_assoc_right_def; word_unreachProof_evaluate_Skip_Seq] THEN
-  MESON_TAC[];;
+  SMT_TAC[];;
 
 let WPROOF1AUX_WU_SEQ_TAC : tactic =
   MAP_EVERY X_GEN_TAC [`q1:(A)wl_prog`; `q2:(A)wl_prog`; `acc:(A)wl_prog`] THEN
@@ -500,7 +500,7 @@ let WPROOF1AUX_WU_seq_not_error = prove
   DISCH_THEN(X_CHOOSE_THEN `r:((A)wl_result)option` (X_CHOOSE_THEN `t:(A,C,FFI)wl_state`
     SUBST1_TAC)) THEN
   REWRITE_TAC[pair_CASE; FST] THEN COND_CASES_TAC THEN
-  ASM_REWRITE_TAC[option_DISTINCT; PAIR_EQ] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[option_DISTINCT; PAIR_EQ] THEN SMT_TAC[]);;
 
 let WPROOF1AUX_WU_ih_use = prove
  (`!q q'.
@@ -528,7 +528,7 @@ let WPROOF1AUX_WU_SIMPSEQ_CONG_TAC : tactic =
     (ASSUME_TAC(MATCH_MP WPROOF1AUX_WU_seq_not_error (CONJ th
        (ASSUME `~(res = SOME (wl_Error:(A)wl_result))`))) THEN
      MP_TAC th) else NO_TAC) THEN
-  MATCH_MP_TAC(MESON[] `(a:B) = b ==> b = c ==> a = c`) THEN
+  MATCH_MP_TAC(SMT[] `(a:B) = b ==> b = c ==> a = c`) THEN
   MATCH_MP_TAC WPROOF1AUX_WU_seq_cong;;
 
 let WPROOF1AUX_WU_IF_TAC : tactic =
@@ -635,10 +635,10 @@ let WPROOF1AUX_WU_CALL_NONE_TAC : tactic =
   REPEAT GEN_TAC THEN REWRITE_TAC[word_unreach_Seq_assoc_right_def] THEN CAKE_REWRITE_TAC[] THEN
   DISCH_TAC THEN DISCH_TAC THEN
   FIRST_X_ASSUM(MP_TAC o check WPROOF1AUX_WU_is_eval_eq) THEN
-  MATCH_MP_TAC(MESON[] `(a:B) = b ==> a = c ==> b = c`) THEN
+  MATCH_MP_TAC(SMT[] `(a:B) = b ==> a = c ==> b = c`) THEN
   MATCH_MP_TAC WPROOF1AUX_WU_seq_not_none THEN
   ONCE_REWRITE_TAC[WPROOF1AUX_WU_eval_clause "wl_Call"] THEN SIMP[] THEN
-  REPEAT (TOP_CASE_TAC THEN SIMP[]) THEN ASM_MESON_TAC[WPROOF1AUX_WU_bfr];;
+  REPEAT (TOP_CASE_TAC THEN SIMP[]) THEN ASM_SMT_TAC[WPROOF1AUX_WU_bfr];;
 
 
 let WPROOF1AUX_WU_CALL_SOME_TAC : tactic =

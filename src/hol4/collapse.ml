@@ -47,13 +47,13 @@ let walkstar_unchanged = prove
 let collapse_idempotent = prove
  (`!s:(num,A term_term)fmap. wfs s ==> idempotent (collapse s)`,
   SIMP_TAC[idempotent_def; collapse_APPLY_eq_walkstar] THEN
-  MESON_TAC[walkstar_idempotent]);;
+  SMT_TAC[walkstar_idempotent]);;
 
 let idempotent_collapse = prove
  (`!s:(num,A term_term)fmap. idempotent s /\ noids s ==> collapse s = s`,
   GEN_TAC THEN DISCH_TAC THEN
   SUBGOAL_THEN `wfs (s:(num,A term_term)fmap)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[wfs_idempotent]; ALL_TAC] THEN
+   [ASM_SMT_TAC[wfs_idempotent]; ALL_TAC] THEN
   MP_TAC(REWRITE_RULE[idempotent_rangevars]
     (ASSUME `idempotent (s:(num,A term_term)fmap) /\ noids s`)) THEN DISCH_TAC THEN
   REWRITE_TAC[GSYM fmap_EQ_THM] THEN
@@ -67,7 +67,7 @@ let idempotent_collapse = prove
   REWRITE_TAC[option_CASE] THEN
   FIRST_ASSUM(MATCH_MP_TAC o MATCH_MP walkstar_unchanged) THEN
   UNDISCH_TAC `DISJOINT (FDOM (s:(num,A term_term)fmap)) (rangevars s)` THEN
-  REWRITE_TAC[LUNIFAUX_IN_rangevars; IN_DISJOINT] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[LUNIFAUX_IN_rangevars; IN_DISJOINT] THEN ASM_SMT_TAC[]);;
 
 let walkstar_eq_idem_APPLY = prove
  (`!s:(num,A term_term)fmap.
@@ -80,7 +80,7 @@ let walkstar_eq_idem_APPLY = prove
     ASM_SIMP_TAC[collapse_APPLY_eq_walkstar];
     DISCH_TAC THEN REWRITE_TAC[idempotent_def] THEN
     FIRST_X_ASSUM(SUBST1_TAC o SYM) THEN
-    ASM_MESON_TAC[walkstar_idempotent]]);;
+    ASM_SMT_TAC[walkstar_idempotent]]);;
 
 let subst_APPLY_walkstar = prove
  (`!s:(num,A term_term)fmap.
@@ -101,8 +101,8 @@ let collapse_noids = prove
   ASM_SIMP_TAC[walkstar_thm] THEN
   CASES_ON `vwalk (s:(num,A term_term)fmap) v` THEN
   REWRITE_TAC[term_term_CASE; term_term_distinct; term_term_11] THEN
-  ASM_MESON_TAC[vwalk_to_var]);;
+  ASM_SMT_TAC[vwalk_to_var]);;
 
 let wfs_collapse = prove
  (`!s:(num,A term_term)fmap. wfs s ==> wfs (collapse s)`,
-  MESON_TAC[collapse_idempotent; collapse_noids; wfs_idempotent]);;
+  SMT_TAC[collapse_idempotent; collapse_noids; wfs_idempotent]);;

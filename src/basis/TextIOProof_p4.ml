@@ -80,7 +80,7 @@ let isPREFIX_dropUntilIncl_LENGTH_FILTER = prove
    [DISCH_TAC THEN DISCH_THEN SUBST1_TAC THEN
     DISCH_THEN(MP_TAC o MATCH_MP LENGTH_isPREFIX) THEN
     SUBGOAL_THEN `~(FILTER P (bs:A list) = [])` (fun th -> SIMP[LENGTH_TL; th]) THENL
-     [ASM_MESON_TAC[LENGTH; LT_REFL]; ASM_ARITH_TAC];
+     [ASM_SMT_TAC[LENGTH; LT_REFL]; ASM_ARITH_TAC];
     DISCH_TAC THEN DISCH_THEN SUBST1_TAC THEN
     SIMP[isPREFIX_NILR; LENGTH]]);;
 
@@ -88,7 +88,7 @@ let isPREFIX_EQ_LENGTH = prove
  (`!ls rs. (LENGTH ls = LENGTH rs /\ ls <<= rs) <=> ls = (rs:A list)`,
   LIST_INDUCT_TAC THEN GEN_TAC THEN QCASES_ON "rs" THEN
   SIMP[LENGTH; isPREFIX_THM; NOT_SUC; SUC_INJ; CONS_11; IS_PREFIX_REFL; NOT_CONS_NIL] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let BAS6PAUX_takeUntil_dropUntil = prove
  (`!P (l:A list). APPEND (takeUntil P l) (dropUntil P l) = l`,
@@ -111,7 +111,7 @@ let BAS6PAUX_NULL_LAST_FIELDS = prove
     ASM_REWRITE_TAC[LAST; NULL_EQ] THEN
     MP_TAC(ISPECL [`CHR 0`; `ls:char list`] MEM_LAST_NOT_NIL) THEN
     ASM_REWRITE_TAC[] THEN UNDISCH_TAC `~EX (P:char->bool) ls` THEN
-    REWRITE_TAC[GSYM EX_MEM] THEN MESON_TAC[]] THEN
+    REWRITE_TAC[GSYM EX_MEM] THEN SMT_TAC[]] THEN
   REWRITE_TAC[LAST; FIELDS_NEQ_NIL] THEN
   FIRST_ASSUM(X_CHOOSE_THEN `x:char` (X_CHOOSE_THEN `r:char list` STRIP_ASSUME_TAC) o
     MATCH_MP BAS6PAUX_dropUntil_CONS) THEN
@@ -128,11 +128,11 @@ let BAS6PAUX_NULL_LAST_FIELDS = prove
 
 let NULL_LAST_FIELDS_IMPL_P_LAST = prove
  (`!ls. ~(ls = []) ==> (NULL (LAST (FIELDS P ls)) ==> P (LAST ls))`,
-  MESON_TAC[BAS6PAUX_NULL_LAST_FIELDS]);;
+  SMT_TAC[BAS6PAUX_NULL_LAST_FIELDS]);;
 
 let P_LAST_IMPL_NULL_LAST_FIELDS = prove
  (`!ls. ~(ls = []) ==> (P (LAST ls) ==> NULL (LAST (FIELDS P ls)))`,
-  MESON_TAC[BAS6PAUX_NULL_LAST_FIELDS]);;
+  SMT_TAC[BAS6PAUX_NULL_LAST_FIELDS]);;
 
 let NULL_LAST_FIELDS_THM = prove
  (`!P ls. ~(ls = []) ==> (P (LAST ls) <=> NULL (LAST (FIELDS P ls)))`,
@@ -144,7 +144,7 @@ let EXISTS_dropUntilIncl_right = prove
   REWRITE_TAC[dropUntilIncl_def] THEN
   GEN_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[EX] THEN
   ASM_CASES_TAC `t:A list = []` THEN ASM_REWRITE_TAC[LAST; EX] THENL
-   [MESON_TAC[]; ALL_TAC] THEN
+   [SMT_TAC[]; ALL_TAC] THEN
   REWRITE_TAC[dropUntil_def] THEN COND_CASES_TAC THEN
   ASM_REWRITE_TAC[BAS6PAUX_DROP1_CONS] THEN ASM_MESON_TAC[]);;
 
@@ -154,35 +154,35 @@ let EXISTS_dropUntilIncl_left = prove
   GEN_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[EX; NOT_CONS_NIL] THEN
   REWRITE_TAC[dropUntil_def] THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
   ASM_CASES_TAC `t:A list = []` THEN ASM_REWRITE_TAC[dropUntil_def; DROP_DEF] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let NOT_EXISTS_FRONT = prove
  (`!ls. EX P ls /\ ~EX P (BUTLAST ls) ==> P (LAST (ls:A list))`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[EX; LAST; BUTLAST] THEN
   COND_CASES_TAC THEN ASM_REWRITE_TAC[EX] THEN
-  REWRITE_TAC[DE_MORGAN_THM] THEN REPEAT STRIP_TAC THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[DE_MORGAN_THM] THEN REPEAT STRIP_TAC THEN ASM_SMT_TAC[]);;
 
 let EXISTS_FRONT_dropUntilIncl_neq_nil = prove
  (`!ls. ~(ls = []) /\ EX P (BUTLAST ls) ==> ~(dropUntilIncl P (ls:A list) = [])`,
   REWRITE_TAC[dropUntilIncl_def] THEN LIST_INDUCT_TAC THEN REWRITE_TAC[NOT_CONS_NIL] THEN
   ASM_CASES_TAC `t:A list = []` THEN ASM_REWRITE_TAC[BUTLAST; EX] THEN
   REWRITE_TAC[dropUntil_def] THEN COND_CASES_TAC THEN
-  ASM_REWRITE_TAC[BAS6PAUX_DROP1_CONS] THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[BAS6PAUX_DROP1_CONS] THEN ASM_SMT_TAC[]);;
 
 let NOT_EXISTS_FRONT_dropUntilIncl_eq_nil = prove
  (`!ls. ~(ls = []) /\ ~EX P (BUTLAST ls) ==> dropUntilIncl P (ls:A list) = []`,
   REWRITE_TAC[dropUntilIncl_def] THEN LIST_INDUCT_TAC THEN REWRITE_TAC[NOT_CONS_NIL] THEN
   ASM_CASES_TAC `t:A list = []` THEN ASM_REWRITE_TAC[BUTLAST; EX; DE_MORGAN_THM] THEN
   REWRITE_TAC[dropUntil_def] THEN COND_CASES_TAC THEN
-  ASM_REWRITE_TAC[BAS6PAUX_DROP1_CONS; dropUntil_def; DROP_DEF] THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[BAS6PAUX_DROP1_CONS; dropUntil_def; DROP_DEF] THEN ASM_SMT_TAC[]);;
 
 let NOT_EXISTS_FRONT_takeUntil_eq_FRONT = prove
  (`!ls. EX P ls /\ ~EX P (BUTLAST ls) ==> takeUntil P (ls:A list) = BUTLAST ls`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[EX] THEN
   ASM_CASES_TAC `t:A list = []` THEN ASM_REWRITE_TAC[BUTLAST; EX; takeUntil_def] THENL
-   [MESON_TAC[]; ALL_TAC] THEN
+   [SMT_TAC[]; ALL_TAC] THEN
   REWRITE_TAC[DE_MORGAN_THM] THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[CONS_11] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let NOT_EXISTS_FRONT_takeUntilIncl_eq_FRONT_LAST = prove
  (`!ls. EX P ls /\ ~EX P (BUTLAST ls) ==>
@@ -190,9 +190,9 @@ let NOT_EXISTS_FRONT_takeUntilIncl_eq_FRONT_LAST = prove
   LIST_INDUCT_TAC THEN REWRITE_TAC[EX] THEN
   ASM_CASES_TAC `t:A list = []` THEN
   ASM_REWRITE_TAC[BUTLAST; LAST; EX; takeUntilIncl_def; APPEND] THENL
-   [MESON_TAC[]; ALL_TAC] THEN
+   [SMT_TAC[]; ALL_TAC] THEN
   REWRITE_TAC[DE_MORGAN_THM] THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[CONS_11] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let EXISTS_takeUntilIncl_APPEND_takeUntil_EL = prove
  (`!ls. EX P ls ==>
@@ -201,13 +201,13 @@ let EXISTS_takeUntilIncl_APPEND_takeUntil_EL = prove
         P (EL (LENGTH (takeUntil P ls)) ls)`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[EX; takeUntilIncl_def; takeUntil_def] THEN
   COND_CASES_TAC THEN ASM_REWRITE_TAC[APPEND; LENGTH; EL; HD; TL] THEN
-  ASM_MESON_TAC[CONS_11]);;
+  ASM_SMT_TAC[CONS_11]);;
 
 let EXISTS_FRONT_dropUntilIncl_thm = prove
  (`!P (ls:A list). ~(ls = []) ==> (EX P (BUTLAST ls) <=> ~(dropUntilIncl P ls = []))`,
   REPEAT STRIP_TAC THEN EQ_TAC THENL
-   [ASM_MESON_TAC[EXISTS_FRONT_dropUntilIncl_neq_nil];
-    ASM_MESON_TAC[NOT_EXISTS_FRONT_dropUntilIncl_eq_nil]]);;
+   [ASM_SMT_TAC[EXISTS_FRONT_dropUntilIncl_neq_nil];
+    ASM_SMT_TAC[NOT_EXISTS_FRONT_dropUntilIncl_eq_nil]]);;
 
 let EXISTS_FRONT_LAST_dropUntilIncl_eq = prove
  (`!P (ls:A list). ~(ls = []) /\ EX P (BUTLAST ls) ==> LAST (dropUntilIncl P ls) = LAST ls`,
@@ -215,7 +215,7 @@ let EXISTS_FRONT_LAST_dropUntilIncl_eq = prove
   REWRITE_TAC[NOT_CONS_NIL] THEN
   ASM_CASES_TAC `t:A list = []` THEN ASM_REWRITE_TAC[BUTLAST; LAST; EX] THEN
   REWRITE_TAC[dropUntil_def] THEN COND_CASES_TAC THEN
-  ASM_REWRITE_TAC[BAS6PAUX_DROP1_CONS] THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[BAS6PAUX_DROP1_CONS] THEN ASM_SMT_TAC[]);;
 
 let LENGTH_FILTER_dropUntilIncl_one_less = prove
  (`!ls. ~(ls = []) /\ EX P (BUTLAST ls) ==>
@@ -223,7 +223,7 @@ let LENGTH_FILTER_dropUntilIncl_one_less = prove
   REWRITE_TAC[dropUntilIncl_def] THEN LIST_INDUCT_TAC THEN REWRITE_TAC[NOT_CONS_NIL] THEN
   ASM_CASES_TAC `t:A list = []` THEN ASM_REWRITE_TAC[BUTLAST; EX; FILTER] THEN
   REWRITE_TAC[dropUntil_def] THEN COND_CASES_TAC THEN
-  ASM_REWRITE_TAC[BAS6PAUX_DROP1_CONS; LENGTH; SUC_SUB1] THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[BAS6PAUX_DROP1_CONS; LENGTH; SUC_SUB1] THEN ASM_SMT_TAC[]);;
 
 let LENGTH_FILTER_dropUntilIncl = prove
  (`!ls. ~(ls = []) /\ EX P (BUTLAST ls) ==>
@@ -236,15 +236,15 @@ let LENGTH_FILTER_dropUntilIncl = prove
   MATCH_MP_TAC(ARITH_RULE `0 < n ==> n - 1 < n`) THEN
   MP_TAC(SPEC `ls:A list` LENGTH_FILTER_EXISTS) THEN
   SUBGOAL_THEN `EX P (ls:A list)` (fun th -> SIMP[th]) THEN
-  ASM_MESON_TAC[APPEND_BUTLAST_LAST; EXISTS_APPEND]);;
+  ASM_SMT_TAC[APPEND_BUTLAST_LAST; EXISTS_APPEND]);;
 
 let NOT_EXISTS_FRONT_FILTER = prove
  (`!ls. ~(ls = []) /\ ~EX P (BUTLAST ls) /\ EX P ls ==> FILTER P (ls:A list) = [LAST ls]`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[NOT_CONS_NIL] THEN
   ASM_CASES_TAC `t:A list = []` THEN ASM_REWRITE_TAC[BUTLAST; LAST; EX; FILTER] THENL
-   [MESON_TAC[]; ALL_TAC] THEN
+   [SMT_TAC[]; ALL_TAC] THEN
   REWRITE_TAC[DE_MORGAN_THM] THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* dropUntilIncl is the tail of dropUntil when an element satisfies P *)
 let BAS6PAUX_dropUntilIncl_TL = prove
@@ -342,7 +342,7 @@ let isPREFIX_TAKE_LENGTH = prove
   LIST_INDUCT_TAC THEN GEN_TAC THEN QCASES_ON "rs" THEN
   SIMP[isPREFIX_THM; TAKE_DEF; LENGTH; LE_0; NOT_CONS_NIL; NOT_SUC; SUC_SUB1;
            CONS_11; LE_SUC; ARITH_RULE `~(SUC n <= 0)`] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let isPREFIX_LENGTH_LEQ = prove
  (`!ls rs. ls <<= rs ==> LENGTH ls <= LENGTH (rs:A list)`,
@@ -369,7 +369,7 @@ let isPREFIX_dropUntilIncl_eq_SEG_LENGTH_takeUntilIncl = prove
   (* Route difference: HOL4's proof is completeInduct_on LENGTH ls; this  *)
   (* one uses the TAKE form of prefixes                                    *)
   REWRITE_TAC[isPREFIX_TAKE_LENGTH; SEG_DEF; GSYM dropUntilIncl_takeUntilIncl] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let SEG_APPEND_part_of_DROP = prove
  (`!ls n k. ~(ls = []) /\ n + k <= LENGTH ls ==>

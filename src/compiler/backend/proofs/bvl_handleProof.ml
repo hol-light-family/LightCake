@@ -177,7 +177,7 @@ let env_rel_mk_Union = prove
  (`!env env1 lx ly.
      bvl_handleProof_env_rel (mk_Union lx ly) env env1 <=>
      bvl_handleProof_env_rel lx env env1 /\ bvl_handleProof_env_rel ly env env1`,
-  FS[LIST_RELi_EL_EQN; bvl_handleProof_env_rel_def; has_var_mk_Union] THEN MESON_TAC[]);;
+  FS[LIST_RELi_EL_EQN; bvl_handleProof_env_rel_def; has_var_mk_Union] THEN SMT_TAC[]);;
 
 let bvl_handleProof_env_rel_length = prove
  (`!l env env1. bvl_handleProof_env_rel l env env1 ==> LENGTH env1 = LENGTH env`,
@@ -203,7 +203,7 @@ let ALOOKUP_MAPi_SWAP = prove
        ALOOKUP (MAPi (\i x. (x,i + z)) xs) n`,
     LIST_INDUCT_TAC THEN FS[MAPi_DEF; o_DEF; ADD1; GSYM ADD_ASSOC])) THEN
   DISCH_THEN(MP_TAC o GEN `xs:A list` o SPECL [`xs:A list`; `0`]) THEN
-  REWRITE_TAC[ADD_CLAUSES] THEN MESON_TAC[]);;
+  REWRITE_TAC[ADD_CLAUSES] THEN SMT_TAC[]);;
 
 let ALOOKUP_MAPi_APPEND2 = prove
  (`!(xs:A list) k.
@@ -319,7 +319,7 @@ let BVLPROPSAUX_env_rel_Shift = prove
 let BVLPROPSAUX_env_rel_CONS = prove
  (`!v l2 env env1. bvl_handleProof_env_rel (db_vars_Shift 1 l2) env env1 ==>
                    bvl_handleProof_env_rel l2 (CONS v env) (CONS v env1)`,
-  MESON_TAC[REWRITE_RULE[LENGTH; APPEND; GSYM ONE] (ISPEC `[v:bvl_v]` BVLPROPSAUX_env_rel_Shift)]);;
+  SMT_TAC[REWRITE_RULE[LENGTH; APPEND; GSYM ONE] (ISPEC `[v:bvl_v]` BVLPROPSAUX_env_rel_Shift)]);;
 
 (* HOL4's first compile_correct, before its specialisation; the last        *)
 (* conjunct is HOL4's nr ==> !e. res <> Rerr (Rraise e), stated so that the *)
@@ -361,7 +361,7 @@ let BVLPROPSAUX_compile_correct_gen = prove
        [STRIP_TAC THEN gvs[]; RFS[]] THEN
       DRULE evaluate_LetLet THEN
       DISCH_THEN (fun th -> FS[th; bvl_evaluate_def; env_rel_mk_Union]) THEN
-      gvs ceqs THEN RES_TAC THEN FS[] THEN ASM_MESON_TAC[BVLPROPSAUX_env_rel_CONS; APPEND]];
+      gvs ceqs THEN RES_TAC THEN FS[] THEN ASM_SMT_TAC[BVLPROPSAUX_env_rel_CONS; APPEND]];
     (* Op *)
     CASES_ON `op = clos_ThunkOp ForceThunk` THEN FS[] THENL
      [gvs ceqs THEN RES_TAC THEN FS[bvl_evaluate_def];
@@ -391,7 +391,7 @@ let bvl_handleProof_compile_correct = prove
 
 let dest_Seq_thm = prove
  (`!x y0 y1. bvl_handle_dest_Seq x = SOME (y0,y1) <=> x = bvl_Let [y0; y1] (bvl_Var 1)`,
-  REWRITE_TAC[BVLPAUX_dest_Seq_eq; PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[BVLPAUX_dest_Seq_eq; PAIR_EQ] THEN SMT_TAC[]);;
 
 let compile_seqs_correct = prove
  (CASE_TERM `!l x acc (s1:(A,B)bvl_state) s2 s3 res res3.
@@ -655,7 +655,7 @@ let bvl_handleProof_compile_exp_code_labels = prove
                bvl_handleProof_compile_code_labels) THEN
   MP_TAC(SPEC `bvl_const_compile_exp c` (CONJUNCT1 get_code_labels_handle_simp)) THEN
   MP_TAC(SPEC `c:bvl_exp` bvl_constProof_compile_exp_code_labels) THEN
-  FS BVLPROPSAUX_LABELS_RWS THEN MESON_TAC[SUBSET_TRANS]);;
+  FS BVLPROPSAUX_LABELS_RWS THEN SMT_TAC[SUBSET_TRANS]);;
 
 let compile_seqs_code_labels = prove
  (CASE_TERM `!cut e acc.
@@ -665,4 +665,4 @@ let compile_seqs_code_labels = prove
   MATCH_MP_TAC compile_seqs_ind THEN RW[] THEN ONCE_REWRITE_TAC[compile_seqs_def] THEN
   REPEAT TOP_CASE_TAC THEN FS[dest_Seq_thm] THEN RW[] THEN
   MP_TAC(SPECL [`cut_size:num`; `0`; `e:bvl_exp`] bvl_handleProof_compile_exp_code_labels) THEN
-  FS(SUBSET :: IN_UNION :: BVLPROPSAUX_LABELS_RWS) THEN ASM_MESON_TAC[]);;
+  FS(SUBSET :: IN_UNION :: BVLPROPSAUX_LABELS_RWS) THEN ASM_SMT_TAC[]);;

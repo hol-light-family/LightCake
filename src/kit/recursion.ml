@@ -71,7 +71,7 @@ let CAKE_ADMISSIBLE_LAMBDA = prove
  (`!(<<) p (s:P->A) (t:(A->B)->C->P->D).
      admissible(<<) (\f (u,x). p f x) (\(u,x). s x) (\f (u,x). t f u x)
      ==> admissible(<<) p s (\f x. \u. t f u x)`,
-  REWRITE_TAC[admissible; FUN_EQ_THM; FORALL_PAIR_THM] THEN MESON_TAC[]);;
+  REWRITE_TAC[admissible; FUN_EQ_THM; FORALL_PAIR_THM] THEN SMT_TAC[]);;
 
 (* GEN_BETA_CONV for a paired lambda whose pattern is a right-nested tuple    *)
 (* of distinct variables (the paired lambdas of the recursion package over   *)
@@ -254,7 +254,7 @@ let cake_instantiate_casewise_recursion,
      (`((?y. _UNGUARDED_PATTERN (GEQ s t) (GEQ z y)) <=> s = t) /\
        ((?y. _GUARDED_PATTERN (GEQ s t) g (GEQ z y)) <=> g /\ s = t)`,
       REWRITE_TAC[_UNGUARDED_PATTERN; _GUARDED_PATTERN; GEQ_DEF] THEN
-      MESON_TAC[]) in
+      SMT_TAC[]) in
     let basecnv = GEN_REWRITE_CONV I [pth]
     and pushcnv = GEN_REWRITE_CONV I [SWAP_EXISTS_THM] in
     let rec EXISTS_PAT_CONV tm =
@@ -389,9 +389,9 @@ let cake_instantiate_casewise_recursion,
     with Failure _ -> false in
 
   let SIMPLIFY_MATCH_WELLDEFINED_TAC =
-    let pth0 = MESON[]
+    let pth0 = SMT[]
      `(a /\ x = k ==> x = y ==> d) ==> (a /\ x = k /\ y = k ==> d)`
-    and pth1 = MESON[]
+    and pth1 = SMT[]
      `(a /\ b /\ c /\ x = k ==> x = y ==> d)
       ==> (a /\ x = k /\ b /\ y = k /\ c ==> d)` in
     REPEAT GEN_TAC THEN
@@ -776,7 +776,7 @@ let cake_instantiate_casewise_recursion,
       REWRITE_TAC[FUN_EQ_THM; FORALL_PAIR_THM]) in
     let pth_measure = prove
      (`(?m:A->num. P(MEASURE m)) ==> ?r:A->A->bool. WF(r) /\ P r`,
-      MESON_TAC[WF_MEASURE]) in
+      SMT_TAC[WF_MEASURE]) in
     let rec GUESS_WF_THEN tac (asl,w) =
      ((MATCH_MP_TAC pth_lexleft THEN GUESS_WF_THEN (GUESS_WF_THEN tac)) ORELSE
       (MATCH_MP_TAC pth_lexright THEN GUESS_WF_THEN (GUESS_WF_THEN tac)) ORELSE
@@ -824,7 +824,7 @@ let ADMISSIBLE_IMP = prove
         admissible(<<) p s P /\
         admissible(<<) (\f x. p f x /\ P f x) s Q
         ==> admissible(<<) p s (\f x. P f x ==> Q f x)`,
-  REWRITE_TAC[admissible] THEN MESON_TAC[]);;
+  REWRITE_TAC[admissible] THEN SMT_TAC[]);;
 
 let ADMISSIBLE_ALL = prove
  (`!(<<) (p:(A->B)->P->bool) (s:P->A) (h:(A->B)->P->C->bool) l.
@@ -833,9 +833,9 @@ let ADMISSIBLE_ALL = prove
                         (\(y,x). s x) (\f (y,x). h f x y)
         ==> admissible (<<) p s (\f x. ALL (h f x) (l f x))`,
   REWRITE_TAC[admissible; FORALL_PAIR_THM] THEN REPEAT STRIP_TAC THEN
-  MATCH_MP_TAC(MESON[] `(x:C list) = y /\ (ALL f x <=> ALL g x) ==> (ALL f x <=> ALL g y)`) THEN
-  CONJ_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
-  REWRITE_TAC[GSYM ALL_MEM] THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC(SMT[] `(x:C list) = y /\ (ALL f x <=> ALL g x) ==> (ALL f x <=> ALL g y)`) THEN
+  CONJ_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
+  REWRITE_TAC[GSYM ALL_MEM] THEN ASM_SMT_TAC[]);;
 
 let ADMISSIBLE_EX = prove
  (`!(<<) (p:(A->B)->P->bool) (s:P->A) (h:(A->B)->P->C->bool) l.
@@ -844,9 +844,9 @@ let ADMISSIBLE_EX = prove
                         (\(y,x). s x) (\f (y,x). h f x y)
         ==> admissible (<<) p s (\f x. EX (h f x) (l f x))`,
   REWRITE_TAC[admissible; FORALL_PAIR_THM] THEN REPEAT STRIP_TAC THEN
-  MATCH_MP_TAC(MESON[] `(x:C list) = y /\ (EX f x <=> EX g x) ==> (EX f x <=> EX g y)`) THEN
-  CONJ_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
-  REWRITE_TAC[GSYM EX_MEM] THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC(SMT[] `(x:C list) = y /\ (EX f x <=> EX g x) ==> (EX f x <=> EX g y)`) THEN
+  CONJ_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
+  REWRITE_TAC[GSYM EX_MEM] THEN ASM_SMT_TAC[]);;
 
 let ADMISSIBLE_IMAGE = prove
  (`!(<<) (p:(A->B)->P->bool) (s:P->A) (h:(A->B)->P->C->D) l.
@@ -855,9 +855,9 @@ let ADMISSIBLE_IMAGE = prove
                         (\(y,x). s x) (\f (y,x). h f x y)
         ==> admissible (<<) p s (\f x. IMAGE (h f x) (l f x))`,
   REWRITE_TAC[admissible; FORALL_PAIR_THM] THEN REPEAT STRIP_TAC THEN
-  MATCH_MP_TAC(MESON[] `(x:C->bool) = y /\ IMAGE (f:C->D) x = IMAGE g x ==> IMAGE f x = IMAGE g y`) THEN
-  CONJ_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
-  REWRITE_TAC[EXTENSION; IN_IMAGE] THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC(SMT[] `(x:C->bool) = y /\ IMAGE (f:C->D) x = IMAGE g x ==> IMAGE f x = IMAGE g y`) THEN
+  CONJ_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
+  REWRITE_TAC[EXTENSION; IN_IMAGE] THEN ASM_SMT_TAC[]);;
 
 let ADMISSIBLE_ITLIST = prove
  (`!(<<) (p:(A->B)->P->bool) (s:P->A) (h:(A->B)->P->C->D->D) l b.
@@ -867,12 +867,12 @@ let ADMISSIBLE_ITLIST = prove
         ==> admissible (<<) p s (\f x. ITLIST (h f x) (l f x) (b f x))`,
   REWRITE_TAC[admissible; FORALL_PAIR_THM] THEN REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `(l:(A->B)->P->C list) g a = l f a /\ (b:(A->B)->P->D) g a = b f a`
-    (fun th -> REWRITE_TAC[th]) THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    (fun th -> REWRITE_TAC[th]) THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `!y c. MEM y ((l:(A->B)->P->C list) f a)
                       ==> (h:(A->B)->P->C->D->D) f a y c = h g a y c`
-  MP_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  MP_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   SPEC_TAC(`(l:(A->B)->P->C list) f a`,`ll:C list`) THEN
-  LIST_INDUCT_TAC THEN REWRITE_TAC[ITLIST; MEM] THEN ASM_MESON_TAC[]);;
+  LIST_INDUCT_TAC THEN REWRITE_TAC[ITLIST; MEM] THEN ASM_SMT_TAC[]);;
 
 (* pair_CASE e (\a b. t), the kit's let (a,b) = e in t: the context        *)
 (* e = (a,b) (HOL4's LET_CONG with the pair); much cheaper for the recursion *)
@@ -886,10 +886,10 @@ let ADMISSIBLE_pair_CASE = prove
         ==> admissible (<<) p s (\f x. pair_CASE (e f x) (h f x))`,
   REWRITE_TAC[admissible; FORALL_PAIR_THM] THEN REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `(e:(A->B)->P->C#D) g a = e f a` SUBST1_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   MP_TAC(ISPEC `(e:(A->B)->P->C#D) f a` PAIR_SURJECTIVE) THEN
   DISCH_THEN(X_CHOOSE_THEN `u:C` (X_CHOOSE_THEN `v:D` ASSUME_TAC)) THEN
-  ASM_REWRITE_TAC[pair_CASE] THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[pair_CASE] THEN ASM_SMT_TAC[]);;
 
 let rec cake_rename_bound (ren:(string*string) list) tm =
   match tm with
@@ -1086,7 +1086,7 @@ let ADMISSIBLE_LET = prove
         ==> admissible (<<) p s (\f x. LET (h f x) (e f x))`,
   REWRITE_TAC[admissible; FORALL_PAIR_THM; LET_DEF] THEN REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `(e:(A->B)->P->C) g a = e f a` ASSUME_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[]);;
 
 do_list (uncurry cake_register_admissible)

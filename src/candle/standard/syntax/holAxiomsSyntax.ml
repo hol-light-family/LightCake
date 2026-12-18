@@ -71,7 +71,7 @@ let CBOOLAUX_tmsof_NewType = prove
 
 let CBOOLAUX_has_type_welltyped = prove
  (`!tm ty. tm has_type ty <=> welltyped tm /\ typeof tm = ty`,
-  MESON_TAC[WELLTYPED; WELLTYPED_LEMMA]);;
+  SMT_TAC[WELLTYPED; WELLTYPED_LEMMA]);;
 
 let CBOOLAUX_tyvar_inst_exists2 = prove
  (`!ty1 ty2.

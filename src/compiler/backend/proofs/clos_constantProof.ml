@@ -111,7 +111,7 @@ let parts_acc = prove
     is_comb (lhs (concl th)) && (try fst(dest_const(fst(strip_comb(lhs(concl th))))) = "option_CASE"
                                  with Failure _ -> false)))) THEN
   REPEAT(TOP_CASE_TAC THEN REWRITE_TAC[PAIR_EQ]) THEN
-  REPEAT STRIP_TAC THEN RVEQ_TAC THEN ASM_MESON_TAC[APPEND; APPEND_ASSOC]);;
+  REPEAT STRIP_TAC THEN RVEQ_TAC THEN ASM_SMT_TAC[APPEND; APPEND_ASSOC]);;
 
 let conses_ok_def = cake_def
   `conses_ok (aux:(const_part # num) list) <=>
@@ -125,11 +125,11 @@ let IMP_conses_ok_CONS = prove
   CONJ_TAC THENL
    [X_GEN_TAC `n:num` THEN REWRITE_TAC[LENGTH; REVERSE; EL_APPEND; LENGTH_REVERSE] THEN
     DISCH_TAC THEN COND_CASES_TAC THENL
-     [ASM_MESON_TAC[];
+     [ASM_SMT_TAC[];
       SUBGOAL_THEN `n = LENGTH (aux:(const_part # num) list)` SUBST1_TAC THENL
-       [ASM_ARITH_TAC; REWRITE_TAC[SUB_REFL; EL; HD] THEN MESON_TAC[]]];
+       [ASM_ARITH_TAC; REWRITE_TAC[SUB_REFL; EL; HD] THEN SMT_TAC[]]];
     REWRITE_TAC[MEM; PAIR_EQ] THEN REPEAT STRIP_TAC THEN RVEQ_TAC THEN
-    ASM_MESON_TAC[ALL_MEM]]);;
+    ASM_SMT_TAC[ALL_MEM]]);;
 
 let build_map_APPEND = prove
  (`!xs ys (m:num->const) n.
@@ -145,14 +145,14 @@ let CLOSPROPSAUX_LIST_REL_eq = prove
  (`!(f:B->A) l rs. ALL2 (\c r. f r = c) l rs <=> l = MAP f rs`,
   GEN_TAC THEN LIST_INDUCT_TAC THEN GEN_TAC THEN
   STRUCT_CASES_TAC(ISPEC `rs:B list` list_CASES) THEN
-  ASM_REWRITE_TAC[ALL2; MAP; NOT_CONS_NIL; CONS_11] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[ALL2; MAP; NOT_CONS_NIL; CONS_11] THEN SMT_TAC[]);;
 
 let build_map_ignore = prove
  (`!xs (m:num->const) n k. k < n ==> clos_constantProof_build_map m n xs k = m k`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[clos_constantProof_build_map_def] THEN REPEAT STRIP_TAC THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`(n =+ build_part (m:num->const) h) m`; `n + 1`; `k:num`]) THEN
   ASM_SIMP_TAC[ARITH_RULE `k < n ==> k < n + 1`; APPLY_UPDATE_THM] THEN
-  COND_CASES_TAC THEN ASM_MESON_TAC[LT_REFL]);;
+  COND_CASES_TAC THEN ASM_SMT_TAC[LT_REFL]);;
 
 let ALOOKUP_conses_ok_IMP = prove
  (`!aux x r.
@@ -166,13 +166,13 @@ let ALOOKUP_conses_ok_IMP = prove
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP ALOOKUP_MEM) THEN
   SUBGOAL_THEN `?n. n < LENGTH (REVERSE aux) /\
                     EL n (REVERSE aux) = (x:const_part,r:num)` STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[MEM_EXISTS_EL; MEM_REVERSE]; ALL_TAC] THEN
+   [ASM_SMT_TAC[MEM_EXISTS_EL; MEM_REVERSE]; ALL_TAC] THEN
   SUBGOAL_THEN `r:num = n` SUBST_ALL_TAC THENL
    [FIRST_X_ASSUM(MP_TAC o SPEC `n:num` o
       check (fun th -> try is_imp (snd (dest_forall (concl th))) &&
                        length (fst (strip_forall (concl th))) = 1 with Failure _ -> false)) THEN
     RULE_ASSUM_TAC(REWRITE_RULE[LENGTH_REVERSE]) THEN
-    ASM_REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `REVERSE aux = APPEND (TAKE n (REVERSE aux))
                   (CONS (x:const_part,n:num) (DROP (SUC n) (REVERSE aux)))` ASSUME_TAC THENL
@@ -189,7 +189,7 @@ let ALOOKUP_conses_ok_IMP = prove
     MATCH_MP_TAC LENGTH_TAKE THEN REWRITE_TAC[LENGTH_REVERSE] THEN
     RULE_ASSUM_TAC(REWRITE_RULE[LENGTH_REVERSE]) THEN ASM_ARITH_TAC;
     RULE_ASSUM_TAC(REWRITE_RULE[LENGTH_REVERSE]) THEN ASM_REWRITE_TAC[];
-    REPEAT STRIP_TAC THEN RVEQ_TAC THEN ASM_MESON_TAC[]]);;
+    REPEAT STRIP_TAC THEN RVEQ_TAC THEN ASM_SMT_TAC[]]);;
 
 (* local helpers for parts_thm *)
 let CLOSPROPSAUX_build_part_cong = prove
@@ -199,7 +199,7 @@ let CLOSPROPSAUX_build_part_cong = prove
   MATCH_MP_TAC const_part_INDUCT THEN
   REWRITE_TAC[build_part_def; injectivity "const_part"; distinctness "const_part"] THEN
   REPEAT STRIP_TAC THEN AP_TERM_TAC THEN MATCH_MP_TAC MAP_EQ THEN
-  REWRITE_TAC[GSYM ALL_MEM] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[GSYM ALL_MEM] THEN ASM_SMT_TAC[]);;
 
 let CLOSPROPSAUX_build_map_lookup = prove
  (`!aux p k (m0:num->const).
@@ -212,7 +212,7 @@ let CLOSPROPSAUX_build_map_lookup = prove
   SIMP_TAC[build_map_ignore; ARITH_RULE `k < SUC k`] THEN
   REWRITE_TAC[clos_constantProof_build_map_def; APPLY_UPDATE_THM] THEN
   MATCH_MP_TAC CLOSPROPSAUX_build_part_cong THEN REPEAT STRIP_TAC THEN
-  SUBGOAL_THEN `y < k:num` ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  SUBGOAL_THEN `y < k:num` ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   ASM_SIMP_TAC[build_map_ignore; ARITH_RULE `y < k ==> y < SUC k`; APPLY_UPDATE_THM;
                ARITH_RULE `y < k ==> ~(k = y)`]);;
 
@@ -367,7 +367,7 @@ let update_tag_11 = prove
  (`!x y. update_tag x = update_tag y <=> x = y`,
   REPEAT GEN_TAC THEN CASES_ON `x:const_part` THEN CASES_ON `y:const_part` THEN
   REWRITE_TAC[update_tag_def; injectivity "const_part"; distinctness "const_part"] THEN
-  MESON_TAC[clos_tag_shift_inj]);;
+  SMT_TAC[clos_tag_shift_inj]);;
 
 let good_hash_table_def = cake_def
   `good_hash_table (m:((const_part # num) list) spt) (aux:(const_part # num) list) <=>
@@ -405,7 +405,7 @@ let add_part_thm = prove
     CASES_ON `lookup (part_hash (update_tag x)) (m:((const_part # num) list) spt)` THEN
     REWRITE_TAC[case_def "option"; distinctness "option"; injectivity "option";
                 UNWIND_THM1] THEN
-    MESON_TAC[cases "option"];
+    SMT_TAC[cases "option"];
     ALL_TAC] THEN
   FIRST_ASSUM(fun th -> if is_eq (concl th) &&
       (try fst(dest_const(fst(strip_comb(lhs(concl th))))) = "ALOOKUP" with Failure _ -> false)
@@ -476,7 +476,7 @@ let compile_const_thm = prove
     REWRITE_TAC[MAP; good_hash_table_def; ALOOKUP_THM; lookup_def; distinctness "option"] THEN
     STRIP_TAC THEN RVEQ_TAC THEN
     REWRITE_TAC[GSYM MAP_REVERSE; MAP; update_tag_def; MAP_MAP_o];
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 (* connection to closSem *)
 

@@ -474,7 +474,7 @@ let str_every_thm = prove
   REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[GSYM PURE1AUX_strsub_EL] THEN
   FIRST_X_ASSUM(MP_TAC o SPEC `m:mlstring`) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN ASM_ARITH_TAC; ALL_TAC] THEN
-  REWRITE_TAC[GSYM PURE1AUX_strsub_EL] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[GSYM PURE1AUX_strsub_EL] THEN ASM_SMT_TAC[]);;
 
 let read_symbol_thm = prove
  (`!t s acc.
@@ -678,7 +678,7 @@ let PURE3AUX_lex_Append = prove
       UNDISCH_TAC `ALL isSpace (explode indent)` THEN
       MP_TAC(SPEC `indent:mlstring` (cases "mlstring")) THEN STRIP_TAC THEN
       ASM_REWRITE_TAC[explode_thm; injectivity "mlstring"] THEN
-      CASES_ON `a:string` THEN REWRITE_TAC[ALL; CONS_11] THEN MESON_TAC[];
+      CASES_ON `a:string` THEN REWRITE_TAC[ALL; CONS_11] THEN SMT_TAC[];
       REWRITE_TAC[explode_thm] THEN
       MAP_EVERY EXISTS_TAC [`CHR 32`; `[]:string`] THEN
       REWRITE_TAC(ALL :: PURE3AUX_CHAR_SIMPS)];

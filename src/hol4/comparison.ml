@@ -36,16 +36,16 @@ let good_cmp_thm = prove
         (cmp x y = LESS /\ cmp y z = EQUAL ==> cmp x z = LESS) /\
         (cmp x y = LESS /\ cmp y z = LESS ==> cmp x z = LESS))`,
   GEN_TAC THEN REWRITE_TAC[good_cmp_def; FORALL_AND_THM] THEN EQ_TAC THENL
-   [MESON_TAC[]; STRIP_TAC] THEN
+   [SMT_TAC[]; STRIP_TAC] THEN
   SUBGOAL_THEN `!x y. (cmp:A->A->ordering) x y = EQUAL ==> cmp y x = EQUAL`
   ASSUME_TAC THENL
    [REPEAT GEN_TAC THEN
     MP_TAC(ISPEC `(cmp:A->A->ordering) y x` ordering_nchotomy) THEN
-    ASM_MESON_TAC[distinctness "ordering"];
+    ASM_SMT_TAC[distinctness "ordering"];
     ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN CONJ_TAC THEN REPEAT GEN_TAC THEN
   MP_TAC(ISPEC `(cmp:A->A->ordering) x z` ordering_nchotomy) THEN
-  ASM_MESON_TAC[distinctness "ordering"]);;
+  ASM_SMT_TAC[distinctness "ordering"]);;
 
 let cmp_thms = end_itlist CONJ
   [ordering_distinct; ordering_case_def; ordering_nchotomy; good_cmp_def];;
@@ -94,7 +94,7 @@ let comparison_num_cmp_def = num_compare_def;;
 
 let TotOrder_imp_good_cmp = prove
  (`!cmp:A->A->ordering. TotOrd cmp ==> good_cmp cmp`,
-  REWRITE_TAC[TotOrd; good_cmp_thm] THEN MESON_TAC[]);;
+  REWRITE_TAC[TotOrd; good_cmp_thm] THEN SMT_TAC[]);;
 
 let TO_inv_invert = prove
  (`!c:A->A->ordering.
@@ -104,7 +104,7 @@ let TO_inv_invert = prove
   REWRITE_TAC[TO_inv; CURRY_DEF; o_THM; UNCURRY_DEF] THEN
   MP_TAC(ISPEC `(c:A->A->ordering) x y` ordering_nchotomy) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[invert_comparison_def] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let option_cmp2_TO_inv = prove
  (`!c:A->A->ordering. option_cmp2 c = TO_inv (option_compare (TO_inv c))`,
@@ -129,13 +129,13 @@ let option_cmp_good = prove
  (`!cmp:A->A->ordering. good_cmp cmp ==> good_cmp (option_compare cmp)`,
   GEN_TAC THEN REWRITE_TAC[good_cmp_def] THEN STRIP_TAC THEN
   REWRITE_TAC[FORALL_OPTION_THM; option_compare_def; distinctness "ordering"] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let option_cmp2_good = prove
  (`!cmp:A->A->ordering. good_cmp cmp ==> good_cmp (option_cmp2 cmp)`,
   GEN_TAC THEN REWRITE_TAC[good_cmp_def] THEN STRIP_TAC THEN
   REWRITE_TAC[FORALL_OPTION_THM; option_cmp2_def; distinctness "ordering"] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let list_cmp_good = prove
  (`!cmp:A->A->ordering. good_cmp cmp ==> good_cmp (list_compare cmp)`,
@@ -147,19 +147,19 @@ let list_cmp_good = prove
     STRUCT_CASES_TAC(ISPEC `y:A list` list_CASES) THEN
     ASM_REWRITE_TAC[list_compare_def; ordering_case_eq;
                     distinctness "ordering"] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     LIST_INDUCT_TAC THEN MAP_EVERY X_GEN_TAC [`y:A list`; `z:A list`] THEN
     STRUCT_CASES_TAC(ISPEC `y:A list` list_CASES) THEN
     STRUCT_CASES_TAC(ISPEC `z:A list` list_CASES) THEN
     ASM_REWRITE_TAC[list_compare_def; ordering_case_eq;
                     distinctness "ordering"] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     LIST_INDUCT_TAC THEN MAP_EVERY X_GEN_TAC [`y:A list`; `z:A list`] THEN
     STRUCT_CASES_TAC(ISPEC `y:A list` list_CASES) THEN
     STRUCT_CASES_TAC(ISPEC `z:A list` list_CASES) THEN
     ASM_REWRITE_TAC[list_compare_def; ordering_case_eq;
                     distinctness "ordering"] THEN
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 (* HOL4 proves TotOrd_list_cmp through ListOrd (the type 'a toto); here it
    follows from list_cmp_good and compare_equal *)
@@ -170,7 +170,7 @@ let TotOrd_list_cmp = prove
   FIRST_ASSUM(MP_TAC o MATCH_MP list_cmp_good o
               MATCH_MP TotOrder_imp_good_cmp) THEN
   FIRST_ASSUM(MP_TAC o MATCH_MP compare_equal o MATCH_MP TO_equal_eq) THEN
-  REWRITE_TAC[TotOrd; good_cmp_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[TotOrd; good_cmp_def] THEN SMT_TAC[]);;
 
 let pair_cmp_good = prove
  (`!cmp1:A->A->ordering cmp2:B->B->ordering.
@@ -178,7 +178,7 @@ let pair_cmp_good = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[good_cmp_def] THEN STRIP_TAC THEN
   REWRITE_TAC[FORALL_PAIR_THM; pair_compare_def; ordering_case_eq;
               distinctness "ordering"] THEN
-  REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN ASM_MESON_TAC[]);;
+  REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN ASM_SMT_TAC[]);;
 
 let bool_cmp_good = prove
  (`good_cmp bool_compare`,
@@ -209,9 +209,9 @@ let list_cmp_cong = prove
     SUBST1_TAC)) (ISPEC `l2:B list` list_CASES) THEN
   REWRITE_TAC[list_compare_def; MEM] THEN DISCH_TAC THEN
   SUBGOAL_THEN `(cmp:A->B->ordering) a b = cmp' a b` SUBST1_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `list_compare (cmp:A->B->ordering) t1 t2 = list_compare cmp' t1 t2`
-  SUBST1_TAC THENL [ASM_MESON_TAC[]; REFL_TAC]);;
+  SUBST1_TAC THENL [ASM_SMT_TAC[]; REFL_TAC]);;
 
 let option_cmp_cong = prove
  (`!cmp v1 v2 cmp' v1' v2'.
@@ -225,7 +225,7 @@ let option_cmp_cong = prove
   SPEC_TAC(`v1':A option`,`v1:A option`) THEN
   REWRITE_TAC[FORALL_OPTION_THM; option_compare_def; option_DISTINCT;
               option_INJ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let option_cmp2_cong = prove
  (`!cmp v1 v2 cmp' v1' v2'.
@@ -238,7 +238,7 @@ let option_cmp2_cong = prove
   SPEC_TAC(`v1':A option`,`v1:A option`) THEN
   REWRITE_TAC[FORALL_OPTION_THM; option_cmp2_def; option_DISTINCT;
               option_INJ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let pair_cmp_cong = prove
  (`!cmp1 cmp2 v1 v2 cmp1' cmp2' v1' v2'.
@@ -253,9 +253,9 @@ let pair_cmp_cong = prove
   REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ; pair_compare_def] THEN
   MAP_EVERY X_GEN_TAC [`a:A`; `b:B`; `c:C`; `d:D`] THEN STRIP_TAC THEN
   SUBGOAL_THEN `(cmp1:A->C->ordering) a c = cmp1' a c` SUBST1_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `(cmp2:B->D->ordering) b d = cmp2' b d` SUBST1_TAC THENL
-   [ASM_MESON_TAC[]; REFL_TAC]);;
+   [ASM_SMT_TAC[]; REFL_TAC]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Transitivity, antisymmetry.                                               *)
@@ -265,11 +265,11 @@ let good_cmp_trans = prove
  (`!cmp:A->A->ordering.
      good_cmp cmp ==> transitive (\(k:A,v:B) (k',v'). cmp k k' = LESS)`,
   REWRITE_TAC[good_cmp_def; transitive_DEF; FORALL_PAIR_THM] THEN
-  CONV_TAC(TOP_DEPTH_CONV GEN_BETA_CONV) THEN MESON_TAC[]);;
+  CONV_TAC(TOP_DEPTH_CONV GEN_BETA_CONV) THEN SMT_TAC[]);;
 
 let good_cmp_Less_trans = prove
  (`!cmp:A->A->ordering. good_cmp cmp ==> transitive (\k k'. cmp k k' = LESS)`,
-  REWRITE_TAC[good_cmp_def; transitive_DEF] THEN MESON_TAC[]);;
+  REWRITE_TAC[good_cmp_def; transitive_DEF] THEN SMT_TAC[]);;
 
 let good_cmp_Less_irrefl_trans = prove
  (`!cmp:A->A->ordering.
@@ -341,7 +341,7 @@ let antisym_resp_equiv = prove
      ==> resp_equiv cmp f /\
          !cmp2. good_cmp cmp2 ==> resp_equiv2 cmp cmp2 f`,
   REWRITE_TAC[resp_equiv_def; resp_equiv2_def; good_cmp_def] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let list_cmp_equal_list_rel = prove
  (`!cmp:A->B->ordering l1 l2.
@@ -363,7 +363,7 @@ let TO_of_LinearOrder_LLEX = prove
   REWRITE_TAC[TO_of_LinearOrder; LLEX_def; list_CASE; NOT_CONS_NIL; CONS_11] THEN
   REPEAT COND_CASES_TAC THEN
   ASM_REWRITE_TAC[ordering_case_def; distinctness "ordering"] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* HOL4 [simp] theorems.                                                     *)

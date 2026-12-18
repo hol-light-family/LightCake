@@ -239,7 +239,7 @@ let ARR1AUX_eq_num_v_thm = MATCH_MP (DISCH_ALL ARR1AUX_eq_v_thm) (CONJUNCT1 Equa
 (* the one used, in 2 s                                                       *)
 let ArrayProof_num_eq_thm = prove
  (`!n nv x xv. ml_NUM n nv /\ ml_NUM x xv ==> (n = x <=> nv = xv)`,
-  METIS_TAC[CONJUNCT1 EqualityType_NUM_BOOL; EqualityType_def]);;
+  SMT_TAC[CONJUNCT1 EqualityType_NUM_BOOL; EqualityType_def]);;
 
 let array_tabulate_spec = prove
  (`!n nv f fv (A:A->v->bool).
@@ -354,7 +354,7 @@ let ArrayProof_less_than_length_thm = prove
   QEXISTS_TAC "TL (DROP n xs)" THEN
   QCASES_ON "DROP n xs" THEN RFS[ARITH_LIN_ss] THEN
   (* HOL4's metis_tac uses the assumptions: ASM_METIS_TAC *)
-  ASM_METIS_TAC[TAKE_DROP; APPEND_ASSOC; CONS_APPEND]);;
+  ASM_SMT_TAC[TAKE_DROP; APPEND_ASSOC; CONS_APPEND]);;
 
 (* HOL4: Theorem lupdate_breakdown_thm[local] *)
 let lupdate_breakdown_thm = prove
@@ -382,7 +382,7 @@ let array_copy_aux_spec = prove
    [xlet_auto THEN (xsimpl THEN xif) THEN
     cf_instantiate THEN xcon THEN xsimpl THEN
     (* HOL4's metis_tac uses the assumptions: ASM_METIS_TAC *)
-    ASM_METIS_TAC[TAKE_0; LENGTH_NIL];
+    ASM_SMT_TAC[TAKE_0; LENGTH_NIL];
     ALL_TAC] THEN
   xlet_auto THENL [xsimpl; ALL_TAC] THEN
   xif THEN cf_instantiate THEN
@@ -638,7 +638,7 @@ let array_modify_aux_spec = prove
    [QBY "TAKE n (TAKE (n + 1) (LUPDATE (f (EL n a)) n a)) = TAKE n a"
       (RFS[ARITH_LIN_ss; lupdate_breakdown_thm; TAKE_APPEND1; TAKE_TAKE]) THEN
     (* HOL4's metis_tac uses the assumptions: ASM_METIS_TAC *)
-    ASM_METIS_TAC[list_rel_take_thm];
+    ASM_SMT_TAC[list_rel_take_thm];
     ALL_TAC] THEN
   FIRST_X_ASSUM (QSPEC_THEN "ARB" (K ALL_TAC)) THEN
   QEXISTS_TAC "APPEND [EL n x] x'" THEN
@@ -735,7 +735,7 @@ let array_modifyi_aux_spec = prove
    [QBY "TAKE n (TAKE (n + 1) (LUPDATE (f n (EL n a)) n a)) = TAKE n a"
       (RFS[ARITH_LIN_ss; lupdate_breakdown_thm; TAKE_APPEND1; TAKE_TAKE]) THEN
     (* HOL4's metis_tac uses the assumptions: ASM_METIS_TAC *)
-    ASM_METIS_TAC[list_rel_take_thm];
+    ASM_SMT_TAC[list_rel_take_thm];
     ALL_TAC] THEN
   FIRST_X_ASSUM (QSPEC_THEN "ARB" (K ALL_TAC)) THEN
   QEXISTS_TAC "APPEND [EL n x] x'" THEN
@@ -777,7 +777,7 @@ let array_modifyi_spec = prove
   (* HOL4: metis_tac [BETA_THM]; the goal has the eta-redex \i. f' i, which  *)
   (* HOL Light's METIS does not unify with f: ETA_AX first, then            *)
   (* ASM_METIS_TAC (HOL4's metis_tac uses the assumptions)                  *)
-  REWRITE_TAC[ETA_AX] THEN ASM_METIS_TAC[BETA_THM]);;
+  REWRITE_TAC[ETA_AX] THEN ASM_SMT_TAC[BETA_THM]);;
 let _ = cf_save_spec "ArrayProof" "array_modifyi_spec" array_modifyi_spec;;
 
 let array_foldr_aux_spec = prove
@@ -839,7 +839,7 @@ let array_foldr_spec = prove
   xapp THEN xsimpl THEN cf_instantiate THEN IMP_RES_TAC LIST_REL_LENGTH THEN
   RFS[ARITH_LIN_ss] THEN
   (* HOL4's metis_tac uses the assumptions: ASM_METIS_TAC *)
-  ASM_METIS_TAC[TAKE_LENGTH_ID]);;
+  ASM_SMT_TAC[TAKE_LENGTH_ID]);;
 let _ = cf_save_spec "ArrayProof" "array_foldr_spec" array_foldr_spec;;
 
 (* HOL4: Theorem IMP_app[local]; HOL4's v1 with v := t is                    *)
@@ -896,7 +896,7 @@ let array_lookup_spec = prove
     QBY "cf_Mem loc (Varray arrlsv) IN st2heap p st"
       (RFS[ARITH_LIN_ss; SPLIT_def; EXTENSION] THEN
        (* HOL4's metis_tac uses the assumptions: ASM_METIS_TAC *)
-       ASM_METIS_TAC[]) THEN
+       ASM_SMT_TAC[]) THEN
     RFS[ARITH_LIN_ss; st2heap_def] THEN
     IMP_RES_TAC store2heap_IN_LENGTH THEN RFS[ARITH_LIN_ss] THEN
     IMP_RES_TAC store2heap_IN_EL THEN RFS[ARITH_LIN_ss] THEN
@@ -947,7 +947,7 @@ let array_update_any_spec = prove
       QBY "cf_Mem loc (Varray a) IN st2heap p st"
         (RFS[ARITH_LIN_ss; SPLIT_def; EXTENSION] THEN
          (* HOL4's metis_tac uses the assumptions: ASM_METIS_TAC *)
-         ASM_METIS_TAC[]) THEN
+         ASM_SMT_TAC[]) THEN
       RFS[ARITH_LIN_ss; st2heap_def] THEN
       IMP_RES_TAC store2heap_IN_LENGTH THEN RFS[ARITH_LIN_ss] THEN
       IMP_RES_TAC store2heap_IN_EL THEN RFS[ARITH_LIN_ss] THEN
@@ -969,7 +969,7 @@ let array_update_any_spec = prove
   RENAME_TAC ["ml_NUM n nv"] THEN
   MP_TAC (SPEC_ALL array_update_spec) THEN
   RFS[ARITH_LIN_ss] THEN
-  MATCH_MP_TAC (METIS [] `!(x:A) y (f:A->bool). x = y ==> f x ==> f y`) THEN
+  MATCH_MP_TAC (SMT [] `!(x:A) y (f:A->bool). x = y ==> f x ==> f y`) THEN
   RFS[ARITH_LIN_ss; FUN_EQ_THM] THEN
   (* HOL4's Cases (on the leading variable): QCASES_ON *)
   QCASES_ON "x" THEN RFS[ARITH_LIN_ss; set_sep_cond_def; SEP_F_def]);;

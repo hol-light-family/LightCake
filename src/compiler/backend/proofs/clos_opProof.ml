@@ -57,7 +57,7 @@ let dest_Constant_thm = prove
    ?s w j. x = BlockOp (Constant (ConstStr s)) /\ i = clos_Str s \/
            x = BlockOp (Constant (ConstInt j)) /\ i = clos_Int j \/
            x = BlockOp (Constant (ConstWord64 w)) /\ i = clos_W64 w`,
-  SIMP[clos_op_dest_Constant_pmatch] THEN REPEAT TOP_CASE_TAC THEN SIMP[] THEN MESON_TAC[]);;
+  SIMP[clos_op_dest_Constant_pmatch] THEN REPEAT TOP_CASE_TAC THEN SIMP[] THEN SMT_TAC[]);;
 
 (* HOL4: dest_Cons_thm *)
 let dest_Cons_thm = prove
@@ -90,7 +90,7 @@ let eq_direct_thm = prove
        GVS[] THEN QCASES_ON "r1") THEN
   GVS([clos_do_eq_def; evaluate_MakeBool; make_const_def; CLOSP2AUX_op_bytes_11] @
       all_case_eqs()) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4: dont_lift_thm *)
 let dont_lift_thm = prove
@@ -116,7 +116,7 @@ let dont_lift_Rval = prove
  (`dont_lift x /\ clos_evaluate ([x],env,s1) = (res,s2:(C,FFI)clos_state) ==>
    ?v. res = Rval [v] /\ s2 = s1`,
   RW[dont_lift_thm] THEN POP_ASSUM MP_TAC THEN
-  SIMP[clos_evaluate_def; clos_do_app_def; clos_do_int_app_def] THEN MESON_TAC[]);;
+  SIMP[clos_evaluate_def; clos_do_app_def; clos_do_int_app_def] THEN SMT_TAC[]);;
 
 (* HOL4: evaluate_dont_lift *)
 let evaluate_dont_lift = prove
@@ -140,7 +140,7 @@ let CLOSP2AUX_OP_LIFT_EXPS_TAC : tactic =
 let lift_exps_acc = prove
  (`!xs n binds ys k binds2.
      lift_exps xs n binds = (ys,k,binds2) ==> ?binds1. binds2 = APPEND binds binds1`,
-  CLOSP2AUX_OP_LIFT_EXPS_TAC THEN REWRITE_TAC[GSYM APPEND_ASSOC] THEN MESON_TAC[APPEND_NIL]);;
+  CLOSP2AUX_OP_LIFT_EXPS_TAC THEN REWRITE_TAC[GSYM APPEND_ASSOC] THEN SMT_TAC[APPEND_NIL]);;
 
 (* a local helper: the counter of lift_exps counts the lifted expressions *)
 let CLOSP2AUX_op_lift_exps_count = prove
@@ -207,7 +207,7 @@ let lift_exps_thm = prove
       QCASES_ON "clos_evaluate (xs,env,sa)" THEN
       RENAME1 "clos_evaluate (xs,env,sa) = (r2,t2)" THEN
       SUBGOAL_THEN `n1 = LENGTH (binds1:clos_exp list)` ASSUME_TAC THENL
-       [ASM_MESON_TAC[lift_exps_n]; ALL_TAC] THEN
+       [ASM_SMT_TAC[lift_exps_n]; ALL_TAC] THEN
       IH_TAC THEN QCASES_ON "r2" THEN GVS[] THEN
       REPEAT STRIP_TAC THEN GVS[] THEN IMP_RES_TAC lift_exps_acc THEN RVEQ_TAC THEN
       RULE_ASSUM_TAC(REWRITE_RULE[clos_evaluate_APPEND]) THEN FS[] THEN
@@ -284,7 +284,7 @@ let evaluate_ConjList_append_T = prove
   LIST_INDUCT_TAC THENL [SIMP[]; ALL_TAC] THEN
   QCASES_ON "t" THEN FS[ConjList_def] THEN GEN_TAC THENL
    [QCASES_ON "ys" THEN REWRITE_TAC[ConjList_def; evaluate_MakeBool] THENL
-     [MESON_TAC[]; STRIP_TAC THEN ASM_REWRITE_TAC[clos_evaluate_def] THEN CAKE_REWRITE_TAC[HD]];
+     [SMT_TAC[]; STRIP_TAC THEN ASM_REWRITE_TAC[clos_evaluate_def] THEN CAKE_REWRITE_TAC[HD]];
     SIMP[clos_evaluate_def] THEN STRIP_TAC THEN
     QSPECL_THEN ["h"; "env1"; "r"] MP_TAC pure_correct THEN
     REPEAT (CASE_TAC THEN FS[evaluate_MakeBool]) THEN RW[]]);;
@@ -303,7 +303,7 @@ let evaluate_ConjList_T = prove
    (res:(clos_v list,clos_v)result#(C,FFI)clos_state)`,
   QCASES_ON "xs" THEN REWRITE_TAC[ConjList_def] THEN STRIP_TAC THEN
   ASM_REWRITE_TAC[clos_evaluate_def] THEN CAKE_REWRITE_TAC[HD] THEN
-  ASM_MESON_TAC[evaluate_MakeBool]);;
+  ASM_SMT_TAC[evaluate_MakeBool]);;
 
 (* HOL4: eq_direct_simple_exp *)
 let eq_direct_simple_exp = prove
@@ -326,7 +326,7 @@ let CLOSP2AUX_op_simple_MAPi = prove
        (MAPi (\i x. x,clos_Op backend_common_None (BlockOp (ElemAt i)) [y]) (REVERSE xs))`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[GSYM ALL_MEM; MEM_MAPi; LENGTH_REVERSE] THEN
   RW[] THEN SIMP[simple_exp_rules] THEN
-  ASM_MESON_TAC[ALL_MEM; MEM_EL; MEM_REVERSE; LENGTH_REVERSE]);;
+  ASM_SMT_TAC[ALL_MEM; MEM_EL; MEM_REVERSE; LENGTH_REVERSE]);;
 
 (* HOL4: simple_exp_eq_pure_list *)
 let simple_exp_eq_pure_list = prove
@@ -335,7 +335,7 @@ let simple_exp_eq_pure_list = prove
   MATCH_MP_TAC eq_pure_list_ind THEN REPEAT STRIP_TAC THEN ONCE_REWRITE_TAC[eq_pure_list_def] THENL
    [REWRITE_TAC[append_thm; ALL]; ALL_TAC; FS[append_thm; ALL_APPEND]] THEN
   CASES_ON `eq_direct x y` THEN FS[append_thm] THENL
-   [ALL_TAC; ASM_MESON_TAC[eq_direct_simple_exp]] THEN
+   [ALL_TAC; ASM_SMT_TAC[eq_direct_simple_exp]] THEN
   CASES_ON `dest_Op clos_op_dest_Cons x` THEN CASES_ON `dest_Op clos_op_dest_Cons y` THEN
   FS[append_thm] THENL
    [SIMP[simple_exp_rules];
@@ -365,7 +365,7 @@ let evaluate_EL = prove
 let simpl_exp_Cons_EL = prove
  (`simple_exp (clos_Op tra (BlockOp (clos_Cons n)) xs) /\ i < LENGTH xs ==>
    simple_exp (EL i xs)`,
-  REWRITE_TAC[CLOSP2AUX_op_simple_Cons; GSYM ALL_EL] THEN MESON_TAC[]);;
+  REWRITE_TAC[CLOSP2AUX_op_simple_Cons; GSYM ALL_EL] THEN SMT_TAC[]);;
 
 (* local helpers for eq_pure_thm: dest_Op of a Cons without pairs, the     *)
 (* value of a Cons, do_eq of singletons, ALL on an element of a reversed   *)
@@ -374,7 +374,7 @@ let simpl_exp_Cons_EL = prove
 let CLOSP2AUX_op_dest_Cons_SOME = prove
  (`!x p. dest_Op clos_op_dest_Cons x = SOME p <=>
          ?t tag xs. x = clos_Op t (BlockOp (clos_Cons tag)) xs /\ p = (tag,xs)`,
-  REWRITE_TAC[FORALL_PAIR_THM; dest_Op_thm; dest_Cons_thm; PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[FORALL_PAIR_THM; dest_Op_thm; dest_Cons_thm; PAIR_EQ] THEN SMT_TAC[]);;
 
 let CLOSP2AUX_op_eval_Cons = prove
  (CASE_TERM `!t tag xs env (s:(C,FFI)clos_state).
@@ -405,7 +405,7 @@ let CLOSP2AUX_op_eval_pure2 = prove
   QSPECL_THEN ["y"; "env"; "s"] MP_TAC pure_correct THEN
   EVERY_CASE_TAC THEN GVS[LENGTH_EQ_NUM_compute] THEN RW[] THEN GVS[] THEN
   (* the type-error case: the tidy-up leaves ~(y' = s) \/ .. *)
-  ASM_MESON_TAC[PAIR_EQ; distinctness "result"]);;
+  ASM_SMT_TAC[PAIR_EQ; distinctness "result"]);;
 
 let CLOSP2AUX_op_evaluate_EL_REVERSE = prove
  (`!xs vs i env (s:(C,FFI)clos_state).
@@ -479,7 +479,7 @@ let eq_pure_thm = prove
       RENAME1 "clos_evaluate ([_],env1,r) = (Rval [clos_Block _ ws],r)" THEN
       FIRST
        [ASM_REWRITE_TAC[] THEN MATCH_MP_TAC evaluate_ConjList_F THEN
-        SIMP[clos_evaluate_def; clos_do_app_def] THEN ASM_MESON_TAC[] THEN NO_TAC;
+        SIMP[clos_evaluate_def; clos_do_app_def] THEN ASM_SMT_TAC[] THEN NO_TAC;
         MATCH_MP_TAC evaluate_ConjList_T THEN CONJ_TAC THENL
          [SIMP[clos_evaluate_def; clos_do_app_def];
           FIRST_X_ASSUM MATCH_MP_TAC THEN
@@ -528,7 +528,7 @@ let CLOSP2AUX_op_dest_ops = prove
    (!op n. dest_LenEq op = SOME n <=> op = BlockOp (clos_LenEq n))`,
   SIMP[dest_ElemAt_pmatch; dest_TagLenEq_pmatch; dest_TagEq_pmatch; dest_LenEq_pmatch] THEN
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN REPEAT TOP_CASE_TAC THEN SIMP[] THEN
-  MESON_TAC[PAIR_SURJECTIVE]);;
+  SMT_TAC[PAIR_SURJECTIVE]);;
 
 (* HOL4: SmartOp_thm *)
 let clos_opProof_SmartOp_thm = prove
@@ -542,7 +542,7 @@ let clos_opProof_SmartOp_thm = prove
     GVS([clos_evaluate_def; clos_do_app_def; evaluate_MakeBool] @ all_case_eqs()) THEN
     IMP_RES_TAC clos_evaluate_IMP_LENGTH THEN
     GVS[ARITH_ss; EL_REVERSE; EL_APPEND; LENGTH_APPEND; ARITH_RULE `PRE (m - n) = m - (n + 1)`] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     ALL_TAC] THEN
   CASES_ON `dest_Op_Consts x y` THEN FS[] THENL
    [GVS([eq_op_def] @ all_case_eqs()) THENL
@@ -628,7 +628,7 @@ let simple_exp_red_rel = prove
   SUBGOAL_THEN `!x. simple_exp x ==> red_rel [x] []` ASSUME_TAC THENL
    [MATCH_MP_TAC simple_exp_ind THEN RW[] THEN CLOSP2AUX_OP_RED_TAC THEN
     TRY (CLOSP2AUX_OP_RED_TAC THEN NO_TAC) THEN MATCH_MP_TAC red_rel_EVERY THEN FS[];
-    SIMP[GSYM ALL_MEM] THEN ASM_MESON_TAC[red_rel_EVERY; ALL_MEM]]);;
+    SIMP[GSYM ALL_MEM] THEN ASM_SMT_TAC[red_rel_EVERY; ALL_MEM]]);;
 
 (* HOL4: red_rel_eq_pure *)
 let red_rel_eq_pure = prove
@@ -641,14 +641,14 @@ let red_rel_eq_pure = prove
 let IMP_red_rel_cons_0 = prove
  (`red_rel [x] ys /\ red_rel xs zs ==> red_rel (CONS x xs) (APPEND ys zs)`,
   QCASES_ON "xs" THEN SIMP[red_rel_nil; APPEND_NIL] THEN
-  MESON_TAC[red_rel_multi]);;
+  SMT_TAC[red_rel_multi]);;
 
 (* HOL4: red_rel_exists_append *)
 let red_rel_exists_append = prove
  (`red_rel (CONS h xs) ys <=>
    ?ys1 ys2. red_rel [h] ys1 /\ red_rel xs ys2 /\ ys = APPEND ys1 ys2`,
   QCASES_ON "xs" THEN SIMP[red_rel_nil; APPEND_NIL] THEN
-  GEN_REWRITE_TAC LAND_CONV [red_rel_cases] THEN SIMP[] THEN MESON_TAC[]);;
+  GEN_REWRITE_TAC LAND_CONV [red_rel_cases] THEN SIMP[] THEN SMT_TAC[]);;
 
 (* HOL4: IMP_red_rel_append *)
 let IMP_red_rel_append = prove
@@ -656,7 +656,7 @@ let IMP_red_rel_append = prove
      red_rel xs ys /\ red_rel xs1 ys1 ==> red_rel (APPEND xs xs1) (APPEND ys ys1)`,
   LIST_INDUCT_TAC THEN SIMP[red_rel_nil; APPEND] THEN
   ONCE_REWRITE_TAC[red_rel_exists_append] THEN REPEAT STRIP_TAC THEN
-  ASM_MESON_TAC[APPEND_ASSOC]);;
+  ASM_SMT_TAC[APPEND_ASSOC]);;
 
 (* HOL4: IMP_red_rel_cons *)
 let IMP_red_rel_cons = prove
@@ -685,7 +685,7 @@ let lift_exps_red_rel = prove
    [SIMP[red_rel_nil];
     ASM_EXISTS_SEARCH_TAC THEN MATCH_MP_TAC IMP_red_rel_cons THEN GVS[dont_lift_thm] THEN
     CLOSP2AUX_OP_RED_TAC;
-    ASM_MESON_TAC[IMP_red_rel_cons_1];
+    ASM_SMT_TAC[IMP_red_rel_cons_1];
     GVS[dest_Op_thm; dest_Cons_thm] THEN
     ASM_MESON_TAC[IMP_red_rel_cons_0; IMP_red_rel_append; REWRITE_RULE[MEM] red_rel_Op]]);;
 
@@ -704,7 +704,7 @@ let eq_direct_red_rel = prove
 let red_rel_exists = prove
  (`!t op xs. ?ys. red_rel [clos_Op t op xs] ys /\ red_rel [clos_op_SmartOp t op xs] ys`,
   REPEAT GEN_TAC THEN SIMP[clos_op_SmartOp_def] THEN TOP_CASE_TAC THEN SIMP[] THENL
-   [MESON_TAC[red_rel_refl]; ALL_TAC] THEN
+   [SMT_TAC[red_rel_refl]; ALL_TAC] THEN
   POP_ASSUM MP_TAC THEN SPEC_TAC(`xs:clos_exp list`,`xs:clos_exp list`) THEN
   MATCH_MP_TAC list_split3 THEN SIMP[SmartOp'_def] THEN REPEAT STRIP_TAC THENL
    [(* one argument: cons_op *)
@@ -732,7 +732,7 @@ let red_rel_exists = prove
 let red_rel_pure = prove
  (`!xs ys. red_rel xs ys ==> (ALL pure xs <=> ALL pure ys)`,
   MATCH_MP_TAC red_rel_ind THEN SIMP[pure_def; ALL; ALL_APPEND] THEN RW[] THEN
-  FS[MEM] THEN SIMP[clos_pure_op_def] THEN MESON_TAC[]);;
+  FS[MEM] THEN SIMP[clos_pure_op_def] THEN SMT_TAC[]);;
 
 (* HOL4: red_rel_elist_globals *)
 let red_rel_elist_globals = prove
@@ -745,7 +745,7 @@ let red_rel_elist_globals = prove
 let red_rel_esgc_free = prove
  (`!xs ys. red_rel xs ys ==> (ALL clos_esgc_free xs <=> ALL clos_esgc_free ys)`,
   MATCH_MP_TAC red_rel_ind THEN SIMP[ALL; ALL_APPEND; clos_esgc_free_def] THEN RW[] THEN
-  FS[] THEN MESON_TAC[]);;
+  FS[] THEN SMT_TAC[]);;
 
 (* HOL4: SmartOp_simp *)
 let SmartOp_simp = prove
@@ -838,7 +838,7 @@ let lift_exps_fv = prove
    [MESON_TAC[lift_exps_n]; ALL_TAC] THEN
   CLOSP2AUX_OP_LIFT_EXPS_TAC THEN IMP_RES_TAC lift_exps_n THEN IMP_RES_TAC lift_exps_acc THEN
   GVS[dont_lift_thm; dest_Op_thm; dest_Cons_thm; fv1_thm; LENGTH_APPEND] THEN
-  RES_TAC THEN FIRST [DECIDE_TAC; ASM_MESON_TAC[]]);;
+  RES_TAC THEN FIRST [DECIDE_TAC; ASM_SMT_TAC[]]);;
 
 (* HOL4: fv1_ConjList *)
 let fv1_ConjList = prove
@@ -849,7 +849,7 @@ let fv1_ConjList = prove
 let fv1_EL = prove
  (`!xs n k. clos_fv1 n (EL k xs) /\ k < LENGTH xs ==> clos_fv n xs`,
   LIST_INDUCT_TAC THEN SIMP[ARITH_ss; LENGTH] THEN GEN_TAC THEN INDUCT_TAC THEN
-  SIMP[EL; HD; TL; LT_SUC] THEN ASM_MESON_TAC[]);;
+  SIMP[EL; HD; TL; LT_SUC] THEN ASM_SMT_TAC[]);;
 
 (* a local helper for fv1_eq_pure: fv1_EL on a reversed list *)
 let CLOSP2AUX_op_fv_EL_REVERSE = prove
@@ -871,7 +871,7 @@ let fv1_eq_pure = prove
       SIMP[fv1_thm; MakeBool_def] THEN STRIP_TAC THEN
       TRY (FIRST_X_ASSUM(MP_TAC o check (is_imp o concl)) THEN ASM_REWRITE_TAC[]) THEN
       FS[GSYM EX_MEM; MEM_MAPi; MEM_ZIP; LENGTH_REVERSE; DE_MORGAN_THM] THEN STRIP_TAC THEN
-      GVS[fv1_thm] THEN ASM_MESON_TAC[CLOSP2AUX_op_fv_EL_REVERSE];
+      GVS[fv1_thm] THEN ASM_SMT_TAC[CLOSP2AUX_op_fv_EL_REVERSE];
       GVS([eq_direct_def; eq_direct_const_def; eq_direct_constant_def; eq_direct_nil_def;
            dest_Op_Nil_thm; MakeBool_def] @ all_case_eqs()) THEN SIMP[fv1_thm]];
     RW[] THEN RES_TAC THEN FS[]]);;
@@ -883,7 +883,7 @@ let eq_op_fv = prove
    [GVS([eq_any_def] @ all_case_eqs()) THEN
     MP_TAC(ISPECL [`[x;y]:clos_exp list`; `0`; `[]:clos_exp list`] lift_exps_fv) THEN
     SIMP[LENGTH; fv1_thm] THEN STRIP_TAC THEN
-    ASM_MESON_TAC[fv1_eq_pure; ARITH_RULE `!n k. ~(n + k < k)`];
+    ASM_SMT_TAC[fv1_eq_pure; ARITH_RULE `!n k. ~(n + k < k)`];
     GVS([eq_direct_def; eq_direct_const_def; eq_direct_constant_def; eq_direct_nil_def;
          dest_Op_Nil_thm; MakeBool_def] @ all_case_eqs()) THEN SIMP[fv1_thm]]);;
 

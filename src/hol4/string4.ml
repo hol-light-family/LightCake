@@ -68,31 +68,31 @@ let ORD_CHR_RWT = prove
 
 let ORD_CHR = prove
  (`!r. r < 256 <=> ORD (CHR r) = r`,
-  MESON_TAC[ORD_CHR_RWT; ORD_BOUND]);;
+  SMT_TAC[ORD_CHR_RWT; ORD_BOUND]);;
 
 let ORD_11 = prove
  (`!a a'. ORD a = ORD a' <=> a = a'`,
-  MESON_TAC[CHR_ORD]);;
+  SMT_TAC[CHR_ORD]);;
 
 let CHR_11 = prove
  (`!r r'. r < 256 ==> r' < 256 ==> (CHR r = CHR r' <=> r = r')`,
-  MESON_TAC[ORD_CHR_RWT]);;
+  SMT_TAC[ORD_CHR_RWT]);;
 
 let ORD_ONTO = prove
  (`!r. r < 256 <=> ?a. r = ORD a`,
-  MESON_TAC[ORD_CHR_RWT; ORD_BOUND]);;
+  SMT_TAC[ORD_CHR_RWT; ORD_BOUND]);;
 
 let CHR_ONTO = prove
  (`!a. ?r. a = CHR r /\ r < 256`,
-  MESON_TAC[CHR_ORD; ORD_BOUND]);;
+  SMT_TAC[CHR_ORD; ORD_BOUND]);;
 
 let char_nchotomy = prove
  (`!c. ?n. c = CHR n`,
-  MESON_TAC[CHR_ORD]);;
+  SMT_TAC[CHR_ORD]);;
 
 let ranged_char_nchotomy = prove
  (`!c. ?n. c = CHR n /\ n < 256`,
-  MESON_TAC[CHR_ORD; ORD_BOUND]);;
+  SMT_TAC[CHR_ORD; ORD_BOUND]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Character classes, case conversion, orders.                               *)
@@ -133,7 +133,7 @@ let isHexDigit_isAlphaNum = prove
 
 let isHexDigit_isPrint = prove
  (`!x. isHexDigit x ==> isPrint x`,
-  MESON_TAC[isAlphaNum_isPrint; isHexDigit_isAlphaNum]);;
+  SMT_TAC[isAlphaNum_isPrint; isHexDigit_isAlphaNum]);;
 
 let isSpace_def = new_definition
   `isSpace c <=> ORD c = 32 \/ 9 <= ORD c /\ ORD c <= 13`;;
@@ -170,11 +170,11 @@ let char_ge_def = new_definition
 
 let CHAR_EQ_THM = prove
  (`!c1 c2. c1 = c2 <=> ORD c1 = ORD c2`,
-  MESON_TAC[ORD_11]);;
+  SMT_TAC[ORD_11]);;
 
 let CHAR_INDUCT_THM = prove
  (`!P. (!n. n < 256 ==> P (CHR n)) ==> !c. P c`,
-  MESON_TAC[CHR_ORD; ORD_BOUND]);;
+  SMT_TAC[CHR_ORD; ORD_BOUND]);;
 
 let char_size_def = new_definition
   `char_size (c:char) = 0`;;
@@ -182,7 +182,7 @@ let char_size_def = new_definition
 let UNIV_IMAGE_CHR_count_256 = prove
  (`(UNIV:char->bool) = IMAGE CHR (pred_set_count 256)`,
   REWRITE_TAC[EXTENSION; IN_UNIV; IN_IMAGE; pred_set_count_DEF; IN_ELIM_THM] THEN
-  MESON_TAC[ranged_char_nchotomy]);;
+  SMT_TAC[ranged_char_nchotomy]);;
 
 let FINITE_UNIV_char = prove
  (`FINITE (UNIV:char->bool)`,
@@ -192,7 +192,7 @@ let FINITE_UNIV_char = prove
 let RC_char_lt = prove
  (`RC char_lt = char_le`,
   REWRITE_TAC[FUN_EQ_THM; RC_CASES; char_lt_def; char_le_def; LE_LT] THEN
-  MESON_TAC[ORD_11]);;
+  SMT_TAC[ORD_11]);;
 
 let WF_char_lt = prove
  (`WF char_lt`,
@@ -271,7 +271,7 @@ let TOKENS_ind = prove
   ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
   CONJ_TAC THEN REPEAT GEN_TAC THEN
   DISCH_THEN(CONJUNCTS_THEN2 (SUBST_ALL_TAC o SYM) ASSUME_TAC) THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[FST; SND]) THEN ASM_MESON_TAC[]);;
+  RULE_ASSUM_TAC(REWRITE_RULE[FST; SND]) THEN ASM_SMT_TAC[]);;
 
 let FIELDS_ind = prove
  (`!P'. (!P. P' P ([]:char list)) /\
@@ -284,7 +284,7 @@ let FIELDS_ind = prove
   ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
   CONJ_TAC THEN REPEAT GEN_TAC THEN
   DISCH_THEN(CONJUNCTS_THEN2 (SUBST_ALL_TAC o SYM) ASSUME_TAC) THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[FST; SND]) THEN ASM_MESON_TAC[]);;
+  RULE_ASSUM_TAC(REWRITE_RULE[FST; SND]) THEN ASM_SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* IMPLODE and EXPLODE (identities, as string = char list).                  *)
@@ -312,11 +312,11 @@ let EXPLODE_IMPLODE = prove
 
 let EXPLODE_ONTO = prove
  (`!cs. ?s. cs = EXPLODE s`,
-  MESON_TAC[IMPLODE_EXPLODE_I]);;
+  SMT_TAC[IMPLODE_EXPLODE_I]);;
 
 let IMPLODE_ONTO = prove
  (`!s. ?cs. s = IMPLODE cs`,
-  MESON_TAC[IMPLODE_EXPLODE_I]);;
+  SMT_TAC[IMPLODE_EXPLODE_I]);;
 
 let EXPLODE_11 = prove
  (`!s1 s2. EXPLODE s1 = EXPLODE s2 <=> s1 = s2`,
@@ -385,18 +385,18 @@ let TOKENS_NIL = prove
 
 let IMPLODE_EQ_EMPTYSTRING = prove
  (`!l. (IMPLODE l = [] <=> l = []) /\ ([] = IMPLODE l <=> l = [])`,
-  REWRITE_TAC[IMPLODE_EXPLODE_I] THEN MESON_TAC[]);;
+  REWRITE_TAC[IMPLODE_EXPLODE_I] THEN SMT_TAC[]);;
 
 let EXPLODE_EQ_NIL = prove
  (`!s. (EXPLODE s = [] <=> s = []) /\ ([] = EXPLODE s <=> s = [])`,
-  REWRITE_TAC[IMPLODE_EXPLODE_I] THEN MESON_TAC[]);;
+  REWRITE_TAC[IMPLODE_EXPLODE_I] THEN SMT_TAC[]);;
 
 let isPREFIX_STRCAT = prove
  (`!s1 s2:string. isPREFIX s1 s2 <=> ?s3. s2 = APPEND s1 s3`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[isPREFIX; APPEND] THENL
-   [MESON_TAC[]; ALL_TAC] THEN
+   [SMT_TAC[]; ALL_TAC] THEN
   LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[list_CASE; NOT_CONS_NIL; CONS_11] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Orderings.                                                                *)
@@ -424,7 +424,7 @@ let string_lt_ind = prove
        ==> !v v1. P v v1`,
   GEN_TAC THEN STRIP_TAC THEN LIST_INDUCT_TAC THEN
   X_GEN_TAC `w:char list` THEN
-  STRUCT_CASES_TAC(ISPEC `w:char list` list_CASES) THEN ASM_MESON_TAC[]);;
+  STRUCT_CASES_TAC(ISPEC `w:char list` list_CASES) THEN ASM_SMT_TAC[]);;
 
 let string_lt_nonrefl = prove
  (`!s:string. ~string_lt s s`,
@@ -434,19 +434,19 @@ let string_lt_antisym = prove
  (`!s t:string. ~(string_lt s t /\ string_lt t s)`,
   LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN
   ASM_REWRITE_TAC[string_lt_def; char_lt_def; GSYM ORD_11] THEN
-  ASM_MESON_TAC[LT_ANTISYM; LT_REFL]);;
+  ASM_SMT_TAC[LT_ANTISYM; LT_REFL]);;
 
 let string_lt_cases = prove
  (`!s t:string. s = t \/ string_lt s t \/ string_lt t s`,
   LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN
   ASM_REWRITE_TAC[string_lt_def; char_lt_def; NOT_CONS_NIL; CONS_11] THEN
-  REWRITE_TAC[GSYM ORD_11] THEN ASM_MESON_TAC[LT_CASES]);;
+  REWRITE_TAC[GSYM ORD_11] THEN ASM_SMT_TAC[LT_CASES]);;
 
 let string_lt_trans = prove
  (`!s1 s2 s3:string. string_lt s1 s2 /\ string_lt s2 s3 ==> string_lt s1 s3`,
   LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN
   ASM_REWRITE_TAC[string_lt_def; char_lt_def; GSYM ORD_11] THEN
-  ASM_MESON_TAC[LT_TRANS]);;
+  ASM_SMT_TAC[LT_TRANS]);;
 
 (* ------------------------------------------------------------------------- *)
 (* HOL4 [simp] theorems.                                                     *)

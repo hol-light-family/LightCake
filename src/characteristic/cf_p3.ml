@@ -23,7 +23,7 @@ cake_distinct_names ();;
 
 let cf_DROP_EL_CONS = prove
  (`!l:A list n. n < LENGTH l ==> DROP n l = CONS (EL n l) (DROP (SUC n) l)`,
-  MESON_TAC[DROP_CONS_EL]);;
+  SMT_TAC[DROP_CONS_EL]);;
 
 let FST_rw = prove
  (CASE_TERM `(\x:A#B#C. match x with (f,_,_) -> f) = FST`,
@@ -75,7 +75,7 @@ let CF2BAUX_local_elim = prove
     REWRITE_RULE[SEP_IMPPOST_def; STARPOST_def; SEP_IMP_def]) THEN
   REWRITE_TAC[STAR_def] THEN ANTS_TAC THENL
    [MAP_EVERY EXISTS_TAC [`h':heap`; `h2:heap`] THEN ASM_REWRITE_TAC[SPLIT_def];
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 let cf_letrec_sound_aux = prove
  (CASE_TERM `!(p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list)) funs e.
@@ -119,7 +119,7 @@ let cf_letrec_sound_aux = prove
     (X_CHOOSE_THEN `f:mlstring` (X_CHOOSE_THEN `params:mlstring list`
     (X_CHOOSE_THEN `inner:exp` (LABEL_TAC "lpp_h")))) THENL
     [NAMED_CASES_ON "h" ["f n body"] THEN REWRITE_TAC[letrec_pull_params_def] THEN
-    QCASES_ON "Fun_body body" THEN CAKE_REWRITE_TAC[] THEN MESON_TAC[];
+    QCASES_ON "Fun_body body" THEN CAKE_REWRITE_TAC[] THEN SMT_TAC[];
     ALL_TAC] THEN
     SUBGOAL_THEN `letrec_pull_params (funs:(mlstring#mlstring#exp)list) =
     APPEND (letrec_pull_params (rest:(mlstring#mlstring#exp)list))
@@ -182,13 +182,13 @@ let cf_letrec_sound_aux = prove
     ALL_TAC] THEN
     CONJ_TAC THENL
     [MATCH_MP_TAC (REWRITE_RULE[IMP_IMP] curried_naryRecclosure) THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     ALL_TAC] THEN
     REPEAT STRIP_TAC THEN
     MATCH_MP_TAC (REWRITE_RULE[IMP_IMP] app_rec_of_htriple_valid) THEN
     EXISTS_TAC `params:mlstring list` THEN EXISTS_TAC `inner:exp` THEN
     ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
-    [ASM_MESON_TAC[letrec_pull_params_nonnil_params]; ALL_TAC] THEN
+    [ASM_SMT_TAC[letrec_pull_params_nonnil_params]; ALL_TAC] THEN
     SUBGOAL_THEN `cf_sound (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list))
     inner (cf_cf p inner)`
     (MP_TAC o REWRITE_RULE[cf_sound_def]) THENL
@@ -237,7 +237,7 @@ let can_pmatch_all_NIL_IMP = prove
  (`!ps envC v.
      can_pmatch_all envC [] ps v ==> !refs. can_pmatch_all envC refs ps v`,
   REWRITE_TAC[can_pmatch_all_EVERY; GSYM ALL_MEM] THEN
-  MESON_TAC[pmatch_NIL_IMP]);;
+  SMT_TAC[pmatch_NIL_IMP]);;
 
 
 let cf_cases_evaluate_match = prove
@@ -355,7 +355,7 @@ let cf_cases_evaluate_match = prove
      ASM_REWRITE_TAC[] THEN
      DISCH_THEN(X_CHOOSE_THEN `insts:v list` (X_CHOOSE_THEN `wildcards:v list`
      STRIP_ASSUME_TAC)) THEN
-     REMOVE_THEN "inner" MP_TAC THEN COND_CASES_TAC THENL [ALL_TAC; ASM_MESON_TAC[]] THEN
+     REMOVE_THEN "inner" MP_TAC THEN COND_CASES_TAC THENL [ALL_TAC; ASM_SMT_TAC[]] THEN
      DISCH_THEN(MP_TAC o SPECL [`insts:v list`; `wildcards:v list`]) THEN
      ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
      QPAT_X_ASSUM "cf_sound p body _" (MP_TAC o SPECL
@@ -385,7 +385,7 @@ let cf_cases_evaluate_match = prove
      ALL_TAC] THEN
      RULE_ASSUM_TAC(REWRITE_RULE[evaluate_to_heap_def]) THEN
      ASM_REWRITE_TAC[can_pmatch_all_def; distinctness "match_result"] THEN
-     CONJ_TAC THENL [ASM_MESON_TAC[can_pmatch_all_NIL_IMP]; SPLIT_TAC]]]);;
+     CONJ_TAC THENL [ASM_SMT_TAC[can_pmatch_all_NIL_IMP]; SPLIT_TAC]]]);;
 
 (* helpers for cf_ffi_sound: the FFI parts after a successful call         *)
 let CF2BAUX_parts_ok_update = prove
@@ -399,7 +399,7 @@ let CF2BAUX_parts_ok_update = prove
                ffi)) (p0,p1)`,
   REPEAT GEN_TAC THEN REWRITE_TAC[parts_ok_def] THEN SIMP[] THEN STRIP_TAC THEN
   ASM_REWRITE_TAC[ALL_APPEND; ALL; ffi_has_index_in_def] THEN CONJ_TAC THENL
-   [REWRITE_TAC[MEM_FLAT; MEM_MAP] THEN ASM_MESON_TAC[FST]; ALL_TAC] THEN
+   [REWRITE_TAC[MEM_FLAT; MEM_MAP] THEN ASM_SMT_TAC[FST]; ALL_TAC] THEN
   MAP_EVERY X_GEN_TAC [`ns':mlstring list`; `u':ffi_next`] THEN DISCH_TAC THEN
   FIRST_X_ASSUM(SUBST1_TAC o SYM) THEN REWRITE_TAC[cf_FLOOKUP_FUPDATE_LIST] THEN
   ASM_CASES_TAC `?n:mlstring. MEM n ns' /\ MEM n ns` THENL
@@ -408,10 +408,10 @@ let CF2BAUX_parts_ok_update = prove
      [FIRST_X_ASSUM(X_CHOOSE_THEN `k:mlstring` STRIP_ASSUME_TAC) THEN
       MATCH_MP_TAC(GEN_ALL cf_ALL_DISTINCT_FLAT_MEM_IMP) THEN
       MAP_EVERY EXISTS_TAC [`MAP FST (p1:((mlstring)list#ffi_next)list)`; `k:mlstring`] THEN
-      ASM_REWRITE_TAC[MEM_MAP] THEN ASM_MESON_TAC[FST];
+      ASM_REWRITE_TAC[MEM_MAP] THEN ASM_SMT_TAC[FST];
       ASM_REWRITE_TAC[]];
     FIRST_X_ASSUM(MP_TAC o SPECL [`ns':mlstring list`; `u':ffi_next`]) THEN
-    ASM_REWRITE_TAC[] THEN MATCH_MP_TAC MONO_EXISTS THEN ASM_MESON_TAC[]]);;
+    ASM_REWRITE_TAC[] THEN MATCH_MP_TAC MONO_EXISTS THEN ASM_SMT_TAC[]]);;
 
 let CF2BAUX_ffi2heap_update = prove
  (`!p0 p1 (ffi:(FFI)ffi_state) ns u m conf bytes w y s events.
@@ -456,9 +456,9 @@ let CF2BAUX_ffi2heap_update = prove
      [REWRITE_TAC[option_INJ] THEN
       FIRST_X_ASSUM(MP_TAC o check (fun th -> concl th = `~(ns:mlstring list = [])`)) THEN
       SPEC_TAC(`ns:mlstring list`,`ns:mlstring list`) THEN
-      LIST_INDUCT_TAC THEN REWRITE_TAC[NOT_CONS_NIL; MEM] THEN MESON_TAC[];
+      LIST_INDUCT_TAC THEN REWRITE_TAC[NOT_CONS_NIL; MEM] THEN SMT_TAC[];
       ALL_TAC] THEN
-    ASM_MESON_TAC[option_INJ];
+    ASM_SMT_TAC[option_INJ];
     ALL_TAC] THEN
   ASM_CASES_TAC `MEM (a2,a1) (p1:((mlstring)list#ffi_next)list)` THEN ASM_REWRITE_TAC[] THEN
   SUBGOAL_THEN `!n:mlstring. MEM n (a2:mlstring list) ==> ~MEM n (ns:mlstring list)`
@@ -467,9 +467,9 @@ let CF2BAUX_ffi2heap_update = prove
     MATCH_MP_TAC(GEN_ALL cf_ALL_DISTINCT_FLAT_MEM_IMP) THEN
     MAP_EVERY EXISTS_TAC [`MAP FST (p1:((mlstring)list#ffi_next)list)`; `n:mlstring`] THEN
     RULE_ASSUM_TAC(REWRITE_RULE[parts_ok_def]) THEN ASM_REWRITE_TAC[MEM_MAP] THEN
-    ASM_MESON_TAC[FST];
+    ASM_SMT_TAC[FST];
     ALL_TAC] THEN
-  SUBGOAL_THEN `~MEM (m:mlstring) a2` ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  SUBGOAL_THEN `~MEM (m:mlstring) a2` ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   ASM_SIMP_TAC[APPEND_NIL]);;
 
 (* helper: one evaluation step of a primitive operation on values *)
@@ -492,7 +492,7 @@ let CF2BAUX_Mem_IN_st2heap_unique = prove
  (`!(p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list)) (st:(FFI)state) y xs ys.
      cf_Mem y xs IN st2heap p st /\ cf_Mem y ys IN st2heap p st ==> xs = ys`,
   REWRITE_TAC[st2heap_def; IN_UNION; Mem_NOT_IN_ffi2heap] THEN
-  MESON_TAC[store2heap_IN_unique_key]);;
+  SMT_TAC[store2heap_IN_unique_key]);;
 
 let CF2BAUX_FFI_part_IN_st2heap_unique = prove
  (`!(p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list)) (st:(FFI)state)
@@ -510,7 +510,7 @@ let CF2BAUX_FFI_part_IN_st2heap_unique = prove
     RULE_ASSUM_TAC(REWRITE_RULE[parts_ok_def]) THEN ASM_REWRITE_TAC[];
     REWRITE_TAC[]] THEN
   MP_TAC(ISPEC `ns:mlstring list` list_CASES) THEN ASM_REWRITE_TAC[] THEN
-  STRIP_TAC THEN FIRST_X_ASSUM SUBST_ALL_TAC THEN ASM_MESON_TAC[MEM; option_INJ]);;
+  STRIP_TAC THEN FIRST_X_ASSUM SUBST_ALL_TAC THEN ASM_SMT_TAC[MEM; option_INJ]);;
 
 (* helpers: heaps of a frame with one more cell, an array, an FFI part *)
 let CF2BAUX_SPLIT_SING = prove
@@ -521,7 +521,7 @@ let CF2BAUX_STAR_one = prove
  (`!(P:hprop) x (h:heap). (P STAR set_sep_one x) h <=> x IN h /\ P (h DELETE x)`,
   REWRITE_TAC[STAR_def; set_sep_one_def] THEN REPEAT GEN_TAC THEN EQ_TAC THENL
    [STRIP_TAC THEN FIRST_X_ASSUM SUBST_ALL_TAC THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[CF2BAUX_SPLIT_SING]) THEN ASM_MESON_TAC[];
+    RULE_ASSUM_TAC(REWRITE_RULE[CF2BAUX_SPLIT_SING]) THEN ASM_SMT_TAC[];
     STRIP_TAC THEN MAP_EVERY EXISTS_TAC [`(h:heap) DELETE x`; `{x:heap_part}`] THEN
     ASM_REWRITE_TAC[CF2BAUX_SPLIT_SING]]);;
 
@@ -535,11 +535,11 @@ let CF2BAUX_STAR_W8ARRAY = prove
   REWRITE_TAC[STAR_def; SEP_EXISTS_THM; set_sep_one_def] THEN
   REPEAT GEN_TAC THEN EQ_TAC THENL
    [STRIP_TAC THEN FIRST_X_ASSUM SUBST_ALL_TAC THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[CF2BAUX_SPLIT_SING]) THEN ASM_MESON_TAC[];
+    RULE_ASSUM_TAC(REWRITE_RULE[CF2BAUX_SPLIT_SING]) THEN ASM_SMT_TAC[];
     STRIP_TAC THEN
     MAP_EVERY EXISTS_TAC [`(h:heap) DELETE cf_Mem l (W8array ws)`;
                           `{cf_Mem l (W8array ws)}`] THEN
-    ASM_REWRITE_TAC[CF2BAUX_SPLIT_SING] THEN ASM_MESON_TAC[]]);;
+    ASM_REWRITE_TAC[CF2BAUX_SPLIT_SING] THEN ASM_SMT_TAC[]]);;
 
 (* helper: the precondition shape of app_ffi *)
 let CF2BAUX_ffi_pre = prove
@@ -637,17 +637,17 @@ let cf_ffi_sound = prove
   lhs(concl th) = `events:io_event list`)) THEN
   SUBGOAL_THEN `store_lookup l (state_refs (st:(FFI)state)) = SOME (W8array ws)`
   ASSUME_TAC THENL
-  [ASM_MESON_TAC[store_lookup_def; store2heap_IN_LENGTH; store2heap_IN_EL]; ALL_TAC] THEN
+  [ASM_SMT_TAC[store_lookup_def; store2heap_IN_LENGTH; store2heap_IN_EL]; ALL_TAC] THEN
   SUBGOAL_THEN `MAP (word o ORD) (explode (implode (MAP (CHR o val) conf))) = conf:byte list`
   ASSUME_TAC THENL
   [REWRITE_TAC[explode_implode; MAP_MAP_o; GSYM o_ASSOC] THEN
   REWRITE_TAC[o_ASSOC; n2w_ORD_CHR_w2n; MAP_I; I_THM]; ALL_TAC] THEN
   SUBGOAL_THEN `~(ExtCall ffi_index = ExtCall (implode ""))` ASSUME_TAC THENL
-  [REWRITE_TAC[injectivity "ffiname"] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+  [REWRITE_TAC[injectivity "ffiname"] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `FAPPLY ((p0:FFI->(mlstring,ffi)fmap)
   (ffi_state_ffi_state (state_ffi (st:(FFI)state)))) ffi_index = (s:ffi)`
   ASSUME_TAC THENL
-  [ASM_MESON_TAC[FLOOKUP_DEF; option_INJ; option_DISTINCT]; ALL_TAC] THEN
+  [ASM_SMT_TAC[FLOOKUP_DEF; option_INJ; option_DISTINCT]; ALL_TAC] THEN
   REMOVE_THEN "eval" MP_TAC THEN
   ONCE_REWRITE_TAC[CF2BAUX_do_app_FFI] THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[call_FFI_def] THEN ASM_REWRITE_TAC[] THEN DISCH_THEN(LABEL_TAC "eval") THEN
@@ -776,7 +776,7 @@ let evaluate_add_to_clock_lemma = prove
      ~(r = Rerr (Rabort Rtimeout_error)) ==>
      evaluate (state_clock_fupd (combin_K (state_clock s + extra)) s) e p =
      (state_clock_fupd (combin_K (state_clock s' + extra)) s',r)`,
-  MESON_TAC[evaluate_add_to_clock]);;
+  SMT_TAC[evaluate_add_to_clock]);;
 
 
 let evaluate_match_add_to_clock_lemma = prove
@@ -785,7 +785,7 @@ let evaluate_match_add_to_clock_lemma = prove
      ~(r = Rerr (Rabort Rtimeout_error)) ==>
      evaluate_match (state_clock_fupd (combin_K (state_clock s + extra)) s) env v rows err_v =
      (state_clock_fupd (combin_K (state_clock s' + extra)) s',r)`,
-  MESON_TAC[evaluate_match_add_to_clock]);;
+  SMT_TAC[evaluate_match_add_to_clock]);;
 
 
 let lprefix_lub_subset = prove
@@ -804,7 +804,7 @@ let lprefix_lub_subset = prove
     MATCH_MP_TAC(GEN_ALL LPREFIX_TRANS) THEN EXISTS_TAC `y:A llist` THEN
     ASM_SIMP_TAC[];
     X_GEN_TAC `ub:A llist` THEN DISCH_TAC THEN
-    USE_THEN "lub2" MATCH_MP_TAC THEN ASM_MESON_TAC[]]);;
+    USE_THEN "lub2" MATCH_MP_TAC THEN ASM_SMT_TAC[]]);;
 
 
 let LPREFIX_fromList_fromList = prove
@@ -823,9 +823,9 @@ let IMP_xor_bytes_SOME = prove
      ?xor_res. xor_bytes (MAP (word o ORD) (explode s)) wd = SOME xor_res`,
   GEN_TAC THEN QCASES_ON "s" THEN REWRITE_TAC[strlen_def; explode_implode] THEN
   SPEC_TAC(`a:char list`,`l:char list`) THEN
-  LIST_INDUCT_TAC THENL [REWRITE_TAC[MAP; xor_bytes_def] THEN MESON_TAC[]; ALL_TAC] THEN
+  LIST_INDUCT_TAC THENL [REWRITE_TAC[MAP; xor_bytes_def] THEN SMT_TAC[]; ALL_TAC] THEN
   REWRITE_TAC[MAP] THEN X_GEN_TAC `wd:byte list` THEN
   STRUCT_CASES_TAC(ISPEC `wd:byte list` list_CASES) THEN
   REWRITE_TAC[LENGTH; LE; NOT_SUC; LE_SUC; xor_bytes_def] THEN DISCH_TAC THEN
   FIRST_X_ASSUM(MP_TAC o SPEC `t':byte list`) THEN ASM_REWRITE_TAC[] THEN
-  STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN MESON_TAC[]);;
+  STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN SMT_TAC[]);;

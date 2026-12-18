@@ -22,7 +22,7 @@ let M_CASES = prove
  (`!M:(A,E)error#W.
      (?v ms. M = (errorMonad_return v,ms)) \/
      (?e ms. M = (errorMonad_error e,ms))`,
-  REWRITE_TAC[FORALL_PAIR_THM; FORALL_ERROR; PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[FORALL_PAIR_THM; FORALL_ERROR; PAIR_EQ] THEN SMT_TAC[]);;
 
 let errorLogMonad_return_def = cake_def
   `errorLogMonad_return (v:A) = (errorMonad_return v,[]):(A,E)error#(W)list`;;
@@ -62,7 +62,7 @@ let bind_EQ_success = prove
   REWRITE_TAC[FORALL_PAIR_THM; FORALL_ERROR] THEN
   SIMP[errorLogMonad_bind_def; PAIR_EQ] THEN REPEAT GEN_TAC THEN
   PAIR_CASES_ON `(f:A->(B,E)error#(L)list) a` THEN
-  SIMP[PAIR_MAP_THM; I_THM] THEN MESON_TAC[]);;
+  SIMP[PAIR_MAP_THM; I_THM] THEN SMT_TAC[]);;
 
 let silently_def = cake_def
   `silently (M:A#B) = (I ## combin_K ([]:(C)list)) M`;;

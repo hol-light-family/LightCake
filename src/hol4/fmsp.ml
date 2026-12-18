@@ -41,7 +41,7 @@ let FMSP_FDOM = prove
   REWRITE_TAC[FDOM_FLOOKUP; domain_lookup] THEN
   CASES_ON `FLOOKUP (a:(A,B)fmap) a'` THEN
   CASES_ON `lookup b' (b:C spt)` THEN
-  REWRITE_TAC[OPTREL_THM; option_DISTINCT; option_INJ] THEN MESON_TAC[]);;
+  REWRITE_TAC[OPTREL_THM; option_DISTINCT; option_INJ] THEN SMT_TAC[]);;
 
 let FMSP_FEMPTY = prove
  (`!(AN:A->num->bool) (BC:B->C->bool). FMSP AN BC FEMPTY LN`,
@@ -60,9 +60,9 @@ let FMSP_FUPDATE = prove
   ASM_CASES_TAC `(p1:A) = a'` THENL
    [FIRST_X_ASSUM SUBST_ALL_TAC THEN
     SUBGOAL_THEN `(n:num) = p1'` SUBST1_TAC THENL
-     [ASM_MESON_TAC[]; ASM_REWRITE_TAC[OPTREL_THM]];
+     [ASM_SMT_TAC[]; ASM_REWRITE_TAC[OPTREL_THM]];
     SUBGOAL_THEN `~((n:num) = p1')` (fun th -> ASM_REWRITE_TAC[th]) THENL
-     [ASM_MESON_TAC[]; ASM_MESON_TAC[]]]);;
+     [ASM_SMT_TAC[]; ASM_SMT_TAC[]]]);;
 
 let FMSP_total = prove
  (`!(AN:A->num->bool) (BC:B->C->bool).
@@ -70,14 +70,14 @@ let FMSP_total = prove
      ==> transfer_total (FMSP AN BC)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN REWRITE_TAC[transfer_total_def] THEN
   MATCH_MP_TAC fmap_INDUCT THEN CONJ_TAC THENL
-   [MESON_TAC[FMSP_FEMPTY]; ALL_TAC] THEN
+   [SMT_TAC[FMSP_FEMPTY]; ALL_TAC] THEN
   X_GEN_TAC `fm:(A,B)fmap` THEN
   DISCH_THEN(X_CHOOSE_TAC `sp:C spt`) THEN
   MAP_EVERY X_GEN_TAC [`k:A`; `v:B`] THEN DISCH_TAC THEN
   SUBGOAL_THEN `?n:num. AN (k:A) n` (X_CHOOSE_TAC `n:num`) THENL
-   [ASM_MESON_TAC[transfer_total_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[transfer_total_def]; ALL_TAC] THEN
   SUBGOAL_THEN `?c:C. BC (v:B) c` (X_CHOOSE_TAC `c:C`) THENL
-   [ASM_MESON_TAC[transfer_total_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[transfer_total_def]; ALL_TAC] THEN
   EXISTS_TAC `insert n (c:C) sp` THEN
   MP_TAC(SPECL [`AN:A->num->bool`; `BC:B->C->bool`] FMSP_FUPDATE) THEN
   ASM_REWRITE_TAC[FUN_REL_def; FORALL_PAIR_THM; PAIR_REL_THM] THEN
@@ -96,7 +96,7 @@ let FMSP_FUNION = prove
   ASM_REWRITE_TAC[] THEN
   CASES_ON `FLOOKUP (a:(A,B)fmap) a''` THEN
   CASES_ON `lookup n (b:C spt)` THEN
-  REWRITE_TAC[OPTREL_THM; option_CASE] THEN MESON_TAC[]);;
+  REWRITE_TAC[OPTREL_THM; option_CASE] THEN SMT_TAC[]);;
 
 let FMSP_FDOMSUB = prove
  (`!(AN:A->num->bool) (BC:B->C->bool).
@@ -110,14 +110,14 @@ let FMSP_FDOMSUB = prove
   ASM_CASES_TAC `(a':A) = a''` THENL
    [FIRST_X_ASSUM SUBST_ALL_TAC THEN
     SUBGOAL_THEN `(n:num) = b'` SUBST1_TAC THENL
-     [ASM_MESON_TAC[]; REWRITE_TAC[OPTREL_THM]];
+     [ASM_SMT_TAC[]; REWRITE_TAC[OPTREL_THM]];
     SUBGOAL_THEN `~((n:num) = b')` (fun th -> ASM_REWRITE_TAC[th]) THENL
-     [ASM_MESON_TAC[]; ASM_MESON_TAC[]]]);;
+     [ASM_SMT_TAC[]; ASM_SMT_TAC[]]]);;
 
 let FMSP_LOOKUP = prove
  (`!(AN:A->num->bool) (BC:B->C->bool).
      (FMSP AN BC |==> AN |==> OPTREL BC) FLOOKUP (flip lookup)`,
-  REWRITE_TAC[FUN_REL_def; FMSP_def; flip_DEF] THEN MESON_TAC[]);;
+  REWRITE_TAC[FUN_REL_def; FMSP_def; flip_DEF] THEN SMT_TAC[]);;
 
 let FMSP_EQ = prove
  (`!(AN:A->num->bool) (BC:B->C->bool).
@@ -130,16 +130,16 @@ let FMSP_EQ = prove
   ASM_SIMP_TAC[spt_eq_thm; FLOOKUP_EXT; FUN_EQ_THM] THEN EQ_TAC THENL
    [DISCH_TAC THEN X_GEN_TAC `n:num` THEN
     SUBGOAL_THEN `?k:A. AN k (n:num)` (X_CHOOSE_TAC `k:A`) THENL
-     [ASM_MESON_TAC[surj_def]; ALL_TAC] THEN
+     [ASM_SMT_TAC[surj_def]; ALL_TAC] THEN
     MP_TAC(ISPEC `BC:B->C->bool` OPTREL_right_unique) THEN
     ASM_REWRITE_TAC[right_unique_def] THEN DISCH_THEN MATCH_MP_TAC THEN
-    EXISTS_TAC `FLOOKUP (fm1:(A,B)fmap) k` THEN ASM_MESON_TAC[];
+    EXISTS_TAC `FLOOKUP (fm1:(A,B)fmap) k` THEN ASM_SMT_TAC[];
     DISCH_TAC THEN X_GEN_TAC `k:A` THEN
     SUBGOAL_THEN `?n:num. AN (k:A) n` (X_CHOOSE_TAC `n:num`) THENL
-     [ASM_MESON_TAC[transfer_total_def]; ALL_TAC] THEN
+     [ASM_SMT_TAC[transfer_total_def]; ALL_TAC] THEN
     MP_TAC(ISPEC `BC:B->C->bool` OPTREL_left_unique) THEN
     ASM_REWRITE_TAC[left_unique_def] THEN DISCH_THEN MATCH_MP_TAC THEN
-    EXISTS_TAC `lookup n (sp1:C spt)` THEN ASM_MESON_TAC[]]);;
+    EXISTS_TAC `lookup n (sp1:C spt)` THEN ASM_SMT_TAC[]]);;
 
 let total_eq = total_EQ;;
 let bi_unique_eq = bi_unique_EQ;;
@@ -153,10 +153,10 @@ let left_unique_FMSP = prove
   MAP_EVERY X_GEN_TAC [`fm1:(A,B)fmap`; `fm2:(A,B)fmap`; `sp:C spt`] THEN
   STRIP_TAC THEN X_GEN_TAC `a:A` THEN
   SUBGOAL_THEN `?n:num. AN (a:A) n` (X_CHOOSE_TAC `n:num`) THENL
-   [ASM_MESON_TAC[transfer_total_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[transfer_total_def]; ALL_TAC] THEN
   MP_TAC(ISPEC `CD:B->C->bool` OPTREL_left_unique) THEN
   ASM_REWRITE_TAC[left_unique_def] THEN DISCH_THEN MATCH_MP_TAC THEN
-  EXISTS_TAC `lookup n (sp:C spt)` THEN ASM_MESON_TAC[]);;
+  EXISTS_TAC `lookup n (sp:C spt)` THEN ASM_SMT_TAC[]);;
 
 let right_unique_FMSP = prove
  (`!(AN:A->num->bool) (CD:B->C->bool).
@@ -166,10 +166,10 @@ let right_unique_FMSP = prove
   MAP_EVERY X_GEN_TAC [`fm:(A,B)fmap`; `sp1:C spt`; `sp2:C spt`] THEN
   STRIP_TAC THEN ASM_SIMP_TAC[spt_eq_thm] THEN X_GEN_TAC `n:num` THEN
   SUBGOAL_THEN `?a:A. AN a (n:num)` (X_CHOOSE_TAC `a:A`) THENL
-   [ASM_MESON_TAC[surj_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[surj_def]; ALL_TAC] THEN
   MP_TAC(ISPEC `CD:B->C->bool` OPTREL_right_unique) THEN
   ASM_REWRITE_TAC[right_unique_def] THEN DISCH_THEN MATCH_MP_TAC THEN
-  EXISTS_TAC `FLOOKUP (fm:(A,B)fmap) a` THEN ASM_MESON_TAC[]);;
+  EXISTS_TAC `FLOOKUP (fm:(A,B)fmap) a` THEN ASM_SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* The conversions sp2fm and fm2sp.                                          *)
@@ -187,19 +187,19 @@ let FLOOKUP_sp2fm = prove
   SIMP_TAC[sp2fm_def; FLOOKUP_FUN_FMAP; FINITE_domain] THEN REPEAT GEN_TAC THEN
   REWRITE_TAC[domain_lookup] THEN
   CASES_ON `lookup k (sp:A spt)` THEN
-  REWRITE_TAC[option_DISTINCT; option_INJ; THE_DEF] THEN MESON_TAC[]);;
+  REWRITE_TAC[option_DISTINCT; option_INJ; THE_DEF] THEN SMT_TAC[]);;
 
 let sp2fm_thm = prove
  (`sp2fm (LN:A spt) = FEMPTY /\
    !k (v:A) sp. sp2fm (insert k v sp) = sp2fm sp |+ (k,v)`,
   REWRITE_TAC[FLOOKUP_EXT; FUN_EQ_THM; FLOOKUP_sp2fm; FLOOKUP_EMPTY;
               FLOOKUP_UPDATE; lookup_insert; lookup_rwts] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let sp2fm_correct = prove
  (`!(fm:(num,A)fmap) sp. FMSP (=) (=) fm sp <=> sptree_wf sp /\ fm = sp2fm sp`,
   REWRITE_TAC[FMSP_def; OPTREL_eq; FLOOKUP_EXT; FUN_EQ_THM; FLOOKUP_sp2fm] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let fm2sp_def = new_definition
   `fm2sp (fm:(num,A)fmap) = fromAList (fmap_to_alist fm)`;;
@@ -217,7 +217,7 @@ let fm2sp_thm = prove
    !(fm:(num,A)fmap) k v. fm2sp (fm |+ (k,v)) = insert k v (fm2sp (fm \\ k))`,
   SIMP_TAC[spt_eq_thm; wf_fm2sp; wf_LN; wf_insert; lookup_fm2sp; lookup_rwts;
            FLOOKUP_EMPTY; lookup_insert; FLOOKUP_UPDATE; DOMSUB_FLOOKUP_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let fm2sp_sp2fm = prove
  (`!sp:A spt. sptree_wf sp ==> fm2sp (sp2fm sp) = sp`,
@@ -231,7 +231,7 @@ let fm2sp_DOMSUB = prove
  (`!(fm:(num,A)fmap) k. fm2sp (fm \\ k) = delete k (fm2sp fm)`,
   SIMP_TAC[spt_eq_thm; wf_fm2sp; wf_delete; lookup_fm2sp; lookup_delete;
            DOMSUB_FLOOKUP_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let _ = cake_add_simps
   [FDOM_sp2fm; FLOOKUP_sp2fm; sp2fm_thm; fm2sp_thm; wf_fm2sp; lookup_fm2sp;

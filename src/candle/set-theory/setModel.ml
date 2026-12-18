@@ -57,7 +57,7 @@ let CSETAUX_numbit_exists = prove
 let CSETAUX_numbit_lt = prove
  (`!k n. numbit k n ==> k < n`,
   MP_TAC BITS_OF_NUM_SUBSET_NUMSEG_LT THEN
-  REWRITE_TAC[SUBSET; bits_of_num; IN_ELIM_THM] THEN MESON_TAC[]);;
+  REWRITE_TAC[SUBSET; bits_of_num; IN_ELIM_THM] THEN SMT_TAC[]);;
 
 let CSETAUX_numbit_le = prove
  (`!m n. (!k. numbit k m ==> numbit k n) ==> m <= n`,
@@ -80,20 +80,20 @@ let l_model_exists = prove
     REPEAT GEN_TAC THEN MATCH_MP_TAC CSETAUX_numbit_exists THEN
     MATCH_MP_TAC FINITE_SUBSET THEN EXISTS_TAC `{k:num | k < n}` THEN
     REWRITE_TAC[FINITE_NUMSEG_LT; SUBSET; IN_ELIM_THM] THEN
-    MESON_TAC[CSETAUX_numbit_lt];
+    SMT_TAC[CSETAUX_numbit_lt];
     REPEAT GEN_TAC THEN MATCH_MP_TAC CSETAUX_numbit_exists THEN
     MATCH_MP_TAC FINITE_SUBSET THEN EXISTS_TAC `{k:num | k <= n}` THEN
     REWRITE_TAC[FINITE_NUMSEG_LE; SUBSET; IN_ELIM_THM] THEN
-    MESON_TAC[CSETAUX_numbit_le];
+    SMT_TAC[CSETAUX_numbit_le];
     REPEAT GEN_TAC THEN MATCH_MP_TAC CSETAUX_numbit_exists THEN
     MATCH_MP_TAC FINITE_SUBSET THEN EXISTS_TAC `{k:num | k < n}` THEN
     REWRITE_TAC[FINITE_NUMSEG_LT; SUBSET; IN_ELIM_THM] THEN
-    MESON_TAC[CSETAUX_numbit_lt; LT_TRANS];
+    SMT_TAC[CSETAUX_numbit_lt; LT_TRANS];
     REPEAT GEN_TAC THEN MATCH_MP_TAC CSETAUX_numbit_exists THEN
     MATCH_MP_TAC FINITE_SUBSET THEN EXISTS_TAC `{n:num, n'}` THEN
     REWRITE_TAC[FINITE_INSERT; FINITE_EMPTY; SUBSET; IN_ELIM_THM;
                 IN_INSERT; NOT_IN_EMPTY];
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 let is_V_def = new_specification ["is_V"]
   (REWRITE_RULE[is_set_theory_pred_def] l_model_exists);;
@@ -102,7 +102,7 @@ let is_V_def = new_specification ["is_V"]
 
 let CSETAUX_V_inhabited = prove
  (`?x:A+num. is_V x`,
-  MP_TAC is_V_def THEN MESON_TAC[]);;
+  MP_TAC is_V_def THEN SMT_TAC[]);;
 
 let setModel_V_bij =
   new_type_definition "V" ("mk_V","dest_V") CSETAUX_V_inhabited;;
@@ -110,13 +110,13 @@ let setModel_V_bij =
 let V_TY_DEF = prove
  (`?rep:A V->A+num. (!x' x''. rep x' = rep x'' ==> x' = x'') /\
                     (!x. is_V x <=> ?x'. x = rep x')`,
-  EXISTS_TAC `dest_V:A V->A+num` THEN MESON_TAC[setModel_V_bij]);;
+  EXISTS_TAC `dest_V:A V->A+num` THEN SMT_TAC[setModel_V_bij]);;
 
 (* HOL4: dest_V_11 = prove_rep_fn_one_one V_bij (an ML value) *)
 
 let CSETAUX_dest_V_11 = prove
  (`!a a':A V. dest_V a = dest_V a' <=> a = a'`,
-  MESON_TAC[setModel_V_bij]);;
+  SMT_TAC[setModel_V_bij]);;
 
 let setModel_V_mem_rep_def = new_specification ["V_mem_rep"] is_V_def;;
 
@@ -127,11 +127,11 @@ let setModel_V_mem_def = cake_def
 
 let CSETAUX_FORALL_is_V = prove
  (`!P. (!r:A+num. is_V r ==> P r) <=> (!a:A V. P (dest_V a))`,
-  MESON_TAC[setModel_V_bij]);;
+  SMT_TAC[setModel_V_bij]);;
 
 let CSETAUX_EXISTS_is_V = prove
  (`!P. (?r:A+num. is_V r /\ P r) <=> (?a:A V. P (dest_V a))`,
-  MESON_TAC[setModel_V_bij]);;
+  SMT_TAC[setModel_V_bij]);;
 
 (* the properties of V_mem_rep as properties of V_mem *)
 
@@ -171,7 +171,7 @@ let setModel_V_choice_def =
 
 let setModel_V_indset_def = new_specification ["V_indset"]
   (prove(`?i:A V. (?x:A V. is_infinite V_mem x) ==> is_infinite V_mem i`,
-         MESON_TAC[]));;
+         SMT_TAC[]));;
 
 let is_model_V = prove
  (`(?i:A V. is_infinite V_mem i) ==>

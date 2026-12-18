@@ -677,7 +677,7 @@ let holKernel_EXISTS_IMP = prove
 (* HOL4: MEM_subtract [local] *)
 let holKernel_MEM_subtract = prove
  (`!y z (x:A). MEM x (subtract y z) <=> MEM x y /\ ~MEM x z`,
-  REWRITE_TAC[subtract_def; MEM_FILTER] THEN MESON_TAC[]);;
+  REWRITE_TAC[subtract_def; MEM_FILTER] THEN SMT_TAC[]);;
 
 let vfree_in_IMP = prove
  (`!(t:hol_term) x v ty. vfree_in (hol_Var v ty) x ==> MEM (hol_Var v ty) (hol_frees x)`,
@@ -685,7 +685,7 @@ let vfree_in_IMP = prove
   POP_ASSUM MP_TAC THEN ONCE_REWRITE_TAC[vfree_in_def; hol_frees_def] THEN
   CAKE_REWRITE_TAC[MEM; MEM_union; holKernel_MEM_subtract; injectivity "hol_term";
                    distinctness "hol_term"] THEN
-  REPEAT STRIP_TAC THEN ASM_SIMP_TAC[] THEN ASM_MESON_TAC[]);;
+  REPEAT STRIP_TAC THEN ASM_SIMP_TAC[] THEN ASM_SMT_TAC[]);;
 
 (*
   let vsubst =
@@ -828,7 +828,7 @@ let HOLKAUX_my_term_size_vsubst_aux_gen = prove
                     (FILTER (\(t,x). ~(x = a0)) (xs:(hol_term#hol_term)list))`
       ASSUME_TAC THENL
      [UNDISCH_TAC `ALL (\x. holKernel_is_var (FST x)) (xs:(hol_term#hol_term)list)` THEN
-      REWRITE_TAC[GSYM ALL_MEM; MEM_FILTER] THEN MESON_TAC[];
+      REWRITE_TAC[GSYM ALL_MEM; MEM_FILTER] THEN SMT_TAC[];
       ALL_TAC] THEN
     REPEAT COND_CASES_TAC THEN REWRITE_TAC[] THEN
     ASM_SIMP_TAC[ALL; is_var_variant; my_term_size_variant;

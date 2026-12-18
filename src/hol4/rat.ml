@@ -77,19 +77,19 @@ prioritize_real();;
 (* ------------------------------------------------------------------------- *)
 
 let rat_type_thm = new_type_definition "rat" ("abs_rat","rep_rat")
-  (prove(`?x:real. rational x`, MESON_TAC[RATIONAL_NUM]));;
+  (prove(`?x:real. rational x`, SMT_TAC[RATIONAL_NUM]));;
 
 let BASRAUX_RATIONAL_REP_RAT = prove
  (`!r:rat. rational (rep_rat r)`,
-  MESON_TAC[rat_type_thm]);;
+  SMT_TAC[rat_type_thm]);;
 
 let BASRAUX_REP_ABS_RAT = prove
  (`!x:real. rational x ==> rep_rat (abs_rat x) = x`,
-  MESON_TAC[rat_type_thm]);;
+  SMT_TAC[rat_type_thm]);;
 
 let BASRAUX_REP_RAT_11 = prove
  (`!r s:rat. rep_rat r = rep_rat s <=> r = s`,
-  MESON_TAC[rat_type_thm]);;
+  SMT_TAC[rat_type_thm]);;
 
 (* ------------------------------------------------------------------------- *)
 (* The operations: the real ones carried over (HOL4: over frac).            *)
@@ -148,7 +148,7 @@ prioritize_real();;
 let rat_of_num_ind = prove
  (`!P. P 0 /\ P (SUC 0) /\ (!n. P (SUC n) ==> P (SUC (SUC n))) ==> !v. P v`,
   GEN_TAC THEN STRIP_TAC THEN
-  SUBGOAL_THEN `!v. P v /\ P (SUC v)` (fun th -> MESON_TAC[th]) THEN
+  SUBGOAL_THEN `!v. P v /\ P (SUC v)` (fun th -> SMT_TAC[th]) THEN
   INDUCT_TAC THEN ASM_SIMP_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
@@ -417,7 +417,7 @@ let BASRAUX_RAT_NUMDENOM_EXISTS = prove
     `\k. ?n d. r = rat_of_int n / &d /\ 0 < d /\ num_of_int (abs n) = k`
     num_WOP)))) THEN
   ANTS_TAC THENL
-   [MP_TAC(SPEC `r:rat` BASRAUX_RAT_REPRESENTED) THEN MESON_TAC[];
+   [MP_TAC(SPEC `r:rat` BASRAUX_RAT_REPRESENTED) THEN SMT_TAC[];
     ALL_TAC] THEN
   DISCH_THEN(X_CHOOSE_THEN `k:num` (CONJUNCTS_THEN2
     (X_CHOOSE_THEN `n:int` (X_CHOOSE_THEN `d:num` STRIP_ASSUME_TAC)) MP_TAC)) THEN
@@ -442,11 +442,11 @@ let RATND_THM = new_specification ["RATN"; "RATD"]
 
 let RATN_DIV_RATD = prove
  (`!r. rat_of_int (RATN r) / &(RATD r) = r`,
-  MESON_TAC[RATND_THM]);;
+  SMT_TAC[RATND_THM]);;
 
 let RATD_NZERO = prove
  (`!r. 0 < RATD r /\ ~(RATD r = 0)`,
-  MESON_TAC[RATND_THM; LT_NZ]);;
+  SMT_TAC[RATND_THM; LT_NZ]);;
 
 (* lowest terms (HOL4 ratTheory's gcd_RATND, gcd (Num (RATN r)) (RATD r) =  *)
 (* 1; the name is RatProg's theorem here)                                    *)
@@ -468,7 +468,7 @@ let BASRAUX_RATND_COPRIME = prove
     (X_CHOOSE_TAC `n1:int`) (CONJUNCTS_THEN2 (X_CHOOSE_TAC `d1:int`)
     ASSUME_TAC))) THEN
   SUBGOAL_THEN `g:int = &1` SUBST_ALL_TAC THENL
-   [ALL_TAC; REWRITE_TAC[int_coprime] THEN ASM_MESON_TAC[]] THEN
+   [ALL_TAC; REWRITE_TAC[int_coprime] THEN ASM_SMT_TAC[]] THEN
   SUBGOAL_THEN `&0 < (g:int) /\ &0 < (d1:int)` STRIP_ASSUME_TAC THENL
    [SUBGOAL_THEN `&0 < (g:int) * d1` MP_TAC THENL
      [UNDISCH_TAC `&D:int = g * d1` THEN DISCH_THEN(SUBST1_TAC o SYM) THEN
@@ -518,7 +518,7 @@ let BASRAUX_RATND_UNIQUE = prove
   DISCH_TAC THEN DISCH_THEN STRIP_ASSUME_TAC THEN
   SUBGOAL_THEN `n * &D = N * &d:int` ASSUME_TAC THENL
    [SUBGOAL_THEN `rat_of_int n / &d = rat_of_int N / &D` MP_TAC THENL
-     [ASM_MESON_TAC[]; ALL_TAC] THEN
+     [ASM_SMT_TAC[]; ALL_TAC] THEN
     BASRAUX_RAT_TRANSFER_TAC THEN
     SUBGOAL_THEN `~(&d = &0) /\ ~(&D = &0)` MP_TAC THENL
      [REWRITE_TAC[REAL_OF_NUM_EQ] THEN ASM_ARITH_TAC; CONV_TAC REAL_FIELD];
@@ -528,10 +528,10 @@ let BASRAUX_RATND_UNIQUE = prove
     MP_TAC(SPECL [`n:int`; `&d:int`; `N:int`; `&D:int`] (INTEGER_RULE
      `!n d N D:int. coprime(n,d) /\ coprime(N,D) /\ n * D = N * d
                     ==> d divides D /\ D divides d`)) THEN
-    ASM_REWRITE_TAC[] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[] THEN SMT_TAC[];
     ALL_TAC] THEN
   UNDISCH_TAC `n * &d = N * &d:int` THEN
-  REWRITE_TAC[INT_EQ_MUL_RCANCEL; INT_OF_NUM_EQ] THEN ASM_MESON_TAC[LT_NZ]);;
+  REWRITE_TAC[INT_EQ_MUL_RCANCEL; INT_OF_NUM_EQ] THEN ASM_SMT_TAC[LT_NZ]);;
 
 let RATN_RATD_RAT_OF_INT = prove
  (`!i. RATN (rat_of_int i) = i /\ RATD (rat_of_int i) = 1`,
@@ -548,7 +548,7 @@ let RATND_RAT_OF_NUM = prove
 let RATN_EQ0 = prove
  (`!r. ((RATN r = &0) <=> (r = &0)) /\ ((&0 = RATN r) <=> (r = &0))`,
   GEN_TAC THEN
-  SUBGOAL_THEN `(RATN r = &0) <=> (r = &0)` (fun th -> MESON_TAC[th]) THEN
+  SUBGOAL_THEN `(RATN r = &0) <=> (r = &0)` (fun th -> SMT_TAC[th]) THEN
   GEN_REWRITE_TAC (RAND_CONV o LAND_CONV) [GSYM RATN_DIV_RATD] THEN
   MP_TAC(SPEC `r:rat` RATD_NZERO) THEN BASRAUX_RAT_TRANSFER_TAC THEN
   STRIP_TAC THEN SUBGOAL_THEN `~(&(RATD r) = &0)` MP_TAC THENL

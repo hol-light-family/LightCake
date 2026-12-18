@@ -80,7 +80,7 @@ let CMPEVPAUX_uop2term_replace = prove
      hol_term_ok sig (uop2term uop t) /\ hol_term_ok sig t' /\ typeof t' = typeof t
      ==> hol_term_ok sig (uop2term uop t')`,
   GEN_TAC THEN MATCH_MP_TAC uop_INDUCT THEN REWRITE_TAC[uop2term_def] THEN
-  REWRITE_TAC[CMPSYNPAUX_term_ok_Comb_alt] THEN MESON_TAC[]);;
+  REWRITE_TAC[CMPSYNPAUX_term_ok_Comb_alt] THEN SMT_TAC[]);;
 
 let CMPEVPAUX_bop2term_replace = prove
  (`!sig bop t1 t2 t1' t2'.
@@ -89,7 +89,7 @@ let CMPEVPAUX_bop2term_replace = prove
      hol_term_ok sig t2' /\ typeof t2' = typeof t2
      ==> hol_term_ok sig (bop2term bop t1' t2')`,
   GEN_TAC THEN MATCH_MP_TAC compute_binop_INDUCT THEN REWRITE_TAC[bop2term_def] THEN
-  REWRITE_TAC[CMPSYNPAUX_term_ok_Comb_alt; typeof_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[CMPSYNPAUX_term_ok_Comb_alt; typeof_def] THEN SMT_TAC[]);;
 
 let CMPEVPAUX_uop2term_arg = prove
  (`!sig uop t. hol_term_ok sig (uop2term uop t) ==> hol_term_ok sig t`,
@@ -121,7 +121,7 @@ let subst_term_ok = prove
     FIRST_X_ASSUM(MP_TAC o MATCH_MP ALOOKUP_MEM) THEN
     UNDISCH_TAC `ALL (hol_term_ok ctxt o cexp2term)
                      (MAP SND (env:(mlstring#compute_exp)list))` THEN
-    REWRITE_TAC[GSYM ALL_MEM; MEM_MAP; o_THM] THEN MESON_TAC[SND];
+    REWRITE_TAC[GSYM ALL_MEM; MEM_MAP; o_THM] THEN SMT_TAC[SND];
     (* (Num is solved by the stripping) Pair *)
     RULE_ASSUM_TAC(REWRITE_RULE[CMPSYNPAUX_term_ok_Comb_alt; typeof_def;
                                 cexp2term_typeof; codomain_def]) THEN
@@ -131,7 +131,7 @@ let subst_term_ok = prove
     (* Uop *)
     MATCH_MP_TAC CMPEVPAUX_uop2term_replace THEN
     EXISTS_TAC `cexp2term p` THEN ASM_REWRITE_TAC[cexp2term_typeof] THEN
-    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[CMPEVPAUX_uop2term_arg];
+    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[CMPEVPAUX_uop2term_arg];
     (* Binop *)
     MATCH_MP_TAC CMPEVPAUX_bop2term_replace THEN
     MAP_EVERY EXISTS_TAC [`cexp2term p`; `cexp2term q`] THEN
@@ -147,7 +147,7 @@ let subst_term_ok = prove
                   check (is_forall o concl)) THEN
     ASM_REWRITE_TAC[] THEN
     UNDISCH_TAC `ALL (hol_term_ok ctxt) (MAP cexp2term cs)` THEN
-    REWRITE_TAC[GSYM ALL_MEM; MEM_MAP] THEN ASM_MESON_TAC[];
+    REWRITE_TAC[GSYM ALL_MEM; MEM_MAP] THEN ASM_SMT_TAC[];
     (* If *)
     RULE_ASSUM_TAC(REWRITE_RULE[CMPSYNPAUX_term_ok_Comb_alt; typeof_def;
                                 cexp2term_typeof; codomain_def]) THEN
@@ -226,11 +226,11 @@ let compute_eval_value = prove
   RULE_ASSUM_TAC CMPEVPAUX_MONAD_RULE THEN
   GVS[cexp_value_def; ALL; distinctness "exc"] THENL
    [(* Pair *)
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     (* Uop *)
-    ASM_MESON_TAC[CMPEVPAUX_do_uop_value];
+    ASM_SMT_TAC[CMPEVPAUX_do_uop_value];
     (* Binop *)
-    ASM_MESON_TAC[do_binop_value];
+    ASM_SMT_TAC[do_binop_value];
     (* App *)
     POP_ASSUM MP_TAC THEN COND_CASES_TAC THEN
     REWRITE_TAC[holKernel_raise_Failure_def; PAIR_EQ; distinctness "exc"] THEN
@@ -239,18 +239,18 @@ let compute_eval_value = prove
         distinctness "exc"; CMPEVPAUX_pair_CASE_FST_SND;
         CMPEVPAUX_st_ex_ignore_bind_success; COND_RATOR;
         ml_monadBase_st_ex_bind_success] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     (* If *)
     POP_ASSUM MP_TAC THEN TOP_CASE_TAC THEN
     REWRITE_TAC[holKernel_raise_Failure_def; PAIR_EQ; distinctness "exc"] THEN
-    TRY COND_CASES_TAC THEN ASM_MESON_TAC[];
+    TRY COND_CASES_TAC THEN ASM_SMT_TAC[];
     (* Let *)
     POP_ASSUM MP_TAC THEN COND_CASES_TAC THEN
     REWRITE_TAC[holKernel_raise_Failure_def; PAIR_EQ; distinctness "exc";
                 ml_monadBase_st_ex_bind_success] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     (* CONS *)
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 let dest_binary_thm = prove
  (`!ctxt s tm tm' res s'.
@@ -392,7 +392,7 @@ let CMPEVPAUX_MK_COMB = prove
 
 let CMPEVPAUX_welltyped_FOLDL = prove
  (`!l f. welltyped (FOLDL hol_Comb f l) ==> welltyped f`,
-  LIST_INDUCT_TAC THEN REWRITE_TAC[FOLDL] THEN ASM_MESON_TAC[WELLTYPED_CLAUSES]);;
+  LIST_INDUCT_TAC THEN REWRITE_TAC[FOLDL] THEN ASM_SMT_TAC[WELLTYPED_CLAUSES]);;
 
 let CMPEVPAUX_FOLDL_cong = prove
  (`!l1 l2 f g thy.
@@ -402,7 +402,7 @@ let CMPEVPAUX_FOLDL_cong = prove
   LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[ALL2; FOLDL] THEN
   REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
   MATCH_MP_TAC CMPEVPAUX_MK_COMB THEN ASM_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[CMPEVPAUX_welltyped_FOLDL]);;
+  ASM_SMT_TAC[CMPEVPAUX_welltyped_FOLDL]);;
 
 (* the lists of length 0, 1, 2, 3 and at least 4 *)
 let CMPEVPAUX_LIST_CASES4 = prove
@@ -413,32 +413,32 @@ let CMPEVPAUX_LIST_CASES4 = prove
   ASM_REWRITE_TAC[NOT_CONS_NIL; CONS_11] THEN
   MP_TAC (ISPEC `t:A list` list_CASES) THEN STRIP_TAC THEN
   ASM_REWRITE_TAC[NOT_CONS_NIL; CONS_11] THEN
-  TRY (MESON_TAC[]) THEN
+  TRY (SMT_TAC[]) THEN
   MP_TAC (ISPEC `t':A list` list_CASES) THEN STRIP_TAC THEN
   ASM_REWRITE_TAC[NOT_CONS_NIL; CONS_11] THEN
-  TRY (MESON_TAC[]) THEN
+  TRY (SMT_TAC[]) THEN
   MP_TAC (ISPEC `t'':A list` list_CASES) THEN STRIP_TAC THEN
   ASM_REWRITE_TAC[NOT_CONS_NIL; CONS_11] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let CMPEVPAUX_mapOption_I = prove
  (`!(l:(A option)list) cs. compute_mapOption I l = SOME cs ==> l = MAP SOME cs`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[compute_mapOption_def; I_THM] THENL
-   [MESON_TAC[injectivity "option"; MAP]; ALL_TAC] THEN
+   [SMT_TAC[injectivity "option"; MAP]; ALL_TAC] THEN
   GEN_TAC THEN REPEAT (TOP_CASE_TAC THEN REWRITE_TAC[distinctness "option"]) THEN
   REWRITE_TAC[injectivity "option"] THEN DISCH_THEN(SUBST1_TAC o SYM) THEN
-  REWRITE_TAC[MAP; CONS_11] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[MAP; CONS_11] THEN ASM_SMT_TAC[]);;
 let CMPEVPAUX_SHAPE_LEAF_TAC : tactic = fun (asl,w as g) ->
   let expr = lhs (fst (dest_imp w)) in
   let c,args = strip_comb expr in
   let cname = fst (dest_const c) in
   let mos = mapfilter (fun (_,th) -> MATCH_MP CMPEVPAUX_mapOption_I th) asl in
   if cname = "compute_Let" then
-    (RULE_ASSUM_TAC(REWRITE_RULE[injectivity "hol_term"]) THEN ASM_MESON_TAC[]) g
+    (RULE_ASSUM_TAC(REWRITE_RULE[injectivity "hol_term"]) THEN ASM_SMT_TAC[]) g
   else if cname = "compute_Num" then
     (DISCH_THEN(SUBST_ALL_TAC o SYM) THEN (DISJ1_TAC ORELSE ALL_TAC) THEN
      RULE_ASSUM_TAC(REWRITE_RULE[injectivity "hol_term"; HD]) THEN
-     REWRITE_TAC[injectivity "compute_exp"] THEN ASM_MESON_TAC[]) g
+     REWRITE_TAC[injectivity "compute_exp"] THEN ASM_SMT_TAC[]) g
   else
   let wit = if cname = "compute_App" then el 1 args
             else mk_list (filter (fun a -> type_of a = `:compute_exp`) args, `:compute_exp`) in
@@ -486,7 +486,7 @@ let CMPEVPAUX_ALL2_MAP_SOME = prove
   REPEAT STRIP_TAC THENL
    [FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[];
     FIRST_X_ASSUM MATCH_MP_TAC THEN EXISTS_TAC `f:A->(B)option` THEN
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 let dest_cexp_thm = prove
  (`!thy. compute_thy_ok thy ==>
@@ -609,7 +609,7 @@ let ALOOKUP_MAP_3 = prove
   SPEC_TAC(`h:A#B`,`h:A#B`) THEN REWRITE_TAC[FORALL_PAIR_THM] THEN
   REPEAT STRIP_TAC THEN REWRITE_TAC[ALOOKUP_THM; FST; SND] THEN
   SUBGOAL_THEN `(f:A->C) p1 = f n <=> p1 = n` SUBST1_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   COND_CASES_TAC THEN ASM_SIMP_TAC[] THEN
   FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[]);;
 
@@ -650,11 +650,11 @@ let closed_subst = prove
       SUBGOAL_THEN `cexp_vars a = {}` SUBST1_TAC THENL
        [MATCH_MP_TAC cexp_value_closed THEN
         UNDISCH_TAC `ALL cexp_value (MAP SND (env:(mlstring#compute_exp)list))` THEN
-        REWRITE_TAC[GSYM ALL_MEM; MEM_MAP] THEN ASM_MESON_TAC[SND];
+        REWRITE_TAC[GSYM ALL_MEM; MEM_MAP] THEN ASM_SMT_TAC[SND];
         ALL_TAC] THEN
       SUBGOAL_THEN `(n:mlstring) IN set_of_list (MAP FST (env:(mlstring#compute_exp)list))`
         MP_TAC THENL
-       [REWRITE_TAC[IN_SET_OF_LIST; MEM_MAP] THEN ASM_MESON_TAC[FST]; SET_TAC[]]];
+       [REWRITE_TAC[IN_SET_OF_LIST; MEM_MAP] THEN ASM_SMT_TAC[FST]; SET_TAC[]]];
     (* (Num is solved by the simplification) Pair *)
     SET_TAC[];
     (* Uop *)
@@ -742,10 +742,10 @@ let VFREE_IN_cexp_vars = prove
     (* Let *)
     REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN SUBST1_TAC) THEN
     REWRITE_TAC[EXTENSION; IN_UNION; IN_DIFF; IN_SING; IN_ELIM_THM; VFREE_IN_def;
-                distinctness "hol_term"; injectivity "hol_term"] THEN MESON_TAC[];
+                distinctness "hol_term"; injectivity "hol_term"] THEN SMT_TAC[];
     (* Var *)
     REWRITE_TAC[EXTENSION; IN_SING; IN_ELIM_THM; VFREE_IN_def;
-                injectivity "hol_term"] THEN MESON_TAC[];
+                injectivity "hol_term"] THEN SMT_TAC[];
     (* App *)
     REPEAT GEN_TAC THEN DISCH_TAC THEN
     SUBGOAL_THEN `MAP cexp_vars cs =
@@ -756,7 +756,7 @@ let VFREE_IN_cexp_vars = prove
     REWRITE_TAC[SET_OF_LIST_MAP; UNIONS_IMAGE; EXTENSION; IN_ELIM_THM;
                 IN_SET_OF_LIST; VFREE_IN_FOLDL; VFREE_IN_def;
                 distinctness "hol_term"; EX_MAP; GSYM EX_MEM; o_THM] THEN
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 let CMPEVPAUX_subst_Var = prove
  (`!env n.
@@ -794,7 +794,7 @@ let CMPEVPAUX_EX_closed = prove
   REWRITE_TAC[MAP; EX; ALL] THEN STRIP_TAC THEN ASM_SIMP_TAC[] THEN
   UNDISCH_TAC `cexp_vars p2 = {}` THEN
   REWRITE_TAC[VFREE_IN_cexp_vars; EXTENSION; IN_ELIM_THM; NOT_IN_EMPTY] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let subst_VSUBST = prove
  (`!env x.
@@ -837,7 +837,7 @@ let MAP_subst_MAP_Var = prove
      ALL_DISTINCT xs /\ LENGTH xs = LENGTH ys ==>
        MAP (compute_subst (ZIP xs ys)) (MAP compute_Var xs) = ys`,
   LIST_INDUCT_TAC THENL
-   [REWRITE_TAC[LENGTH; MAP] THEN MESON_TAC[LENGTH_EQ_NIL]; ALL_TAC] THEN
+   [REWRITE_TAC[LENGTH; MAP] THEN SMT_TAC[LENGTH_EQ_NIL]; ALL_TAC] THEN
   X_GEN_TAC `ys:compute_exp list` THEN
   DISJ_CASES_THEN2 SUBST1_TAC
     (X_CHOOSE_THEN `y:compute_exp` (X_CHOOSE_THEN `ys':compute_exp list` SUBST1_TAC))
@@ -852,7 +852,7 @@ let MAP_subst_MAP_Var = prove
     X_GEN_TAC `z:mlstring` THEN DISCH_TAC THEN
     REWRITE_TAC[compute_subst_def; ALOOKUP_THM] THEN
     SUBGOAL_THEN `~(h:mlstring = z)` (fun th -> REWRITE_TAC[th]) THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[]]);;
 
 let SAFEDIV_0 = prove
@@ -894,7 +894,7 @@ let CMPEVPAUX_num2bit_0 = prove
 let CMPEVPAUX_NUMERAL_num2bit = prove
  (`!thy n. numeral_thy_ok thy ==> (thy,[]) |- _NUMERAL (num2bit n) === num2term n`,
   REPEAT STRIP_TAC THEN CMPSYNPAUX_TRANS_TAC NUMERAL_eqn THEN
-  ASM_MESON_TAC[num2bit_num2term]);;
+  ASM_SMT_TAC[num2bit_num2term]);;
 
 let CMPEVPAUX_num2term_NUMERAL =
   GEN_ALL (DISCH_ALL (MATCH_MP sym_equation (UNDISCH (SPEC_ALL CMPEVPAUX_NUMERAL_num2bit))));;
@@ -932,7 +932,7 @@ let CMPEVPAUX_CEXP_NUM_COND = prove
   SUBGOAL_THEN `hol_term_ok (FST (thy:thy)) c /\ welltyped c /\ typeof c = (Bool)`
     STRIP_ASSUME_TAC THENL
    [FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP CMPSYNPAUX_proves_eq_ok) THEN
-    ASM_REWRITE_TAC[] THEN CONJ_TAC THENL [ASM_MESON_TAC[term_ok_welltyped]; ALL_TAC] THEN
+    ASM_REWRITE_TAC[] THEN CONJ_TAC THENL [ASM_SMT_TAC[term_ok_welltyped]; ALL_TAC] THEN
     FIRST_X_ASSUM(SUBST1_TAC o SYM) THEN
     BOOL_CASES_TAC `b:bool` THEN REWRITE_TAC[bool2term_def; typeof_def];
     ALL_TAC] THEN
@@ -1037,7 +1037,7 @@ let do_binop_thm = prove
   REPEAT GEN_TAC THEN DISCH_TAC THEN STRIP_TAC THEN
   MP_TAC (ISPECL [`thy:thy`; `bop:compute_binop`; `x:compute_exp`; `y:compute_exp`;
                   `s:A`] CMPEVPAUX_do_binop_values) THEN
-  ANTS_TAC THENL [ASM_MESON_TAC[CMPSYNPAUX_proves_eq_ok]; ALL_TAC] THEN
+  ANTS_TAC THENL [ASM_SMT_TAC[CMPSYNPAUX_proves_eq_ok]; ALL_TAC] THEN
   DISCH_THEN(X_CHOOSE_THEN `cv:compute_exp` STRIP_ASSUME_TAC) THEN
   UNDISCH_TAC `compute_do_binop bop x y (s:A) = (res:(compute_exp,B)exc,s')` THEN
   ASM_REWRITE_TAC[PAIR_EQ] THEN
@@ -1094,7 +1094,7 @@ let do_uop_thm = prove
   REPEAT GEN_TAC THEN DISCH_TAC THEN STRIP_TAC THEN
   MP_TAC (ISPECL [`thy:thy`; `uop:uop`; `x:compute_exp`; `s:A`]
                  CMPEVPAUX_do_uop_values) THEN
-  ANTS_TAC THENL [ASM_MESON_TAC[CMPSYNPAUX_proves_eq_ok]; ALL_TAC] THEN
+  ANTS_TAC THENL [ASM_SMT_TAC[CMPSYNPAUX_proves_eq_ok]; ALL_TAC] THEN
   DISCH_THEN(X_CHOOSE_THEN `cv:compute_exp` STRIP_ASSUME_TAC) THEN
   UNDISCH_TAC `compute_do_uop uop x (s:A) = (res:(compute_exp,B)exc,s')` THEN
   ASM_REWRITE_TAC[PAIR_EQ] THEN
@@ -1123,7 +1123,7 @@ let compute_eval_list_map = prove
 
 let compute_thy_ok_is_std_sig = prove
  (`!thy. compute_thy_ok thy ==> is_std_sig (FST thy)`,
-  MESON_TAC[compute_thy_ok_theory_ok; theory_ok_sig]);;
+  SMT_TAC[compute_thy_ok_theory_ok; theory_ok_sig]);;
 
 (* HOL4: Termination wf_rel_tac measure (compute_exp_size o SND) *)
 let cexp_consts_ok_def = cake_def
@@ -1147,7 +1147,7 @@ let cexp_consts_ok_ind = cake_ind "cexp_consts_ok";;
 let cexp_consts_ok_value = prove
  (`!(eqs:(mlstring#(A)list#B)list) cv. cexp_value cv ==> cexp_consts_ok eqs cv`,
   MATCH_MP_TAC cexp_consts_ok_ind THEN
-  REWRITE_TAC[cexp_value_def; cexp_consts_ok_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[cexp_value_def; cexp_consts_ok_def] THEN SMT_TAC[]);;
 
 let cexp_consts_ok_subst = prove
  (`!(eqs:(mlstring#(A)list#B)list) xs x.
@@ -1161,7 +1161,7 @@ let cexp_consts_ok_subst = prove
     FIRST_X_ASSUM(ASSUME_TAC o MATCH_MP ALOOKUP_MEM) THEN
     UNDISCH_TAC `ALL (cexp_consts_ok (eqs:(mlstring#(A)list#B)list))
                      (MAP SND (env:(mlstring#compute_exp)list))` THEN
-    REWRITE_TAC[GSYM ALL_MEM; MEM_MAP] THEN ASM_MESON_TAC[SND];
+    REWRITE_TAC[GSYM ALL_MEM; MEM_MAP] THEN ASM_SMT_TAC[SND];
     (* (Num and Uop are solved by the rewriting) Pair *)
     REPEAT STRIP_TAC THEN ASM_SIMP_TAC[];
     (* Binop *)
@@ -1188,11 +1188,11 @@ let LET_VSUBST = prove
   SUBGOAL_THEN `r has_type (Cexp)` ASSUME_TAC THENL
    [FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP CMPSYNPAUX_proves_eq_ok) THEN
     REWRITE_TAC[CMPSYNPAUX_has_type] THEN
-    ASM_MESON_TAC[term_ok_welltyped; WELLTYPED_LEMMA];
+    ASM_SMT_TAC[term_ok_welltyped; WELLTYPED_LEMMA];
     ALL_TAC] THEN
   SUBGOAL_THEN `type_ok (FST (FST (thy:thy))) (Cexp)` ASSUME_TAC THENL
    [SUBGOAL_THEN `typeof q = (Cexp)` (SUBST1_TAC o SYM) THENL
-     [ASM_MESON_TAC[WELLTYPED_LEMMA]; ALL_TAC] THEN
+     [ASM_SMT_TAC[WELLTYPED_LEMMA]; ALL_TAC] THEN
     MATCH_MP_TAC term_ok_type_ok THEN ASM_SIMP_TAC[compute_thy_ok_is_std_sig];
     ALL_TAC] THEN
   CMPSYNPAUX_TRANS_TAC LET_eqn THEN
@@ -1218,7 +1218,7 @@ let CMPEVPAUX_term_ok_parts = prove
    (!sig f cs. hol_term_ok sig (cexp2term (compute_App f cs)) ==>
       ALL (hol_term_ok sig) (MAP cexp2term cs))`,
   REWRITE_TAC[cexp2term_def; CMPSYNPAUX_term_ok_Comb_alt; CMPSYNPAUX_term_ok_Abs_Var] THEN
-  SIMP_TAC[] THEN MESON_TAC[term_ok_FOLDL_Comb]);;
+  SIMP_TAC[] THEN SMT_TAC[term_ok_FOLDL_Comb]);;
 
 (* the congruence for a binary application *)
 let CMPEVPAUX_MK_COMB2 = prove
@@ -1232,7 +1232,7 @@ let CMPEVPAUX_MK_COMB2 = prove
   MATCH_MP_TAC replaceL2 THEN EXISTS_TAC `y:hol_term` THEN
   ASM_SIMP_TAC[sym_equation] THEN
   MATCH_MP_TAC proves_REFL THEN ASM_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[CMPSYNPAUX_proves_eq_ok]);;
+  ASM_SMT_TAC[CMPSYNPAUX_proves_eq_ok]);;
 
 (* the If step: the test evaluated to 0 or to a pair *)
 let CMPEVPAUX_If_else = prove
@@ -1294,7 +1294,7 @@ let CMPEVPAUX_Let_eqn = prove
   MATCH_MP_TAC trans_equation_simple THEN
   EXISTS_TAC `VSUBST [(cexp2term a, hol_Var s Cexp)] (cexp2term q)` THEN CONJ_TAC THENL
    [MATCH_MP_TAC LET_VSUBST THEN ASM_REWRITE_TAC[cexp2term_has_type] THEN
-    ASM_MESON_TAC[CMPSYNPAUX_proves_eq_ok];
+    ASM_SMT_TAC[CMPSYNPAUX_proves_eq_ok];
     MP_TAC (ISPECL [`[s:mlstring,a:compute_exp]`; `q:compute_exp`] subst_VSUBST) THEN
     REWRITE_TAC[MAP; ALL] THEN ASM_SIMP_TAC[cexp_value_closed] THEN
     DISCH_THEN(SUBST1_TAC o SYM) THEN ASM_REWRITE_TAC[]]);;
@@ -1302,7 +1302,7 @@ let CMPEVPAUX_Let_eqn = prove
 let CMPEVPAUX_ALL2_RIGHT = prove
  (`!(R:A->B->bool) Q l1 l2. ALL2 R l1 l2 /\ (!x y. R x y ==> Q y) ==> ALL Q l2`,
   GEN_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN
-  REWRITE_TAC[ALL2; ALL] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[ALL2; ALL] THEN ASM_SMT_TAC[]);;
 
 (* the App step: the arguments evaluated to bs, then the instance of the *)
 (* defining equation evaluated to cv'                                     *)
@@ -1327,7 +1327,7 @@ let CMPEVPAUX_App_eqn = prove
     MP_TAC (SPEC `thy:thy` dest_cexp_thm) THEN ASM_REWRITE_TAC[] THEN
     DISCH_THEN(MP_TAC o SPECL [`r:hol_term`; `exp:compute_exp`]) THEN
     ASM_REWRITE_TAC[] THEN ANTS_TAC THENL
-     [ASM_MESON_TAC[CMPSYNPAUX_proves_eq_ok]; SIMP_TAC[]];
+     [ASM_SMT_TAC[CMPSYNPAUX_proves_eq_ok]; SIMP_TAC[]];
     ALL_TAC] THEN
   (* the values bs *)
   SUBGOAL_THEN `ALL (\b. hol_term_ok (FST (thy:thy)) (cexp2term b)) bs` ASSUME_TAC THENL
@@ -1335,12 +1335,12 @@ let CMPEVPAUX_App_eqn = prove
                           `\b. hol_term_ok (FST (thy:thy)) (cexp2term b)`;
                           `cs:compute_exp list`; `bs:compute_exp list`]
                          CMPEVPAUX_ALL2_RIGHT) THEN
-    ASM_REWRITE_TAC[] THEN MESON_TAC[CMPSYNPAUX_proves_eq_ok];
+    ASM_REWRITE_TAC[] THEN SMT_TAC[CMPSYNPAUX_proves_eq_ok];
     ALL_TAC] THEN
   SUBGOAL_THEN `ALL (\v. cexp_vars v = {}) (MAP SND (ZIP (args:mlstring list) (bs:compute_exp list)))`
     ASSUME_TAC THENL
    [ASM_SIMP_TAC[MAP_SND_ZIP] THEN UNDISCH_TAC `ALL cexp_value bs` THEN
-    REWRITE_TAC[GSYM ALL_MEM] THEN MESON_TAC[cexp_value_closed];
+    REWRITE_TAC[GSYM ALL_MEM] THEN SMT_TAC[cexp_value_closed];
     ALL_TAC] THEN
   SUBGOAL_THEN
     `!s s'. MEM (s',s) (MAP (\(s,v). (cexp2term v, hol_Var s Cexp))
@@ -1382,7 +1382,7 @@ let CMPEVPAUX_App_eqn = prove
     ASSUME_TAC THENL
    [REWRITE_TAC[cexp2term_typeof] THEN MATCH_MP_TAC WELLTYPED_LEMMA THEN
     MATCH_MP_TAC VSUBST_HAS_TYPE THEN REWRITE_TAC[cexp2term_has_type] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     ALL_TAC] THEN
   REWRITE_TAC[equation_def; VSUBST_def] THEN ASM_REWRITE_TAC[] THEN
   REWRITE_TAC[GSYM equation_def] THEN
@@ -1402,23 +1402,23 @@ let CMPEVPAUX_App_eqn = prove
     REWRITE_TAC[equation_def; cexp2term_typeof]] THEN
   (* the arguments cs replaced by their values bs *)
   SUBGOAL_THEN `LENGTH (bs:compute_exp list) = LENGTH (cs:compute_exp list)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[LIST_REL_EL_EQN]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LIST_REL_EL_EQN]; ALL_TAC] THEN
   REWRITE_TAC[cexp2term_def] THEN ASM_REWRITE_TAC[] THEN
   MATCH_MP_TAC CMPEVPAUX_FOLDL_cong THEN REPEAT CONJ_TAC THENL
    [MATCH_MP_TAC proves_REFL THEN ASM_SIMP_TAC[compute_thy_ok_theory_ok] THEN
     UNDISCH_TAC `hol_term_ok (FST (thy:thy)) (cexp2term (compute_App f cs))` THEN
-    REWRITE_TAC[cexp2term_def] THEN MESON_TAC[term_ok_FOLDL_Comb];
+    REWRITE_TAC[cexp2term_def] THEN SMT_TAC[term_ok_FOLDL_Comb];
     UNDISCH_TAC `hol_term_ok (FST (thy:thy)) (cexp2term (compute_App f cs))` THEN
-    REWRITE_TAC[cexp2term_def] THEN MESON_TAC[term_ok_welltyped];
+    REWRITE_TAC[cexp2term_def] THEN SMT_TAC[term_ok_welltyped];
     REWRITE_TAC[ALL2_MAP2] THEN ASM_REWRITE_TAC[]]);;
 
 let CMPEVPAUX_proves_rhs_ok = prove
  (`!thy x y. (thy,[]) |- x === y ==> hol_term_ok (FST thy) y`,
-  MESON_TAC[CMPSYNPAUX_proves_eq_ok]);;
+  SMT_TAC[CMPSYNPAUX_proves_eq_ok]);;
 
 let CMPEVPAUX_proves_lhs_ok = prove
  (`!thy x y. (thy,[]) |- x === y ==> hol_term_ok (FST thy) x`,
-  MESON_TAC[CMPSYNPAUX_proves_eq_ok]);;
+  SMT_TAC[CMPSYNPAUX_proves_eq_ok]);;
 
 (* the case set-up: the IHs with the eqs condition discharged *)
 let CMPEVPAUX_EV_PREP_TAC : tactic =
@@ -1531,7 +1531,7 @@ let CMPEVPAUX_eval_thm = prove
     GEN_TAC THEN REWRITE_TAC[cexp_vars_def; cexp_consts_ok_def] THEN STRIP_TAC THEN
     SUBGOAL_THEN `hol_term_ok (FST (thy:thy)) (cexp2term p)` ASSUME_TAC THENL
      [UNDISCH_TAC `hol_term_ok (FST (thy:thy)) (cexp2term (compute_Uop uop p))` THEN
-      REWRITE_TAC[cexp2term_def] THEN MESON_TAC[term_ok_uop2term]; ALL_TAC] THEN
+      REWRITE_TAC[cexp2term_def] THEN SMT_TAC[term_ok_uop2term]; ALL_TAC] THEN
     ONCE_REWRITE_TAC[compute_eval_def] THEN REWRITE_TAC[st_ex_bind_def] THEN
     CMPEVPAUX_EVAL_CASES_TAC (ASM_REWRITE_TAC[]) THEN CMPEVPAUX_EV_SIMP_TAC THEN
     CMPEVPAUX_DO_TAC CMPEVPAUX_do_uop_values "compute_do_uop" 3 THEN
@@ -1544,7 +1544,7 @@ let CMPEVPAUX_eval_thm = prove
     SUBGOAL_THEN `hol_term_ok (FST (thy:thy)) (cexp2term p) /\
                   hol_term_ok (FST (thy:thy)) (cexp2term q)` STRIP_ASSUME_TAC THENL
      [UNDISCH_TAC `hol_term_ok (FST (thy:thy)) (cexp2term (compute_Binop bop p q))` THEN
-      REWRITE_TAC[cexp2term_def] THEN MESON_TAC[term_ok_bop2term]; ALL_TAC] THEN
+      REWRITE_TAC[cexp2term_def] THEN SMT_TAC[term_ok_bop2term]; ALL_TAC] THEN
     ONCE_REWRITE_TAC[compute_eval_def] THEN REWRITE_TAC[st_ex_bind_def] THEN
     CMPEVPAUX_EVAL_CASES_TAC (ASM_REWRITE_TAC[]) THEN CMPEVPAUX_EV_SIMP_TAC THEN
     CMPEVPAUX_EVAL_CASES_TAC (ASM_REWRITE_TAC[]) THEN CMPEVPAUX_EV_SIMP_TAC THEN
@@ -1565,7 +1565,7 @@ let CMPEVPAUX_eval_thm = prove
      [UNDISCH_TAC `MEM (f,LENGTH (cs:compute_exp list)) (MAP (\(f,n,x). (f,LENGTH n))
                      (ceqs:(mlstring#mlstring list#compute_exp)list))` THEN
       REWRITE_TAC[MEM_MAP; EXISTS_PAIR_THM; PAIR_EQ] THEN STRIP_TAC THEN
-      ASM_MESON_TAC[MEM_ALOOKUP];
+      ASM_SMT_TAC[MEM_ALOOKUP];
       ALL_TAC] THEN
     ASM_REWRITE_TAC[compute_option_def; compute_check_def] THEN CMPEVPAUX_EV_SIMP_TAC THEN
     ASM_REWRITE_TAC[] THEN CMPEVPAUX_EV_SIMP_TAC THEN
@@ -1575,7 +1575,7 @@ let CMPEVPAUX_eval_thm = prove
         EXISTS_TAC `f:mlstring` THEN ASM_REWRITE_TAC[];
         UNDISCH_TAC `cexp_vars (compute_App f cs) = {}` THEN
         REWRITE_TAC[cexp_vars_def; EMPTY_UNIONS; IN_SET_OF_LIST; MEM_MAP; GSYM ALL_MEM] THEN
-        MESON_TAC[]]) THEN
+        SMT_TAC[]]) THEN
     CMPEVPAUX_EV_SIMP_TAC THEN
     SUBGOAL_THEN `ALL_DISTINCT (args:mlstring list) /\
                   cexp_consts_ok (ceqs:(mlstring#mlstring list#compute_exp)list) exp /\
@@ -1623,12 +1623,12 @@ let CMPEVPAUX_eval_thm = prove
                                 `hol_term_ok (FST (thy:thy)) o cexp2term`;
                                 `cs:compute_exp list`; `cvs':compute_exp list`]
                                CMPEVPAUX_ALL2_RIGHT) THEN
-          ASM_REWRITE_TAC[o_THM] THEN MESON_TAC[CMPEVPAUX_proves_rhs_ok]];
+          ASM_REWRITE_TAC[o_THM] THEN SMT_TAC[CMPEVPAUX_proves_rhs_ok]];
         MATCH_MP_TAC closed_subst' THEN ASM_REWRITE_TAC[];
         MATCH_MP_TAC cexp_consts_ok_subst THEN ASM_REWRITE_TAC[] THEN
         UNDISCH_TAC `ALL cexp_value (cvs':compute_exp list)` THEN
         REWRITE_TAC[GSYM ALL_MEM] THEN
-        MESON_TAC[ISPEC `ceqs:(mlstring#mlstring list#compute_exp)list`
+        SMT_TAC[ISPEC `ceqs:(mlstring#mlstring list#compute_exp)list`
                         cexp_consts_ok_value]]) THEN
     CMPEVPAUX_EV_SIMP_TAC THEN
     MATCH_MP_TAC CMPEVPAUX_App_eqn THEN
@@ -1655,7 +1655,7 @@ let CMPEVPAUX_eval_thm = prove
       CMPEVPAUX_EVAL_CASES_TAC (ASM_REWRITE_TAC[]) THEN CMPEVPAUX_EV_SIMP_TAC THEN
       MATCH_MP_TAC CMPEVPAUX_If_else THEN EXISTS_TAC `compute_Pair a b` THEN
       ASM_REWRITE_TAC[distinctness "compute_exp"; injectivity "compute_exp"] THEN
-      MESON_TAC[]];
+      SMT_TAC[]];
     (* Let *)
     CMPEVPAUX_EV_PREP_TAC THEN
     GEN_TAC THEN REWRITE_TAC[cexp_vars_def; cexp_consts_ok_def; EMPTY_UNION] THEN STRIP_TAC THEN
@@ -1737,6 +1737,6 @@ let compute_eval_thm = prove
                          `cvs:compute_exp list`])))] THEN
   ASM_REWRITE_TAC[] THEN DISCH_THEN(MP_TAC o SPEC `s:hol_refs`) THEN
   ASM_REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN
-  ASM_REWRITE_TAC[injectivity "exc"; distinctness "exc"] THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[injectivity "exc"; distinctness "exc"] THEN ASM_SMT_TAC[]);;
 
 compute_overloads_off ();;

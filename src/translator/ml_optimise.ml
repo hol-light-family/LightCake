@@ -196,7 +196,7 @@ let TR2OPTAUX_evaluate_match_set_clock = prove
      ~(res = Rerr (Rabort Rtimeout_error)) ==>
      !ck. ?ck1. evaluate_match (state_clock_fupd (combin_K ck1) s) env v pes err_v =
                 (state_clock_fupd (combin_K ck) s1,res)`,
-  MESON_TAC(map (BETA_RULE o MATCH_MP is_clock_io_mono_set_clock o SPEC_ALL)
+  SMT_TAC(map (BETA_RULE o MATCH_MP is_clock_io_mono_set_clock o SPEC_ALL)
               (CONJUNCTS is_clock_io_mono_evaluate)));;
 
 let TR2OPTAUX_ANY_EXP = prove
@@ -290,7 +290,7 @@ let TR2OPTAUX_DEC_Log = prove
   REPEAT COND_CASES_TAC THEN CAKE_REWRITE_TAC[PAIR_EQ; distinctness "result";
     injectivity "result"; injectivity "option"; distinctness "option";
     injectivity "exp_or_val"; distinctness "exp_or_val"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let TR2OPTAUX_EVG_Log = prove
  (`!(s:(FFI)state) env lop e1 e2 st v1 s1 vs.
@@ -325,7 +325,7 @@ let TR2OPTAUX_DEC_If = prove
   ASM_REWRITE_TAC[] THEN POP_ASSUM MP_TAC THEN
   REWRITE_TAC[do_if_def] THEN
   REPEAT COND_CASES_TAC THEN CAKE_REWRITE_TAC[PAIR_EQ; distinctness "result"] THEN
-  ASM_REWRITE_TAC[] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[] THEN SMT_TAC[]);;
 
 let TR2OPTAUX_EVG_If = prove
  (`!(s:(FFI)state) env e1 e2 e3 st v1 s1 vs.
@@ -458,7 +458,7 @@ let TR2OPTAUX_DEC_PCONS = prove
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   CAKE_REWRITE_TAC[PAIR_EQ; distinctness "result"; distinctness "match_result";
     injectivity "match_result"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let TR2OPTAUX_EVG_PCONS = prove
  (`!(st:(FFI)state) env v p e pes err res.
@@ -482,7 +482,7 @@ let TR2OPTAUX_DEC_App = prove
     SUBST1_TAC)) THEN
   CASES_ON `res:(v list,v)result` THEN
   CAKE_REWRITE_TAC[PAIR_EQ; distinctness "result"; injectivity "result"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let TR2OPTAUX_EQ_App = prove
  (`!(st:(FFI)state) st' env op xs ys.
@@ -503,7 +503,7 @@ let TR2OPTAUX_DEC_Con = prove
     SUBST1_TAC)) THEN
   CASES_ON `res:(v list,v)result` THEN
   CAKE_REWRITE_TAC[PAIR_EQ; distinctness "result"; injectivity "result"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let TR2OPTAUX_EQ_Con = prove
  (`!(st:(FFI)state) st' env cn xs ys.
@@ -553,13 +553,13 @@ let TR2OPTAUX_do_log_Exp = prove
  (`!lop v (e:exp) e'. do_log lop v e = SOME (Exp e) <=> do_log lop v e' = SOME (Exp e')`,
   REWRITE_TAC[do_log_def] THEN REPEAT GEN_TAC THEN REPEAT COND_CASES_TAC THEN
   ASM_REWRITE_TAC[injectivity "option"; distinctness "option"; injectivity "exp_or_val";
-    distinctness "exp_or_val"] THEN ASM_MESON_TAC[]);;
+    distinctness "exp_or_val"] THEN ASM_SMT_TAC[]);;
 
 let TR2OPTAUX_do_log_Val = prove
  (`!lop v (e:exp) e' w. do_log lop v e = SOME (Val w) <=> do_log lop v e' = SOME (Val w)`,
   REWRITE_TAC[do_log_def] THEN REPEAT GEN_TAC THEN REPEAT COND_CASES_TAC THEN
   ASM_REWRITE_TAC[injectivity "option"; distinctness "option"; injectivity "exp_or_val";
-    distinctness "exp_or_val"] THEN ASM_MESON_TAC[]);;
+    distinctness "exp_or_val"] THEN ASM_SMT_TAC[]);;
 
 (* congruence steps: an expression whose subexpressions are replaced by     *)
 (* ones with the same successful evaluations has the same successful       *)
@@ -588,14 +588,14 @@ let TR2OPTAUX_CONG_Log = prove
       ALL_TAC] THEN
     FIRST_X_ASSUM(DISJ_CASES_THEN STRIP_ASSUME_TAC) THENL
      [DISJ1_TAC THEN CONJ_TAC THENL
-       [ASM_MESON_TAC[TR2OPTAUX_do_log_Exp]; ALL_TAC] THEN
+       [ASM_SMT_TAC[TR2OPTAUX_do_log_Exp]; ALL_TAC] THEN
       MATCH_MP_TAC TR2OPTAUX_ANY_EXP2 THEN
       MAP_EVERY EXISTS_TAC [`x2:exp`; `state_clock (st:(FFI)state)`] THEN
       ASM_REWRITE_TAC[TR2OPTAUX_clock_fupd];
       DISJ2_TAC THEN EXISTS_TAC `w:v` THEN ASM_REWRITE_TAC[] THEN
-      ASM_MESON_TAC[TR2OPTAUX_do_log_Val]];
+      ASM_SMT_TAC[TR2OPTAUX_do_log_Val]];
     DISCH_THEN(MP_TAC o SPEC `ck2:num`) THEN REWRITE_TAC[TR2OPTAUX_clock_fupd] THEN
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 let TR2OPTAUX_CONG_If = prove
  (`!x1 x2 x3 y1 y2 y3 (s:(FFI)state) s1 r env.
@@ -630,7 +630,7 @@ let TR2OPTAUX_CONG_If = prove
       MAP_EVERY EXISTS_TAC [`x3:exp`; `state_clock (st:(FFI)state)`] THEN
       ASM_REWRITE_TAC[TR2OPTAUX_clock_fupd]];
     DISCH_THEN(MP_TAC o SPEC `ck2:num`) THEN REWRITE_TAC[TR2OPTAUX_clock_fupd] THEN
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 let TR2OPTAUX_CONG_Mat = prove
  (`!x pes y pes' (s:(FFI)state) s1 r env.
@@ -658,7 +658,7 @@ let TR2OPTAUX_CONG_Mat = prove
       MAP_EVERY EXISTS_TAC [`pes:(pat#exp)list`; `state_clock (st:(FFI)state)`] THEN
       ASM_REWRITE_TAC[TR2OPTAUX_clock_fupd]];
     DISCH_THEN(MP_TAC o SPEC `ck2:num`) THEN REWRITE_TAC[TR2OPTAUX_clock_fupd] THEN
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 let TR2OPTAUX_CONG_Let = prove
  (`!xo x1 x2 y1 y2 (s:(FFI)state) s1 r env.
@@ -683,7 +683,7 @@ let TR2OPTAUX_CONG_Let = prove
       MAP_EVERY EXISTS_TAC [`x2:exp`; `state_clock (st:(FFI)state)`] THEN
       ASM_REWRITE_TAC[TR2OPTAUX_clock_fupd]];
     DISCH_THEN(MP_TAC o SPEC `ck2:num`) THEN REWRITE_TAC[TR2OPTAUX_clock_fupd] THEN
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 let TR2OPTAUX_CONG_App = prove
  (`!op xs ys (s:(FFI)state) s1 r env.
@@ -763,7 +763,7 @@ let TR2OPTAUX_CONG_CONS = prove
       MAP_EVERY EXISTS_TAC [`xs:exp list`; `state_clock (st:(FFI)state)`] THEN
       ASM_REWRITE_TAC[TR2OPTAUX_clock_fupd]];
     DISCH_THEN(MP_TAC o SPEC `ck2:num`) THEN REWRITE_TAC[TR2OPTAUX_clock_fupd] THEN
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 let TR2OPTAUX_CONG_PCONS = prove
  (`!p x pes y pes' (s:(FFI)state) s1 v r w env.
@@ -862,7 +862,7 @@ let BOTTOM_UP_OPT_THM = prove
  (`(!x (s:(FFI)state) env s1 r. eval_rel s env x s1 r ==> eval_rel s env (f x) s1 r) ==>
    !x (s:(FFI)state) s1 r env.
      eval_rel s env x s1 r ==> eval_rel s env (BOTTOM_UP_OPT f x) s1 r`,
-  DISCH_THEN(MP_TAC o CONJUNCT1 o MATCH_MP BOTTOM_UP_OPT_THM1) THEN MESON_TAC[]);;
+  DISCH_THEN(MP_TAC o CONJUNCT1 o MATCH_MP BOTTOM_UP_OPT_THM1) THEN SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* rewrite optimisation: (fn x => exp) y --> let x = y in exp                *)
@@ -945,7 +945,7 @@ let let_id_thm = prove
    [POP_ASSUM MP_TAC THEN CASES_ON `exp:exp` THEN REWRITE_TAC[let_id_def] THEN
     CASES_ON `a0:mlstring option` THEN REWRITE_TAC[let_id_def] THEN
     COND_CASES_TAC THEN ASM_REWRITE_TAC[injectivity "exp"; injectivity "option"] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     ALL_TAC] THEN
   FIRST_X_ASSUM SUBST_ALL_TAC THEN REWRITE_TAC[let_id_def] THEN
   FIRST_X_ASSUM(MP_TAC o check (fun th -> is_comb (concl th) &&
@@ -1050,7 +1050,7 @@ let TR2OPTAUX_EV_sub_add = prove
      REWRITE_TAC[REVERSE; APPEND; do_app_def] THEN CAKE_REWRITE_TAC[] THEN
      COND_CASES_TAC THENL
       [FIRST_X_ASSUM(MP_TAC o REWRITE_RULE[ALL; check_type_def]) THEN
-       SIMP[injectivity "v"; injectivity "lit"] THEN ASM_MESON_TAC[];
+       SIMP[injectivity "v"; injectivity "lit"] THEN ASM_SMT_TAC[];
        CAKE_REWRITE_TAC[PAIR_EQ; distinctness "result"]]]));;
 
 (* HOL4 [local] *)
@@ -1067,7 +1067,7 @@ let opt_sub_add_thm = prove
     MP_TAC THENL
    [POP_ASSUM MP_TAC THEN REWRITE_TAC[opt_sub_add_def] THEN REPEAT TOP_CASE_TAC THEN
     RULE_ASSUM_TAC(REWRITE_RULE[dest_binop_thm]) THEN ASM_REWRITE_TAC[] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     ALL_TAC] THEN
   DISCH_THEN(X_CHOOSE_THEN `op1:arith` (X_CHOOSE_THEN `op2:arith`
     (X_CHOOSE_THEN `x1:exp` (X_CHOOSE_THEN `y1:lit`
@@ -1097,9 +1097,9 @@ let Eval_OPTIMISE = prove
   MP_TAC(ISPEC `opt_sub_add o let_id`
     (GEN `f:exp->exp` (INST_TYPE [`:1`,`:FFI`] BOTTOM_UP_OPT_THM))) THEN
   ANTS_TAC THENL
-   [REWRITE_TAC[o_THM] THEN MESON_TAC[let_id_thm; opt_sub_add_thm]; ALL_TAC] THEN
+   [REWRITE_TAC[o_THM] THEN SMT_TAC[let_id_thm; opt_sub_add_thm]; ALL_TAC] THEN
   DISCH_THEN MATCH_MP_TAC THEN
   MP_TAC(ISPEC `abs2let`
     (GEN `f:exp->exp` (INST_TYPE [`:1`,`:FFI`] BOTTOM_UP_OPT_THM))) THEN
-  ANTS_TAC THENL [MESON_TAC[abs2let_thm]; ALL_TAC] THEN
+  ANTS_TAC THENL [SMT_TAC[abs2let_thm]; ALL_TAC] THEN
   DISCH_THEN MATCH_MP_TAC THEN ASM_REWRITE_TAC[]);;

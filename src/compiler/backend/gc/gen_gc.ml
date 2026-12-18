@@ -70,7 +70,7 @@ let gen_gc_gc_move_list_def = cake_def
 
 let GC2AUX_IS_PREFIX_TRANS = prove
  (`!a b c:A list. IS_PREFIX a b /\ IS_PREFIX b c ==> IS_PREFIX a c`,
-  REWRITE_TAC[IS_PREFIX_DEF] THEN MESON_TAC[IS_PREFIX_TRANS]);;
+  REWRITE_TAC[IS_PREFIX_DEF] THEN SMT_TAC[IS_PREFIX_TRANS]);;
 
 let gen_gc_gc_move_list_IMP = prove
  (`!xs xs' (state:(A,B)gc_state) state' (conf:B gen_gc_conf).
@@ -82,13 +82,13 @@ let gen_gc_gc_move_list_IMP = prove
          IS_PREFIX (gc_state_h2 state') (gc_state_h2 state) /\
          IS_SUFFIX (gc_state_r4 state') (gc_state_r4 state)`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[gen_gc_gc_move_list_def; PAIR_EQ] THENL
-   [MESON_TAC[GC2AUX_PREFIX_SUFFIX]; ALL_TAC] THEN
+   [SMT_TAC[GC2AUX_PREFIX_SUFFIX]; ALL_TAC] THEN
   REPEAT GEN_TAC THEN PAIRARG_TAC THEN PAIRARG_TAC THEN
   REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN
   FIRST_ASSUM(MP_TAC o MATCH_MP gen_gc_gc_move_IMP) THEN
   (* the induction hypothesis applied to the moves of the tail *)
   FIRST_ASSUM(fun th -> FIRST_ASSUM(MP_TAC o MATCH_MP th)) THEN
-  ASM_MESON_TAC[GC2AUX_IS_PREFIX_TRANS; IS_SUFFIX_TRANS]);;
+  ASM_SMT_TAC[GC2AUX_IS_PREFIX_TRANS; IS_SUFFIX_TRANS]);;
 
 (* MATCH_MP with an equation in either orientation (the termination contexts *)
 (* of the kit state a tuple let as f x = (a,b))                              *)
@@ -264,12 +264,12 @@ let NOT_IN_heap_addresses = prove
 
 let NOT_IN_heap_addresses_less = prove
  (`!xs m n. m < n ==> ~(m IN heap_addresses n (xs:((A,B)heap_element)list))`,
-  MESON_TAC[heap_addresses_LESS; NOT_LE]);;
+  SMT_TAC[heap_addresses_LESS; NOT_LE]);;
 
 let NOT_IN_heap_addresses_gt = prove
  (`!xs (m:num) (n:num) p.
      heap_length xs + p <= m ==> ~(m IN heap_addresses p (xs:((A,B)heap_element)list))`,
-  MESON_TAC[heap_addresses_LESS_heap_length; ADD_SYM; NOT_LE]);;
+  SMT_TAC[heap_addresses_LESS_heap_length; ADD_SYM; NOT_LE]);;
 
 let heap_length_CONS = prove
  (`!(x:(A,B)heap_element) xs. heap_length (CONS x xs) = el_length x + heap_length xs`,
@@ -278,20 +278,20 @@ let heap_length_CONS = prove
 let heap_lookup_LENGTH = prove
  (`!xs (x:(A,B)heap_element) ys l.
      heap_length xs = l ==> heap_lookup l (APPEND xs (CONS x ys)) = SOME x`,
-  MESON_TAC[heap_lookup_PREFIX]);;
+  SMT_TAC[heap_lookup_PREFIX]);;
 
 let gen_gc_heap_lookup_APPEND = prove
  (`!j xs ys:((A,B)heap_element)list.
      heap_lookup j (APPEND xs ys) =
      if j < heap_length xs then heap_lookup j xs
      else heap_lookup (j - heap_length xs) ys`,
-  MESON_TAC[gc_shared_LESS_IMP_heap_lookup; NOT_LESS_IMP_heap_lookup]);;
+  SMT_TAC[gc_shared_LESS_IMP_heap_lookup; NOT_LESS_IMP_heap_lookup]);;
 
 let IMP_if_equal = prove
  (`!b1 b2 (x1:A) x2 y1 y2.
      (b1 = b2) /\ (b1 ==> x1 = x2) /\ (~b1 ==> y1 = y2)
      ==> (if b1 then x1 else y1) = (if b2 then x2 else y2)`,
-  REPEAT GEN_TAC THEN BOOL_CASES_TAC `b1:bool` THEN REWRITE_TAC[] THEN MESON_TAC[]);;
+  REPEAT GEN_TAC THEN BOOL_CASES_TAC `b1:bool` THEN REWRITE_TAC[] THEN SMT_TAC[]);;
 
 let gen_gc_heap_length_heap_expand = prove
  (`!l. heap_length (heap_expand l:((A,B)heap_element)list) = l`,
@@ -319,7 +319,7 @@ let GC2AUX_heaps_similar_lemma_local = prove
   ASM_REWRITE_TAC[] THEN
   MAP_EVERY EXISTS_TAC
     [`DataElement ys l d:(A,B)heap_element`; `t':((A,B)heap_element)list`] THEN
-  ASM_REWRITE_TAC[el_length_def; isDataElement_def] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[el_length_def; isDataElement_def] THEN SMT_TAC[]);;
 
 (* helpers for gc_move_thm: the heap lookup frame, the BIJ and FLOOKUP parts *)
 (* of gc_inv after one more element is forwarded                            *)
@@ -353,7 +353,7 @@ let GC2AUX_BIJ_step = prove
   ASM_REWRITE_TAC[FDOM_FUPDATE] THEN
   SUBGOAL_THEN `(\a. FAPPLY (heap_map 0 (H:((A,B)heap_element)list) |+ (k,r)) a) =
                 (k =+ r) (\a. FAPPLY (heap_map 0 H) a)` SUBST1_TAC THENL
-   [REWRITE_TAC[FUN_EQ_THM; APPLY_UPDATE_THM; FAPPLY_FUPDATE_THM] THEN MESON_TAC[];
+   [REWRITE_TAC[FUN_EQ_THM; APPLY_UPDATE_THM; FAPPLY_FUPDATE_THM] THEN SMT_TAC[];
     MATCH_MP_TAC BIJ_UPDATE THEN ASM_REWRITE_TAC[]]);;
 
 let GC2AUX_FLOOKUP_step = prove
@@ -383,7 +383,7 @@ let GC2AUX_FLOOKUP_step = prove
                             !ptr (d:A). MEM (Pointer ptr d) xs /\ fin' j
                                         ==> ptr IN FDOM (heap_map 0 H')`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
-  SUBGOAL_THEN `~((fin:num->bool) r)` ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  SUBGOAL_THEN `~((fin:num->bool) r)` ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   ASM_REWRITE_TAC[FLOOKUP_UPDATE] THEN
   MAP_EVERY X_GEN_TAC [`i:num`; `j:num`] THEN
   ASM_CASES_TAC `k:num = i` THEN ASM_REWRITE_TAC[option_INJ] THENL
@@ -404,7 +404,7 @@ let GC2AUX_FLOOKUP_step = prove
                       (xs:(A heap_address)list) =
                     ADDR_MAP (heap_map1 (H:((A,B)heap_element)list)) xs` MP_TAC THENL
    [DISCH_TAC THEN MATCH_MP_TAC gen_gc_ADDR_MAP_EQ THEN
-    ASM_REWRITE_TAC[heap_map1_def; FAPPLY_FUPDATE_THM] THEN ASM_MESON_TAC[];
+    ASM_REWRITE_TAC[heap_map1_def; FAPPLY_FUPDATE_THM] THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   ASM_CASES_TAC `(fin:num->bool) j` THEN ASM_SIMP_TAC[]);;
 
@@ -454,9 +454,9 @@ let GC2AUX_gc_move_ref_inv = prove
     USE_THEN "dr2" ACCEPT_TAC;
     USE_THEN "dr3" ACCEPT_TAC;
     REWRITE_TAC[ALL] THEN CONJ_TAC THENL
-     [REWRITE_TAC[isDataElement_def] THEN MESON_TAC[]; USE_THEN "dr4" ACCEPT_TAC];
+     [REWRITE_TAC[isDataElement_def] THEN SMT_TAC[]; USE_THEN "dr4" ACCEPT_TAC];
     USE_THEN "isref" (fun th -> USE_THEN "isrefd" (fun th2 ->
-      REWRITE_TAC[APPEND; MEM; heap_element_11] THEN MESON_TAC[th; th2]));
+      REWRITE_TAC[APPEND; MEM; heap_element_11] THEN SMT_TAC[th; th2]));
     MATCH_MP_TAC GC2AUX_BIJ_step THEN
     MAP_EVERY EXISTS_TAC
      [`APPEND ha (CONS (DataElement ys l d) hb):((A,B)heap_element)list`;
@@ -565,7 +565,7 @@ let GC2AUX_gc_move_data_inv = prove
       (REWRITE_RULE[GSYM APPEND_ASSOC; APPEND] GC2AUX_heaps_similar_lemma_local));
     USE_THEN "d1" ACCEPT_TAC;
     REWRITE_TAC[ALL_APPEND; ALL] THEN CONJ_TAC THENL
-     [USE_THEN "d2" ACCEPT_TAC; REWRITE_TAC[isDataElement_def] THEN MESON_TAC[]];
+     [USE_THEN "d2" ACCEPT_TAC; REWRITE_TAC[isDataElement_def] THEN SMT_TAC[]];
     USE_THEN "dr1" ACCEPT_TAC;
     USE_THEN "dr2" ACCEPT_TAC;
     USE_THEN "dr3" ACCEPT_TAC;
@@ -781,9 +781,9 @@ let gen_gc_gc_move_list_thm = prove
     REWRITE_TAC[ADDR_MAP_def; ADDR_APPLY_def; PAIR_EQ; CONS_11; heap_address_11;
                 heap_map1_def] THEN
     USE_THEN "in1" (MP_TAC o SPECL [`a0:num`; `a1:A`]) THEN
-    USE_THEN "sub2" MP_TAC THEN REWRITE_TAC[SUBMAP_DEF] THEN MESON_TAC[];
+    USE_THEN "sub2" MP_TAC THEN REWRITE_TAC[SUBMAP_DEF] THEN SMT_TAC[];
     USE_THEN "in1" MP_TAC THEN USE_THEN "in2" MP_TAC THEN USE_THEN "sub2" MP_TAC THEN
-    REWRITE_TAC[SUBMAP_DEF] THEN MESON_TAC[];
+    REWRITE_TAC[SUBMAP_DEF] THEN SMT_TAC[];
     USE_THEN "eq1" (fun th -> USE_THEN "eq2" (fun th2 -> REWRITE_TAC[th; th2]));
     USE_THEN "sub1" (fun th -> USE_THEN "sub2" (fun th2 ->
       MATCH_ACCEPT_TAC(MATCH_MP SUBMAP_TRANS (CONJ th th2))))]);;
@@ -848,7 +848,7 @@ let GREATER_IMP_heap_lookup = prove
 
 let heap_lookup_IMP_MEM = prove
  (`!x n (y:(A,B)heap_element). heap_lookup n x = SOME y ==> MEM y x`,
-  MESON_TAC[heap_lookup_MEM]);;
+  SMT_TAC[heap_lookup_MEM]);;
 
 (* HOL4 has a second theorem of this name after the local one above; this *)
 (* one is the exported heaps_similar_lemma                                 *)
@@ -862,7 +862,7 @@ let BIJ_IMP_FLOOKUP_SOME = prove
  (`!s (h:((A,B)heap_element)list) j.
      BIJ (heap_map1 h) (FDOM (heap_map 0 h)) s /\ j IN s
      ==> ?i. FLOOKUP (heap_map 0 h) i = SOME j`,
-  REWRITE_TAC[heap_map1_def; BIJ; SURJ; FLOOKUP_DEF] THEN MESON_TAC[]);;
+  REWRITE_TAC[heap_map1_def; BIJ; SURJ; FLOOKUP_DEF] THEN SMT_TAC[]);;
 
 let heap_lookup_IMP_heap_addresses_GEN = prove
  (`!xs n (x:(A,B)heap_element) j.
@@ -954,7 +954,7 @@ let GC2AUX_pointers_ok_REC = prove
     heap_similar_Data_IMP_DataOrForward) th)) THEN
   USE_THEN "hok" (MATCH_MP_TAC o last o CONJUNCTS o REWRITE_RULE[heap_ok_def]) THEN
   MAP_EVERY EXISTS_TAC [`xs:(A heap_address)list`; `l':num`; `d':B`; `u:A`] THEN
-  ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[heap_lookup_MEM]);;
+  ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[heap_lookup_MEM]);;
 
 let pointers_ok = prove
  (`!(state:(A,B)gc_state) xs l (d:B) ptr (u:A) (conf:B gen_gc_conf) heap0 roots0.
@@ -974,7 +974,7 @@ let IMP_reachable_addresses = prove
   REWRITE_TAC[reachable_addresses_def] THEN REPEAT STRIP_TAC THEN
   MAP_EVERY EXISTS_TAC [`t:A`; `x:num`] THEN ASM_REWRITE_TAC[] THEN
   MATCH_MP_TAC RTC_TRANS_L THEN EXISTS_TAC `i:num` THEN
-  ASM_REWRITE_TAC[gc_edge_def] THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[gc_edge_def] THEN ASM_SMT_TAC[]);;
 
 (* helpers for the scanning steps: an element replaced by one of the same *)
 (* length, and an element of the heap that is not final has reachable     *)
@@ -1039,7 +1039,7 @@ let GC2AUX_FLOOKUP_scan = prove
     DISCH_THEN(CONJUNCTS_THEN2 (SUBST_ALL_TAC o SYM)
       (CONJUNCTS_THEN2 (SUBST_ALL_TAC o SYM) (SUBST_ALL_TAC o SYM))) THEN
     USE_THEN "f1" (fun th -> REWRITE_TAC[th; heap_lookup_PREFIX]) THEN
-    USE_THEN "zs" (fun th -> MESON_TAC[th]);
+    USE_THEN "zs" (fun th -> SMT_TAC[th]);
     ALL_TAC] THEN
   SUBGOAL_THEN `(fin':num->bool) j <=> fin j` (fun th -> REWRITE_TAC[th]) THENL
    [USE_THEN "eq" MATCH_MP_TAC THEN
@@ -1111,8 +1111,8 @@ let GC2AUX_gc_move_data_step_inv = prove
     USE_THEN "hlen" ACCEPT_TAC;
     USE_THEN "hok" ACCEPT_TAC;
     USE_THEN "sim" ACCEPT_TAC;
-    USE_THEN "d1" MP_TAC THEN REWRITE_TAC[ALL_APPEND; ALL; isDataElement_def] THEN MESON_TAC[];
-    USE_THEN "d2" MP_TAC THEN REWRITE_TAC[ALL] THEN MESON_TAC[];
+    USE_THEN "d1" MP_TAC THEN REWRITE_TAC[ALL_APPEND; ALL; isDataElement_def] THEN SMT_TAC[];
+    USE_THEN "d2" MP_TAC THEN REWRITE_TAC[ALL] THEN SMT_TAC[];
     USE_THEN "dr1" ACCEPT_TAC;
     USE_THEN "dr2" ACCEPT_TAC;
     USE_THEN "dr3" ACCEPT_TAC;
@@ -1280,11 +1280,11 @@ let GC2AUX_gc_move_refs_step_inv = prove
     USE_THEN "d1" ACCEPT_TAC;
     USE_THEN "d2" ACCEPT_TAC;
     USE_THEN "dr1" ACCEPT_TAC;
-    USE_THEN "dr2" MP_TAC THEN REWRITE_TAC[ALL] THEN MESON_TAC[];
-    USE_THEN "dr3" MP_TAC THEN REWRITE_TAC[ALL_APPEND; ALL; isDataElement_def] THEN MESON_TAC[];
+    USE_THEN "dr2" MP_TAC THEN REWRITE_TAC[ALL] THEN SMT_TAC[];
+    USE_THEN "dr3" MP_TAC THEN REWRITE_TAC[ALL_APPEND; ALL; isDataElement_def] THEN SMT_TAC[];
     USE_THEN "dr4" ACCEPT_TAC;
     USE_THEN "isref" MP_TAC THEN
-    REWRITE_TAC[MEM_APPEND; MEM; heap_element_11] THEN MESON_TAC[];
+    REWRITE_TAC[MEM_APPEND; MEM; heap_element_11] THEN SMT_TAC[];
     USE_THEN "bij" MP_TAC THEN REWRITE_TAC[GSYM APPEND_ASSOC; APPEND] THEN
     REWRITE_TAC[gen_gc_heap_addresses_APPEND; heap_addresses_def; el_length_def;
                 heap_length_APPEND; heap_length_CONS; heap_length_NIL];
@@ -1506,7 +1506,7 @@ let gc_move_data_heap_length = prove
      ==> heap_length (gc_state_h1 state) <= heap_length (gc_state_h1 state') /\
          heap_length (gc_state_r1 state) <= heap_length (gc_state_r1 state')`,
   REWRITE_TAC[marker_Abbrev_def] THEN
-  REWRITE_TAC[MESON[] `(!y:C. y = f ==> P y) <=> P f`] THEN
+  REWRITE_TAC[SMT[] `(!y:C. y = f ==> P y) <=> P f`] THEN
   MATCH_MP_TAC gen_gc_gc_move_data_ind THEN
   REPEAT GEN_TAC THEN DISCH_THEN(LABEL_TAC "IH") THEN
   ONCE_REWRITE_TAC[gen_gc_gc_move_data_def] THEN
@@ -1537,7 +1537,7 @@ let gc_move_refs_heap_length = prove
      gc_move_refs conf state = state'
      ==> heap_length (gc_state_h1 state) <= heap_length (gc_state_h1 state') /\
          heap_length (gc_state_r1 state) <= heap_length (gc_state_r1 state')`,
-  REWRITE_TAC[MESON[] `(!y:C. f = y ==> P y) <=> P f`] THEN
+  REWRITE_TAC[SMT[] `(!y:C. f = y ==> P y) <=> P f`] THEN
   MATCH_MP_TAC gc_move_refs_ind THEN
   REPEAT GEN_TAC THEN DISCH_THEN(LABEL_TAC "IH") THEN
   ONCE_REWRITE_TAC[gc_move_refs_def] THEN
@@ -1672,7 +1672,7 @@ let GC2AUX_gc_move_data_progress = prove
       (gc_state_h2_fupd (combin_K (TL (gc_state_h2 state')))
         (gc_state_h1_fupd (combin_K (APPEND (gc_state_h1 state') [DataElement xs' l d]))
            (state':(A,B)gc_state)))`] gc_move_data_heap_length) THEN
-  REWRITE_TAC[marker_Abbrev_def; MESON[] `(!y:C. y = f ==> P y) <=> P f`] THEN
+  REWRITE_TAC[marker_Abbrev_def; SMT[] `(!y:C. y = f ==> P y) <=> P f`] THEN
   REWRITE_TAC[gc_state_FIELDS.ri_accfupds; K_THM; heap_length_APPEND; heap_length_CONS;
               heap_length_NIL; el_length_def] THEN ARITH_TAC);;
 
@@ -1866,7 +1866,7 @@ let gen_gc_gen_gc_thm = prove
    [REWRITE_TAC[gc_state_FIELDS.ri_accfupds; K_THM] THEN
     REPEAT GEN_TAC THEN DISCH_TAC THEN CONJ_TAC THENL
      [USE_THEN "rok" (MP_TAC o SPECL [`ptr:num`; `u:A`] o REWRITE_RULE[roots_ok_def]) THEN
-      ASM_REWRITE_TAC[isSomeDataOrForward_def] THEN MESON_TAC[];
+      ASM_REWRITE_TAC[isSomeDataOrForward_def] THEN SMT_TAC[];
       REWRITE_TAC[reachable_addresses_def] THEN
       MAP_EVERY EXISTS_TAC [`u:A`; `ptr:num`] THEN ASM_REWRITE_TAC[RTC_REFL]];
     ALL_TAC] THEN
@@ -1887,11 +1887,11 @@ let gen_gc_gen_gc_thm = prove
     USE_THEN "in1" MP_TAC THEN
     UNDISCH_TAC `heap_map 0 (gc_state_heap (s1:(A,B)gc_state)) SUBMAP
                  heap_map 0 (gc_state_heap (s2:(A,B)gc_state))` THEN
-    REWRITE_TAC[SUBMAP_DEF] THEN MESON_TAC[];
+    REWRITE_TAC[SUBMAP_DEF] THEN SMT_TAC[];
     USE_THEN "in1" MP_TAC THEN
     UNDISCH_TAC `heap_map 0 (gc_state_heap (s1:(A,B)gc_state)) SUBMAP
                  heap_map 0 (gc_state_heap (s2:(A,B)gc_state))` THEN
-    REWRITE_TAC[SUBMAP_DEF] THEN MESON_TAC[]]);;
+    REWRITE_TAC[SUBMAP_DEF] THEN SMT_TAC[]]);;
 
 let gen_gc_LESS_IMP_heap_lookup = prove
  (`!xs j ys:((A,B)heap_element)list.
@@ -1902,12 +1902,12 @@ let gen_gc_LESS_IMP_heap_lookup = prove
 let heap_lookup_IMP_heap_addresses = prove
  (`!xs (x:(A,B)heap_element) j.
      heap_lookup j xs = SOME x ==> j IN heap_addresses 0 xs`,
-  MESON_TAC[heap_lookup_IMP_heap_addresses_GEN; ADD_CLAUSES]);;
+  SMT_TAC[heap_lookup_IMP_heap_addresses_GEN; ADD_CLAUSES]);;
 
 let heap_lookup_AND_APPEND_IMP = prove
  (`!xs n ys (d:(A,B)heap_element) d1.
      heap_lookup n xs = SOME d /\ heap_lookup n (APPEND xs ys) = SOME d1 ==> d1 = d`,
-  MESON_TAC[gc_shared_heap_lookup_EXTEND; option_INJ]);;
+  SMT_TAC[gc_shared_heap_lookup_EXTEND; option_INJ]);;
 
 let heap_lookup_AND_PREPEND_IMP = prove
  (`!n xs ys (d:(A,B)heap_element) d1.
@@ -1979,7 +1979,7 @@ let GC2AUX_final_ptrs = prove
     FIRST_X_ASSUM(SUBST1_TAC o SYM o check (fun th -> rand(concl th) = `ptr:num`)) THEN
     REWRITE_TAC[heap_map1_def];
     ALL_TAC] THEN
-  REWRITE_TAC[isSomeDataElement_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[isSomeDataElement_def] THEN SMT_TAC[]);;
 
 let gen_gc_ok = prove
  (`!(conf:B gen_gc_conf) (roots:(A heap_address)list) (heap:((A,B)heap_element)list).
@@ -2023,7 +2023,7 @@ let gen_gc_ok = prove
       FIRST_X_ASSUM(SUBST1_TAC o SYM o check (fun th -> rand(concl th) = `ptr:num`)) THEN
       REWRITE_TAC[heap_map1_def];
       ALL_TAC] THEN
-    REWRITE_TAC[isSomeDataElement_def] THEN MESON_TAC[];
+    REWRITE_TAC[isSomeDataElement_def] THEN SMT_TAC[];
     ALL_TAC] THEN
   REWRITE_TAC[heap_ok_def] THEN REPEAT CONJ_TAC THENL
    [USE_THEN "inv" (MP_TAC o GC2AUX_INV_CONJ 1) THEN
@@ -2064,7 +2064,7 @@ let gen_gc_ok = prove
 let IN_heap_addresses_LESS = prove
  (`!heap n k. n IN heap_addresses k (heap:((A,B)heap_element)list)
               ==> k <= n /\ n < k + heap_length heap`,
-  MESON_TAC[heap_addresses_LESS; heap_addresses_LESS_heap_length]);;
+  SMT_TAC[heap_addresses_LESS; heap_addresses_LESS_heap_length]);;
 
 let gen_gc_heap_lookup_EXTEND = prove
  (`!xs n ys (x:(A,B)heap_element).
@@ -2083,7 +2083,7 @@ let GC2AUX_final_S = prove
   REPEAT GEN_TAC THEN
   REWRITE_TAC[is_final_def; LET_DEF; LET_END_DEF; gc_state_FIELDS.ri_accessors;
               heap_length_NIL; ADD_CLAUSES; IN_UNION] THEN
-  MESON_TAC[IN_heap_addresses_LESS; ADD_CLAUSES]);;
+  SMT_TAC[IN_heap_addresses_LESS; ADD_CLAUSES]);;
 
 let GC2AUX_lookup_in_S = prove
  (`!h1 n r1 x (xs:(A heap_address)list) l (d:B).
@@ -2167,7 +2167,7 @@ let gen_gc_related = prove
     REWRITE_TAC[EXTENSION] THEN X_GEN_TAC `i:num` THEN GEN_REWRITE_TAC RAND_CONV [IN] THEN
     EQ_TAC THENL
      [DISCH_TAC THEN USE_THEN "fl3" (MP_TAC o SPEC `i:num`) THEN
-        ANTS_TAC THENL [ASM_REWRITE_TAC[]; MESON_TAC[]];
+        ANTS_TAC THENL [ASM_REWRITE_TAC[]; SMT_TAC[]];
       REWRITE_TAC[reachable_addresses_def] THEN
       DISCH_THEN(X_CHOOSE_THEN `t:A` (X_CHOOSE_THEN `x:num` STRIP_ASSUME_TAC)) THEN
       SUBGOAL_THEN `!x y. RTC (gc_edge (heap:((A,B)heap_element)list)) x y /\
@@ -2182,9 +2182,9 @@ let gen_gc_related = prove
               ASM_REWRITE_TAC[option_INJ; heap_element_11] THEN
               DISCH_THEN(X_CHOOSE_THEN `xs':(A heap_address)list` (X_CHOOSE_THEN `l':num`
                 (X_CHOOSE_THEN `d':B` STRIP_ASSUME_TAC))) THEN
-              ASM_MESON_TAC[];
+              ASM_SMT_TAC[];
           REWRITE_TAC[];
-          MESON_TAC[]];
+          SMT_TAC[]];
         EXISTS_TAC `x:num` THEN ASM_REWRITE_TAC[] THEN
           USE_THEN "in" MATCH_MP_TAC THEN EXISTS_TAC `t:A` THEN ASM_REWRITE_TAC[]]];
     (* the range *)
@@ -2192,7 +2192,7 @@ let gen_gc_related = prove
      [DISCH_THEN(X_CHOOSE_THEN `x:num` (CONJUNCTS_THEN2 ASSUME_TAC (SUBST1_TAC o SYM))) THEN
       USE_THEN "fl3" (MP_TAC o SPEC `x:num`) THEN
       ANTS_TAC THENL [ASM_REWRITE_TAC[]; ALL_TAC] THEN
-      REWRITE_TAC[isSomeDataElement_def; heap_map1_def] THEN MESON_TAC[];
+      REWRITE_TAC[isSomeDataElement_def; heap_map1_def] THEN SMT_TAC[];
       REWRITE_TAC[isSomeDataElement_def] THEN
       DISCH_THEN(X_CHOOSE_THEN `ys:(A heap_address)list` (X_CHOOSE_THEN `l:num`
         (X_CHOOSE_THEN `d:B` (MP_TAC o MATCH_MP GC2AUX_lookup_in_S)))) THEN
@@ -2224,7 +2224,7 @@ let gen_gc_related = prove
       EXISTS_TAC `heap_map1 (heap1:((A,B)heap_element)list)` THEN
       ASM_REWRITE_TAC[FDOM_FINITE; FINITE_UNION; FINITE_heap_addresses] THEN
       X_GEN_TAC `i:num` THEN DISCH_TAC THEN USE_THEN "fl3" (MP_TAC o SPEC `i:num`) THEN
-      ANTS_TAC THENL [ASM_REWRITE_TAC[]; MESON_TAC[]]];
+      ANTS_TAC THENL [ASM_REWRITE_TAC[]; SMT_TAC[]]];
     (* gc_related *)
     SUBGOAL_THEN `FAPPLY (heap_map 0 (heap1:((A,B)heap_element)list)) = heap_map1 heap1`
       (fun th -> REWRITE_TAC[gc_related_def; th]) THENL
@@ -2233,11 +2233,11 @@ let gen_gc_related = prove
      [REWRITE_TAC[INJ; IN_ELIM_THM] THEN CONJ_TAC THENL
        [X_GEN_TAC `x:num` THEN DISCH_TAC THEN USE_THEN "fl3" (MP_TAC o SPEC `x:num`) THEN
         ANTS_TAC THENL [ASM_REWRITE_TAC[]; ALL_TAC] THEN
-        REWRITE_TAC[isSomeDataElement_def] THEN MESON_TAC[];
+        REWRITE_TAC[isSomeDataElement_def] THEN SMT_TAC[];
         USE_THEN "bij" (ACCEPT_TAC o CONJUNCT2 o CONJUNCT1 o REWRITE_RULE[BIJ; INJ])];
       X_GEN_TAC `i:num` THEN DISCH_TAC THEN USE_THEN "fl3" (MP_TAC o SPEC `i:num`) THEN
       ANTS_TAC THENL [ASM_REWRITE_TAC[]; ALL_TAC] THEN
-      REWRITE_TAC[isSomeDataElement_def] THEN MESON_TAC[];
+      REWRITE_TAC[isSomeDataElement_def] THEN SMT_TAC[];
       REPEAT GEN_TAC THEN STRIP_TAC THEN USE_THEN "fl3" (MP_TAC o SPEC `i:num`) THEN
       ANTS_TAC THENL [ASM_REWRITE_TAC[]; ALL_TAC] THEN
       ASM_REWRITE_TAC[option_INJ; heap_element_11] THEN
@@ -2249,7 +2249,7 @@ let gen_gc_related = prove
 let gen_gc_gc_forward_ptr_ok = prove
  (`!(heap:((A,B)heap_element)list) n a (d:A) c x.
      gc_forward_ptr n heap a d c = (x,T) ==> c`,
-  MESON_TAC[gc_shared_gc_forward_ptr_ok]);;
+  SMT_TAC[gc_shared_gc_forward_ptr_ok]);;
 
 let gen_gc_gc_move_ok = prove
  (`!(conf:B gen_gc_conf) (state:(A,B)gc_state) x x' state'.
@@ -2264,13 +2264,13 @@ let gen_gc_gc_move_list_ok = prove
      gen_gc_gc_move_list conf state xs = (xs',state') /\ gc_state_ok state'
      ==> gc_state_ok state`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[gen_gc_gc_move_list_def; PAIR_EQ] THENL
-   [MESON_TAC[]; ALL_TAC] THEN
+   [SMT_TAC[]; ALL_TAC] THEN
   REPEAT GEN_TAC THEN PAIRARG_TAC THEN PAIRARG_TAC THEN REWRITE_TAC[PAIR_EQ] THEN
   STRIP_TAC THEN RVEQ_TAC THEN
   MATCH_MP_TAC gen_gc_gc_move_ok THEN
   MAP_EVERY EXISTS_TAC [`conf:B gen_gc_conf`; `h:A heap_address`; `x':A heap_address`;
                         `state'':(A,B)gc_state`] THEN
-  ASM_REWRITE_TAC[] THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[] THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]);;
 
 (* the case splits of the scanning functions on the first element of a list *)
 let GC2AUX_LIST_CASES_TAC (tm:term) nil_tac : tactic =
@@ -2305,7 +2305,7 @@ let gc_move_data_ok = prove
   REWRITE_TAC[gc_state_FIELDS.ri_accfupds; K_THM] THEN
   REPEAT STRIP_TAC THEN MATCH_MP_TAC gen_gc_gc_move_list_ok THEN
   MAP_EVERY EXISTS_TAC [`zs:(A heap_address)list`; `xs':(A heap_address)list`;
-    `state':(A,B)gc_state`; `conf:B gen_gc_conf`] THEN ASM_MESON_TAC[]);;
+    `state':(A,B)gc_state`; `conf:B gen_gc_conf`] THEN ASM_SMT_TAC[]);;
 
 let gen_gc_gc_move_data_h2 = prove
  (`!(conf:B gen_gc_conf) (s:(A,B)gc_state).
@@ -2339,7 +2339,7 @@ let gc_move_refs_ok = prove
   REWRITE_TAC[gc_state_FIELDS.ri_accfupds; K_THM] THEN
   REPEAT STRIP_TAC THEN MATCH_MP_TAC gen_gc_gc_move_list_ok THEN
   MAP_EVERY EXISTS_TAC [`zs:(A heap_address)list`; `xs':(A heap_address)list`;
-    `state':(A,B)gc_state`; `conf:B gen_gc_conf`] THEN ASM_MESON_TAC[]);;
+    `state':(A,B)gc_state`; `conf:B gen_gc_conf`] THEN ASM_SMT_TAC[]);;
 
 let gen_gc_gc_move_loop_ok = prove
  (`!(conf:B gen_gc_conf) (s:(A,B)gc_state) c.
@@ -2360,7 +2360,7 @@ let gen_gc_gc_move_loop_ok = prove
     COND_CASES_TAC THEN REWRITE_TAC[gc_state_FIELDS.ri_accfupds; K_THM] THEN
     USE_THEN "IHd" (MP_TAC o SPECL [`h:(A,B)heap_element`; `t:((A,B)heap_element)list`]) THEN
     ANTS_TAC THENL [ASM_REWRITE_TAC[]; ALL_TAC] THEN
-    MESON_TAC[gc_move_data_ok];
+    SMT_TAC[gc_move_data_ok];
     COND_CASES_TAC THEN REWRITE_TAC[gc_state_FIELDS.ri_accfupds; K_THM] THEN
     USE_THEN "IHr" (MP_TAC o SPECL [`h:(A,B)heap_element`; `t:((A,B)heap_element)list`]) THEN
     ANTS_TAC THENL [ASM_REWRITE_TAC[]; ALL_TAC] THEN
@@ -2372,10 +2372,10 @@ let gen_gc_gc_move_list_length = prove
  (`!xs xs' (state:(A,B)gc_state) state' (conf:B gen_gc_conf).
      gen_gc_gc_move_list conf state xs = (xs',state') ==> LENGTH xs' = LENGTH xs`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[gen_gc_gc_move_list_def; PAIR_EQ] THENL
-   [MESON_TAC[]; ALL_TAC] THEN
+   [SMT_TAC[]; ALL_TAC] THEN
   REPEAT GEN_TAC THEN PAIRARG_TAC THEN PAIRARG_TAC THEN REWRITE_TAC[PAIR_EQ] THEN
   STRIP_TAC THEN RVEQ_TAC THEN REWRITE_TAC[LENGTH; SUC_INJ] THEN
-  FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]);;
+  FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]);;
 
 let gen_gc_LENGTH = prove
  (`!(c:B gen_gc_conf) (xs:(A heap_address)list) (heap:((A,B)heap_element)list) ys s.
@@ -2398,4 +2398,4 @@ let gen_gc_a = prove
   FIRST_X_ASSUM(SUBST_ALL_TAC o check (fun th -> concl th = `s1:(A,B)gc_state = s`)) THEN
   FIRST_ASSUM(MP_TAC o GC2AUX_INV_CONJ 0 o check (fun th ->
     try fst(dest_const(fst(strip_comb(concl th)))) = "gen_gc_gc_inv" with _ -> false)) THEN
-  ASM_REWRITE_TAC[APPEND_NIL] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[APPEND_NIL] THEN SMT_TAC[]);;

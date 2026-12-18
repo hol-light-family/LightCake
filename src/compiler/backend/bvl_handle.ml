@@ -105,7 +105,7 @@ let BVLPAUX_dest_handle_Raise_eq = prove
   MATCH_MP_TAC dest_handle_Raise_ind THEN
   REWRITE_TAC[dest_handle_Raise_def] THEN CAKE_REWRITE_TAC[] THEN
   REPEAT GEN_TAC THEN COND_CASES_TAC THEN CAKE_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let BVLPAUX_dest_handle_Let_eq = prove
  (`!x p. dest_handle_Let x = SOME p <=>
@@ -113,7 +113,7 @@ let BVLPAUX_dest_handle_Let_eq = prove
   MATCH_MP_TAC (BVLPAUX_case_ind dest_handle_Let_def) THEN
   REWRITE_TAC[dest_handle_Let_def] THEN CAKE_REWRITE_TAC[] THEN
   REPEAT GEN_TAC THEN COND_CASES_TAC THEN CAKE_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let BVLPAUX_dest_handle_If_eq = prove
  (`!x p. dest_handle_If x = SOME p <=>
@@ -124,7 +124,7 @@ let BVLPAUX_dest_handle_If_eq = prove
   MATCH_MP_TAC (BVLPAUX_case_ind dest_handle_If_def) THEN
   REWRITE_TAC[dest_handle_If_def] THEN CAKE_REWRITE_TAC[] THEN
   REPEAT GEN_TAC THEN REPEAT COND_CASES_TAC THEN CAKE_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* the termination tactic of handle_simp: invert the contexts, then the     *)
 (* sizes (handle_size is positive)                                          *)
@@ -427,7 +427,7 @@ let BVLPAUX_dest_Seq_eq = prove
   MATCH_MP_TAC bvl_handle_dest_Seq_ind THEN
   REWRITE_TAC[bvl_handle_dest_Seq_def] THEN CAKE_REWRITE_TAC[] THEN
   REPEAT GEN_TAC THEN COND_CASES_TAC THEN CAKE_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4: Termination WF_REL_TAC `measure (\(c,e,a). exp_size e)` *)
 

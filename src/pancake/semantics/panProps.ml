@@ -56,7 +56,7 @@ let is_wf_shape_v_nil = prove
  (`!xs. xs = []
         ==> (is_wf_shape (xs:(mlstring#B)list) (shape_of (v:(A)pan_v)) <=>
              is_wf_shape_v xs v)`,
-  MESON_TAC[is_wf_shape_v_nil_step1; is_wf_shape_of_v]);;
+  SMT_TAC[is_wf_shape_v_nil_step1; is_wf_shape_of_v]);;
 
 let is_wf_shape_v_drop = prove
  (`!sctxt (v:(A)pan_v).
@@ -93,7 +93,7 @@ let mem_load_is_wf_shape_v = prove
   FIRST_X_ASSUM(STRIP_ASSUME_TAC o MATCH_MP dropWhile_eq_cons_IMP) THEN
   CONJ_TAC THENL
    [REWRITE_TAC[ALOOKUP_NONE; MEM_MAP; EXISTS_PAIR_THM] THEN
-    ASM_MESON_TAC[MEM_EL; FST];
+    ASM_SMT_TAC[MEM_EL; FST];
     QPAT_X_ASSUM "DROP _ _ = _"
       (MP_TAC o AP_TERM
          `DROP 1:(mlstring#struct_info)list->(mlstring#struct_info)list`) THEN
@@ -107,7 +107,7 @@ let OPT_MMAP_MEM_IMP = prove
  (`OPT_MMAP (f:A->B option) xs = SOME ys /\ MEM y ys ==> ?x. MEM x xs /\ f x = SOME y`,
   RW[] THEN IMP_RES_TAC opt_mmap_length_eq THEN FS[list_MEM_EL] THEN
   RVEQ_TAC THEN EXISTS_TAC `EL i (xs:A list)` THEN
-  CONJ_TAC THENL [ASM_MESON_TAC[]; ASM_MESON_TAC[opt_mmap_el]]);;
+  CONJ_TAC THENL [ASM_SMT_TAC[]; ASM_SMT_TAC[opt_mmap_el]]);;
 
 (* HOL4 FEVERY (\(nm,v). P v) is FEVERY (\p. match p with (nm,v) -> P v).  *)
 (* The cases left by GVS, in order: Var Local, Var Global, RStruct, RField, *)
@@ -125,12 +125,12 @@ let eval_is_wf_shape_v = prove
   RW[] THEN GVS(all_case_eqs() @ [UNZIP_DEF; is_wf_shape_v_def; shape_of_def]) THENL
    [IMP_RES_TAC FEVERY_FLOOKUP THEN FS[pair_CASE];
     IMP_RES_TAC FEVERY_FLOOKUP THEN FS[pair_CASE];
-    RW[EVERY_MEM] THEN ASM_MESON_TAC[OPT_MMAP_MEM_IMP];
+    RW[EVERY_MEM] THEN ASM_SMT_TAC[OPT_MMAP_MEM_IMP];
     FS[EVERY_EL];
     IMP_RES_TAC opt_mmap_length_eq THEN FS[LENGTH_MAP] THEN
-    FS[MAP_ZIP; LENGTH_MAP] THEN RW[EVERY_MEM] THEN ASM_MESON_TAC[OPT_MMAP_MEM_IMP];
+    FS[MAP_ZIP; LENGTH_MAP] THEN RW[EVERY_MEM] THEN ASM_SMT_TAC[OPT_MMAP_MEM_IMP];
     IMP_RES_TAC ALOOKUP_MEM THEN FS[EVERY_MEM; MEM_MAP; EXISTS_PAIR_THM] THEN
-    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[SND];
+    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[SND];
     IMP_RES_TAC mem_load_is_wf_shape_v THEN ASM_REWRITE_TAC[]]);;
 
 let pan_primop_is_wf_shape_v = prove
@@ -156,7 +156,7 @@ let size_of_sh_with_ctxt_eq = prove
      ==> size_of_sh_with_ctxt sctxt sh = size_of_shape sh`,
   REC_IND_TAC (cake_ind "size_of_shape") THEN
   SIMP[is_wf_shape_def; size_of_shape_def; size_of_sh_with_ctxt_def; ALOOKUP_DEF] THEN
-  RW[EVERY_MEM] THEN AP_TERM_TAC THEN MATCH_MP_TAC MAP_CONG THEN ASM_MESON_TAC[]);;
+  RW[EVERY_MEM] THEN AP_TERM_TAC THEN MATCH_MP_TAC MAP_CONG THEN ASM_SMT_TAC[]);;
 
 (* the clause's own equation is unfolded once (not the induction          *)
 (* hypotheses)                                                               *)
@@ -181,7 +181,7 @@ let mem_loads_some_shape_eq = prove
 let mem_load_some_shape_eq = prove
  (`!sh (adr:A word) dm (m:A word->(A)word_lab) stcs v.
      pan_mem_load sh adr dm m stcs = SOME v ==> shape_of v = sh`,
-  MESON_TAC[mem_loads_some_shape_eq]);;
+  SMT_TAC[mem_loads_some_shape_eq]);;
 
 let flookup_res_var_some_eq_lookup = prove
  (`FLOOKUP (pan_res_var lc (v,FLOOKUP lc' v)) v = SOME (value:(A)pan_v)
@@ -255,9 +255,9 @@ let el_mem_with_shape = prove
   LIST_INDUCT_TAC THEN RW[] THEN FS[with_shape_def] THEN
   NAMED_CASES_ON "n" ["";"n'"] THEN
   FS[ARITH_ss; EL; HD; TL; LT_SUC; LENGTH; size_of_shape_def; MAP; SUM] THENL
-   [ASM_MESON_TAC[MEM_TAKE];
+   [ASM_SMT_TAC[MEM_TAKE];
     FIRST_X_ASSUM (QSPECL_THEN ["DROP (size_of_shape h) ns"; "n'"; "x"] MP_TAC) THEN
-    ASM_SIMP_TAC[LENGTH_DROP; ADD_SUB] THEN MESON_TAC[MEM_DROP_IMP]]);;
+    ASM_SIMP_TAC[LENGTH_DROP; ADD_SUB] THEN SMT_TAC[MEM_DROP_IMP]]);;
 
 let mem_with_shape_length = prove
  (`!sh (ns:A list) n.
@@ -308,7 +308,7 @@ let PSEMAUX_mem_with_shape_tail = prove
     MATCH_MP_TAC(ARITH_RULE `a = b ==> i < a ==> i < b`) THEN
     CONV_TAC SYM_CONV THEN MATCH_MP_TAC length_with_shape_eq_shape THEN
     FS[LENGTH_DROP; size_of_shape_def; MAP; SUM] THEN ARITH_TAC;
-    ASM_SIMP_TAC[PSEMAUX_with_shape_tail_el] THEN MESON_TAC[]]);;
+    ASM_SIMP_TAC[PSEMAUX_with_shape_tail_el] THEN SMT_TAC[]]);;
 
 let all_distinct_with_shape_distinct = prove
  (`!sh (ns:A list) x y.
@@ -360,9 +360,9 @@ let all_distinct_mem_zip_disjoint_with_shape = prove
     `LENGTH (l:B list) = LENGTH (ZIP sh (with_shape sh (ns:A list)))`)]) THEN
   REPEAT(FIRST_X_ASSUM(CHOOSE_THEN STRIP_ASSUME_TAC)) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[PAIR_EQ]) THEN
-  ASM_CASES_TAC `n = (n':num)` THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  ASM_CASES_TAC `n = (n':num)` THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `n < LENGTH (sh:shape list) /\ n' < LENGTH sh` STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `xs = EL n' (with_shape sh (ns:A list)) /\ ys = EL n (with_shape sh ns)`
     STRIP_ASSUME_TAC THENL
    [MP_TAC(ISPECL [`sh:shape list`; `with_shape sh (ns:A list)`; `n:num`] EL_ZIP) THEN
@@ -370,7 +370,7 @@ let all_distinct_mem_zip_disjoint_with_shape = prove
     ASM_REWRITE_TAC[] THEN REPEAT(DISCH_THEN SUBST_ALL_TAC) THEN FS[PAIR_EQ];
     ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN MATCH_MP_TAC all_distinct_disjoint_with_shape THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* an entry of the context ZIP vs (ZIP sh (with_shape sh ns)) (the shared  *)
 (* first part of the HOL4 proofs of the next two theorems)                  *)
@@ -431,7 +431,7 @@ let all_distinct_alist_ctxt_max = prove
          (alist_to_fmap (ZIP vs (ZIP sh (with_shape sh ns))))`,
   RW[] THEN REWRITE_TAC[pan_commonProps_ctxt_max_def; ALOOKUP_EQ_FLOOKUP; LE_0] THEN
   REPEAT STRIP_TAC THEN
-  SUBGOAL_THEN `MEM (x:num) ns` (fun th -> MESON_TAC[th; MAX_LIST_PROPERTY]) THEN
+  SUBGOAL_THEN `MEM (x:num) ns` (fun th -> SMT_TAC[th; MAX_LIST_PROPERTY]) THEN
   FIRST_X_ASSUM(MP_TAC o MATCH_MP PSEMAUX_alookup_zip_with_shape o
     CONJ (ASSUME `LENGTH (ns:num list) = size_of_shape (Comb sh)`) o
     CONJ (ASSUME `LENGTH (vs:A list) = LENGTH (sh:shape list)`)) THEN
@@ -451,7 +451,7 @@ let list_rel_flatten_with_shape_length = prove
      ==> LENGTH (EL n (with_shape sh ns)) = LENGTH (flatten v)`,
   SUBGOAL_THEN `!y:(A)pan_v. is_wf_shape_v ([]:(mlstring#struct_info)list) y
                  ==> LENGTH (flatten y) = size_of_shape (shape_of y)` ASSUME_TAC THENL
-   [MESON_TAC[length_flatten_eq_size_of_shape; is_wf_shape_v_nil]; ALL_TAC] THEN
+   [SMT_TAC[length_flatten_eq_size_of_shape; is_wf_shape_v_nil]; ALL_TAC] THEN
   LIST_INDUCT_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN FS[EVERY2_THM] THEN
   RVEQ_TAC THEN
   FS[LENGTH; ALL; MAP; FLAT; LENGTH_APPEND; size_of_shape_def; SUM; with_shape_def] THEN
@@ -487,7 +487,7 @@ let PSEMAUX_all2_shape_of_wf = prove
      ALL2 (\sh arg. sh = shape_of arg) shs args /\ ALL (is_wf_shape_v ctxt) args
      ==> ALL (is_wf_shape ctxt) shs`,
   LIST_INDUCT_TAC THEN REPEAT GEN_TAC THEN REWRITE_TAC[EVERY2_THM; ALL] THEN
-  STRIP_TAC THEN RVEQ_TAC THEN FS[ALL] THEN ASM_MESON_TAC[is_wf_shape_of_v]);;
+  STRIP_TAC THEN RVEQ_TAC THEN FS[ALL] THEN ASM_SMT_TAC[is_wf_shape_of_v]);;
 
 (* HOL4 splits args and sh at n (LESS_LENGTH) and rewrites with             *)
 (* el_el_with_shape and update_eq_zip_flookup (DEP_REWRITE_TAC)             *)
@@ -506,7 +506,7 @@ let list_rel_flatten_with_shape_flookup = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `!y:(A)pan_v. is_wf_shape_v ([]:(mlstring#struct_info)list) y
                  ==> LENGTH (flatten y) = size_of_shape (shape_of y)` ASSUME_TAC THENL
-   [MESON_TAC[length_flatten_eq_size_of_shape; is_wf_shape_v_nil]; ALL_TAC] THEN
+   [SMT_TAC[length_flatten_eq_size_of_shape; is_wf_shape_v_nil]; ALL_TAC] THEN
   MP_TAC(ISPECL [`args:((A)pan_v)list`; `n:num`] LESS_LENGTH) THEN ASM_REWRITE_TAC[] THEN
   DISCH_THEN(X_CHOOSE_THEN `a1:((A)pan_v)list` (X_CHOOSE_THEN `y:(A)pan_v`
     (X_CHOOSE_THEN `a2:((A)pan_v)list`
@@ -531,11 +531,11 @@ let list_rel_flatten_with_shape_flookup = prove
    [MATCH_MP_TAC list_rel_length_shape_of_flatten_better THEN ASM_REWRITE_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `LENGTH (flatten (y:(A)pan_v)) = size_of_shape (shape_of y)`
-    ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `ALL (is_wf_shape ([]:(mlstring#struct_info)list))
                     (APPEND s1 (CONS (shape_of (y:(A)pan_v)) s2))` ASSUME_TAC THENL
    [REWRITE_TAC[ALL_APPEND; ALL] THEN
-    ASM_MESON_TAC[PSEMAUX_all2_shape_of_wf; is_wf_shape_of_v];
+    ASM_SMT_TAC[PSEMAUX_all2_shape_of_wf; is_wf_shape_of_v];
     ALL_TAC] THEN
   FIRST_X_ASSUM(SUBST_ALL_TAC o SYM o check (fun th ->
     concl th = `LENGTH (s1:shape list) = LENGTH (a1:((A)pan_v)list)`)) THEN
@@ -742,7 +742,7 @@ let evaluate_add_clock_or_timeout = prove
                   pan_evaluate_add_clock_eq) THEN
     ASM_REWRITE_TAC[pan_state_INFO.ri_accfupds; K_THM; ADD_CLAUSES] THEN
     ASM_SIMP_TAC[ARITH_RULE `a <= k ==> a + (k - a) = k:num`] THEN
-    ASM_REWRITE_TAC[PAIR_EQ; pan_state_INFO.ri_fupdfupds; K_o_THM] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[PAIR_EQ; pan_state_INFO.ri_fupdfupds; K_o_THM] THEN SMT_TAC[];
     ALL_TAC] THEN
   DISJ1_TAC THEN CONJ_TAC THENL [ALL_TAC; ASM_ARITH_TAC] THEN CCONTR_TAC THEN
   MP_TAC(ISPECL [`p:(A)panLang_prog`; `pan_state_clock_fupd (combin_K k) (s:(A,FFI)pan_state)`;
@@ -780,7 +780,7 @@ let pan_evaluate_io_events_mono = prove
       pan_state_INFO.ri_accfupds; IS_PREFIX_REFL]) THEN
   REPEAT(PAIRARG_TAC THEN GVS[]) THEN
   GVS(all_case_eqs() @ [IS_PREFIX_REFL; IS_PREFIX_APPEND3; pan_state_INFO.ri_accfupds]) THEN
-  ASM_MESON_TAC[IS_PREFIX_TRANS; IS_PREFIX_REFL]);;
+  ASM_SMT_TAC[IS_PREFIX_TRANS; IS_PREFIX_REFL]);;
 
 (* the io events grow along any run *)
 
@@ -807,7 +807,7 @@ let PSEMAUX_ADD_SND_MONO : tactic = fun (asl,w as g) ->
 let PSEMAUX_PREFIX_TAC : tactic = fun (asl,w as g) ->
   let pf = filter (fun (_,th) -> try fst(dest_const(fst(strip_comb(concl th)))) = "isPREFIX"
                                  with Failure _ -> false) asl in
-  MESON_TAC (IS_PREFIX_TRANS :: IS_PREFIX_REFL :: map snd pf) g;;
+  SMT_TAC (IS_PREFIX_TRANS :: IS_PREFIX_REFL :: map snd pf) g;;
 
 (* HOL4 proves the form below (with res and s') by induction with separate  *)
 (* tactics for While, Seq, Call and DecCall; here every clause goes through *)
@@ -849,7 +849,7 @@ let pan_evaluate_add_clock_io_events_mono = prove
      ffi_state_io_events (pan_state_ffi (SND (pan_evaluate (exps,s)))) <<=
      ffi_state_io_events (pan_state_ffi (SND (pan_evaluate
        (exps, pan_state_clock_fupd (combin_K (pan_state_clock s + extra)) s))))`,
-  MESON_TAC[PSEMAUX_evaluate_add_clock_io_events_mono; PAIR; SND]);;
+  SMT_TAC[PSEMAUX_evaluate_add_clock_io_events_mono; PAIR; SND]);;
 
 (* the io events of a call of the oracle are longer *)
 
@@ -862,7 +862,7 @@ let PSEMAUX_PREFIX_NEQ_TAC : tactic = fun (asl,w as g) ->
   let pf = filter (fun (_,th) -> let c = concl th in
              (try fst(dest_const(fst(strip_comb c))) = "isPREFIX" with Failure _ -> false) ||
              (is_neg c && is_eq (dest_neg c))) asl in
-  MESON_TAC (IS_PREFIX_TRANS :: IS_PREFIX_ANTISYM :: map snd pf) g;;
+  SMT_TAC (IS_PREFIX_TRANS :: IS_PREFIX_ANTISYM :: map snd pf) g;;
 
 (* HOL4 proves io_events_eq_imp_ffi_eq by induction, with a tactic per      *)
 (* clause.  Here the induction is for the disjunctive form below (as a      *)
@@ -893,7 +893,7 @@ let io_events_eq_imp_ffi_eq = prove
  (`pan_evaluate (p,s) = (res,t) /\
    ffi_state_io_events (pan_state_ffi s) = ffi_state_io_events (pan_state_ffi t)
    ==> pan_state_ffi t = pan_state_ffi (s:(A,FFI)pan_state)`,
-  MESON_TAC[PSEMAUX_io_events_eq_imp_ffi_eq]);;
+  SMT_TAC[PSEMAUX_io_events_eq_imp_ffi_eq]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Fresh variables, byte arrays.                                             *)
@@ -903,7 +903,7 @@ let io_events_eq_imp_ffi_eq = prove
 
 let not_mem_map_flat = prove
  (`~MEM (y:B) (FLAT (MAP (f:A->B list) xs)) <=> (!x. MEM x xs ==> ~MEM y (f x))`,
-  REWRITE_TAC[MEM_MAP; MEM_FLAT] THEN MESON_TAC[]);;
+  REWRITE_TAC[MEM_MAP; MEM_FLAT] THEN SMT_TAC[]);;
 
 (* HOL4 quantifies an unused v (of a free type) here and in                *)
 (* update_locals_not_vars_eval_eq_NONE                                       *)
@@ -945,7 +945,7 @@ let eval_fresh_var = prove
      ==> pan_eval (pan_state_locals_fupd (combin_K (pan_state_locals s |+ (n,w)))
                      (s:(A,FFI)pan_state)) e = pan_eval s e`,
   REPEAT STRIP_TAC THEN QCASES_ON "pan_eval (s:(A,FFI)pan_state) e" THEN
-  ASM_MESON_TAC[update_locals_not_vars_eval_eq_NONE;
+  ASM_SMT_TAC[update_locals_not_vars_eval_eq_NONE;
                 pan_update_locals_not_vars_eval_eq]);;
 
 let OPT_MMAP_update_locals_not_vars_eval_eq = prove
@@ -963,7 +963,7 @@ let write_bytearray_update_byte = prove
  (`!bytes (ad:A word) ad' m adrs be.
      byte_aligned ad /\ (?w. m ad = Word w)
      ==> ?w. pan_write_bytearray ad' bytes m adrs be ad = Word w`,
-  REPEAT STRIP_TAC THEN MESON_TAC[cases "word_lab"]);;
+  REPEAT STRIP_TAC THEN SMT_TAC[cases "word_lab"]);;
 
 let read_write_bytearray_lemma = prove
  (`!n (addr:A word) bytes.
@@ -1050,14 +1050,14 @@ let evaluate_global_shape_invariant = prove
   REPEAT(TOP_CASE_TAC THEN GVS(simps @ all_case_eqs())) THEN
   TRY(PSEMAUX_SPLIT_VAR_EQ_TAC THEN
       GVS(shape_of_def :: shape_of_val :: all_case_eqs())) THEN
-  TRY(ASM_MESON_TAC[]));;
+  TRY(ASM_SMT_TAC[]));;
 
 (* HOL4 [local] *)
 
 let evaluate_structs_invariant = prove
  (`pan_evaluate (p,s) = (res,s')
    ==> pan_state_structs s' = pan_state_structs (s:(A,FFI)pan_state)`,
-  MESON_TAC[evaluate_invariants]);;
+  SMT_TAC[evaluate_invariants]);;
 
 (* HOL4 [local]: the EVAL of the six accessor terms *)
 
@@ -1099,13 +1099,13 @@ let lookup_code_wf_shape_invariant_step = prove
     ASSUME_TAC THENL [ASM_REWRITE_TAC[LENGTH_MAP]; ALL_TAC] THEN
   ASM_SIMP_TAC[MEM_ZIP; PAIR_EQ] THEN STRIP_TAC THEN
   SUBGOAL_THEN `MEM (v:(A)pan_v) args` MP_TAC THENL
-   [ASM_REWRITE_TAC[] THEN MATCH_MP_TAC MEM_EL THEN ASM_MESON_TAC[LENGTH_MAP];
+   [ASM_REWRITE_TAC[] THEN MATCH_MP_TAC MEM_EL THEN ASM_SMT_TAC[LENGTH_MAP];
     ALL_TAC] THEN
   DISCH_TAC THEN
   MP_TAC(MATCH_MP OPT_MMAP_MEM_IMP (CONJ
     (ASSUME `OPT_MMAP (pan_eval (s:(A,FFI)pan_state)) argexps = SOME args`)
     (ASSUME `MEM (v:(A)pan_v) args`))) THEN
-  ASM_MESON_TAC[eval_is_wf_shape_v]);;
+  ASM_SMT_TAC[eval_is_wf_shape_v]);;
 
 (* HOL4 has separate tactics for While, Call and DecCall; here every clause *)
 (* goes through the same steps (the facts of evaluate_structs_invariant,    *)
@@ -1266,7 +1266,7 @@ let evaluate_decls_exns_wf = prove
   REC_IND_TAC evaluate_decls_ind THEN
   RW[evaluate_decls_def; exceptions_def] THEN GVS(all_case_eqs()) THEN
   GVS[GSYM ALL_MEM; MEM_MAP; FORALL_PAIR_THM; EXISTS_PAIR_THM; FLOOKUP_UPDATE] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let evaluate_decls_only_exn_decls = prove
  (`!s ds (s':(A,FFI)pan_state).
@@ -1292,7 +1292,7 @@ let exns_wf_evaluate_decls = prove
   GVS(RECORD_SELFID_ss :: all_case_eqs()) THEN
   FIRST_X_ASSUM MATCH_MP_TAC THEN
   GVS[GSYM ALL_MEM; MEM_MAP; FORALL_PAIR_THM; EXISTS_PAIR_THM; FLOOKUP_UPDATE] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let evaluate_decl_commute = prove
  (`!s fi sh v' e (ds:((A)decl)list).
@@ -1392,7 +1392,7 @@ let eval_empty_locals_IMP = prove
   GVS(all_case_eqs() @ [UNZIP_DEF; FLOOKUP_EMPTY]) THEN
   TRY(COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN NO_TAC) THEN
   IMP_RES_TAC (REWRITE_RULE[IMP_CONJ] pan_opt_mmap_eq_some_helper) THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[ETA_AX]) THEN ASM_MESON_TAC[]);;
+  RULE_ASSUM_TAC(REWRITE_RULE[ETA_AX]) THEN ASM_SMT_TAC[]);;
 
 let decs_stcnames_only_functions = prove
  (`!ctxt (code:((A)decl)list).
@@ -1467,7 +1467,7 @@ let mem_load_swap_memaddrs = prove
       mem_load_flds flds addr addrs mry stcs = SOME vs /\ addrs SUBSET addrs2 ==>
       mem_load_flds flds addr addrs2 mry stcs = SOME vs)`,
   MATCH_MP_TAC pan_mem_load_ind THEN RW[pan_mem_load_def] THEN
-  FS(all_case_eqs()) THEN GVS[] THEN ASM_MESON_TAC[SUBSET]);;
+  FS(all_case_eqs()) THEN GVS[] THEN ASM_SMT_TAC[SUBSET]);;
 
 (* the induction is done with memaddrs fixed, so that the hypotheses of the *)
 (* OPT_MMAP cases have the form of pan_opt_mmap_eq_some_helper             *)
@@ -1481,7 +1481,7 @@ let eval_swap_memaddrs = prove
       pan_eval (s:(A,FFI)pan_state) exp = SOME v /\
       pan_state_memaddrs s SUBSET memaddrs ==>
       pan_eval (pan_state_memaddrs_fupd (combin_K memaddrs) s) exp = SOME v`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   GEN_TAC THEN REC_IND_TAC pan_eval_ind THEN RW[] THEN
   QPAT_X_ASSUM "pan_eval _ _ = _" (MP_TAC o ONCE_REWRITE_RULE[pan_eval_def]) THEN
   ONCE_REWRITE_TAC[pan_eval_def] THEN
@@ -1491,7 +1491,7 @@ let eval_swap_memaddrs = prove
   IMP_RES_TAC mem_load_swap_memaddrs THEN
   IMP_RES_TAC (REWRITE_RULE[IMP_CONJ] pan_opt_mmap_eq_some_helper) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[ETA_AX]) THEN
-  ASM_REWRITE_TAC[SOME_11; UNWIND_THM1] THEN ASM_MESON_TAC[SUBSET]);;
+  ASM_REWRITE_TAC[SOME_11; UNWIND_THM1] THEN ASM_SMT_TAC[SUBSET]);;
 
 let evaluate_decls_swap_memaddrs = prove
  (`!s prog (s':(A,FFI)pan_state) memaddrs.
@@ -1511,7 +1511,7 @@ let eval_swap_memory = prove
       pan_eval (s:(A,FFI)pan_state) exp = SOME v /\
       (!addr. addr IN pan_state_memaddrs s ==> pan_state_memory s addr = mry addr) ==>
       pan_eval (pan_state_memory_fupd (combin_K mry) s) exp = SOME v`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   GEN_TAC THEN REC_IND_TAC pan_eval_ind THEN RW[] THEN
   QPAT_X_ASSUM "pan_eval _ _ = _" (MP_TAC o ONCE_REWRITE_RULE[pan_eval_def]) THEN
   ONCE_REWRITE_TAC[pan_eval_def] THEN
@@ -1554,7 +1554,7 @@ let evaluate_io_events_lprefix_chain = prove
         (p, pan_state_clock_fupd (combin_K k1) (s:(A,FFI)pan_state))))) <<=
       ffi_state_io_events (pan_state_ffi (SND (pan_evaluate
         (p, pan_state_clock_fupd (combin_K k2) s))))`
-   (fun th -> MESON_TAC[th; LE_CASES]) THEN
+   (fun th -> SMT_TAC[th; LE_CASES]) THEN
   REWRITE_TAC[LE_EXISTS] THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   MP_TAC(ISPECL [`p:(A)panLang_prog`; `pan_state_clock_fupd (combin_K k1) (s:(A,FFI)pan_state)`;
                  `d:num`] pan_evaluate_add_clock_io_events_mono) THEN
@@ -1592,7 +1592,7 @@ let PSEMAUX_wrapper_det = prove
   REPEAT GEN_TAC THEN DISCH_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   DISJ_CASES_TAC(SPECL [`k1:num`; `k2:num`] LE_CASES) THEN
   FIRST_X_ASSUM(CHOOSE_THEN SUBST_ALL_TAC o REWRITE_RULE[LE_EXISTS]) THEN
-  RES_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[PAIR_EQ]) THEN ASM_MESON_TAC[PAIR_EQ]);;
+  RES_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[PAIR_EQ]) THEN ASM_SMT_TAC[PAIR_EQ]);;
 
 let PSEMAUX_wrapper_some = prove
  (`!f:num->(outcome)pan_semantics_run_res#(io_event list) k0 r0 ev0.
@@ -1601,9 +1601,9 @@ let PSEMAUX_wrapper_some = prove
      (some res. ?k r ev. f k = (pan_CompleteResult r,ev) /\ res = Terminate r ev) =
      SOME (Terminate r0 ev0)`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[some_DEF] THEN
-  COND_CASES_TAC THENL [ALL_TAC; ASM_MESON_TAC[]] THEN
+  COND_CASES_TAC THENL [ALL_TAC; ASM_SMT_TAC[]] THEN
   AP_TERM_TAC THEN MATCH_MP_TAC SELECT_UNIQUE THEN
-  X_GEN_TAC `res:behaviour` THEN BETA_TAC THEN EQ_TAC THENL [ALL_TAC; ASM_MESON_TAC[]] THEN
+  X_GEN_TAC `res:behaviour` THEN BETA_TAC THEN EQ_TAC THENL [ALL_TAC; ASM_SMT_TAC[]] THEN
   STRIP_TAC THEN
   MP_TAC(SPECL [`k:num`; `k0:num`; `pan_CompleteResult r:(outcome)pan_semantics_run_res`;
                 `ev:io_event list`; `pan_CompleteResult r0:(outcome)pan_semantics_run_res`;
@@ -1625,11 +1625,11 @@ let PSEMAUX_wrapper_chain = prove
               IN_UNIV; o_THM] THEN
   SUBGOAL_THEN `!k1 k2. k1 <= k2 ==> SND ((f:num->(B)pan_semantics_run_res#(C list)) k1) <<=
                                      SND (f k2)`
-    (fun th -> MESON_TAC[th; LE_CASES]) THEN
+    (fun th -> SMT_TAC[th; LE_CASES]) THEN
   REWRITE_TAC[LE_EXISTS] THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`k1:num`; `d:num`;
     `SND ((f:num->(B)pan_semantics_run_res#(C list)) (k1 + d))`]) THEN
-  ANTS_TAC THENL [ASM_MESON_TAC[PAIR]; ALL_TAC] THEN
+  ANTS_TAC THENL [ASM_SMT_TAC[PAIR]; ALL_TAC] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[]);;
 
 let PSEMAUX_wrapper_no_error = prove
@@ -1643,14 +1643,14 @@ let PSEMAUX_wrapper_no_error = prove
   SUBGOAL_THEN
     `~(?k v. (f:num->(outcome)pan_semantics_run_res#(io_event list)) k = (pan_RunError,v))`
     (fun th -> REWRITE_TAC[th]) THEN
-  ASM_MESON_TAC[FST]);;
+  ASM_SMT_TAC[FST]);;
 
 let PSEMAUX_wrapper_none = prove
  (`!f:num->(outcome)pan_semantics_run_res#(io_event list).
      (!k. FST (f k) = pan_Incomplete) ==>
      (some res. ?k r ev. f k = (pan_CompleteResult r,ev) /\ res = Terminate r ev) = NONE`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[some_DEF] THEN COND_CASES_TAC THEN
-  ASM_MESON_TAC[FST; distinctness "pan_semantics_run_res"]);;
+  ASM_SMT_TAC[FST; distinctness "pan_semantics_run_res"]);;
 
 (* HOL4's IS_PREFIX ev ev' is ev' <<= ev; absf and concf are free in HOL4   *)
 
@@ -1674,7 +1674,7 @@ let pan_semantics_wrapper_eq = prove
    [X_GEN_TAC `k:num` THEN DISCH_TAC THEN
     REMOVE_THEN "h0" MP_TAC THEN REWRITE_TAC[pan_semantics_wrapper_def] THEN
     SUBGOAL_THEN `?k v. (absf:num->(outcome)pan_semantics_run_res#(io_event list)) k = (pan_RunError,v)` (fun th -> REWRITE_TAC[th]) THEN
-    ASM_MESON_TAC[PAIR];
+    ASM_SMT_TAC[PAIR];
     ALL_TAC] THEN
   SUBGOAL_THEN `!k. ~(FST ((concf:num->(outcome)pan_semantics_run_res#(io_event list)) k) = pan_RunError)` (LABEL_TAC "nc") THENL
    [X_GEN_TAC `j:num` THEN DISCH_TAC THEN
@@ -1686,7 +1686,7 @@ let pan_semantics_wrapper_eq = prove
      [USE_THEN "h2" (MATCH_MP_TAC o REWRITE_RULE[IMP_IMP]) THEN
       ASM_REWRITE_TAC[PAIR; distinctness "pan_semantics_run_res"];
       ALL_TAC] THEN
-    ASM_MESON_TAC[PAIR_EQ];
+    ASM_SMT_TAC[PAIR_EQ];
     ALL_TAC] THEN
   USE_THEN "na" (fun th -> REWRITE_TAC[MATCH_MP PSEMAUX_wrapper_no_error th]) THEN
   USE_THEN "nc" (fun th -> REWRITE_TAC[MATCH_MP PSEMAUX_wrapper_no_error th]) THEN
@@ -1710,7 +1710,7 @@ let pan_semantics_wrapper_eq = prove
   SUBGOAL_THEN `!k. FST ((absf:num->(outcome)pan_semantics_run_res#(io_event list)) k) = pan_Incomplete` (LABEL_TAC "ia") THENL
    [X_GEN_TAC `k:num` THEN
     MP_TAC(ISPEC `FST ((absf:num->(outcome)pan_semantics_run_res#(io_event list)) k)` (cases "pan_semantics_run_res")) THEN
-    STRIP_TAC THEN ASM_MESON_TAC[PAIR];
+    STRIP_TAC THEN ASM_SMT_TAC[PAIR];
     ALL_TAC] THEN
   SUBGOAL_THEN `!k. FST ((concf:num->(outcome)pan_semantics_run_res#(io_event list)) k) = pan_Incomplete` (LABEL_TAC "ic") THENL
    [X_GEN_TAC `j:num` THEN
@@ -1721,12 +1721,12 @@ let pan_semantics_wrapper_eq = prove
     MP_TAC(ISPEC `FST ((concf:num->(outcome)pan_semantics_run_res#(io_event list)) j)` (cases "pan_semantics_run_res")) THEN
     (* the Incomplete case is closed by STRIP_TAC *)
     STRIP_TAC THENL
-     [ASM_MESON_TAC[];
+     [ASM_SMT_TAC[];
       SUBGOAL_THEN `(concf:num->(outcome)pan_semantics_run_res#(io_event list)) (j + d) = (FST (concf j), SND (concf j))` ASSUME_TAC THENL
        [USE_THEN "h2" (MATCH_MP_TAC o REWRITE_RULE[IMP_IMP]) THEN
         ASM_REWRITE_TAC[PAIR; distinctness "pan_semantics_run_res"];
         ALL_TAC] THEN
-      ASM_MESON_TAC[PAIR_EQ; distinctness "pan_semantics_run_res"]];
+      ASM_SMT_TAC[PAIR_EQ; distinctness "pan_semantics_run_res"]];
     ALL_TAC] THEN
   USE_THEN "ia" (fun th -> REWRITE_TAC[MATCH_MP PSEMAUX_wrapper_none th]) THEN
   USE_THEN "ic" (fun th -> REWRITE_TAC[MATCH_MP PSEMAUX_wrapper_none th]) THEN
@@ -1744,7 +1744,7 @@ let pan_semantics_wrapper_eq = prove
      [USE_THEN "h1" MATCH_MP_TAC THEN REWRITE_TAC[PAIR] THEN USE_THEN "na" MATCH_ACCEPT_TAC;
       ALL_TAC] THEN
     USE_THEN "h5" (MP_TAC o SPECL [`k:num`; `d:num`; `SND ((absf:num->(outcome)pan_semantics_run_res#(io_event list)) k)`]) THEN
-    ANTS_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    ANTS_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     STRIP_TAC THEN ASM_REWRITE_TAC[SND];
     REWRITE_TAC[lprefix_rel_def; FORALL_IN_IMAGE; IN_UNIV; o_THM; EXISTS_IN_IMAGE] THEN
     X_GEN_TAC `k:num` THEN
@@ -1769,7 +1769,7 @@ let pan_sem_is_wrapper = prove
   REPEAT GEN_TAC THEN
   REWRITE_TAC[pan_semantics_def; pan_semantics_wrapper_def; LET_DEF; LET_END_DEF;
               o_THM; PAIR_MAP_DEF; PAIR_EQ] THEN
-  MATCH_MP_TAC(MESON[] `(c1 <=> c2) /\ (x1:behaviour) = x2 ==>
+  MATCH_MP_TAC(SMT[] `(c1 <=> c2) /\ (x1:behaviour) = x2 ==>
                         (if c1 then (a:behaviour) else x1) = (if c2 then a else x2)`) THEN
   CONJ_TAC THENL
    [SIMP[] THEN AP_TERM_TAC THEN ABS_TAC THEN

@@ -100,10 +100,10 @@ let pan_to_lab_good_code_lemma = prove
                  SND (word_to_word_compile word_conf asm_conf3 word_prog0)` SUBST1_TAC THENL
    [ASM_REWRITE_TAC[]; ALL_TAC] THEN
    MATCH_MP_TAC word_good_handlers_word_to_word THEN
-   ASM_MESON_TAC[pan_to_word_good_handlers]; ALL_TAC] THEN
+   ASM_SMT_TAC[pan_to_word_good_handlers]; ALL_TAC] THEN
   SUBGOAL_THEN `stack_good_handler_labels (stack_prog:(num#(A)stack_prog)list)` ASSUME_TAC THENL
-  [ASM_MESON_TAC[word_to_stack_good_handler_labels]; ALL_TAC] THEN
-  MATCH_MP_TAC stack_to_lab_stack_good_handler_labels THEN ASM_MESON_TAC[]);;
+  [ASM_SMT_TAC[word_to_stack_good_handler_labels]; ALL_TAC] THEN
+  MATCH_MP_TAC stack_to_lab_stack_good_handler_labels THEN ASM_SMT_TAC[]);;
 
 (* HOL4 [move] *)
 let word_to_stack_compile_FST = prove
@@ -129,7 +129,7 @@ let PTOPAUX_ALL_no_share_Ag32 = prove
 let PTOPAUX_lab_min_not_MEM = prove
  (`!(l:(num#B)list) n. ALL (\prog. 60 <= FST prog) l /\ n < 60 ==> ~MEM n (MAP FST l)`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[MAP; MEM; ALL] THEN
-  ASM_MESON_TAC[ARITH_RULE `60 <= a /\ n < 60 ==> ~(n = a)`]);;
+  ASM_SMT_TAC[ARITH_RULE `60 <= a /\ n < 60 ==> ~(n = a)`]);;
 
 let pan_to_stack_first_ALL_DISTINCT = prove
  (`!(mc:(A,B,C)machine_config) (pan_code:((A)decl)list) wprog0 (c:backend_config) col
@@ -164,7 +164,7 @@ let pan_to_stack_first_ALL_DISTINCT = prove
    MATCH_MP_TAC pan_to_wordProof_first_compile_prog_all_distinct THEN ASM_REWRITE_TAC[];
    ALL_TAC] THEN
   SUBGOAL_THEN `ALL (\prog. 60 <= FST prog) (wprog0:(num#num#(A)wl_prog)list)` ASSUME_TAC THENL
-  [MATCH_MP_TAC pan_to_word_compile_prog_lab_min THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+  [MATCH_MP_TAC pan_to_word_compile_prog_lab_min THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   ASM_REWRITE_TAC[MEM; raise_stub_location_def; wl_store_consts_stub_location_def;
                   word_num_stubs_def; stack_num_stubs_def] THEN
   CONV_TAC NUM_REDUCE_CONV THEN
@@ -196,9 +196,9 @@ let pan_to_stack_compile_lab_pres = prove
               (ASSUME `~(asm_config_ISA (target_config (machine_config_target
                           (mc:(A,B,C)machine_config))) = Ag32)`))))) THEN
   STRIP_TAC THEN
-  CONJ_TAC THENL [ASM_MESON_TAC[pan_to_stack_first_ALL_DISTINCT]; ALL_TAC] THEN
+  CONJ_TAC THENL [ASM_SMT_TAC[pan_to_stack_first_ALL_DISTINCT]; ALL_TAC] THEN
   SUBGOAL_THEN `ALL (\prog. 60 <= FST prog) (wprog0:(num#num#(A)wl_prog)list)` ASSUME_TAC THENL
-  [MATCH_MP_TAC pan_to_word_compile_prog_lab_min THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+  [MATCH_MP_TAC pan_to_word_compile_prog_lab_min THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   CONJ_TAC THENL
   [FIRST_ASSUM(SUBST1_TAC o MATCH_MP word_to_stack_compile_FST) THEN
    ASM_REWRITE_TAC[ALL; raise_stub_location_def; wl_store_consts_stub_location_def;
@@ -315,7 +315,7 @@ let word_to_stack_good_code_lemma = prove
                    word_num_stubs_def; stack_num_stubs_def] THEN
    CONV_TAC NUM_REDUCE_CONV THEN
    SUBGOAL_THEN `ALL (\prog. 60 <= FST prog) (wprog0:(num#num#(A)wl_prog)list)` MP_TAC THENL
-   [MATCH_MP_TAC pan_to_word_compile_prog_lab_min THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [MATCH_MP_TAC pan_to_word_compile_prog_lab_min THEN ASM_SMT_TAC[]; ALL_TAC] THEN
    REWRITE_TAC[ALL_MAP; o_DEF] THEN MATCH_MP_TAC MONO_ALL THEN ARITH_TAC;
    FIRST_X_ASSUM(MP_TAC o check (fun th -> can (find_term (fun t -> try fst (dest_const t) =
                       "stack_extract_labels" with Failure _ -> false)) (concl th))) THEN
@@ -325,7 +325,7 @@ let word_to_stack_good_code_lemma = prove
 let good_dimindex_0w_8w = prove
  (`good_dimindex (:A) ==>
    word_ile (word 0:A word) (word 8) /\ word_ile (word_neg (word 8)) (word 0:A word)`,
-  REWRITE_TAC[good_dimindex_def] THEN MESON_TAC[bounds_lem]);;
+  REWRITE_TAC[good_dimindex_def] THEN SMT_TAC[bounds_lem]);;
 
 (* HOL4 [move]; f PERMUTES UNIV is BIJ f UNIV UNIV *)
 let FLOOKUP_MAP_KEYS_LINV = prove
@@ -336,9 +336,9 @@ let FLOOKUP_MAP_KEYS_LINV = prove
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP BIJ_LINV_BIJ) THEN
   MP_TAC (ISPECL [`LINV (f:A->A) UNIV`; `m:(A,B)fmap`; `(f:A->A) i`]
                  FLOOKUP_MAP_KEYS_MAPPED) THEN
-  ANTS_TAC THENL [ASM_MESON_TAC[BIJ]; ALL_TAC] THEN
+  ANTS_TAC THENL [ASM_SMT_TAC[BIJ]; ALL_TAC] THEN
   SUBGOAL_THEN `LINV (f:A->A) UNIV (f i) = i` (fun th -> REWRITE_TAC[th]) THEN
-  ASM_MESON_TAC[LINV_DEF; BIJ; IN_UNIV]);;
+  ASM_SMT_TAC[LINV_DEF; BIJ; IN_UNIV]);;
 
 (* the be field is kept by make_init_any *)
 let PTOPAUX_make_init_any_be = prove
@@ -348,7 +348,7 @@ let PTOPAUX_make_init_any_be = prove
   REWRITE_TAC[make_init_any_def; make_init_opt_def] THEN REPEAT GEN_TAC THEN
   EVERY_CASE_TAC THEN
   REWRITE_TAC[init_reduce_def; LET_DEF; LET_END_DEF; STACKPROPSAUX_SR_ACC] THEN
-  ASM_MESON_TAC[stack_evaluate_consts]);;
+  ASM_SMT_TAC[stack_evaluate_consts]);;
 
 (* HOL4 [move to stack_to_labProof] *)
 let full_make_init_be = prove
@@ -382,7 +382,7 @@ let fun2set_update_eq = prove
  (`!(m:A->B) m' md x a.
      fun2set (m,md) = fun2set (m',md) ==>
      fun2set ((x =+ a) m,md) = fun2set ((x =+ a) m',md)`,
-  REWRITE_TAC[fun2set_eq; APPLY_UPDATE_THM] THEN MESON_TAC[]);;
+  REWRITE_TAC[fun2set_eq; APPLY_UPDATE_THM] THEN SMT_TAC[]);;
 
 (* HOL4 [simp]; not registered here: its condition or right side has a  *)
 (* variable that the left side does not bind, and the kit's simplifier  *)
@@ -505,7 +505,7 @@ let word_exp_const_memory = prove
     `MAP (wl_word_exp (wl_state_memory_fupd (combin_K (m:A word->(A)word_loc)) s)) wexps =
      MAP (wl_word_exp (s:(A,C,FFI)wl_state)) wexps`
     SUBST1_TAC THEN REWRITE_TAC[] THEN
-  MATCH_MP_TAC MAP_EQ THEN REWRITE_TAC[GSYM ALL_MEM] THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC MAP_EQ THEN REWRITE_TAC[GSYM ALL_MEM] THEN ASM_SMT_TAC[]);;
 
 let _ = cake_add_simps [word_exp_const_memory];;
 
@@ -540,7 +540,7 @@ let mem_store_byte_aux_const_memory = prove
   QCASES_ON "(m':A word->(A)word_loc) (byte_align w)" THEN
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[THE_DEF; option_DISTINCT] THEN
-  MATCH_MP_TAC fun2set_update_eq THEN ASM_MESON_TAC[fun2set_eq]);;
+  MATCH_MP_TAC fun2set_update_eq THEN ASM_SMT_TAC[fun2set_eq]);;
 
 let read_bytearray_const_memory = prove
  (`!(m:A word->(A)word_loc) m' dm be ptr len.
@@ -548,7 +548,7 @@ let read_bytearray_const_memory = prove
      read_bytearray ptr len (mem_load_byte_aux m dm be) =
      read_bytearray ptr len (mem_load_byte_aux m' dm be)`,
   REPEAT STRIP_TAC THEN AP_TERM_TAC THEN REWRITE_TAC[FUN_EQ_THM] THEN
-  ASM_MESON_TAC[mem_load_byte_aux_const_memory]);;
+  ASM_SMT_TAC[mem_load_byte_aux_const_memory]);;
 
 (* HOL4 [simp]; not registered here: its condition or right side has a  *)
 (* variable that the left side does not bind, and the kit's simplifier  *)
@@ -570,7 +570,7 @@ let write_bytearray_const_memory = prove
   QCASES_ON "mem_store_byte_aux (write_bytearray (word_add ptr (word 1)) t (m:A word->(A)word_loc) dm be) dm be ptr h" THEN
   QCASES_ON "mem_store_byte_aux (write_bytearray (word_add ptr (word 1)) t (m':A word->(A)word_loc) dm be) dm be ptr h" THEN
   RULE_ASSUM_TAC (REWRITE_RULE[option_DISTINCT; THE_DEF]) THEN
-  ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 (* HOL4 [simp]; not registered here: its condition or right side has a  *)
 (* variable that the left side does not bind, and the kit's simplifier  *)
@@ -648,7 +648,7 @@ let const_writes_const_memory = prove
    `!words (c':A word) c (m:A word->(A)word_loc) m' md.
       fun2set (m,md) = fun2set (m',md) ==>
       fun2set (const_writes c' c words m,md) = fun2set (const_writes c' c words m',md)`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   LIST_INDUCT_TAC THEN REWRITE_TAC[const_writes_def] THEN
   PAIR_CASES_ON `h:bool#A word` THEN REWRITE_TAC[const_writes_def] THEN
   REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
@@ -822,7 +822,7 @@ let PTOPAUX_CODE_FWD_TAC : tactic = fun (asl,w as g) ->
     let res,s1 = dest_pair r in
     let lem = ISPECL [p; s0; res; s1] no_install_evaluate_const_code in
     let ant = fst (dest_imp (concl lem)) in
-    let ath = TAC_PROOF((asl,ant), REWRITE_TAC (th :: rws) THEN MESON_TAC simple) in
+    let ath = TAC_PROOF((asl,ant), REWRITE_TAC (th :: rws) THEN SMT_TAC simple) in
     let r = REWRITE_RULE rws (MP lem ath) in
     if exists (fun (_,a) -> aconv (concl a) (concl r)) asl then failwith "known" else r in
   let new_facts = mapfilter (fun (_,th) ->
@@ -1212,13 +1212,13 @@ let panLang_wordSem_neq_NotEnoughSpace = prove
                   `col:(((num)spt)option)list`; `wprog:(num#num#(A)wl_prog)list`]
                  word_to_word_compile_no_install_no_alloc) THEN
   ANTS_TAC THENL
-  [ASM_MESON_TAC[pan_to_wordProof_first_compile_prog_all_distinct;
+  [ASM_SMT_TAC[pan_to_wordProof_first_compile_prog_all_distinct;
                  pan_to_word_compile_prog_no_mt_code; pan_to_word_compile_prog_no_install_code];
    ALL_TAC] THEN
   SUBGOAL_THEN `no_alloc_code (fromAList (pan_to_word_compile_prog (asm_config_ISA
                   (target_config (machine_config_target (mc:(A,B,D)machine_config))))
                   (pan_code:((A)decl)list)))` ASSUME_TAC THENL
-  [ASM_MESON_TAC[pan_to_word_compile_prog_no_alloc_code]; ALL_TAC] THEN
+  [ASM_SMT_TAC[pan_to_word_compile_prog_no_alloc_code]; ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
   MATCH_MP_TAC no_alloc_word_evaluate THEN
   MAP_EVERY EXISTS_TAC [`wl_Call NONE (SOME start) [0] NONE:(A)wl_prog`;
@@ -1230,17 +1230,17 @@ let panLang_wordSem_neq_NotEnoughSpace = prove
 let inst_stack_size_const_panLang = prove
  (`!i (s:(A,C,FFI)wl_state) t.
      wl_inst i s = SOME t ==> wl_state_stack_size t = wl_state_stack_size s`,
-  MESON_TAC[inst_const_full]);;
+  SMT_TAC[inst_const_full]);;
 
 let inst_stack_limit_const_panLang = prove
  (`!i (s:(A,C,FFI)wl_state) t.
      wl_inst i s = SOME t ==> wl_state_stack_limit t = wl_state_stack_limit s`,
-  MESON_TAC[inst_const_full]);;
+  SMT_TAC[inst_const_full]);;
 
 let inst_stack_max_const_panLang = prove
  (`!i (s:(A,C,FFI)wl_state) t.
      wl_inst i s = SOME t ==> wl_state_stack_max t = wl_state_stack_max s`,
-  MESON_TAC[inst_const_full]);;
+  SMT_TAC[inst_const_full]);;
 
 let share_inst_modifies = prove
  (`!op v ad (s:(A,C,FFI)wl_state) (res:((W)wl_result)option) t.
@@ -1291,7 +1291,7 @@ let evaluate_stack_size_limit_const_panLang = prove
 let option_lt_SOME = prove
  (`!x n. option_lt x (SOME n) <=> (?m. x = SOME m /\ m < n)`,
   GEN_TAC THEN STRUCT_CASES_TAC (ISPEC `x:num option` (cases "option")) THEN
-  REWRITE_TAC[option_lt_def; option_DISTINCT; option_INJ] THEN MESON_TAC[]);;
+  REWRITE_TAC[option_lt_def; option_DISTINCT; option_INJ] THEN SMT_TAC[]);;
 
 let from_pan_to_lab_no_install = prove
  (`!(pan_code:((A)decl)list) (ac:(A)asm_config) isa wprog0 wc col wprog bm c fs p scc dc lim
@@ -1305,7 +1305,7 @@ let from_pan_to_lab_no_install = prove
   SUBGOAL_THEN `ALL_DISTINCT (MAP FST (wprog0:(num#num#(A)wl_prog)list)) /\
                 no_install_code (fromAList wprog0) /\ no_mt_code (fromAList wprog0)`
     STRIP_ASSUME_TAC THENL
-  [ASM_MESON_TAC[pan_to_wordProof_first_compile_prog_all_distinct;
+  [ASM_SMT_TAC[pan_to_wordProof_first_compile_prog_all_distinct;
                  pan_to_word_compile_prog_no_install_code; pan_to_word_compile_prog_no_mt_code];
    ALL_TAC] THEN
   MP_TAC (ISPECL [`wc:word_to_word_config`; `ac:(A)asm_config`;
@@ -1340,7 +1340,7 @@ let n2w_sub_alt = prove
 let aligned_n2w_IMP = prove
  (`!k n. alignment_aligned k (word n:A word) /\ n < dimword(:A) ==> (2 EXP k) divides n`,
   REPEAT GEN_TAC THEN REWRITE_TAC[aligned_w2n; w2n_n2w] THEN STRIP_TAC THEN
-  REWRITE_TAC[DIVIDES_MOD] THEN ASM_MESON_TAC[MOD_LT]);;
+  REWRITE_TAC[DIVIDES_MOD] THEN ASM_SMT_TAC[MOD_LT]);;
 
 (* the main step of word_list_exists_addresses, by induction on n *)
 let PTOPAUX_wle_addresses = prove
@@ -1371,7 +1371,7 @@ let PTOPAUX_wle_addresses = prove
    ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN
   SUBGOAL_THEN `addresses (a:A word) (SUC m') DELETE a = addresses (word_add a bytes_in_word) m'`
-    (fun th -> ASM_MESON_TAC[th]) THEN
+    (fun th -> ASM_SMT_TAC[th]) THEN
   REWRITE_TAC[addresses_def] THEN
   MP_TAC (ISPECL [`a:A word`; `m':num`] STACKPROPSAUX_not_in_addresses) THEN
   ASM_REWRITE_TAC[] THEN SET_TAC[]);;
@@ -1383,7 +1383,7 @@ let pan_to_targetProof_word_list_exists_addresses = prove
      m < dimword(:A) DIV val(bytes_in_word:A word) ==> n = m`,
   REPEAT STRIP_TAC THEN MATCH_MP_TAC PTOPAUX_wle_addresses THEN
   MAP_EVERY EXISTS_TAC [`a:A word`; `d:A word->B`] THEN
-  ASM_MESON_TAC[BKP2AUX_val_bytes_in_word]);;
+  ASM_SMT_TAC[BKP2AUX_val_bytes_in_word]);;
 
 let good_dimindex_div_mul = prove
  (`!a. good_dimindex(:A) ==> (a * dimindex(:A)) DIV 8 = a * (dimindex (:A) DIV 8)`,
@@ -1444,7 +1444,7 @@ let PTOPAUX_compile_prog_max_SOME = prove
       (ISPEC t option_CASES)) THEN
   REWRITE_TAC[attach_bitmaps_def; option_DISTINCT] THEN
   SUBGOAL_THEN `?b1 c1. (r:byte list#lab_to_target_config) = (b1,c1)` STRIP_ASSUME_TAC THENL
-  [MESON_TAC[PAIR]; ALL_TAC] THEN
+  [SMT_TAC[PAIR]; ALL_TAC] THEN
   FIRST_X_ASSUM SUBST_ALL_TAC THEN
   REWRITE_TAC[attach_bitmaps_def; option_INJ; PAIR_EQ] THEN STRIP_TAC THEN
   MAP_EVERY EXISTS_TAC [`p0:(((num)spt)option)list`; `p1:(num#num#(A)wl_prog)list`;
@@ -1551,7 +1551,7 @@ let PTOPAUX_lprog_syntax = prove
    [FIRST_X_ASSUM(MP_TAC o check (fun th -> can (find_term (fun t -> try fst (dest_const t) =
                       "flat_exp_conventions" with Failure _ -> false)) (concl th))) THEN
     MATCH_MP_TAC MONO_ALL THEN REWRITE_TAC[FORALL_PAIR_THM] THEN REPEAT GEN_TAC THEN
-    ASM_REWRITE_TAC[ARITH_RULE `a - (5 + b) = a - (b + 5)`] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[ARITH_RULE `a - (5 + b) = a - (b + 5)`] THEN SMT_TAC[];
     UNDISCH_TAC `LENGTH (asm_config_avoid_regs (target_config (machine_config_target
                    (mc:(A,B,C)machine_config)))) + 13 <=
                  asm_config_reg_count (target_config (machine_config_target mc))` THEN
@@ -1638,7 +1638,7 @@ let PTOPAUX_lab_step = prove
                    `bytes:byte list`; `ltconf:lab_to_target_config`]
                   compile_lab_IMP_mmio_pcs_min_index) THEN
    ANTS_TAC THENL [ASM_REWRITE_TAC[GSYM lab_to_target_compile_def]; ALL_TAC] THEN
-   ASM_REWRITE_TAC[option_INJ] THEN MESON_TAC[];
+   ASM_REWRITE_TAC[option_INJ] THEN SMT_TAC[];
    ALL_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o SPEC `i:num` o check (fun th -> is_forall (concl th) &&
      can (find_term (fun t -> try fst (dest_const t) = "mmio_pcs_min_index"
@@ -1779,8 +1779,8 @@ let PTOPAUX_stack_step = prove
   [REWRITE_TAC[FUN_EQ_THM] THEN CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
    REWRITE_TAC[compile_no_stubs_def; stack_names_compile_def; MAP];
    ASM_REWRITE_TAC[IN_SET_OF_LIST];
-   REWRITE_TAC[IN_SET_OF_LIST] THEN MESON_TAC[target_io_regs_callee_saved];
-   REWRITE_TAC[IN_SET_OF_LIST] THEN MESON_TAC[target_cc_regs_callee_saved];
+   REWRITE_TAC[IN_SET_OF_LIST] THEN SMT_TAC[target_io_regs_callee_saved];
+   REWRITE_TAC[IN_SET_OF_LIST] THEN SMT_TAC[target_cc_regs_callee_saved];
    FIRST_ASSUM(fun th -> MESON_TAC[MATCH_MP byte_aligned_MOD th]);
    FIRST_ASSUM(fun th -> MESON_TAC[MATCH_MP byte_aligned_MOD th]);
    MATCH_MP_TAC word_to_stack_good_code_lemma THEN
@@ -1900,7 +1900,7 @@ let PTOPAUX_word_step = prove
    SUBGOAL_THEN `ALL (\prog. 60 <= FST prog)
                    (pan_to_word_compile_prog (asm_config_ISA (target_config (machine_config_target
                       (mc:(A,B,C)machine_config)))) (pan_code:((A)decl)list))` ASSUME_TAC THENL
-   [MATCH_MP_TAC pan_to_word_compile_prog_lab_min THEN MESON_TAC[]; ALL_TAC] THEN
+   [MATCH_MP_TAC pan_to_word_compile_prog_lab_min THEN SMT_TAC[]; ALL_TAC] THEN
    CONJ_TAC THEN MATCH_MP_TAC PTOPAUX_lab_min_not_MEM THEN ASM_REWRITE_TAC[] THEN
    CONV_TAC NUM_REDUCE_CONV;
    ALL_TAC] THEN
@@ -1941,7 +1941,7 @@ let PTOPAUX_word_step = prove
   [FIRST_X_ASSUM(MP_TAC o check (fun th -> can (find_term (fun t -> try fst (dest_const t) =
                       "list_CASE" with Failure _ -> false)) (concl th))) THEN
    SPEC_TAC(`bitmaps:(A word)list`,`l:(A word)list`) THEN
-   LIST_INDUCT_TAC THEN CAKE_REWRITE_TAC[TL; CONS_11] THEN MESON_TAC[];
+   LIST_INDUCT_TAC THEN CAKE_REWRITE_TAC[TL; CONS_11] THEN SMT_TAC[];
    ALL_TAC] THEN
   CONV_TAC(TOP_DEPTH_CONV GEN_BETA_CONV) THEN
   REWRITE_TAC[ALL; FUN_EQ_THM; compile_word_to_stack_def; append_def; append_aux_def] THEN
@@ -1987,7 +1987,7 @@ let PTOPAUX_init_code = prove
     STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
     MAP_EVERY EXISTS_TAC [`ptr2:A word`; `ptr3:A word`; `ptr4:A word`; `bitmap_ptr:A word`] THEN
     ASM_REWRITE_TAC[];
-    MATCH_MP_TAC IMP_code_rel THEN ASM_REWRITE_TAC[] THEN MESON_TAC[];
+    MATCH_MP_TAC IMP_code_rel THEN ASM_REWRITE_TAC[] THEN SMT_TAC[];
     ASM_REWRITE_TAC[lookup_fromAList; stack_remove_compile_def; stack_remove_init_stubs_def;
                     APPEND; ALOOKUP_THM; stack_err_lab_def] THEN
     CONV_TAC NUM_REDUCE_CONV];
@@ -2002,7 +2002,7 @@ let PTOPAUX_init_code = prove
   REPEAT STRIP_TAC THEN
   RULE_ASSUM_TAC(REWRITE_RULE[ASSUME `FLOOKUP (stack_state_regs (s2:(A,C,FFI)stack_state)) 2 =
                                       SOME (wl_Word w2)`; option_INJ; injectivity "word_loc"]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let PTOPAUX_init_prop_alloc = prove
  (`!g mh dsp lim dc code oracle (s:(A,C,FFI)stack_state).
@@ -2013,7 +2013,7 @@ let PTOPAUX_init_prop_alloc = prove
               (record_info "stack_state").ri_accfupds; K_THM] THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   MAP_EVERY EXISTS_TAC [`curr:A word`; `other:A word`; `bitmap_base:A word`; `len:num`] THEN
-  ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 (* a value DIV the word size in bytes is below dimword DIV it *)
 let PTOPAUX_val_div_lt = prove
@@ -2136,7 +2136,7 @@ let PTOPAUX_fmi_facts = prove
    ASM_REWRITE_TAC[] THEN
    REWRITE_TAC[init_reduce_def; stack_namesProof_make_init_def; stack_to_labProof_make_init_def]
      THEN CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
-   REWRITE_TAC[(record_info "stack_state").ri_accfupds; K_THM] THEN MESON_TAC[];
+   REWRITE_TAC[(record_info "stack_state").ri_accfupds; K_THM] THEN SMT_TAC[];
    REWRITE_TAC[stack_allocProof_make_init_def; init_reduce_def;
                (record_info "stack_state").ri_accfupds; K_THM] THEN
    CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
@@ -2310,11 +2310,11 @@ let PTOPAUX_w2w_step = prove
                         `col:(((num)spt)option)list`; `wprog:(num#num#(A)wl_prog)list`] THEN
   ASM_REWRITE_TAC[(record_info "wl_state").ri_accfupds; K_THM] THEN
   REPEAT CONJ_TAC THENL
-  [MATCH_MP_TAC pan_to_word_compile_prog_no_install_code THEN MESON_TAC[];
-   MATCH_MP_TAC pan_to_word_compile_prog_no_alloc_code THEN MESON_TAC[];
-   MATCH_MP_TAC pan_to_word_compile_prog_no_install_code THEN MESON_TAC[];
-   MATCH_MP_TAC pan_to_word_compile_prog_no_alloc_code THEN MESON_TAC[];
-   MATCH_MP_TAC pan_to_word_compile_prog_no_mt_code THEN MESON_TAC[];
+  [MATCH_MP_TAC pan_to_word_compile_prog_no_install_code THEN SMT_TAC[];
+   MATCH_MP_TAC pan_to_word_compile_prog_no_alloc_code THEN SMT_TAC[];
+   MATCH_MP_TAC pan_to_word_compile_prog_no_install_code THEN SMT_TAC[];
+   MATCH_MP_TAC pan_to_word_compile_prog_no_alloc_code THEN SMT_TAC[];
+   MATCH_MP_TAC pan_to_word_compile_prog_no_mt_code THEN SMT_TAC[];
    MATCH_MP_TAC pan_to_wordProof_first_compile_prog_all_distinct THEN ASM_REWRITE_TAC[];
    REWRITE_TAC[(record_info "wl_state").ri_component_equality;
                (record_info "wl_state").ri_accfupds; K_THM] THEN
@@ -2335,7 +2335,7 @@ let PTOPAUX_sfs_eq = prove
   ANTS_TAC THENL [ASM_REWRITE_TAC[]; DISCH_THEN SUBST1_TAC] THEN
   CONV_TAC(TOP_DEPTH_CONV BETA_CONV) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[ARITH_RULE `!a b. a - (5 + b) = (a - b) - 5`]) THEN
-  MATCH_MP_TAC compile_word_to_stack_sfs_aux THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC compile_word_to_stack_sfs_aux THEN ASM_SMT_TAC[]);;
 
 (* the resource bound of pan_to_target_compile_semantics *)
 let PTOPAUX_limit_step = prove
@@ -2358,7 +2358,7 @@ let PTOPAUX_limit_step = prove
                   `wl_state_code (wst:(A,C,FFI)wl_state)`] max_depth_Call_NONE) THEN
   ANTS_TAC THENL
   [ASM_REWRITE_TAC[(record_info "wl_state").ri_accfupds; K_THM; subspt_refl] THEN
-   ASM_MESON_TAC[];
+   ASM_SMT_TAC[];
    ALL_TAC] THEN
   MP_TAC (ISPECL [`wl_Call NONE (SOME start) [0] NONE:(A)wl_prog`;
                   `wl_state_clock_fupd (combin_K kk) (wst:(A,C,FFI)wl_state)`;
@@ -2629,7 +2629,7 @@ let PTOPAUX_PAN_PREM_TAC : tactic = fun (asl,w as g) ->
      ALL_TAC] THEN
     FIRST_X_ASSUM(fun th -> if is_forall (concl th) && PTOPAUX_MENTIONS "get_byte" (concl th)
       then MP_TAC (SPEC `a:A word` th) else failwith "") THEN
-    MESON_TAC[]) g
+    SMT_TAC[]) g
   else if lhs_is "stack_state_mdomain" then
    FIRST_ASSUM(fun th -> if PTOPAUX_EQ_HD "stack_state_mdomain" "UNION" th
      then ACCEPT_TAC th else failwith "") g
@@ -2845,7 +2845,7 @@ let pan_to_target_compile_semantics = prove
   [ASM_REWRITE_TAC[] THEN
    REPEAT(FIRST_X_ASSUM(SUBST_ALL_TAC o check (fun th -> is_eq (concl th) &&
      is_var (lhs (concl th)) && mem (fst (dest_var (lhs (concl th)))) ["adj_ptr2"; "adj_ptr4"]))) THEN
-   ASM_MESON_TAC[];
+   ASM_SMT_TAC[];
    DISCH_TAC]) THEN
   (SUBGOAL_THEN `FST (backendProof_read_limits (target_config (machine_config_target
                   (mc:(A,B,C)machine_config))) c mc ms) =
@@ -2871,7 +2871,7 @@ let pan_to_target_compile_semantics = prove
     let sndt = rand (rhs (concl th)) in
     SUBGOAL_THEN (mk_exists(`hl0:num`, mk_eq(sndt, `hl0:num`)))
       (X_CHOOSE_THEN `hl0:num` (fun eq -> RULE_ASSUM_TAC (REWRITE_RULE [eq]))) THENL
-    [MESON_TAC[]; ALL_TAC])) THEN
+    [SMT_TAC[]; ALL_TAC])) THEN
   (MP_TAC (ISPECL [`pan_state_base_addr (s:(A,FFI)pan_state)`; `pan_state_top_addr (s:(A,FFI)pan_state)`;
                   `heap_len:num`; `globals_size:num`] PTOPAUX_top_addr_eq)) THEN
   (ANTS_TAC THENL
@@ -2915,13 +2915,13 @@ let pan_to_target_compile_semantics = prove
                   word_to_word_compile_no_install_no_alloc) THEN
    ANTS_TAC THENL
    [ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
-    [MATCH_MP_TAC pan_to_word_compile_prog_no_mt_code THEN MESON_TAC[];
-     MATCH_MP_TAC pan_to_word_compile_prog_no_install_code THEN MESON_TAC[]];
+    [MATCH_MP_TAC pan_to_word_compile_prog_no_mt_code THEN SMT_TAC[];
+     MATCH_MP_TAC pan_to_word_compile_prog_no_install_code THEN SMT_TAC[]];
     ALL_TAC] THEN
    SUBGOAL_THEN `no_alloc_code (fromAList (pan_to_word_compile_prog (asm_config_ISA
        (target_config (machine_config_target (mc:(A,B,C)machine_config)))) (pan_code:((A)decl)list)))`
      (fun th -> REWRITE_TAC[th]) THENL
-   [MATCH_MP_TAC pan_to_word_compile_prog_no_alloc_code THEN MESON_TAC[]; ALL_TAC] THEN
+   [MATCH_MP_TAC pan_to_word_compile_prog_no_alloc_code THEN SMT_TAC[]; ALL_TAC] THEN
    STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
    MP_TAC (MATCH_MP compile_to_word_conventions2
      (CONJ (ASSUME `word_to_word_compile (backend_config_word_to_word_conf c)

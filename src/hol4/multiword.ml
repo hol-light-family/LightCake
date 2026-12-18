@@ -241,7 +241,7 @@ let mw2i_i2mw = prove
 
 let n2mw_11 = prove
  (`!m n. (n2mw m:(N word)list = n2mw n) <=> m = n`,
-  MESON_TAC[mw2n_n2mw]);;
+  SMT_TAC[mw2n_n2mw]);;
 
 let mw_ok_mw_mw2n = prove
  (`!xs:(N word)list. mw_ok xs ==> xs = n2mw (mw2n xs)`,
@@ -253,25 +253,25 @@ let mw_ok_mw_mw2n = prove
   REWRITE_TAC[LBIGAUX_VAL_DIVMOD; WORD_VAL] THEN
   SUBGOAL_THEN `~(val (h:N word) + dimword(:N) * mw2n (t:(N word)list) = 0)`
     (fun th -> REWRITE_TAC[th]) THENL
-   [ALL_TAC; ASM_MESON_TAC[]] THEN
+   [ALL_TAC; ASM_SMT_TAC[]] THEN
   ASM_CASES_TAC `t:(N word)list = []` THENL
    [UNDISCH_TAC `t:(N word)list = [] ==> ~(h:N word = word 0)` THEN
     ASM_REWRITE_TAC[mw2n_def; GSYM VAL_EQ_0] THEN ARITH_TAC;
     SUBGOAL_THEN `~(mw2n (t:(N word)list) = 0)` MP_TAC THENL
-     [ASM_MESON_TAC[n2mw_NIL]; ALL_TAC] THEN
+     [ASM_SMT_TAC[n2mw_NIL]; ALL_TAC] THEN
     REWRITE_TAC[ADD_EQ_0; MULT_EQ_0; LBIGAUX_DIMWORD_NZ] THEN CONV_TAC TAUT]);;
 
 let IMP_EQ_n2mw = prove
  (`!(xs:(N word)list) i. mw_ok xs /\ mw2n xs = i ==> xs = n2mw i`,
-  MESON_TAC[mw_ok_mw_mw2n]);;
+  SMT_TAC[mw_ok_mw_mw2n]);;
 
 let IMP_EQ_n2mw_ALT = prove
  (`!xs ys:(N word)list. mw_ok xs /\ mw_ok ys /\ mw2n xs = mw2n ys ==> xs = ys`,
-  MESON_TAC[mw_ok_mw_mw2n]);;
+  SMT_TAC[mw_ok_mw_mw2n]);;
 
 let mw_ok_IMP_EXISTS_n2mw = prove
  (`!xs:(N word)list. mw_ok xs ==> ?n. xs = n2mw n`,
-  MESON_TAC[mw_ok_mw_mw2n]);;
+  SMT_TAC[mw_ok_mw_mw2n]);;
 
 let mw2i_EQ_IMP_EQ_i2mw = prove
  (`!(x:bool#(N word)list) i.
@@ -282,9 +282,9 @@ let mw2i_EQ_IMP_EQ_i2mw = prove
   FIRST_X_ASSUM(SUBST1_TAC o SYM) THEN
   REWRITE_TAC[i2mw_def; mw2i_DEF; PAIR_EQ] THEN
   SUBGOAL_THEN `xs = n2mw (mw2n (xs:(N word)list)):(N word)list` ASSUME_TAC THENL
-   [ASM_MESON_TAC[mw_ok_mw_mw2n]; ALL_TAC] THEN
+   [ASM_SMT_TAC[mw_ok_mw_mw2n]; ALL_TAC] THEN
   SUBGOAL_THEN `s ==> ~(mw2n (xs:(N word)list) = 0)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[n2mw_NIL]; ALL_TAC] THEN
+   [ASM_SMT_TAC[n2mw_NIL]; ALL_TAC] THEN
   REWRITE_TAC[COND_RAND; INT_ABS_NEG; INT_ABS_NUM; NUM_OF_INT_OF_NUM; COND_ID] THEN
   CONJ_TAC THENL [ALL_TAC; FIRST_ASSUM ACCEPT_TAC] THEN
   ASM_CASES_TAC `s:bool` THEN
@@ -341,7 +341,7 @@ let mw2n_mw_fix = prove
 
 let n2mw_mw2n = prove
  (`!xs:(N word)list. mw_fix xs = n2mw (mw2n xs)`,
-  MESON_TAC[mw_ok_mw_mw2n; mw_ok_fix; mw2n_mw_fix]);;
+  SMT_TAC[mw_ok_mw_mw2n; mw_ok_fix; mw2n_mw_fix]);;
 
 let mw_fix_NIL = prove
  (`!xs:(N word)list. mw_fix xs = [] <=> mw2n xs = 0`,
@@ -479,10 +479,10 @@ let LENGTH_mw_sub = prove
     STRIP_TAC THEN REPEAT VAR_EQ_TAC THEN REWRITE_TAC[LENGTH];
     PAIRARG_TAC THEN PAIRARG_TAC THEN REWRITE_TAC[PAIR_EQ] THEN
     STRIP_TAC THEN REPEAT VAR_EQ_TAC THEN REWRITE_TAC[LENGTH; SUC_INJ] THEN
-    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[];
+    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[];
     PAIRARG_TAC THEN PAIRARG_TAC THEN REWRITE_TAC[PAIR_EQ] THEN
     STRIP_TAC THEN REPEAT VAR_EQ_TAC THEN REWRITE_TAC[LENGTH; SUC_INJ] THEN
-    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]]);;
+    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]]);;
 
 let mw_sub_lemma = prove
  (`!xs ys c (zs:(N word)list) d.
@@ -491,7 +491,7 @@ let mw_sub_lemma = prove
          mw2n xs + bitval c + (dimwords (LENGTH xs) (:N) - 1) /\
          LENGTH zs = LENGTH xs`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN CONJ_TAC THENL
-   [ALL_TAC; ASM_MESON_TAC[LENGTH_mw_sub]] THEN
+   [ALL_TAC; ASM_SMT_TAC[LENGTH_mw_sub]] THEN
   POP_ASSUM MP_TAC THEN MAP_EVERY (fun t -> SPEC_TAC(t,t))
    [`d:bool`; `zs:(N word)list`; `c:bool`; `ys:(N word)list`; `xs:(N word)list`] THEN
   LIST_INDUCT_TAC THEN X_GEN_TAC `ys:(N word)list` THEN
@@ -666,7 +666,7 @@ let mwi_add_lemma = prove
   ASSUME_TAC THENL
    [REPEAT STRIP_TAC THEN
     MP_TAC(SPECL [`us:(N word)list`; `vs:(N word)list`] mw_subv_thm) THEN
-    ANTS_TAC THENL [ASM_MESON_TAC[mw2n_LESS]; ALL_TAC] THEN
+    ANTS_TAC THENL [ASM_SMT_TAC[mw2n_LESS]; ALL_TAC] THEN
     DISCH_THEN SUBST1_TAC THEN ASM_SIMP_TAC[INT_OF_NUM_SUB]; ALL_TAC] THEN
   SUBGOAL_THEN `!us vs:(N word)list. LENGTH vs <= LENGTH us
       ==> &(mw2n (mw_addv us vs F)):int = &(mw2n us) + &(mw2n vs)`
@@ -689,14 +689,14 @@ let LBIGAUX_MWI_ADD_I2MW = prove
   ASSUME_TAC THENL
    [REPEAT STRIP_TAC THEN
     MP_TAC(SPECL [`us:(N word)list`; `vs:(N word)list`] mw_subv_thm) THEN
-    ANTS_TAC THENL [ASM_MESON_TAC[mw2n_LESS; LT_IMP_LE]; ALL_TAC] THEN
+    ANTS_TAC THENL [ASM_SMT_TAC[mw2n_LESS; LT_IMP_LE]; ALL_TAC] THEN
     ASM_REWRITE_TAC[mw2n_def] THEN ASM_ARITH_TAC; ALL_TAC] THEN
   CONJ_TAC THENL
    [REWRITE_TAC[mwi_add_def] THEN REPEAT COND_CASES_TAC THEN
     ASM_SIMP_TAC[SND; mw_ok_CLAUSES; mw_subv_def; mw_ok_fix; mw_ok_addv];
     REWRITE_TAC[mwi_add_def] THEN REPEAT COND_CASES_TAC THEN
     ASM_REWRITE_TAC[PAIR_EQ] THEN
-    ASM_MESON_TAC[mw_addv_IMP_NIL; LENGTH; LE_0; LT_LE; NOT_LE]]);;
+    ASM_SMT_TAC[mw_addv_IMP_NIL; LENGTH; LE_0; LT_LE; NOT_LE]]);;
 
 let mwi_add_thm = prove
  (`!i j. mwi_add (i2mw i) (i2mw j):bool#(N word)list = i2mw (i + j)`,
@@ -797,7 +797,7 @@ let LBIGAUX_MW_ADD_2 = prove
      mw_add [x;y] [u;v] c = (zs,d) ==> ?z1 z2. zs = [z1;z2:N word]`,
   REPEAT GEN_TAC THEN REWRITE_TAC[mw_add_def; HD; TL] THEN
   REPEAT PAIRARG_TAC THEN REWRITE_TAC[PAIR_EQ] THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[PAIR_EQ]) THEN ASM_MESON_TAC[]);;
+  RULE_ASSUM_TAC(REWRITE_RULE[PAIR_EQ]) THEN ASM_SMT_TAC[]);;
 
 let single_mul_add_thm = prove
  (`!(p:N word) q k1 k2 x1 x2.
@@ -810,7 +810,7 @@ let single_mul_add_thm = prove
                 `zs:(N word)list`; `c:bool`] mw_add_thm) THEN
   ASM_REWRITE_TAC[LENGTH] THEN
   SUBGOAL_THEN `?z1 z2. zs = [z1;z2:N word]` STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[LBIGAUX_MW_ADD_2]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LBIGAUX_MW_ADD_2]; ALL_TAC] THEN
   FIRST_X_ASSUM SUBST_ALL_TAC THEN
   REPEAT(FIRST_X_ASSUM(SUBST_ALL_TAC o SYM o
     check (fun th -> is_var(rhs(concl th))))) THEN
@@ -994,7 +994,7 @@ let LAST_IMP_mw2n_LESS_mw2n = prove
   REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[MULT_CLAUSES; ADD_CLAUSES] THEN
   ONCE_REWRITE_TAC[ADD_SYM] THEN ONCE_REWRITE_TAC[MULT_SYM] THEN
   MATCH_MP_TAC LBIGAUX_MULT_ADD_LESS_MULT_ADD THEN
-  ASM_MESON_TAC[mw2n_lt]);;
+  ASM_SMT_TAC[mw2n_lt]);;
 let LBIGAUX_MW2N_FRONT_LAST = prove
  (`!xs:(N word)list.
      ~(xs = [])
@@ -1223,7 +1223,7 @@ let calc_d_ind = prove
        ==> !v v1. P (v:N word,v1:N word)`,
   GEN_TAC THEN DISCH_THEN(LABEL_TAC "step") THEN
   SUBGOAL_THEN `!n (v:N word) (d:N word). dimword(:N) - val v = n ==> P (v,d)`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC num_WF THEN X_GEN_TAC `n:num` THEN DISCH_THEN(LABEL_TAC "ih") THEN
   MAP_EVERY X_GEN_TAC [`v:N word`; `d:N word`] THEN DISCH_TAC THEN
   USE_THEN "step" MATCH_MP_TAC THEN
@@ -1234,7 +1234,7 @@ let calc_d_ind = prove
     DISCH_THEN SUBST1_TAC THEN UNDISCH_TAC `dimword(:N) - val (v:N word) = n` THEN
     UNDISCH_TAC `~(v:N word = word 0)` THEN REWRITE_TAC[GSYM VAL_EQ_0] THEN
     MP_TAC(ISPEC `v:N word` w2n_lt) THEN ARITH_TAC;
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 let single_div_def = new_definition
   `single_div (x1:N word) (x2:N word) (y:N word) =
@@ -1285,7 +1285,7 @@ let mw_div_test_ind = prove
       val (q:N word) = n
       ==> (P:N word->N word->N word->N word->N word->N word->bool)
             q u1 u2 u3 v1 v2`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC num_WF THEN X_GEN_TAC `n:num` THEN DISCH_THEN(LABEL_TAC "ih") THEN
   REPEAT GEN_TAC THEN DISCH_TAC THEN USE_THEN "step" MATCH_MP_TAC THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -1589,7 +1589,7 @@ let LBIGAUX_DIV_TEST = prove
   ONCE_REWRITE_TAC[mw_div_test_def] THEN
   REWRITE_TAC[LET_DEF; LET_END_DEF; LBIGAUX_DIV_TEST_OUTER] THEN
   COND_CASES_TAC THENL [ALL_TAC; ASM_ARITH_TAC] THEN
-  SUBGOAL_THEN `qs < val (q:N word)` ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  SUBGOAL_THEN `qs < val (q:N word)` ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `val (word (val (q:N word) - 1):N word) = val q - 1` ASSUME_TAC THENL
    [REWRITE_TAC[w2n_n2w] THEN MATCH_MP_TAC MOD_LT THEN
     MP_TAC(ISPEC `q:N word` w2n_lt) THEN ARITH_TAC; ALL_TAC] THEN
@@ -1631,7 +1631,7 @@ let LESS_EQ_LENGTH_ALT = prove
 let LBIGAUX_LENGTH_2 = prove
  (`!l:A list. LENGTH l = 2 <=> ?a b. l = [a;b]`,
   REWRITE_TAC[ARITH_RULE `2 = SUC(SUC 0)`; LENGTH_EQ_CONS; LENGTH_EQ_NIL] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let LBIGAUX_LENGTH_3 = prove
  (`!l:A list. LENGTH l = 3 <=> ?a b c. l = [a;b;c]`,
@@ -1811,7 +1811,7 @@ let LBIGAUX_LENGTH_MW_SUB = prove
   REPEAT GEN_TAC THEN
   MP_TAC(ISPEC `mw_sub (xs:(N word)list) ys c` PAIR_SURJECTIVE) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[FST] THEN
-  ASM_MESON_TAC[LENGTH_mw_sub]);;
+  ASM_SMT_TAC[LENGTH_mw_sub]);;
 
 let LBIGAUX_MW2N_BUTLAST = prove
  (`!xs:(N word)list.
@@ -1901,7 +1901,7 @@ let LBIGAUX_MW_DIV_AUX = prove
    [ASM_REWRITE_TAC[LBIGAUX_LENGTH_BUTLAST; ADD_SUB]; ALL_TAC] THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[MOD_LT_EQ]; ALL_TAC] THEN
   SUBGOAL_THEN `LENGTH (qs':(N word)list) = LENGTH (BUTLAST (zs1:(N word)list))`
-  ASSUME_TAC THENL [ASM_MESON_TAC[LENGTH_mw_div_aux]; ALL_TAC] THEN
+  ASSUME_TAC THENL [ASM_SMT_TAC[LENGTH_mw_div_aux]; ALL_TAC] THEN
   SUBGOAL_THEN `mw2n (APPEND zs1 zs2:(N word)list) =
      (dimwords (LENGTH (BUTLAST (zs1:(N word)list))) (:N) * val (q:N word)) *
        mw2n (ys:(N word)list) +
@@ -2159,7 +2159,7 @@ let mw_div_thm = prove
   ASM_REWRITE_TAC[LENGTH_REVERSE] THEN
   SUBGOAL_THEN `~(val (d:N word) = 0)` ASSUME_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
   ASM_SIMP_TAC[DIV_MULT2; MOD_MULT2; DIV_MULT] THEN
-  ASM_MESON_TAC[LENGTH_REVERSE])]);;
+  ASM_SMT_TAC[LENGTH_REVERSE])]);;
 
 (* the integer floor division and modulus at the four sign combinations    *)
 (* (HOL4: NEG_DIV and NEG_MOD)                                             *)
@@ -2294,12 +2294,12 @@ let LENGTH_mw_add = prove
     PAIRARG_TAC THEN PAIRARG_TAC THEN REWRITE_TAC[PAIR_EQ] THEN
     DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN
     REWRITE_TAC[LENGTH; SUC_INJ] THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 let LENGTH_mw_fix_IMP = prove
  (`!(xs:(N word)list) (ys:(N word)list).
      LENGTH xs = LENGTH ys ==> LENGTH (mw_fix xs) <= LENGTH ys`,
-  MESON_TAC[LENGTH_mw_fix]);;
+  SMT_TAC[LENGTH_mw_fix]);;
 
 let LENGTH_mw_subv = prove
  (`!ys xs:(N word)list. LENGTH xs <= LENGTH ys ==> LENGTH (mw_subv ys xs) <= LENGTH ys`,
@@ -2642,7 +2642,7 @@ let LBIGAUX_SINGLE_DIV_LOOP = prove
    [MP_TAC(SPECL [`is:(N word)list`; `mw_shift ns:(N word)list`] mw_sub_thm) THEN
     ASM_REWRITE_TAC[LENGTH_mw_shift; mw_shift_thm; GSYM NOT_LT] THEN
     DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[] THEN
-    FIRST_X_ASSUM(MP_TAC o MATCH_MP LENGTH_mw_sub) THEN ASM_MESON_TAC[];
+    FIRST_X_ASSUM(MP_TAC o MATCH_MP LENGTH_mw_sub) THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`mw_shift ns:(N word)list`;
     `word_add (word_shl (m:N word) 1) (word 1)`;
@@ -2698,12 +2698,12 @@ let single_div_full_thm = prove
   SUBGOAL_THEN `mw2n [x2;x1:N word] = val x1 * dimword(:N) + val x2` ASSUME_TAC THENL
    [REWRITE_TAC[mw2n_def] THEN ARITH_TAC; ALL_TAC] THEN
   CONJ_TAC THENL
-   [ASM_MESON_TAC[WORD_VAL];
+   [ASM_SMT_TAC[WORD_VAL];
     SUBGOAL_THEN `HD is = word (mw2n (is:(N word)list))` SUBST1_TAC THENL
      [MATCH_MP_TAC HD_eq_n2w_mw2n THEN ASM_REWRITE_TAC[ARITH_RULE `~(2 = 0)`] THEN
       TRANS_TAC LT_TRANS `val (y:N word)` THEN REWRITE_TAC[w2n_lt] THEN
       ASM_REWRITE_TAC[MOD_LT_EQ];
-      ASM_MESON_TAC[]]]);;
+      ASM_SMT_TAC[]]]);;
 
 (* ------------------------------------------------------------------------- *)
 (* HOL4 [simp] theorems                                                      *)

@@ -173,7 +173,7 @@ let sort_PERM = prove
 
 let sort_LENGTH = prove
  (`!R (l:A list). LENGTH (sort R l) = LENGTH l`,
-  MESON_TAC[PERM_LENGTH; sort_PERM]);;
+  SMT_TAC[PERM_LENGTH; sort_PERM]);;
 let _ = cake_add_simps [sort_LENGTH];;
 
 let sort_SORTS = prove
@@ -405,11 +405,11 @@ let collate_cpn_reln_thm = prove
    [ASM_REWRITE_TAC[]; ALL_TAC] THEN
   ASM_CASES_TAC `h1:A = h2` THENL
    [SUBGOAL_THEN `(f:A->A->ordering) h1 h2 = EQUAL` ASSUME_TAC THENL
-     [ASM_MESON_TAC[]; ALL_TAC] THEN
+     [ASM_SMT_TAC[]; ALL_TAC] THEN
     FIRST_X_ASSUM(MP_TAC o check (is_imp o concl)) THEN
     ASM_REWRITE_TAC[distinctness "ordering"];
     SUBGOAL_THEN `~((f:A->A->ordering) h1 h2 = EQUAL)` ASSUME_TAC THENL
-     [ASM_MESON_TAC[]; ALL_TAC] THEN
+     [ASM_SMT_TAC[]; ALL_TAC] THEN
     ASM_REWRITE_TAC[] THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[]]);;
 
 let LENGTH_AUX_def = cake_def

@@ -211,20 +211,20 @@ let find_var_neq_0 = prove
      ~(loop_to_word_find_var ctxt v = 0)`,
   REWRITE_TAC[loop_to_wordProof_locals_rel_def; loop_to_word_find_var_def;
               domain_lookup] THEN
-  STRIP_TAC THEN ASM_REWRITE_TAC[option_CASE] THEN ASM_MESON_TAC[]);;
+  STRIP_TAC THEN ASM_REWRITE_TAC[option_CASE] THEN ASM_SMT_TAC[]);;
 
 let find_var_neq_0_ctxt = prove
  (`(!n m. lookup n ctxt = SOME m ==> ~(m = 0) /\ EVEN m) /\ v IN domain ctxt ==>
      ~(loop_to_word_find_var ctxt v = 0)`,
   REWRITE_TAC[loop_to_word_find_var_def; domain_lookup] THEN
-  STRIP_TAC THEN ASM_REWRITE_TAC[option_CASE] THEN ASM_MESON_TAC[]);;
+  STRIP_TAC THEN ASM_REWRITE_TAC[option_CASE] THEN ASM_SMT_TAC[]);;
 
 let find_var_neq_odd = prove
  (`(!n m. lookup n ctxt = SOME m ==> ~(m = 0) /\ EVEN m) /\ ~EVEN k ==>
      ~(loop_to_word_find_var ctxt v = k)`,
   REWRITE_TAC[loop_to_word_find_var_def] THEN STRIP_TAC THEN
   QCASES_ON "lookup v ctxt" THEN ASM_REWRITE_TAC[option_CASE] THEN
-  ASM_MESON_TAC[EVEN]);;
+  ASM_SMT_TAC[EVEN]);;
 
 (* the variable a key is mapped to (used for MESON steps below) *)
 
@@ -249,7 +249,7 @@ let locals_rel_insert = prove
     EXISTS_TAC `m:num` THEN ASM_REWRITE_TAC[] THEN
     SUBGOAL_THEN `~(m = loop_to_word_find_var ctxt v)`
       (fun th -> ASM_REWRITE_TAC[th]) THEN
-    ASM_MESON_TAC[INJ; domain_lookup; PL2WAUX_find_var_lookup]]);;
+    ASM_SMT_TAC[INJ; domain_lookup; PL2WAUX_find_var_lookup]]);;
 
 let locals_rel_insert_unmapped = prove
  (`loop_to_wordProof_locals_rel ctxt (lcl:(A)spt) lcl' /\
@@ -262,7 +262,7 @@ let locals_rel_insert_unmapped = prove
   DISCH_THEN(X_CHOOSE_THEN `m:num` STRIP_ASSUME_TAC) THEN
   EXISTS_TAC `m:num` THEN ASM_REWRITE_TAC[] THEN
   SUBGOAL_THEN `~(m:num = k)` (fun th -> ASM_REWRITE_TAC[th]) THEN
-  ASM_MESON_TAC[domain_lookup; PL2WAUX_find_var_lookup]);;
+  ASM_SMT_TAC[domain_lookup; PL2WAUX_find_var_lookup]);;
 
 (* HOL4: locals_rel_alist_insert *)
 
@@ -283,7 +283,7 @@ let locals_rel_ALL_DISTINCT_MAP = prove
    set_of_list xs SUBSET domain ctxt /\ ALL_DISTINCT xs ==>
    ALL_DISTINCT (MAP (loop_to_word_find_var ctxt) xs)`,
   REWRITE_TAC[loop_to_wordProof_locals_rel_def; INJ; SUBSET; IN_SET_OF_LIST] THEN
-  STRIP_TAC THEN MATCH_MP_TAC ALL_DISTINCT_MAP_INJ THEN ASM_MESON_TAC[]);;
+  STRIP_TAC THEN MATCH_MP_TAC ALL_DISTINCT_MAP_INJ THEN ASM_SMT_TAC[]);;
 
 let locals_rel_alist_insert_toAList = prove
  (`!vs ws (lcl:(A)spt) env.
@@ -303,7 +303,7 @@ let loop_to_wordProof_locals_rel_get_var = prove
    lookup n l = SOME w
    ==> wl_get_var (loop_to_word_find_var ctxt n) t = SOME w`,
   REWRITE_TAC[loop_to_wordProof_locals_rel_def; wl_get_var_def] THEN
-  ASM_MESON_TAC[PL2WAUX_find_var_lookup]);;
+  ASM_SMT_TAC[PL2WAUX_find_var_lookup]);;
 
 (* HOL4: locals_rel_get_vars *)
 
@@ -316,7 +316,7 @@ let loop_to_wordProof_locals_rel_get_vars = prove
          LENGTH argvals = LENGTH argvars`,
   LIST_INDUCT_TAC THEN
   REWRITE_TAC[get_vars_def; wl_get_vars_def; MAP] THENL
-   [MESON_TAC[LENGTH; option_INJ]; ALL_TAC] THEN
+   [SMT_TAC[LENGTH; option_INJ]; ALL_TAC] THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN GVS_ASM[option_case_eq] THEN
   IMP_RES_TAC loop_to_wordProof_locals_rel_get_var THEN RES_TAC THEN
   ASM_REWRITE_TAC[option_CASE; LENGTH]);;
@@ -326,13 +326,13 @@ let loop_to_wordProof_locals_rel_get_vars = prove
 let loop_to_wordProof_state_rel_IMP = prove
  (`loop_to_wordProof_state_rel (s:(A,FFI)loop_state) (t:(A,C,FFI)wl_state) ==>
      wl_state_clock t = loop_state_clock s`,
-  REWRITE_TAC[loop_to_wordProof_state_rel_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[loop_to_wordProof_state_rel_def] THEN SMT_TAC[]);;
 
 let set_fromNumSet = prove
  (`set_of_list (fromNumSet t) = domain t`,
   REWRITE_TAC[fromNumSet_def; EXTENSION; IN_SET_OF_LIST; MEM_MAP;
               EXISTS_PAIR_THM; MEM_toAList; domain_lookup] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let domain_toNumSet = prove
  (`domain (toNumSet ps) = set_of_list ps`,
@@ -350,12 +350,12 @@ let make_ctxt_inj = prove
      (!x y v. lookup x l = SOME v /\ lookup y l = SOME v ==> x = y /\ v < n) ==>
      (!x y v. lookup x (make_ctxt n xs l) = SOME v /\
               lookup y (make_ctxt n xs l) = SOME v ==> x = y)`,
-  LIST_INDUCT_TAC THEN REWRITE_TAC[make_ctxt_def] THENL [MESON_TAC[]; ALL_TAC] THEN
+  LIST_INDUCT_TAC THEN REWRITE_TAC[make_ctxt_def] THENL [SMT_TAC[]; ALL_TAC] THEN
   REPEAT GEN_TAC THEN DISCH_TAC THEN
   FIRST_X_ASSUM(MATCH_MP_TAC o SPECL [`insert h n (l:num spt)`; `n + 2`]) THEN
   REWRITE_TAC[lookup_insert] THEN REPEAT GEN_TAC THEN
   REPEAT COND_CASES_TAC THEN ASM_REWRITE_TAC[option_INJ] THEN
-  ASM_MESON_TAC[ARITH_RULE `n < n + 2`; LT_REFL;
+  ASM_SMT_TAC[ARITH_RULE `n < n + 2`; LT_REFL;
                 ARITH_RULE `v < n ==> v < n + 2`]);;
 
 (* HOL4: make_ctxt_APPEND [local] *)
@@ -395,18 +395,18 @@ let lookup_make_ctxt_range = prove
   FIRST_X_ASSUM(MP_TAC o SPECL [`m + 2`; `insert h m (l:num spt)`; `n:num`; `y:num`]) THEN
   ASM_REWRITE_TAC[lookup_insert] THEN COND_CASES_TAC THEN
   ASM_REWRITE_TAC[option_INJ] THEN
-  MESON_TAC[ARITH_RULE `m + 2 <= y ==> m <= y`; LE_REFL]);;
+  SMT_TAC[ARITH_RULE `m + 2 <= y ==> m <= y`; LE_REFL]);;
 
 let lookup_make_ctxt_EVEN = prove
  (`!xs m l n y.
      EVEN m /\ (!k v. lookup k l = SOME v ==> EVEN v) /\
      lookup n (make_ctxt m xs l) = SOME y ==> EVEN y`,
-  LIST_INDUCT_TAC THEN REWRITE_TAC[make_ctxt_def] THENL [MESON_TAC[]; ALL_TAC] THEN
+  LIST_INDUCT_TAC THEN REWRITE_TAC[make_ctxt_def] THENL [SMT_TAC[]; ALL_TAC] THEN
   REPEAT STRIP_TAC THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`m + 2`; `insert h m (l:num spt)`; `n:num`; `y:num`]) THEN
   ASM_REWRITE_TAC[EVEN_ADD; ARITH_EVEN; lookup_insert] THEN
   DISCH_THEN MATCH_MP_TAC THEN REPEAT GEN_TAC THEN COND_CASES_TAC THEN
-  ASM_REWRITE_TAC[option_INJ] THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[option_INJ] THEN ASM_SMT_TAC[]);;
 
 let locals_rel_make_ctxt = prove
  (`ALL_DISTINCT params /\ DISJOINT (set_of_list params) (set_of_list xs) /\
@@ -422,7 +422,7 @@ let locals_rel_make_ctxt = prove
     DISCH_THEN(CONJUNCTS_THEN2 (X_CHOOSE_TAC `vx:num`)
                  (CONJUNCTS_THEN2 (X_CHOOSE_TAC `vy:num`) MP_TAC)) THEN
     ASM_SIMP_TAC[PL2WAUX_find_var_lookup] THEN DISCH_THEN SUBST_ALL_TAC THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     REPEAT GEN_TAC THEN DISCH_TAC THEN CONJ_TAC THENL
      [FIRST_X_ASSUM(MP_TAC o MATCH_MP lookup_make_ctxt_range) THEN
       REWRITE_TAC[lookup_def; option_DISTINCT] THEN ARITH_TAC;
@@ -436,7 +436,7 @@ let locals_rel_make_ctxt = prove
     X_GEN_TAC `k:num` THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
     SUBGOAL_THEN `~MEM (EL k params:num) xs` ASSUME_TAC THENL
      [RULE_ASSUM_TAC(REWRITE_RULE[IN_DISJOINT; IN_SET_OF_LIST]) THEN
-      ASM_MESON_TAC[MEM_EL];
+      ASM_SMT_TAC[MEM_EL];
       ALL_TAC] THEN
     ASM_SIMP_TAC[make_ctxt_APPEND; make_ctxt_NOT_MEM; lookup_EL_make_ctxt] THEN
     REWRITE_TAC[option_INJ; UNWIND_THM1] THEN
@@ -468,7 +468,7 @@ let cut_env_mk_new_cutset = prove
   SUBGOAL_THEN `domain (mk_new_cutset ctxt x1) SUBSET domain (l2:(A)spt)` ASSUME_TAC THENL
    [REWRITE_TAC[PL2WAUX_domain_mk_new_cutset; INSERT_SUBSET] THEN
     REWRITE_TAC[SUBSET; FORALL_IN_IMAGE; domain_lookup] THEN
-    CONJ_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    CONJ_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     X_GEN_TAC `v:num` THEN DISCH_TAC THEN
     RULE_ASSUM_TAC(REWRITE_RULE[loop_to_wordProof_locals_rel_def; SUBSET; domain_lookup]) THEN
     ASM_MESON_TAC[PL2WAUX_find_var_lookup];
@@ -486,7 +486,7 @@ let cut_env_mk_new_cutset = prove
   ASM_REWRITE_TAC[] THEN
   SUBGOAL_THEN `?x. m = loop_to_word_find_var ctxt x /\ x IN domain (x1:num_set)`
     (fun th -> REWRITE_TAC[th]) THEN
-  ASM_MESON_TAC[PL2WAUX_find_var_lookup]);;
+  ASM_SMT_TAC[PL2WAUX_find_var_lookup]);;
 
 let env_to_list_IMP = prove
  (`env_to_list (env1:((A)word_loc)spt) (wl_state_permute (t:(A,C,FFI)wl_state)) =
@@ -506,7 +506,7 @@ let env_to_list_LN_IMP = prove
   DISCH_THEN(MP_TAC o CONJUNCT2 o MATCH_MP env_to_list_lookup_equiv) THEN
   REWRITE_TAC[lookup_def; option_DISTINCT] THEN
   STRUCT_CASES_TAC(ISPEC `x:(num#(A)word_loc)list` list_CASES) THEN
-  REWRITE_TAC[MEM] THEN MESON_TAC[PAIR]);;
+  REWRITE_TAC[MEM] THEN SMT_TAC[PAIR]);;
 
 let cut_env_mk_new_cutset_IMP = prove
  (`wl_cut_env (mk_new_cutset ctxt x1,LN) l1 = SOME (l2:(A)spt) ==>
@@ -544,7 +544,7 @@ let PL2WAUX_the_words_comp_exp = prove
   REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   QBY "!ws. the_words (MAP (loop_eval s) t) = SOME ws ==>
             the_words (MAP (wl_word_exp ts) (MAP (comp_exp ctxt) t)) = SOME ws"
-    (ASM_MESON_TAC[]) THEN
+    (ASM_SMT_TAC[]) THEN
   GVS_ASM[option_case_eq; case_eq "word_loc"; pair_case_eq] THEN
   FIRST_X_ASSUM(MP_TAC o SPEC `h:(A)loop_exp`) THEN
   ASM_REWRITE_TAC[option_INJ; FORALL_UNWIND_THM1] THEN DISCH_THEN SUBST1_TAC THEN
@@ -563,12 +563,12 @@ let loop_to_wordProof_comp_exp_preserves_eval = prove
   CONV_TAC(TOP_DEPTH_CONV BETA_CONV) THEN
   REPEAT CONJ_TAC THENL
    [(* Const *)
-    MESON_TAC[];
+    SMT_TAC[];
     (* Var *)
-    MESON_TAC[loop_to_wordProof_locals_rel_get_var];
+    SMT_TAC[loop_to_wordProof_locals_rel_get_var];
     (* Lookup *)
     REWRITE_TAC[wl_get_store_def; loop_to_wordProof_state_rel_def;
-                loop_to_wordProof_globals_rel_def] THEN MESON_TAC[];
+                loop_to_wordProof_globals_rel_def] THEN SMT_TAC[];
     (* Load *)
     REPEAT STRIP_TAC THEN GVS_ASM[option_case_eq; case_eq "word_loc"] THEN
     FIRST_X_ASSUM(MP_TAC o SPECL [`t:(A,C,FFI)wl_state`; `ctxt:num spt`]) THEN
@@ -580,7 +580,7 @@ let loop_to_wordProof_comp_exp_preserves_eval = prove
     REPEAT STRIP_TAC THEN GVS_ASM[option_case_eq] THEN
     MP_TAC(ISPECL [`wexps:((A)loop_exp)list`; `s:(A,FFI)loop_state`;
                    `t:(A,C,FFI)wl_state`; `ctxt:num spt`] PL2WAUX_the_words_comp_exp) THEN
-    ANTS_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    ANTS_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     DISCH_THEN(fun th -> FIRST_ASSUM(SUBST1_TAC o MATCH_MP th)) THEN
     ASM_REWRITE_TAC[option_CASE; OPTION_MAP_DEF];
     (* Shift *)
@@ -590,7 +590,7 @@ let loop_to_wordProof_comp_exp_preserves_eval = prove
     SIMP[] THEN ASM_REWRITE_TAC[];
     (* BaseAddr *)
     REWRITE_TAC[wl_get_store_def; loop_to_wordProof_state_rel_def; ALOOKUP_EQ_FLOOKUP] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     (* TopAddr: the shift by one is the multiplication by two *)
     REWRITE_TAC[wl_get_store_def; loop_to_wordProof_state_rel_def; ALOOKUP_EQ_FLOOKUP] THEN
     REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[MAP; the_words_def] THEN SIMP[] THEN
@@ -600,7 +600,7 @@ let loop_to_wordProof_comp_exp_preserves_eval = prove
     SUBGOAL_THEN `~(1 >= dimindex(:A))` (fun th -> REWRITE_TAC[th]) THENL
      [POP_ASSUM_LIST(MP_TAC o end_itlist CONJ) THEN ARITH_TAC; ALL_TAC] THEN
     SIMP[ITLIST; WORD_ADD_0; WORD_MUL_LSL; EXP_1] THEN
-    ASM_MESON_TAC[option_INJ]]);;
+    ASM_SMT_TAC[option_INJ]]);;
 
 (* HOL4: evaluate_tick_unfold [local] *)
 
@@ -657,7 +657,7 @@ let PL2WAUX_compile_correct_Tick = prove
  (PL2WAUX_case "loop_Tick",
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `wl_state_clock (t:(A,C,FFI)wl_state) = loop_state_clock (s:(A,FFI)loop_state)`
-    ASSUME_TAC THENL [ASM_MESON_TAC[loop_to_wordProof_state_rel_IMP]; ALL_TAC] THEN
+    ASSUME_TAC THENL [ASM_SMT_TAC[loop_to_wordProof_state_rel_IMP]; ALL_TAC] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[loop_evaluate_def]) THEN
   ASM_REWRITE_TAC[loop_to_word_comp_def; wl_evaluate_def] THEN
   COND_CASES_TAC THEN GVS[] THEN
@@ -863,7 +863,7 @@ let PL2WAUX_compile_correct_Seq = prove
   FIRST_X_ASSUM(QSPECL_THEN ["res'"; "s1'"; "t"; "ctxt"; "retv"; "l"] MP_TAC) THEN
   ANTS_TAC THENL
    [ASM_REWRITE_TAC[] THEN DISCH_TAC THEN FIRST_X_ASSUM SUBST_ALL_TAC THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[option_DISTINCT; PAIR_EQ]) THEN ASM_MESON_TAC[];
+    RULE_ASSUM_TAC(REWRITE_RULE[option_DISTINCT; PAIR_EQ]) THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
   QPAT_X_ASSUM "wl_evaluate (wp,t) = _" (fun th -> REWRITE_TAC[th]) THEN SIMP[] THEN
@@ -884,11 +884,11 @@ let PL2WAUX_compile_correct_Assign = prove
   FS[loop_set_var_def; wl_set_var_def] THEN
   QPAT_X_ASSUM "domain (acc_vars _ LN) SUBSET _"
     (STRIP_ASSUME_TAC o REWRITE_RULE[acc_vars_def; domain_insert; domain_def; INSERT_SUBSET]) THEN
-  CONJ_TAC THENL [ASM_MESON_TAC[loop_to_wordProof_state_rel_intro]; ALL_TAC] THEN
+  CONJ_TAC THENL [ASM_SMT_TAC[loop_to_wordProof_state_rel_intro]; ALL_TAC] THEN
   CONJ_TAC THENL [FS[loop_to_wordProof_state_rel_def]; ALL_TAC] THEN
   CONJ_TAC THENL
    [REWRITE_TAC[lookup_insert] THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
-    ASM_MESON_TAC[find_var_neq_0];
+    ASM_SMT_TAC[find_var_neq_0];
     MATCH_MP_TAC locals_rel_insert THEN ASM_REWRITE_TAC[]]);;
 
 (* HOL4: Resume compile_correct[Primitive] *)
@@ -910,7 +910,7 @@ let PL2WAUX_compile_correct_Primitive = prove
      RULE_ASSUM_TAC(REWRITE_RULE[wl_get_vars_def]) THEN GVS_ASM(all_case_eqs()) THEN
      SUBGOAL_THEN `~(loop_to_word_find_var ctxt res_var = 0) /\
                    ~(loop_to_word_find_var ctxt co_var = 0)` STRIP_ASSUME_TAC THENL
-      [ASM_MESON_TAC[find_var_neq_0]; ALL_TAC] THEN
+      [ASM_SMT_TAC[find_var_neq_0]; ALL_TAC] THEN
      SUBGOAL_THEN `!n. ~(loop_to_word_find_var ctxt n = 1) /\
                        ~(loop_to_word_find_var ctxt n = 3)` ASSUME_TAC THENL
       [GEN_TAC THEN CONJ_TAC THEN MATCH_MP_TAC find_var_neq_odd THEN
@@ -927,7 +927,7 @@ let PL2WAUX_compile_correct_Primitive = prove
                      wl_inst_def; wl_get_vars_def] THEN
      SIMP[lookup_insert] THEN ASM_REWRITE_TAC[] THEN SIMP[] THEN ASM_REWRITE_TAC[] THEN SIMP[]) THEN
   (REWRITE_TAC[set_vars_def; alist_insert_def] THEN SIMP[] THEN
-     CONJ_TAC THENL [ASM_MESON_TAC[loop_to_wordProof_state_rel_intro]; ALL_TAC] THEN
+     CONJ_TAC THENL [ASM_SMT_TAC[loop_to_wordProof_state_rel_intro]; ALL_TAC] THEN
      CONJ_TAC THENL [FS[loop_to_wordProof_state_rel_def]; ALL_TAC] THEN
      REPEAT(MATCH_MP_TAC locals_rel_insert THEN ASM_REWRITE_TAC[]) THEN
      REPEAT(MATCH_MP_TAC locals_rel_insert_unmapped THEN ASM_REWRITE_TAC[])));;
@@ -949,11 +949,11 @@ let PL2WAUX_compile_correct_LocValue = prove
     REWRITE_TAC[domain_lookup] THEN MESON_TAC[PAIR]) THEN
   ASM_REWRITE_TAC[loop_to_word_comp_def; wl_evaluate_def] THEN SIMP[] THEN
   FS[loop_set_var_def; wl_set_var_def] THEN
-  CONJ_TAC THENL [ASM_MESON_TAC[loop_to_wordProof_state_rel_intro]; ALL_TAC] THEN
+  CONJ_TAC THENL [ASM_SMT_TAC[loop_to_wordProof_state_rel_intro]; ALL_TAC] THEN
   CONJ_TAC THENL [FS[loop_to_wordProof_state_rel_def]; ALL_TAC] THEN
   CONJ_TAC THENL
    [REWRITE_TAC[lookup_insert] THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
-    ASM_MESON_TAC[find_var_neq_0];
+    ASM_SMT_TAC[find_var_neq_0];
     MATCH_MP_TAC locals_rel_insert THEN ASM_REWRITE_TAC[]]);;
 
 (* HOL4: Resume compile_correct[Store] *)
@@ -1017,7 +1017,7 @@ let PL2WAUX_compile_correct_Load32 = prove
   CONJ_TAC THENL [FS[loop_to_wordProof_state_rel_def]; ALL_TAC] THEN
   CONJ_TAC THENL
    [REWRITE_TAC[lookup_insert] THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
-    ASM_MESON_TAC[find_var_neq_0];
+    ASM_SMT_TAC[find_var_neq_0];
     MATCH_MP_TAC locals_rel_insert THEN ASM_REWRITE_TAC[]]);;
 
 (* HOL4: Resume compile_correct[LoadByte] *)
@@ -1038,7 +1038,7 @@ let PL2WAUX_compile_correct_LoadByte = prove
   CONJ_TAC THENL [FS[loop_to_wordProof_state_rel_def]; ALL_TAC] THEN
   CONJ_TAC THENL
    [REWRITE_TAC[lookup_insert] THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
-    ASM_MESON_TAC[find_var_neq_0];
+    ASM_SMT_TAC[find_var_neq_0];
     MATCH_MP_TAC locals_rel_insert THEN ASM_REWRITE_TAC[]]);;
 
 (* HOL4: Resume compile_correct[SetGlobal] *)
@@ -1051,7 +1051,7 @@ let PL2WAUX_compile_correct_SetGlobal = prove
   IMP_RES_TAC loop_to_wordProof_comp_exp_preserves_eval THEN
   ASM_REWRITE_TAC[loop_to_word_comp_def; wl_evaluate_def] THEN SIMP[] THEN
   REWRITE_TAC[loop_set_globals_def; wl_set_store_def] THEN SIMP[] THEN
-  CONJ_TAC THENL [ASM_MESON_TAC[loop_to_wordProof_state_rel_intro]; ALL_TAC] THEN
+  CONJ_TAC THENL [ASM_SMT_TAC[loop_to_wordProof_state_rel_intro]; ALL_TAC] THEN
   UNDISCH_TAC `loop_to_wordProof_state_rel (s:(A,FFI)loop_state) (t:(A,C,FFI)wl_state)` THEN
   REWRITE_TAC[loop_to_wordProof_state_rel_def; loop_to_wordProof_globals_rel_def;
               ALOOKUP_EQ_FLOOKUP] THEN
@@ -1074,7 +1074,7 @@ let PL2WAUX_get_var_imm = prove
           ==> wl_get_var_imm (find_reg_imm ctxt ri) t = SOME v`,
   GEN_TAC THEN STRUCT_CASES_TAC (ISPEC `ri:(A)reg_imm` (cases "reg_imm")) THEN
   REWRITE_TAC[get_var_imm_def; wl_get_var_imm_def; find_reg_imm_def] THEN
-  MESON_TAC[loop_to_wordProof_locals_rel_get_var]);;
+  SMT_TAC[loop_to_wordProof_locals_rel_get_var]);;
 
 (* cutting the source locals keeps the relation *)
 
@@ -1244,7 +1244,7 @@ let PL2WAUX_lookup_0_alist_insert = prove
   STRUCT_CASES_TAC (ISPEC `vs:A list` list_CASES) THEN
   REWRITE_TAC[MAP; alist_insert_def; LENGTH; NOT_SUC; SUC_INJ; MEM; NOT_CONS_NIL] THEN
   REPEAT STRIP_TAC THEN REWRITE_TAC[lookup_insert] THEN
-  COND_CASES_TAC THENL [ASM_MESON_TAC[]; ASM_MESON_TAC[]]);;
+  COND_CASES_TAC THENL [ASM_SMT_TAC[]; ASM_SMT_TAC[]]);;
 
 (* an exception handler found below a pushed frame is found with it too *)
 
@@ -1295,7 +1295,7 @@ let PL2WAUX_compile_correct_Call = prove
                     SOME (new_env,new_code:(A)loop_prog)` THEN
        ASM_REWRITE_TAC[find_code_def] THEN
        SUBGOAL_THEN `argvals:((A)word_loc)list = []` SUBST1_TAC THENL
-        [ASM_MESON_TAC[LENGTH_EQ_NIL]; REWRITE_TAC[option_DISTINCT]];
+        [ASM_SMT_TAC[LENGTH_EQ_NIL]; REWRITE_TAC[option_DISTINCT]];
        ALL_TAC] THEN
      REWRITE_TAC[loop_to_word_comp_def; LET_DEF; LET_END_DEF] THEN
      CONV_TAC(TOP_DEPTH_CONV BETA_CONV) THEN
@@ -1310,7 +1310,7 @@ let PL2WAUX_compile_correct_Call = prove
                       `new_env:((A)word_loc)spt`; `new_code:(A)loop_prog`; `retv:(A)word_loc`;
                       `t:(A,C,FFI)wl_state`; `loop_state_code (s:(A,FFI)loop_state)`]
                      PL2WAUX_find_code) THEN
-       ANTS_TAC THENL [ASM_MESON_TAC[loop_to_wordProof_state_rel_intro]; ALL_TAC] THEN
+       ANTS_TAC THENL [ASM_SMT_TAC[loop_to_wordProof_state_rel_intro]; ALL_TAC] THEN
        STRIP_TAC THEN
        ASM_REWRITE_TAC[wl_evaluate_def; wl_get_vars_def; wl_get_var_def] THEN SIMP[] THEN
        ASM_REWRITE_TAC[] THEN SIMP[add_ret_loc_def; bad_dest_args_def] THEN ASM_REWRITE_TAC[] THEN
@@ -1366,7 +1366,7 @@ let PL2WAUX_compile_correct_Call = prove
                       `new_env:((A)word_loc)spt`; `new_code:(A)loop_prog`; `wl_Loc l0 l1:(A)word_loc`;
                       `t:(A,C,FFI)wl_state`; `loop_state_code (s:(A,FFI)loop_state)`]
                      PL2WAUX_find_code) THEN
-       ANTS_TAC THENL [ASM_MESON_TAC[loop_to_wordProof_state_rel_intro]; ALL_TAC] THEN
+       ANTS_TAC THENL [ASM_SMT_TAC[loop_to_wordProof_state_rel_intro]; ALL_TAC] THEN
        STRIP_TAC THEN SIMP[] THEN
        QCASES_ON "handler" THEN SIMP[]) THENL
      [(* no exception handler *)
@@ -1429,7 +1429,7 @@ let PL2WAUX_compile_correct_Call = prove
            SIMP[wl_set_vars_def; set_vars_def; loop_dec_clock_def] THEN
            SUBGOAL_THEN `!n. MEM n ns ==> ~(loop_to_word_find_var ctxt n = 0)` ASSUME_TAC THENL
             [RULE_ASSUM_TAC(REWRITE_RULE[SUBSET; IN_SET_OF_LIST]) THEN
-             ASM_MESON_TAC[find_var_neq_0];
+             ASM_SMT_TAC[find_var_neq_0];
              ALL_TAC] THEN
            REPEAT CONJ_TAC THENL
             [FS[loop_to_wordProof_state_rel_def];
@@ -1538,7 +1538,7 @@ let PL2WAUX_compile_correct_Call = prove
            ASM_REWRITE_TAC[] THEN
            SUBGOAL_THEN `!n. MEM n ns ==> ~(loop_to_word_find_var ctxt n = 0)` ASSUME_TAC THENL
             [RULE_ASSUM_TAC(REWRITE_RULE[SUBSET; IN_SET_OF_LIST]) THEN
-             ASM_MESON_TAC[find_var_neq_0];
+             ASM_SMT_TAC[find_var_neq_0];
              ALL_TAC] THEN
            ANTS_TAC THENL
             [REWRITE_TAC[set_vars_def; wl_set_vars_def; loop_dec_clock_def] THEN SIMP[] THEN
@@ -1602,7 +1602,7 @@ let PL2WAUX_compile_correct_Call = prove
             [REWRITE_TAC[loop_set_var_def; wl_set_var_def; loop_dec_clock_def] THEN SIMP[] THEN
              ASM_REWRITE_TAC[lookup_insert] THEN
              SUBGOAL_THEN `~(0 = loop_to_word_find_var ctxt hn)` (fun th -> REWRITE_TAC[th]) THENL
-              [ASM_MESON_TAC[find_var_neq_0]; ALL_TAC] THEN
+              [ASM_SMT_TAC[find_var_neq_0]; ALL_TAC] THEN
              ASM_REWRITE_TAC[lookup_fromAList_toAList] THEN
              CONJ_TAC THENL
               [FS[loop_to_wordProof_state_rel_def];
@@ -1662,10 +1662,10 @@ let PL2WAUX_compile_correct_Arith = prove
   ASM_REWRITE_TAC[wl_evaluate_def; wl_inst_def; wl_get_vars_def; wl_get_var_def] THEN
   SIMP[] THEN ASM_REWRITE_TAC[] THEN SIMP[wl_set_var_def] THEN
   (REPEAT CONJ_TAC THENL
-    [ASM_MESON_TAC[loop_to_wordProof_state_rel_intro];
+    [ASM_SMT_TAC[loop_to_wordProof_state_rel_intro];
      FS[loop_to_wordProof_state_rel_def];
      REWRITE_TAC[lookup_insert] THEN REPEAT COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
-     ASM_MESON_TAC[find_var_neq_0];
+     ASM_SMT_TAC[find_var_neq_0];
      REPEAT(MATCH_MP_TAC locals_rel_insert THEN ASM_REWRITE_TAC[])]));;
 
 (* HOL4: TAKE_1_word_to_bytes (in HOL4 just before Resume compile_correct[ShMem]) *)
@@ -1696,7 +1696,7 @@ let PL2WAUX_SHMEM_FINISH_TAC =
   SIMP[] THEN REPEAT CONJ_TAC THEN
   FIRST [FS[loop_to_wordProof_state_rel_def] THEN NO_TAC;
          REWRITE_TAC[lookup_insert] THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
-         ASM_MESON_TAC[find_var_neq_0];
+         ASM_SMT_TAC[find_var_neq_0];
          MATCH_MP_TAC locals_rel_insert THEN ASM_REWRITE_TAC[];
          ASM_REWRITE_TAC[]];;
 
@@ -1765,7 +1765,7 @@ let locals_rel_mk_ctxt_ln = prove
     DISCH_THEN(CONJUNCTS_THEN2 (X_CHOOSE_TAC `vx:num`)
                  (CONJUNCTS_THEN2 (X_CHOOSE_TAC `vy:num`) MP_TAC)) THEN
     ASM_SIMP_TAC[PL2WAUX_find_var_lookup] THEN DISCH_THEN SUBST_ALL_TAC THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     MAP_EVERY X_GEN_TAC [`k:num`; `m:num`] THEN DISCH_TAC THEN CONJ_TAC THENL
      [FIRST_X_ASSUM(MP_TAC o MATCH_MP lookup_make_ctxt_range) THEN
       REWRITE_TAC[lookup_def; option_DISTINCT] THEN ASM_ARITH_TAC;
@@ -1992,7 +1992,7 @@ let loop_to_word_comp_func_not_created = prove
   DISCH_TAC THEN REPEAT GEN_TAC THEN
   REWRITE_TAC[loop_to_word_comp_func_def; LET_DEF; LET_END_DEF] THEN
   CONV_TAC(TOP_DEPTH_CONV BETA_CONV) THEN
-  FIRST_X_ASSUM MATCH_MP_TAC THEN MESON_TAC[PAIR]);;
+  FIRST_X_ASSUM MATCH_MP_TAC THEN SMT_TAC[PAIR]);;
 
 let loop_to_word_compile_not_created = prove
  (CASE_TERM
@@ -2076,7 +2076,7 @@ let good_handlers_comp = prove
   REPEAT(PAIRARG_TAC THEN FS[]) THEN
   REPEAT(TOP_CASE_TAC THEN GVS[]) THEN
   IMP_RES_TAC comp_l_invariant THEN RULE_ASSUM_TAC(REWRITE_RULE[FST]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let loop_to_word_good_handlers = prove
  (`loop_to_word_compile_prog (prog:(num # num list # (A)loop_prog)list) = prog' ==>
@@ -2182,7 +2182,7 @@ let loop_to_word_compile_prog_lab_pres = prove
   SPEC_TAC(`h:num # num list # (A)loop_prog`,`h:num # num list # (A)loop_prog`) THEN
   REWRITE_TAC[FORALL_PAIR_THM] THEN SIMP[LET_DEF; LET_END_DEF] THEN
   REWRITE_TAC[EVERY_EL] THEN REPEAT GEN_TAC THEN
-  MATCH_MP_TAC(GEN_ALL loop_to_word_comp_func_lab_pres) THEN MESON_TAC[]);;
+  MATCH_MP_TAC(GEN_ALL loop_to_word_comp_func_lab_pres) THEN SMT_TAC[]);;
 
 (* first_name offset *)
 
@@ -2236,12 +2236,12 @@ let PL2WAUX_find_var_inj = prove
    x IN domain ctxt /\ ~(x = y)
    ==> ~(loop_to_word_find_var ctxt x = loop_to_word_find_var ctxt y)`,
   STRIP_TAC THEN ASM_CASES_TAC `y IN domain (ctxt:num spt)` THENL
-   [RULE_ASSUM_TAC(REWRITE_RULE[INJ]) THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [RULE_ASSUM_TAC(REWRITE_RULE[INJ]) THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[domain_lookup]) THEN
   FIRST_X_ASSUM(X_CHOOSE_TAC `m:num`) THEN
   ASM_SIMP_TAC[PL2WAUX_find_var_lookup] THEN
   REWRITE_TAC[loop_to_word_find_var_def] THEN
-  QCASES_ON "lookup y ctxt" THEN ASM_MESON_TAC[option_CASE]);;
+  QCASES_ON "lookup y ctxt" THEN ASM_SMT_TAC[option_CASE]);;
 
 (* the induction hypotheses of a statement with subprograms: the accumulated *)
 (* variables of each subprogram are in the context                         *)
@@ -2276,7 +2276,7 @@ let loop_to_word_comp_every_inst_ok_less = prove
     QCASES_ON "arith" THEN
     FS[loop_inst_ok_def; every_inst_def; inst_ok_less_def; domain_insert; domain_def;
        INSERT_SUBSET; EMPTY_SUBSET] THEN
-    REPEAT STRIP_TAC THEN RES_TAC THEN ASM_MESON_TAC[PL2WAUX_find_var_inj];
+    REPEAT STRIP_TAC THEN RES_TAC THEN ASM_SMT_TAC[PL2WAUX_find_var_inj];
     (* Load32, LoadByte, Store32, StoreByte *)
     FS[inst_ok_less_def];
     FS[inst_ok_less_def];
@@ -2323,7 +2323,7 @@ let loop_to_word_compile_prog_every_inst_ok_less = prove
   SPEC_TAC(`h:num # num list # (A)loop_prog`,`h:num # num list # (A)loop_prog`) THEN
   REWRITE_TAC[FORALL_PAIR_THM] THEN SIMP[] THEN REPEAT STRIP_TAC THEN
   ASM_SIMP_TAC[] THEN MATCH_MP_TAC(GEN_ALL loop_to_word_comp_func_every_inst_ok_less) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let loop_to_word_every_inst_ok_less = prove
  (`loop_to_word_compile (lprog:(num # num list # (A)loop_prog)list) = wprog0 /\

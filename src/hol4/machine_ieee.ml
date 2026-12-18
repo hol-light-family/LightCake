@@ -211,19 +211,19 @@ let fp64_to_float_float_to_fp64 = prove
 
 let fp64_to_float_11 = prove
  (`!x y:int64. fp64_to_float x = fp64_to_float y <=> x = y`,
-  MESON_TAC[float_to_fp64_fp64_to_float]);;
+  SMT_TAC[float_to_fp64_fp64_to_float]);;
 
 let float_to_fp64_11 = prove
  (`!x y:double. float_to_fp64 x = float_to_fp64 y <=> x = y`,
-  MESON_TAC[fp64_to_float_float_to_fp64]);;
+  SMT_TAC[fp64_to_float_float_to_fp64]);;
 
 let fp64_nchotomy = prove
  (`!x:int64. ?y. x = float_to_fp64 y`,
-  MESON_TAC[float_to_fp64_fp64_to_float]);;
+  SMT_TAC[float_to_fp64_fp64_to_float]);;
 
 let float_fp64_nchotomy = prove
  (`!x:double. ?y. x = fp64_to_float y`,
-  MESON_TAC[fp64_to_float_float_to_fp64]);;
+  SMT_TAC[fp64_to_float_float_to_fp64]);;
 
 (* HOL4 states this with DIVMOD_2EXP 52 n and DIVMOD_2EXP 11 q (bit theory): *)
 (* here the quotients and remainders are written out.                        *)
@@ -520,5 +520,5 @@ let LIEEE_FP64_GREATER_LESS = prove
   ASM_REWRITE_TAC[float_value_CASE] THEN
   REPEAT COND_CASES_TAC THEN
   ASM_REWRITE_TAC[float_compare_CASE; float_compare_distinct] THEN
-  ASM_MESON_TAC[REAL_LT_ANTISYM; REAL_LT_TOTAL; LIEEEAUX_WORD1_CASES;
+  ASM_SMT_TAC[REAL_LT_ANTISYM; REAL_LT_TOTAL; LIEEEAUX_WORD1_CASES;
                 REAL_LT_REFL]);;

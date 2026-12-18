@@ -209,7 +209,7 @@ let nvar_aux = cake_def_wf
   `MEASURE (\(nms:mlstring list,n:mlstring).
               LENGTH (FILTER (\e. strlen n <= strlen e) nms))`
   (REWRITE_TAC[measure_THM] THEN CONV_TAC(ONCE_DEPTH_CONV GEN_BETA_CONV) THEN
-   REWRITE_TAC[CLITAUX_strlen_prime] THEN MESON_TAC[CLITAUX_nvar_aux_lt; LT_TRANS])
+   REWRITE_TAC[CLITAUX_strlen_prime] THEN SMT_TAC[CLITAUX_nvar_aux_lt; LT_TRANS])
   `nvar_aux nms n = if MEM n nms then nvar_aux nms (strcat n (implode "'")) else n`;;
 
 let nvar_aux_ind = cake_ind "nvar_aux";;

@@ -300,7 +300,7 @@ let ffloat_ulp_correct = prove
    [ASM_MESON_TAC[float_is_finite_thm]; ALL_TAC] THEN
   FIRST_X_ASSUM(SUBST1_TAC o SYM) THEN
   SUBGOAL_THEN `~(float_to_real (uf:float64) = &0)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[float_value_float_to_real; float_ulp_EQ0]; ALL_TAC] THEN
+   [ASM_SMT_TAC[float_value_float_to_real; float_ulp_EQ0]; ALL_TAC] THEN
   REWRITE_TAC[float_round_def; LET_DEF; LET_END_DEF] THEN
   MP_TAC(ISPECL [`uf:float64`; `roundTiesToEven`] round_representable_nonzero) THEN
   ASM_REWRITE_TAC[] THEN

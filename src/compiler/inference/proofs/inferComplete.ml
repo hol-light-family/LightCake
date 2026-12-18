@@ -111,7 +111,7 @@ let env_rel_binding_lemma = prove
                    `list_of_seq (\x. Infer_Tvar_db x) (LENGTH (fvs:mlstring list))`;
                    `name:mlstring`] INFER2AUX_ALOOKUP_ZIP_MEM) THEN
     ASM_REWRITE_TAC[LENGTH_LIST_OF_SEQ] THEN ANTS_TAC THENL
-     [ASM_MESON_TAC[SUBSET; IN_SET_OF_LIST]; ALL_TAC] THEN
+     [ASM_SMT_TAC[SUBSET; IN_SET_OF_LIST]; ALL_TAC] THEN
     DISCH_THEN(X_CHOOSE_THEN `j:num` STRIP_ASSUME_TAC) THEN
     ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
     ASM_SIMP_TAC[EL_MAP; LENGTH_COUNT_LIST; EL_COUNT_LIST; EL_LIST_OF_SEQ;
@@ -120,7 +120,7 @@ let env_rel_binding_lemma = prove
     X_GEN_TAC `l:t list` THEN REWRITE_TAC[GSYM ALL_MEM] THEN DISCH_TAC THEN
     REPEAT STRIP_TAC THEN
     REWRITE_TAC[infer_deBruijn_subst_alt; injectivity "infer_t"; GSYM MAP_o] THEN
-    MATCH_MP_TAC MAP_EQ THEN REWRITE_TAC[GSYM ALL_MEM; o_THM] THEN ASM_MESON_TAC[]]);;
+    MATCH_MP_TAC MAP_EQ THEN REWRITE_TAC[GSYM ALL_MEM; o_THM] THEN ASM_SMT_TAC[]]);;
 
 let env_rel_binding_lemma2 = prove
  (CASE_TERM `!t fvs fvs' subst TC_int.
@@ -148,7 +148,7 @@ let env_rel_binding_lemma2 = prove
                    `list_of_seq (\x. Infer_Tvar_db x) (LENGTH (fvs:mlstring list))`;
                    `name:mlstring`] INFER2AUX_ALOOKUP_ZIP_MEM) THEN
     ASM_REWRITE_TAC[LENGTH_LIST_OF_SEQ] THEN ANTS_TAC THENL
-     [ASM_MESON_TAC[SUBSET; IN_SET_OF_LIST]; ALL_TAC] THEN
+     [ASM_SMT_TAC[SUBSET; IN_SET_OF_LIST]; ALL_TAC] THEN
     DISCH_THEN(X_CHOOSE_THEN `j:num` STRIP_ASSUME_TAC) THEN
     ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
     ASM_SIMP_TAC[EL_MAP; LENGTH_COUNT_LIST; EL_COUNT_LIST; EL_LIST_OF_SEQ;
@@ -157,7 +157,7 @@ let env_rel_binding_lemma2 = prove
     X_GEN_TAC `l:t list` THEN REWRITE_TAC[GSYM ALL_MEM] THEN DISCH_TAC THEN
     REPEAT STRIP_TAC THEN
     REWRITE_TAC[infer_deBruijn_subst_alt; injectivity "infer_t"; GSYM MAP_o] THEN
-    MATCH_MP_TAC MAP_EQ THEN REWRITE_TAC[GSYM ALL_MEM; o_THM] THEN ASM_MESON_TAC[]]);;
+    MATCH_MP_TAC MAP_EQ THEN REWRITE_TAC[GSYM ALL_MEM; o_THM] THEN ASM_SMT_TAC[]]);;
 
 let unconvert_type_subst = prove
  (`(!t (subst:(mlstring#t)list) fvs.
@@ -173,18 +173,18 @@ let unconvert_type_subst = prove
               unconvert_t_def; ALOOKUP_EQ_FLOOKUP; ALOOKUP_MAP; o_THM] THEN
   REPEAT STRIP_TAC THENL
    [SUBGOAL_THEN `~(ALOOKUP (subst:(mlstring#t)list) a = NONE)` MP_TAC THENL
-     [REWRITE_TAC[ALOOKUP_NONE] THEN ASM_MESON_TAC[SUBSET; IN_SET_OF_LIST]; ALL_TAC] THEN
+     [REWRITE_TAC[ALOOKUP_NONE] THEN ASM_SMT_TAC[SUBSET; IN_SET_OF_LIST]; ALL_TAC] THEN
     STRUCT_CASES_TAC(ISPEC `ALOOKUP (subst:(mlstring#t)list) a` (cases "option")) THEN
     REWRITE_TAC[OPTION_MAP_DEF] THEN CAKE_REWRITE_TAC[];
-    REWRITE_TAC[injectivity "infer_t"; GSYM MAP_o] THEN ASM_MESON_TAC[];
-    REWRITE_TAC[CONS_11] THEN ASM_MESON_TAC[]]);;
+    REWRITE_TAC[injectivity "infer_t"; GSYM MAP_o] THEN ASM_SMT_TAC[];
+    REWRITE_TAC[CONS_11] THEN ASM_SMT_TAC[]]);;
 
 let INFER2AUX_MAP_PAIR_ZIP = prove
  (`!(f:B->C) (l1:A list) (l2:B list).
      LENGTH l1 = LENGTH l2 ==> MAP (\(x,y). x,f y) (ZIP l1 l2) = ZIP l1 (MAP f l2)`,
   GEN_TAC THEN LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN
   REWRITE_TAC[LENGTH; NOT_SUC; GSYM NOT_SUC; ZIP; MAP; SUC_INJ; CONS_11] THEN
-  CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN ASM_MESON_TAC[]);;
+  CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN ASM_SMT_TAC[]);;
 
 let INFER2AUX_unconvert_ts = prove
  (`!fvs fvs' t.
@@ -225,7 +225,7 @@ let INFER2AUX_erb_approx1 = prove
     STRUCT_CASES_TAC(ISPEC `find_index (EL i (fvs:mlstring list)) (list_nub fvs') 0`
       (cases "option")) THEN
     CAKE_REWRITE_TAC[check_t_def; ALL; option_INJ] THEN
-    MESON_TAC[ARITH_RULE `0 <= a /\ a < 0 + b ==> a < b`];
+    SMT_TAC[ARITH_RULE `0 <= a /\ a < 0 + b ==> a < b`];
     ALL_TAC] THEN
   REPEAT STRIP_TAC THEN REWRITE_TAC[MAP_LIST_OF_SEQ; o_DEF] THEN
   MATCH_MP_TAC env_rel_binding_lemma THEN REWRITE_TAC[all_distinct_nub; nub_set] THEN
@@ -258,7 +258,7 @@ let INFER2AUX_erb_approx2 = prove
     STRUCT_CASES_TAC(ISPEC `find_index (EL i (list_nub fvs':mlstring list)) fvs 0`
       (cases "option")) THEN
     CAKE_REWRITE_TAC[check_t_def; ALL; option_INJ] THEN
-    MESON_TAC[ARITH_RULE `0 <= a /\ a < 0 + b ==> a < b`];
+    SMT_TAC[ARITH_RULE `0 <= a /\ a < 0 + b ==> a < b`];
     ALL_TAC] THEN
   REPEAT STRIP_TAC THEN REWRITE_TAC[MAP_LIST_OF_SEQ; o_DEF] THEN
   MATCH_MP_TAC env_rel_binding_lemma2 THEN REWRITE_TAC[all_distinct_nub; nub_set] THEN
@@ -309,7 +309,7 @@ let env_rel_binding = prove
    [ASM_CASES_TAC `list_nub (fvs':mlstring list) = []` THENL
      [ASM_REWRITE_TAC[LENGTH; COUNT_LIST_def; MAP; ZIP] THEN
       MATCH_MP_TAC(CONJUNCT1 infer_type_subst_empty_check) THEN
-      ASM_MESON_TAC[];
+      ASM_SMT_TAC[];
       MATCH_MP_TAC check_t_infer_type_subst_dbs THEN
       MAP_EVERY EXISTS_TAC [`0`; `list_nub fvs':mlstring list`] THEN
       ASM_REWRITE_TAC[ADD_CLAUSES; LE_REFL]];
@@ -337,7 +337,7 @@ let env_rel_binding = prove
     CAKE_REWRITE_TAC[tveLookup_def; nsLookup_nsSing; num_tvs_def; type_env_INFO.ri_accessors] THEN
     COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT; option_INJ; PAIR_EQ] THEN
     DISCH_THEN(CONJUNCTS_THEN (SUBST1_TAC o SYM)) THEN
-    CONJ_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    CONJ_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     MAP_EVERY EXISTS_TAC [`LENGTH (list_nub fvs':mlstring list)`;
       `infer_type_subst
          (ZIP (list_nub fvs') (MAP Infer_Tvar_db (COUNT_LIST (LENGTH (list_nub fvs'))))) t`] THEN
@@ -356,7 +356,7 @@ let INFER2AUX_ALL_PAIR_CONJ = prove
      ALL (P o SND) l /\ ALL (\(x,y). Q y) l ==> ALL (\(x,y). P y /\ Q y) l`,
   GEN_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[ALL] THEN
   SPEC_TAC(`h:A#B`,`h:A#B`) THEN REWRITE_TAC[FORALL_PAIR_THM; o_THM] THEN
-  CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN ASM_MESON_TAC[]);;
+  CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN ASM_SMT_TAC[]);;
 
 let INFER2AUX_convert_env_set_tids = prove
  (`!tids sx (bindings:(mlstring#infer_t)list) m.
@@ -397,7 +397,7 @@ let type_pe_determ_canon_infer_e = prove
    [UNDISCH_TAC `ienv_ok {} ienv` THEN REWRITE_TAC[ienv_ok_def; COUNT_ZERO]; ALL_TAC] THEN
   SUBGOAL_THEN `inf_env_inf_t ienv = type_env_t tenv /\ inf_env_inf_c ienv = type_env_c tenv`
     STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[env_rel_sound_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[env_rel_sound_def]; ALL_TAC] THEN
   (* well-formedness and closedness of the inferred substitutions and types *)
   SUBGOAL_THEN `t_wfs (infer_st_subst st)` ASSUME_TAC THENL
    [MATCH_MP_TAC(CONJUNCT1 infer_e_wfs) THEN
@@ -412,9 +412,9 @@ let type_pe_determ_canon_infer_e = prove
     ASM_REWRITE_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `t_wfs (s:(num,infer_t)fmap)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[t_unify_wfs]; ALL_TAC] THEN
+   [ASM_SMT_TAC[t_unify_wfs]; ALL_TAC] THEN
   SUBGOAL_THEN `infer_st_next_uvar st <= infer_st_next_uvar st'` ASSUME_TAC THENL
-   [ASM_MESON_TAC[infer_p_next_uvar_mono]; ALL_TAC] THEN
+   [ASM_SMT_TAC[infer_p_next_uvar_mono]; ALL_TAC] THEN
   SUBGOAL_THEN `check_t 0 (pred_set_count (infer_st_next_uvar st)) t` ASSUME_TAC THENL
    [MATCH_MP_TAC(CONJUNCT1 infer_e_check_t) THEN
     MAP_EVERY EXISTS_TAC [`loc:loc_err_info`; `ienv:inf_env`; `e:exp`;
@@ -445,7 +445,7 @@ let type_pe_determ_canon_infer_e = prove
     ASM_REWRITE_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `t_walkstar s t = t_walkstar s t'` ASSUME_TAC THENL
-   [ASM_MESON_TAC[t_unify_unifier]; ALL_TAC] THEN
+   [ASM_SMT_TAC[t_unify_unifier]; ALL_TAC] THEN
   (* the unconstrained variables, and two completions instantiating them differently *)
   SUBGOAL_THEN `?l. set_of_list l =
                     pred_set_count (infer_st_next_uvar st') DIFF FDOM (s:(num,infer_t)fmap) /\
@@ -466,7 +466,7 @@ let type_pe_determ_canon_infer_e = prove
   SUBGOAL_THEN `t_wfs (s1:(num,infer_t)fmap) /\ t_wfs (s2:(num,infer_t)fmap) /\
                 t_compat s s1 /\ t_compat s s2` STRIP_ASSUME_TAC THENL
    [RULE_ASSUM_TAC(REWRITE_RULE[sub_completion_def]) THEN
-    ASM_MESON_TAC[pure_add_constraints_success];
+    ASM_SMT_TAC[pure_add_constraints_success];
     ALL_TAC] THEN
   (* the soundness of inference for any completion of s *)
   SUBGOAL_THEN
@@ -477,7 +477,7 @@ let type_pe_determ_canon_infer_e = prove
    [REPEAT GEN_TAC THEN DISCH_TAC THEN
     SUBGOAL_THEN `t_wfs (sx:(num,infer_t)fmap) /\ t_compat s sx` STRIP_ASSUME_TAC THENL
      [RULE_ASSUM_TAC(REWRITE_RULE[sub_completion_def]) THEN
-      ASM_MESON_TAC[pure_add_constraints_success];
+      ASM_SMT_TAC[pure_add_constraints_success];
       ALL_TAC] THEN
     SUBGOAL_THEN `t_walkstar sx t = t_walkstar sx t'` ASSUME_TAC THENL
      [UNDISCH_TAC `t_compat s (sx:(num,infer_t)fmap)` THEN REWRITE_TAC[t_compat_def] THEN
@@ -510,7 +510,7 @@ let type_pe_determ_canon_infer_e = prove
       MATCH_MP_TAC(CONJUNCT1 infer_p_sound) THEN
       MAP_EVERY EXISTS_TAC [`loc:loc_err_info`; `ienv:inf_env`; `st:infer_st`; `st':infer_st`;
                             `CONS (t:infer_t,t':infer_t) csx`] THEN
-      ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]];
+      ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]];
     ALL_TAC] THEN
   (* the type identifiers of the inferred types are below next_id *)
   ABBREV_TAC `tids = pred_set_count (infer_st_next_id ss)` THEN
@@ -560,7 +560,7 @@ let type_pe_determ_canon_infer_e = prove
     X_GEN_TAC `tt:infer_t` THEN DISCH_TAC THEN
     MATCH_MP_TAC t_walkstar_check THEN REWRITE_TAC[UNION_EMPTY] THEN
     REPEAT CONJ_TAC THENL
-     [ASM_MESON_TAC[pure_add_constraints_wfs];
+     [ASM_SMT_TAC[pure_add_constraints_wfs];
       MATCH_MP_TAC check_s_more5 THEN EXISTS_TAC `pred_set_count (infer_st_next_uvar st')` THEN
       ASM_REWRITE_TAC[];
       MATCH_MP_TAC(MATCH_MP (CONJUNCT1 check_t_more5)
@@ -642,7 +642,7 @@ let type_pe_determ_canon_infer_e = prove
    [REPEAT GEN_TAC THEN REWRITE_TAC[sub_completion_def] THEN STRIP_TAC THEN
     MATCH_MP_TAC t_walkstar_check THEN REWRITE_TAC[UNION_EMPTY] THEN
     REPEAT CONJ_TAC THENL
-     [ASM_MESON_TAC[pure_add_constraints_wfs];
+     [ASM_SMT_TAC[pure_add_constraints_wfs];
       MATCH_MP_TAC check_s_more5 THEN EXISTS_TAC `pred_set_count (infer_st_next_uvar st')` THEN
       ASM_REWRITE_TAC[];
       MATCH_MP_TAC(MATCH_MP (CONJUNCT1 check_t_more5)
@@ -650,7 +650,7 @@ let type_pe_determ_canon_infer_e = prove
     ALL_TAC] THEN
   SUBGOAL_THEN `check_t 0 {} (t_walkstar s1 tt) /\ check_t 0 {} (t_walkstar s2 tt)`
     STRIP_ASSUME_TAC THENL
-   [CONJ_TAC THEN FIRST_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [CONJ_TAC THEN FIRST_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `convert_t (t_walkstar s1 tt) = convert_t (t_walkstar s2 tt)` MP_TAC THENL
    [UNDISCH_TAC
       `convert_env s1 (new_bindings:(mlstring#infer_t)list) = convert_env s2 new_bindings` THEN
@@ -669,12 +669,12 @@ let type_pe_determ_canon_infer_e = prove
 (* HOL4 [local] *)
 let ap_lemma = prove
  (`!(f:A->B) (x:A) y. x = y ==> f x = f y`,
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let INFER2AUX_inf_set_tids_subset_mono = prove
  (`!m n t. inf_set_tids_subset (pred_set_count m) t /\ m <= n ==> inf_set_tids_subset (pred_set_count n) t`,
   REWRITE_TAC[inf_set_tids_subset_def; SUBSET; IN_COUNT] THEN
-  MESON_TAC[LTE_TRANS]);;
+  SMT_TAC[LTE_TRANS]);;
 
 let inf_set_tids_extend_dec_ienv = prove
  (`!n m ienv2 ienv.
@@ -684,7 +684,7 @@ let inf_set_tids_extend_dec_ienv = prove
   REPEAT STRIP_TAC THEN MATCH_MP_TAC nsAll_nsAppend THEN ASM_REWRITE_TAC[] THEN
   FIRST_X_ASSUM(fun th -> MP_TAC th THEN MATCH_MP_TAC nsAll_mono) THEN
   REWRITE_TAC[FORALL_PAIR_THM] THEN CAKE_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[INFER2AUX_inf_set_tids_subset_mono; ALL_MEM; IN_COUNT; LTE_TRANS]);;
+  ASM_SMT_TAC[INFER2AUX_inf_set_tids_subset_mono; ALL_MEM; IN_COUNT; LTE_TRANS]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Evaluating the inferencer's monadic code on known successful steps.       *)
@@ -774,7 +774,7 @@ let INFER2AUX_nsLookup_ZIP = prove
      ==> (nsLookup (alist_to_ns (ZIP names vals):(mlstring,mlstring,B)namespace) x = SOME v <=>
           ?k. k < LENGTH names /\ x = Short (EL k names) /\ v = EL k vals)`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[nsLookup_alist_to_ns_some] THEN
-  ASM_SIMP_TAC[INFER2AUX_ALOOKUP_ZIP_DISTINCT] THEN MESON_TAC[]);;
+  ASM_SIMP_TAC[INFER2AUX_ALOOKUP_ZIP_DISTINCT] THEN SMT_TAC[]);;
 
 let INFER2AUX_env_rel_bindings = prove
  (`!(names:mlstring list) (tss:infer_t list) (cts:t list) ntvs tvs.
@@ -794,9 +794,9 @@ let INFER2AUX_env_rel_bindings = prove
   ASM_SIMP_TAC[nsAll_def; INFER2AUX_nsLookup_ZIP; LENGTH_MAP] THEN
   REPEAT CONJ_TAC THENL
    [REPEAT GEN_TAC THEN DISCH_THEN(X_CHOOSE_THEN `k:num` STRIP_ASSUME_TAC) THEN
-    ASM_SIMP_TAC[EL_MAP] THEN CAKE_REWRITE_TAC[] THEN ASM_MESON_TAC[];
+    ASM_SIMP_TAC[EL_MAP] THEN CAKE_REWRITE_TAC[] THEN ASM_SMT_TAC[];
     REPEAT GEN_TAC THEN DISCH_THEN(X_CHOOSE_THEN `k:num` STRIP_ASSUME_TAC) THEN
-    ASM_SIMP_TAC[EL_MAP] THEN CAKE_REWRITE_TAC[] THEN ASM_MESON_TAC[];
+    ASM_SIMP_TAC[EL_MAP] THEN CAKE_REWRITE_TAC[] THEN ASM_SMT_TAC[];
     GEN_TAC THEN MP_TAC(ISPEC `x:mlstring list` list_CASES) THEN STRIP_TAC THEN
     ASM_REWRITE_TAC[nsLookupMod_alist_to_ns] THEN
     REWRITE_TAC[nsLookupMod_def; option_DISTINCT];
@@ -830,7 +830,7 @@ let INFER2AUX_completion_closed = prove
      ==> check_t tvs {} (t_walkstar sx t)`,
   REWRITE_TAC[sub_completion_def] THEN REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `t_wfs (sx:(num,infer_t)fmap)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[pure_add_constraints_wfs]; ALL_TAC] THEN
+   [ASM_SMT_TAC[pure_add_constraints_wfs]; ALL_TAC] THEN
   MP_TAC(SPECL [`sx:(num,infer_t)fmap`; `tvs:num`; `pred_set_count nu`] check_t_less) THEN
   ASM_REWRITE_TAC[] THEN DISCH_THEN(MP_TAC o SPEC `t:infer_t` o CONJUNCT1) THEN
   ASM_REWRITE_TAC[] THEN MATCH_MP_TAC EQ_IMP THEN AP_THM_TAC THEN AP_TERM_TAC THEN
@@ -841,7 +841,7 @@ let INFER2AUX_t_vars_UNIONS = prove
  (`!(f:infer_t->infer_t) (l:infer_t list) k x.
      k < LENGTH l /\ x IN t_vars (f (EL k l))
      ==> x IN UNIONS (set_of_list (MAP t_vars (MAP f l)))`,
-  REWRITE_TAC[IN_UNIONS; IN_SET_OF_LIST; MEM_MAP] THEN MESON_TAC[MEM_EL]);;
+  REWRITE_TAC[IN_UNIONS; IN_SET_OF_LIST; MEM_MAP] THEN SMT_TAC[MEM_EL]);;
 let INFER2AUX_gen_complete_inst = prove
  (`!s sc tvs nu constrs (l:infer_t list) ntvs smap ts'.
      t_wfs s /\ sub_completion tvs nu s constrs sc /\
@@ -873,13 +873,13 @@ let INFER2AUX_gen_complete_inst = prove
                 (!uv. uv IN FDOM sc ==> check_t tvs {} (t_walkstar sc (Infer_Tuvar uv)))`
     STRIP_ASSUME_TAC THENL
    [UNDISCH_TAC `sub_completion tvs nu s constrs sc` THEN REWRITE_TAC[sub_completion_def] THEN
-    ASM_MESON_TAC[pure_add_constraints_success];
+    ASM_SMT_TAC[pure_add_constraints_success];
     ALL_TAC] THEN
   SUBGOAL_THEN `ALL (check_t 0 (pred_set_count nu)) (MAP (t_walkstar s) (l:infer_t list))`
     ASSUME_TAC THENL
    [REWRITE_TAC[ALL_MAP; o_DEF] THEN
     UNDISCH_TAC `ALL (check_t 0 (pred_set_count nu)) (l:infer_t list)` THEN
-    MATCH_MP_TAC MONO_ALL THEN ASM_MESON_TAC[INFER2AUX_walkstar_check_count];
+    MATCH_MP_TAC MONO_ALL THEN ASM_SMT_TAC[INFER2AUX_walkstar_check_count];
     ALL_TAC] THEN
   MP_TAC(SPECL [`sc:(num,infer_t)fmap`; `tvs:num`] generalise_subst_exist) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[]; ALL_TAC] THEN
@@ -913,17 +913,17 @@ SUBGOAL_THEN `EL k (MAP (t_walkstar last_sub) l) =
       is_eq(concl th) && can (find_term (fun t -> t = `infer_subst smap`)) (lhs(concl th)))) THEN
     ASM_SIMP_TAC[EL_MAP; LENGTH_MAP];
     ALL_TAC] THEN
-  CONJ_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  CONJ_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   REWRITE_TAC[tscheme_inst_def] THEN EXISTS_TAC `MAP convert_t (subst':infer_t list)` THEN
   ASM_REWRITE_TAC[LENGTH_MAP] THEN REPEAT CONJ_TAC THENL
-   [MATCH_MP_TAC check_t_to_check_freevars THEN ASM_MESON_TAC[];
+   [MATCH_MP_TAC check_t_to_check_freevars THEN ASM_SMT_TAC[];
     REWRITE_TAC[ALL_MAP; GSYM ALL_MEM; o_THM] THEN
-    ASM_MESON_TAC[check_t_to_check_freevars];
+    ASM_SMT_TAC[check_t_to_check_freevars];
     ALL_TAC] THEN
   MP_TAC(SPECL [`ntvs:num`; `subst':infer_t list`] deBruijn_subst_convert) THEN
   DISCH_THEN(MP_TAC o SPEC `infer_subst smap (t_walkstar s (EL k (l:infer_t list)))` o
     CONJUNCT1) THEN
-  ANTS_TAC THENL [ASM_MESON_TAC[]; DISCH_THEN SUBST1_TAC] THEN AP_TERM_TAC THEN
+  ANTS_TAC THENL [ASM_SMT_TAC[]; DISCH_THEN SUBST1_TAC] THEN AP_TERM_TAC THEN
   MP_TAC(SPECL [`sc:(num,infer_t)fmap`; `smap:(num,num)fmap`; `subst':infer_t list`; `0`;
                 `pred_set_count nu`] infer_deBruijn_subst_infer_subst_walkstar) THEN
   ANTS_TAC THENL
@@ -940,7 +940,7 @@ SUBGOAL_THEN `EL k (MAP (t_walkstar last_sub) l) =
       ASM_REWRITE_TAC[SUBSET; IN_ELIM_THM] THEN REPEAT STRIP_TAC THEN
       MATCH_MP_TAC INFER2AUX_t_vars_UNIONS THEN EXISTS_TAC `k:num` THEN ASM_REWRITE_TAC[]];
     DISCH_THEN SUBST1_TAC] THEN
-  ASM_MESON_TAC[t_walkstar_SUBMAP]);;
+  ASM_SMT_TAC[t_walkstar_SUBMAP]);;
 
 (* ------------------------------------------------------------------------- *)
 (* The cases of infer_d_complete_canon.                                      *)
@@ -978,9 +978,9 @@ let INFER2AUX_pe_facts = prove
     ASM_REWRITE_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `t_wfs (s:(num,infer_t)fmap)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[t_unify_wfs]; ALL_TAC] THEN
+   [ASM_SMT_TAC[t_unify_wfs]; ALL_TAC] THEN
   SUBGOAL_THEN `infer_st_next_uvar st <= infer_st_next_uvar st'` ASSUME_TAC THENL
-   [ASM_MESON_TAC[infer_p_next_uvar_mono]; ALL_TAC] THEN
+   [ASM_SMT_TAC[infer_p_next_uvar_mono]; ALL_TAC] THEN
   SUBGOAL_THEN `check_t 0 (pred_set_count (infer_st_next_uvar st)) t` ASSUME_TAC THENL
    [MATCH_MP_TAC(CONJUNCT1 infer_e_check_t) THEN
     MAP_EVERY EXISTS_TAC [`loc:loc_err_info`; `ienv:inf_env`; `e:exp`;
@@ -1010,8 +1010,8 @@ let INFER2AUX_pe_facts = prove
    [MATCH_MP_TAC t_unify_check_s THEN
     MAP_EVERY EXISTS_TAC [`infer_st_subst st'`; `t:infer_t`; `t':infer_t`] THEN
     ASM_REWRITE_TAC[];
-    ASM_MESON_TAC[infer_e_next_id_const; infer_p_next_id_const];
-    ASM_MESON_TAC[infer_p_bindings]]);;
+    ASM_SMT_TAC[infer_e_next_id_const; infer_p_next_id_const];
+    ASM_SMT_TAC[infer_p_bindings]]);;
 
 (* the inferred types are sound for every completion of the unifier *)
 let INFER2AUX_pe_sound_completion = prove
@@ -1031,20 +1031,20 @@ let INFER2AUX_pe_sound_completion = prove
   MP_TAC(SPEC `ss:infer_st` INFER2AUX_init_infer_state) THEN STRIP_TAC THEN
   SUBGOAL_THEN `inf_env_inf_t ienv = type_env_t tenv /\ inf_env_inf_c ienv = type_env_c tenv`
     STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[env_rel_sound_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[env_rel_sound_def]; ALL_TAC] THEN
   SUBGOAL_THEN `ienv_val_ok (pred_set_count 0) (inf_env_inf_v ienv) /\
                 tenv_ctor_ok (inf_env_inf_c ienv) /\ tenv_abbrev_ok (inf_env_inf_t ienv)`
     STRIP_ASSUME_TAC THENL
    [UNDISCH_TAC `ienv_ok {} ienv` THEN REWRITE_TAC[ienv_ok_def; COUNT_ZERO]; ALL_TAC] THEN
   SUBGOAL_THEN `t_wfs (sx:(num,infer_t)fmap) /\ t_compat s sx` STRIP_ASSUME_TAC THENL
    [RULE_ASSUM_TAC(REWRITE_RULE[sub_completion_def]) THEN
-    ASM_MESON_TAC[pure_add_constraints_success];
+    ASM_SMT_TAC[pure_add_constraints_success];
     ALL_TAC] THEN
   SUBGOAL_THEN `t_walkstar sx t = t_walkstar sx t'` ASSUME_TAC THENL
    [SUBGOAL_THEN `t_walkstar s t = t_walkstar s t'` MP_TAC THENL
-     [ASM_MESON_TAC[t_unify_unifier]; ALL_TAC] THEN
+     [ASM_SMT_TAC[t_unify_unifier]; ALL_TAC] THEN
     UNDISCH_TAC `t_compat s (sx:(num,infer_t)fmap)` THEN REWRITE_TAC[t_compat_def] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `sub_completion tvs' (infer_st_next_uvar st') (infer_st_subst st')
                   (CONS (t,t') csx) sx` ASSUME_TAC THENL
@@ -1075,7 +1075,7 @@ let INFER2AUX_pe_sound_completion = prove
     MATCH_MP_TAC(CONJUNCT1 infer_p_sound) THEN
     MAP_EVERY EXISTS_TAC [`loc:loc_err_info`; `ienv:inf_env`; `st:infer_st`; `st':infer_st`;
                           `CONS (t:infer_t,t':infer_t) csx`] THEN
-    ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]]);;
+    ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]]);;
 
 let INFER2AUX_tenv_add_tvs_convert_env = prove
  (`!tvs sc (nb:(mlstring#infer_t)list).
@@ -1153,7 +1153,7 @@ let INFER2AUX_dlet_poly = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `ienv_ok {} ienv /\ tenv_ok tenv /\ env_rel_sound FEMPTY ienv tenv Empty /\
                 env_rel_complete FEMPTY ienv tenv Empty` STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[envRel_env_rel_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[envRel_env_rel_def]; ALL_TAC] THEN
   MP_TAC(SPECL [`loc_err_info_REC (SOME locs) (inf_env_inf_t ienv)`; `ienv:inf_env`;
                 `tenv:type_env`; `tvs:num`; `p:pat`; `e:exp`; `t:t`;
                 `bindings:(mlstring#t)list`; `st1:infer_st`] infer_pe_complete) THEN
@@ -1176,7 +1176,7 @@ let INFER2AUX_dlet_poly = prove
   ABBREV_TAC `nu = infer_st_next_uvar st'` THEN
   ABBREV_TAC `l = MAP SND (nb:(mlstring#infer_t)list)` THEN
   SUBGOAL_THEN `ALL_DISTINCT (MAP FST (nb:(mlstring#infer_t)list))` ASSUME_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `ALL (check_t 0 (pred_set_count nu)) (l:infer_t list)` ASSUME_TAC THENL
    [EXPAND_TAC "l" THEN REWRITE_TAC[ALL_MAP; o_DEF] THEN
     UNDISCH_TAC `ALL (\(x:mlstring,t). check_t 0 (pred_set_count nu) t) nb` THEN
@@ -1251,7 +1251,7 @@ let INFER2AUX_dlet_poly = prove
                 check_t ntvs {} (t_walkstar last_sub (EL k (l:infer_t list)))`
     STRIP_ASSUME_TAC THENL
    [CONJ_TAC THEN MATCH_MP_TAC INFER2AUX_completion_closed THEN
-    MAP_EVERY EXISTS_TAC [`nu:num`; `s:(num,infer_t)fmap`] THEN ASM_MESON_TAC[];
+    MAP_EVERY EXISTS_TAC [`nu:num`; `s:(num,infer_t)fmap`] THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `EL k (ts':infer_t list) = t_walkstar last_sub (EL k (l:infer_t list))`
     ASSUME_TAC THENL
@@ -1293,7 +1293,7 @@ let INFER2AUX_dlet_mono = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `ienv_ok {} ienv /\ tenv_ok tenv /\ env_rel_sound FEMPTY ienv tenv Empty /\
                 env_rel_complete FEMPTY ienv tenv Empty` STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[envRel_env_rel_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[envRel_env_rel_def]; ALL_TAC] THEN
   MP_TAC(SPECL [`loc_err_info_REC (SOME locs) (inf_env_inf_t ienv)`; `ienv:inf_env`;
                 `tenv:type_env`; `0`; `p:pat`; `e:exp`; `t:t`;
                 `bindings:(mlstring#t)list`; `st1:infer_st`] infer_pe_complete) THEN
@@ -1309,7 +1309,7 @@ let INFER2AUX_dlet_mono = prove
                 `s:(num,infer_t)fmap`] INFER2AUX_pe_facts) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
   SUBGOAL_THEN `ALL_DISTINCT (MAP FST (nb:(mlstring#infer_t)list))` ASSUME_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   MP_TAC(SPECL [`loc_err_info_REC (SOME locs) (inf_env_inf_t ienv)`; `ienv:inf_env`;
                 `p:pat`; `e:exp`; `st:infer_st`; `st':infer_st`; `te:infer_t`; `tq:infer_t`;
                 `nb:(mlstring#infer_t)list`; `s:(num,infer_t)fmap`; `tenv:type_env`;
@@ -1346,7 +1346,7 @@ let INFER2AUX_dlet_mono = prove
   SUBGOAL_THEN `t_wfs (sc:(num,infer_t)fmap) /\ (s:(num,infer_t)fmap) SUBMAP sc`
     STRIP_ASSUME_TAC THENL
    [UNDISCH_TAC `sub_completion 0 (infer_st_next_uvar st') s constrs sc` THEN
-    REWRITE_TAC[sub_completion_def] THEN ASM_MESON_TAC[pure_add_constraints_success];
+    REWRITE_TAC[sub_completion_def] THEN ASM_SMT_TAC[pure_add_constraints_success];
     ALL_TAC] THEN
   FIRST_X_ASSUM(SUBST_ALL_TAC o SYM o check (fun th -> is_eq(concl th) &&
     rhs(concl th) = `bindings:(mlstring#t)list`)) THEN
@@ -1441,7 +1441,7 @@ let INFER2AUX_pac_walk_eq = prove
     pure_add_constraints_apply) THEN
   ASM_SIMP_TAC[MAP_ZIP] THEN DISCH_THEN(MP_TAC o AP_TERM `EL k:infer_t list->infer_t`) THEN
   SUBGOAL_THEN `k < LENGTH (l2:infer_t list)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[]; ASM_SIMP_TAC[EL_MAP]]);;
+   [ASM_SMT_TAC[]; ASM_SIMP_TAC[EL_MAP]]);;
 
 let INFER2AUX_letrec_ienv_ok = prove
  (CASE_TERM `!ienv (funs:(mlstring#mlstring#exp)list).
@@ -1480,7 +1480,7 @@ let INFER2AUX_letrec_walk_eq = prove
   ASM_SIMP_TAC[LENGTH_MAP; LENGTH_COUNT_LIST; EL_MAP; EL_COUNT_LIST] THEN
   DISCH_THEN(MP_TAC o AP_TERM `t_walkstar sx`) THEN
   UNDISCH_TAC `t_compat s2 (sx:(num,infer_t)fmap)` THEN REWRITE_TAC[t_compat_def] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let INFER2AUX_funs_sound_completion = prove
  (CASE_TERM `!loc ienv tenv (funs:(mlstring#mlstring#exp)list) st1 funs_ts st st' tvs' ec sx.
@@ -1512,7 +1512,7 @@ let INFER2AUX_funs_sound_completion = prove
   MP_TAC(SPEC `st1:infer_st` INFER2AUX_init_infer_state) THEN STRIP_TAC THEN
   SUBGOAL_THEN `LENGTH (funs_ts:infer_t list) = N` ASSUME_TAC THENL
    [EXPAND_TAC "N" THEN CONV_TAC SYM_CONV THEN MATCH_MP_TAC infer_funs_length THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     ALL_TAC] THEN
   FIRST_ASSUM(MP_TAC o MATCH_MP (REWRITE_RULE[IMP_CONJ]
       (CONJUNCT2(CONJUNCT2(CONJUNCT2 infer_e_wfs)))) o
@@ -1529,9 +1529,9 @@ let INFER2AUX_funs_sound_completion = prove
                 (!uv. uv IN FDOM sx ==> check_t tvs' {} (t_walkstar sx (Infer_Tuvar uv)))`
     STRIP_ASSUME_TAC THENL
    [SUBGOAL_THEN `t_wfs (infer_st_subst st')` ASSUME_TAC THENL
-     [ASM_MESON_TAC[pure_add_constraints_wfs]; ALL_TAC] THEN
+     [ASM_SMT_TAC[pure_add_constraints_wfs]; ALL_TAC] THEN
     UNDISCH_TAC `sub_completion tvs' (infer_st_next_uvar st') (infer_st_subst st') ec sx` THEN
-    REWRITE_TAC[sub_completion_def] THEN ASM_MESON_TAC[pure_add_constraints_success];
+    REWRITE_TAC[sub_completion_def] THEN ASM_SMT_TAC[pure_add_constraints_success];
     ALL_TAC] THEN
   SUBGOAL_THEN
     `MAP (\n. convert_t (t_walkstar sx (Infer_Tuvar n))) (COUNT_LIST N) =
@@ -1541,7 +1541,7 @@ let INFER2AUX_funs_sound_completion = prove
     ASM_REWRITE_TAC[] THEN DISCH_TAC THEN
     REWRITE_TAC[LIST_EQ; LENGTH_MAP; LENGTH_COUNT_LIST] THEN ASM_REWRITE_TAC[] THEN
     X_GEN_TAC `k:num` THEN DISCH_TAC THEN
-    SUBGOAL_THEN `k < N` ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    SUBGOAL_THEN `k < N` ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     ASM_SIMP_TAC[EL_MAP; LENGTH_COUNT_LIST; EL_COUNT_LIST; o_THM];
     ALL_TAC] THEN
   MATCH_MP_TAC(CONJUNCT2(CONJUNCT2(CONJUNCT2 infer_e_sound))) THEN
@@ -1608,7 +1608,7 @@ let INFER2AUX_letrec_set_tids = prove
   MP_TAC(SPEC `st1:infer_st` INFER2AUX_init_infer_state) THEN STRIP_TAC THEN
   SUBGOAL_THEN `LENGTH (funs_ts:infer_t list) = N` ASSUME_TAC THENL
    [EXPAND_TAC "N" THEN CONV_TAC SYM_CONV THEN MATCH_MP_TAC infer_funs_length THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     ALL_TAC] THEN
   FIRST_ASSUM(MP_TAC o MATCH_MP (REWRITE_RULE[IMP_CONJ]
       (CONJUNCT2(CONJUNCT2(CONJUNCT2 infer_e_wfs)))) o
@@ -1656,7 +1656,7 @@ let INFER2AUX_dletrec = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `ienv_ok {} ienv /\ tenv_ok tenv /\ env_rel_sound FEMPTY ienv tenv Empty /\
                 env_rel_complete FEMPTY ienv tenv Empty` STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[envRel_env_rel_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[envRel_env_rel_def]; ALL_TAC] THEN
   MP_TAC(SPEC `st1:infer_st` INFER2AUX_init_infer_state) THEN STRIP_TAC THEN
   MP_TAC(SPECL [`loc_err_info_REC (SOME locs) (inf_env_inf_t ienv)`; `ienv:inf_env`;
                 `tenv:type_env`; `tvs:num`; `funs:(mlstring#mlstring#exp)list`;
@@ -1675,11 +1675,11 @@ let INFER2AUX_dletrec = prove
     ALL_TAC] THEN
   SUBGOAL_THEN `LENGTH (funs_ts:infer_t list) = N` ASSUME_TAC THENL
    [EXPAND_TAC "N" THEN CONV_TAC SYM_CONV THEN MATCH_MP_TAC infer_funs_length THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `MAP FST (bindings:(mlstring#t)list) =
                 MAP FST (funs:(mlstring#mlstring#exp)list)` ASSUME_TAC THENL
-   [CONV_TAC SYM_CONV THEN MATCH_MP_TAC type_funs_MAP_FST THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [CONV_TAC SYM_CONV THEN MATCH_MP_TAC type_funs_MAP_FST THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   FIRST_ASSUM(MP_TAC o MATCH_MP (REWRITE_RULE[IMP_CONJ]
       (CONJUNCT2(CONJUNCT2(CONJUNCT2 infer_e_wfs)))) o
     check (fun th -> is_eq(concl th) && INFER1AUX_is_app "infer_funs" (lhs(concl th)))) THEN
@@ -1690,11 +1690,11 @@ let INFER2AUX_dletrec = prove
     ASM_REWRITE_TAC[infer_st_INFO.ri_accfupds; K_THM];
     ALL_TAC] THEN
   SUBGOAL_THEN `t_wfs (infer_st_subst st')` ASSUME_TAC THENL
-   [ASM_MESON_TAC[pure_add_constraints_wfs]; ALL_TAC] THEN
+   [ASM_SMT_TAC[pure_add_constraints_wfs]; ALL_TAC] THEN
   SUBGOAL_THEN `infer_st_next_id st' = n` ASSUME_TAC THENL
    [FIRST_ASSUM(MP_TAC o MATCH_MP (CONJUNCT2(CONJUNCT2(CONJUNCT2 infer_e_next_id_const))) o
       check (fun th -> is_eq(concl th) && INFER1AUX_is_app "infer_funs" (lhs(concl th)))) THEN
-    ASM_REWRITE_TAC[infer_st_INFO.ri_accfupds; K_THM] THEN ASM_MESON_TAC[];
+    ASM_REWRITE_TAC[infer_st_INFO.ri_accfupds; K_THM] THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   ABBREV_TAC `uvars = MAP (\n. Infer_Tuvar n) (COUNT_LIST N)` THEN
   SUBGOAL_THEN `LENGTH (uvars:infer_t list) = N` ASSUME_TAC THENL
@@ -1743,7 +1743,7 @@ let INFER2AUX_dletrec = prove
   SUBGOAL_THEN `t_compat (infer_st_subst st') s /\ t_compat (infer_st_subst st') last_sub`
     STRIP_ASSUME_TAC THENL
    [RULE_ASSUM_TAC(REWRITE_RULE[sub_completion_def]) THEN
-    ASM_MESON_TAC[pure_add_constraints_success];
+    ASM_SMT_TAC[pure_add_constraints_success];
     ALL_TAC] THEN
   SUBGOAL_THEN `(!k. k < N ==> t_walkstar s (Infer_Tuvar k) = t_walkstar s (EL k funs_ts)) /\
                 (!k. k < N ==> t_walkstar last_sub (Infer_Tuvar k) =
@@ -1777,7 +1777,7 @@ let INFER2AUX_dletrec = prove
     X_GEN_TAC `k:num` THEN DISCH_TAC THEN CAKE_REWRITE_TAC[] THEN CONJ_TAC THENL
      [UNDISCH_TAC `ALL (inf_set_tids_subset (pred_set_count n)) (funs_ts:infer_t list)` THEN
       ASM_SIMP_TAC[GSYM ALL_EL];
-      SUBGOAL_THEN `k < N` ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+      SUBGOAL_THEN `k < N` ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
       FIRST_X_ASSUM(fun th -> if is_forall(concl th) &&
          can (find_term ((=) `last_sub:(num,infer_t)fmap`)) (concl th) &&
          can (find_term ((=) `funs_ts:infer_t list`)) (concl th)
@@ -1797,12 +1797,12 @@ let INFER2AUX_dletrec = prove
   SUBGOAL_THEN `t_walkstar s (EL k (funs_ts:infer_t list)) = t_walkstar s (Infer_Tuvar k) /\
                 t_walkstar last_sub (EL k (funs_ts:infer_t list)) =
                 t_walkstar last_sub (Infer_Tuvar k)` (CONJUNCTS_THEN SUBST1_TAC) THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `check_t tvs {} (t_walkstar s (Infer_Tuvar k)) /\
                 check_t num_gen {} (t_walkstar last_sub (Infer_Tuvar k))` STRIP_ASSUME_TAC THENL
    [CONJ_TAC THEN MATCH_MP_TAC INFER2AUX_completion_closed THEN
     EXISTS_TAC `nu:num` THEN EXISTS_TAC `infer_st_subst st'` THEN
-    ASM_REWRITE_TAC[check_t_def; IN_COUNT] THEN ASM_MESON_TAC[LTE_TRANS];
+    ASM_REWRITE_TAC[check_t_def; IN_COUNT] THEN ASM_SMT_TAC[LTE_TRANS];
     ALL_TAC] THEN
   SUBGOAL_THEN `EL k (ts':infer_t list) = t_walkstar last_sub (Infer_Tuvar k)` ASSUME_TAC THENL
    [FIRST_X_ASSUM(fun th -> if concl th = `MAP (t_walkstar last_sub) uvars = ts'`
@@ -1818,7 +1818,7 @@ let INFER2AUX_dletrec = prove
     DISCH_THEN(MP_TAC o MATCH_MP tscheme_inst_to_approx) THEN
     SUBGOAL_THEN `t_walkstar last_sub (EL k (funs_ts:infer_t list)) =
                   t_walkstar last_sub (Infer_Tuvar k)` SUBST1_TAC THENL
-     [ASM_MESON_TAC[]; ALL_TAC] THEN
+     [ASM_SMT_TAC[]; ALL_TAC] THEN
     MP_TAC(SPECL [`t_walkstar last_sub (Infer_Tuvar k)`; `num_gen:num`]
       check_t_empty_unconvert_convert_id) THEN
     ASM_SIMP_TAC[];
@@ -1838,7 +1838,7 @@ let INFER2AUX_check_type_definition_ok = prove
 
 let INFER2AUX_tenv_ok_d = prove
  (`!n tenv d ids tenv'. type_d_canon n tenv d ids tenv' /\ tenv_ok tenv ==> tenv_ok tenv'`,
-  MESON_TAC[type_d_canon_tenv_ok]);;
+  SMT_TAC[type_d_canon_tenv_ok]);;
 
 let INFER2AUX_dtype = prove
  (CASE_TERM `!n type_identities tenv tdefs tenvT locs ienv st1.
@@ -1866,7 +1866,7 @@ let INFER2AUX_dtype = prove
     fst(dest_var(lhs(concl th))) = "type_identities")) THEN
   SUBGOAL_THEN `ienv_ok {} ienv /\ tenv_ok tenv /\ inf_env_inf_t ienv = type_env_t tenv`
     STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[envRel_env_rel_def; env_rel_sound_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[envRel_env_rel_def; env_rel_sound_def]; ALL_TAC] THEN
   W(fun (asl,w) ->
      let tenv' = rand(rator(lhand(snd(strip_exists w)))) in
      SUBGOAL_THEN (mk_comb(`tenv_ok`,tenv')) ASSUME_TAC THENL
@@ -1903,7 +1903,7 @@ let INFER2AUX_dtabbrev = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `ienv_ok {} ienv /\ tenv_ok tenv /\ inf_env_inf_t ienv = type_env_t tenv`
     STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[envRel_env_rel_def; env_rel_sound_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[envRel_env_rel_def; env_rel_sound_def]; ALL_TAC] THEN
   W(fun (asl,w) ->
      let tenv' = rand(rator(lhand(snd(strip_exists w)))) in
      SUBGOAL_THEN (mk_comb(`tenv_ok`,tenv')) ASSUME_TAC THENL
@@ -1935,7 +1935,7 @@ let INFER2AUX_dexn = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `ienv_ok {} ienv /\ tenv_ok tenv /\ inf_env_inf_t ienv = type_env_t tenv`
     STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[envRel_env_rel_def; env_rel_sound_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[envRel_env_rel_def; env_rel_sound_def]; ALL_TAC] THEN
   W(fun (asl,w) ->
      let tenv' = rand(rator(lhand(snd(strip_exists w)))) in
      SUBGOAL_THEN (mk_comb(`tenv_ok`,tenv')) ASSUME_TAC THENL
@@ -1995,26 +1995,26 @@ let infer_d_complete_canon = prove
                    envRel_env_rel tenv' ienv' /\
                    infer_st_next_id st2 = infer_st_next_id st1 + ids /\
                    infer_ds ienv ds st1 = (M_success ienv',st2))`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC type_d_canon_ind THEN REPEAT CONJ_TAC THENL
    [(* Let with generalisation *)
     REPEAT GEN_TAC THEN STRIP_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
-    MATCH_MP_TAC INFER2AUX_dlet_poly THEN ASM_MESON_TAC[];
+    MATCH_MP_TAC INFER2AUX_dlet_poly THEN ASM_SMT_TAC[];
     (* Let without generalisation *)
     REPEAT GEN_TAC THEN STRIP_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
-    MATCH_MP_TAC INFER2AUX_dlet_mono THEN ASM_MESON_TAC[];
+    MATCH_MP_TAC INFER2AUX_dlet_mono THEN ASM_SMT_TAC[];
     (* Letrec *)
     REPEAT GEN_TAC THEN STRIP_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
-    MATCH_MP_TAC INFER2AUX_dletrec THEN ASM_MESON_TAC[];
+    MATCH_MP_TAC INFER2AUX_dletrec THEN ASM_SMT_TAC[];
     (* Dtype *)
     REPEAT GEN_TAC THEN STRIP_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
-    MATCH_MP_TAC INFER2AUX_dtype THEN ASM_MESON_TAC[];
+    MATCH_MP_TAC INFER2AUX_dtype THEN ASM_SMT_TAC[];
     (* Dtabbrev *)
     REPEAT GEN_TAC THEN STRIP_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
-    MATCH_MP_TAC INFER2AUX_dtabbrev THEN ASM_MESON_TAC[];
+    MATCH_MP_TAC INFER2AUX_dtabbrev THEN ASM_SMT_TAC[];
     (* Dexn *)
     REPEAT GEN_TAC THEN STRIP_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
-    MATCH_MP_TAC INFER2AUX_dexn THEN ASM_MESON_TAC[];
+    MATCH_MP_TAC INFER2AUX_dexn THEN ASM_SMT_TAC[];
     (* Dmod *)
     REPEAT GEN_TAC THEN DISCH_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
     FIRST_X_ASSUM(MP_TAC o SPECL [`ienv:inf_env`; `st1:infer_st`]) THEN ASM_REWRITE_TAC[] THEN

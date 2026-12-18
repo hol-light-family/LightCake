@@ -176,9 +176,9 @@ let IL1AUX_ALT_FREE_MAP = prove
                                     ((n,c), db_vars_Shift (n + m) l))) fns`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[MAP; ALL; CONS_11] THEN
   SUBGOAL_THEN `?a b. h = (a:num,b:clos_exp)` STRIP_ASSUME_TAC THENL
-   [MESON_TAC[PAIR]; ALL_TAC] THEN
+   [SMT_TAC[PAIR]; ALL_TAC] THEN
   SUBGOAL_THEN `?c d. alt_free_sing b = (c,d)` STRIP_ASSUME_TAC THENL
-   [MESON_TAC[PAIR]; ALL_TAC] THEN
+   [SMT_TAC[PAIR]; ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
   DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC MP_TAC) THEN
   FIRST_X_ASSUM(fun th -> DISCH_THEN(MP_TAC o MATCH_MP th)) THEN
@@ -203,7 +203,7 @@ let alt_free_sing_eq = prove
                          `x1:clos_exp`] THEN
     DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "IH2") (LABEL_TAC "IH0")) THEN
     SUBGOAL_THEN `?c2 l2. alt_free_sing x1 = (c2,l2)` STRIP_ASSUME_TAC THENL
-     [MESON_TAC[PAIR]; ALL_TAC] THEN
+     [SMT_TAC[PAIR]; ALL_TAC] THEN
     REMOVE_THEN "IH2" (MP_TAC o SPECL [`c2:clos_exp`; `l2:db_var_set`;
                                        `LENGTH (fns:(num#clos_exp)list)`]) THEN
     ASM_REWRITE_TAC[] THEN
@@ -238,14 +238,14 @@ let alt_free_LENGTH_LEMMA = prove
 let alt_free_LENGTH = prove
  (`!xs ys l. alt_free xs = (ys,l) ==> LENGTH ys = LENGTH xs`,
   REPEAT STRIP_TAC THEN MP_TAC (SPEC `xs:clos_exp list` alt_free_LENGTH_LEMMA) THEN
-  ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN SMT_TAC[]);;
 
 let alt_free_SING = prove
  (`!x ys l. alt_free [x] = (ys,l) ==> ?y. ys = [y]`,
   REPEAT STRIP_TAC THEN IMP_RES_TAC alt_free_LENGTH THEN
   POP_ASSUM MP_TAC THEN SPEC_TAC(`ys:clos_exp list`,`ys:clos_exp list`) THEN
   LIST_INDUCT_TAC THEN REWRITE_TAC[LENGTH; NOT_SUC; SUC_INJ; LENGTH_EQ_NIL] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let LENGTH_FST_alt_free = prove
  (`!fns. LENGTH (FST (alt_free fns)) = LENGTH fns`,
@@ -421,7 +421,7 @@ let IL1AUX_SHIFT_MAP = prove
                 (n,x) -> (n, shift_sing x k (n + fns_len) new_i)) fns`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[MAP; ALL; CONS_11] THEN REPEAT GEN_TAC THEN
   SUBGOAL_THEN `?a b. h = (a:num,b:clos_exp)` STRIP_ASSUME_TAC THENL
-   [MESON_TAC[PAIR]; ALL_TAC] THEN
+   [SMT_TAC[PAIR]; ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN STRIP_TAC THEN
   ASM_REWRITE_TAC[HD] THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[]);;
 
@@ -475,7 +475,7 @@ let shift_SING = prove
                 shift_LENGTH_LEMMA) THEN
   SPEC_TAC (`clos_annotate_shift [x] m l i`,`ys:clos_exp list`) THEN
   LIST_INDUCT_TAC THEN REWRITE_TAC[LENGTH; NOT_SUC; SUC_INJ; LENGTH_EQ_NIL] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let shift_CONS = prove
  (`!x xs m l i.

@@ -116,7 +116,7 @@ let code_rel_imp = prove
       let nctxt = pan_to_crepProof_ctxt_fc (pan_to_crep_context_funcs ctxt)
                     (pan_to_crep_context_eids ctxt) vs shs ns in
       FLOOKUP t_code f = SOME (ns,pan_to_crep_compile nctxt prog))`,
-  REWRITE_TAC[pan_to_crepProof_code_rel_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[pan_to_crepProof_code_rel_def] THEN SMT_TAC[]);;
 
 let code_rel_empty_locals = prove
  (`pan_to_crepProof_code_rel (ctxt:(A)pan_to_crep_context)
@@ -124,7 +124,7 @@ let code_rel_empty_locals = prove
    ==> pan_to_crepProof_code_rel ctxt (pan_state_code (pan_empty_locals s))
          (crep_state_code (crep_empty_locals t))`,
   RW[pan_to_crepProof_code_rel_def; crep_empty_locals_def; pan_empty_locals_def] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let cexp_heads_eq = prove
  (`!es:(A list)list. cexp_heads es = cexp_heads_simp es`,
@@ -175,7 +175,7 @@ let compile_exp_val_rel = prove
   FIRST_X_ASSUM DRULE THEN STRIP_TAC THEN
   RFS[pan_to_crep_compile_exp_def] THEN RVEQ_TAC THEN
   RFS[lookup_locals_eq_map_vars] THEN RFS[opt_mmap_eq_some] THEN
-  ASM_MESON_TAC[LENGTH_MAP; length_flatten_eq_size_of_shape];
+  ASM_SMT_TAC[LENGTH_MAP; length_flatten_eq_size_of_shape];
   (* Var Global *)
   STRIP_TAC THEN FS[localised_exp_simps];
   (* RStruct *)
@@ -238,7 +238,7 @@ let compile_exp_val_rel = prove
   ASM_REWRITE_TAC[MAP_APPEND; LENGTH_MAP; LENGTH_APPEND] THEN DISCH_TAC THENL
   [ASM_SIMP_TAC[LENGTH_TAKE; LENGTH_MAP; ARITH_RULE `n <= n + m`; MAP_TAKE; MAP_APPEND;
                 TAKE_LENGTH_APPEND] THEN
-   MESON_TAC[TAKE_LENGTH_APPEND; LENGTH_MAP];
+   SMT_TAC[TAKE_LENGTH_APPEND; LENGTH_MAP];
    FIRST_X_ASSUM MATCH_MP_TAC THEN
    EXISTS_TAC `DROP (size_of_shape (shape_of (h:(A)pan_v))) (cexp':((A)crep_exp)list)` THEN
    ASM_REWRITE_TAC[] THEN
@@ -523,9 +523,9 @@ let mem_comp_field_lem = prove
   QINDUCT_ON "l" THEN REWRITE_TAC[comp_field_def; MEM] THEN
   REPEAT GEN_TAC THEN TRY (DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[] THEN NO_TAC) THEN
   DISCH_TAC THEN REPEAT GEN_TAC THEN COND_CASES_TAC THEN REWRITE_TAC[] THENL
-   [MESON_TAC[MEM_TAKE];
+   [SMT_TAC[MEM_TAKE];
     DISCH_THEN(fun th -> FIRST_X_ASSUM(DISJ_CASES_TAC o C MATCH_MP th)) THEN
-    ASM_MESON_TAC[MEM_DROP_IMP]]);;
+    ASM_SMT_TAC[MEM_DROP_IMP]]);;
 
 (* the case of panLang_Op and Panop: a variable of an argument's head    *)
 
@@ -561,7 +561,7 @@ let MEM_compile_exp_vmax = prove
   FS[pan_to_crep_compile_exp_def] THEN EVERY_CASE_TAC THEN
   GVS[var_cexp_def; MEM; MEM_MAP; MEM_FLAT] THEN RES_TAC THEN FS[] THENL
    [(* Var Local *)
-    RULE_ASSUM_TAC(REWRITE_RULE[pan_commonProps_ctxt_max_def]) THEN ASM_MESON_TAC[];
+    RULE_ASSUM_TAC(REWRITE_RULE[pan_commonProps_ctxt_max_def]) THEN ASM_SMT_TAC[];
     (* RField *)
     FIRST_ASSUM(DISJ_CASES_TAC o MATCH_MP mem_comp_field_lem) THEN GVS[var_cexp_def; MEM];
     (* Load *)
@@ -659,7 +659,7 @@ let locals_rel_lookup_ctxt = prove
         LENGTH ns = LENGTH (flatten v) /\
         OPT_MMAP (FLOOKUP lcl') ns = SOME (flatten v) /\
         is_wf_shape ([]:(mlstring#struct_info)list) (shape_of v)`,
-  RW[pan_to_crepProof_locals_rel_def] THEN ASM_MESON_TAC[opt_mmap_length_eq]);;
+  RW[pan_to_crepProof_locals_rel_def] THEN ASM_SMT_TAC[opt_mmap_length_eq]);;
 
 let eval_nested_assign_distinct_eq = prove
  (`!es ns (t:(A,B)crep_state) ev vs.
@@ -693,7 +693,7 @@ let eval_nested_assign_distinct_eq = prove
     REWRITE_TAC[MAP_EQ_f] THEN REPEAT STRIP_TAC THEN
     MATCH_MP_TAC update_locals_not_vars_eval_eq' THEN
     QPAT_X_ASSUM "~MEM a0 (FLAT _)" MP_TAC THEN
-    REWRITE_TAC[MEM_FLAT; MEM_MAP] THEN ASM_MESON_TAC[];
+    REWRITE_TAC[MEM_FLAT; MEM_MAP] THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   FIRST_X_ASSUM(fun ih -> MP_TAC(ISPECL [`a1:num list`;
     `crep_state_locals_fupd (combin_K (crep_state_locals t' |+ (a0,x0))) (t':(A,B)crep_state)`;
@@ -712,7 +712,7 @@ let PP2CAUX_res_var_foldl_commutes = prove
      FOLDL crep_res_var (crep_res_var l (n,FLOOKUP lc n)) (ZIP ns (MAP (FLOOKUP lc) ns))`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[MAP; ZIP; FOLDL; MEM; DE_MORGAN_THM] THEN
   REPEAT STRIP_TAC THEN ASM_SIMP_TAC[] THEN AP_THM_TAC THEN AP_TERM_TAC THEN
-  MATCH_MP_TAC res_var_commutes THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC res_var_commutes THEN ASM_SMT_TAC[]);;
 
 let eval_nested_decs_seq_res_var_eq = prove
  (CASE_TERM `!es ns (t:(A,B)crep_state) ev (p:(A)crep_prog).
@@ -753,7 +753,7 @@ let eval_nested_decs_seq_res_var_eq = prove
     REWRITE_TAC[MAP_EQ_f] THEN REPEAT STRIP_TAC THEN
     MATCH_MP_TAC update_locals_not_vars_eval_eq' THEN
     QPAT_X_ASSUM "~MEM a0 (FLAT _)" MP_TAC THEN
-    REWRITE_TAC[MEM_FLAT; MEM_MAP] THEN ASM_MESON_TAC[];
+    REWRITE_TAC[MEM_FLAT; MEM_MAP] THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   FIRST_X_ASSUM(fun ih -> MP_TAC(ISPECL [`a1:num list`;
     `crep_state_locals_fupd (combin_K (crep_state_locals t |+ (a0,x0))) (t:(A,B)crep_state)`;
@@ -766,7 +766,7 @@ let eval_nested_decs_seq_res_var_eq = prove
   SUBGOAL_THEN `MAP (FLOOKUP (crep_state_locals t |+ (a0,x0))) a1 =
                 MAP (FLOOKUP (crep_state_locals (t:(A,B)crep_state))) a1` SUBST1_TAC THENL
    [REWRITE_TAC[MAP_EQ_f; FLOOKUP_UPDATE] THEN REPEAT STRIP_TAC THEN
-    COND_CASES_TAC THEN ASM_MESON_TAC[];
+    COND_CASES_TAC THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   SIMP[PP2CAUX_res_var_foldl_commutes]);;
 
@@ -788,7 +788,7 @@ let mem_comp_field = prove
   REWRITE_TAC[MAP; NOT_CONS_NIL; CONS_11; LENGTH] THEN STRIP_TAC THEN RVEQ_TAC THEN
   POP_ASSUM MP_TAC THEN POP_ASSUM MP_TAC THEN COND_CASES_TAC THEN
   REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN RVEQ_TAC THENL
-   [MESON_TAC[MEM_TAKE]; ALL_TAC] THEN
+   [SMT_TAC[MEM_TAKE]; ALL_TAC] THEN
   DISCH_TAC THEN MATCH_MP_TAC MEM_DROP_IMP THEN
   EXISTS_TAC `size_of_shape (shape_of (v:(A)pan_v))` THEN
   FIRST_X_ASSUM MATCH_MP_TAC THEN
@@ -854,7 +854,7 @@ let PP2CAUX_locals_rel_agree = prove
   MAP_EVERY EXISTS_TAC [`ns:num list`; `vs:((A)word_lab)list`] THEN
   ASM_REWRITE_TAC[] THEN
   QPAT_X_ASSUM "OPT_MMAP (FLOOKUP tl) ns = SOME vs" (SUBST1_TAC o SYM) THEN
-  MATCH_MP_TAC OPT_MMAP_CONG THEN REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC OPT_MMAP_CONG THEN REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 (* assigning a source variable its new value: the target variables of its *)
 (* context entry get the flattened value                                   *)
@@ -878,7 +878,7 @@ let PP2CAUX_locals_rel_update = prove
   QPAT_X_ASSUM "pan_to_crepProof_locals_rel _ _ _"
     (STRIP_ASSUME_TAC o REWRITE_RULE[pan_to_crepProof_locals_rel_def]) THEN
   SUBGOAL_THEN `ALL_DISTINCT (ns':num list)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[all_distinct_flookup_all_distinct]; ALL_TAC] THEN
+   [ASM_SMT_TAC[all_distinct_flookup_all_distinct]; ALL_TAC] THEN
   ASM_REWRITE_TAC[pan_to_crepProof_locals_rel_def; FLOOKUP_UPDATE] THEN
   MAP_EVERY X_GEN_TAC [`vname:mlstring`; `v':(A)pan_v`] THEN
   COND_CASES_TAC THENL
@@ -893,7 +893,7 @@ let PP2CAUX_locals_rel_update = prove
       STRIP_ASSUME_TAC)) THEN
     MAP_EVERY EXISTS_TAC [`ms:num list`; `vs:((A)word_lab)list`] THEN ASM_REWRITE_TAC[] THEN
     SUBGOAL_THEN `distinct_lists (ns':num list) ms` ASSUME_TAC THENL
-     [ASM_MESON_TAC[no_overlap_flookup_distinct]; ALL_TAC] THEN
+     [ASM_SMT_TAC[no_overlap_flookup_distinct]; ALL_TAC] THEN
     QPAT_X_ASSUM "OPT_MMAP (FLOOKUP tl) ms = SOME vs" (SUBST1_TAC o SYM) THEN
     MATCH_MP_TAC opt_mmap_disj_zip_flookup THEN CONJ_TAC THEN FIRST_ASSUM ACCEPT_TAC]);;
 
@@ -939,7 +939,7 @@ let PP2CAUX_pc_Assign = prove
     compile_exp_val_rel) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
   SUBGOAL_THEN `LENGTH (ns:num list) = LENGTH (p0:((A)crep_exp)list)` ASSUME_TAC THENL
-   [ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[length_flatten_eq_size_of_shape]; ALL_TAC] THEN
+   [ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[length_flatten_eq_size_of_shape]; ALL_TAC] THEN
   REWRITE_TAC[pan_to_crep_compile_def] THEN
   QPAT_ASSUM "pan_to_crep_compile_exp ctxt src = _" SUBST1_TAC THEN
   QPAT_ASSUM "FLOOKUP (pan_to_crep_context_vars ctxt) v = _" SUBST1_TAC THEN
@@ -948,7 +948,7 @@ let PP2CAUX_pc_Assign = prove
   COND_CASES_TAC THENL
    [(* the assigned variables do not occur in the expressions *)
     SUBGOAL_THEN `ALL_DISTINCT (ns:num list)` ASSUME_TAC THENL
-     [ASM_MESON_TAC[all_distinct_flookup_all_distinct; pan_to_crepProof_locals_rel_def];
+     [ASM_SMT_TAC[all_distinct_flookup_all_distinct; pan_to_crepProof_locals_rel_def];
       ALL_TAC] THEN
     MP_TAC(ISPECL [`p0:((A)crep_exp)list`; `ns:num list`; `t:(A,B)crep_state`;
                    `flatten (ev:(A)pan_v)`; `flatten (w:(A)pan_v)`]
@@ -973,11 +973,11 @@ let PP2CAUX_pc_Assign = prove
     QPAT_ASSUM "pan_to_crepProof_locals_rel _ _ _"
       (STRIP_ASSUME_TAC o REWRITE_RULE[pan_to_crepProof_locals_rel_def]) THEN
     SUBGOAL_THEN `ALL_DISTINCT (ns:num list)` ASSUME_TAC THENL
-     [ASM_MESON_TAC[all_distinct_flookup_all_distinct]; ALL_TAC] THEN
+     [ASM_SMT_TAC[all_distinct_flookup_all_distinct]; ALL_TAC] THEN
     SUBGOAL_THEN
       `!n. MEM n (ns:num list) ==> n <= pan_to_crep_context_vmax (ctxt:(A)pan_to_crep_context)`
       ASSUME_TAC THENL
-     [RULE_ASSUM_TAC(REWRITE_RULE[pan_commonProps_ctxt_max_def]) THEN ASM_MESON_TAC[];
+     [RULE_ASSUM_TAC(REWRITE_RULE[pan_commonProps_ctxt_max_def]) THEN ASM_SMT_TAC[];
       ALL_TAC] THEN
     SUBGOAL_THEN `distinct_lists temps (FLAT (MAP var_cexp (p0:((A)crep_exp)list)))`
       ASSUME_TAC THENL
@@ -999,7 +999,7 @@ let PP2CAUX_pc_Assign = prove
     SUBGOAL_THEN `LENGTH (flatten (ev:(A)pan_v)) = LENGTH (p0:((A)crep_exp)list)` ASSUME_TAC THENL
      [QPAT_ASSUM "MAP (crep_eval t) p0 = _"
         (MP_TAC o AP_TERM `LENGTH:(((A)word_lab)option)list->num`) THEN
-      REWRITE_TAC[LENGTH_MAP] THEN MESON_TAC[];
+      REWRITE_TAC[LENGTH_MAP] THEN SMT_TAC[];
       ALL_TAC] THEN
     MP_TAC(ISPECL [`p0:((A)crep_exp)list`; `temps:num list`; `t:(A,B)crep_state`;
                    `flatten (ev:(A)pan_v)`;
@@ -1046,7 +1046,7 @@ let PP2CAUX_pc_Assign = prove
       STRIP_TAC THEN MATCH_MP_TAC PP2CAUX_flookup_temps THEN REWRITE_TAC[LENGTH_MAP] THEN
       CONJ_TAC THENL [ALL_TAC; ASM_REWRITE_TAC[]] THEN
       SUBGOAL_THEN `n <= pan_to_crep_context_vmax (ctxt:(A)pan_to_crep_context)` MP_TAC THENL
-       [RULE_ASSUM_TAC(REWRITE_RULE[pan_commonProps_ctxt_max_def]) THEN ASM_MESON_TAC[];
+       [RULE_ASSUM_TAC(REWRITE_RULE[pan_commonProps_ctxt_max_def]) THEN ASM_SMT_TAC[];
         ALL_TAC] THEN
       EXPAND_TAC "temps" THEN REWRITE_TAC[MEM_GENLIST] THEN ARITH_TAC]]);;
 
@@ -1068,7 +1068,7 @@ let eval_map_comp_exp_flat_eq = prove
                  `SND (pan_to_crep_compile_exp (ctxt:(A)pan_to_crep_context) (h:(A)panLang_exp))`]
     compile_exp_val_rel) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
-  AP_TERM_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]);;
+  AP_TERM_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]);;
 
 let eval_map_var_cexp_present_ctxt = prove
  (`!es vs (s:(A,B)pan_state) (t:(A,B)crep_state) ctxt.
@@ -1083,7 +1083,7 @@ let eval_map_var_cexp_present_ctxt = prove
                         MEM n ns`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN GEN_TAC THEN
   REWRITE_TAC[MEM_FLAT; MEM_MAP] THEN STRIP_TAC THEN RVEQ_TAC THEN
-  MATCH_MP_TAC PP2CAUX_compile_exp_vars THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC PP2CAUX_compile_exp_vars THEN ASM_SMT_TAC[]);;
 
 let pan_primop_crep_primop = prove
  (`!pop (vs:((A)pan_v)list) value.
@@ -1142,17 +1142,17 @@ let PP2CAUX_pc_Primitive = prove
   QPAT_ASSUM "pan_to_crepProof_locals_rel _ _ _"
     (STRIP_ASSUME_TAC o REWRITE_RULE[pan_to_crepProof_locals_rel_def]) THEN
   SUBGOAL_THEN `ALL_DISTINCT (ns:num list)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[all_distinct_flookup_all_distinct]; ALL_TAC] THEN
+   [ASM_SMT_TAC[all_distinct_flookup_all_distinct]; ALL_TAC] THEN
   SUBGOAL_THEN
     `!n. MEM n (ns:num list) ==> n <= pan_to_crep_context_vmax (ctxt:(A)pan_to_crep_context)`
     ASSUME_TAC THENL
-   [RULE_ASSUM_TAC(REWRITE_RULE[pan_commonProps_ctxt_max_def]) THEN ASM_MESON_TAC[];
+   [RULE_ASSUM_TAC(REWRITE_RULE[pan_commonProps_ctxt_max_def]) THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `distinct_lists temps (FLAT (MAP var_cexp (ces:((A)crep_exp)list)))`
     ASSUME_TAC THENL
    [EXPAND_TAC "temps" THEN MATCH_MP_TAC PP2CAUX_genlist_distinct_max THEN
     EXPAND_TAC "ces" THEN REWRITE_TAC[MEM_FLAT; MEM_MAP] THEN REPEAT STRIP_TAC THEN RVEQ_TAC THEN
-    MATCH_MP_TAC MEM_compile_exp_vmax THEN ASM_MESON_TAC[];
+    MATCH_MP_TAC MEM_compile_exp_vmax THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `ALL_DISTINCT (temps:num list) /\ LENGTH temps = LENGTH (ces:((A)crep_exp)list)`
     STRIP_ASSUME_TAC THENL
@@ -1167,13 +1167,13 @@ let PP2CAUX_pc_Primitive = prove
     ASSUME_TAC THENL
    [QPAT_ASSUM "MAP (crep_eval t) ces = _"
       (MP_TAC o AP_TERM `LENGTH:(((A)word_lab)option)list->num`) THEN
-    REWRITE_TAC[LENGTH_MAP] THEN MESON_TAC[];
+    REWRITE_TAC[LENGTH_MAP] THEN SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `LENGTH (ns:num list) = LENGTH (flatten (value:(A)pan_v))` ASSUME_TAC THENL
    [ASM_REWRITE_TAC[] THEN
     MP_TAC(ISPEC `oldv:(A)pan_v` length_flatten_eq_size_of_shape) THEN
     MP_TAC(ISPEC `value:(A)pan_v` length_flatten_eq_size_of_shape) THEN
-    ASM_REWRITE_TAC[] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[] THEN SMT_TAC[];
     ALL_TAC] THEN
   MP_TAC(ISPECL [`ces:((A)crep_exp)list`; `temps:num list`; `t:(A,B)crep_state`;
                  `FLAT (MAP flatten (vs:((A)pan_v)list))`;
@@ -1237,7 +1237,7 @@ let PP2CAUX_pc_Primitive = prove
     STRIP_TAC THEN MATCH_MP_TAC PP2CAUX_flookup_temps THEN REWRITE_TAC[LENGTH_MAP] THEN
     CONJ_TAC THENL [ALL_TAC; ASM_REWRITE_TAC[]] THEN
     SUBGOAL_THEN `n <= pan_to_crep_context_vmax (ctxt:(A)pan_to_crep_context)` MP_TAC THENL
-     [RULE_ASSUM_TAC(REWRITE_RULE[pan_commonProps_ctxt_max_def]) THEN ASM_MESON_TAC[];
+     [RULE_ASSUM_TAC(REWRITE_RULE[pan_commonProps_ctxt_max_def]) THEN ASM_SMT_TAC[];
       ALL_TAC] THEN
     EXPAND_TAC "temps" THEN REWRITE_TAC[MEM_GENLIST] THEN ARITH_TAC]);;
 
@@ -1272,7 +1272,7 @@ let PP2CAUX_ctxt_max_dec = prove
    [DISCH_THEN(CONJUNCTS_THEN2 (K ALL_TAC) (SUBST1_TAC o SYM)) THEN
     REWRITE_TAC[MEM_GENLIST] THEN ARITH_TAC;
     REPEAT DISCH_TAC THEN MATCH_MP_TAC(ARITH_RULE `x <= m ==> x <= m + n`) THEN
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 let PP2CAUX_dec_ctxt_not_mem = prove
  (`!(fm:(B,C#num list)fmap) m x v sh n.
@@ -1282,7 +1282,7 @@ let PP2CAUX_dec_ctxt_not_mem = prove
   REWRITE_TAC[FLOOKUP_UPDATE] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   REPEAT GEN_TAC THEN COND_CASES_TAC THEN REWRITE_TAC[option_INJ; PAIR_EQ] THENL
    [DISCH_THEN(SUBST1_TAC o SYM o CONJUNCT2) THEN ASM_SIMP_TAC[PP2CAUX_not_mem_temps];
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 (* strip the variables and antecedents of a goal, not its negation *)
 
@@ -1338,7 +1338,7 @@ let PP2CAUX_NMC_TAC2 : tactic =
        ASM_REWRITE_TAC[LENGTH_MAP; LENGTH_LIST_OF_SEQ] THEN NO_TAC);;
 
 let PP2CAUX_NMC_FIN_TAC : tactic =
-  TRY (MESON_TAC[] THEN NO_TAC) THEN
+  TRY (SMT_TAC[] THEN NO_TAC) THEN
   TRY (MATCH_MP_TAC PP2CAUX_exp_hdl_afv THEN REPEAT GEN_TAC THEN
        FIRST_ASSUM MATCH_ACCEPT_TAC THEN NO_TAC) THEN
   TRY (RES_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[MEM; DE_MORGAN_THM]) THEN
@@ -1393,20 +1393,20 @@ let rewritten_context_unassigned = prove
    [MAP_EVERY X_GEN_TAC [`v':mlstring`; `sh'':shape`; `ns':num list`] THEN
     COND_CASES_TAC THEN REWRITE_TAC[option_INJ; PAIR_EQ] THENL
      [DISCH_THEN(SUBST1_TAC o SYM o CONJUNCT2) THEN
-      RULE_ASSUM_TAC(REWRITE_RULE[distinct_lists_def; EVERY_MEM]) THEN ASM_MESON_TAC[];
+      RULE_ASSUM_TAC(REWRITE_RULE[distinct_lists_def; EVERY_MEM]) THEN ASM_SMT_TAC[];
       DISCH_TAC THEN
       SUBGOAL_THEN `distinct_lists (ns:num list) ns'` MP_TAC THENL
-       [ASM_MESON_TAC[no_overlap_flookup_distinct];
-        REWRITE_TAC[distinct_lists_def; EVERY_MEM] THEN ASM_MESON_TAC[]]];
+       [ASM_SMT_TAC[no_overlap_flookup_distinct];
+        REWRITE_TAC[distinct_lists_def; EVERY_MEM] THEN ASM_SMT_TAC[]]];
     MATCH_MP_TAC(ARITH_RULE `x <= m ==> x <= m + n`) THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[pan_commonProps_ctxt_max_def]) THEN ASM_MESON_TAC[]]);;
+    RULE_ASSUM_TAC(REWRITE_RULE[pan_commonProps_ctxt_max_def]) THEN ASM_SMT_TAC[]]);;
 
 let ctxt_max_el_leq = prove
  (`pan_commonProps_ctxt_max (pan_to_crep_context_vmax (ctxt:(A)pan_to_crep_context))
      (pan_to_crep_context_vars ctxt) /\
    FLOOKUP (pan_to_crep_context_vars ctxt) v = SOME (sh,ns) /\
    n < LENGTH ns ==> EL n ns <= pan_to_crep_context_vmax ctxt`,
-  REWRITE_TAC[pan_commonProps_ctxt_max_def] THEN MESON_TAC[EL_MEM; MEM_EL]);;
+  REWRITE_TAC[pan_commonProps_ctxt_max_def] THEN SMT_TAC[EL_MEM; MEM_EL]);;
 
 (* code_rel looks at the functions and exceptions of the context only *)
 
@@ -1426,12 +1426,12 @@ let PP2CAUX_no_overlap_update = prove
   STRIP_TAC THEN CONJ_TAC THENL
    [REPEAT GEN_TAC THEN COND_CASES_TAC THEN REWRITE_TAC[option_INJ; PAIR_EQ] THEN
     STRIP_TAC THEN RVEQ_TAC THEN ASM_REWRITE_TAC[] THEN
-    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[];
+    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   REPEAT GEN_TAC THEN REPEAT COND_CASES_TAC THEN REWRITE_TAC[option_INJ; PAIR_EQ] THEN
   STRIP_TAC THEN RVEQ_TAC THEN ASM_REWRITE_TAC[] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[distinct_lists_eq_disjoint]) THEN
-  RES_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[DISJOINT_SYM]) THEN ASM_MESON_TAC[]);;
+  RES_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[DISJOINT_SYM]) THEN ASM_SMT_TAC[]);;
 
 (* declaring a source variable with a value: the context gets the next     *)
 (* free target variables, holding the flattened value                      *)
@@ -1471,7 +1471,7 @@ let PP2CAUX_locals_rel_dec = prove
                            SOME (sh,ns) ==> distinct_lists (nvars:num list) ns` ASSUME_TAC THENL
    [REPEAT STRIP_TAC THEN REWRITE_TAC[distinct_lists_def; EVERY_MEM] THEN
     RULE_ASSUM_TAC(REWRITE_RULE[pan_commonProps_ctxt_max_def]) THEN
-    ASM_MESON_TAC[ARITH_RULE `~(m < k /\ k <= m)`];
+    ASM_SMT_TAC[ARITH_RULE `~(m < k /\ k <= m)`];
     ALL_TAC] THEN
   REPEAT CONJ_TAC THENL
    [MATCH_MP_TAC PP2CAUX_no_overlap_update THEN ASM_REWRITE_TAC[];
@@ -1520,7 +1520,7 @@ let PP2CAUX_locals_rel_res_var = prove
       STRIP_ASSUME_TAC)) THEN
     MAP_EVERY EXISTS_TAC [`ms:num list`; `vs:((A)word_lab)list`] THEN ASM_REWRITE_TAC[] THEN
     QPAT_X_ASSUM "OPT_MMAP (FLOOKUP tl0) ms = SOME vs" (SUBST1_TAC o SYM) THEN
-    MATCH_MP_TAC OPT_MMAP_CONG THEN REWRITE_TAC[] THEN ASM_MESON_TAC[];
+    MATCH_MP_TAC OPT_MMAP_CONG THEN REWRITE_TAC[] THEN ASM_SMT_TAC[];
     DISCH_TAC THEN
     FIRST_X_ASSUM(MP_TAC o C MATCH_MP (ASSUME `FLOOKUP (sl:(mlstring,(A)pan_v)fmap) vname = SOME v'`)) THEN
     ASM_REWRITE_TAC[FLOOKUP_UPDATE]]);;
@@ -1634,10 +1634,10 @@ let PP2CAUX_pc_Dec = prove
       ASM_REWRITE_TAC[] THEN
       MAP_EVERY X_GEN_TAC [`sh':shape`; `ns:num list`; `k:num`] THEN STRIP_TAC THEN
       SUBGOAL_THEN `k <= pan_to_crep_context_vmax (ctxt:(A)pan_to_crep_context)` ASSUME_TAC THENL
-       [RULE_ASSUM_TAC(REWRITE_RULE[pan_commonProps_ctxt_max_def]) THEN ASM_MESON_TAC[];
+       [RULE_ASSUM_TAC(REWRITE_RULE[pan_commonProps_ctxt_max_def]) THEN ASM_SMT_TAC[];
         ALL_TAC] THEN
       SUBGOAL_THEN `~MEM (k:num) nvars` ASSUME_TAC THENL
-       [ASM_MESON_TAC[ARITH_RULE `~(m < k /\ k <= m)`]; ALL_TAC] THEN
+       [ASM_SMT_TAC[ARITH_RULE `~(m < k /\ k <= m)`]; ALL_TAC] THEN
       TRANS_TAC EQ_TRANS
         `FLOOKUP (crep_state_locals (t:(A,B)crep_state) |++ ZIP nvars (flatten (value:(A)pan_v)))
            k` THEN
@@ -1658,7 +1658,7 @@ let PP2CAUX_pc_Dec = prove
             (MP_TAC o SPECL [`v:mlstring`; `sh':shape`; `ns:num list`] o CONJUNCT2 o
              REWRITE_RULE[pan_commonProps_ctxt_max_def]) THEN
           ASM_REWRITE_TAC[] THEN DISCH_THEN(MP_TAC o SPEC `y:num`) THEN ASM_REWRITE_TAC[] THEN
-          MATCH_MP_TAC(ARITH_RULE `m < y ==> ~(y <= m)`) THEN ASM_MESON_TAC[];
+          MATCH_MP_TAC(ARITH_RULE `m < y ==> ~(y <= m)`) THEN ASM_SMT_TAC[];
           REWRITE_TAC[distinct_lists_def; EVERY_MEM] THEN
           DISCH_THEN(MP_TAC o SPEC `k:num`) THEN ASM_REWRITE_TAC[] THEN DISCH_TAC THEN
           MP_TAC(ISPECL
@@ -1668,15 +1668,15 @@ let PP2CAUX_pc_Dec = prove
                 (t:(A,B)crep_state)`;
              `res1:((A)crep_result)option`; `t1:(A,B)crep_state`; `k:num`; `0`]
             crep_unassigned_vars_evaluate_same) THEN
-          ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+          ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
           REWRITE_TAC[crep_state_INFO.ri_accfupds; K_THM]];
         MATCH_MP_TAC flookup_fupdate_zip_not_mem THEN CONJ_TAC THEN FIRST_ASSUM ACCEPT_TAC];
       MAP_EVERY X_GEN_TAC [`vn:mlstring`; `shn:shape`; `nsn:num list`; `n:num`] THEN
       STRIP_TAC THEN
       MATCH_MP_TAC flookup_res_var_distinct_zip_eq THEN REWRITE_TAC[LENGTH_MAP] THEN
       SUBGOAL_THEN `n <= pan_to_crep_context_vmax (ctxt:(A)pan_to_crep_context)` MP_TAC THENL
-       [RULE_ASSUM_TAC(REWRITE_RULE[pan_commonProps_ctxt_max_def]) THEN ASM_MESON_TAC[];
-        ASM_MESON_TAC[ARITH_RULE `~(m < k /\ k <= m)`]]];
+       [RULE_ASSUM_TAC(REWRITE_RULE[pan_commonProps_ctxt_max_def]) THEN ASM_SMT_TAC[];
+        ASM_SMT_TAC[ARITH_RULE `~(m < k /\ k <= m)`]]];
     ALL_TAC] THEN
   SUBGOAL_THEN `pan_to_crep_context_eids (nctxt:(A)pan_to_crep_context) =
                 pan_to_crep_context_eids (ctxt:(A)pan_to_crep_context)` ASSUME_TAC THENL
@@ -1754,7 +1754,7 @@ let PP2CAUX_pc_Store = prove
         ASM_REWRITE_TAC[MEM];
         MAP_EVERY EXISTS_TAC [`src:(A)panLang_exp`; `y:(A)crep_exp`] THEN
         ASM_REWRITE_TAC[]];
-      ASM_MESON_TAC[ARITH_RULE `~(m < k /\ k <= m)`]];
+      ASM_SMT_TAC[ARITH_RULE `~(m < k /\ k <= m)`]];
     ALL_TAC] THEN
   MP_TAC(ISPECL [`CONS (x0:(A)crep_exp) p0`;
                  `CONS (pan_to_crep_context_vmax (ctxt:(A)pan_to_crep_context) + 1) temps`;
@@ -1907,7 +1907,7 @@ let PP2CAUX_SHL_RET_TAC =
               crep_state_INFO.ri_accfupds; K_THM; pan_to_crepProof_state_rel_def] THEN
   ASM_REWRITE_TAC[] THEN MATCH_MP_TAC PP2CAUX_locals_rel_update_word THEN
   ASM_REWRITE_TAC[injectivity "option"; injectivity "pan_v"; injectivity "word_lab"] THEN
-  MESON_TAC[];;
+  SMT_TAC[];;
 
 let PP2CAUX_SHL_FIN_TAC =
   STRIP_TAC THEN RVEQ_TAC THEN PP2CAUX_EXISTS_EQ_TAC THEN
@@ -2037,7 +2037,7 @@ let PP2CAUX_cexp_heads_mem = prove
   EXISTS_TAC `x:B` THEN ASM_REWRITE_TAC[] THEN
   SUBGOAL_THEN `~(FST ((g:B->(A)list#C) x) = [])` MP_TAC THENL
    [RULE_ASSUM_TAC(REWRITE_RULE[MAP_MAP_o]) THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[MEM_MAP; o_THM]) THEN ASM_MESON_TAC[];
+    RULE_ASSUM_TAC(REWRITE_RULE[MEM_MAP; o_THM]) THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   SPEC_TAC(`FST ((g:B->(A)list#C) x)`,`l:(A)list`) THEN
   LIST_INDUCT_TAC THEN REWRITE_TAC[HD; MEM]);;
@@ -2047,12 +2047,12 @@ let PP2CAUX_NLG_OP_TAC =
                     (A)panLang_exp->((A)crep_exp)list#shape`;
                  `es:((A)panLang_exp)list`; `a:((A)crep_exp)list`; `x:(A)crep_exp`]
          PP2CAUX_cexp_heads_mem) THEN
-  ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[];;
+  ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[];;
 
 let PP2CAUX_NLG_LOAD_TAC =
   FIRST_X_ASSUM(MP_TAC o MATCH_MP load_glob_not_mem_load o REWRITE_RULE[] o
                 SPECL [`a0:(A)crep_exp`; `ad:5 word`]) THEN
-  REWRITE_TAC[MEM_FLAT; MEM_MAP] THEN ASM_MESON_TAC[];;
+  REWRITE_TAC[MEM_FLAT; MEM_MAP] THEN ASM_SMT_TAC[];;
 
 let PP2CAUX_NLG_FIELD_TAC =
   FIRST_X_ASSUM(DISJ_CASES_TAC o MATCH_MP mem_comp_field_lem) THEN
@@ -2078,7 +2078,7 @@ let compile_exp_not_mem_load_glob = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN REWRITE_TAC[MEM_FLAT; MEM_MAP; NOT_EXISTS_THM] THEN
   MP_TAC(ISPECL [`ct:(A)pan_to_crep_context`; `e:(A)panLang_exp`]
     PP2CAUX_compile_exp_no_load_glob) THEN
-  ASM_REWRITE_TAC[] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[] THEN SMT_TAC[]);;
 
 (* HOL4: Resume pc_compile_correct[Return] *)
 
@@ -2449,7 +2449,7 @@ let local_rel_gt_vmax_preserved = prove
   STRIP_TAC THEN MAP_EVERY EXISTS_TAC [`ns:num list`; `vs:((A)word_lab)list`] THEN
   ASM_REWRITE_TAC[] THEN MATCH_MP_TAC opt_mmap_flookup_update THEN ASM_REWRITE_TAC[] THEN
   DISCH_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[pan_commonProps_ctxt_max_def]) THEN
-  ASM_MESON_TAC[ARITH_RULE `~(m < n /\ n <= m)`]);;
+  ASM_SMT_TAC[ARITH_RULE `~(m < n /\ n <= m)`]);;
 
 let local_rel_le_zip_update_preserved = prove
  (`!ct (l:(mlstring,(A)pan_v)fmap) (l':(num,(A)word_lab)fmap) x v sh ns v'.
@@ -2513,7 +2513,7 @@ let opt_mmap_eval_is_wf_shape_v = prove
   MAP_EVERY X_GEN_TAC [`k:mlstring`; `w:(A)pan_v`] THEN DISCH_TAC THEN
   REWRITE_TAC[case_def "prod"] THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`k:mlstring`; `w:(A)pan_v`]) THEN ASM_REWRITE_TAC[] THEN
-  MESON_TAC[is_wf_shape_v_nil]);;
+  SMT_TAC[is_wf_shape_v_nil]);;
 
 let locals_rel_wf_shape = prove
  (`pan_to_crepProof_locals_rel (ctxt:(B)pan_to_crep_context)
@@ -2522,7 +2522,7 @@ let locals_rel_wf_shape = prove
    is_wf_shape_v ([]:(mlstring#struct_info)list) v`,
   REWRITE_TAC[pan_to_crepProof_locals_rel_def] THEN STRIP_TAC THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`nm:mlstring`; `v:(A)pan_v`]) THEN ASM_REWRITE_TAC[] THEN
-  MESON_TAC[is_wf_shape_v_nil]);;
+  SMT_TAC[is_wf_shape_v_nil]);;
 
 (* the antecedents of the with_shape lemmas from the call's assumptions   *)
 
@@ -2658,7 +2658,7 @@ let pan_to_crepProof_call_preserve_state_code_locals_rel = prove
        TRY (FIRST_ASSUM ACCEPT_TAC) THEN FIRST_ASSUM(ACCEPT_TAC o SYM);
        DISCH_THEN SUBST1_TAC THEN ASM_SIMP_TAC[EL_MAP]]);
     ALL_TAC] THEN
-  CONJ_TAC THENL [ALL_TAC; ASM_MESON_TAC[is_wf_shape_v_nil]] THEN
+  CONJ_TAC THENL [ALL_TAC; ASM_SMT_TAC[is_wf_shape_v_nil]] THEN
   (SUBGOAL_THEN `LENGTH (EL n (with_shape (MAP SND (vshs:(mlstring#shape)list)) (ns:num list))) =
                  LENGTH (flatten (v:(A)pan_v))` ASSUME_TAC THENL
     [MATCH_MP_TAC list_rel_flatten_with_shape_length THEN
@@ -2685,7 +2685,7 @@ let no_overlap_wrap_rt_some_all_distinct = prove
  (`pan_commonProps_no_overlap (fm:(K,shape#(A)list)fmap) /\
    wrap_rt (FLOOKUP fm r) = SOME (vsh,ns) ==> ALL_DISTINCT ns`,
   REWRITE_TAC[pan_commonProps_no_overlap_def] THEN STRIP_TAC THEN
-  FIRST_X_ASSUM(ASSUME_TAC o MATCH_MP PP2CAUX_wrap_rt_some) THEN ASM_MESON_TAC[]);;
+  FIRST_X_ASSUM(ASSUME_TAC o MATCH_MP PP2CAUX_wrap_rt_some) THEN ASM_SMT_TAC[]);;
 
 let is_wf_shape_nil_length_flatten = prove
  (`is_wf_shape ([]:(mlstring#struct_info)list) (shape_of (v:(A)pan_v)) /\
@@ -2745,7 +2745,7 @@ let evaluate_shape_invariant_ret_inst = prove
                     `ss:(mlstring#struct_info)list`; `s:(A,FFI)pan_state`]
                     PP2CAUX_locals_rel_wf_shape_fevery)) THEN
   ASM_REWRITE_TAC[TAKE] THEN DISCH_TAC THEN ASM_REWRITE_TAC[] THEN
-  QCASES_ON "v" THEN REWRITE_TAC[case_def "option"; case_def "pan_result"] THEN MESON_TAC[]);;
+  QCASES_ON "v" THEN REWRITE_TAC[case_def "option"; case_def "pan_result"] THEN SMT_TAC[]);;
 
 (* HOL4 [local] *)
 
@@ -2778,7 +2778,7 @@ let evaluate_shape_invariant_ret_inst2 = prove
                  `pan_state_locals_fupd (combin_K newlocals) (pan_dec_clock (s:(A,FFI)pan_state))`;
                  `SOME (v:(A)pan_result)`; `s':(A,FFI)pan_state`] evaluate_is_wf_shape_invariant) THEN
   ASM_REWRITE_TAC[pan_dec_clock_def; pan_state_INFO.ri_accfupds; K_THM; FEVERY_FEMPTY] THEN
-  QCASES_ON "v" THEN REWRITE_TAC[case_def "option"; case_def "pan_result"] THEN MESON_TAC[]);;
+  QCASES_ON "v" THEN REWRITE_TAC[case_def "option"; case_def "pan_result"] THEN SMT_TAC[]);;
 
 let pan_to_crepProof_evaluate_replicate_const = prove
  (`!n (s:(A,B)crep_state).
@@ -2822,7 +2822,7 @@ let opt_mmap_eval_distinct_lists_not_affect = prove
      OPT_MMAP (crep_eval (crep_state_locals_fupd
                             (combin_K (crep_state_locals s |++ ZIP vs nvals)) s)) es = SOME ws`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[OPT_MMAP_def; MAP; FLAT] THEN REPEAT GEN_TAC THENL
-   [MESON_TAC[]; ALL_TAC] THEN
+   [SMT_TAC[]; ALL_TAC] THEN
   REWRITE_TAC[OPTION_BIND_EQUALS_OPTION] THEN STRIP_TAC THEN
   FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP distinct_lists_append_right_elim) THEN
   EXISTS_TAC `x:(A)word_lab` THEN CONJ_TAC THENL
@@ -2841,7 +2841,7 @@ let genlist_vmax_distinct_lists_compiled_exps = prove
   STRIP_TAC THEN REWRITE_TAC[NOT_EXISTS_THM] THEN
   REPEAT STRIP_TAC THEN RVEQ_TAC THEN
   SUBGOAL_THEN `k <= pan_to_crep_context_vmax (ctxt:(B)pan_to_crep_context)` MP_TAC THENL
-   [MATCH_MP_TAC MEM_compile_exp_vmax THEN ASM_MESON_TAC[]; ASM_ARITH_TAC]);;
+   [MATCH_MP_TAC MEM_compile_exp_vmax THEN ASM_SMT_TAC[]; ASM_ARITH_TAC]);;
 
 (* the common part of the Call cases: the callee is found on both sides,  *)
 (* its arguments agree and the relations hold for the callee's states      *)
@@ -2919,12 +2919,12 @@ let PP2CAUX_locals_rel_gt_vmax_zip = prove
      pan_to_crepProof_locals_rel ct l (l' |++ ZIP rts vals)`,
   LIST_INDUCT_TAC THEN REPEAT GEN_TAC THENL
    [NAMED_CASES_ON "vals" ["";"v vs"] THEN
-    REWRITE_TAC[LENGTH; NOT_SUC; ZIP; FUPDATE_LIST_THM] THEN MESON_TAC[];
+    REWRITE_TAC[LENGTH; NOT_SUC; ZIP; FUPDATE_LIST_THM] THEN SMT_TAC[];
     NAMED_CASES_ON "vals" ["";"v vs"] THEN
     REWRITE_TAC[LENGTH; NOT_SUC; SUC_INJ; ZIP; FUPDATE_LIST_THM; MEM] THEN
     STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
     CONJ_TAC THENL
-     [MATCH_MP_TAC local_rel_gt_vmax_preserved THEN ASM_MESON_TAC[]; ASM_MESON_TAC[]]]);;
+     [MATCH_MP_TAC local_rel_gt_vmax_preserved THEN ASM_SMT_TAC[]; ASM_SMT_TAC[]]]);;
 
 (* declaring temporaries initialised to 0 around a program *)
 
@@ -3176,17 +3176,17 @@ let PP2CAUX_valid_local = prove
   REWRITE_TAC[is_valid_value_simps] THEN
   QCASES_ON "FLOOKUP (pan_state_locals (s:(A,FFI)pan_state)) v" THEN
   REWRITE_TAC[case_def "option"; distinctness "option"; injectivity "option"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let PP2CAUX_excp_rel_none = prove
  (`excp_rel (ceids:(B,C)fmap) (seids:(B,D)fmap) /\ FLOOKUP ceids e = NONE ==>
    FLOOKUP seids e = NONE`,
-  REWRITE_TAC[excp_rel_def; flookup_thm] THEN MESON_TAC[]);;
+  REWRITE_TAC[excp_rel_def; flookup_thm] THEN SMT_TAC[]);;
 
 let PP2CAUX_excp_rel_inj = prove
  (`excp_rel (ceids:(B,C)fmap) (seids:(B,D)fmap) /\
    FLOOKUP ceids e = SOME n /\ FLOOKUP ceids e' = SOME n' /\ ~(e = e') ==> ~(n = n')`,
-  REWRITE_TAC[excp_rel_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[excp_rel_def] THEN SMT_TAC[]);;
 
 (* the pan result of a call with a return variable *)
 
@@ -3298,7 +3298,7 @@ let PP2CAUX_exp_hdl_eval = prove
   REWRITE_TAC[crep_state_INFO.ri_accfupds; K_THM; WORD_ADD_0; VAL_WORD_0; ADD_CLAUSES] THEN
   (ASM_CASES_TAC `size_of_shape (shape_of (exn:(A)pan_v)) = 0` THENL
     [SUBGOAL_THEN `ns:num list = []` SUBST_ALL_TAC THENL
-      [ASM_MESON_TAC[LENGTH_EQ_NIL]; ALL_TAC] THEN
+      [ASM_SMT_TAC[LENGTH_EQ_NIL]; ALL_TAC] THEN
      SUBGOAL_THEN `flatten (exn:(A)pan_v) = []` SUBST1_TAC THENL
       [REWRITE_TAC[GSYM LENGTH_EQ_NIL] THEN
        MP_TAC(ISPEC `exn:(A)pan_v` length_flatten_eq_size_of_shape) THEN
@@ -3409,7 +3409,7 @@ let PP2CAUX_EXN_HDL_TAC : tactic =
         `slc (vshs:(mlstring#shape)list) (args:((A)pan_v)list)`; `eid:mlstring`;
         `h2:(A)panLang_prog`; `h1:mlstring`; `exn:(A)pan_v`; `st:(A,B)pan_state`] o
       check (fun th -> is_forall(concl th) && length(fst(strip_forall(concl th))) = 9)) THEN
-    (ANTS_TAC THENL [ASM_REWRITE_TAC[PP2CAUX_valid_local] THEN ASM_MESON_TAC[]; ALL_TAC]) THEN
+    (ANTS_TAC THENL [ASM_REWRITE_TAC[PP2CAUX_valid_local] THEN ASM_SMT_TAC[]; ALL_TAC]) THEN
     DISCH_THEN(MP_TAC o SPECL [`res:((A)pan_result)option`; `s1:(A,B)pan_state`;
       `crep_state_locals_fupd (combin_K (crep_state_locals (t:(A,B)crep_state) |++
           ZIP nse (flatten (exn:(A)pan_v)))) (t1:(A,B)crep_state)`;
@@ -3550,7 +3550,7 @@ let PP2CAUX_RETN_TAC : tactic =
                   `crep_state_locals (t:(A,B)crep_state)`,`t_locs:(num,(A)word_lab)fmap`;
                   `shape_of (retv:(A)pan_v)`,`rsh:shape`]
        (INST_TYPE [`:B`,`:FFI`; `:A`,`:B`] evaluate_shape_invariant_ret_inst2)) THEN
-     ASM_REWRITE_TAC[case_def "pan_result"] THEN MESON_TAC[is_wf_shape_v_nil];
+     ASM_REWRITE_TAC[case_def "pan_result"] THEN SMT_TAC[is_wf_shape_v_nil];
      ALL_TAC]) THEN
   (SUBGOAL_THEN `LENGTH (flatten (retv:(A)pan_v)) = LENGTH (rts:num list)` SUBST1_TAC THENL
     [MP_TAC(ISPEC `retv:(A)pan_v` length_flatten_eq_size_of_shape) THEN ASM_REWRITE_TAC[] THEN
@@ -3671,7 +3671,7 @@ let PP2CAUX_locals_rel_res_var_temps = prove
    [ASM_REWRITE_TAC[distinct_lists_def; GSYM ALL_MEM] THEN
     X_GEN_TAC `k:num` THEN DISCH_TAC THEN DISCH_TAC THEN
     RULE_ASSUM_TAC(REWRITE_RULE[pan_commonProps_ctxt_max_def]) THEN
-    ASM_MESON_TAC[ARITH_RULE `~(m < k /\ k <= m)`];
+    ASM_SMT_TAC[ARITH_RULE `~(m < k /\ k <= m)`];
     DISCH_TAC THEN ONCE_REWRITE_TAC[opt_mmap_eq_some] THEN ASM_REWRITE_TAC[] THEN
     ASM_REWRITE_TAC[GSYM opt_mmap_eq_some]]);;
 
@@ -3748,7 +3748,7 @@ let PP2CAUX_pc_Call_retnone = prove
      DISCH_THEN(K ALL_TAC) THEN
      QPAT_X_ASSUM "pan_lookup_code _ _ _ = _" (MP_TAC o REWRITE_RULE[pan_lookup_code_def]) THEN
      GVS(option_case_eq :: COND_CASE_EQ :: all_case_eqs()) THEN STRIP_TAC THEN
-     ASM_MESON_TAC[];
+     ASM_SMT_TAC[];
      ALL_TAC]) THEN
   FIRST_ASSUM(MP_TAC o MATCH_MP code_rel_imp o
     check (fun th -> try fst(dest_const(fst(strip_comb(concl th)))) = "pan_to_crepProof_code_rel"
@@ -3803,7 +3803,7 @@ let PP2CAUX_pc_Call_retnone = prove
          opt_mmap_some_eq_zip_flookup) THEN
        ASM_REWRITE_TAC[LENGTH_REPLICATE] THEN DISCH_THEN SUBST1_TAC THEN
        REWRITE_TAC[distinctness "option"];
-       ASM_REWRITE_TAC[injectivity "option"; PAIR_EQ] THEN MESON_TAC[]];
+       ASM_REWRITE_TAC[injectivity "option"; PAIR_EQ] THEN SMT_TAC[]];
      ALL_TAC]) THEN
   FIRST_ASSUM(fun th -> if is_eq(concl th) && rand(concl th) = `q:((A)crep_result)option,r:(A,B)crep_state`
     then REWRITE_TAC[th] else NO_TAC) THEN
@@ -3839,7 +3839,7 @@ let PP2CAUX_pc_Call = prove
 let not_none_then_some = prove
  (`~((x:A option) = NONE) <=> ?a. x = SOME a`,
   QCASES_ON "x:A option" THEN
-  REWRITE_TAC[distinctness "option"; injectivity "option"] THEN MESON_TAC[]);;
+  REWRITE_TAC[distinctness "option"; injectivity "option"] THEN SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* HOL4 pan_to_crepProofScript.sml lines 4054-4554 without the Call cases:   *)
@@ -3864,7 +3864,7 @@ let MAP_SOME_MEM_lemma = prove
    [FIRST_X_ASSUM(SUBST1_TAC o SYM o check (is_eq o concl)) THEN
     REWRITE_TAC[MEM_MAP; MEM_FLAT] THEN EXISTS_TAC `z:A` THEN REWRITE_TAC[] THEN
     EXISTS_TAC `zs:A list` THEN ASM_REWRITE_TAC[];
-    REWRITE_TAC[MEM_MAP] THEN MESON_TAC[]]);;
+    REWRITE_TAC[MEM_MAP] THEN SMT_TAC[]]);;
 
 let update_locals_not_vars_eval_mmap = prove
  (`(!n e. MEM e es /\ MEM n (var_cexp e) ==> ~(n = x)) ==>
@@ -3873,19 +3873,19 @@ let update_locals_not_vars_eval_mmap = prove
    OPT_MMAP (crep_eval t) es`,
   DISCH_TAC THEN MATCH_MP_TAC OPT_MMAP_CONG THEN REWRITE_TAC[] THEN
   X_GEN_TAC `e:(A)crep_exp` THEN DISCH_TAC THEN
-  MATCH_MP_TAC update_locals_not_vars_eval_eq' THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC update_locals_not_vars_eval_eq' THEN ASM_SMT_TAC[]);;
 
 let res_var_commutes' = prove
  (`~(n = h) ==>
    crep_res_var (crep_res_var (lc:(K,V)fmap) (h,v)) (n,v') =
    crep_res_var (crep_res_var lc (n,v')) (h,v)`,
   REWRITE_TAC[fmap_eq_flookup; flookup_res_var_thm] THEN DISCH_TAC THEN
-  X_GEN_TAC `k:K` THEN REPEAT COND_CASES_TAC THEN ASM_MESON_TAC[]);;
+  X_GEN_TAC `k:K` THEN REPEAT COND_CASES_TAC THEN ASM_SMT_TAC[]);;
 
 let EL_load_globals = prove
  (`!n m (w:5 word). n < m ==>
      EL n (load_globals w m:((A)crep_exp)list) = LoadGlob (word_add w (word n))`,
-  MESON_TAC[el_load_globals_elem]);;
+  SMT_TAC[el_load_globals_elem]);;
 
 (* HOL4's statement binds w vacuously *)
 
@@ -3922,7 +3922,7 @@ let opt_mmap_eval_distinct_lists_not_affect' = prove
   MATCH_MP_TAC eval_distinct_lists_not_affect THEN
   ASM_REWRITE_TAC[] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[distinct_lists_def; GSYM ALL_MEM; MEM_FLAT; MEM_MAP]) THEN
-  REWRITE_TAC[distinct_lists_def; GSYM ALL_MEM] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[distinct_lists_def; GSYM ALL_MEM] THEN ASM_SMT_TAC[]);;
 
 let evaluate_nested_decs_load_globals = prove
  (CASE_TERM `globals_lookup (s:(A,B)crep_state) (rv:(A)pan_v) = SOME rvs /\
@@ -3968,7 +3968,7 @@ let PP2CAUX_A_no_overlap_update = prove
               IN_DISJOINT; IN_SET_OF_LIST] THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN CONJ_TAC THENL
    [MAP_EVERY X_GEN_TAC [`k1:K`; `a1:B`; `l1:num list`] THEN
-    COND_CASES_TAC THEN ASM_REWRITE_TAC[injectivity "option"; PAIR_EQ] THEN ASM_MESON_TAC[];
+    COND_CASES_TAC THEN ASM_REWRITE_TAC[injectivity "option"; PAIR_EQ] THEN ASM_SMT_TAC[];
     MAP_EVERY X_GEN_TAC [`k1:K`; `k2:K`; `a1:B`; `a2:B`; `l1:num list`; `l2:num list`] THEN
     ASM_CASES_TAC `k1:K = x` THEN ASM_CASES_TAC `k2:K = x` THEN
     ASM_REWRITE_TAC[injectivity "option"; PAIR_EQ] THEN
@@ -4015,8 +4015,8 @@ let locals_rel_extend_new_var = prove
   REPEAT CONJ_TAC THENL
    [MATCH_MP_TAC PP2CAUX_A_no_overlap_update THEN
     EXISTS_TAC `pan_to_crep_context_vmax (ct:(B)pan_to_crep_context)` THEN
-    ASM_MESON_TAC[];
-    MATCH_MP_TAC PP2CAUX_A_ctxt_max_update THEN ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
+    MATCH_MP_TAC PP2CAUX_A_ctxt_max_update THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   MAP_EVERY X_GEN_TAC [`vname:mlstring`; `w:(A)pan_v`] THEN
   REWRITE_TAC[FLOOKUP_UPDATE] THEN
@@ -4075,7 +4075,7 @@ let PP2CAUX_A_nvars_comm = prove
 
 let PP2CAUX_A_all_distinct_seq_I = prove
  (`!n. ALL_DISTINCT (list_of_seq I n)`,
-  REWRITE_TAC[ALL_DISTINCT_GENLIST; I_THM] THEN MESON_TAC[]);;
+  REWRITE_TAC[ALL_DISTINCT_GENLIST; I_THM] THEN SMT_TAC[]);;
 
 let PP2CAUX_A_HAS_CONST (c:string) (tm:term) : bool =
   can (find_term (fun t -> is_const t && fst(dest_const t) = c)) tm;;
@@ -4632,7 +4632,7 @@ let PP2CAUX_A_EXTCALL_TAC : tactic =
                         (APPEND (var_cexp (x0''':(A)crep_exp)) [])))` THEN
   ABBREV_TAC `n = ITLIST MAX (vl:num list) 0` THEN
   (SUBGOAL_THEN `!k. MEM k (vl:num list) ==> k <= n` ASSUME_TAC THENL
-    [EXPAND_TAC "n" THEN REWRITE_TAC[FOLDR_MAX_0_MAX_LIST] THEN MESON_TAC[MAX_LIST_PROPERTY];
+    [EXPAND_TAC "n" THEN REWRITE_TAC[FOLDR_MAX_0_MAX_LIST] THEN SMT_TAC[MAX_LIST_PROPERTY];
      ALL_TAC]) THEN
   (SUBGOAL_THEN
     `crep_Dec (n + 1) (x0:(A)crep_exp) (crep_Dec (n + 2) (x0':(A)crep_exp)
@@ -4955,7 +4955,7 @@ let mk_ctxt_imp_locals_rel = prove
 let PP2CAUX_B_all_distinct_crep_vars = prove
  (`!params:(B#shape)list. ALL_DISTINCT (crep_vars params)`,
   REWRITE_TAC[crep_vars_def; LET_DEF; LET_END_DEF; ALL_DISTINCT_GENLIST; I_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let PP2CAUX_B_params_compile_inl_prog = prove
  (`!(inl_fs:(mlstring,num list # (A)crep_prog)fmap) (l:(mlstring#B#(A)crep_prog)list)
@@ -5087,7 +5087,7 @@ let PP2CAUX_B_sem_eq = prove
       `FST (crep_evaluate (crep_Call NONE start [],
                            crep_state_clock_fupd (combin_K k) (t:(B,FFI)crep_state)))`;
       `outcome:outcome`] THEN
-    ASM_REWRITE_TAC[PAIR] THEN ASM_MESON_TAC[]]);;
+    ASM_REWRITE_TAC[PAIR] THEN ASM_SMT_TAC[]]);;
 
 let state_rel_imp_semantics_to_crep = prove
  (`!(s:(A,FFI)pan_state) (t:(A,FFI)crep_state) (pan_code:((A)decl)list) start.
@@ -5185,7 +5185,7 @@ let state_rel_imp_semantics_to_crep = prove
                                pan_state_clock_fupd (combin_K k) (s:(A,FFI)pan_state)))`,
            `rp:((A)pan_result)option`) THEN
   GEN_TAC THEN QCASES_ON "rp" THEN REWRITE_TAC[case_def "option"] THEN
-  TRY(QCASES_ON "a") THEN REWRITE_TAC[case_def "pan_result"] THEN MESON_TAC[]);;
+  TRY(QCASES_ON "a") THEN REWRITE_TAC[case_def "pan_result"] THEN SMT_TAC[]);;
 
 (* HOL4 [local] *)
 
@@ -5193,7 +5193,7 @@ let decs_stcnames_lemma = prove
  (`ALL (\d. is_function d \/ is_exn_decl d) (code:((A)decl)list) ==>
    decs_stcnames ctxt code = SOME ctxt`,
   DISCH_TAC THEN MATCH_MP_TAC decs_stcnames_only_functions THEN
-  POP_ASSUM MP_TAC THEN MATCH_MP_TAC MONO_ALL THEN REWRITE_TAC[] THEN MESON_TAC[]);;
+  POP_ASSUM MP_TAC THEN MATCH_MP_TAC MONO_ALL THEN REWRITE_TAC[] THEN SMT_TAC[]);;
 
 (* the code of the program after evaluate_decls *)
 
@@ -5243,7 +5243,7 @@ let PP2CAUX_B_crep_sem_has_start = prove
   REWRITE_TAC[NOT_EXISTS_THM] THEN DISCH_TAC THEN
   SUBGOAL_THEN `FLOOKUP (crep_state_code (t:(A,FFI)crep_state)) start = NONE` ASSUME_TAC THENL
    [MP_TAC(ISPEC `FLOOKUP (crep_state_code (t:(A,FFI)crep_state)) start` (cases "option")) THEN
-    STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[PAIR];
+    STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[PAIR];
     ALL_TAC] THEN
   REWRITE_TAC[crep_semantics_def; LET_DEF; LET_END_DEF] THEN
   COND_CASES_TAC THEN REWRITE_TAC[] THEN

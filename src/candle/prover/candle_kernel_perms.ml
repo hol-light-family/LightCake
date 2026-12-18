@@ -1635,7 +1635,7 @@ let evaluate_kernel_perms_lemma = prove
      LENGTH (state_refs s') = LENGTH (state_refs s) /\
      state_ffi s' = state_ffi s /\
      state_eval_state s' = state_eval_state s`,
-  MESON_TAC[evaluate_perms_ok_exp]);;
+  SMT_TAC[evaluate_perms_ok_exp]);;
 
 (* HOL4: evaluate_kernel_perms_lemma |> Q.SPEC `kernel_perms`                 *)
 (*         |> SIMP_RULE (srw_ss()) [kernel_perms_def]                          *)

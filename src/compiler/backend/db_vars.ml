@@ -122,14 +122,14 @@ let lookup_db_to_set_Shift = prove
 let MEM_vars_to_list = prove
  (`MEM n (vars_to_list d) <=> has_var n d`,
   REWRITE_TAC[vars_to_list_def; MEM_MAP; EXISTS_PAIR_THM; MEM_toAList] THEN
-  REWRITE_TAC[lookup_db_to_set] THEN MESON_TAC[one]);;
+  REWRITE_TAC[lookup_db_to_set] THEN SMT_TAC[one]);;
 
 (* HOL4: local *)
 let has_var_FOLDL_Union = prove
  (`!vs n s. has_var n (FOLDL (\s1 v. db_vars_Union (db_vars_Var v) s1) s vs) <=>
             MEM n vs \/ has_var n s`,
   LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[FOLDL; MEM; has_var_def] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let MEM_vars_from_list = prove
  (`!vs n. has_var n (vars_from_list vs) <=> MEM n vs`,

@@ -73,7 +73,7 @@ let _ = translate HD;;
 let hd_side_def = update_precondition (prove
  (`!xs:A list. hd_side xs <=> ~(xs = [])`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[tr_fetch "hd_side_def"; NOT_CONS_NIL] THEN
-  MESON_TAC[]));;
+  SMT_TAC[]));;
 
 let _ = translate TL;;
 
@@ -121,7 +121,7 @@ let MAP_ind = prove
        !f xs. P f xs`,
   GEN_TAC THEN DISCH_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN
   FIRST_X_ASSUM MATCH_MP_TAC THEN REWRITE_TAC[NOT_CONS_NIL; CONS_11] THEN
-  REPEAT STRIP_TAC THEN ASM_MESON_TAC[]);;
+  REPEAT STRIP_TAC THEN ASM_SMT_TAC[]);;
 
 (* HOL4 add_preferred_thy "-": the translator finds MAP_ind above *)
 add_ind_thm "MAP" MAP_ind;;
@@ -185,7 +185,7 @@ let GENLIST_GENLIST_AUX = prove
    ASSUME_TAC THENL
    [INDUCT_TAC THEN ASM_REWRITE_TAC[GENLIST_AUX; APPEND]; ALL_TAC] THEN
   INDUCT_TAC THEN REWRITE_TAC[list_of_seq; GENLIST_AUX] THEN
-  ONCE_REWRITE_TAC[MESON[APPEND] `CONS (x:A) [] = APPEND [] [x]`] THEN
+  ONCE_REWRITE_TAC[SMT[APPEND] `CONS (x:A) [] = APPEND [] [x]`] THEN
   ASM_REWRITE_TAC[GSYM APPEND_ASSOC; APPEND]);;
 
 ml_prog_update ml_prog_open_local_block;;
@@ -219,7 +219,7 @@ let ZIP_ind = prove
        !v1 v2. P v1 v2`,
   GEN_TAC THEN DISCH_TAC THEN LIST_INDUCT_TAC THEN GEN_TAC THEN
   FIRST_X_ASSUM MATCH_MP_TAC THEN REWRITE_TAC[NOT_CONS_NIL; CONS_11] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let ZIP_eq = CONJUNCT2 ZIP_def;;
 
@@ -247,7 +247,7 @@ let UNZIP_ind = prove
        !v. P v`,
   GEN_TAC THEN DISCH_TAC THEN LIST_INDUCT_TAC THEN
   FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[NOT_CONS_NIL; CONS_11] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 add_ind_thm "UNZIP" UNZIP_ind;;
 
@@ -280,7 +280,7 @@ let last_side_def = update_precondition (prove
  (`!xs:A list. last_side xs <=> ~(xs = [])`,
   LIST_INDUCT_TAC THEN ONCE_REWRITE_TAC [tr_fetch "last_side_def"] THEN
   REWRITE_TAC[ml_CONTAINER_def; NOT_CONS_NIL; GSYM NOT_CONS_NIL; CONS_11] THEN
-  ASM_MESON_TAC[]));;
+  ASM_SMT_TAC[]));;
 
 let nth_side_def = update_precondition (prove
  (`!n xs:A list. nth_side xs n <=> n < LENGTH xs`,
@@ -289,7 +289,7 @@ let nth_side_def = update_precondition (prove
   REWRITE_TAC[ml_CONTAINER_def; LENGTH; LT_SUC; LT_0; NOT_SUC; NOT_CONS_NIL;
               GSYM NOT_CONS_NIL; TL; tr_fetch "tl_side_def"; CONS_11; SUC_SUB1;
               SUC_INJ; LT_REFL; LT; ARITH_RULE `1 <= SUC x`] THEN
-  ASM_MESON_TAC[]));;
+  ASM_SMT_TAC[]));;
 
 let LUPDATE_ind = prove
  (`!P. (!(e:A) (n:num). P e n ([]:A list)) /\
@@ -297,7 +297,7 @@ let LUPDATE_ind = prove
        !e n xs. P e n xs`,
   GEN_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `!(xs:A list) (e:A) (n:num). P e n xs` (fun th -> REWRITE_TAC[th]) THEN
-  LIST_INDUCT_TAC THEN ASM_MESON_TAC[]);;
+  LIST_INDUCT_TAC THEN ASM_SMT_TAC[]);;
 
 let LUPDATE_eq = prove
  (CASE_TERM
@@ -345,7 +345,7 @@ let _ = update_precondition mergesortn_tail_ind;;
 
 let mergesortn_tail_side = prove
  (`!w x y (z:A list). mergesortn_tail_side w x y z`,
-  SUBGOAL_THEN `!y w x (z:A list). mergesortn_tail_side w x y z` (fun th -> MESON_TAC[th]) THEN
+  SUBGOAL_THEN `!y w x (z:A list). mergesortn_tail_side w x y z` (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC num_WF THEN X_GEN_TAC `y:num` THEN DISCH_TAC THEN REPEAT GEN_TAC THEN
   ONCE_REWRITE_TAC[tr_fetch "mergesortn_tail_side_def"] THEN X_GEN_TAC `x1:num` THEN
   DISCH_THEN SUBST_ALL_TAC THEN REPEAT DISCH_TAC THEN REWRITE_TAC[DIV2_def] THEN
@@ -408,7 +408,7 @@ let FMAP_EQ_ALIST_UPDATE = prove
    ListProg_FMAP_EQ_ALIST (f |+ (x,y)) (AUPDATE l (x,y))`,
   REWRITE_TAC[ListProg_FMAP_EQ_ALIST_def; AUPDATE_def; ALOOKUP_def; FUN_EQ_THM;
               FLOOKUP_UPDATE] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let Eval_FUPDATE = add_user_proved_v_thm (MATCH_MP (prove
  (`!v. ((LIST_TYPE (PAIR_TYPE a b) -->
@@ -420,7 +420,7 @@ let Eval_FUPDATE = add_user_proved_v_thm (MATCH_MP (prove
   MP_TAC (prove
    (`!(f:(A,B)fmap) l p. ListProg_FMAP_EQ_ALIST f l ==>
                         ListProg_FMAP_EQ_ALIST (f |+ p) (AUPDATE l p)`,
-    REWRITE_TAC[FORALL_PAIR_THM] THEN MESON_TAC[FMAP_EQ_ALIST_UPDATE])) THEN
+    REWRITE_TAC[FORALL_PAIR_THM] THEN SMT_TAC[FMAP_EQ_ALIST_UPDATE])) THEN
   MESON_TAC[])) AUPDATE_eval);;
 
 let NIL_eval = hol2deep `[]:(A#B)list`;;
@@ -455,7 +455,7 @@ let AEVERY_AUX_THM = prove
   REPEAT GEN_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
   EQ_TAC THEN REPEAT STRIP_TAC THEN
   REPEAT (FIRST_X_ASSUM (MP_TAC o check (is_cond o lhs o concl))) THEN
-  ASM_MESON_TAC[injectivity "option"]);;
+  ASM_SMT_TAC[injectivity "option"]);;
 
 let AEVERY_THM = prove
  (`AEVERY (P:A#B->bool) l <=> !x y. (ALOOKUP l x = SOME y) ==> P (x,y)`,
@@ -465,7 +465,7 @@ let AEVERY_EQ_FEVERY = prove
  (`ListProg_FMAP_EQ_ALIST (f:(A,B)fmap) l ==> (AEVERY P l <=> FEVERY P f)`,
   REWRITE_TAC[ListProg_FMAP_EQ_ALIST_def; FEVERY_DEF; AEVERY_THM] THEN
   DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[FLOOKUP_DEF] THEN
-  MESON_TAC[injectivity "option"; distinctness "option"]);;
+  SMT_TAC[injectivity "option"; distinctness "option"]);;
 
 let Eval_FEVERY = add_user_proved_v_thm (MATCH_MP (prove
  (`!v. (((PAIR_TYPE (a:A->v->bool) (b:B->v->bool) --> ml_BOOL) -->
@@ -501,7 +501,7 @@ let FMAP_EQ_ALIST_o_f = prove
  (`ListProg_FMAP_EQ_ALIST (m:(A,B)fmap) l ==>
    ListProg_FMAP_EQ_ALIST ((x:B->C) o_f m) (AMAP x l)`,
   REWRITE_TAC[ListProg_FMAP_EQ_ALIST_def; FUN_EQ_THM; ALOOKUP_AMAP; FLOOKUP_o_f] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let ListProg_Eval_o_f = add_user_proved_v_thm (MATCH_MP (prove
  (`!v. (((b --> c) --> LIST_TYPE (PAIR_TYPE (a:A->v->bool) (b:B->v->bool)) -->
@@ -531,7 +531,7 @@ let Eval_FUNION = add_user_proved_v_thm (MATCH_MP (prove
        ListProg_FMAP_EQ_ALIST (FUNION f1 f2) (APPEND l1 l2)`,
     REWRITE_TAC[ListProg_FMAP_EQ_ALIST_def; FUN_EQ_THM; ALOOKUP_APPEND;
                 FLOOKUP_FUNION] THEN
-    MESON_TAC[])) THEN
+    SMT_TAC[])) THEN
   MESON_TAC[])) append_eval);;
 
 next_ml_names := ["delete"];;
@@ -545,14 +545,14 @@ let ALOOKUP_ADEL = prove
   LIST_INDUCT_TAC THEN REWRITE_TAC[ALOOKUP_def; ADEL_def; COND_ID] THEN
   PAIR_CASES_ON `h:A#B` THEN REPEAT GEN_TAC THEN
   REWRITE_TAC[ALOOKUP_def; ADEL_def] THEN
-  REPEAT COND_CASES_TAC THEN ASM_REWRITE_TAC[ALOOKUP_def] THEN ASM_MESON_TAC[]);;
+  REPEAT COND_CASES_TAC THEN ASM_REWRITE_TAC[ALOOKUP_def] THEN ASM_SMT_TAC[]);;
 
 let FMAP_EQ_ALIST_ADEL = prove
  (`!x l. ListProg_FMAP_EQ_ALIST (x:(A,B)fmap) l ==>
          ListProg_FMAP_EQ_ALIST (x \\ a) (ADEL l a)`,
   REWRITE_TAC[ListProg_FMAP_EQ_ALIST_def; FUN_EQ_THM; ALOOKUP_ADEL;
               DOMSUB_FLOOKUP_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let ListProg_Eval_fmap_domsub = add_user_proved_v_thm (MATCH_MP (prove
  (`!v. ((LIST_TYPE (PAIR_TYPE a b) --> a -->

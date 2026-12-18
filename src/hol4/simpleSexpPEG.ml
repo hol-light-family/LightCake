@@ -82,7 +82,7 @@ let simpleSexpPEG_peg_eval_choicel_NIL = prove
               UNWIND_THM2; GSYM CONJ_ASSOC] THEN
   REWRITE_TAC[peg_eval_empty; UNWIND_THM1; UNWIND_THM2; isSuccess_def;
               isFailure_def] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4: peg0_choicel *)
 

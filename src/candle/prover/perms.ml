@@ -186,7 +186,7 @@ let perms_ok_env_UNION = prove
 let perms_ok_env_BIGUNION = prove
  (`!ps xs env. perms_ok_env ps (UNIONS xs) env <=>
      !x. x IN xs ==> perms_ok_env ps x env`,
-  REWRITE_TAC[perms_ok_env_def; IN_UNIONS] THEN MESON_TAC[]);;
+  REWRITE_TAC[perms_ok_env_def; IN_UNIONS] THEN SMT_TAC[]);;
 
 let perms_ok_bind_exn_v = prove
  (`!ps. perms_ok ps bind_exn_v`,
@@ -253,7 +253,7 @@ let perms_ok_env_extend_dec_env = prove
      perms_ok_env ps fvs env1 /\ perms_ok_env ps fvs env ==>
      perms_ok_env ps fvs (extend_dec_env env1 env)`,
   RW[perms_ok_env_def; extend_dec_env_def] THEN
-  FS[nsLookup_nsAppend_some] THEN ASM_MESON_TAC[]);;
+  FS[nsLookup_nsAppend_some] THEN ASM_SMT_TAC[]);;
 
 let EVERY_perms_ok_env_BIGUNION = prove
  (`!ps (P:A->(modN,varN)id->bool) env xs.
@@ -324,7 +324,7 @@ let PERMSAUX_store_lookup = prove
      !n x. store_lookup n refs = SOME x /\ RefMention n IN ps ==> perms_ok_ref ps x`,
   REWRITE_TAC[store_lookup_def] THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
   REPEAT GEN_TAC THEN COND_CASES_TAC THEN
-  REWRITE_TAC[option_INJ; option_DISTINCT] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[option_INJ; option_DISTINCT] THEN ASM_SMT_TAC[]);;
 
 let PERMSAUX_EL_SUB_SING = prove
  (`!n m (x:A). ~(n < m) /\ n < m + 1 ==> EL (n - m) [x] = x`,
@@ -333,11 +333,11 @@ let PERMSAUX_EL_SUB_SING = prove
 
 let PERMSAUX_ALL_EL = prove
  (`!(P:A->bool) l k. ALL P l /\ k < LENGTH l ==> P (EL k l)`,
-  MESON_TAC[ALL_EL]);;
+  SMT_TAC[ALL_EL]);;
 
 let PERMSAUX_ALL_LUPDATE = prove
  (`!(P:A->bool) x n l. P x /\ ALL P l ==> ALL P (LUPDATE x n l)`,
-  MESON_TAC[IMP_EVERY_LUPDATE]);;
+  SMT_TAC[IMP_EVERY_LUPDATE]);;
 
 let PERMSAUX_SPLIT_TAC =
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -424,7 +424,7 @@ let PERMSAUX_nsLookup_build_rec_env = prove
               PERMSAUX_ALOOKUP_rec] THEN
   CASES_ON `x:(modN,varN)id` THEN
   SIMP[injectivity "id"; distinctness "id"] THEN
-  RW[] THEN MESON_TAC[]);;
+  RW[] THEN SMT_TAC[]);;
 
 let PERMSAUX_IN_UNIONS_rec = prove
  (CASE_TERM
@@ -465,7 +465,7 @@ let perms_ok_do_opapp = prove
       ASSUME_TAC THENL
      [STRIP_TAC THEN FIRST_X_ASSUM (MATCH_MP_TAC o REWRITE_RULE[perms_ok_env_def]) THEN
       EXISTS_TAC `x:(modN,varN)id` THEN ASM_REWRITE_TAC[] THEN
-      MATCH_MP_TAC PERMSAUX_IN_UNIONS_rec THEN ASM_MESON_TAC[];
+      MATCH_MP_TAC PERMSAUX_IN_UNIONS_rec THEN ASM_SMT_TAC[];
       ALL_TAC] THEN
     SUBGOAL_THEN `MEM (n':varN) (MAP FST (funs:(varN#varN#exp)list))` ASSUME_TAC THENL
      [REWRITE_TAC[MEM_MAP] THEN EXISTS_TAC `(n':varN,n'':varN,e:exp)` THEN
@@ -474,7 +474,7 @@ let perms_ok_do_opapp = prove
     CASES_ON `x:(modN,varN)id` THEN
     GVS[nsLookup_nsBind_compute; COND_CASE_EQ; PERMSAUX_nsLookup_build_rec_env;
         injectivity "id"; distinctness "id"; perms_ok_def] THEN
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 (* ------------------------------------------------------------------------- *)
 (* evaluate_perms_ok: evaluation respects the permissions.  The HOL4 proof   *)
@@ -503,7 +503,7 @@ let PERMSAUX_IHS_TAC (tac:tactic) : tactic = fun (asl,w as gl) ->
 let PERMSAUX_EV_FIN_TAC : tactic =
   REPEAT (PERMSAUX_IHS_TAC (ASM_REWRITE_TAC[])) THEN
   IMP_RES_TAC evaluate_sing THEN GVS[ALL] THEN
-  REPEAT CONJ_TAC THEN ASM_MESON_TAC[];;
+  REPEAT CONJ_TAC THEN ASM_SMT_TAC[];;
 
 let PERMSAUX_EV_START_TAC : tactic =
   REPEAT (GEN_TAC ORELSE DISCH_THEN STRIP_ASSUME_TAC);;
@@ -549,7 +549,7 @@ let PERMSAUX_do_opapp_perms = prove
      perms_ok_exp ps e /\ perms_ok_env ps (freevars e) env`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `?fv av. (vs:v list) = [fv; av]` STRIP_ASSUME_TAC THENL
-   [FIRST_X_ASSUM (MP_TAC o REWRITE_RULE[do_opapp_cases]) THEN MESON_TAC[];
+   [FIRST_X_ASSUM (MP_TAC o REWRITE_RULE[do_opapp_cases]) THEN SMT_TAC[];
     ALL_TAC] THEN
   FIRST_X_ASSUM SUBST_ALL_TAC THEN MATCH_MP_TAC perms_ok_do_opapp THEN
   EXISTS_TAC `fv:v` THEN EXISTS_TAC `av:v` THEN FS[ALL]);;
@@ -612,20 +612,20 @@ let PERMSAUX_MP_TAC (th:thm) : tactic = fun (asl,w as gl) ->
 let PERMSAUX_dest_thunk_MP = prove
  (`!vs (s:(FFI)state) m v. dest_thunk vs (state_refs s) = IsThunk m v ==>
      !ps. perms_ok_state ps s ==> ALL (perms_ok ps) vs ==> perms_ok ps v`,
-  MESON_TAC[PERMSAUX_dest_thunk]);;
+  SMT_TAC[PERMSAUX_dest_thunk]);;
 
 let PERMSAUX_update_thunk_MP = prove
  (`!vs (s:(FFI)state) vs2 refs. update_thunk vs (state_refs s) vs2 = SOME refs ==>
      !ps. perms_ok_state ps s ==> ALL (perms_ok ps) vs2 ==>
           LENGTH refs = LENGTH (state_refs s) /\
           perms_ok_state ps (state_refs_fupd (combin_K refs) s)`,
-  MESON_TAC[PERMSAUX_update_thunk]);;
+  SMT_TAC[PERMSAUX_update_thunk]);;
 
 let PERMSAUX_do_opapp_MP = prove
  (`!vs env e. do_opapp vs = SOME (env,e) ==>
      !ps. ALL (perms_ok ps) vs ==>
           perms_ok_exp ps e /\ perms_ok_env ps (freevars e) env`,
-  MESON_TAC[PERMSAUX_do_opapp_perms]);;
+  SMT_TAC[PERMSAUX_do_opapp_perms]);;
 
 let PERMSAUX_EV_APP_START_TAC =
   PERMSAUX_EV_START_TAC THEN RULE_ASSUM_TAC (REWRITE_RULE [PERMSAUX_getOpClass]) THEN
@@ -744,14 +744,14 @@ let PERMSAUX_pmatch_MP = prove
           perms_ok_state ps st ==>
           ALL (perms_ok ps) (MAP SND ws) ==>
           ALL (perms_ok ps) (MAP SND env)`,
-  REWRITE_TAC[perms_ok_state_def] THEN MESON_TAC[pmatch_perms_ok]);;
+  REWRITE_TAC[perms_ok_state_def] THEN SMT_TAC[pmatch_perms_ok]);;
 
 let PERMSAUX_pmatch_extend = prove
  (`!envC s p v env.
      pmatch envC s p v [] = Match env ==> MAP FST env = pat_bindings p`,
   REPEAT STRIP_TAC THEN
   FIRST_X_ASSUM (MP_TAC o MATCH_MP (CONJUNCT1 pmatch_extend)) THEN
-  REWRITE_TAC[APPEND_NIL] THEN MESON_TAC[]);;
+  REWRITE_TAC[APPEND_NIL] THEN SMT_TAC[]);;
 
 let PERMSAUX_perms_ok_env_alist = prove
  (`!ps fvs (l:(varN#v)list) env.
@@ -775,17 +775,17 @@ let PERMSAUX_perms_ok_env_alist = prove
     ASM_REWRITE_TAC[IN_DIFF; IN_SET_OF_LIST; MEM_MAP] THEN
     REWRITE_TAC[NOT_EXISTS_THM] THEN X_GEN_TAC `y:varN` THEN STRIP_TAC THEN
     FIRST_X_ASSUM (MP_TAC o SPEC `y:varN`) THEN ASM_REWRITE_TAC[ALOOKUP_NONE; MEM_MAP] THEN
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 let PERMSAUX_perms_ok_env_REC = prove
  (`!ps fvs env1 env2 c.
      perms_ok_env ps fvs env1 /\ perms_ok_env ps fvs env2 ==>
      perms_ok_env ps fvs (sem_env_REC (nsAppend (sem_env_v env2) (sem_env_v env1)) c)`,
-  SIMP[perms_ok_env_def; nsLookup_nsAppend_some] THEN MESON_TAC[]);;
+  SIMP[perms_ok_env_def; nsLookup_nsAppend_some] THEN SMT_TAC[]);;
 
 let PERMSAUX_perms_ok_env_UNIV = prove
  (`!ps fvs env. perms_ok_env ps (:(modN,varN)id) env ==> perms_ok_env ps fvs env`,
-  REWRITE_TAC[perms_ok_env_def; IN_UNIV] THEN MESON_TAC[]);;
+  REWRITE_TAC[perms_ok_env_def; IN_UNIV] THEN SMT_TAC[]);;
 
 let PERMSAUX_perms_ok_env_alist_REC = prove
  (`!ps fvs (l:(varN#v)list) c.
@@ -824,7 +824,7 @@ let PERMSAUX_perms_ok_env_nsLift = prove
   REPEAT GEN_TAC THEN SIMP[perms_ok_env_def; IN_UNIV] THEN DISCH_TAC THEN
   X_GEN_TAC `x:(modN,varN)id` THEN X_GEN_TAC `w:v` THEN
   CASES_ON `x:(modN,varN)id` THEN REWRITE_TAC[nsLookup_nsLift] THEN
-  CAKE_REWRITE_TAC[] THEN RW[option_DISTINCT] THEN ASM_MESON_TAC[]);;
+  CAKE_REWRITE_TAC[] THEN RW[option_DISTINCT] THEN ASM_SMT_TAC[]);;
 
 let evaluate_perms_ok = prove
  (CASE_TERM
@@ -1000,7 +1000,7 @@ let evaluate_perms_ok = prove
    GVS[evaluate_decs_def; option_case_eq; pair_case_eq; ALL; declare_env_def;
    case_eq "eval_state"; perms_ok_state_def; perms_ok_env_def; nsLookup_nsSing;
    COND_CASE_EQ; perms_ok_def; nat_to_v_def] THEN
-   ASM_MESON_TAC[];
+   ASM_SMT_TAC[];
    (* 26 Dexn *)
    PERMSAUX_EV_START_TAC THEN
    GVS[evaluate_decs_def; COND_CASE_EQ; ALL; perms_ok_state_def; perms_ok_env_def;

@@ -125,7 +125,7 @@ let rat_of_int_eq = prove
   REWRITE_TAC[BASRAUX_NUM_GCD_ABS; GSYM LT_NZ] THEN REPEAT STRIP_TAC THEN
   MP_TAC(SPECL [`n1:int`; `d1:num`] BASRAUX_RATND_UNIQUE) THEN
   MP_TAC(SPECL [`n2:int`; `d2:num`] BASRAUX_RATND_UNIQUE) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let mlrat_toString_def = cake_def
   `mlrat_toString (RatPair i n) =
@@ -168,7 +168,7 @@ let BASRAUX_REAL_TO_RATIONAL = prove
     REWRITE_TAC[LEFT_IMP_EXISTS_THM] THEN
     MAP_EVERY X_GEN_TAC [`x:int#num`; `a:int`; `b:num`] THEN STRIP_TAC THEN
     ASM_REWRITE_TAC[pair_CASE; injectivity "rational"] THEN
-    ASM_MESON_TAC[real_of_int_div_eq]]);;
+    ASM_SMT_TAC[real_of_int_div_eq]]);;
 
 let BASRAUX_GCD_DIV = prove
  (`!n d. ~(d = 0)

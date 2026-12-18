@@ -209,10 +209,10 @@ let STDIO_HPROP_INJ = prove
       (fun th -> REWRITE_TAC[th]) THEN
     FS[IO_fs_component_equality];
     ALL_TAC] THEN
-  EQ_TAC THENL [DISCH_TAC; STRIP_TAC THEN ASM_MESON_TAC[]] THEN
+  EQ_TAC THENL [DISCH_TAC; STRIP_TAC THEN ASM_SMT_TAC[]] THEN
   MP_TAC(SPEC `s:heap` UNIQUE_STDIO) THEN ASM_REWRITE_TAC[] THEN
   DISCH_THEN(MP_TAC o SPECL [`fs1:IO_fs`; `fs2:IO_fs`; `G1:hprop`; `G2:hprop`]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 let _ = export_frame_thms [STDIO_HPROP_INJ];;
 
 (* ------------------------------------------------------------------------- *)
@@ -232,7 +232,7 @@ let BAS6PAUX_EqualityType_STRING_TYPE = prove
    (!x1 v1 x2 v2. STRING_TYPE x1 v1 /\ STRING_TYPE x2 v2 ==> types_match v1 v2)`,
   REWRITE_TAC[GSYM EqualityType_def; EqualityType_NUM_BOOL]);;
 
-let filename_tac = MESON_TAC[FILENAME_def; BAS6PAUX_EqualityType_STRING_TYPE];;
+let filename_tac = SMT_TAC[FILENAME_def; BAS6PAUX_EqualityType_STRING_TYPE];;
 
 let FILENAME_UNICITY_R = prove
  (`!f fv fv'. FILENAME f fv ==> (FILENAME f fv' <=> fv' = fv)`,
@@ -355,7 +355,7 @@ let stdo_add_stdo = prove
  (`TextIOProof_stdo fd nm fs init ==>
    TextIOProof_stdo fd nm (TextIOProof_add_stdo fd nm fs out) (strcat init out)`,
   RW[TextIOProof_add_stdo_def] THEN
-  HOL4_SELECT_ELIM_TAC THEN RW[] THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  HOL4_SELECT_ELIM_TAC THEN RW[] THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   IMP_RES_TAC stdo_UNICITY_R THEN RVEQ_TAC THEN
   FS[TextIOProof_up_stdo_def; TextIOProof_stdo_def; fsFFI_fsupdate_def; AFUPDKEY_ALOOKUP]);;
 
@@ -375,7 +375,7 @@ let add_stdo_nil = prove
  (`TextIOProof_stdo fd nm fs out ==> TextIOProof_add_stdo fd nm fs (implode "") = fs`,
   RW[TextIOProof_add_stdo_def] THEN
   HOL4_SELECT_ELIM_TAC THEN
-  ASM_MESON_TAC[up_stdo_unchanged]);;
+  ASM_SMT_TAC[up_stdo_unchanged]);;
 
 let add_stdout_nil = prove
  (`STD_streams fs ==> TextIOProof_add_stdo 1 "stdout" fs (implode "") = fs`,
@@ -389,11 +389,11 @@ let add_stdo_o = prove
    TextIOProof_add_stdo fd nm (TextIOProof_add_stdo fd nm fs x1) x2 =
    TextIOProof_add_stdo fd nm fs (strcat x1 x2)`,
   RW[TextIOProof_add_stdo_def] THEN
-  HOL4_SELECT_ELIM_TAC THEN RW[] THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
-  HOL4_SELECT_ELIM_TAC THEN RW[] THENL [ASM_MESON_TAC[stdo_up_stdo]; ALL_TAC] THEN
+  HOL4_SELECT_ELIM_TAC THEN RW[] THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
+  HOL4_SELECT_ELIM_TAC THEN RW[] THENL [ASM_SMT_TAC[stdo_up_stdo]; ALL_TAC] THEN
   IMP_RES_TAC stdo_UNICITY_R THEN HOL4_RVEQ_TAC THEN
   RENAME1 "TextIOProof_stdo _ _ (TextIOProof_up_stdo _ _ _) l" THEN
-  QBY "l = strcat out x1" (ASM_MESON_TAC[stdo_UNICITY_R; stdo_up_stdo]) THEN
+  QBY "l = strcat out x1" (ASM_SMT_TAC[stdo_UNICITY_R; stdo_up_stdo]) THEN
   RVEQ_TAC THEN RFS[TextIOProof_up_stdo_def]);;
 
 let add_stdo_numchars = prove
@@ -460,7 +460,7 @@ let STD_streams_add_stdout = prove
   IMP_RES_TAC STD_streams_stdout THEN
   RW[TextIOProof_add_stdo_def] THEN
   HOL4_SELECT_ELIM_TAC THEN
-  RW[] THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  RW[] THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   RW[TextIOProof_up_stdo_def] THEN
   MATCH_MP_TAC STD_streams_fsupdate THEN RW[]);;
 
@@ -470,7 +470,7 @@ let STD_streams_add_stderr = prove
   IMP_RES_TAC STD_streams_stderr THEN
   RW[TextIOProof_add_stdo_def] THEN
   HOL4_SELECT_ELIM_TAC THEN
-  RW[] THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  RW[] THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   RW[TextIOProof_up_stdo_def] THEN
   MATCH_MP_TAC STD_streams_fsupdate THEN RW[]);;
 
@@ -583,7 +583,7 @@ let BAS6PAUX_STD_streams_inode_fd = prove
     QPAT_X_ASSUM "!fd md off. ALOOKUP _ fd = SOME (UStream (implode \"stderr\"),md,off) <=> _"
       (fun th -> MP_TAC(SPECL [`2`; `WriteMode`; `LENGTH (err:char list)`] th) THEN
                  MP_TAC(SPECL [`fd:num`; `m2:mode`; `o2:num`] th))] THEN
-  ASM_REWRITE_TAC[SOME_11; PAIR_EQ] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[SOME_11; PAIR_EQ] THEN SMT_TAC[]);;
 
 let get_file_content_add_stdout = prove
  (`STD_streams fs /\ ~(fd = 1) ==>
@@ -594,7 +594,7 @@ let get_file_content_add_stdout = prove
   CASE_TAC THEN CASE_TAC THEN SIMP[AFUPDKEY_ALOOKUP] THEN
   TOP_CASE_TAC THEN FS[] THEN
   PAIRARG_TAC THEN FS[] THEN
-  CASE_TAC THENL [ASM_MESON_TAC[BAS6PAUX_STD_streams_inode_fd]; ALL_TAC] THEN
+  CASE_TAC THENL [ASM_SMT_TAC[BAS6PAUX_STD_streams_inode_fd]; ALL_TAC] THEN
   CASE_TAC);;
 
 let get_mode_add_stdo = prove
@@ -627,7 +627,7 @@ let get_file_content_add_stderr = prove
   CASE_TAC THEN CASE_TAC THEN SIMP[AFUPDKEY_ALOOKUP] THEN
   TOP_CASE_TAC THEN FS[] THEN
   PAIRARG_TAC THEN FS[] THEN
-  CASE_TAC THENL [ASM_MESON_TAC[BAS6PAUX_STD_streams_inode_fd]; ALL_TAC] THEN
+  CASE_TAC THENL [ASM_SMT_TAC[BAS6PAUX_STD_streams_inode_fd]; ALL_TAC] THEN
   CASE_TAC);;
 
 let linesFD_add_stderr = prove
@@ -699,7 +699,7 @@ let BAS6PAUX_up_stdo_fastForwardFD = prove
             (IO_fs_infds_fupd
               (combin_K (AFUPDKEY k (I ## I ## combin_K (strlen out)) (IO_fs_infds fs))) fs)`
   ASSUME_TAC THENL
-   [EXPAND_TAC "fs'" THEN MATCH_MP_TAC BAS6PAUX_up_stdo_SOME THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [EXPAND_TAC "fs'" THEN MATCH_MP_TAC BAS6PAUX_up_stdo_SOME THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   ASM_CASES_TAC `fd:num = k` THENL
    [(* the descriptor of the stream itself: neither fastForwardFD moves it *)
     FIRST_X_ASSUM SUBST_ALL_TAC THEN
@@ -726,10 +726,10 @@ let BAS6PAUX_up_stdo_fastForwardFD = prove
       (fun th -> REWRITE_TAC[th]) THENL
      [CONJ_TAC THEN MATCH_MP_TAC (CONJUNCT1 (SPEC_ALL BAS6PAUX_fastForwardFD_cases)) THEN
       ASM_REWRITE_TAC[];
-      ASM_MESON_TAC[]];
+      ASM_SMT_TAC[]];
     ALL_TAC] THEN
   RENAME1 "ALOOKUP (IO_fs_infds fs) fd = SOME v" THEN PAIR_CASES_ON `v:inode#mode#num` THEN
-  SUBGOAL_THEN `~(v0:inode = ino0)` ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  SUBGOAL_THEN `~(v0:inode = ino0)` ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   QCASES_ON "ALOOKUP (IO_fs_inode_tbl fs) v0" THENL
    [SUBGOAL_THEN `fastForwardFD fs fd = fs /\ fastForwardFD fs' fd = fs'`
       (fun th -> REWRITE_TAC[th]) THENL
@@ -738,7 +738,7 @@ let BAS6PAUX_up_stdo_fastForwardFD = prove
       MP_TAC(ISPECL [`fs':IO_fs`; `fd:num`; `v0:inode`; `v1:mode`; `v2:num`; `[]:char list`]
                BAS6PAUX_fastForwardFD_cases) THEN
       SIMP[];
-      ASM_MESON_TAC[]];
+      ASM_SMT_TAC[]];
     ALL_TAC] THEN
   RENAME1 "ALOOKUP (IO_fs_inode_tbl fs) v0 = SOME c" THEN
   SUBGOAL_THEN
@@ -759,7 +759,7 @@ let BAS6PAUX_up_stdo_fastForwardFD = prove
   ANTS_TAC THENL [SIMP[AFUPDKEY_ALOOKUP]; DISCH_THEN SUBST1_TAC] THEN
   ASM_REWRITE_TAC[] THEN
   REWRITE_TAC[IO_fs_component_equality] THEN SIMP[] THEN
-  MATCH_MP_TAC AFUPDKEY_comm THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC AFUPDKEY_comm THEN ASM_SMT_TAC[]);;
 
 let BAS6PAUX_STD_streams_stdo = prove
  (`STD_streams fs ==>
@@ -859,14 +859,14 @@ let FILTER_File_add_stdout = prove
    FILTER ((\inode. ?fnm. inode = File fnm) o FST)
      (IO_fs_inode_tbl (TextIOProof_add_stdo 1 "stdout" fs out)) =
    FILTER ((\inode. ?fnm. inode = File fnm) o FST) (IO_fs_inode_tbl fs)`,
-  MESON_TAC[STD_streams_stdout; FILTER_File_add_stdo]);;
+  SMT_TAC[STD_streams_stdout; FILTER_File_add_stdo]);;
 
 let FILTER_File_add_stderr = prove
  (`STD_streams fs ==>
    FILTER ((\inode. ?fnm. inode = File fnm) o FST)
      (IO_fs_inode_tbl (TextIOProof_add_stdo 2 "stderr" fs out)) =
    FILTER ((\inode. ?fnm. inode = File fnm) o FST) (IO_fs_inode_tbl fs)`,
-  MESON_TAC[STD_streams_stderr; FILTER_File_add_stdo]);;
+  SMT_TAC[STD_streams_stderr; FILTER_File_add_stdo]);;
 
 (* Note: more general versions of the following 4 theorems can be proved   *)
 (* for stdo, but requires assumption to ensure that the file descriptors   *)
@@ -899,7 +899,7 @@ let add_stdout_inj = prove
    out1 = out2`,
   RW[] THEN
   QBY "TextIOProof_stdo 1 \"stdout\" (TextIOProof_add_stdo 1 \"stdout\" fs1 out1) (strcat out out1)"
-    (ASM_MESON_TAC[stdo_add_stdo]) THEN
+    (ASM_SMT_TAC[stdo_add_stdo]) THEN
   QBY "TextIOProof_stdo 1 \"stdout\" (TextIOProof_add_stdo 1 \"stdout\" fs2 out2) (strcat out out2)"
     (ASM_MESON_TAC[stdo_add_stdo]) THEN
   FS[IO_fs_component_equality] THEN
@@ -953,7 +953,7 @@ let stdin_get_stdin = prove
  (`TextIOProof_stdin fs inp pos ==> TextIOProof_get_stdin fs = DROP pos inp`,
   RW[TextIOProof_get_stdin_def] THEN
   HOL4_SELECT_ELIM_TAC THEN
-  RW[EXISTS_PAIR_THM; FORALL_PAIR_THM] THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  RW[EXISTS_PAIR_THM; FORALL_PAIR_THM] THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   PAIRARG_TAC THEN FS[] THEN
   IMP_RES_TAC stdin_11 THEN FS[]);;
 
@@ -1404,7 +1404,7 @@ let writei_spec = prove
   QBY "always (llist_eventually (\\ll. ?k. LHD ll = SOME k /\\ ~(k = 0))) ll"
       (RFS[ARITH_LIN_ss; wfFS_def; liveFS_def; live_numchars_def]) THEN
   (* HOL4: reverse (Cases_on `validFD fd fs`) >- metis_tac [..] *)
-  QCASES_ON "fsFFI_validFD fd fs" THENL [ALL_TAC; ASM_MESON_TAC[get_file_content_validFD]] THEN
+  QCASES_ON "fsFFI_validFD fd fs" THENL [ALL_TAC; ASM_SMT_TAC[get_file_content_validFD]] THEN
   POP_ASSUM MP_TAC THEN
   UNDISCH_TAC `IO_fs_numchars fs = ll` THEN LAST_X_ASSUM MP_TAC THEN
   LAST_ASSUM MP_TAC THEN
@@ -1437,7 +1437,7 @@ let writei_spec = prove
            LENGTH_explode; HD_LUPDATE; LUPDATE_def; option_eq_some; fsFFI_validFD_def;
            fsFFI_write_def; fsFFI_get_file_content_def] THEN
        PAIRARG_TAC THEN PAIRARG_TAC THEN RFS[ARITH_LIN_ss] THEN xsimpl THEN
-       QBY "MEM fd (MAP FST (IO_fs_infds fs))" (ASM_MESON_TAC[MEM_MAP; IN_SET_OF_LIST]) THEN
+       QBY "MEM fd (MAP FST (IO_fs_infds fs))" (ASM_SMT_TAC[MEM_MAP; IN_SET_OF_LIST]) THEN
        (* HOL4: rw [] >> TRY (metis_tac [..]): MESON on the first goal only *)
        RW[ARITH_LIN_ss] THENL [ASM_MESON_TAC[STRING_TYPE_def; wfFS_fsupdate; liveFS_fsupdate]; ALL_TAC] THEN
        QCASES_ON "IO_fs_numchars fs" THEN
@@ -1489,7 +1489,7 @@ let writei_spec = prove
     PAIRARG_TAC THEN PAIRARG_TAC THEN xsimpl THEN
     QBY "MEM fd (MAP FST (IO_fs_infds fs))" (ASM_MESON_TAC[MEM_MAP; IN_SET_OF_LIST]) THEN
     (* HOL4: rw [] >> TRY (metis_tac [..]): MESON on the first goal only *)
-    RW[ARITH_LIN_ss] THENL [ASM_MESON_TAC[STRING_TYPE_def; wfFS_fsupdate; liveFS_fsupdate]; ALL_TAC] THEN
+    RW[ARITH_LIN_ss] THENL [ASM_SMT_TAC[STRING_TYPE_def; wfFS_fsupdate; liveFS_fsupdate]; ALL_TAC] THEN
     RFS[ARITH_LIN_ss; ABBR "fs'"; fsFFI_fsupdate_def; insert_atI_def; n2w2_def] THEN
     RFS[ARITH_LIN_ss; GSYM n2w2_def] THEN
     QBY "i < 2 EXP (2 * 8)" (RFS[ARITH_LIN_ss]) THEN IMP_RES_TAC w22n_n2w2 THEN
@@ -1701,7 +1701,7 @@ let tac : tactic =
   SIMP[ARITH_LIN_ss; w82n_n2w8; TextIOProof_FD_def; LENGTH_n2w8; STRING_TYPE_def] THEN xsimpl THEN
   IMP_RES_TAC STD_streams_stdout THEN IMP_RES_TAC STD_streams_stderr THEN
   SIMP[ARITH_LIN_ss; TextIOProof_add_stdo_def; TextIOProof_up_stdo_def] THEN
-  HOL4_SELECT_ELIM_TAC THEN CONJ_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  HOL4_SELECT_ELIM_TAC THEN CONJ_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   RW[ARITH_LIN_ss] THEN IMP_RES_TAC stdo_UNICITY_R THEN RVEQ_TAC THEN
   RFS[ARITH_LIN_ss; TextIOProof_stdo_def; fsFFI_get_file_content_def; get_mode_def; STRING_TYPE_def;
       PULL_EXISTS] THEN

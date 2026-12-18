@@ -269,7 +269,7 @@ let CLOSSEMAUX_do_int_app_some = prove
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN
   TRY COND_CASES_TAC THEN
   REWRITE_TAC[option_DISTINCT; option_INJ] THEN
-  DISCH_THEN(SUBST1_TAC o SYM) THEN ASM_MESON_TAC[]);;
+  DISCH_THEN(SUBST1_TAC o SYM) THEN ASM_SMT_TAC[]);;
 
 let do_int_app_eq_some = prove
  (`!vs res.
@@ -301,7 +301,7 @@ let do_int_app_eq_some = prove
   REPEAT GEN_TAC THEN REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN
   DISCH_THEN(MP_TAC o MATCH_MP CLOSSEMAUX_do_int_app_some) THEN
   REWRITE_TAC[distinctness "int_op"; injectivity "int_op"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* same as closSem's do_word_app; HOL4's clauses for WordFromWord T and     *)
 (* WordFromWord F (literal patterns) are written with WordFromWord b and a  *)

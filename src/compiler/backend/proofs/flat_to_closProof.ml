@@ -64,7 +64,7 @@ let LIST_REL_EL = prove
      ALL2 r xs ys <=>
      LENGTH xs = LENGTH ys /\
      (!n. n < LENGTH ys ==> r (EL n xs) (EL n ys))`,
-  REWRITE_TAC[LIST_REL_EL_EQN] THEN MESON_TAC[]);;
+  REWRITE_TAC[LIST_REL_EL_EQN] THEN SMT_TAC[]);;
 
 (* HOL4 line 25 *)
 let flat_to_closProof_v_rel_rules,flat_to_closProof_v_rel_ind,
@@ -294,7 +294,7 @@ let env_rel_CONS_upd = prove
     DISCH_THEN(SUBST_ALL_TAC o SYM) THEN ASM_REWRITE_TAC[EL; HD; LENGTH; LT_0];
     ALL_TAC] THEN
   SUBGOAL_THEN `~(n:mlstring = k)` (fun th -> REWRITE_TAC[th]) THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN DISCH_TAC THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`k:mlstring`; `x:flat_v`]) THEN
   ASM_REWRITE_TAC[ONCE_REWRITE_RULE[ADD_SYM] (GSYM ADD1); EL; TL; LENGTH; LT_SUC]);;
@@ -440,7 +440,7 @@ let dest_Constant_IMP = prove
                           distinctness "block_op"; injectivity "block_op";
                           distinctness "int_op"; injectivity "int_op";
                           NOT_CONS_NIL; UNWIND_THM1; EXISTS_REFL]) THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4 line 450 *)
 let dest_Constants_IMP = prove
@@ -628,7 +628,7 @@ let flat_to_closProof_v_rel_Boolv = prove
  (`!b v. flat_to_closProof_v_rel (flat_Boolv b) v <=> v = clos_Boolv b`,
   REWRITE_TAC[flat_Boolv_def; clos_Boolv_def; flat_to_closProof_v_rel_def;
               distinctness "option"; injectivity "option"; PAIR_EQ; LIST_REL_NIL] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 let _ = cake_add_simps [flat_to_closProof_v_rel_Boolv];;
 
 (* HOL4 line 628 *)
@@ -636,7 +636,7 @@ let v_rel_Unitv = prove
  (`!v. flat_to_closProof_v_rel Unitv v <=> v = clos_Block 0 []`,
   REWRITE_TAC[flat_Unitv_def; flat_to_closProof_v_rel_def;
               distinctness "option"; injectivity "option"; LIST_REL_NIL] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 let _ = cake_add_simps [v_rel_Unitv];;
 
 (* HOL4 line 634: the ML value op_goal, the conclusion of the op_ theorems *)
@@ -706,7 +706,7 @@ let F2CPAUX_store_rel_APPEND = prove
     ALL_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o SPEC `i:num`) THEN
   SUBGOAL_THEN `~(LENGTH (refs:(flat_v store_v)list) = i)` (fun th -> REWRITE_TAC[th])
-  THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   ASM_CASES_TAC `LENGTH (refs:(flat_v store_v)list) + SUC 0 <= i` THEN
   ASM_REWRITE_TAC[] THENL
    [SUBGOAL_THEN `LENGTH (refs:(flat_v store_v)list) <= i` (fun th -> REWRITE_TAC[th])
@@ -734,7 +734,7 @@ let F2CPAUX_store_rel_LUPDATE = prove
     SIMP_TAC[injectivity "option"];
     ALL_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o SPEC `i':num`) THEN
-  SUBGOAL_THEN `~(i:num = i')` (fun th -> ASM_REWRITE_TAC[th]) THEN ASM_MESON_TAC[]);;
+  SUBGOAL_THEN `~(i:num = i')` (fun th -> ASM_REWRITE_TAC[th]) THEN ASM_SMT_TAC[]);;
 
 let F2CPAUX_state_rel_store = prove
  (CASE_TERM
@@ -944,7 +944,7 @@ let F2CPAUX_iword_val = prove
 
 let F2CPAUX_ex_val = prove
  (`!b:N word. ?w:N word. &(val b):int = &(val w)`,
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let F2CPAUX_some_val = prove
  (`!b:N word. (some w:N word. &(val b):int = &(val w)) = SOME b`,
@@ -1508,9 +1508,9 @@ let F2CPAUX_some_ORD = prove
   ONCE_REWRITE_TAC[EQ_SYM_EQ] THEN REWRITE_TAC[some_DEF] THEN
   SUBGOAL_THEN `ALL (\n. n < 256) (MAP ORD ls)` ASSUME_TAC THENL
    [REWRITE_TAC[ALL_MAP; o_DEF; ORD_BOUND; ALL_T]; ALL_TAC] THEN
-  COND_CASES_TAC THENL [ALL_TAC; ASM_MESON_TAC[]] THEN
+  COND_CASES_TAC THENL [ALL_TAC; ASM_SMT_TAC[]] THEN
   REWRITE_TAC[injectivity "option"] THEN CONV_TAC SYM_CONV THEN
-  MATCH_MP_TAC SELECT_UNIQUE THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC SELECT_UNIQUE THEN ASM_SMT_TAC[]);;
 
 (* HOL4 op_str's qsuff_tac for Strcat *)
 let F2CPAUX_strcat = prove
@@ -1601,7 +1601,7 @@ let F2CPAUX_globals_lookup = prove
   ASM_REWRITE_TAC[get_global_def; LENGTH; GSYM ADD1; LT_SUC; EL; TL] THEN
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP LIST_REL_LENGTH) THEN
   SUBGOAL_THEN `n < LENGTH (gs:(clos_v option)list)` (fun th -> REWRITE_TAC[th]) THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o SPEC `n:num` o CONJUNCT2 o REWRITE_RULE[LIST_REL_EL_EQN]) THEN
   ASM_REWRITE_TAC[] THEN
   UNDISCH_TAC `IS_SOME (EL n (flat_state_globals (s:(C,FFI)flat_state)))` THEN
@@ -1609,7 +1609,7 @@ let F2CPAUX_globals_lookup = prove
   STRUCT_CASES_TAC (ISPEC `EL n (flat_state_globals (s:(C,FFI)flat_state))` option_CASES) THEN
   STRUCT_CASES_TAC (ISPEC `EL n (gs:(clos_v option)list)` option_CASES) THEN
   REWRITE_TAC[OPTREL_THM; IS_SOME_DEF; THE_DEF; injectivity "option"; distinctness "option"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let F2CPAUX_globals_init = prove
  (`!s t n v w.
@@ -1629,7 +1629,7 @@ let F2CPAUX_globals_init = prove
   ASM_REWRITE_TAC[get_global_def; LENGTH; GSYM ADD1; LT_SUC; EL; TL; LUPDATE_DEF] THEN
   REWRITE_TAC[NOT_SUC; PRE; SUC_SUB1] THEN
   SUBGOAL_THEN `n < LENGTH (gs:(clos_v option)list)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   CONJ_TAC THENL
    [FIRST_X_ASSUM(MP_TAC o SPEC `n:num` o CONJUNCT2 o REWRITE_RULE[LIST_REL_EL_EQN] o
                   check (is_comb o concl)) THEN
@@ -1847,10 +1847,10 @@ let F2CPAUX_some_pair = prove
  (`!a:A b:B. (some (w1,w2). a = w1 /\ b = w2) = SOME (a,b)`,
   REPEAT GEN_TAC THEN REWRITE_TAC[some_DEF; EXISTS_PAIR_THM] THEN
   CONV_TAC (DEPTH_CONV GEN_BETA_CONV) THEN
-  COND_CASES_TAC THENL [ALL_TAC; ASM_MESON_TAC[]] THEN
+  COND_CASES_TAC THENL [ALL_TAC; ASM_SMT_TAC[]] THEN
   REWRITE_TAC[injectivity "option"] THEN MATCH_MP_TAC SELECT_UNIQUE THEN
   REWRITE_TAC[FORALL_PAIR_THM] THEN CONV_TAC (DEPTH_CONV GEN_BETA_CONV) THEN
-  REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[]);;
 
 (* HOL4 line 1257 *)
 let op_arith = prove
@@ -2067,7 +2067,7 @@ let F2CPAUX_dest_thunk_rel = prove
   CASES_ON `EL a1 (flat_state_refs (s:(C,FFI)flat_state))` THEN CAKE_REWRITE_TAC[] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
   F2CPAUX_CASES_TYPES_TAC [`:thunk_mode`; `:bool`] THEN CAKE_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let F2CPAUX_bad_thunk_update_rel = prove
  (`!s t v w m.
@@ -2151,7 +2151,7 @@ let compile_op_correct = prove
     MATCH_MP_TAC (REWRITE_RULE[IMP_IMP] (SPEC_ALL th)) THEN ASM_REWRITE_TAC[] THEN
     REWRITE_TAC[distinctness "flat_op"; injectivity "flat_op"; distinctness "op";
                 injectivity "op"; UNWIND_THM1; EXISTS_REFL] THEN
-    TRY (MESON_TAC[]) THEN NO_TAC in
+    TRY (SMT_TAC[]) THEN NO_TAC in
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   CASES_ON `op:flat_op` THENL
    [CASES_ON `a:op`; ALL_TAC; ALL_TAC; ALL_TAC; ALL_TAC; ALL_TAC; ALL_TAC; ALL_TAC] THEN
@@ -2284,7 +2284,7 @@ let do_eval_install = prove
     SIMP[clos_state_component_equality; clos_state_INFO.ri_accfupds; K_THM] THEN
     ASM_ARITH_TAC;
     FIRST_X_ASSUM(MP_TAC o SPEC `0` o check (is_forall o concl)) THEN ASM_REWRITE_TAC[SND];
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 (* HOL4 line 1737 *)
 let compile_single_DEEP_INTRO = prove
@@ -2420,7 +2420,7 @@ let F2CPAUX_SIDE_TAC : tactic =
   TRY (CONJ_TAC) THEN
   REWRITE_TAC[distinctness "result"; injectivity "result"; distinctness "error_result";
               injectivity "error_result"; distinctness "abort"] THEN
-  ASM_MESON_TAC[];;
+  ASM_SMT_TAC[];;
 
 (* the common steps of a case of compile_correct (HOL4: rpt strip_tac \\ fs     *)
 (* [evaluate_def,compile_def,flatSemTheory.evaluate_def] \\ fs [pair_case_eq] *)
@@ -2504,7 +2504,7 @@ let F2CPAUX_cc_Var_local = prove
 let F2CPAUX_cc_Fun = prove
  (F2CPAUX_cc_case 8 "flat_Fun",
   F2CPAUX_CC_INTRO_TAC THEN F2CPAUX_CC_EVAL_TAC THEN
-  REWRITE_TAC[flat_to_closProof_v_rel_def] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[flat_to_closProof_v_rel_def] THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 487: Resume compile_correct[Con_NONE] *)
 let F2CPAUX_cc_Con_NONE = prove
@@ -2542,7 +2542,7 @@ let F2CPAUX_env_rel_opt_bind = prove
       DISCH_THEN(SUBST_ALL_TAC o SYM) THEN ASM_REWRITE_TAC[EL; HD; LENGTH; LT_0];
       ALL_TAC] THEN
     SUBGOAL_THEN `~(k:mlstring = a)` (fun th -> REWRITE_TAC[th]) THENL
-     [ASM_MESON_TAC[]; ALL_TAC] THEN
+     [ASM_SMT_TAC[]; ALL_TAC] THEN
     ASM_REWRITE_TAC[] THEN DISCH_TAC] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[flat_to_closProof_env_rel_def]) THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`k:mlstring`; `x:flat_v`]) THEN
@@ -2627,7 +2627,7 @@ let F2CPAUX_cc_Letrec = prove
   ASM_SIMP_TAC[F2CPAUX_ALL_arity; LENGTH_MAP] THEN
   CONV_TAC(DEPTH_CONV let_CONV) THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[HD_compile] THEN ASM_REWRITE_TAC[PAIR_EQ] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4 Resume compile_correct[Handle]: the env_rel of the handler          *)
 let F2CPAUX_env_rel_handle = prove
@@ -2709,7 +2709,7 @@ let F2CPAUX_APP_SIDE_TAC : tactic =
   REWRITE_TAC[distinctness "result"; injectivity "result"; distinctness "error_result";
               injectivity "error_result"; distinctness "abort"; distinctness "option";
               injectivity "option"] THEN
-  ASM_MESON_TAC[];;
+  ASM_SMT_TAC[];;
 
 (* HOL4: rpt strip_tac \\ fs [evaluate_def,compile_def,flatSemTheory.evaluate_def] *)
 (* \\ rfs [pair_case_eq] \\ first_x_assum drule ... strip_tac                     *)
@@ -2840,7 +2840,7 @@ let F2CPAUX_APP_COMPILE_TAC : tactic =
 let F2CPAUX_LENGTH_2 = prove
  (`!l:A list. LENGTH l = 2 ==> ?x y. l = [x;y]`,
   GEN_TAC THEN ONCE_REWRITE_TAC[ARITH_RULE `2 = SUC(SUC 0)`] THEN
-  REWRITE_TAC[LENGTH_EQ_CONS; LENGTH_EQ_NIL] THEN MESON_TAC[]);;
+  REWRITE_TAC[LENGTH_EQ_CONS; LENGTH_EQ_NIL] THEN SMT_TAC[]);;
 
 (* the clock and max_app facts of the related states *)
 let F2CPAUX_CLOCK_FACTS_TAC : tactic = fun (asl,w as g) ->
@@ -2958,11 +2958,11 @@ let F2CPAUX_cc_App_Opapp = prove
     F2CPAUX_OPAPP_SHAPE_TAC THENL
      [(* clock 0, Closure *)
       F2CPAUX_APP_EVAL_TAC THEN REWRITE_TAC[PAIR_EQ; injectivity "result"] THEN
-      ASM_MESON_TAC[F2CPAUX_state_rel_clock0];
+      ASM_SMT_TAC[F2CPAUX_state_rel_clock0];
       (* clock 0, Recclosure *)
       F2CPAUX_RECCLOSURE_FACTS_TAC THEN
       F2CPAUX_APP_EVAL_TAC THEN REWRITE_TAC[PAIR_EQ; injectivity "result"] THEN
-      ASM_MESON_TAC[F2CPAUX_state_rel_clock0];
+      ASM_SMT_TAC[F2CPAUX_state_rel_clock0];
       (* Closure *)
       F2CPAUX_SUBST_ENV_TAC THEN
       SUBGOAL_THEN `flat_to_closProof_env_rel
@@ -2992,7 +2992,7 @@ let F2CPAUX_cc_App_Opapp = prove
       F2CPAUX_IH_TAC F2CPAUX_APP_SIDE_TAC THEN RVEQ_TAC THEN
       F2CPAUX_APP_FINISH_TAC];
     FIRST_ASSUM(fun th -> REWRITE_TAC[MATCH_MP F2CPAUX_arg2_app_error th]) THEN
-    REWRITE_TAC[PAIR_EQ; injectivity "result"] THEN ASM_MESON_TAC[]]);;
+    REWRITE_TAC[PAIR_EQ; injectivity "result"] THEN ASM_SMT_TAC[]]);;
 
 (* the ForceThunk case of the App case of compile_correct (HOL4: gvs           *)
 (* [dest_nop_def, compile_op_def, evaluate_def, AllCaseEqs()] \\ gvs [oneline  *)
@@ -3030,12 +3030,12 @@ let F2CPAUX_dest_thunk_IsThunk = prove
   CASES_ON `h:flat_v` THEN
   REWRITE_TAC[flat_dest_thunk_def; distinctness "flat_dest_thunk_ret"; CONS_11;
               injectivity "flat_v"; distinctness "flat_v"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let F2CPAUX_ALL2_Loc = prove
  (`!b n ws. ALL2 flat_to_closProof_v_rel [flat_Loc b n] ws <=> ws = [clos_RefPtr b n]`,
   REWRITE_TAC[LIST_REL_CONS1; LIST_REL_NIL; flat_to_closProof_v_rel_def] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* split a pair-valued term tm into (n1,n2), rewriting the assumptions *)
 let F2CPAUX_PAIR_SPLIT_TAC (tm:term) (n1:string) (n2:string) : tactic =
@@ -3121,7 +3121,7 @@ let F2CPAUX_cc_App_Force = prove
               else failwith "F2CPAUX_cc_App_Force")
             else failwith "F2CPAUX_cc_App_Force") THEN
           F2CPAUX_THUNK_EVAL_TAC THEN
-          REWRITE_TAC[PAIR_EQ; result_rel_Rval] THEN ASM_MESON_TAC[]];
+          REWRITE_TAC[PAIR_EQ; result_rel_Rval] THEN ASM_SMT_TAC[]];
         FIRST_X_ASSUM (STRIP_ASSUME_TAC o check (fun th -> is_conj (concl th))) THEN
         RVEQ_TAC THEN
         F2CPAUX_IH_TAC F2CPAUX_APP_SIDE_TAC THEN RVEQ_TAC THEN
@@ -3130,8 +3130,8 @@ let F2CPAUX_cc_App_Force = prove
         FIRST_X_ASSUM (SUBST_ALL_TAC o check (fun th ->
           is_eq (concl th) && is_var (lhs (concl th)))) THEN
         F2CPAUX_THUNK_EVAL_TAC THEN
-        REWRITE_TAC[PAIR_EQ; result_rel_Rerr1] THEN ASM_MESON_TAC[]]];
-    F2CPAUX_EVAL_TAC THEN REWRITE_TAC[PAIR_EQ] THEN ASM_MESON_TAC[]]);;
+        REWRITE_TAC[PAIR_EQ; result_rel_Rerr1] THEN ASM_SMT_TAC[]]];
+    F2CPAUX_EVAL_TAC THEN REWRITE_TAC[PAIR_EQ] THEN ASM_SMT_TAC[]]);;
 
 (* the Eval case of the App case of compile_correct (HOL4: simp [compile_op_def, *)
 (* evaluate_def, dest_nop_def] \\ fs [case_eq_thms, pair_case_eq] \\ drule     *)
@@ -3197,7 +3197,7 @@ let F2CPAUX_cc_App_Eval = prove
                        else failwith "F2CPAUX_cc_App_Eval") THEN
       RVEQ_TAC THEN F2CPAUX_ASM_EVAL_TAC THEN F2CPAUX_HIDE_DEP_IHS_THEN (GVS[]);
       SUBGOAL_THEN `~(clos_state_clock (t':(C,FFI)clos_state) = 0)` ASSUME_TAC THENL
-       [ASM_MESON_TAC[]; ALL_TAC] THEN
+       [ASM_SMT_TAC[]; ALL_TAC] THEN
       FIRST_X_ASSUM (fun th -> if is_imp (concl th) && not (is_forall (concl th)) then
         FIRST_ASSUM (fun nth -> SUBST_ALL_TAC (MP th nth))
         else failwith "F2CPAUX_cc_App_Eval") THEN
@@ -3219,7 +3219,7 @@ let F2CPAUX_cc_App_Eval = prove
       F2CPAUX_IH_TAC F2CPAUX_APP_SIDE_TAC THEN RVEQ_TAC THENL
        [F2CPAUX_EVAL_DECS_FINISH_TAC result_rel_Rval;
         F2CPAUX_EVAL_DECS_FINISH_TAC result_rel_Rerr1]];
-    F2CPAUX_EVAL_TAC THEN REWRITE_TAC[PAIR_EQ] THEN ASM_MESON_TAC[]]);;
+    F2CPAUX_EVAL_TAC THEN REWRITE_TAC[PAIR_EQ] THEN ASM_SMT_TAC[]]);;
 
 (* HOL4 line 1778: Resume compile_correct[App], the case dest_nop op es = NONE *)
 (* of the other ops (HOL4: drule compile_op_evaluates_args, match_mp_tac      *)
@@ -3243,7 +3243,7 @@ let F2CPAUX_cc_App_op = prove
                           `t1:(C,FFI)clos_state`; `v':clos_v list`] THEN
     ASM_REWRITE_TAC[LENGTH_compile; LENGTH_REVERSE];
     IMP_RES_TAC compile_op_evaluates_args THEN ASM_REWRITE_TAC[PAIR_EQ] THEN
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 (* the nop cases (HOL4: gvs [dest_nop_thm,AllCaseEqs()] ... DEEP_INTRO_TAC   *)
 (* compile_single_DEEP_INTRO ... fs [flatSemTheory.do_app_def, ...])          *)
@@ -3278,7 +3278,7 @@ let F2CPAUX_BYTE_FINISH_TAC : tactic =
   REWRITE_TAC[GSYM WORD_IWORD; VAL_WORD; DIMINDEX_8; INT_OF_NUM_EQ] THEN
   CONV_TAC NUM_REDUCE_CONV THEN
   ASM_SIMP_TAC[MOD_LT; ORD_BOUND; ORD_CHR_RWT; w2n_lt_256] THEN
-  ASM_MESON_TAC[w2n_lt_256; ARITH_RULE `~(n < 0)`;
+  ASM_SMT_TAC[w2n_lt_256; ARITH_RULE `~(n < 0)`;
                 ARITH_RULE `n < 256 ==> ~(255 < n)`];;
 
 let F2CPAUX_NOP_CONV_TAC : tactic =
@@ -3340,7 +3340,7 @@ let F2CPAUX_NOP_TAC (inner:thm) (outer:thm) : tactic =
     RVEQ_TAC THEN ASM_REWRITE_TAC[PAIR_EQ; list_result_def] THEN
     F2CPAUX_HIDE_DEP_IHS_THEN (GVS[]);
     RULE_ASSUM_TAC(REWRITE_RULE[F2CPAUX_evaluate_nop_inner]) THEN
-    ASM_REWRITE_TAC[PAIR_EQ] THEN ASM_MESON_TAC[]];;
+    ASM_REWRITE_TAC[PAIR_EQ] THEN ASM_SMT_TAC[]];;
 
 let F2CPAUX_cc_App_nop1 = prove
  (F2CPAUX_cc_App_case
@@ -3367,8 +3367,8 @@ let F2CPAUX_cc_App = prove
   MP_TAC (ISPEC `dest_nop (op:flat_op) es` option_nchotomy) THEN STRIP_TAC THENL
    [MATCH_MP_TAC F2CPAUX_cc_App_op THEN ASM_REWRITE_TAC[];
     FIRST_X_ASSUM (DISJ_CASES_TAC o REWRITE_RULE[dest_nop_thm]) THENL
-     [MATCH_MP_TAC (GEN_ALL F2CPAUX_cc_App_nop1) THEN ASM_MESON_TAC[];
-      MATCH_MP_TAC (GEN_ALL F2CPAUX_cc_App_nop2) THEN ASM_MESON_TAC[]]]);;
+     [MATCH_MP_TAC (GEN_ALL F2CPAUX_cc_App_nop1) THEN ASM_SMT_TAC[];
+      MATCH_MP_TAC (GEN_ALL F2CPAUX_cc_App_nop2) THEN ASM_SMT_TAC[]]]);;
 
 (* HOL4 line 1951: Resume compile_correct[dec] *)
 let F2CPAUX_ALL2_T = prove
@@ -3497,7 +3497,7 @@ let compile_decs_correct2 = prove
   ASM_REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN RVEQ_TAC THEN
   POP_ASSUM MP_TAC THEN CONV_TAC(DEPTH_CONV let_CONV) THEN
   CASES_ON `p2:(flat_v error_result) option` THEN CAKE_REWRITE_TAC[] THEN
-  ASM_REWRITE_TAC[] THEN SIMP[] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[] THEN SIMP[] THEN SMT_TAC[]);;
 
 (* HOL4 line 2016 *)
 let flat_to_closProof_FST_SND_EQ_CASE = prove
@@ -3773,7 +3773,7 @@ let F2CPAUX2_dest_Constants_props = prove
   LIST_INDUCT_TAC THEN REWRITE_TAC[ALL] THEN GEN_TAC THEN
   REWRITE_TAC[dest_Constants_def] THEN
   REPEAT (TOP_CASE_TAC THEN ASM_REWRITE_TAC[distinctness "option"]) THEN
-  ASM_MESON_TAC[F2CPAUX2_dest_Constant_props]);;
+  ASM_SMT_TAC[F2CPAUX2_dest_Constant_props]);;
 
 (* HOL4 line 2232 *)
 let set_globals_SmartCons = prove
@@ -3786,7 +3786,7 @@ let set_globals_SmartCons = prove
   REWRITE_TAC[clos_set_globals_def; clos_op_gbag_def; BAG_UNION_EMPTY] THEN
   FIRST_X_ASSUM (MP_TAC o MATCH_MP F2CPAUX2_dest_Constants_props) THEN
   CONV_TAC (RAND_CONV SYM_CONV) THEN
-  REWRITE_TAC[GSYM ALL_MEM; elglobals_EQ_EMPTY] THEN MESON_TAC[]);;
+  REWRITE_TAC[GSYM ALL_MEM; elglobals_EQ_EMPTY] THEN SMT_TAC[]);;
 
 (* HOL4 line 2242 *)
 let esgc_free_SmartCons = prove
@@ -3795,7 +3795,7 @@ let esgc_free_SmartCons = prove
    [FS[NULL_EQ] THEN REWRITE_TAC[clos_esgc_free_def; ALL]; ALL_TAC] THEN
   TOP_CASE_TAC THEN REWRITE_TAC[clos_esgc_free_def; ALL] THEN
   FIRST_X_ASSUM (MP_TAC o MATCH_MP F2CPAUX2_dest_Constants_props) THEN
-  REWRITE_TAC[GSYM ALL_MEM] THEN MESON_TAC[]);;
+  REWRITE_TAC[GSYM ALL_MEM] THEN SMT_TAC[]);;
 
 let F2CPAUX2_FINITE_BAG_flat_op_gbag = prove
  (`!op. FINITE_BAG (flat_op_gbag op)`,
@@ -3857,14 +3857,14 @@ let F2CPAUX2_dest_Constant_compile_lit = prove
  (`!t l. ?c. flat_to_clos_dest_Constant (compile_lit t l) = SOME c`,
   REPEAT GEN_TAC THEN CASES_ON `l:lit` THEN REWRITE_TAC[compile_lit_def] THEN
   CAKE_REWRITE_TAC[] THEN REWRITE_TAC[flat_to_clos_dest_Constant_def] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let F2CPAUX2_compile_lit_props = prove
  (`!t l. clos_set_globals (compile_lit t l) = EMPTY_BAG /\
          clos_esgc_free (compile_lit t l) /\
          (!max_app. ~contains_App_SOME max_app [compile_lit t l]) /\
          every_Fn_vs_NONE [compile_lit t l] /\ no_mti (compile_lit t l)`,
-  MESON_TAC[F2CPAUX2_dest_Constant_compile_lit; F2CPAUX2_dest_Constant_props]);;
+  SMT_TAC[F2CPAUX2_dest_Constant_compile_lit; F2CPAUX2_dest_Constant_props]);;
 
 let F2CPAUX2_HD_compile_props = prove
  (`!m e. clos_set_globals (HD (flat_to_clos_compile m [e])) =
@@ -3947,15 +3947,15 @@ let compile_set_globals = prove
     SUBGOAL_THEN `no_Mat p2` ASSUME_TAC THENL
      [FIRST_X_ASSUM (MP_TAC o CONJUNCT1 o check (is_conj o concl)) THEN
       REWRITE_TAC[GSYM ALL_MEM; MEM_MAP; EXISTS_PAIR_THM; o_THM; SND] THEN
-      ASM_MESON_TAC[];
-      ASM_MESON_TAC[]]]);;
+      ASM_SMT_TAC[];
+      ASM_SMT_TAC[]]]);;
 
 (* HOL4 line 2344 *)
 let compile_eq_set_globals = prove
  (`!m exps exps'.
      flat_to_clos_compile m exps = exps' /\ ALL no_Mat exps
      ==> clos_elist_globals exps' = BAG_IMAGE SUC (flat_elist_globals exps)`,
-  MESON_TAC[compile_set_globals]);;
+  SMT_TAC[compile_set_globals]);;
 
 (* HOL4 line 2352 *)
 let compile_decs_set_globals = prove
@@ -4010,7 +4010,7 @@ let F2CPAUX2_set_globals_Letrec = prove
   SUBGOAL_THEN `no_Mat p2` ASSUME_TAC THENL
    [UNDISCH_TAC `ALL no_Mat (MAP (SND o SND) (funs:(mlstring # mlstring # flat_exp)list))` THEN
     REWRITE_TAC[GSYM ALL_MEM; MEM_MAP; EXISTS_PAIR_THM; o_THM; SND] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     ASM_SIMP_TAC[compile_set_globals; ALL; flat_set_globals_def; BAG_UNION_EMPTY]]);;
 
 let F2CPAUX2_esgc_free_compile_op = prove
@@ -4091,7 +4091,7 @@ let contains_App_SOME_SmartCons = prove
   FIRST_X_ASSUM (MP_TAC o MATCH_MP F2CPAUX2_dest_Constants_props) THEN
   REWRITE_TAC[GSYM ALL_MEM] THEN DISCH_TAC THEN
   ONCE_REWRITE_TAC[contains_App_SOME_EXISTS] THEN REWRITE_TAC[GSYM EX_MEM] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4 line 2460 *)
 let every_Fn_vs_NONE_SmartCons = prove
@@ -4102,7 +4102,7 @@ let every_Fn_vs_NONE_SmartCons = prove
   FIRST_X_ASSUM (MP_TAC o MATCH_MP F2CPAUX2_dest_Constants_props) THEN
   REWRITE_TAC[GSYM ALL_MEM] THEN DISCH_TAC THEN
   ONCE_REWRITE_TAC[every_Fn_vs_NONE_EVERY] THEN REWRITE_TAC[GSYM ALL_MEM] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4 line 2472 *)
 let no_mti_SmartCons = prove
@@ -4111,7 +4111,7 @@ let no_mti_SmartCons = prove
    [FS[NULL_EQ] THEN REWRITE_TAC[no_mti_def; ALL]; ALL_TAC] THEN
   TOP_CASE_TAC THEN REWRITE_TAC[no_mti_def; ALL] THEN
   FIRST_X_ASSUM (MP_TAC o MATCH_MP F2CPAUX2_dest_Constants_props) THEN
-  REWRITE_TAC[GSYM ALL_MEM] THEN MESON_TAC[]);;
+  REWRITE_TAC[GSYM ALL_MEM] THEN SMT_TAC[]);;
 
 (* the closLang operations of compile_op (HOL4: Cases_on op, rpt CASE_TAC) *)
 let F2CPAUX2_contains_App_SOME_Op = prove
@@ -4173,7 +4173,7 @@ let compile_syntactic_props = prove
     REWRITE_TAC[GSYM MAP_o; NOT_EX; ALL_MAP] THEN
     REWRITE_TAC[GSYM ALL_MEM; FORALL_PAIR_THM; o_THM] THEN CAKE_REWRITE_TAC[] THEN
     REWRITE_TAC[HD_compile; F2CPAUX2_HD_compile_props; FST; SND] THEN
-    REPEAT STRIP_TAC THEN ASM_MESON_TAC[]]);;
+    REPEAT STRIP_TAC THEN ASM_SMT_TAC[]]);;
 
 (* HOL4 line 2519 *)
 let compile_decs_syntactic_props = prove
@@ -4218,7 +4218,7 @@ let every_Fn_vs_NONE_compile_init = prove
 let contains_App_SOME_compile_init = prove
  (`!max_app b. 1 <= max_app ==> (contains_App_SOME max_app [compile_init b] <=> F)`,
   REWRITE_TAC[ARITH_RULE `1 <= n <=> 0 < n`] THEN
-  MESON_TAC[contains_App_SOME_compile_init]);;
+  SMT_TAC[contains_App_SOME_compile_init]);;
 
 (* HOL4: Cases_on compile_decs decs, then the CONS clauses *)
 let F2CPAUX2_CONS_props = prove

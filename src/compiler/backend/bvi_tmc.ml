@@ -122,7 +122,7 @@ let bind_size = prove
    [MESON_TAC[LENGTH]; ALL_TAC] THEN
   REPEAT GEN_TAC THEN PAIRARG_TAC THEN REWRITE_TAC[PAIR_EQ] THEN
   STRIP_TAC THEN RVEQ_TAC THEN REWRITE_TAC[LENGTH; SUC_INJ] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let shift_vars_def = cake_def
   `(shift_vars (n:num) [] = []) /\
@@ -229,7 +229,7 @@ let wf_vars_empty = prove
 
 let wf_vars_expand = prove
  (`!n1 n2 vs. wf_vars n1 vs /\ n1 <= n2 ==> wf_vars n2 vs`,
-  REWRITE_TAC[wf_vars_def; GSYM ALL_MEM] THEN MESON_TAC[LTE_TRANS]);;
+  REWRITE_TAC[wf_vars_def; GSYM ALL_MEM] THEN SMT_TAC[LTE_TRANS]);;
 
 let wf_vars_shift = prove
  (`!n1 n2 vs. wf_vars n1 vs ==> wf_vars (n2 + n1) (shift_vars n2 vs)`,
@@ -254,7 +254,7 @@ let wf_vars_cons = prove
 let wf_vars_bind = prove
  (`!bs vs n n'. bvi_tmc_bind n (bs:A list) = (vs,n') ==> wf_vars (n + LENGTH bs) vs`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[bvi_tmc_bind_def; PAIR_EQ] THENL
-   [MESON_TAC[wf_vars_empty]; ALL_TAC] THEN
+   [SMT_TAC[wf_vars_empty]; ALL_TAC] THEN
   REPEAT GEN_TAC THEN PAIRARG_TAC THEN REWRITE_TAC[PAIR_EQ] THEN
   STRIP_TAC THEN RVEQ_TAC THEN MATCH_MP_TAC wf_vars_cons THEN
   CONJ_TAC THENL [REWRITE_TAC[LENGTH] THEN ARITH_TAC; ALL_TAC] THEN
@@ -270,14 +270,14 @@ let wf_cb_def = cake_def
 let wf_cb_expand = prove
  (`!n1 n2 cb. wf_cb n1 cb /\ n1 <= n2 ==> wf_cb n2 cb`,
   GEN_TAC THEN GEN_TAC THEN MATCH_MP_TAC call_block_INDUCT THEN
-  REWRITE_TAC[wf_cb_def] THEN MESON_TAC[wf_vars_expand]);;
+  REWRITE_TAC[wf_cb_def] THEN SMT_TAC[wf_vars_expand]);;
 
 let wf_cb_shift_sing = prove
  (`!n cb. wf_cb n cb ==> wf_cb (SUC n) (shift_cb 1 cb)`,
   GEN_TAC THEN MATCH_MP_TAC call_block_INDUCT THEN
   REWRITE_TAC[wf_cb_def; shift_cb_def; LET_DEF; LET_END_DEF;
               length_shift_vars] THEN
-  MESON_TAC[wf_vars_shift_sing]);;
+  SMT_TAC[wf_vars_shift_sing]);;
 
 let BVIPAUX_TMC_wf_vars_append_shift = prove
  (`!n1 n2 vs1 vs2.
@@ -336,7 +336,7 @@ let bvi_to_cb_aux_wf_inr_lemma = prove
   REWRITE_TAC[GSYM small_enough_int_def] THEN
   ASM_SIMP_TAC[wf_vars_cons; wf_vars_shift_sing; wf_cb_shift_sing;
                wf_vars_shift; LT_0] THEN
-  ASM_MESON_TAC[wf_cb_expand; LE_ADD; ADD_SYM]);;
+  ASM_SMT_TAC[wf_cb_expand; LE_ADD; ADD_SYM]);;
 
 let bvi_to_cb_aux_wf_inr = CONJUNCT2 bvi_to_cb_aux_wf_inr_lemma;;
 
@@ -360,7 +360,7 @@ let bvi_to_cb_wf = prove
   REPEAT STRIP_TAC THEN RVEQ_TAC THEN REWRITE_TAC[wf_cb_def] THEN
   TRY(FIRST_ASSUM(ACCEPT_TAC o REWRITE_RULE[ADD_CLAUSES] o
                   MATCH_MP wf_vars_bind)) THEN
-  ASM_MESON_TAC[bvi_to_cb_aux_wf_inr]);;
+  ASM_SMT_TAC[bvi_to_cb_aux_wf_inr]);;
 
 let BVIPAUX_TMC_dest_Cons_SOME = prove
  (`!op tag. bvi_tmc_dest_Cons op = SOME tag <=> op = BlockOp (clos_Cons tag)`,
@@ -386,7 +386,7 @@ let bvi_to_cb_cases = prove
       BVIPAUX_TMC_dest_Cons_SOME] THEN
   REPEAT STRIP_TAC THEN RVEQ_TAC THEN
   TRY(FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP bvi_to_cb_aux_wf_inr)) THEN
-  RVEQ_TAC THEN CAKE_REWRITE_TAC[] THEN MESON_TAC[]);;
+  RVEQ_TAC THEN CAKE_REWRITE_TAC[] THEN SMT_TAC[]);;
 
 (* Convert back to BlockOp Cons for comparing semantics *)
 

@@ -305,7 +305,7 @@ let LABPROPSAUX_share_mem_op_io = prove
   REWRITE_TAC[share_mem_op_def; share_mem_load_def; share_mem_store_def] THEN
   EVERY_CASE_TAC THEN SIMP[inc_pc_def; lab_dec_clock_def] THEN
   REPEAT STRIP_TAC THEN RVEQ_TAC THEN SIMP[IS_PREFIX_REFL] THEN
-  ASM_MESON_TAC[SEM2AUX_call_FFI_io_events]);;
+  ASM_SMT_TAC[SEM2AUX_call_FFI_io_events]);;
 
 (* complete induction on the clock *)
 
@@ -315,8 +315,8 @@ let LABPROPSAUX_CLOCK_INDUCT = prove
        ==> !s. P s`,
   GEN_TAC THEN DISCH_TAC THEN
   SUBGOAL_THEN `!n (s:(A,C,FFI)lab_state). lab_state_clock s = n ==> P s`
-    (fun th -> MESON_TAC[th]) THEN
-  MATCH_MP_TAC num_WF THEN ASM_MESON_TAC[]);;
+    (fun th -> SMT_TAC[th]) THEN
+  MATCH_MP_TAC num_WF THEN ASM_SMT_TAC[]);;
 
 (* the case split of one step of lab_evaluate: complete induction on the   *)
 (* clock, one unfolding, then every case of the step                        *)
@@ -341,7 +341,7 @@ let LABPROPSAUX_IO_STEP = prove
      ffi_state_io_events (lab_state_ffi (SND (lab_evaluate t)))
      ==> ffi_state_io_events (lab_state_ffi s) <<=
          ffi_state_io_events (lab_state_ffi (SND (lab_evaluate t)))`,
-  MESON_TAC[IS_PREFIX_TRANS]);;
+  SMT_TAC[IS_PREFIX_TRANS]);;
 
 let LABPROPSAUX_io_SND = prove
  (`!s:(A,C,FFI)lab_state. ffi_state_io_events (lab_state_ffi s) <<=
@@ -351,9 +351,9 @@ let LABPROPSAUX_io_SND = prove
          MATCH_MP_TAC LABPROPSAUX_IO_STEP THEN CONJ_TAC THENL
           [SIMP[asm_inst_consts; IS_PREFIX_REFL; inc_pc_def; lab_dec_clock_def;
                 lab_upd_pc_def; lab_upd_reg_def] THEN
-           ASM_MESON_TAC[LABPROPSAUX_share_mem_op_io; SEM2AUX_call_FFI_io_events];
+           ASM_SMT_TAC[LABPROPSAUX_share_mem_op_io; SEM2AUX_call_FFI_io_events];
            FIRST_X_ASSUM MATCH_MP_TAC THEN LABPROPSAUX_CLOCK_LT_TAC];
-         ASM_MESON_TAC[LABPROPSAUX_share_mem_op_io]]);;
+         ASM_SMT_TAC[LABPROPSAUX_share_mem_op_io]]);;
 
 (* HOL4: evaluate_io_events_mono *)
 
@@ -433,7 +433,7 @@ let evaluate_ADD_clock = prove
   GEN_REWRITE_TAC (RAND_CONV o LAND_CONV) [lab_evaluate_def] THEN
   CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
   ASM_CASES_TAC `lab_state_clock (s:(A,C,FFI)lab_state) = 0` THEN
-  ASM_REWRITE_TAC[PAIR_EQ] THENL [MESON_TAC[]; ALL_TAC] THEN
+  ASM_REWRITE_TAC[PAIR_EQ] THENL [SMT_TAC[]; ALL_TAC] THEN
   SIMP[ADD_EQ_0; LABPROPSAUX_asm_fetch_clock; LABPROPSAUX_get_pc_value_clock;
        LABPROPSAUX_get_ret_Loc_clock; LABPROPSAUX_share_mem_op_clock;
        asm_inst_with_clock; reg_imm_with_clock] THEN
@@ -1341,7 +1341,7 @@ let sec_label_ok_extract_labels = prove
   REWRITE_TAC[ALL; MEM; lab_extract_labels_def] THEN
   CASES_ON `h:(A)line` THEN
   REWRITE_TAC[lab_extract_labels_def; sec_label_ok_def; MEM; PAIR_EQ] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let EVERY_sec_label_ok = prove
  (`ALL (\(l1,l2). l1 = n /\ ~(l2 = 0)) (lab_extract_labels l) <=>
@@ -1383,7 +1383,7 @@ let get_code_labels_extract_labels = prove
   SUBST1_TAC THENL
    [REWRITE_TAC[EXTENSION; IN_IMAGE; IN_SET_OF_LIST; FORALL_PAIR_THM; EXISTS_PAIR_THM;
                 PAIR_EQ] THEN
-    ASM_MESON_TAC[sec_label_ok_extract_labels];
+    ASM_SMT_TAC[sec_label_ok_extract_labels];
     SET_TAC[]]);;
 
 (* HOL4: no_install_def *)

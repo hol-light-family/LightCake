@@ -66,7 +66,7 @@ let _ = cake_add_simps [term_cmp_refl];;
 let CSYNAUX_P2_LLEX_CONS = prove
  (`!(R:A->A->bool) h1 t1 h2 t2.
      LLEX R (CONS h1 t1) (CONS h2 t2) <=> R h1 h2 \/ h1 = h2 /\ LLEX R t1 t2`,
-  REWRITE_TAC[LLEX_def; list_CASE] THEN MESON_TAC[]);;
+  REWRITE_TAC[LLEX_def; list_CASE] THEN SMT_TAC[]);;
 
 let CSYNAUX_P2_LLEX_trichotomous = prove
  (`!(R:A->A->bool) l1 l2.
@@ -77,7 +77,7 @@ let CSYNAUX_P2_LLEX_trichotomous = prove
   REWRITE_TAC[LLEX_def; LLEX_NIL2; CSYNAUX_P2_LLEX_CONS; ALL; NOT_CONS_NIL;
               CONS_11] THEN
   STRIP_TAC THEN FIRST_X_ASSUM(MP_TAC o SPEC `t':A list`) THEN
-  ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 let CSYNAUX_P2_LLEX_trans = prove
  (`!(Q:A->A->bool) R l1 l2 l3.
@@ -88,7 +88,7 @@ let CSYNAUX_P2_LLEX_trans = prove
   STRUCT_CASES_TAC(ISPEC `l3:A list` list_CASES) THEN
   REWRITE_TAC[LLEX_def; LLEX_NIL2; CSYNAUX_P2_LLEX_CONS; NOT_CONS_NIL;
               list_CASE] THEN
-  REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 let irreflexive_type_lt = prove
  (`irreflexive type_lt`,
@@ -107,7 +107,7 @@ let trichotomous_type_lt = prove
   STRUCT_CASES_TAC(SPEC `b:hol_type` (CONJUNCT1 (cases "hol_type"))) THEN
   REWRITE_TAC[type_lt_thm; LEX_DEF_THM; injectivity "hol_type";
               distinctness "hol_type"] THENL
-   [ASM_MESON_TAC[];
+   [ASM_SMT_TAC[];
     FIRST_ASSUM(MP_TAC o SPEC `a1:hol_type list` o
       MATCH_MP CSYNAUX_P2_LLEX_trichotomous) THEN
     FIRST_X_ASSUM(MP_TAC o SPECL [`m:mlstring`; `a0:mlstring`]) THEN
@@ -121,21 +121,21 @@ let transitive_type_lt = prove
   STRIP_TAC THEN REPEAT STRIP_TAC THEN CASES_ON `z:hol_type` THEN
   RULE_ASSUM_TAC(REWRITE_RULE[type_lt_thm; LEX_DEF_THM]) THEN
   ASM_REWRITE_TAC[type_lt_thm; LEX_DEF_THM] THENL
-   [ASM_MESON_TAC[];
-    ASM_MESON_TAC[];
+   [ASM_SMT_TAC[];
+    ASM_SMT_TAC[];
     REPEAT(FIRST_X_ASSUM(DISJ_CASES_THEN STRIP_ASSUME_TAC)) THEN
     ASM_REWRITE_TAC[] THEN
     FIRST
      [DISJ2_TAC THEN MATCH_MP_TAC CSYNAUX_P2_LLEX_trans THEN
       EXISTS_TAC `\a b. type_lt a b /\ !z. type_lt b z ==> type_lt a z` THEN
-      EXISTS_TAC `args2:hol_type list` THEN ASM_REWRITE_TAC[] THEN MESON_TAC[];
-      ASM_MESON_TAC[]]]);;
+      EXISTS_TAC `args2:hol_type list` THEN ASM_REWRITE_TAC[] THEN SMT_TAC[];
+      ASM_SMT_TAC[]]]);;
 
 let StrongLinearOrder_type_lt = prove
  (`StrongLinearOrder type_lt`,
   REWRITE_TAC[StrongLinearOrder; StrongOrder; irreflexive_type_lt;
               trichotomous_type_lt; transitive_def] THEN
-  MESON_TAC[transitive_type_lt]);;
+  SMT_TAC[transitive_type_lt]);;
 
 let TotOrd_type_cmp = prove
  (`TotOrd type_cmp`,
@@ -159,7 +159,7 @@ let trichotomous_term_lt = prove
   STRUCT_CASES_TAC(SPEC `b:hol_term` (cases "hol_term")) THEN
   REWRITE_TAC[term_lt_thm; LEX_DEF_THM; injectivity "hol_term";
               distinctness "hol_term"] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let transitive_term_lt = prove
  (`!x y. term_lt x y ==> !z. term_lt y z ==> term_lt x z`,
@@ -169,13 +169,13 @@ let transitive_term_lt = prove
   REWRITE_TAC[StrongLinearOrder; StrongOrder; transitive_def] THEN
   REPEAT STRIP_TAC THEN CASES_ON `z:hol_term` THEN
   RULE_ASSUM_TAC(REWRITE_RULE[term_lt_thm; LEX_DEF_THM]) THEN
-  ASM_REWRITE_TAC[term_lt_thm; LEX_DEF_THM] THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[term_lt_thm; LEX_DEF_THM] THEN ASM_SMT_TAC[]);;
 
 let StrongLinearOrder_term_lt = prove
  (`StrongLinearOrder term_lt`,
   REWRITE_TAC[StrongLinearOrder; StrongOrder; irreflexive_term_lt;
               trichotomous_term_lt; transitive_def] THEN
-  MESON_TAC[transitive_term_lt]);;
+  SMT_TAC[transitive_term_lt]);;
 
 let TotOrd_term_cmp = prove
  (`TotOrd term_cmp`,
@@ -206,7 +206,7 @@ let CSYNAUX_P2_compare_TO = prove
   MP_TAC TotOrd_compare THEN REWRITE_TAC[TotOrd] THEN STRIP_TAC THEN
   MP_TAC(ISPEC `mlstring_compare s1 s2` ordering_nchotomy) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[distinctness "ordering"] THEN
-  ASM_MESON_TAC[distinctness "ordering"]);;
+  ASM_SMT_TAC[distinctness "ordering"]);;
 
 let type_cmp_thm = prove
  (CASE_TERM
@@ -241,7 +241,7 @@ let type_cmp_ind = prove
   REWRITE_TAC[GSYM ALL_MEM] THEN REPEAT STRIP_TAC THEN
   USE_THEN "H" MATCH_MP_TAC THEN
   REWRITE_TAC[distinctness "hol_type"; injectivity "hol_type"] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let term_cmp_thm = prove
  (CASE_TERM
@@ -288,7 +288,7 @@ let term_cmp_ind = prove
   GEN_TAC THEN DISCH_THEN(LABEL_TAC "H") THEN MATCH_MP_TAC hol_term_INDUCT THEN
   REPEAT STRIP_TAC THEN USE_THEN "H" MATCH_MP_TAC THEN
   REWRITE_TAC[distinctness "hol_term"; injectivity "hol_term"] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* alpha ordering *)
 
@@ -310,7 +310,7 @@ let ordav_ALPHAVARS = prove
    [REWRITE_TAC[term_cmp_def; TO_of_LinearOrder] THEN REPEAT GEN_TAC THEN
     REPEAT COND_CASES_TAC THEN REWRITE_TAC[distinctness "ordering"];
     REPEAT GEN_TAC THEN DISCH_TAC THEN REPEAT COND_CASES_TAC THEN
-    ASM_REWRITE_TAC[distinctness "ordering"] THEN ASM_MESON_TAC[]]);;
+    ASM_REWRITE_TAC[distinctness "ordering"] THEN ASM_SMT_TAC[]]);;
 
 let ALPHAVARS_eq_ordav = prove
  (`!env t1 t2. ALPHAVARS env (t1,t2) <=> ordav env t1 t2 = EQUAL`,
@@ -339,7 +339,7 @@ let orda_RACONV = prove
   TRY COND_CASES_TAC THEN
   ASM_REWRITE_TAC[distinctness "ordering";
                   CONJUNCT1(REWRITE_RULE[TotOrd] TotOrd_type_cmp)] THEN
-  ASM_MESON_TAC[type_cmp_refl]);;
+  ASM_SMT_TAC[type_cmp_refl]);;
 
 let RACONV_eq_orda = prove
  (`!env t1 t2. RACONV env (t1,t2) <=> orda env t1 t2 = EQUAL`,
@@ -385,7 +385,7 @@ let orda_sym = prove
   ASM_CASES_TAC `t1:hol_term = t2 /\ env:(hol_term#hol_term)list = []` THENL
    [ASM_REWRITE_TAC[invert_comparison_def]; ALL_TAC] THEN
   SUBGOAL_THEN `~(t2:hol_term = t1 /\ env:(hol_term#hol_term)list = [])`
-    (fun th -> REWRITE_TAC[th]) THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    (fun th -> REWRITE_TAC[th]) THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   CASES_ON `t1:hol_term` THEN CASES_ON `t2:hol_term` THEN
   RFS[injectivity "hol_term"; invert_comparison_def; ordav_sym; MAP;
       MATCH_MP CSYNAUX_P2_invert_TotOrd TotOrd_term_cmp] THENL
@@ -414,7 +414,7 @@ let orda_thm =
   prove
    (list_mk_forall([env; t1; t2], mk_eq(list_mk_comb(`orda`,[env; t1; t2]), b)),
     SUBGOAL_THEN `!env t. ALL (UNCURRY (=)) env ==> orda env t t = EQUAL`
-      ASSUME_TAC THENL [MESON_TAC[RACONV_REFL; RACONV_eq_orda]; ALL_TAC] THEN
+      ASSUME_TAC THENL [SMT_TAC[RACONV_REFL; RACONV_eq_orda]; ALL_TAC] THEN
     REPEAT GEN_TAC THEN GEN_REWRITE_TAC LAND_CONV [orda_def] THEN
     COND_CASES_TAC THEN REWRITE_TAC[] THEN
     FIRST_X_ASSUM(CONJUNCTS_THEN SUBST_ALL_TAC) THEN
@@ -440,7 +440,7 @@ let ordav_lx_trans = prove
    [MP_TAC(ISPEC `term_cmp t1 t2` ordering_nchotomy) THEN
     MP_TAC(ISPEC `term_cmp t2 t3` ordering_nchotomy) THEN
     MP_TAC(ISPEC `term_cmp t1 t3` ordering_nchotomy) THEN
-    ASM_MESON_TAC[distinctness "ordering"];
+    ASM_SMT_TAC[distinctness "ordering"];
     PAIR_CASES_ON `h:hol_term#hol_term` THEN
     PAIR_CASES_ON `h':hol_term#hol_term` THEN
     REWRITE_TAC[MAP; ZIP; ordav_def; CONS_11] THEN
@@ -480,7 +480,7 @@ let CSYNAUX_P2_TotOrd_lx_trans = prove
   MP_TAC(ISPEC `(c:A->A->ordering) x y` ordering_nchotomy) THEN
   MP_TAC(ISPEC `(c:A->A->ordering) y z` ordering_nchotomy) THEN
   REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[distinctness "ordering"] THEN
-  ASM_MESON_TAC[distinctness "ordering"]);;
+  ASM_SMT_TAC[distinctness "ordering"]);;
 
 let CSYNAUX_P2_lex_step = prove
  (`!c1 c2 c3 d1 d2 d3:ordering.
@@ -518,10 +518,10 @@ let CSYNAUX_P2_orda_LESS_trans = prove
      `env2:(hol_term#hol_term)list`; `t3:hol_term`] in
   MATCH_MP_TAC hol_term_INDUCT THEN REPEAT CONJ_TAC THENL
    [MAP_EVERY X_GEN_TAC [`x1:mlstring`; `ty1:hol_type`] THEN gens THEN
-    split_tac THEN MESON_TAC[ordav_lx_trans; distinctness "ordering"];
+    split_tac THEN SMT_TAC[ordav_lx_trans; distinctness "ordering"];
     MAP_EVERY X_GEN_TAC [`x1:mlstring`; `ty1:hol_type`] THEN gens THEN
     split_tac THEN
-    MESON_TAC[MATCH_MP CSYNAUX_P2_TotOrd_lx_trans TotOrd_term_cmp];
+    SMT_TAC[MATCH_MP CSYNAUX_P2_TotOrd_lx_trans TotOrd_term_cmp];
     MAP_EVERY X_GEN_TAC [`s1:hol_term`; `u1:hol_term`] THEN
     DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "IH1") (LABEL_TAC "IH2")) THEN
     gens THEN split_tac THEN
@@ -576,7 +576,7 @@ let orda_lx_trans = prove
       (fun th -> REWRITE_TAC[th; distinctness "ordering"]) THEN
     MATCH_MP_TAC CSYNAUX_P2_orda_EQUAL_trans THEN EXISTS_TAC `t2:hol_term` THEN
     ASM_REWRITE_TAC[] THEN
-    ASM_MESON_TAC[ordering_nchotomy]]);;
+    ASM_SMT_TAC[ordering_nchotomy]]);;
 
 let transitive_alpha_lt = prove
  (`transitive alpha_lt`,

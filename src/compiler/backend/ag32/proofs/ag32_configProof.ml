@@ -43,7 +43,7 @@ let AG32AUX_NAMES_OK = prove
   REWRITE_TAC[stack_names_names_ok_def; BIJ; INJ; SURJ; IN_UNIV] THEN
   CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
   REWRITE_TAC[ALL_DISTINCT_GENLIST; EVERY_GENLIST; LENGTH; MEM; AG32AUX_TLOOKUP_LN] THEN
-  CONV_TAC NUM_REDUCE_CONV THEN REPEAT CONJ_TAC THENL [MESON_TAC[]; MESON_TAC[]; ARITH_TAC]);;
+  CONV_TAC NUM_REDUCE_CONV THEN REPEAT CONJ_TAC THENL [SMT_TAC[]; SMT_TAC[]; ARITH_TAC]);;
 
 (* the offsets of the stack_remove store (HOL4: case analysis on store_pos) *)
 
@@ -66,7 +66,7 @@ let AG32AUX_STORE_POS = prove
            `r:(num#store_name)option`) THEN
   MATCH_MP_TAC option_INDUCT THEN REWRITE_TAC[FORALL_PAIR_THM] THEN
   CAKE_REWRITE_TAC[] THEN REWRITE_TAC[option_INJ; PAIR_EQ] THEN
-  MESON_TAC[ARITH_RULE `0 <= 48`; ARITH_RULE `a + 0 < 48 ==> a + 1 <= 48`; ADD_CLAUSES]);;
+  SMT_TAC[ARITH_RULE `0 <= 48`; ARITH_RULE `a + 0 < 48 ==> a + 1 <= 48`; ADD_CLAUSES]);;
 
 let AG32AUX_STORE_OFFSET = prove
  (`!s. word_ile (word 4286578689) (store_offset s:int32) /\
@@ -142,12 +142,12 @@ let get_shmem_info_LENGTH = prove
                                 with Failure _ -> false)) w
     then DISCH_TAC THEN
          SUBGOAL_THEN `?name nb. get_memop_info m = (name,nb:byte)` STRIP_ASSUME_TAC THENL
-          [MESON_TAC[PAIR]; ALL_TAC] THEN
+          [SMT_TAC[PAIR]; ALL_TAC] THEN
          ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
          FIRST_X_ASSUM(MP_TAC o SPECL [`name:shmem_op`; `nb:byte`]) THEN ASM_REWRITE_TAC[] THEN
          REWRITE_TAC[LENGTH_APPEND; LENGTH] THEN REPEAT STRIP_TAC THEN
          FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[]
-    else MESON_TAC[]));;
+    else SMT_TAC[]));;
 
 let IMP_EVERY_list_add_if_fresh = prove
  (`!xs (x:A) p. p x /\ ALL p xs ==> ALL p (list_add_if_fresh x xs)`,

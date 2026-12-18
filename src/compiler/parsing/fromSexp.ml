@@ -72,7 +72,7 @@ let OPTION_APPLY_MAP3 = prove
    ?a b c. x = SOME a /\ y = SOME b /\ z = SOME c /\ f a b c = r`,
   CASES_ON `x:A option` THEN SIMP[] THEN
   CASES_ON `y:B option` THEN SIMP[] THEN
-  CASES_ON `z:C option` THEN SIMP[] THEN MESON_TAC[]);;
+  CASES_ON `z:C option` THEN SIMP[] THEN SMT_TAC[]);;
 
 let OPTION_APPLY_MAP4 = prove
  (`OPTION_APPLY (OPTION_APPLY (OPTION_APPLY (OPTION_MAP (f:A->B->C->D->E) x)
@@ -82,7 +82,7 @@ let OPTION_APPLY_MAP4 = prove
   CASES_ON `x:A option` THEN SIMP[] THEN
   CASES_ON `y:B option` THEN SIMP[] THEN
   CASES_ON `z:C option` THEN SIMP[] THEN
-  CASES_ON `t:D option` THEN SIMP[] THEN MESON_TAC[]);;
+  CASES_ON `t:D option` THEN SIMP[] THEN SMT_TAC[]);;
 
 (* HOL4 nil (an overload of SX_SYM "nil"), FOLDR f e l is ITLIST f l e *)
 
@@ -124,7 +124,7 @@ let strip_sxcons_EQ_CONS = prove
  (`strip_sxcons s = SOME (CONS h t) <=>
    ?s0. s = SX_CONS h s0 /\ strip_sxcons s0 = SOME t`,
   CASES_ON `s:simpleSexp_sexp` THEN SIMP[] THEN TRY COND_CASES_TAC THEN
-  SIMP[] THEN MESON_TAC[]);;
+  SIMP[] THEN SMT_TAC[]);;
 let _ = cake_add_simps [strip_sxcons_EQ_CONS];;
 
 (* HOL4 type_ind, pat_ind, exp_ind, dec_ind (ML values: the induction      *)
@@ -411,7 +411,7 @@ let SEXSTR_def = cake_def
 let SEXSTR_11 = prove
  (`SEXSTR s1 = SEXSTR s2 <=> s1 = s2`,
   REWRITE_TAC[SEXSTR_def; injectivity "simpleSexp_sexp"] THEN
-  MESON_TAC[decode_encode_control; option_INJ]);;
+  SMT_TAC[decode_encode_control; option_INJ]);;
 let _ = cake_add_simps [SEXSTR_11];;
 
 let SEXSTR_distinct = prove
@@ -419,7 +419,7 @@ let SEXSTR_distinct = prove
    ~(SEXSTR s = SX_NUM num) /\
    ~(SEXSTR s = SX_CONS a d) /\
    (SEXSTR s = SX_STR s' <=> s' = encode_control s)`,
-  REWRITE_TAC[SEXSTR_def] THEN SIMP[] THEN MESON_TAC[]);;
+  REWRITE_TAC[SEXSTR_def] THEN SIMP[] THEN SMT_TAC[]);;
 let _ = cake_add_simps [SEXSTR_distinct];;
 
 let odestSEXSTR_def = cake_def
@@ -506,7 +506,7 @@ let sexppair_CONG = prove
      ==> sexppair p1 p2 s1 = sexppair p1' p2' s2`,
   REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 SUBST1_TAC MP_TAC) THEN
   CASES_ON `s2:simpleSexp_sexp` THEN REWRITE_TAC[sexppair_def] THEN
-  CAKE_REWRITE_TAC[] THEN MESON_TAC[]);;
+  CAKE_REWRITE_TAC[] THEN SMT_TAC[]);;
 
 let strip_sxcons_FAIL_sexplist_FAIL = prove
  (`!s. strip_sxcons s = NONE ==> sexplist (p:simpleSexp_sexp->A option) s = NONE`,
@@ -550,7 +550,7 @@ let sexplist_CONG = prove
       (fun th -> REWRITE_TAC[th]) THEN
     FIRST_X_ASSUM MATCH_MP_TAC THEN
     EXISTS_TAC `CONS (a0:simpleSexp_sexp) x` THEN
-    REWRITE_TAC[MEM] THEN ASM_MESON_TAC[];
+    REWRITE_TAC[MEM] THEN ASM_SMT_TAC[];
     ASM_SIMP_TAC[strip_sxcons_FAIL_sexplist_FAIL; OPTION_BIND_DEF;
                  monad_bind_FAIL]]);;
 
@@ -569,9 +569,9 @@ let FSEXPAUX_ADMISSIBLE_sexplist = prove
         ==> admissible (<<) p s (\f x. sexplist (h f x) (l f x))`,
   REWRITE_TAC[admissible; FORALL_PAIR_THM] THEN REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `(l:(A->B)->P->simpleSexp_sexp) g a = l f a` SUBST1_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   MATCH_MP_TAC sexplist_CONG THEN REWRITE_TAC[] THEN
-  REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]);;
+  REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]);;
 
 cake_register_admissible "sexplist" FSEXPAUX_ADMISSIBLE_sexplist;;
 
@@ -587,10 +587,10 @@ let FSEXPAUX_ADMISSIBLE_sexppair = prove
         ==> admissible (<<) p s (\f x. sexppair (h1 f x) (h2 f x) (l f x))`,
   REWRITE_TAC[admissible; FORALL_PAIR_THM] THEN REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `(l:(A->B)->P->simpleSexp_sexp) g a = l f a` SUBST1_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   MATCH_MP_TAC sexppair_CONG THEN REWRITE_TAC[] THEN
   CONJ_TAC THEN REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 cake_register_admissible "sexppair" FSEXPAUX_ADMISSIBLE_sexppair;;
 
@@ -1500,7 +1500,7 @@ let FSEXPAUX_MAP_11 = prove
  (`!(f:A->B) xs ys. (!x y. MEM x xs ==> (f x = f y <=> x = y))
                     ==> (MAP f xs = MAP f ys <=> xs = ys)`,
   GEN_TAC THEN LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN
-  REWRITE_TAC[MAP; MEM; NOT_CONS_NIL; CONS_11] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[MAP; MEM; NOT_CONS_NIL; CONS_11] THEN ASM_SMT_TAC[]);;
 
 let typesexp_11 = prove
  (`!t1 t2. typesexp t1 = typesexp t2 <=> t1 = t2`,
@@ -1523,7 +1523,7 @@ let litsexp_def = cake_def_clauses
 
 let FSEXPAUX_num_of_int_11 = prove
  (`!a b. &0 <= a /\ &0 <= b ==> (num_of_int a = num_of_int b <=> a = b)`,
-  MESON_TAC[INT_OF_NUM_OF_INT]);;
+  SMT_TAC[INT_OF_NUM_OF_INT]);;
 
 let litsexp_11 = prove
  (`!l1 l2. litsexp l1 = litsexp l2 <=> l1 = l2`,
@@ -1578,7 +1578,7 @@ let testsexp_11 = prove
    [GEN_TAC THEN CASES_ON `x:test` THEN FSEXPAUX_SPLIT_TYPES_TAC [`:opb`] THEN
     REWRITE_TAC[testsexp_def; fromSexp_decode_test_def] THEN
     CONV_TAC(DEPTH_CONV STRING_EQ_CONV) THEN REWRITE_TAC[];
-    MESON_TAC[option_INJ]]);;
+    SMT_TAC[option_INJ]]);;
 let _ = cake_add_simps [testsexp_11];;
 
 let sexptest_testsexp = prove
@@ -1609,7 +1609,7 @@ let arithsexp_11 = prove
    [GEN_TAC THEN CASES_ON `x:arith` THEN
     REWRITE_TAC[arithsexp_def; sexparith_def] THEN
     CONV_TAC(DEPTH_CONV STRING_EQ_CONV) THEN REWRITE_TAC[];
-    MESON_TAC[option_INJ]]);;
+    SMT_TAC[option_INJ]]);;
 let _ = cake_add_simps [arithsexp_11];;
 
 let arithsexp_sexparith = prove
@@ -1649,7 +1649,7 @@ let _ = cake_add_simps [dstrip_sexp_SEXSTR];;
 let odestSXSTR_SOME = prove
  (`(odestSXSTR s = SOME y <=> s = SX_STR (explode y)) /\
    (SOME y = odestSXSTR s <=> s = SX_STR (explode y))`,
-  CASES_ON `s:simpleSexp_sexp` THEN SIMP[] THEN MESON_TAC[explode_implode;
+  CASES_ON `s:simpleSexp_sexp` THEN SIMP[] THEN SMT_TAC[explode_implode;
     implode_explode]);;
 let _ = cake_add_simps [odestSXSTR_SOME];;
 
@@ -1657,16 +1657,16 @@ let odestSEXSTR_SOME = prove
  (`(odestSEXSTR s = SOME y <=> s = SEXSTR (explode y)) /\
    (SOME y = odestSEXSTR s <=> s = SEXSTR (explode y))`,
   MATCH_MP_TAC(TAUT `(a <=> c) /\ (b <=> a) ==> (a <=> c) /\ (b <=> c)`) THEN
-  CONJ_TAC THENL [ALL_TAC; MESON_TAC[]] THEN
+  CONJ_TAC THENL [ALL_TAC; SMT_TAC[]] THEN
   CASES_ON `s:simpleSexp_sexp` THEN SIMP[SEXSTR_def] THEN
-  MESON_TAC[decode_encode_control; encode_decode_control; explode_implode;
+  SMT_TAC[decode_encode_control; encode_decode_control; explode_implode;
             implode_explode; option_INJ]);;
 let _ = cake_add_simps [odestSEXSTR_SOME];;
 
 let odestSXNUM_SOME = prove
  (`(odestSXNUM s = SOME n <=> s = SX_NUM n) /\
    (SOME n = odestSXNUM s <=> s = SX_NUM n)`,
-  CASES_ON `s:simpleSexp_sexp` THEN SIMP[] THEN MESON_TAC[]);;
+  CASES_ON `s:simpleSexp_sexp` THEN SIMP[] THEN SMT_TAC[]);;
 let _ = cake_add_simps [odestSXNUM_SOME];;
 
 let odestSXSTR_SX_STR = prove
@@ -1721,7 +1721,7 @@ let _ = cake_add_simps [dstrip_sexp_listsexp];;
 let sexplist_listsexp_rwt = prove
  (`(!x. MEM x l ==> (f:simpleSexp_sexp->A option) (g x) = SOME x)
    ==> sexplist f (listsexp (MAP g l)) = SOME l`,
-  MESON_TAC[sexplist_listsexp_matchable]);;
+  SMT_TAC[sexplist_listsexp_matchable]);;
 let _ = cake_add_simps [sexplist_listsexp_rwt];;
 
 let sexplist_listsexp_imp = prove
@@ -1765,7 +1765,7 @@ let sexptype_typesexp = prove
   REPEAT STRIP_TAC THEN GEN_REWRITE_TAC LAND_CONV [sexptype_def] THEN
   SIMP[typesexp_def] THEN CONV_TAC(DEPTH_CONV STRING_EQ_CONV) THEN
   SIMP[] THEN MATCH_MP_TAC sexplist_listsexp_rwt THEN
-  ASM_MESON_TAC[ALL_MEM]);;
+  ASM_SMT_TAC[ALL_MEM]);;
 let _ = cake_add_simps [sexptype_typesexp];;
 
 let sexpprim_type_testsexp = prove
@@ -1777,7 +1777,7 @@ let _ = cake_add_simps [sexpprim_type_testsexp];;
 
 let prim_typesexp_11 = prove
  (`!l1 l2. prim_typesexp l1 = prim_typesexp l2 <=> l1 = l2`,
-  MESON_TAC[sexpprim_type_testsexp; option_INJ]);;
+  SMT_TAC[sexpprim_type_testsexp; option_INJ]);;
 let _ = cake_add_simps [prim_typesexp_11];;
 
 let opsexp_def = sem1aux_def
@@ -1960,8 +1960,8 @@ let expsexp_11 = prove
   POP_ASSUM MP_TAC THEN REWRITE_TAC[expsexp_def] THEN SIMP_NOASM[] THEN
   STRIP_TAC THEN
   REPEAT (FSEXPAUX_MAP_EQ_TAC
-    (REWRITE_TAC[FORALL_PAIR_THM] THEN SIMP_NOASM[] THEN ASM_MESON_TAC[])) THEN
-  ASM_MESON_TAC[OPTION_MAP_INJ; idsexp_11; SEXSTR_explode_11]);;
+    (REWRITE_TAC[FORALL_PAIR_THM] THEN SIMP_NOASM[] THEN ASM_SMT_TAC[])) THEN
+  ASM_SMT_TAC[OPTION_MAP_INJ; idsexp_11; SEXSTR_explode_11]);;
 
 let type_defsexp_def = cake_def
   `type_defsexp =
@@ -1980,7 +1980,7 @@ let type_defsexp_def = cake_def
 let FSEXPAUX_MAP_INJ_EQ = prove
  (`!(f:A->B). (!x y. f x = f y <=> x = y)
               ==> !xs ys. MAP f xs = MAP f ys <=> xs = ys`,
-  MESON_TAC[FSEXPAUX_MAP_11]);;
+  SMT_TAC[FSEXPAUX_MAP_11]);;
 
 let type_defsexp_11 = prove
  (`!t1 t2. type_defsexp t1 = type_defsexp t2 <=> t1 = t2`,
@@ -2046,8 +2046,8 @@ let decsexp_11 = prove
   STRIP_TAC THEN
   REPEAT (FSEXPAUX_MAP_EQ_TAC
     (REWRITE_TAC[FORALL_PAIR_THM] THEN SIMP_NOASM[o_THM] THEN
-     ASM_MESON_TAC[expsexp_11])) THEN
-  ASM_MESON_TAC[expsexp_11]);;
+     ASM_SMT_TAC[expsexp_11])) THEN
+  ASM_SMT_TAC[expsexp_11]);;
 let _ = cake_add_simps [decsexp_11];;
 
 (* round trip *)
@@ -2086,7 +2086,7 @@ let sexppat_patsexp = prove
   REPEAT STRIP_TAC THEN GEN_REWRITE_TAC LAND_CONV [sexppat_def] THEN
   SIMP[patsexp_def; dstrip_sexp_def] THEN
   CONV_TAC(DEPTH_CONV STRING_EQ_CONV) THEN SIMP[] THEN
-  MATCH_MP_TAC sexplist_listsexp_rwt THEN ASM_MESON_TAC[ALL_MEM]);;
+  MATCH_MP_TAC sexplist_listsexp_rwt THEN ASM_SMT_TAC[ALL_MEM]);;
 let _ = cake_add_simps [sexppat_patsexp];;
 
 let sexplocpt_locnsexp = prove
@@ -2114,7 +2114,7 @@ let sexpexp_expsexp = prove
   MATCH_MP_TAC sexplist_listsexp_rwt THEN
   RULE_ASSUM_TAC(BETA_RULE o REWRITE_RULE[GSYM ALL_MEM; o_THM]) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[FORALL_PAIR_THM]) THEN
-  REWRITE_TAC[FORALL_PAIR_THM] THEN SIMP[sexppair_def] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[FORALL_PAIR_THM] THEN SIMP[sexppair_def] THEN ASM_SMT_TAC[]);;
 let _ = cake_add_simps [sexpexp_expsexp];;
 
 let sexpdec_decsexp = prove
@@ -2133,7 +2133,7 @@ let odestSXSYM_EQ_SOME = prove
  (`(odestSXSYM s = SOME str <=> s = SX_SYM (explode str)) /\
    (SOME str = odestSXSYM s <=> s = SX_SYM (explode str))`,
   CASES_ON `s:simpleSexp_sexp` THEN SIMP[odestSXSYM_def] THEN
-  MESON_TAC[implode_explode; explode_implode]);;
+  SMT_TAC[implode_explode; explode_implode]);;
 let _ = cake_add_simps [odestSXSYM_EQ_SOME];;
 
 let sexpopt_SOME = prove
@@ -2145,7 +2145,7 @@ let sexpopt_SOME = prove
    [CASES_ON `a0:simpleSexp_sexp` THEN
     SIMP[EXISTS_ONE_THM; OPTION_GUARD_EQ_THM; LENGTH_EQ_NUM_compute] THEN
     EQ_TAC THEN REPEAT STRIP_TAC THEN GVS[EXISTS_ONE_THM; OPTION_GUARD_EQ_THM];
-    SIMP[EXISTS_ONE_THM; OPTION_GUARD_EQ_THM] THEN MESON_TAC[]]);;
+    SIMP[EXISTS_ONE_THM; OPTION_GUARD_EQ_THM] THEN SMT_TAC[]]);;
 
 let listsexp_MAP_EQ_f = prove
  (`(!x. MEM x ls ==> (f1:A->simpleSexp_sexp) x = f2 x)
@@ -2158,7 +2158,7 @@ let sexplist_SOME = prove
    ?l. s = listsexp l /\ MAP f l = MAP SOME ls`,
   MAP_EVERY (fun t -> SPEC_TAC(t,t)) [`s:simpleSexp_sexp`; `ls:A list`] THEN
   LIST_INDUCT_TAC THEN GEN_TAC THEN CASES_ON `s:simpleSexp_sexp` THEN
-  SIMP[MAP_EQ_NIL; MAP_EQ_CONS; RIGHT_AND_EXISTS_THM] THEN MESON_TAC[]);;
+  SIMP[MAP_EQ_NIL; MAP_EQ_CONS; RIGHT_AND_EXISTS_THM] THEN SMT_TAC[]);;
 
 let sexppair_SOME = prove
  (`sexppair (f1:simpleSexp_sexp->A option) (f2:simpleSexp_sexp->B option) s =
@@ -2195,7 +2195,7 @@ let FSEXPAUX_litsexp_sexplit0 = prove
 let litsexp_sexplit = prove
  (`(sexplit s = SOME l <=> litsexp l = s) /\
    (SOME l = sexplit s <=> litsexp l = s)`,
-  MESON_TAC[FSEXPAUX_litsexp_sexplit0; sexplit_litsexp]);;
+  SMT_TAC[FSEXPAUX_litsexp_sexplit0; sexplit_litsexp]);;
 
 let idsexp_sexpid_odestSEXSTR = prove
  (`!y x. sexpid odestSEXSTR x = SOME y <=> x = idsexp y`,
@@ -2209,7 +2209,7 @@ let idsexp_sexpid_odestSEXSTR = prove
 let idsexp_sexpid_odestSEXSTR' = prove
  (`(sexpid odestSEXSTR x = SOME y <=> x = idsexp y) /\
    (SOME y = sexpid odestSEXSTR x <=> x = idsexp y)`,
-  MESON_TAC[idsexp_sexpid_odestSEXSTR]);;
+  SMT_TAC[idsexp_sexpid_odestSEXSTR]);;
 let _ = cake_add_simps [idsexp_sexpid_odestSEXSTR'];;
 
 (* the elements of a list parsed by f, with g a left inverse of f on them *)
@@ -2219,11 +2219,11 @@ let FSEXPAUX_MAP_SOME_INV = prove
      MAP f l = MAP SOME ls /\ (!e t. MEM e l /\ f e = SOME t ==> g t = e)
      ==> MAP g ls = l`,
   GEN_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN
-  REWRITE_TAC[MAP; NOT_CONS_NIL; CONS_11; MEM] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[MAP; NOT_CONS_NIL; CONS_11; MEM] THEN ASM_SMT_TAC[]);;
 
 let FSEXPAUX_sxMEM_listsexp = prove
  (`sxMEM e (listsexp l) <=> MEM e l`,
-  REWRITE_TAC[sxMEM_def; strip_sxcons_listsexp; option_INJ] THEN MESON_TAC[]);;
+  REWRITE_TAC[sxMEM_def; strip_sxcons_listsexp; option_INJ] THEN SMT_TAC[]);;
 
 (* the induction hypotheses of the inverse theorems: kept in the goal (as  *)
 (* an antecedent) while the parser's equation is simplified, so that the   *)
@@ -2242,12 +2242,12 @@ let FSEXPAUX_typesexp_sexptype0 = prove
   MATCH_MP_TAC sexptype_ind THEN FSEXPAUX_IH_ANT_TAC sexptype_def [] THEN
   SIMP[typesexp_def] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   MATCH_MP_TAC FSEXPAUX_MAP_SOME_INV THEN EXISTS_TAC `sexptype` THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let typesexp_sexptype = prove
  (`!s t. (sexptype s = SOME t <=> typesexp t = s) /\
          (SOME t = sexptype s <=> typesexp t = s)`,
-  MESON_TAC[FSEXPAUX_typesexp_sexptype0; sexptype_typesexp]);;
+  SMT_TAC[FSEXPAUX_typesexp_sexptype0; sexptype_typesexp]);;
 
 let patsexp_sexppat0 = prove
  (`!s p. sexppat s = SOME p ==> patsexp p = s`,
@@ -2256,12 +2256,12 @@ let patsexp_sexppat0 = prove
     [litsexp_sexplit; sexpopt_SOME; typesexp_sexptype] THEN
   SIMP[patsexp_def; optsexp_def] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   MATCH_MP_TAC FSEXPAUX_MAP_SOME_INV THEN EXISTS_TAC `sexppat` THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let patsexp_sexppat = prove
  (`(sexppat s = SOME p <=> patsexp p = s) /\
    (SOME p = sexppat s <=> patsexp p = s)`,
-  MESON_TAC[patsexp_sexppat0; sexppat_patsexp]);;
+  SMT_TAC[patsexp_sexppat0; sexppat_patsexp]);;
 
 let decode_test_testsexp = prove
  (`fromSexp_decode_test s = SOME test ==> testsexp test = s`,
@@ -2339,14 +2339,14 @@ let locnsexp_sexplocpt0 = prove
 let locnsexp_sexplocpt = prove
  (`(sexplocpt s = SOME z <=> locnsexp z = s) /\
    (SOME z = sexplocpt s <=> locnsexp z = s)`,
-  MESON_TAC[locnsexp_sexplocpt0; sexplocpt_locnsexp]);;
+  SMT_TAC[locnsexp_sexplocpt0; sexplocpt_locnsexp]);;
 let _ = cake_add_simps [locnsexp_sexplocpt];;
 
 let locnsexp_sexplocn = prove
  (`(sexplocn s = SOME z <=> locssexp z = s) /\
    (SOME z = sexplocn s <=> locssexp z = s)`,
   MATCH_MP_TAC(TAUT `(a <=> c) /\ (b <=> a) ==> (a <=> c) /\ (b <=> c)`) THEN
-  CONJ_TAC THENL [ALL_TAC; MESON_TAC[]] THEN
+  CONJ_TAC THENL [ALL_TAC; SMT_TAC[]] THEN
   EQ_TAC THENL [ALL_TAC; DISCH_THEN(SUBST1_TAC o SYM) THEN
                 REWRITE_TAC[sexplocn_locnsexp]] THEN
   REWRITE_TAC[sexplocn_def] THEN
@@ -2358,7 +2358,7 @@ let logsexp_sexplog = prove
  (`(sexplog s = SOME z <=> logsexp z = s) /\
    (SOME z = sexplog s <=> logsexp z = s)`,
   MATCH_MP_TAC(TAUT `(a <=> c) /\ (b <=> a) ==> (a <=> c) /\ (b <=> c)`) THEN
-  CONJ_TAC THENL [ALL_TAC; MESON_TAC[]] THEN
+  CONJ_TAC THENL [ALL_TAC; SMT_TAC[]] THEN
   EQ_TAC THENL [ALL_TAC; DISCH_THEN(SUBST1_TAC o SYM) THEN
                 REWRITE_TAC[sexplog_logsexp]] THEN
   CASES_ON `s:simpleSexp_sexp` THEN REWRITE_TAC[sexplog_def] THEN
@@ -2390,7 +2390,7 @@ let FSEXPAUX_MAP_SOME_INV' = prove
      MAP f l = MAP SOME ls
      ==> (!e t. MEM e l /\ f e = SOME t ==> g t = e)
      ==> MAP g ls = l`,
-  MESON_TAC[FSEXPAUX_MAP_SOME_INV]);;
+  SMT_TAC[FSEXPAUX_MAP_SOME_INV]);;
 
 (* the parse of dstrip_sexp s = SOME (nm,args) by the guards, then fin *)
 
@@ -2426,7 +2426,7 @@ let FSEXPAUX_ENC_FIN_TAC (defs:thm list) (ths:thm list) : tactic =
        RULE_ASSUM_TAC (REWRITE_RULE[odestSEXSTR_SOME; PAIR_EQ]) THEN
        REPEAT (FIRST_X_ASSUM (STRIP_ASSUME_TAC o check (is_conj o concl))) THEN
        RVEQ_TAC THEN SIMP_NOASM[] THEN REPEAT CONJ_TAC THEN
-       ASM_MESON_TAC ths);;
+       ASM_SMT_TAC ths);;
 
 let FSEXPAUX_expsexp_sexpexp0 = prove
  (`!s e. sexpexp s = SOME e ==> expsexp e = s`,
@@ -2437,7 +2437,7 @@ let FSEXPAUX_expsexp_sexpexp0 = prove
 let expsexp_sexpexp = prove
  (`(sexpexp s = SOME e <=> expsexp e = s) /\
    (SOME e = sexpexp s <=> expsexp e = s)`,
-  MESON_TAC[FSEXPAUX_expsexp_sexpexp0; sexpexp_expsexp]);;
+  SMT_TAC[FSEXPAUX_expsexp_sexpexp0; sexpexp_expsexp]);;
 
 (* one level of a list-of-tuples inverse: the element parsers decomposed  *)
 
@@ -2454,12 +2454,12 @@ let FSEXPAUX_type_defsexp_sexptype_def0 = prove
   REWRITE_TAC[sexptype_def_def; type_defsexp_def; o_THM; sexplist_SOME] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[listsexp_11] THEN
   FSEXPAUX_LIST_INV_TAC THEN CONJ_TAC THEN FSEXPAUX_LIST_INV_TAC THEN
-  FSEXPAUX_LIST_INV_TAC THEN ASM_MESON_TAC[typesexp_sexptype]);;
+  FSEXPAUX_LIST_INV_TAC THEN ASM_SMT_TAC[typesexp_sexptype]);;
 
 let type_defsexp_sexptype_def = prove
  (`(sexptype_def s = SOME x <=> type_defsexp x = s) /\
    (SOME x = sexptype_def s <=> type_defsexp x = s)`,
-  MESON_TAC[FSEXPAUX_type_defsexp_sexptype_def0; sexptype_def_type_defsexp]);;
+  SMT_TAC[FSEXPAUX_type_defsexp_sexptype_def0; sexptype_def_type_defsexp]);;
 
 let FSEXPAUX_decsexp_sexpdec0 = prove
  (`!s d. sexpdec s = SOME d ==> decsexp d = s`,
@@ -2472,7 +2472,7 @@ let FSEXPAUX_decsexp_sexpdec0 = prove
 let decsexp_sexpdec = prove
  (`(sexpdec s = SOME d <=> decsexp d = s) /\
    (SOME d = sexpdec s <=> decsexp d = s)`,
-  MESON_TAC[FSEXPAUX_decsexp_sexpdec0; sexpdec_decsexp]);;
+  SMT_TAC[FSEXPAUX_decsexp_sexpdec0; sexpdec_decsexp]);;
 
 (* valid sexps *)
 

@@ -52,7 +52,7 @@ let MP3AUX_dest_thunk_insert_nonthunk = prove
   REPEAT STRIP_TAC THEN REWRITE_TAC[lookup_insert] THEN
   COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
   CASES_ON `r:data_v bvl_ref` THEN CASES_ON `r0:data_v bvl_ref` THEN
-  SIMP[] THEN ASM_MESON_TAC[]);;
+  SIMP[] THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 5522 *)
 let v_inv_MutBlock_hole_lemma = prove
@@ -72,7 +72,7 @@ let v_inv_MutBlock_hole_lemma = prove
    [(* Number *)
     COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN MESON_TAC[];
     (* Block *)
-    COND_CASES_TAC THEN ASM_REWRITE_TAC[] THENL [MESON_TAC[]; ALL_TAC] THEN
+    COND_CASES_TAC THEN ASM_REWRITE_TAC[] THENL [SMT_TAC[]; ALL_TAC] THEN
     STRIP_TAC THEN
     MAP_EVERY EXISTS_TAC [`xs:((A word_loc)heap_address)list`; `ptr':num`] THEN
     ASM_REWRITE_TAC[] THEN DISCH_TAC THEN
@@ -119,7 +119,7 @@ let v_inv_MutBlock_hole = prove
 (* MP3AUX: blocks_unique is antimonotone in the set of values *)
 let MP3AUX_blocks_unique_SUBSET = prove
  (`!ts vs vs'. blocks_unique ts vs /\ vs' SUBSET vs ==> blocks_unique ts vs'`,
-  REWRITE_TAC[blocks_unique_def; SUBSET] THEN MESON_TAC[]);;
+  REWRITE_TAC[blocks_unique_def; SUBSET] THEN SMT_TAC[]);;
 
 (* MP3AUX: the values of all_vs after an insert into refs *)
 let MP3AUX_IN_all_vs_insert = prove
@@ -134,7 +134,7 @@ let MP3AUX_IN_all_vs_insert = prove
   STRIP_TAC THENL
    [ALL_TAC; ALL_TAC; ALL_TAC; ASM_REWRITE_TAC[]] THEN
   POP_ASSUM MP_TAC THEN POP_ASSUM MP_TAC THEN COND_CASES_TAC THEN
-  REWRITE_TAC[option_INJ] THEN REPEAT STRIP_TAC THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[option_INJ] THEN REPEAT STRIP_TAC THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 5551 *)
 let blocks_unique_update_mutblock = prove
@@ -172,7 +172,7 @@ let ref_edge_MutBlock_UPDATE = prove
   SIMP[get_refs_def; MAP_APPEND; FLAT_APPEND; MEM_APPEND; MAP; FLAT; APPEND_NIL] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[get_refs_def; MAP_APPEND; FLAT_APPEND; MEM_APPEND;
                               MAP; FLAT; APPEND_NIL]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4 line 5579 *)
 let reachable_refs_MutBlock_UPDATE = prove
@@ -183,14 +183,14 @@ let reachable_refs_MutBlock_UPDATE = prove
      reachable_refs (CONS h (CONS (data_RefPtr b ptr) stack)) refs n`,
   REPEAT GEN_TAC THEN REWRITE_TAC[reachable_refs_def] THEN STRIP_TAC THEN
   ASM_CASES_TAC `?m. MEM m (get_refs h) /\ RTC (ref_edge refs) m n` THENL
-   [ASM_MESON_TAC[MEM]; ALL_TAC] THEN
+   [ASM_SMT_TAC[MEM]; ALL_TAC] THEN
   MAP_EVERY EXISTS_TAC [`x:data_v`; `r:num`] THEN ASM_REWRITE_TAC[] THEN
   SUBGOAL_THEN `!r z. RTC (ref_edge (insert ptr (MutBlock tg fin ll h rr) refs)) r z
                       ==> z = n ==> RTC (ref_edge refs) r n`
-    (fun th -> ASM_MESON_TAC[th]) THEN
-  MATCH_MP_TAC RTC_INDUCT_R THEN CONJ_TAC THENL [MESON_TAC[RTC_REFL]; ALL_TAC] THEN
+    (fun th -> ASM_SMT_TAC[th]) THEN
+  MATCH_MP_TAC RTC_INDUCT_R THEN CONJ_TAC THENL [SMT_TAC[RTC_REFL]; ALL_TAC] THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN DISCH_TAC THEN
-  ASM_MESON_TAC[RTC_CASES_R; ref_edge_MutBlock_UPDATE]);;
+  ASM_SMT_TAC[RTC_CASES_R; ref_edge_MutBlock_UPDATE]);;
 
 (* MP3AUX: the heap elements of the references are data elements *)
 let MP3AUX_isSomeDataElement_refs = prove
@@ -208,7 +208,7 @@ let MP3AUX_isSomeDataElement_refs = prove
   REWRITE_TAC[isSomeDataElement_def; RefBlock_def; BlockRep_def; ThunkBlock_def;
               data_to_word_memoryProof_Bytes_def; LET_DEF; LET_END_DEF;
               option_INJ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* MP3AUX: bc_ref_inv of a reference whose cell, heap block and values are *)
 (* unchanged (the common last step of the update and allocation theorems) *)
@@ -246,7 +246,7 @@ let MP3AUX_bc_ref_inv_transfer = prove
     ASM_SIMP_TAC[MP3AUX_isSomeDataElement_refs];
     STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
      [REWRITE_TAC[IN_IMAGE] THEN RULE_ASSUM_TAC(REWRITE_RULE[IN_IMAGE]) THEN
-      ASM_MESON_TAC[]; ALL_TAC] THEN
+      ASM_SMT_TAC[]; ALL_TAC] THEN
     EXISTS_TAC `zs:((A word_loc)heap_address)list` THEN
     ASM_SIMP_TAC[MP3AUX_isSomeDataElement_refs] THEN
     MP3AUX_ASM_HEAD_MP_TAC "ALL2" THEN MATCH_MP_TAC EVERY2_IMP_EVERY2 THEN
@@ -260,7 +260,7 @@ let MP3AUX_v_inv_restrict = prove
      v_inv conf v refs (y,f,DRESTRICT tf (all_ts refs stack),heap)`,
   REPEAT STRIP_TAC THEN MATCH_MP_TAC v_inv_tf_restrict THEN
   EXISTS_TAC `stack:data_v list` THEN ASM_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[MEM_in_all_ts]);;
+  ASM_SMT_TAC[MEM_in_all_ts]);;
 
 (* MP3AUX: the values held by a reference are in all_vs *)
 let MP3AUX_IN_all_vs_find_ref = prove
@@ -353,7 +353,7 @@ let update_mutblock_thm = prove
       `d:data_to_word_memoryProof_tag#(A word_loc)list`; `p0:num`; `u0:A word_loc`] THEN
     STRIP_TAC THEN
     FIRST_X_ASSUM(fun th -> FIRST_ASSUM(fun th2 ->
-      DISJ_CASES_TAC (MATCH_MP th th2))) THENL [ALL_TAC; ASM_MESON_TAC[]] THEN
+      DISJ_CASES_TAC (MATCH_MP th th2))) THENL [ALL_TAC; ASM_SMT_TAC[]] THEN
     POP_ASSUM(STRIP_ASSUME_TAC o REWRITE_RULE[BlockRep_def; injectivity "heap_element"]) THEN
     UNDISCH_TAC `MEM (Pointer p0 u0) (xs:((A word_loc)heap_address)list)` THEN
     ASM_REWRITE_TAC[] THEN
@@ -371,7 +371,7 @@ let update_mutblock_thm = prove
   (CONJ_TAC THENL
    [MP3AUX_ASM_HEAD_TAC "gc_kind_inv" MP_TAC THEN REWRITE_TAC[gc_kind_inv_def] THEN
     CASES_ON `data_to_word_config_gc_kind conf` THEN CAKE_REWRITE_TAC[] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     ALL_TAC]) THEN
   (CONJ_TAC THENL
    [MP3AUX_ASM_HEAD_TAC "unused_space_inv" MP_TAC THEN
@@ -379,12 +379,12 @@ let update_mutblock_thm = prove
     ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
      [DISCH_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SIMP_TAC[] THEN
       DISCH_TAC THEN
-      ASM_MESON_TAC[option_INJ; BlockRep_def; distinctness "heap_element"];
+      ASM_SMT_TAC[option_INJ; BlockRep_def; distinctness "heap_element"];
       MATCH_MP_TAC data_up_to_heap_store THEN
       MAP_EVERY EXISTS_TAC [`heap:((A word_loc,data_to_word_memoryProof_tag#(A word_loc)list)heap_element)list`;
         `FAPPLY (f:(num,num)fmap) ptr`;
         `BlockRep tag (LUPDATE (h':(A word_loc)heap_address) (LENGTH (l:data_v list)) zs):((A word_loc,data_to_word_memoryProof_tag#(A word_loc)list)heap_element)`] THEN
-      ASM_REWRITE_TAC[BlockRep_def; isDataElement_def] THEN MESON_TAC[]];
+      ASM_REWRITE_TAC[BlockRep_def; isDataElement_def] THEN SMT_TAC[]];
     ALL_TAC]) THEN
   (SUBGOAL_THEN
    `!v (y:(A word_loc)heap_address).
@@ -403,7 +403,7 @@ let update_mutblock_thm = prove
      [`heap:((A word_loc,data_to_word_memoryProof_tag#(A word_loc)list)heap_element)list`;
       `FAPPLY (f:(num,num)fmap) ptr`; `tag:num`; `zs:((A word_loc)heap_address)list`] THEN
     ASM_REWRITE_TAC[] THEN RULE_ASSUM_TAC(REWRITE_RULE[IN_IMAGE]) THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     ALL_TAC]) THEN
   (EXISTS_TAC `f:(num,num)fmap` THEN
   EXISTS_TAC `DRESTRICT (tf:(num,num)fmap)
@@ -418,9 +418,9 @@ let update_mutblock_thm = prove
   ASM_REWRITE_TAC[] THEN
   CONJ_TAC THENL
    [REWRITE_TAC[SUBSET; IN_INSERT] THEN RULE_ASSUM_TAC(REWRITE_RULE[SUBSET]) THEN
-    ASM_MESON_TAC[]; ALL_TAC] THEN
+    ASM_SMT_TAC[]; ALL_TAC] THEN
   CONJ_TAC THENL
-   [MATCH_MP_TAC blocks_unique_update_mutblock THEN ASM_MESON_TAC[]; ALL_TAC]) THEN
+   [MATCH_MP_TAC blocks_unique_update_mutblock THEN ASM_SMT_TAC[]; ALL_TAC]) THEN
   (CONJ_TAC THENL
    [REPEAT CONJ_TAC THENL
      [FIRST_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
@@ -438,7 +438,7 @@ let update_mutblock_thm = prove
     REWRITE_TAC[bc_ref_inv_def; FLOOKUP_DEF] THEN
     ASM_REWRITE_TAC[lookup_insert] THEN CAKE_REWRITE_TAC[] THEN CONJ_TAC THENL
      [REWRITE_TAC[IN_IMAGE] THEN RULE_ASSUM_TAC(REWRITE_RULE[IN_IMAGE]) THEN
-      ASM_MESON_TAC[]; ALL_TAC] THEN
+      ASM_SMT_TAC[]; ALL_TAC] THEN
     EXISTS_TAC `LUPDATE (h':(A word_loc)heap_address) (LENGTH (l:data_v list)) zs` THEN
     ASM_REWRITE_TAC[LIST_REL_EL_EQN; LENGTH_LUPDATE; LENGTH_APPEND; LENGTH] THEN
     CONJ_TAC THENL [ARITH_TAC; ALL_TAC] THEN
@@ -465,7 +465,7 @@ let update_mutblock_thm = prove
     `heap:((A word_loc,data_to_word_memoryProof_tag#(A word_loc)list)heap_element)list`] THEN
   ASM_REWRITE_TAC[lookup_insert] THEN REPEAT CONJ_TAC THENL
    [FIRST_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
-    MATCH_MP_TAC reachable_refs_MutBlock_UPDATE THEN ASM_MESON_TAC[];
+    MATCH_MP_TAC reachable_refs_MutBlock_UPDATE THEN ASM_SMT_TAC[];
     REWRITE_TAC[isSomeDataElement_def] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
     FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
     MATCH_MP_TAC(ISPECL [`f:(num,num)fmap`;
@@ -479,7 +479,7 @@ let update_mutblock_thm = prove
     ANTS_TAC THENL [SIMP[]; DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[]];
     REPEAT STRIP_TAC THEN FIRST_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
     MATCH_MP_TAC MP3AUX_IN_all_vs_find_ref THEN EXISTS_TAC `n:num` THEN
-    ASM_REWRITE_TAC[lookup_insert] THEN ASM_MESON_TAC[]]));;
+    ASM_REWRITE_TAC[lookup_insert] THEN ASM_SMT_TAC[]]));;
 
 (* HOL4 line 5813 *)
 let LENGTH_write_bytes = prove
@@ -493,12 +493,12 @@ let LIST_REL_IMP_LIST_REL = prove
      (!x y. MEM x xs ==> P x y ==> Q x y) ==>
      ALL2 P xs ys ==> ALL2 Q xs ys`,
   GEN_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN
-  REWRITE_TAC[ALL2; MEM] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[ALL2; MEM] THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 5827 *)
 let v_size_LESS_EQ = prove
  (`!l x. MEM x l ==> data_v_size x <= list_size data_v_size l`,
-  MESON_TAC[MEM_list_size]);;
+  SMT_TAC[MEM_list_size]);;
 
 (* MP3AUX: replacing a heap element by one of the same length changes the *)
 (* lookup only at its own address                                          *)
@@ -556,8 +556,8 @@ let MP3AUX_heap_lookup_Bytes = prove
                 el_length_def; LENGTH_write_bytes]; ALL_TAC] THEN
   DISCH_THEN SUBST1_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[] THENL
    [REWRITE_TAC[data_to_word_memoryProof_heap_lookup_APPEND; LT_REFL; SUB_REFL] THEN
-    REWRITE_TAC[heap_lookup_def; option_INJ] THEN MESON_TAC[];
-    MESON_TAC[]]);;
+    REWRITE_TAC[heap_lookup_def; option_INJ] THEN SMT_TAC[];
+    SMT_TAC[]]);;
 
 (* HOL4 line 5834 *)
 let v_inv_IMP_lemma = prove
@@ -572,11 +572,11 @@ let v_inv_IMP_lemma = prove
   REWRITE_TAC[v_inv_def] THEN SIMP[] THENL
    [(* Number *)
     COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
-    ASM_MESON_TAC[MP3AUX_heap_lookup_Bytes; MP3AUX_Bytes_distinct];
+    ASM_SMT_TAC[MP3AUX_heap_lookup_Bytes; MP3AUX_Bytes_distinct];
     (* Word64 *)
-    ASM_MESON_TAC[MP3AUX_heap_lookup_Bytes; MP3AUX_Bytes_distinct];
+    ASM_SMT_TAC[MP3AUX_heap_lookup_Bytes; MP3AUX_Bytes_distinct];
     (* Block *)
-    COND_CASES_TAC THEN ASM_REWRITE_TAC[] THENL [MESON_TAC[]; ALL_TAC] THEN
+    COND_CASES_TAC THEN ASM_REWRITE_TAC[] THENL [SMT_TAC[]; ALL_TAC] THEN
     STRIP_TAC THEN
     MAP_EVERY EXISTS_TAC [`xs':((A word_loc)heap_address)list`; `ptr:num`] THEN
     ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
@@ -585,14 +585,14 @@ let v_inv_IMP_lemma = prove
       MP3AUX_ASM_HEAD_MP_TAC "ALL2" THEN MATCH_MP_TAC MONO_ALL2 THEN
       BETA_TAC THEN REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
       ASM_REWRITE_TAC[];
-      ASM_MESON_TAC[MP3AUX_heap_lookup_Bytes; MP3AUX_Bytes_distinct]];
+      ASM_SMT_TAC[MP3AUX_heap_lookup_Bytes; MP3AUX_Bytes_distinct]];
     (* RefPtr *)
     STRIP_TAC THENL
      [DISJ1_TAC THEN ASM_REWRITE_TAC[];
       DISJ2_TAC THEN DISJ1_TAC THEN
       MAP_EVERY EXISTS_TAC [`ev:thunk_mode`; `v:data_v`; `y:(A word_loc)heap_address`] THEN
       ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
-       [ASM_MESON_TAC[MP3AUX_heap_lookup_Bytes; MP3AUX_Bytes_distinct];
+       [ASM_SMT_TAC[MP3AUX_heap_lookup_Bytes; MP3AUX_Bytes_distinct];
         DISCH_TAC THEN FIRST_X_ASSUM(MP_TAC o SPEC `ck - 1`) THEN
         ANTS_TAC THENL [ASM_ARITH_TAC; DISCH_THEN MATCH_MP_TAC] THEN
         ASM_REWRITE_TAC[]];
@@ -620,9 +620,9 @@ let MP3AUX_heap_split_replace = prove
   LIST_INDUCT_TAC THEN REPEAT GEN_TAC THEN REWRITE_TAC[APPEND] THEN
   ONCE_REWRITE_TAC[heap_split_def] THEN STRIP_TAC THEN POP_ASSUM MP_TAC THEN
   ASM_CASES_TAC `n = 0` THEN ASM_REWRITE_TAC[] THENL
-   [REWRITE_TAC[option_INJ; PAIR_EQ] THEN MESON_TAC[MEM];
+   [REWRITE_TAC[option_INJ; PAIR_EQ] THEN SMT_TAC[MEM];
     ALL_TAC;
-    REWRITE_TAC[option_INJ; PAIR_EQ] THEN MESON_TAC[MEM];
+    REWRITE_TAC[option_INJ; PAIR_EQ] THEN SMT_TAC[MEM];
     ALL_TAC] THENL
    [COND_CASES_TAC THEN ASM_REWRITE_TAC[distinctness "option"] THEN
     CASES_ON `heap_split (n - el_length (y:(A,B)heap_element))
@@ -631,7 +631,7 @@ let MP3AUX_heap_split_replace = prove
     CASES_ON `a:((A,B)heap_element)list#((A,B)heap_element)list` THEN
     CAKE_REWRITE_TAC[] THEN
     REWRITE_TAC[option_INJ; PAIR_EQ] THEN STRIP_TAC THEN RVEQ_TAC THEN
-    SIMP[MEM] THEN MESON_TAC[];
+    SIMP[MEM] THEN SMT_TAC[];
     COND_CASES_TAC THEN ASM_REWRITE_TAC[distinctness "option"] THEN
     CASES_ON `heap_split (n - el_length (h:(A,B)heap_element))
                 (APPEND t (CONS (x:(A,B)heap_element) hb))` THEN
@@ -643,7 +643,7 @@ let MP3AUX_heap_split_replace = prove
       `hb:((A,B)heap_element)list`; `x:(A,B)heap_element`; `y:(A,B)heap_element`;
       `x':((A,B)heap_element)list`; `h2:((A,B)heap_element)list`]) THEN
     ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_REWRITE_TAC[option_CASE] THEN
-    CAKE_REWRITE_TAC[] THEN SIMP[MEM] THEN ASM_MESON_TAC[]]);;
+    CAKE_REWRITE_TAC[] THEN SIMP[MEM] THEN ASM_SMT_TAC[]]);;
 
 (* MP3AUX: gen_start_ok after a byte array is overwritten *)
 let MP3AUX_gen_start_ok_Bytes = prove
@@ -669,8 +669,8 @@ let MP3AUX_gen_start_ok_Bytes = prove
   FIRST_X_ASSUM(DISJ_CASES_TAC o C MATCH_MP (ASSUME
     `MEM (DataElement xs' l d) (h1':((A word_loc,data_to_word_memoryProof_tag#
        (A word_loc)list)heap_element)list)`)) THENL
-   [ASM_MESON_TAC[];
-    RULE_ASSUM_TAC(REWRITE_RULE[injectivity "heap_element"]) THEN ASM_MESON_TAC[MEM]]);;
+   [ASM_SMT_TAC[];
+    RULE_ASSUM_TAC(REWRITE_RULE[injectivity "heap_element"]) THEN ASM_SMT_TAC[MEM]]);;
 
 (* HOL4 line 5877 *)
 let gen_state_ok_update_byte = prove
@@ -679,7 +679,7 @@ let gen_state_ok_update_byte = prove
      gen_state_ok a k (APPEND (APPEND ha [Bytes be fl ys ws]) hb) gens`,
   REPEAT GEN_TAC THEN CASES_ON `gens:gen_state` THEN
   REWRITE_TAC[gen_state_ok_def; GSYM ALL_MEM] THEN
-  MESON_TAC[MP3AUX_gen_start_ok_Bytes]);;
+  SMT_TAC[MP3AUX_gen_start_ok_Bytes]);;
 
 (* HOL4 line 5900 *)
 let heap_length_Bytes = prove
@@ -702,7 +702,7 @@ let MP3AUX_data_up_to_replace = prove
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
   MAP_EVERY EXISTS_TAC [`h1':((A,B)heap_element)list`; `h2':((A,B)heap_element)list`] THEN
   ASM_REWRITE_TAC[] THEN RULE_ASSUM_TAC(REWRITE_RULE[GSYM ALL_MEM]) THEN
-  REWRITE_TAC[GSYM ALL_MEM] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[GSYM ALL_MEM] THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 5904 *)
 let unused_space_inv_byte_update = prove
@@ -723,7 +723,7 @@ let unused_space_inv_byte_update = prove
     EXISTS_TAC `Bytes be fl xs (REPLICATE ws (word 0:A word))` THEN
     ASM_REWRITE_TAC[data_to_word_memoryProof_Bytes_def; LET_DEF; LET_END_DEF;
                     el_length_def; LENGTH_write_bytes; isDataElement_def] THEN
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 (* HOL4 line 5920 *)
 let blocks_unique_insert_ByteArray = prove
@@ -777,7 +777,7 @@ let MP3AUX_heap_split_replace_exact = prove
       `x':((A,B)heap_element)list`; `h2:((A,B)heap_element)list`]) THEN
     ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_REWRITE_TAC[option_CASE] THEN
     CAKE_REWRITE_TAC[] THEN REWRITE_TAC[option_INJ; PAIR_EQ; APPEND] THEN
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 (* MP3AUX: replacing a data element by one of the same length keeps the *)
 (* set of data element addresses                                         *)
@@ -792,7 +792,7 @@ let MP3AUX_isSomeDataElement_replace = prove
   FIRST_X_ASSUM SUBST1_TAC THEN
   REWRITE_TAC[data_to_word_memoryProof_heap_lookup_APPEND; LT_REFL; SUB_REFL] THEN
   REWRITE_TAC[heap_lookup_def; isSomeDataElement_def; option_INJ] THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[isDataElement_def]) THEN ASM_MESON_TAC[]);;
+  RULE_ASSUM_TAC(REWRITE_RULE[isDataElement_def]) THEN ASM_SMT_TAC[]);;
 
 (* MP3AUX: overwriting a byte array does not change the reference edges *)
 let MP3AUX_ref_edge_insert_ByteArray = prove
@@ -827,7 +827,7 @@ let MP3AUX_Bytes_props = prove
 let MP3AUX_Bytes_DataElement = prove
  (`!be fl bs (ws:(A word)list) xs l d.
      DataElement xs l d = Bytes be fl bs ws ==> xs = []`,
-  MESON_TAC[MP3AUX_Bytes_props]);;
+  SMT_TAC[MP3AUX_Bytes_props]);;
 
 (* HOL4 line 5934 *)
 let update_byte_ref_thm = prove
@@ -881,7 +881,7 @@ let update_byte_ref_thm = prove
    [GEN_TAC THEN MATCH_MP_TAC MP3AUX_isSomeDataElement_replace THEN
     REWRITE_TAC[data_to_word_memoryProof_Bytes_def; LET_DEF; LET_END_DEF;
                 el_length_def; LENGTH_write_bytes; isDataElement_def] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     ALL_TAC] THEN
   ASM_REWRITE_TAC[]) THEN
   (SUBGOAL_THEN `el_length (Bytes be fl xs (REPLICATE (LENGTH (ys:byte list) DIV (dimindex (:A) DIV 8) + 1) (word 0:A word))) =
@@ -967,7 +967,7 @@ let update_byte_ref_thm = prove
     MATCH_MP_TAC v_inv_ByteArray_insert THEN CONJ_TAC THENL
      [MATCH_MP_TAC(REWRITE_RULE[GSYM APPEND_ASSOC; APPEND] v_inv_IMP) THEN
       EXISTS_TAC `xs:byte list` THEN ASM_REWRITE_TAC[];
-      ASM_MESON_TAC[]];
+      ASM_SMT_TAC[]];
     ALL_TAC]) THEN
   (EXISTS_TAC `f:(num,num)fmap` THEN
   EXISTS_TAC `DRESTRICT (tf:(num,num)fmap)
@@ -981,7 +981,7 @@ let update_byte_ref_thm = prove
   ASM_REWRITE_TAC[] THEN
   CONJ_TAC THENL
    [REWRITE_TAC[SUBSET; IN_INSERT] THEN RULE_ASSUM_TAC(REWRITE_RULE[SUBSET]) THEN
-    ASM_MESON_TAC[]; ALL_TAC] THEN
+    ASM_SMT_TAC[]; ALL_TAC] THEN
   CONJ_TAC THENL
    [MATCH_MP_TAC blocks_unique_insert_ByteArray THEN ASM_REWRITE_TAC[]; ALL_TAC] THEN
   CONJ_TAC THENL
@@ -1037,7 +1037,7 @@ let update_byte_ref_thm = prove
     ANTS_TAC THENL [SIMP[]; DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[]];
     REPEAT STRIP_TAC THEN FIRST_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
     MATCH_MP_TAC MP3AUX_IN_all_vs_find_ref THEN EXISTS_TAC `n:num` THEN
-    ASM_REWRITE_TAC[lookup_insert] THEN ASM_MESON_TAC[]]));;
+    ASM_REWRITE_TAC[lookup_insert] THEN ASM_SMT_TAC[]]));;
 
 (* MP3AUX: apply ttac to the newest equational assumption whose left side *)
 (* has head constant c, removing it                                       *)
@@ -1082,7 +1082,7 @@ let heap_store_unused_thm = prove
   UNDISCH_TAC `heap_store a (APPEND (heap_expand (n - el_length (x:(A,B)heap_element))) [x])
                  (APPEND h1 h2) = (heap2,T)` THEN
   ASM_REWRITE_TAC[GSYM APPEND_ASSOC; APPEND] THEN REWRITE_TAC[heap_store_lemma] THEN
-  REWRITE_TAC[PAIR_EQ; GSYM APPEND_ASSOC; APPEND] THEN MESON_TAC[]);;
+  REWRITE_TAC[PAIR_EQ; GSYM APPEND_ASSOC; APPEND] THEN SMT_TAC[]);;
 
 (* HOL4 line 6139 *)
 let heap_store_unused_heap_lookup = prove
@@ -1128,15 +1128,15 @@ let MP3AUX_blocks_unique_SUBSET2 = prove
      blocks_unique ts vs /\
      (!t a xs. data_Block t a xs IN vs' /\ ~(xs = []) ==> data_Block t a xs IN vs) ==>
      blocks_unique ts vs'`,
-  REWRITE_TAC[blocks_unique_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[blocks_unique_def] THEN SMT_TAC[]);;
 
 (* MP3AUX: v_all_vs element by element *)
 let MP3AUX_MEM_v_all_vs = prove
  (`!l x. MEM x (v_all_vs l) <=> ?y. MEM y l /\ MEM x (v_all_vs [y])`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[v_all_vs_def; MEM] THEN
-  ONCE_REWRITE_TAC[MESON[APPEND] `CONS (h:data_v) t = APPEND [h] t`] THEN
+  ONCE_REWRITE_TAC[SMT[APPEND] `CONS (h:data_v) t = APPEND [h] t`] THEN
   ASM_REWRITE_TAC[v_all_vs_append; MEM_APPEND; APPEND] THEN
-  REWRITE_TAC[v_all_vs_def; MEM] THEN MESON_TAC[]);;
+  REWRITE_TAC[v_all_vs_def; MEM] THEN SMT_TAC[]);;
 
 (* MP3AUX: all_vs element by element: the values held by the references *)
 (* and the stack, and what v_all_vs finds in them                        *)
@@ -1160,7 +1160,7 @@ let MP3AUX_IN_all_vs = prove
     DISJ2_TAC THEN EXISTS_TAC `y:data_v` THEN ASM_REWRITE_TAC[];
     POP_ASSUM MP_TAC THEN POP_ASSUM MP_TAC THEN POP_ASSUM MP_TAC THEN
     CASES_ON `r:data_v bvl_ref` THEN REWRITE_TAC[find_ref_def] THEN
-    REPEAT STRIP_TAC THEN ASM_MESON_TAC[MEM];
+    REPEAT STRIP_TAC THEN ASM_SMT_TAC[MEM];
     REPEAT DISJ2_TAC THEN EXISTS_TAC `y:data_v` THEN ASM_REWRITE_TAC[]]);;
 
 (* MP3AUX: lookup after insert, as a disjunction *)
@@ -1185,7 +1185,7 @@ let MP3AUX_BLOCKS_TAC old thl =
   REPEAT STRIP_TAC THEN RVEQ_TAC THEN
   RULE_ASSUM_TAC(REWRITE_RULE[find_ref_def; MP3AUX_v_all_vs_RefPtr;
                               distinctness "data_v"]) THEN
-  ASM_MESON_TAC(find_ref_def :: thl);;
+  ASM_SMT_TAC(find_ref_def :: thl);;
 
 (* HOL4 line 6181 *)
 let blocks_unique_new_ref = prove
@@ -1208,7 +1208,7 @@ let MP3AUX_RefBlock_props = prove
                DataElement ys l d <=> ys = xs /\ l = LENGTH xs /\ d = (RefTag,[]))`,
   REWRITE_TAC[RefBlock_def; isDataElement_def; isForwardPointer_def; isRef_def;
               isMutTag_def; el_length_def] THEN
-  SIMP[] THEN MESON_TAC[]);;
+  SIMP[] THEN SMT_TAC[]);;
 
 let MP3AUX_ThunkBlock_props = prove
  (`!ev (x:A heap_address).
@@ -1220,7 +1220,7 @@ let MP3AUX_ThunkBlock_props = prove
                DataElement ys l d <=> ys = [x] /\ l = 1 /\ d = (ThunkTag ev,[]))`,
   REWRITE_TAC[ThunkBlock_def; isDataElement_def; isForwardPointer_def; isRef_def;
               isMutTag_def; el_length_def] THEN
-  SIMP[] THEN CONV_TAC NUM_REDUCE_CONV THEN MESON_TAC[]);;
+  SIMP[] THEN CONV_TAC NUM_REDUCE_CONV THEN SMT_TAC[]);;
 
 (* HOL4 line 6196 (the unused bound variable p of HOL4 is left out) *)
 let new_ref_thm = prove
@@ -1241,7 +1241,7 @@ let new_ref_thm = prove
   MP3AUX_ASM_HEAD_TAC "ALL2" (STRIP_ASSUME_TAC o MATCH_MP EVERY2_APPEND_IMP_APPEND) THEN
   RVEQ_TAC THEN
   SUBGOAL_THEN `LENGTH (ys1:((A word_loc)heap_address)list) = LENGTH (xs:data_v list)`
-    ASSUME_TAC THENL [ASM_MESON_TAC[EVERY2_LENGTH]; ALL_TAC] THEN
+    ASSUME_TAC THENL [ASM_SMT_TAC[EVERY2_LENGTH]; ALL_TAC] THEN
   SUBGOAL_THEN `el_length (RefBlock ys1:((A word_loc,data_to_word_memoryProof_tag#
                   (A word_loc)list)heap_element)) = LENGTH (xs:data_v list) + 1`
     ASSUME_TAC THENL [ASM_REWRITE_TAC[RefBlock_def; el_length_def]; ALL_TAC] THEN
@@ -1281,7 +1281,7 @@ let new_ref_thm = prove
      [RVEQ_TAC THEN DISJ2_TAC THEN
       MP3AUX_ASM_HEAD_TAC "roots_ok" (MP_TAC o REWRITE_RULE[roots_ok_def]) THEN
       ASM_MESON_TAC[MEM_APPEND];
-      DISJ2_TAC THEN ASM_MESON_TAC[]];
+      DISJ2_TAC THEN ASM_SMT_TAC[]];
     ALL_TAC]) THEN
   (CONJ_TAC THENL
    [MP3AUX_ASM_HEAD_TAC "gc_kind_inv" MP_TAC THEN REWRITE_TAC[gc_kind_inv_def] THEN
@@ -1329,7 +1329,7 @@ let new_ref_thm = prove
      SUBST1_TAC THENL [ASM_ARITH_TAC; ASM_REWRITE_TAC[]];
     ALL_TAC] THEN
   SUBGOAL_THEN `~(ptr IN FDOM (f:(num,num)fmap))` ASSUME_TAC THENL
-   [RULE_ASSUM_TAC(REWRITE_RULE[SUBSET]) THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [RULE_ASSUM_TAC(REWRITE_RULE[SUBSET]) THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN
    `!v (y:(A word_loc)heap_address).
       v_inv conf v refs (y,f,tf,heap) /\
@@ -1347,7 +1347,7 @@ let new_ref_thm = prove
     ASM_REWRITE_TAC[SUBMAP_FUPDATE_EQN; SUBMAP_REFL] THEN
     MATCH_MP_TAC v_inv_ValueArray_insert THEN
     EXISTS_TAC `heap:((A word_loc,data_to_word_memoryProof_tag#(A word_loc)list)heap_element)list` THEN
-    ASM_REWRITE_TAC[RefBlock_inv_def] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[RefBlock_inv_def] THEN SMT_TAC[];
     ALL_TAC]) THEN
   (SUBGOAL_THEN `INJ (FAPPLY (tf:(num,num)fmap)) (FDOM tf)
      {a | isSomeDataElement (heap_lookup a (heap2:((A word_loc,data_to_word_memoryProof_tag#
@@ -1355,7 +1355,7 @@ let new_ref_thm = prove
    [UNDISCH_TAC `INJ (FAPPLY (tf:(num,num)fmap)) (FDOM tf)
      {a | isSomeDataElement (heap_lookup a (heap:((A word_loc,data_to_word_memoryProof_tag#
           (A word_loc)list)heap_element)list))}` THEN
-    ASM_REWRITE_TAC[INJ; IN_ELIM_THM] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[INJ; IN_ELIM_THM] THEN SMT_TAC[];
     ALL_TAC] THEN
   EXISTS_TAC `(f:(num,num)fmap) |+ (ptr,(a + sp + sp1) - (LENGTH (xs:data_v list) + 1))` THEN
   EXISTS_TAC `DRESTRICT (tf:(num,num)fmap)
@@ -1414,14 +1414,14 @@ let new_ref_thm = prove
       check (fun th -> try fst(dest_const(fst(strip_comb(concl th)))) = "reachable_refs"
                        with _ -> false)) THEN
     REWRITE_TAC[reachable_refs_def; MEM_APPEND; MEM] THEN STRIP_TAC THENL
-     [ASM_MESON_TAC[];
+     [ASM_SMT_TAC[];
       UNDISCH_TAC `MEM r (get_refs x)` THEN ASM_REWRITE_TAC[get_refs_def; MEM] THEN
       DISCH_THEN SUBST_ALL_TAC THEN
       UNDISCH_TAC `RTC (ref_edge refs) ptr n` THEN
       ONCE_REWRITE_TAC[RTC_CASES_R] THEN ASM_REWRITE_TAC[ref_edge_def] THEN
       RULE_ASSUM_TAC(REWRITE_RULE[GSYM lookup_NONE_domain]) THEN
       ASM_REWRITE_TAC[option_CASE];
-      ASM_MESON_TAC[]];
+      ASM_SMT_TAC[]];
     ALL_TAC]) THEN
   (MATCH_MP_TAC MP3AUX_bc_ref_inv_transfer THEN
   MAP_EVERY EXISTS_TAC [`refs:(data_v bvl_ref)spt`; `f:(num,num)fmap`; `tf:(num,num)fmap`;
@@ -1429,14 +1429,14 @@ let new_ref_thm = prove
   RULE_ASSUM_TAC(REWRITE_RULE[FDOM_FUPDATE; IN_INSERT]) THEN
   ASM_REWRITE_TAC[lookup_insert; FAPPLY_FUPDATE_THM; FDOM_FUPDATE; IN_INSERT] THEN
   REPEAT CONJ_TAC THENL
-   [FIRST_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[];
+   [FIRST_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[];
     UNDISCH_TAC `heap_store_rel (heap:((A word_loc,data_to_word_memoryProof_tag#
        (A word_loc)list)heap_element)list) heap2` THEN
     REWRITE_TAC[heap_store_rel_def] THEN DISCH_THEN MATCH_ACCEPT_TAC;
-    ASM_MESON_TAC[dest_thunk_insert_fresh];
+    ASM_SMT_TAC[dest_thunk_insert_fresh];
     REPEAT STRIP_TAC THEN FIRST_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
     MATCH_MP_TAC MP3AUX_IN_all_vs_find_ref THEN EXISTS_TAC `n:num` THEN
-    ASM_REWRITE_TAC[lookup_insert] THEN ASM_MESON_TAC[]]));;
+    ASM_REWRITE_TAC[lookup_insert] THEN ASM_SMT_TAC[]]));;
 
 (* HOL4 line 6438 *)
 let v_inv_new_Thunk_insert_lemma = prove
@@ -1456,7 +1456,7 @@ let v_inv_new_Thunk_insert_lemma = prove
    [(* Number *)
     COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN MESON_TAC[];
     (* Block *)
-    COND_CASES_TAC THEN ASM_REWRITE_TAC[] THENL [MESON_TAC[]; ALL_TAC] THEN
+    COND_CASES_TAC THEN ASM_REWRITE_TAC[] THENL [SMT_TAC[]; ALL_TAC] THEN
     STRIP_TAC THEN
     MAP_EVERY EXISTS_TAC [`xs:((A word_loc)heap_address)list`; `ptr':num`] THEN
     ASM_REWRITE_TAC[] THEN DISCH_TAC THEN
@@ -1468,22 +1468,22 @@ let v_inv_new_Thunk_insert_lemma = prove
     (* RefPtr *)
     REWRITE_TAC[lookup_insert] THEN STRIP_TAC THENL
      [SUBGOAL_THEN `~(a1:num = ptr)` (fun th -> REWRITE_TAC[th]) THENL
-       [ASM_MESON_TAC[]; ALL_TAC] THEN
+       [ASM_SMT_TAC[]; ALL_TAC] THEN
       DISJ1_TAC THEN ASM_REWRITE_TAC[];
       SUBGOAL_THEN `~(a1:num = ptr)` (fun th -> REWRITE_TAC[th]) THENL
-       [ASM_MESON_TAC[domain_lookup]; ALL_TAC] THEN
+       [ASM_SMT_TAC[domain_lookup]; ALL_TAC] THEN
       DISJ2_TAC THEN DISJ1_TAC THEN
       MAP_EVERY EXISTS_TAC [`ev':thunk_mode`; `v:data_v`; `y:(A word_loc)heap_address`] THEN
       ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
-       [ASM_MESON_TAC[dest_thunk_insert_fresh];
+       [ASM_SMT_TAC[dest_thunk_insert_fresh];
         DISCH_TAC THEN FIRST_X_ASSUM(MP_TAC o SPEC `ck - 1`) THEN
         ANTS_TAC THENL [ASM_ARITH_TAC; DISCH_THEN MATCH_MP_TAC] THEN
         ASM_REWRITE_TAC[]];
       SUBGOAL_THEN `~(a1:num = ptr)` (fun th -> REWRITE_TAC[th]) THENL
-       [ASM_MESON_TAC[domain_lookup]; ALL_TAC] THEN
+       [ASM_SMT_TAC[domain_lookup]; ALL_TAC] THEN
       DISJ2_TAC THEN DISJ2_TAC THEN EXISTS_TAC `v:data_v` THEN
       ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
-       [ASM_MESON_TAC[dest_thunk_insert_fresh];
+       [ASM_SMT_TAC[dest_thunk_insert_fresh];
         DISCH_TAC THEN FIRST_X_ASSUM(MP_TAC o SPEC `ck - 1`) THEN
         ANTS_TAC THENL [ASM_ARITH_TAC; DISCH_THEN MATCH_MP_TAC] THEN
         ASM_REWRITE_TAC[]]]]);;
@@ -1561,7 +1561,7 @@ let new_thunk_thm = prove
      [RVEQ_TAC THEN DISJ2_TAC THEN
       MP3AUX_ASM_HEAD_TAC "roots_ok" (MP_TAC o REWRITE_RULE[roots_ok_def]) THEN
       RULE_ASSUM_TAC(REWRITE_RULE[MEM]) THEN ASM_MESON_TAC[MEM];
-      DISJ2_TAC THEN ASM_MESON_TAC[]];
+      DISJ2_TAC THEN ASM_SMT_TAC[]];
     ALL_TAC] THEN
   CONJ_TAC THENL
    [MP3AUX_ASM_HEAD_TAC "gc_kind_inv" MP_TAC THEN REWRITE_TAC[gc_kind_inv_def] THEN
@@ -1608,7 +1608,7 @@ let new_thunk_thm = prove
      [ASM_ARITH_TAC; ASM_REWRITE_TAC[]];
     ALL_TAC]) THEN
   (SUBGOAL_THEN `~(ptr IN FDOM (f:(num,num)fmap))` ASSUME_TAC THENL
-   [RULE_ASSUM_TAC(REWRITE_RULE[SUBSET]) THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [RULE_ASSUM_TAC(REWRITE_RULE[SUBSET]) THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN
    `!w (y:(A word_loc)heap_address).
       v_inv conf w refs (y,f,tf,heap) /\
@@ -1633,7 +1633,7 @@ let new_thunk_thm = prove
    [UNDISCH_TAC `INJ (FAPPLY (tf:(num,num)fmap)) (FDOM tf)
      {a | isSomeDataElement (heap_lookup a (heap:((A word_loc,data_to_word_memoryProof_tag#
           (A word_loc)list)heap_element)list))}` THEN
-    REWRITE_TAC[INJ; IN_ELIM_THM; IN_INSERT] THEN MESON_TAC[];
+    REWRITE_TAC[INJ; IN_ELIM_THM; IN_INSERT] THEN SMT_TAC[];
     ALL_TAC] THEN
   EXISTS_TAC `(f:(num,num)fmap) |+ (ptr,(a + sp + sp1) - 2)` THEN
   EXISTS_TAC `DRESTRICT (tf:(num,num)fmap)
@@ -1673,7 +1673,7 @@ let new_thunk_thm = prove
      [REWRITE_TAC[v_inv_def] THEN DISJ2_TAC THEN DISJ1_TAC THEN
       MAP_EVERY EXISTS_TAC [`ev:thunk_mode`; `v:data_v`; `h':(A word_loc)heap_address`] THEN
       ASM_REWRITE_TAC[lookup_insert; FDOM_FUPDATE; IN_INSERT; FAPPLY_FUPDATE_THM] THEN
-      ASM_MESON_TAC[dest_thunk_insert_fresh];
+      ASM_SMT_TAC[dest_thunk_insert_fresh];
       UNDISCH_TAC `ALL2 (\v x. v_inv conf v refs (x,f,tf,heap)) stack
                      (t':((A word_loc)heap_address)list)` THEN
       MATCH_MP_TAC EVERY2_IMP_EVERY2 THEN BETA_TAC THEN REPEAT STRIP_TAC THEN
@@ -1685,21 +1685,21 @@ let new_thunk_thm = prove
     REWRITE_TAC[bc_ref_inv_def; FLOOKUP_DEF; FDOM_FUPDATE; IN_INSERT; FAPPLY_FUPDATE_THM;
                 lookup_insert] THEN
     CAKE_REWRITE_TAC[] THEN EXISTS_TAC `h':(A word_loc)heap_address` THEN
-    ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[dest_thunk_insert_fresh];
+    ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[dest_thunk_insert_fresh];
     ALL_TAC] THEN
   SUBGOAL_THEN `reachable_refs (CONS v stack) refs n` ASSUME_TAC THENL
    [FIRST_X_ASSUM(MP_TAC o MATCH_MP reachable_refs_Thunk_UPDATE o
       check (fun th -> try fst(dest_const(fst(strip_comb(concl th)))) = "reachable_refs"
                        with _ -> false)) THEN
     REWRITE_TAC[reachable_refs_def; MEM] THEN STRIP_TAC THENL
-     [ASM_MESON_TAC[];
+     [ASM_SMT_TAC[];
       UNDISCH_TAC `MEM r (get_refs x)` THEN ASM_REWRITE_TAC[get_refs_def; MEM] THEN
       DISCH_THEN SUBST_ALL_TAC THEN
       UNDISCH_TAC `RTC (ref_edge refs) ptr n` THEN
       ONCE_REWRITE_TAC[RTC_CASES_R] THEN ASM_REWRITE_TAC[ref_edge_def] THEN
       RULE_ASSUM_TAC(REWRITE_RULE[GSYM lookup_NONE_domain]) THEN
       ASM_REWRITE_TAC[option_CASE];
-      ASM_MESON_TAC[]];
+      ASM_SMT_TAC[]];
     ALL_TAC] THEN
   MATCH_MP_TAC MP3AUX_bc_ref_inv_transfer THEN
   MAP_EVERY EXISTS_TAC [`refs:(data_v bvl_ref)spt`; `f:(num,num)fmap`; `tf:(num,num)fmap`;
@@ -1707,14 +1707,14 @@ let new_thunk_thm = prove
   RULE_ASSUM_TAC(REWRITE_RULE[FDOM_FUPDATE; IN_INSERT]) THEN
   ASM_REWRITE_TAC[lookup_insert; FAPPLY_FUPDATE_THM; FDOM_FUPDATE; IN_INSERT] THEN
   REPEAT CONJ_TAC THENL
-   [FIRST_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[];
+   [FIRST_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[];
     UNDISCH_TAC `heap_store_rel (heap:((A word_loc,data_to_word_memoryProof_tag#
        (A word_loc)list)heap_element)list) heap2` THEN
     REWRITE_TAC[heap_store_rel_def] THEN DISCH_THEN MATCH_ACCEPT_TAC;
-    ASM_MESON_TAC[dest_thunk_insert_fresh];
+    ASM_SMT_TAC[dest_thunk_insert_fresh];
     REPEAT STRIP_TAC THEN FIRST_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
     MATCH_MP_TAC MP3AUX_IN_all_vs_find_ref THEN EXISTS_TAC `n:num` THEN
-    ASM_REWRITE_TAC[lookup_insert] THEN ASM_MESON_TAC[]]));;
+    ASM_REWRITE_TAC[lookup_insert] THEN ASM_SMT_TAC[]]));;
 
 (* HOL4 line 6753 *)
 let heap_el_def = cake_def
@@ -1749,7 +1749,7 @@ let MP3AUX_all_ts_find_ref = prove
      all_ts refs (CONS v stack) = all_ts refs stack`,
   REPEAT STRIP_TAC THEN
   REWRITE_TAC[all_ts_def; LET_DEF; LET_END_DEF; EXTENSION; IN_ELIM_THM; MEM] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* MP3AUX: the references in a value held by a reference are edges of it *)
 let MP3AUX_ref_edge_find_ref = prove
@@ -1759,7 +1759,7 @@ let MP3AUX_ref_edge_find_ref = prove
   REPEAT GEN_TAC THEN CASES_ON `r:data_v bvl_ref` THEN
   REWRITE_TAC[find_ref_def] THEN STRIP_TAC THEN
   ASM_REWRITE_TAC[ref_edge_def; option_CASE] THEN CAKE_REWRITE_TAC[] THEN
-  REWRITE_TAC[get_refs_def; MEM_FLAT; MEM_MAP] THEN ASM_MESON_TAC[MEM]);;
+  REWRITE_TAC[get_refs_def; MEM_FLAT; MEM_MAP] THEN ASM_SMT_TAC[MEM]);;
 
 (* MP3AUX: pushing a value held by the reference ptr onto the stack *)
 (* reaches no new references                                         *)
@@ -1773,9 +1773,9 @@ let MP3AUX_reachable_find_ref = prove
     REWRITE_TAC[MEM; get_refs_def] THEN
     ONCE_REWRITE_TAC[RTC_CASES_R] THEN DISJ2_TAC THEN
     EXISTS_TAC `r':num` THEN ASM_REWRITE_TAC[] THEN
-    MATCH_MP_TAC MP3AUX_ref_edge_find_ref THEN ASM_MESON_TAC[];
-    ASM_MESON_TAC[];
-    ASM_MESON_TAC[]]);;
+    MATCH_MP_TAC MP3AUX_ref_edge_find_ref THEN ASM_SMT_TAC[];
+    ASM_SMT_TAC[];
+    ASM_SMT_TAC[]]);;
 
 (* MP3AUX: the pointers in a heap block of a heap_ok heap are valid *)
 let MP3AUX_heap_ok_lookup = prove
@@ -1783,7 +1783,7 @@ let MP3AUX_heap_ok_lookup = prove
      heap_ok heap limit /\ heap_lookup p heap = SOME (DataElement xs l d) /\
      MEM (Pointer q u) xs ==>
      isSomeDataElement (heap_lookup q heap)`,
-  REWRITE_TAC[heap_ok_def] THEN MESON_TAC[heap_lookup_MEM]);;
+  REWRITE_TAC[heap_ok_def] THEN SMT_TAC[heap_lookup_MEM]);;
 
 (* HOL4 line 6796 *)
 let deref_thm = prove
@@ -1821,7 +1821,7 @@ let deref_thm = prove
     ALL_TAC] THEN
   SUBGOAL_THEN `ptr IN domain (refs:(data_v bvl_ref)spt)` ASSUME_TAC THENL
    [MP3AUX_ASM_HEAD_TAC "v_inv" (MP_TAC o REWRITE_RULE[v_inv_def]) THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[SUBSET]) THEN ASM_MESON_TAC[domain_lookup];
+    RULE_ASSUM_TAC(REWRITE_RULE[SUBSET]) THEN ASM_SMT_TAC[domain_lookup];
     ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN
   FIRST_ASSUM(MP_TAC o REWRITE_RULE[domain_lookup]) THEN STRIP_TAC THEN
@@ -1834,7 +1834,7 @@ let deref_thm = prove
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN STRIP_TAC THEN
   X_GEN_TAC `n:num` THEN DISCH_TAC THEN
   SUBGOAL_THEN `n < LENGTH (zs:((A word_loc)heap_address)list)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[EVERY2_LENGTH]; ALL_TAC] THEN
+   [ASM_SMT_TAC[EVERY2_LENGTH]; ALL_TAC] THEN
   EXISTS_TAC `EL n (zs:((A word_loc)heap_address)list)` THEN
   ASM_REWRITE_TAC[heap_el_def; RefBlock_def] THEN CAKE_REWRITE_TAC[] THEN
   ASM_REWRITE_TAC[]) THEN
@@ -1849,8 +1849,8 @@ let deref_thm = prove
         `(RefTag,[]):data_to_word_memoryProof_tag#(A word_loc)list`; `u:A word_loc`] THEN
       ASM_REWRITE_TAC[GSYM RefBlock_def] THEN
       FIRST_X_ASSUM SUBST1_TAC THEN MATCH_MP_TAC EL_MEM THEN ASM_REWRITE_TAC[];
-      ASM_MESON_TAC[];
-      ASM_MESON_TAC[]];
+      ASM_SMT_TAC[];
+      ASM_SMT_TAC[]];
     ALL_TAC]) THEN
    (MAP_EVERY EXISTS_TAC [`f:(num,num)fmap`; `tf:(num,num)fmap`] THEN
   SUBGOAL_THEN `all_ts refs (CONS (EL n a') (CONS (data_RefPtr b ptr) stack)) =
@@ -1878,7 +1878,7 @@ let deref_thm = prove
   MP3AUX_ASM_HEAD_TAC "v_inv" (MP_TAC o REWRITE_RULE[v_inv_def]) THEN
   ASM_REWRITE_TAC[] THEN SIMP[] THEN STRIP_TAC THEN
   RVEQ_TAC) THEN
-   (SUBGOAL_THEN `b = F` SUBST_ALL_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+   (SUBGOAL_THEN `b = F` SUBST_ALL_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   EXISTS_TAC `y:(A word_loc)heap_address` THEN
   ASM_REWRITE_TAC[heap_el_def] THEN REWRITE_TAC[ThunkBlock_def] THEN
   CAKE_REWRITE_TAC[] THEN REWRITE_TAC[LENGTH; EL; HD; ARITH] THEN
@@ -1892,8 +1892,8 @@ let deref_thm = prove
         `(ThunkTag NotEvaluated,[]):data_to_word_memoryProof_tag#(A word_loc)list`;
         `u:A word_loc`] THEN
       ASM_REWRITE_TAC[GSYM ThunkBlock_def; MEM];
-      ASM_MESON_TAC[];
-      ASM_MESON_TAC[]];
+      ASM_SMT_TAC[];
+      ASM_SMT_TAC[]];
     ALL_TAC] THEN
   MAP_EVERY EXISTS_TAC [`f:(num,num)fmap`; `tf:(num,num)fmap`] THEN
   SUBGOAL_THEN `all_ts refs (CONS a1 (CONS (data_RefPtr F ptr) stack)) =
@@ -1935,14 +1935,14 @@ let MP3AUX_all_ts_mono = prove
  (`!refs s1 s2.
      (!x. MEM x s1 ==> MEM x s2) ==> all_ts refs s1 SUBSET all_ts refs s2`,
   REWRITE_TAC[all_ts_def; LET_DEF; LET_END_DEF; SUBSET; IN_ELIM_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* MP3AUX: the references of an element of a block are references of it *)
 let MP3AUX_get_refs_EL = prove
  (`!i xs r t n.
      i < LENGTH xs /\ MEM r (get_refs (EL i xs)) ==>
      MEM r (get_refs (data_Block t n xs))`,
-  REWRITE_TAC[get_refs_def; MEM_FLAT; MEM_MAP] THEN MESON_TAC[EL_MEM]);;
+  REWRITE_TAC[get_refs_def; MEM_FLAT; MEM_MAP] THEN SMT_TAC[EL_MEM]);;
 
 (* HOL4 line 6931 *)
 let el_thm = prove
@@ -1968,7 +1968,7 @@ let el_thm = prove
   (MP3AUX_ASM_HEAD_TAC "v_inv" (MP_TAC o REWRITE_RULE[v_inv_def]) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN RVEQ_TAC THEN
   SUBGOAL_THEN `i < LENGTH (xs':((A word_loc)heap_address)list)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[EVERY2_LENGTH]; ALL_TAC] THEN
+   [ASM_SMT_TAC[EVERY2_LENGTH]; ALL_TAC] THEN
   MAP_EVERY EXISTS_TAC [`Pointer ptr (wl_Word (ptr_bits conf n (LENGTH (xs':((A word_loc)heap_address)list)))):(A word_loc)heap_address`;
     `t':((A word_loc)heap_address)list`; `EL i (xs':((A word_loc)heap_address)list)`] THEN
   ASM_REWRITE_TAC[heap_el_def; BlockRep_def] THEN CAKE_REWRITE_TAC[] THEN
@@ -1984,8 +1984,8 @@ let el_thm = prove
         `(BlockTag n,[]):data_to_word_memoryProof_tag#(A word_loc)list`; `u:A word_loc`] THEN
       ASM_REWRITE_TAC[GSYM BlockRep_def] THEN
       FIRST_X_ASSUM SUBST1_TAC THEN MATCH_MP_TAC EL_MEM THEN ASM_REWRITE_TAC[];
-      ASM_MESON_TAC[];
-      ASM_MESON_TAC[]];
+      ASM_SMT_TAC[];
+      ASM_SMT_TAC[]];
     ALL_TAC] THEN
   MAP_EVERY EXISTS_TAC [`f:(num,num)fmap`; `tf:(num,num)fmap`] THEN
   ASM_REWRITE_TAC[ALL2] THEN BETA_TAC THEN
@@ -1993,7 +1993,7 @@ let el_thm = prove
    [MATCH_MP_TAC SUBSET_TRANS THEN
     EXISTS_TAC `all_ts refs (CONS (data_Block t0 n xs) stack)` THEN
     ASM_REWRITE_TAC[] THEN MATCH_MP_TAC MP3AUX_all_ts_mono THEN
-    REWRITE_TAC[MEM] THEN MESON_TAC[];
+    REWRITE_TAC[MEM] THEN SMT_TAC[];
     ALL_TAC] THEN
   CONJ_TAC THENL
    [MATCH_MP_TAC blocks_unique_el THEN ASM_REWRITE_TAC[] THEN
@@ -2004,7 +2004,7 @@ let el_thm = prove
      [UNDISCH_TAC `ALL2 (\v x. v_inv conf v refs (x,f,tf,heap)) xs
                      (xs':((A word_loc)heap_address)list)` THEN
       REWRITE_TAC[LIST_REL_EL_EQN] THEN BETA_TAC THEN STRIP_TAC THEN
-      FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[];
+      FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[];
       REWRITE_TAC[v_inv_def] THEN ASM_REWRITE_TAC[] THEN
       MAP_EVERY EXISTS_TAC [`ptr:num`; `xs':((A word_loc)heap_address)list`] THEN
       ASM_REWRITE_TAC[]];
@@ -2017,8 +2017,8 @@ let el_thm = prove
     ASM_REWRITE_TAC[MEM] THEN MATCH_MP_TAC MP3AUX_get_refs_EL THEN
     EXISTS_TAC `i:num` THEN FIRST_X_ASSUM(SUBST_ALL_TAC o SYM) THEN
     ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[EVERY2_LENGTH];
-    ASM_MESON_TAC[];
-    ASM_MESON_TAC[]]));;
+    ASM_SMT_TAC[];
+    ASM_SMT_TAC[]]));;
 
 (* HOL4 line 6991 *)
 let blocks_unique_new_byte_alt = prove
@@ -2068,7 +2068,7 @@ let new_byte_alt_thm = prove
     ALL_TAC]) THEN
   (CONJ_TAC THENL
    [MP3AUX_ASM_HEAD_TAC "roots_ok" MP_TAC THEN
-    ASM_REWRITE_TAC[roots_ok_def; MEM; injectivity "heap_address"] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[roots_ok_def; MEM; injectivity "heap_address"] THEN SMT_TAC[];
     ALL_TAC] THEN
   CONJ_TAC THENL
    [MP3AUX_ASM_HEAD_TAC "heap_ok" MP_TAC THEN REWRITE_TAC[heap_ok_def] THEN
@@ -2079,7 +2079,7 @@ let new_byte_alt_thm = prove
      [UNDISCH_TAC `MEM (Pointer p0 u0) (xs':((A word_loc)heap_address)list)` THEN
       FIRST_X_ASSUM(SUBST1_TAC o MATCH_MP MP3AUX_Bytes_DataElement o SYM) THEN
       REWRITE_TAC[MEM];
-      DISJ2_TAC THEN ASM_MESON_TAC[]];
+      DISJ2_TAC THEN ASM_SMT_TAC[]];
     ALL_TAC] THEN
   CONJ_TAC THENL
    [MP3AUX_ASM_HEAD_TAC "gc_kind_inv" MP_TAC THEN REWRITE_TAC[gc_kind_inv_def] THEN
@@ -2131,7 +2131,7 @@ let new_byte_alt_thm = prove
       ASM_REWRITE_TAC[MP3AUX_Bytes_props; LENGTH_REPLICATE]];
     ALL_TAC]) THEN
   (SUBGOAL_THEN `~(ptr IN FDOM (f:(num,num)fmap))` ASSUME_TAC THENL
-   [RULE_ASSUM_TAC(REWRITE_RULE[SUBSET]) THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [RULE_ASSUM_TAC(REWRITE_RULE[SUBSET]) THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `all_ts (insert ptr (bvl_ByteArray fl bs) refs)
                   (CONS (data_RefPtr b ptr) stack) = all_ts refs stack`
    SUBST1_TAC THENL
@@ -2143,7 +2143,7 @@ let new_byte_alt_thm = prove
         FIRST_X_ASSUM CONTR_TAC THEN NO_TAC) THEN
     TRY(RVEQ_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[find_ref_def]) THEN
         FIRST_X_ASSUM CONTR_TAC THEN NO_TAC) THEN
-    ASM_MESON_TAC[GSYM lookup_NONE_domain; distinctness "option"];
+    ASM_SMT_TAC[GSYM lookup_NONE_domain; distinctness "option"];
     ALL_TAC] THEN
   SUBGOAL_THEN
    `!v (y:(A word_loc)heap_address).
@@ -2172,7 +2172,7 @@ let new_byte_alt_thm = prove
    [UNDISCH_TAC `INJ (FAPPLY (tf:(num,num)fmap)) (FDOM tf)
      {a | isSomeDataElement (heap_lookup a (heap:((A word_loc,data_to_word_memoryProof_tag#
           (A word_loc)list)heap_element)list))}` THEN
-    REWRITE_TAC[INJ; IN_ELIM_THM; IN_INSERT] THEN MESON_TAC[];
+    REWRITE_TAC[INJ; IN_ELIM_THM; IN_INSERT] THEN SMT_TAC[];
     ALL_TAC] THEN
   CONJ_TAC THENL
    [MATCH_MP_TAC blocks_unique_new_byte_alt THEN ASM_REWRITE_TAC[]; ALL_TAC]) THEN
@@ -2210,7 +2210,7 @@ let new_byte_alt_thm = prove
       ONCE_REWRITE_TAC[RTC_CASES_R] THEN ASM_REWRITE_TAC[ref_edge_def] THEN
       RULE_ASSUM_TAC(REWRITE_RULE[GSYM lookup_NONE_domain]) THEN
       ASM_REWRITE_TAC[option_CASE];
-      ASM_MESON_TAC[]];
+      ASM_SMT_TAC[]];
     ALL_TAC] THEN
   MATCH_MP_TAC MP3AUX_bc_ref_inv_transfer THEN
   MAP_EVERY EXISTS_TAC [`refs:(data_v bvl_ref)spt`; `f:(num,num)fmap`; `tf:(num,num)fmap`;
@@ -2218,11 +2218,11 @@ let new_byte_alt_thm = prove
   RULE_ASSUM_TAC(REWRITE_RULE[FDOM_FUPDATE; IN_INSERT]) THEN
   ASM_REWRITE_TAC[lookup_insert; FAPPLY_FUPDATE_THM; FDOM_FUPDATE; IN_INSERT] THEN
   REPEAT CONJ_TAC THENL
-   [FIRST_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[];
+   [FIRST_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[];
     UNDISCH_TAC `heap_store_rel (heap:((A word_loc,data_to_word_memoryProof_tag#
        (A word_loc)list)heap_element)list) heap2` THEN
     REWRITE_TAC[heap_store_rel_def] THEN DISCH_THEN MATCH_ACCEPT_TAC;
-    ASM_MESON_TAC[dest_thunk_insert_fresh];
+    ASM_SMT_TAC[dest_thunk_insert_fresh];
     REPEAT STRIP_TAC THEN FIRST_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[]]));;
 
 (* HOL4 line 7153 *)
@@ -2238,8 +2238,8 @@ let ref_eq_thm = prove
   STRIP_TAC THEN RULE_ASSUM_TAC(BETA_RULE) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[v_inv_RefPtr_T]) THEN
   ASM_REWRITE_TAC[injectivity "heap_address"] THEN
-  CONJ_TAC THENL [ALL_TAC; MESON_TAC[]] THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[INJ]) THEN ASM_MESON_TAC[]);;
+  CONJ_TAC THENL [ALL_TAC; SMT_TAC[]] THEN
+  RULE_ASSUM_TAC(REWRITE_RULE[INJ]) THEN ASM_SMT_TAC[]);;
 
 (* MP3AUX: small integers have distinct representations *)
 let MP3AUX_Smallnum_11 = prove
@@ -2335,14 +2335,14 @@ let MP3AUX_stack_set_eq = prove
 let all_ts_permute = prove
  (`!(refs:(data_v bvl_ref)spt) stack stack'.
      PERM stack stack' ==> all_ts refs stack = all_ts refs stack'`,
-  MESON_TAC[MP3AUX_stack_set_eq; PERM_MEM_EQ]);;
+  SMT_TAC[MP3AUX_stack_set_eq; PERM_MEM_EQ]);;
 
 (* HOL4 line 7225 *)
 let reachable_refs_stack_subset = prove
  (`!x y refs n.
      reachable_refs y refs n /\ set_of_list y SUBSET set_of_list x ==>
      reachable_refs x refs n`,
-  REWRITE_TAC[reachable_refs_def; SUBSET; IN_SET_OF_LIST] THEN MESON_TAC[]);;
+  REWRITE_TAC[reachable_refs_def; SUBSET; IN_SET_OF_LIST] THEN SMT_TAC[]);;
 
 (* HOL4 line 7235 *)
 let MEM_v_all_vs_FST = prove
@@ -2359,7 +2359,7 @@ let MEM_v_all_vs_SUBSET = prove
      MEM x (v_all_vs (MAP FST ys)) ==>
      MEM x (v_all_vs (MAP FST xs))`,
   REPEAT GEN_TAC THEN ONCE_REWRITE_TAC[MP3AUX_MEM_v_all_vs] THEN
-  REWRITE_TAC[SUBSET; IN_SET_OF_LIST; MEM_MAP] THEN MESON_TAC[]);;
+  REWRITE_TAC[SUBSET; IN_SET_OF_LIST; MEM_MAP] THEN SMT_TAC[]);;
 
 (* HOL4 line 7266 *)
 let blocks_unique_stack_permute = prove
@@ -2386,7 +2386,7 @@ let abs_ml_inv_stack_permute = prove
    [MP3AUX_ASM_HEAD_TAC "roots_ok" MP_TAC THEN
     REWRITE_TAC[roots_ok_def; MEM_APPEND] THEN
     RULE_ASSUM_TAC(REWRITE_RULE[SUBSET; IN_SET_OF_LIST]) THEN
-    REWRITE_TAC[MEM_MAP] THEN ASM_MESON_TAC[];
+    REWRITE_TAC[MEM_MAP] THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN
    `!v (y:(A word_loc)heap_address).
@@ -2422,7 +2422,7 @@ let abs_ml_inv_stack_permute = prove
       REWRITE_TAC[GSYM ALL_MEM; FORALL_PAIR_THM; SUBSET; IN_SET_OF_LIST] THEN
       CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN REPEAT STRIP_TAC THEN
       FIRST_ASSUM MATCH_MP_TAC THEN CONJ_TAC THENL
-       [ASM_MESON_TAC[];
+       [ASM_SMT_TAC[];
         MATCH_MP_TAC MEM_stack_all_vs THEN REWRITE_TAC[MEM_APPEND; MEM_MAP] THEN
         DISJ1_TAC THEN EXISTS_TAC `(p1:data_v,p2:(A word_loc)heap_address)` THEN
         ASM_REWRITE_TAC[]];
@@ -2443,9 +2443,9 @@ let abs_ml_inv_stack_permute = prove
     ASM_REWRITE_TAC[] THEN
     UNDISCH_TAC `set_of_list (ys:(data_v#(A word_loc)heap_address)list) SUBSET
                  set_of_list xs` THEN
-    REWRITE_TAC[SUBSET; IN_SET_OF_LIST; MEM_APPEND; MEM_MAP] THEN MESON_TAC[];
+    REWRITE_TAC[SUBSET; IN_SET_OF_LIST; MEM_APPEND; MEM_MAP] THEN SMT_TAC[];
     REPEAT STRIP_TAC THEN FIRST_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
-    MATCH_MP_TAC MP3AUX_IN_all_vs_find_ref THEN ASM_MESON_TAC[]]));;
+    MATCH_MP_TAC MP3AUX_IN_all_vs_find_ref THEN ASM_SMT_TAC[]]));;
 
 (* HOL4 line 7385 *)
 let pop_thm = prove
@@ -2535,11 +2535,11 @@ let move_thm = prove
                  `APPEND (APPEND (APPEND xs1 xs3) xs2) stack:data_v list`;
                  `APPEND (APPEND (APPEND xs1 xs2) xs3) stack:data_v list`]
     MP3AUX_stack_set_eq) THEN
-  ANTS_TAC THENL [REWRITE_TAC[MEM_APPEND] THEN MESON_TAC[]; ALL_TAC] THEN
+  ANTS_TAC THENL [REWRITE_TAC[MEM_APPEND] THEN SMT_TAC[]; ALL_TAC] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
   CONJ_TAC THENL
    [MP3AUX_ASM_HEAD_TAC "roots_ok" MP_TAC THEN
-    REWRITE_TAC[roots_ok_def; MEM_APPEND] THEN MESON_TAC[];
+    REWRITE_TAC[roots_ok_def; MEM_APPEND] THEN SMT_TAC[];
     ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN
   MAP_EVERY EXISTS_TAC [`f:(num,num)fmap`; `tf:(num,num)fmap`] THEN ASM_REWRITE_TAC[] THEN
@@ -2558,7 +2558,7 @@ let split1_thm = prove
      ?rs1 roots1. roots = APPEND rs1 roots1 /\ LENGTH rs1 = LENGTH xs1`,
   REWRITE_TAC[abs_ml_inv_def; bc_stack_ref_inv_def] THEN REPEAT STRIP_TAC THEN
   FIRST_X_ASSUM(STRIP_ASSUME_TAC o MATCH_MP EVERY2_APPEND_IMP_APPEND) THEN
-  ASM_MESON_TAC[EVERY2_LENGTH]);;
+  ASM_SMT_TAC[EVERY2_LENGTH]);;
 
 (* HOL4 line 7479 *)
 let split2_thm = prove
@@ -2573,7 +2573,7 @@ let split2_thm = prove
   REPEAT STRIP_TAC THEN
   FIRST_X_ASSUM(STRIP_ASSUME_TAC o MATCH_MP EVERY2_APPEND_IMP_APPEND) THEN
   FIRST_X_ASSUM(STRIP_ASSUME_TAC o MATCH_MP EVERY2_APPEND_IMP_APPEND) THEN
-  ASM_MESON_TAC[EVERY2_LENGTH]);;
+  ASM_SMT_TAC[EVERY2_LENGTH]);;
 
 (* HOL4 line 7490 *)
 let split3_thm = prove
@@ -2590,7 +2590,7 @@ let split3_thm = prove
   FIRST_X_ASSUM(STRIP_ASSUME_TAC o MATCH_MP EVERY2_APPEND_IMP_APPEND) THEN
   FIRST_X_ASSUM(STRIP_ASSUME_TAC o MATCH_MP EVERY2_APPEND_IMP_APPEND) THEN
   FIRST_X_ASSUM(STRIP_ASSUME_TAC o MATCH_MP EVERY2_APPEND_IMP_APPEND) THEN
-  ASM_MESON_TAC[EVERY2_LENGTH]);;
+  ASM_SMT_TAC[EVERY2_LENGTH]);;
 
 (* HOL4 line 7502 *)
 let abs_ml_inv_Num = prove
@@ -2806,7 +2806,7 @@ let gen_starts_in_store_IMP = prove
   ASM_REWRITE_TAC[gen_starts_in_store_def] THEN
   MP_TAC(ISPEC `a:A word_loc` (cases "word_loc")) THEN STRIP_TAC THEN
   ASM_REWRITE_TAC[gen_starts_in_store_def; option_INJ; injectivity "word_loc"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4 line 7679 *)
 let glob_real_inv_def = cake_def
@@ -2878,13 +2878,13 @@ let MEM_FIRST_EL = prove
   REPEAT GEN_TAC THEN EQ_TAC THENL
    [REWRITE_TAC[MEM_EXISTS_EL] THEN
     DISCH_THEN(MP_TAC o ONCE_REWRITE_RULE[CONJ_SYM]) THEN
-    DISCH_THEN(MP_TAC o MATCH_MP (MESON[num_WOP]
+    DISCH_THEN(MP_TAC o MATCH_MP (SMT[num_WOP]
       `(?n. P n) ==> ?n. P n /\ !m. m < n ==> ~P m`)) THEN
     MATCH_MP_TAC MONO_EXISTS THEN X_GEN_TAC `n:num` THEN STRIP_TAC THEN
     ASM_REWRITE_TAC[] THEN X_GEN_TAC `m:num` THEN DISCH_TAC THEN
     FIRST_X_ASSUM(MP_TAC o SPEC `m:num`) THEN ASM_REWRITE_TAC[] THEN
-    ASM_MESON_TAC[LT_TRANS];
-    REWRITE_TAC[MEM_EXISTS_EL] THEN MESON_TAC[]]);;
+    ASM_SMT_TAC[LT_TRANS];
+    REWRITE_TAC[MEM_EXISTS_EL] THEN SMT_TAC[]]);;
 
 (* HOL4 line 7750 *)
 let ALOOKUP_ZIP_EL = prove
@@ -2920,7 +2920,7 @@ let word_ml_inv_rearrange = prove
             ALOOKUP (ZIP xs (hs:((A word_loc)heap_address)list)) y = SOME (EL n hs)`
    ASSUME_TAC THENL
    [REPEAT STRIP_TAC THEN
-    SUBGOAL_THEN `MEM (y:data_v#A word_loc) xs` MP_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    SUBGOAL_THEN `MEM (y:data_v#A word_loc) xs` MP_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     ONCE_REWRITE_TAC[MEM_FIRST_EL] THEN STRIP_TAC THEN
     EXISTS_TAC `n:num` THEN ASM_REWRITE_TAC[] THEN
     FIRST_X_ASSUM(SUBST1_TAC o SYM) THEN MATCH_MP_TAC ALOOKUP_ZIP_EL THEN
@@ -2980,7 +2980,7 @@ let MP3AUX_and_neg2 = prove
   REWRITE_TAC[GSYM BIT_LSB; WORD_EQ_BITS_ALT; BIT_WORD_AND; BIT_WORD_NOT;
               BIT_WORD_1] THEN
   MP_TAC(ISPEC `(:A)` DIMINDEX_GE_1) THEN
-  MESON_TAC[ARITH_RULE `1 <= n ==> 0 < n`]);;
+  SMT_TAC[ARITH_RULE `1 <= n ==> 0 < n`]);;
 
 (* MP3AUX: the word of the empty block with tag 0 *)
 let MP3AUX_BlockNil_0 = prove
@@ -3060,7 +3060,7 @@ let get_real_simple_addr_def = cake_def
 let or_1 = prove
  (`!w:A word. word_or (word_bits 0 0 w) (word 1) = word 1`,
   REWRITE_TAC[WORD_EQ_BITS_ALT; BIT_WORD_OR; BIT_WORD_BITS; BIT_WORD_1] THEN
-  REWRITE_TAC[ADD_CLAUSES; LE] THEN MESON_TAC[]);;
+  REWRITE_TAC[ADD_CLAUSES; LE] THEN SMT_TAC[]);;
 
 (* MP3AUX: the bits of get_lowerbits are below small_shift_length *)
 let MP3AUX_bit_get_lowerbits = prove
@@ -3263,7 +3263,7 @@ let word_ml_inv_num = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[word_ml_inv_def] THEN STRIP_TAC THEN
   EXISTS_TAC `CONS (gc_shared_Data (wl_Word (Smallnum (&n):A word))) hs` THEN
   REWRITE_TAC[MAP; ALL2] THEN CONJ_TAC THENL
-   [MATCH_MP_TAC abs_ml_inv_Num THEN ASM_MESON_TAC[MP3AUX_small_enough_int];
+   [MATCH_MP_TAC abs_ml_inv_Num THEN ASM_SMT_TAC[MP3AUX_small_enough_int];
     ASM_REWRITE_TAC[word_addr_def; MP3AUX_Smallnum_num] THEN
     REWRITE_TAC[WORD_RULE `word_not (word 1):A word = word_neg (word 2)`] THEN
     ONCE_REWRITE_TAC[WORD_AND_SYM] THEN REWRITE_TAC[WORD_MUL] THEN
@@ -3304,7 +3304,7 @@ let word_ml_inv_neg_num = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[word_ml_inv_def] THEN STRIP_TAC THEN
   EXISTS_TAC `CONS (gc_shared_Data (wl_Word (Smallnum (-- &n):A word))) hs` THEN
   REWRITE_TAC[MAP; ALL2] THEN CONJ_TAC THENL
-   [MATCH_MP_TAC abs_ml_inv_Num THEN ASM_MESON_TAC[MP3AUX_small_enough_int];
+   [MATCH_MP_TAC abs_ml_inv_Num THEN ASM_SMT_TAC[MP3AUX_small_enough_int];
     ASM_SIMP_TAC[word_addr_def; MP3AUX_Smallnum_num] THEN
     REWRITE_TAC[WORD_RULE `word_not (word 1):A word = word_neg (word 2)`] THEN
     ONCE_REWRITE_TAC[WORD_AND_SYM] THEN
@@ -3330,14 +3330,14 @@ let all_ts_head_eq = prove
  (`!v refs stack.
      v IN all_vs refs stack ==> all_ts refs stack = all_ts refs (CONS v stack)`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[GSYM SUBSET_ANTISYM_EQ] THEN CONJ_TAC THENL
-   [MATCH_MP_TAC MP3AUX_all_ts_mono THEN REWRITE_TAC[MEM] THEN MESON_TAC[];
+   [MATCH_MP_TAC MP3AUX_all_ts_mono THEN REWRITE_TAC[MEM] THEN SMT_TAC[];
     REWRITE_TAC[SUBSET] THEN X_GEN_TAC `t:num` THEN
     GEN_REWRITE_TAC (LAND_CONV o RAND_CONV) [all_ts_def] THEN
     REWRITE_TAC[LET_DEF; LET_END_DEF; IN_ELIM_THM; MEM] THEN STRIP_TAC THENL
-     [REWRITE_TAC[all_ts_def; LET_DEF; LET_END_DEF; IN_ELIM_THM] THEN ASM_MESON_TAC[];
-      MATCH_MP_TAC MEM_in_all_ts THEN ASM_MESON_TAC[];
+     [REWRITE_TAC[all_ts_def; LET_DEF; LET_END_DEF; IN_ELIM_THM] THEN ASM_SMT_TAC[];
+      MATCH_MP_TAC MEM_in_all_ts THEN ASM_SMT_TAC[];
       REWRITE_TAC[all_ts_def; LET_DEF; LET_END_DEF; IN_ELIM_THM] THEN
-      ASM_MESON_TAC[]]]);;
+      ASM_SMT_TAC[]]]);;
 
 (* MP3AUX: associativity and commutativity of STAR, for AC *)
 let MP3AUX_STAR_AC = prove
@@ -3345,7 +3345,7 @@ let MP3AUX_STAR_AC = prove
      p STAR q = q STAR p /\
      (p STAR q) STAR r = p STAR (q STAR r) /\
      p STAR (q STAR r) = q STAR (p STAR r)`,
-  MESON_TAC[STAR_COMM; STAR_ASSOC]);;
+  SMT_TAC[STAR_COMM; STAR_ASSOC]);;
 
 (* MP3AUX: reading element i of a word list from memory *)
 let MP3AUX_word_list_EL = prove
@@ -3429,7 +3429,7 @@ let MP3AUX_memory_field = prove
     `xs:((A word_loc)heap_address)list`; `l:num`; `tag:data_to_word_memoryProof_tag`;
     `c:data_to_word_config`; `q:(A word#A word_loc->bool)->bool`;
     `m:A word->A word_loc`; `dm:A word->bool`; `i:num`] MP3AUX_word_el_EL) THEN
-  (ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN MESON_TAC[]; ALL_TAC]) THEN
+  (ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN SMT_TAC[]; ALL_TAC]) THEN
   REWRITE_TAC[WORD_ADD; WORD_RULE
    `word_add (word_add curr (word_mul b (word p))) (word_mul (word_add (word i) (word 1)) b) =
     word_add (word_add (word_add curr (word_mul (word p) b)) b) (word_mul b (word i)):A word`]);;
@@ -3448,7 +3448,7 @@ let MP3AUX_abs_ml_inv_Block_root = prove
   MP3AUX_ASM_HEAD_TAC "v_inv" (MP_TAC o REWRITE_RULE[v_inv_def]) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
   MAP_EVERY EXISTS_TAC [`ptr:num`; `xs:((A word_loc)heap_address)list`] THEN
-  ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[EVERY2_LENGTH]);;
+  ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[EVERY2_LENGTH]);;
 
 (* MP3AUX: the root of a reference to an array points to its RefBlock *)
 let MP3AUX_abs_ml_inv_Ref_root = prove
@@ -3473,7 +3473,7 @@ let MP3AUX_abs_ml_inv_Ref_root = prove
   DISCH_THEN(MP_TAC o REWRITE_RULE[bc_ref_inv_def; FLOOKUP_DEF]) THEN
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN STRIP_TAC THEN
   EXISTS_TAC `zs:((A word_loc)heap_address)list` THEN
-  ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[EVERY2_LENGTH]);;
+  ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[EVERY2_LENGTH]);;
 
 (* HOL4 line 8092 *)
 let memory_rel_El' = prove
@@ -3506,12 +3506,12 @@ let memory_rel_El' = prove
                                          LENGTH (vals:data_v list)`
                           then ASSUME_TAC(SYM th) else NO_TAC) THEN
   SUBGOAL_THEN `index < LENGTH (zs:((A word_loc)heap_address)list)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC]) THEN
+   [ASM_SMT_TAC[]; ALL_TAC]) THEN
   (SUBGOAL_THEN `y = EL index (zs:((A word_loc)heap_address)list)` SUBST_ALL_TAC THENL
    [UNDISCH_TAC `heap_el (Pointer p (wl_Word (ptr_bits c tag (LENGTH (zs:((A word_loc)heap_address)list))))) index
                   (heap:((A word_loc,data_to_word_memoryProof_tag#(A word_loc)list)heap_element)list) = (y,T)` THEN
     ASM_REWRITE_TAC[heap_el_def; BlockRep_def] THEN CAKE_REWRITE_TAC[] THEN
-    ASM_REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[];
     ALL_TAC] THEN
   MP_TAC(ISPECL [`heap:((A word_loc,data_to_word_memoryProof_tag#(A word_loc)list)heap_element)list`;
     `a:num`; `sp':num`; `sp1:num`; `gens:gen_state`; `c:data_to_word_config`;
@@ -3521,13 +3521,13 @@ let memory_rel_El' = prove
     `wl_Word (ptr_bits c tag (LENGTH (zs:((A word_loc)heap_address)list))):A word_loc`;
     `index:num`] MP3AUX_memory_field) THEN
   ASM_REWRITE_TAC[GSYM BlockRep_def] THEN
-  ANTS_TAC THENL [MESON_TAC[]; STRIP_TAC] THEN
+  ANTS_TAC THENL [SMT_TAC[]; STRIP_TAC] THEN
   EXISTS_TAC `get_addr c p (wl_Word (ptr_bits c tag (LENGTH (zs:((A word_loc)heap_address)list)))):A word` THEN
   EXISTS_TAC `x:A word` THEN ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
    [UNDISCH_TAC `ALL2 (\v w. word_addr c v = w)
       (CONS (Pointer p (wl_Word (ptr_bits c tag (LENGTH (zs:((A word_loc)heap_address)list))))) roots2)
       (CONS ptr (MAP SND (vars:(data_v#A word_loc)list)))` THEN
-    REWRITE_TAC[ALL2; word_addr_def] THEN MESON_TAC[];
+    REWRITE_TAC[ALL2; word_addr_def] THEN SMT_TAC[];
     ALL_TAC] THEN
   MAP_EVERY EXISTS_TAC
    [`heap:((A word_loc,data_to_word_memoryProof_tag#(A word_loc)list)heap_element)list`;
@@ -3611,12 +3611,12 @@ let memory_rel_El = prove
                                          LENGTH (vals:data_v list)`
                           then ASSUME_TAC(SYM th) else NO_TAC) THEN
   SUBGOAL_THEN `index < LENGTH (zs:((A word_loc)heap_address)list)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `y = EL index (zs:((A word_loc)heap_address)list)` SUBST_ALL_TAC THENL
    [UNDISCH_TAC `heap_el (Pointer p (wl_Word (ptr_bits c tag (LENGTH (zs:((A word_loc)heap_address)list))))) index
                   (heap:((A word_loc,data_to_word_memoryProof_tag#(A word_loc)list)heap_element)list) = (y,T)` THEN
     ASM_REWRITE_TAC[heap_el_def; BlockRep_def] THEN CAKE_REWRITE_TAC[] THEN
-    ASM_REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `small_int (:A) (&index)` ASSUME_TAC THENL
    [MATCH_MP_TAC MP3AUX_small_int_index THEN
@@ -3641,7 +3641,7 @@ let memory_rel_El = prove
     `wl_Word (ptr_bits c tag (LENGTH (zs:((A word_loc)heap_address)list))):A word_loc`;
     `index:num`] MP3AUX_memory_field) THEN
   ASM_REWRITE_TAC[GSYM BlockRep_def] THEN
-  ANTS_TAC THENL [MESON_TAC[]; STRIP_TAC] THEN
+  ANTS_TAC THENL [SMT_TAC[]; STRIP_TAC] THEN
   EXISTS_TAC `get_addr c p (wl_Word (ptr_bits c tag (LENGTH (zs:((A word_loc)heap_address)list)))):A word` THEN
   EXISTS_TAC `word (4 * index):A word` THEN
   EXISTS_TAC `x:A word` THEN
@@ -3674,7 +3674,7 @@ let memory_rel_swap = prove
      memory_rel c be ts refs sp st m dm (CONS x (CONS y z)) ==>
      memory_rel c be ts refs sp st m dm (CONS y (CONS x z))`,
   REPEAT GEN_TAC THEN MATCH_MP_TAC memory_rel_rearrange THEN
-  REWRITE_TAC[MEM] THEN MESON_TAC[]);;
+  REWRITE_TAC[MEM] THEN SMT_TAC[]);;
 
 (* HOL4 line 8196 *)
 let memory_rel_Deref' = prove
@@ -3705,13 +3705,13 @@ let memory_rel_Deref' = prove
                                          LENGTH (vals:data_v list)`
                           then ASSUME_TAC(SYM th) else NO_TAC) THEN
   SUBGOAL_THEN `index < LENGTH (zs:((A word_loc)heap_address)list)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `y = EL index (zs:((A word_loc)heap_address)list)` SUBST_ALL_TAC THENL
    [UNDISCH_TAC `heap_el (Pointer p (wl_Word (word 0))) index
                   (heap:((A word_loc,data_to_word_memoryProof_tag#(A word_loc)list)
                          heap_element)list) = (y,T)` THEN
     ASM_REWRITE_TAC[heap_el_def; RefBlock_def] THEN CAKE_REWRITE_TAC[] THEN
-    ASM_REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[];
     ALL_TAC] THEN
   MP_TAC(ISPECL [`heap:((A word_loc,data_to_word_memoryProof_tag#(A word_loc)list)
                         heap_element)list`;
@@ -3726,7 +3726,7 @@ let memory_rel_Deref' = prove
    [UNDISCH_TAC `ALL2 (\v w. word_addr c v = w)
       (CONS (Pointer p (wl_Word (word 0))) (roots2:((A word_loc)heap_address)list))
       (CONS ptr (MAP SND (vars:(data_v#A word_loc)list)))` THEN
-    REWRITE_TAC[ALL2; word_addr_def] THEN MESON_TAC[];
+    REWRITE_TAC[ALL2; word_addr_def] THEN SMT_TAC[];
     ALL_TAC] THEN
   MAP_EVERY EXISTS_TAC
    [`heap:((A word_loc,data_to_word_memoryProof_tag#(A word_loc)list)heap_element)list`;

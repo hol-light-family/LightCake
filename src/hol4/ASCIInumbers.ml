@@ -144,7 +144,7 @@ let toString_toNum_cancel = toNum_toString;;
 
 let toString_inj = prove
  (`!n m. num_to_dec_string n = num_to_dec_string m <=> n = m`,
-  MESON_TAC[toNum_toString]);;
+  SMT_TAC[toNum_toString]);;
 
 let toString_11 = toString_inj;;
 

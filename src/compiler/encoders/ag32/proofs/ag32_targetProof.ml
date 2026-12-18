@@ -69,7 +69,7 @@ let bytes_in_memory_thm = prove
   REWRITE_TAC[target_state_rel_def; AG32AUX_TARGET_FIELDS; ag32_ok_def;
               bytes_in_memory_def; GSYM WORD_ADD_ASSOC] THEN
   CONV_TAC(DEPTH_CONV WORD_RED_CONV) THEN REPEAT STRIP_TAC THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let bytes_in_memory_thm2 = prove
  (`!w s state a b c d.
@@ -87,7 +87,7 @@ let bytes_in_memory_thm2 = prove
   REWRITE_TAC[target_state_rel_def; AG32AUX_TARGET_FIELDS; ag32_ok_def;
               bytes_in_memory_def; GSYM WORD_ADD_ASSOC] THEN
   CONV_TAC(DEPTH_CONV WORD_RED_CONV) THEN REPEAT STRIP_TAC THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let add_carry_lem = prove
  (`!w:int32. 4294967296 <= val w + 4294967295 <=> ~(w = word 0)`,
@@ -157,7 +157,7 @@ let AG32AUX_ADD_CANCEL = prove
   let th = WORD_RULE `!x y:int32. word_sub (word_add x y) x = y` in
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN EQ_TAC THEN SIMP_TAC[WORD_ADD_0] THEN
   DISCH_THEN(MP_TAC o AP_TERM `\v:int32. word_sub v x`) THEN
-  REWRITE_TAC[th; WORD_SUB_REFL] THEN MESON_TAC[]);;
+  REWRITE_TAC[th; WORD_SUB_REFL] THEN SMT_TAC[]);;
 
 (* the other word facts of the simulation *)
 
@@ -421,7 +421,7 @@ let bytes_in_memory_IMP_all_pcs_MEM = prove
   REWRITE_TAC[fun2set_eq] THEN REPEAT STRIP_TAC THEN
   FIRST_X_ASSUM MATCH_MP_TAC THEN
   FIRST_ASSUM(MP_TAC o SPEC `0` o MATCH_MP bytes_in_memory_all_pcs) THEN
-  REWRITE_TAC[SUBSET] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[SUBSET] THEN ASM_SMT_TAC[]);;
 
 (* -- the simulation of an asm instruction by its ag32 instructions -- *)
 
@@ -461,7 +461,7 @@ let AG32AUX_FETCH = prove
     ASM_REWRITE_TAC[GSYM WORD_ADD_ASSOC; GSYM WORD_ADD] THEN
     SUBGOAL_THEN `4 * j + k < LENGTH (ag32_encode l)` ASSUME_TAC THENL
      [REWRITE_TAC[AG32AUX_LENGTH_ENCODE] THEN ASM_ARITH_TAC; ALL_TAC] THEN
-    ASM_MESON_TAC[bytes_in_memory_in_domain; bytes_in_memory_EL; AG32AUX_EL_ENCODE];
+    ASM_SMT_TAC[bytes_in_memory_in_domain; bytes_in_memory_EL; AG32AUX_EL_ENCODE];
     CONV_TAC(LAND_CONV EXPAND_CASES_CONV) THEN
     REWRITE_TAC[ag32_encode1_def; LET_DEF; LET_END_DEF] THEN
     CONV_TAC(ONCE_DEPTH_CONV EL_CONV) THEN REWRITE_TAC[WORD_ADD_0] THEN
@@ -692,7 +692,7 @@ let AG32AUX_SETUP_TAC =
   REWRITE_TAC[o_THM; MEM; CONJUNCT1 LT] THEN
   STRIP_TAC THEN
   SUBGOAL_THEN `alignment_aligned 2 (asm_state_pc (s1:(32)asm_state))` ASSUME_TAC THENL
-   [ASM_MESON_TAC[ag32_ok_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[ag32_ok_def]; ALL_TAC] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[asm_ok_def; inst_ok_def; arith_ok_def; reg_ok_def;
      reg_imm_ok_def; fp_ok_def; fp_reg_ok_def; cmp_ok_def; asm_offset_ok_def; ag32_config;
      MEM; CONJUNCT1 LT; IN_INSERT; NOT_IN_EMPTY; ISL]) THEN
@@ -797,7 +797,7 @@ let AG32AUX_NEXT_TAC : tactic =
       [MATCH_MP_TAC AG32AUX_FETCH THEN MAP_EVERY EXISTS_TAC [pc;m;d] THEN
        REPEAT CONJ_TAC THENL
         [ACCEPT_TAC bth;
-         ASM_MESON_TAC[ag32_ok_def];
+         ASM_SMT_TAC[ag32_ok_def];
          REWRITE_TAC[LENGTH] THEN CONV_TAC NUM_REDUCE_CONV;
          CONV_TAC NUM_REDUCE_CONV THEN SIMP[GSYM WORD_ADD_ASSOC; WORD_ADD_0] THEN
          CONV_TAC(DEPTH_CONV WORD_RED_CONV) THEN NO_TAC;

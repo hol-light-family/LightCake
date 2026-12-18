@@ -761,7 +761,7 @@ let inputAllTokensFrom_NONE = prove
   (*     \\ metis_tac [STDIO_INSTREAM_STR_fastForwardFD_forwardFD])          *)
   xlet "POSTv u. STDIO (fastForwardFD fs 0)" THENL
    [xapp THEN QREFINEL_TAC ["set_sep_emp"; "rest"; "_"; "fs"] THEN xsimpl THEN
-    ASM_MESON_TAC[STDIO_INSTREAM_STR_fastForwardFD_forwardFD];
+    ASM_SMT_TAC[STDIO_INSTREAM_STR_fastForwardFD_forwardFD];
     ALL_TAC] THEN
   (* xcon \\ xsimpl \\ simp [std_preludeTheory.OPTION_TYPE_def]              *)
   xcon THEN xsimpl THEN SIMP[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"]);;
@@ -890,7 +890,7 @@ let inputLineWith_spec_lines = prove
   STRIP_TAC THEN xapp THEN xsimpl THEN
   FIRST_ASSUM (IRULE_AT Any) THEN
   MAP_EVERY QEXISTS_TAC ["lines"; "fs"; "fd"; "cf_GC"] THEN SIMP[ARITH_LIN_ss] THEN xsimpl THEN
-  RW[ARITH_LIN_ss] THEN ASM_MESON_TAC[SEP_IMP_REFL]);;
+  RW[ARITH_LIN_ss] THEN ASM_SMT_TAC[SEP_IMP_REFL]);;
 let _ = cf_save_spec "TextIOProof" "inputLineWith_spec_lines" inputLineWith_spec_lines;;
 
 (* inputLine_spec_lines (HOL4 lines 7612-7623) *)
@@ -1352,7 +1352,7 @@ let inputAllFrom_SOME_spec = prove
   REVERSE_TAC (QCASES_ON "inFS_fname fs fname") THENL
    [xlet "POSTv sv. (SEP_EXISTS (TYPE:A->v->bool). set_sep_cond (OPTION_TYPE TYPE NONE sv)) STAR STDIO fs" THENL
      [xapp_spec open_option_SOME_fail THEN MAP_EVERY QEXISTS_TAC ["set_sep_emp"; "fs"; "ARB"] THEN
-      xsimpl THEN QEXISTS_TAC "fname" THEN SIMP[ARITH_LIN_ss] THEN ASM_MESON_TAC[];
+      xsimpl THEN QEXISTS_TAC "fname" THEN SIMP[ARITH_LIN_ss] THEN ASM_SMT_TAC[];
       ALL_TAC] THEN
     RFS[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"] THEN xmatch THEN xcon THEN xsimpl THEN
     RFS[ARITH_LIN_ss; inFS_fname_def; file_content_def] THEN
@@ -1365,7 +1365,7 @@ let inputAllFrom_SOME_spec = prove
   (* reverse $ cases_on `STD_streams fs` >- (gs[STDIO_def] >> xpull) >>       *)
   REVERSE_TAC (QCASES_ON "consistentFS fs") THENL
    [RFS[ARITH_LIN_ss; STDIO_def; IOFS_def; wfFS_def] THEN xpull THEN
-    RFS[ARITH_LIN_ss; consistentFS_def] THEN ASM_MESON_TAC[];
+    RFS[ARITH_LIN_ss; consistentFS_def] THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   REVERSE_TAC (QCASES_ON "STD_streams fs") THENL
    [RFS[ARITH_LIN_ss; STDIO_def] THEN xpull; ALL_TAC] THEN
@@ -1470,7 +1470,7 @@ let inputAllFrom_NONE_spec = prove
   (* xcon >> xsimpl >> simp[std_preludeTheory.OPTION_TYPE_def]                  *)
   xlet "POSTv v. STDIO (fastForwardFD fs 0)" THENL
    [FIRST_X_ASSUM xapp_spec THEN QREFINEL_TAC ["set_sep_emp"; "[]"; "_"; "fs"] THEN xsimpl THEN
-    ASM_MESON_TAC[STDIO_INSTREAM_STR_fastForwardFD_forwardFD];
+    ASM_SMT_TAC[STDIO_INSTREAM_STR_fastForwardFD_forwardFD];
     ALL_TAC] THEN
   xcon THEN xsimpl THEN SIMP[ARITH_LIN_ss; tr_fetch "OPTION_TYPE_def"]);;
 let _ = cf_save_spec "TextIOProof" "inputAllFrom_NONE_spec" inputAllFrom_NONE_spec;;

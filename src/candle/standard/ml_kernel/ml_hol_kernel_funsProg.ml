@@ -170,7 +170,7 @@ let CAN1AUX_itlist_ind = prove
  (`!P. (!(f:A->B->B) (l:A list) (b:B). (!h t. l = CONS h t ==> P f t b) ==> P f l b)
        ==> !x1 x2 x3. P x1 x2 x3`,
   GEN_TAC THEN DISCH_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN
-  ASM_MESON_TAC[NOT_CONS_NIL; CONS_11]);;
+  ASM_SMT_TAC[NOT_CONS_NIL; CONS_11]);;
 add_ind_thm "itlist" CAN1AUX_itlist_ind;;
 let _ = translate itlist_def;;
 let _ = translate hol_union_def;;
@@ -190,7 +190,7 @@ let CAN1AUX_rev_assocd_ind = prove
           (!x y l1. l = CONS (x,y) l1 /\ ~(y = a) ==> P a l1 d) ==> P a l d)
        ==> !x1 x2 x3. P x1 x2 x3`,
   GEN_TAC THEN DISCH_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN
-  REWRITE_TAC[FORALL_PAIR_THM] THEN ASM_MESON_TAC[NOT_CONS_NIL; CONS_11; PAIR]);;
+  REWRITE_TAC[FORALL_PAIR_THM] THEN ASM_SMT_TAC[NOT_CONS_NIL; CONS_11; PAIR]);;
 add_ind_thm "holKernel_rev_assocd" CAN1AUX_rev_assocd_ind;;
 let _ = translate holKernel_rev_assocd_def;;
 

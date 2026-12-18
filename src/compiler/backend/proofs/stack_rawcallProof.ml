@@ -208,7 +208,7 @@ let STACKPROPSAUX_rel_get = prove
 let STACKPROPSAUX_rel_ok = prove
  (`stack_rawcallProof_state_rel i s (t:(A,C,FFI)stack_state) ==>
    stack_rawcallProof_state_ok i (stack_state_code s)`,
-  SIMP[stack_rawcallProof_state_rel_def] THEN MESON_TAC[]);;
+  SIMP[stack_rawcallProof_state_rel_def] THEN SMT_TAC[]);;
 
 let STACKPROPSAUX_rel_lookup = prove
  (`stack_rawcallProof_state_rel i s (t:(A,C,FFI)stack_state) /\
@@ -224,8 +224,8 @@ let STACKPROPSAUX_rel_find_code = prove
    ==> ?i'. stack_rawcallProof_state_ok i' (stack_state_code s) /\
             stack_find_code dest regs (stack_state_code t) = SOME (comp_top i' prog)`,
   CASES_ON `dest:num+num` THEN SIMP[stack_find_code_def] THENL
-   [MESON_TAC[STACKPROPSAUX_rel_lookup];
-    EVERY_CASE_TAC THEN SIMP[] THEN MESON_TAC[STACKPROPSAUX_rel_lookup]]);;
+   [SMT_TAC[STACKPROPSAUX_rel_lookup];
+    EVERY_CASE_TAC THEN SIMP[] THEN SMT_TAC[STACKPROPSAUX_rel_lookup]]);;
 
 (* state_rel i' with another i, when the code only grew *)
 
@@ -236,7 +236,7 @@ let STACKPROPSAUX_state_rel_mono = prove
    subspt (stack_state_code s) (stack_state_code s2)
    ==> stack_rawcallProof_state_rel i s2 t1`,
   REWRITE_TAC[stack_rawcallProof_state_rel_def; stack_rawcallProof_state_ok_def] THEN
-  REPEAT STRIP_TAC THEN EXISTS_TAC `c:((A)stack_prog)spt` THEN ASM_MESON_TAC[subspt_lookup]);;
+  REPEAT STRIP_TAC THEN EXISTS_TAC `c:((A)stack_prog)spt` THEN ASM_SMT_TAC[subspt_lookup]);;
 
 let STACKPROPSAUX_state_ok_union = prove
  (`!j p code. stack_rawcallProof_state_ok j code ==>
@@ -504,7 +504,7 @@ let stack_rawcallProof_comp_correct = prove
     SUBGOAL_THEN `stack_rawcallProof_state_rel i
        (stack_state_stack_space_fupd (combin_K (stack_state_stack_space s + k)) (s:(A,C,FFI)stack_state))
        (stack_state_stack_space_fupd (combin_K (stack_state_stack_space s + k)) (t:(A,C,FFI)stack_state))`
-      ASSUME_TAC THENL [ASM_MESON_TAC[STACKPROPSAUX_state_rel_upd]; ALL_TAC] THEN
+      ASSUME_TAC THENL [ASM_SMT_TAC[STACKPROPSAUX_state_rel_upd]; ALL_TAC] THEN
     FIRST_X_ASSUM (MP_TAC o SPEC `stack_state_stack_space_fupd
       (combin_K (stack_state_stack_space s + k)) (s:(A,C,FFI)stack_state)`) THEN
     ASM_REWRITE_TAC[sf_eq] THEN
@@ -552,7 +552,7 @@ let stack_rawcallProof_comp_correct = prove
       ASM_REWRITE_TAC[] THEN
       DISCH_THEN (MP_TAC o SPECL [`stack_dec_clock (t1':(A,C,FFI)stack_state)`; `i:num spt`;
                                   `r:((A)stack_result)option`; `s1:(A,C,FFI)stack_state`]) THEN
-      ANTS_TAC THENL [ASM_MESON_TAC[STACKPROPSAUX_state_rel_upd]; ALL_TAC] THEN
+      ANTS_TAC THENL [ASM_SMT_TAC[STACKPROPSAUX_state_rel_upd]; ALL_TAC] THEN
       DISCH_THEN (choose3 "ck2" "t2" "k2" o CONJUNCT2) THEN
       MP_TAC (INST [`ck2:num`,`extra:num`]
         (ISPECL [`stack_rawcall_comp i (c1:(A)stack_prog)`;
@@ -694,7 +694,7 @@ let stack_rawcallProof_comp_correct = prove
     (* DataBufferWrite *) simple;
     (* FFI *) simple;
     (* LocValue *)
-    simple THEN RES_TAC THEN ASM_MESON_TAC[stack_rawcallProof_get_labels_comp];
+    simple THEN RES_TAC THEN ASM_SMT_TAC[stack_rawcallProof_get_labels_comp];
     (* StackAlloc *) simple;
     (* StackFree *) simple;
     (* StackLoad *) simple;
@@ -735,7 +735,7 @@ let lookup_collect_info = prove
       match ALOOKUP t n with
         NONE -> lookup n rest
       | SOME body -> lookup n (collect_info [(n,body)] rest)`)
-    (fun th -> REWRITE_TAC[th]) THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    (fun th -> REWRITE_TAC[th]) THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   REWRITE_TAC[collect_info_def] THEN
   SUBGOAL_THEN `ALOOKUP (t:(num#(A)stack_prog)list) p1 = NONE` ASSUME_TAC THENL
    [MATCH_MP_TAC(MESON[cases "option"; ALOOKUP_MEM]
@@ -778,7 +778,7 @@ let state_ok_collect_info = prove
      (MP_TAC(ISPEC (rand tm) STACKPROPSAUX_seq_stack_alloc_cases) THEN
       STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
       REWRITE_TAC[lookup_insert; lookup_def; option_DISTINCT; option_INJ] THEN
-      DISCH_THEN SUBST_ALL_TAC THEN ASM_MESON_TAC[]) g));;
+      DISCH_THEN SUBST_ALL_TAC THEN ASM_SMT_TAC[]) g));;
 
 (* the observational semantics under a simulation with extra clock (for    *)
 (* compile_semantics): the runs of a state at two clocks that do not time *)
@@ -809,7 +809,7 @@ let STACKPROPSAUX_eval_det = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   DISJ_CASES_TAC(SPECL [`k1:num`; `k2:num`] LE_CASES) THEN
   FIRST_X_ASSUM(X_CHOOSE_THEN `d:num` SUBST_ALL_TAC o REWRITE_RULE[LE_EXISTS]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let STACKPROPSAUX_eval_mono_clock = prove
  (`!p (x:(A,C,FFI)stack_state) k1 k2 r1 x1.
@@ -879,7 +879,7 @@ let STACKPROPSAUX_semantics_sim = prove
     REWRITE_TAC[stack_semantics_def; LET_DEF; LET_END_DEF] THEN
     COND_CASES_TAC THEN REWRITE_TAC[] THEN
     FIRST_X_ASSUM(MP_TAC o REWRITE_RULE[NOT_EXISTS_THM]) THEN
-    MESON_TAC[];
+    SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN
     (mk_forall(`k:num`, mk_imp(mk_eq(mk_comb(`FST:((A)stack_result)option#(A,C,FFI)stack_state->((A)stack_result)option`, STACKPROPSAUX_sem_ev `s:(A,C,FFI)stack_state` `k:num`), `SOME (stack_TimeOut:(A)stack_result)`),
@@ -956,11 +956,11 @@ let STACKPROPSAUX_semantics_sim = prove
   REWRITE_TAC[stack_semantics_def; LET_DEF; LET_END_DEF] THEN
    COND_CASES_TAC THENL
     [FIRST_X_ASSUM(MP_TAC o check (is_exists o concl)) THEN
-     USE_THEN "okt" (fun th -> MESON_TAC[th]);
+     USE_THEN "okt" (fun th -> SMT_TAC[th]);
      ALL_TAC] THEN
    COND_CASES_TAC THENL
     [FIRST_X_ASSUM(MP_TAC o check (is_exists o concl)) THEN
-     USE_THEN "oks" (fun th -> MESON_TAC[th]);
+     USE_THEN "oks" (fun th -> SMT_TAC[th]);
      ALL_TAC] THEN
   MATCH_MP_TAC BASICAUX_option_CASE_cong THEN CONJ_TAC THENL
   [AP_TERM_TAC THEN ABS_TAC THEN EQ_TAC THEN STRIP_TAC THENL

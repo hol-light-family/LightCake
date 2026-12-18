@@ -198,7 +198,7 @@ let functions_resort_decls = prove
     FILTER (\x:(A)decl. is_function x /\ is_function x) xs = FILTER is_function xs`
    (fun th -> REWRITE_TAC[th; APPEND]) THEN
   REWRITE_TAC[FILTER_EQ_NIL; EVERY_MEM; ETA_AX] THEN
-  MESON_TAC[not_is_function]);;
+  SMT_TAC[not_is_function]);;
 
 let PTOPAUX_exceptions_functions = prove
  (`!fs:((A)decl)list. ALL is_function fs ==> exceptions fs = []`,
@@ -343,7 +343,7 @@ let semantics_decls_has_main'' = prove
      ALL_DISTINCT (MAP FST (functions code)) /\
      ~(v = Fail) ==>
      ?body rshape. ALOOKUP (functions code) start = SOME ([],body,rshape)`,
-  MESON_TAC[pan_to_wordProof_semantics_decls_has_main']);;
+  SMT_TAC[pan_to_wordProof_semantics_decls_has_main']);;
 
 let compile_decs_fun_names = prove
  (`!ctxt code:((A)decl)list.
@@ -437,11 +437,11 @@ let pan_to_wordProof_compile_shape_no_name = prove
   REC_IND_TAC compile_shape_n_ind THEN REPEAT STRIP_TAC THEN
   ONCE_REWRITE_TAC[compile_shape_n_def] THEN
   REWRITE_TAC[is_wf_shape_def; ALL_MAP; GSYM ALL_MEM; o_THM] THEN
-  TRY (ASM_MESON_TAC[]) THEN
+  TRY (ASM_SMT_TAC[]) THEN
   TOP_CASE_TAC THEN REWRITE_TAC[is_wf_shape_def] THEN
   CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN PAIRARG_TAC THEN
   REWRITE_TAC[is_wf_shape_def; ALL_MAP; GSYM ALL_MEM; o_THM] THEN
-  ASM_MESON_TAC[MEM_MAP]);;
+  ASM_SMT_TAC[MEM_MAP]);;
 
 let size_decs_stcnames_compile_decs_structs = prove
  (CASE_TERM
@@ -461,7 +461,7 @@ let size_decs_stcnames_compile_decs_structs = prove
   FS[option_case_eq] THEN
   REPEAT (PAIRARG_TAC THEN FS[]) THEN
   GVS[dec_shapes_def] THEN
-  TRY (ASM_MESON_TAC[]) THEN
+  TRY (ASM_SMT_TAC[]) THEN
   (* Decl *)
   SUBGOAL_THEN `is_wf_shape_v (pan_state_structs (s:(A,FFI)pan_state)) (a:(A)pan_v)`
     ASSUME_TAC THENL
@@ -471,7 +471,7 @@ let size_decs_stcnames_compile_decs_structs = prove
     ALL_TAC] THEN
   CONJ_TAC THENL
    [MATCH_MP_TAC size_of_shape_compile_pass_eq THEN
-    ASM_MESON_TAC[is_wf_shape_of_v];
+    ASM_SMT_TAC[is_wf_shape_of_v];
     ALL_TAC] THEN
   FIRST_X_ASSUM MATCH_MP_TAC THEN
   MAP_EVERY EXISTS_TAC
@@ -627,7 +627,7 @@ let PTOPAUX_state_rel_imp_semantics = prove
                   `implode "main"`,`start:mlstring`]
                  pan_structsProof_compile_top_semantics_decls) THEN
     ASM_REWRITE_TAC[FMAP_MAP2_FEMPTY] THEN
-    DISCH_THEN MATCH_MP_TAC THEN ASM_MESON_TAC[];
+    DISCH_THEN MATCH_MP_TAC THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   (* the size of the globals *)
   SUBGOAL_THEN
@@ -637,7 +637,7 @@ let PTOPAUX_state_rel_imp_semantics = prove
    [MP_TAC (ISPECL [`s:(A,FFI)pan_state`; `implode "main"`;
                     `pan_simp_compile_prog (pan_code:((A)decl)list)`]
                    semantics_size_decs_stcnames_compile_structs) THEN
-    ANTS_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    ANTS_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     DISCH_THEN SUBST1_TAC THEN
     REWRITE_TAC[decs_stcnames_compile_prog; dec_shapes_compile_prog] THEN
     FIRST_ASSUM ACCEPT_TAC;
@@ -689,7 +689,7 @@ let PTOPAUX_state_rel_imp_semantics = prove
     TRY (ONCE_REWRITE_TAC[MULT_SYM] THEN FIRST_ASSUM ACCEPT_TAC) THEN
     TRY (REPEAT STRIP_TAC THEN RES_TAC THEN ASM_REWRITE_TAC[wloc_wlab_wlab_wloc] THEN
          NO_TAC) THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     ALL_TAC] THEN
 
   (* the main function of the program after pan_structs *)
@@ -701,7 +701,7 @@ let PTOPAUX_state_rel_imp_semantics = prove
    [MATCH_MP_TAC pan_to_wordProof_semantics_decls_has_main' THEN
     EXISTS_TAC `s:(A,FFI)pan_state` THEN
     REWRITE_TAC[function_names_structs_compile_top; function_names_compile_prog] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     ALL_TAC] THEN
   (* pan_to_crep *)
   USE_THEN "p2c" (MP_TAC o SPECL
@@ -735,7 +735,7 @@ let PTOPAUX_state_rel_imp_semantics = prove
       FIRST_ASSUM(fun th -> REWRITE_TAC[MATCH_MP size_of_eids_compile_top th]) THEN
       REWRITE_TAC[size_of_eids_structs_compile_eq; size_of_eids_compile_eq] THEN
       FIRST_ASSUM ACCEPT_TAC;
-      ASM_MESON_TAC[]];
+      ASM_SMT_TAC[]];
     DISCH_TAC] THEN
 
   (* crep_to_loop *)
@@ -751,7 +751,7 @@ let PTOPAUX_state_rel_imp_semantics = prove
          (pan_globals_compile_top (pan_structs_compile_top (pan_simp_compile_prog pan_code))
             (implode "main"))
          (wloc_wlab o wl_state_memory t)) (implode "main") = Fail)`
-   ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+   ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   MP_TAC (ISPECL
    [`crep_state
        (pan_state_top_addr_fupd
@@ -788,7 +788,7 @@ let PTOPAUX_state_rel_imp_semantics = prove
     REWRITE_TAC[loop_state_simps; crep_state_def; crep_state_INFO.ri_accessors;
                 pan_state_INFO.ri_accfupds; K_THM; mem_rel_def;
                 crep_to_loopProof_globals_rel_def; FLOOKUP_EMPTY; option_DISTINCT] THEN
-    TRY (MATCH_MP_TAC FLOOKUP_make_funcs_main THEN ASM_MESON_TAC[]) THEN
+    TRY (MATCH_MP_TAC FLOOKUP_make_funcs_main THEN ASM_SMT_TAC[]) THEN
     TRY (USE_THEN "p2cd" MATCH_MP_TAC THEN MATCH_MP_TAC ALL_DISTINCT_compile_top THEN
          REWRITE_TAC[function_names_structs_compile_top; function_names_compile_prog] THEN
          FIRST_ASSUM ACCEPT_TAC) THEN
@@ -804,7 +804,7 @@ let PTOPAUX_state_rel_imp_semantics = prove
        (pan_structs_compile_top (pan_simp_compile_prog (pan_code:((A)decl)list)))
        (implode "main")))) (implode "main") = SOME (first_name,0)`
    ASSUME_TAC THENL
-   [MATCH_MP_TAC FLOOKUP_make_funcs_main THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [MATCH_MP_TAC FLOOKUP_make_funcs_main THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN
    `~(loop_semantics
       (loop_state
@@ -822,7 +822,7 @@ let PTOPAUX_state_rel_imp_semantics = prove
        (pan_to_crep_compile_prog (pan_globals_compile_top
           (pan_structs_compile_top (pan_simp_compile_prog pan_code)) (implode "main")))
        (wl_state_clock t) (wl_state_memory t)) first_name = Fail)`
-   ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+   ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   MP_TAC (ISPECL
    [`loop_state
       (crep_state
@@ -871,7 +871,7 @@ let PTOPAUX_state_rel_imp_semantics = prove
         DISCH_THEN(fun th -> DISCH_THEN(MP_TAC o MATCH_MP th)) THEN
         CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN REWRITE_TAC[]]];
     DISCH_TAC] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4 line 529: PTOPAUX_state_rel_imp_semantics with the three theorems *)
 (* of pan_to_crepProof that it takes as hypotheses                        *)
@@ -964,7 +964,7 @@ let pan_to_word_compile_prog_lab_min = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[pan_to_word_compile_prog_def] THEN
   CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN DISCH_TAC THEN
   FIRST_X_ASSUM (MATCH_MP_TAC o MATCH_MP (REWRITE_RULE[IMP_CONJ] loop_to_word_compile_lab_min)) THEN
-  MATCH_MP_TAC (GEN_ALL crep_to_loop_compile_prog_lab_min) THEN MESON_TAC[]);;
+  MATCH_MP_TAC (GEN_ALL crep_to_loop_compile_prog_lab_min) THEN SMT_TAC[]);;
 
 (* inst_ok_less (HOL4) *)
 
@@ -1005,7 +1005,7 @@ let PTOPAUX_every_inst_ok_shrink = prove
   REPEAT PAIRARG_TAC THEN EVERY_CASE_TAC THEN REPEAT PAIRARG_TAC THEN
   ASM_REWRITE_TAC[FST; every_prog_def; loop_inst_ok_def; OPTION_ALL_def; o_THM;
                   case_def "option"; case_def "prod"] THEN
-  ASM_MESON_TAC[FST; OPTION_ALL_def; o_THM]);;
+  ASM_SMT_TAC[FST; OPTION_ALL_def; o_THM]);;
 
 (* HOL4: the second by-subgoal of every_inst_ok_loop_live *)
 let PTOPAUX_every_inst_ok_mark_all = prove
@@ -1018,21 +1018,21 @@ let PTOPAUX_every_inst_ok_mark_all = prove
   REPEAT PAIRARG_TAC THEN EVERY_CASE_TAC THEN REPEAT PAIRARG_TAC THEN
   REPEAT COND_CASES_TAC THEN
   ASM_REWRITE_TAC[FST; every_prog_def; loop_inst_ok_def; case_def "option"; case_def "prod"] THEN
-  ASM_MESON_TAC[FST]);;
+  ASM_SMT_TAC[FST]);;
 
 let every_inst_ok_loop_live = prove
  (`!(c:(A)asm_config) (prog:(B)loop_prog).
      every_prog (loop_inst_ok c) prog ==>
      every_prog (loop_inst_ok c) (loop_live_comp prog)`,
   REWRITE_TAC[loop_live_comp_def] THEN
-  MESON_TAC[PTOPAUX_every_inst_ok_shrink; PTOPAUX_every_inst_ok_mark_all]);;
+  SMT_TAC[PTOPAUX_every_inst_ok_shrink; PTOPAUX_every_inst_ok_mark_all]);;
 
 let every_inst_ok_less_optimise = prove
  (`!(c:(A)asm_config) (prog:(B)loop_prog).
      every_prog (loop_inst_ok c) prog ==>
      every_prog (loop_inst_ok c) (optimise prog)`,
   REWRITE_TAC[optimise_def; o_THM] THEN
-  MESON_TAC[every_inst_ok_loop_call; every_inst_ok_loop_live]);;
+  SMT_TAC[every_inst_ok_loop_call; every_inst_ok_loop_live]);;
 
 (* the clauses of crep_to_loop_compile_exp (without the one of compile_exps) *)
 let PTOPAUX_c2l_exp_rws =
@@ -1043,10 +1043,10 @@ let PTOPAUX_c2l_exps_length = prove
  (`!(es:((A)crep_exp)list) ctxt tmp l p les tmp' l'.
      crep_to_loop_compile_exps ctxt tmp l es = (p,les,tmp',l') ==> LENGTH les = LENGTH es`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[compile_exps_alt] THENL
-   [REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[LENGTH];
+   [REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[LENGTH];
     REPEAT GEN_TAC THEN REPEAT (PAIRARG_TAC THEN ASM_REWRITE_TAC[]) THEN
     REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN
-    RVEQ_TAC THEN REWRITE_TAC[LENGTH; SUC_INJ] THEN ASM_MESON_TAC[]]);;
+    RVEQ_TAC THEN REWRITE_TAC[LENGTH; SUC_INJ] THEN ASM_SMT_TAC[]]);;
 
 let every_inst_ok_less_crep_to_loop_compile_exp = prove
  (`(!ctxt n ns (e:(A)crep_exp).
@@ -1114,7 +1114,7 @@ let PTOPAUX_c2l_exp_ok = prove
       crep_to_loop_context_target ctxt = asm_config_ISA (c:(B)asm_config) /\
       ALL (crep_every_exp (\x. !op es. x = Crepop op es ==> LENGTH es = 2)) es
       ==> ALL (every_prog (loop_inst_ok c)) p)`,
-  MESON_TAC[every_inst_ok_less_crep_to_loop_compile_exp; FST]);;
+  SMT_TAC[every_inst_ok_less_crep_to_loop_compile_exp; FST]);;
 
 let every_inst_ok_less_crep_to_loop_compile = prove
  (`!ctxt ns (body:(A)crep_prog).
@@ -1131,7 +1131,7 @@ let every_inst_ok_less_crep_to_loop_compile = prove
                           ALL; ALL_APPEND; PTOPAUX_every_prog_MAP2_Assign]) THEN
   ASM_REWRITE_TAC[every_prog_def; loop_inst_ok_def; every_prog_loop_inst_ok_nested_seq;
                   ALL; ALL_APPEND; PTOPAUX_every_prog_MAP2_Assign] THEN
-  TRY (ASM_MESON_TAC[]) THEN
+  TRY (ASM_SMT_TAC[]) THEN
   (* Call *)
   QCASES_ON "call_type" THEN GVS[crep_exps_of_def] THEN
   EVERY_CASE_TAC THEN GVS[crep_exps_of_def; ALL_APPEND; every_prog_def; loop_inst_ok_def]);;
@@ -1220,7 +1220,7 @@ let PTOPAUX_p2c_exp_ok = prove
   SIMP[ALL; crep_every_exp_def; ALL_MAP; o_DEF] THENL
    [(* RStruct *)
     REWRITE_TAC[EVERY_FLAT; ALL_MAP; o_THM; GSYM ALL_MEM] THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[GSYM ALL_MEM]) THEN ASM_MESON_TAC[];
+    RULE_ASSUM_TAC(REWRITE_RULE[GSYM ALL_MEM]) THEN ASM_SMT_TAC[];
     (* RField *)
     MATCH_MP_TAC every_inst_ok_less_pan_to_crep_comp_field THEN
     MAP_EVERY EXISTS_TAC [`index:num`; `a:shape list`; `cexp:((A)crep_exp)list`;
@@ -1233,7 +1233,7 @@ let PTOPAUX_p2c_exp_ok = prove
     EXISTS_TAC `MAP FST (MAP (pan_to_crep_compile_exp (ctxt:(B)pan_to_crep_context))
                           (es:((A)panLang_exp)list))` THEN
     ASM_REWRITE_TAC[ALL_MAP; o_THM; GSYM ALL_MEM] THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[GSYM ALL_MEM]) THEN ASM_MESON_TAC[];
+    RULE_ASSUM_TAC(REWRITE_RULE[GSYM ALL_MEM]) THEN ASM_SMT_TAC[];
     (* Panop *)
     CONJ_TAC THENL
      [UNDISCH_TAC `cexp_heads (MAP FST (MAP (pan_to_crep_compile_exp
@@ -1246,14 +1246,14 @@ let PTOPAUX_p2c_exp_ok = prove
       EXISTS_TAC `MAP FST (MAP (pan_to_crep_compile_exp (ctxt:(B)pan_to_crep_context))
                             (es:((A)panLang_exp)list))` THEN
       ASM_REWRITE_TAC[ALL_MAP; o_THM; GSYM ALL_MEM] THEN
-      RULE_ASSUM_TAC(REWRITE_RULE[GSYM ALL_MEM]) THEN ASM_MESON_TAC[]]]);;
+      RULE_ASSUM_TAC(REWRITE_RULE[GSYM ALL_MEM]) THEN ASM_SMT_TAC[]]]);;
 
 let every_inst_ok_less_pan_to_crep_compile_exp = prove
  (`!(ctxt:(B)pan_to_crep_context) (e:(A)panLang_exp) es sh.
      pan_every_exp (\x. !op es. x = Panop op es ==> LENGTH es = 2) e /\
      pan_to_crep_compile_exp ctxt e = (es,sh) ==>
      ALL (crep_every_exp (\x. !op es. x = Crepop op es ==> LENGTH es = 2)) es`,
-  MESON_TAC[PTOPAUX_p2c_exp_ok; FST]);;
+  SMT_TAC[PTOPAUX_p2c_exp_ok; FST]);;
 
 let exps_of_nested_seq = prove
  (`!es:((A)crep_prog)list. crep_exps_of (crep_nested_seq es) = FLAT (MAP crep_exps_of es)`,
@@ -1272,7 +1272,7 @@ let every_inst_ok_less_stores = prove
       ALL (crep_every_exp (\x. !op es. x = Crepop op es ==> LENGTH es = 2)) es)`,
   GEN_TAC THEN LIST_INDUCT_TAC THEN
   RW[stores_def; crep_exps_of_def; crep_every_exp_def; ALL] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let every_inst_ok_less_store_globals = prove
  (`!(w:5 word) (es:((A)crep_exp)list).
@@ -1348,7 +1348,7 @@ let every_inst_ok_less_pan_to_crep_compile = prove
        PTOPAUX_exps_of_MAP2_Assign; LENGTH_MAP; PTOPAUX_load_globals_ok; EVERY_REPLICATE;
        every_inst_ok_less_stores; every_inst_ok_less_store_globals; PTOPAUX_p2c_exps_ok;
        EVERY_FLAT; ALL_MAP; o_DEF] THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[ADD_CLAUSES]) THEN ASM_MESON_TAC[]);;
+  RULE_ASSUM_TAC(REWRITE_RULE[ADD_CLAUSES]) THEN ASM_SMT_TAC[]);;
 
 let good_panops_def = cake_def
   `(good_panops (Function (fi:(A)fun_decl)) <=>
@@ -1398,7 +1398,7 @@ let every_inst_w_inline = prove
   CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN REWRITE_TAC[GSYM ALL_MEM] THEN DISCH_TAC THEN
   MATCH_MP_TAC every_inst_crep_inline THEN ASM_REWRITE_TAC[] THEN
   REWRITE_TAC[SUBMAP_FLOOKUP_EQN; CONJUNCT1 ALOOKUP_EQ_FLOOKUP; ALOOKUP_FILTER] THEN
-  MESON_TAC[option_DISTINCT]);;
+  SMT_TAC[option_DISTINCT]);;
 
 let every_inst_ok_less_pan_to_crep_compile_prog = prove
  (`!pan_code:((A)decl)list.
@@ -1407,7 +1407,7 @@ let every_inst_ok_less_pan_to_crep_compile_prog = prove
             ALL (crep_every_exp (\x. !op es. x = Crepop op es ==> LENGTH es = 2))
                 (crep_exps_of body))
          (pan_to_crep_compile_prog pan_code)`,
-  MESON_TAC[every_inst_ok_less_pan_to_crep_compile_to_crep; every_inst_w_inline]);;
+  SMT_TAC[every_inst_ok_less_pan_to_crep_compile_to_crep; every_inst_w_inline]);;
 
 let every_inst_ok_less_ret_to_tail = prove
  (`!p:(A)panLang_prog.
@@ -1419,7 +1419,7 @@ let every_inst_ok_less_ret_to_tail = prove
   REPEAT ((COND_CASES_TAC ORELSE TOP_CASE_TAC) THEN
           GVS[pan_exps_of_def; ret_to_tail_def; seq_call_ret_def; pan_every_exp_def; ALL;
               ALL_APPEND]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let every_inst_ok_less_seq_assoc = prove
  (`!p (q:(A)panLang_prog).
@@ -1431,7 +1431,7 @@ let every_inst_ok_less_seq_assoc = prove
   RW[pan_exps_of_def; seq_assoc_def; pan_every_exp_def; ALL; ALL_APPEND] THEN
   REPEAT ((COND_CASES_TAC ORELSE TOP_CASE_TAC) THEN
           GVS[pan_exps_of_def; seq_assoc_def; pan_every_exp_def; ALL; ALL_APPEND]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let every_inst_ok_less_pan_simp_compile = prove
  (`!body:(A)panLang_prog.
@@ -1512,7 +1512,7 @@ let every_inst_ok_less_pan_structs_compile_exp = prove
   TOP_CASE_TAC THEN REWRITE_TAC[ALL; MEM] THEN
   FIRST_X_ASSUM(MP_TAC o MATCH_MP ALOOKUP_MEM) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[GSYM ALL_MEM]) THEN
-  ASM_MESON_TAC[MEM_MAP; SND]);;
+  ASM_SMT_TAC[MEM_MAP; SND]);;
 
 let every_inst_ok_less_pan_structs_compile = prove
  (`!ctxt (p:(A)panLang_prog).
@@ -1557,7 +1557,7 @@ let every_inst_ok_less_pan_globals_compile_exp = prove
   REPEAT ((COND_CASES_TAC ORELSE TOP_CASE_TAC) THEN GVS[]) THEN
   SIMP[pan_every_exp_def; ALL; ALL_MAP; LENGTH_MAP; o_DEF] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[GSYM ALL_MEM]) THEN REWRITE_TAC[GSYM ALL_MEM] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let every_inst_ok_less_shape_val = prove
  (`(!sh. pan_every_exp (\x. !op es. x = Panop op es ==> LENGTH es = 2)
@@ -1582,7 +1582,7 @@ let every_inst_ok_less_pan_globals_compile = prove
   SIMP[pan_exps_of_def; ALL; ALL_APPEND; pan_every_exp_def; every_inst_ok_less_shape_val;
        ALL_MAP; o_DEF; every_inst_ok_less_pan_globals_compile_exp] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[GSYM ALL_MEM]) THEN REWRITE_TAC[GSYM ALL_MEM] THEN
-  ASM_MESON_TAC[every_inst_ok_less_pan_globals_compile_exp]);;
+  ASM_SMT_TAC[every_inst_ok_less_pan_globals_compile_exp]);;
 
 let every_inst_ok_less_pan_globals_compile_decs = prove
  (`!ctxt (pan_code:((A)decl)list).
@@ -1630,7 +1630,7 @@ let every_inst_ok_less_fperm_decs = prove
 let PTOPAUX_good_panops_resort_decls = prove
  (`!pan_code:((A)decl)list.
      ALL good_panops pan_code ==> ALL good_panops (resort_decls pan_code)`,
-  REWRITE_TAC[resort_decls_def; GSYM ALL_MEM; MEM_APPEND; MEM_FILTER] THEN MESON_TAC[]);;
+  REWRITE_TAC[resort_decls_def; GSYM ALL_MEM; MEM_APPEND; MEM_FILTER] THEN SMT_TAC[]);;
 
 let every_inst_ok_less_pan_globals_compile_top = prove
  (`!(pan_code:((A)decl)list) main.

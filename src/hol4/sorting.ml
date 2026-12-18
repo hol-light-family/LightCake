@@ -33,15 +33,15 @@ let PERM_INTRO = prove
 
 let PERM_transitive = prove
  (`transitive (PERM:A list->A list->bool)`,
-  REWRITE_TAC[transitive_DEF; PERM_DEF] THEN MESON_TAC[]);;
+  REWRITE_TAC[transitive_DEF; PERM_DEF] THEN SMT_TAC[]);;
 
 let PERM_TRANS = prove
  (`!x y z:A list. PERM x y /\ PERM y z ==> PERM x z`,
-  REWRITE_TAC[PERM_DEF] THEN MESON_TAC[]);;
+  REWRITE_TAC[PERM_DEF] THEN SMT_TAC[]);;
 
 let PERM_SYM = prove
  (`!l1 l2:A list. PERM l1 l2 <=> PERM l2 l1`,
-  REWRITE_TAC[PERM_DEF] THEN MESON_TAC[]);;
+  REWRITE_TAC[PERM_DEF] THEN SMT_TAC[]);;
 
 let PERM_CONG = prove
  (`!L1 L2 L3 L4:A list.
@@ -66,7 +66,7 @@ let PERM_NIL = prove
   LIST_INDUCT_TAC THEN REWRITE_TAC[PERM_REFL; NOT_CONS_NIL] THEN
   REWRITE_TAC[PERM_DEF; FILTER] THEN CONJ_TAC THEN
   DISCH_THEN(MP_TAC o SPEC `h:A`) THEN REWRITE_TAC[] THEN
-  MESON_TAC[NOT_CONS_NIL]);;
+  SMT_TAC[NOT_CONS_NIL]);;
 
 let LSORTAUX_MEM_FILTER_EQ = prove
  (`!l (x:A). MEM x l <=> ~(FILTER ((=) x) l = [])`,
@@ -112,21 +112,21 @@ let PERM_SING = prove
   REPEAT GEN_TAC THEN
   SUBGOAL_THEN `PERM [x:A] L <=> L = [x]` ASSUME_TAC THENL
    [REWRITE_TAC[PERM_CONS_EQ_APPEND; PERM_NIL; APPEND_EQ_NIL] THEN
-    MESON_TAC[APPEND];
-    ASM_MESON_TAC[PERM_SYM]]);;
+    SMT_TAC[APPEND];
+    ASM_SMT_TAC[PERM_SYM]]);;
 
 let PERM_APPEND = prove
  (`!l1 l2:A list. PERM (APPEND l1 l2) (APPEND l2 l1)`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[APPEND; APPEND_NIL; PERM_REFL] THEN
-  REWRITE_TAC[PERM_CONS_EQ_APPEND] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[PERM_CONS_EQ_APPEND] THEN ASM_SMT_TAC[]);;
 
 let CONS_PERM = prove
  (`!(x:A) L M N. PERM L (APPEND M N) ==> PERM (CONS x L) (APPEND M (CONS x N))`,
-  MESON_TAC[PERM_CONS_EQ_APPEND]);;
+  SMT_TAC[PERM_CONS_EQ_APPEND]);;
 
 let APPEND_PERM_SYM = prove
  (`!A B C:A list. PERM (APPEND A B) C ==> PERM (APPEND B A) C`,
-  MESON_TAC[PERM_TRANS; PERM_APPEND]);;
+  SMT_TAC[PERM_TRANS; PERM_APPEND]);;
 
 let PERM_SPLIT_IF = prove
  (`!P Q (l:A list).
@@ -137,10 +137,10 @@ let PERM_SPLIT_IF = prove
   ANTS_TAC THENL [ASM_REWRITE_TAC[]; DISCH_TAC] THEN
   ASM_CASES_TAC `(P:A->bool) h` THENL
    [SUBGOAL_THEN `~((Q:A->bool) h)` ASSUME_TAC THENL
-     [ASM_MESON_TAC[]; ALL_TAC] THEN
+     [ASM_SMT_TAC[]; ALL_TAC] THEN
     ASM_REWRITE_TAC[APPEND; PERM_CONS_IFF];
     SUBGOAL_THEN `(Q:A->bool) h` ASSUME_TAC THENL
-     [ASM_MESON_TAC[]; ALL_TAC] THEN
+     [ASM_SMT_TAC[]; ALL_TAC] THEN
     ASM_REWRITE_TAC[] THEN MATCH_MP_TAC CONS_PERM THEN ASM_REWRITE_TAC[]]);;
 
 let PERM_SPLIT = prove
@@ -165,7 +165,7 @@ let PERM_alt = prove
  (`!L1 L2:A list.
      PERM L1 L2 <=> !x. LENGTH (FILTER ((=) x) L1) = LENGTH (FILTER ((=) x) L2)`,
   REWRITE_TAC[PERM_DEF] THEN REPEAT GEN_TAC THEN EQ_TAC THENL
-   [SIMP_TAC[]; MESON_TAC[FILTER_EQ_LENGTHS_EQ]]);;
+   [SIMP_TAC[]; SMT_TAC[FILTER_EQ_LENGTHS_EQ]]);;
 
 let PERM_IND = prove
  (`!P:A list->A list->bool.
@@ -214,7 +214,7 @@ let PERM_SWAP_AT_FRONT = prove
    `PERM (CONS x (CONS y l1)) (CONS y (CONS x l2)) <=>
     PERM (CONS (x:A) (CONS y l1)) (CONS x (CONS y l2))`
    SUBST1_TAC THENL
-   [MESON_TAC[PERM_TRANS; PERM_SYM; LSORTAUX_PERM_SWAP_HEAD];
+   [SMT_TAC[PERM_TRANS; PERM_SYM; LSORTAUX_PERM_SWAP_HEAD];
     REWRITE_TAC[PERM_CONS_IFF]]);;
 
 let PERM_SWAP_L_AT_FRONT = prove
@@ -237,10 +237,10 @@ let PERM_STRONG_IND = prove
      ==> !l1 l2. PERM l1 l2 ==> P l1 l2`,
   GEN_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `!l1 l2:A list. PERM l1 l2 ==> PERM l1 l2 /\ P l1 l2`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC PERM_IND THEN
   ASM_SIMP_TAC[PERM_REFL; PERM_MONO; LSORTAUX_PERM_SWAP] THEN
-  ASM_MESON_TAC[PERM_TRANS]);;
+  ASM_SMT_TAC[PERM_TRANS]);;
 
 let PERM_LENGTH = prove
  (`!l1 l2:A list. PERM l1 l2 ==> LENGTH l1 = LENGTH l2`,
@@ -257,11 +257,11 @@ let PERM_MEM_EQ = prove
 let PERM_LIST_TO_SET = prove
  (`!l1 l2:A list. PERM l1 l2 ==> set_of_list l1 = set_of_list l2`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[EXTENSION; IN_SET_OF_LIST] THEN
-  ASM_MESON_TAC[PERM_MEM_EQ]);;
+  ASM_SMT_TAC[PERM_MEM_EQ]);;
 
 let PERM_EVERY = prove
  (`!P ls ls':A list. PERM ls ls' ==> (ALL P ls <=> ALL P ls')`,
-  REWRITE_TAC[GSYM ALL_MEM] THEN MESON_TAC[PERM_MEM_EQ]);;
+  REWRITE_TAC[GSYM ALL_MEM] THEN SMT_TAC[PERM_MEM_EQ]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Sortedness.                                                               *)
@@ -293,7 +293,7 @@ let SORTED_EQ = prove
   GEN_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[SORTED_DEF; MEM] THEN
   REPEAT STRIP_TAC THEN FIRST_X_ASSUM(MP_TAC o SPEC `h:A`) THEN
   ASM_REWRITE_TAC[] THEN DISCH_THEN SUBST1_TAC THEN
-  FIRST_X_ASSUM(MP_TAC o REWRITE_RULE[transitive_DEF]) THEN MESON_TAC[]);;
+  FIRST_X_ASSUM(MP_TAC o REWRITE_RULE[transitive_DEF]) THEN SMT_TAC[]);;
 
 let SORTED_APPEND = prove
  (`!R (L1:A list) L2.
@@ -303,7 +303,7 @@ let SORTED_APPEND = prove
           (!x y. MEM x L1 ==> MEM y L2 ==> R x y))`,
   GEN_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[APPEND; SORTED_DEF; MEM] THEN
   REPEAT STRIP_TAC THEN ASM_SIMP_TAC[SORTED_EQ; MEM_APPEND] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let SORTED_APPEND_IMP = prove
  (`!R (L1:A list) L2.
@@ -357,12 +357,12 @@ let PARTs_HAVE_PROP = prove
      (!x. MEM x l1 ==> P x) /\ (!x. MEM x l2 ==> ~P x)
      ==> (!z. MEM z A ==> P z) /\ (!z. MEM z B ==> ~P z)`,
   GEN_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[PART_DEF; PAIR_EQ] THENL
-   [MESON_TAC[]; ALL_TAC] THEN
+   [SMT_TAC[]; ALL_TAC] THEN
   REPEAT GEN_TAC THEN COND_CASES_TAC THEN STRIP_TAC THEN
   FIRST_X_ASSUM MATCH_MP_TAC THENL
    [MAP_EVERY EXISTS_TAC [`CONS (h:A) l1`; `l2:A list`];
     MAP_EVERY EXISTS_TAC [`l1:A list`; `CONS (h:A) l2`]] THEN
-  ASM_REWRITE_TAC[MEM] THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[MEM] THEN ASM_SMT_TAC[]);;
 
 let LSORTAUX_PART_PERM = prove
  (`!P (L:A list) a1 a2 l1 l2.
@@ -381,7 +381,7 @@ let PART_MEM = prove
  (`!P (L:A list) a1 a2 l1 l2.
      (a1,a2) = PART P L l1 l2
      ==> !x. MEM x (APPEND L (APPEND l1 l2)) <=> MEM x (APPEND a1 a2)`,
-  MESON_TAC[LSORTAUX_PART_PERM; PERM_MEM_EQ]);;
+  SMT_TAC[LSORTAUX_PART_PERM; PERM_MEM_EQ]);;
 
 let PARTITION_DEF = new_definition
   `PARTITION (P:A->bool) l = PART P l [] []`;;
@@ -398,12 +398,12 @@ let PERM_SINGLE_SWAP_DEF = new_definition
 
 let PERM_SINGLE_SWAP_SYM = prove
  (`!l1 l2:A list. PERM_SINGLE_SWAP l1 l2 <=> PERM_SINGLE_SWAP l2 l1`,
-  REWRITE_TAC[PERM_SINGLE_SWAP_DEF] THEN MESON_TAC[]);;
+  REWRITE_TAC[PERM_SINGLE_SWAP_DEF] THEN SMT_TAC[]);;
 
 let PERM_SINGLE_SWAP_I = prove
  (`!x1 x2 x3:A list.
      PERM_SINGLE_SWAP (APPEND (APPEND x1 x2) x3) (APPEND (APPEND x1 x3) x2)`,
-  REWRITE_TAC[PERM_SINGLE_SWAP_DEF] THEN MESON_TAC[]);;
+  REWRITE_TAC[PERM_SINGLE_SWAP_DEF] THEN SMT_TAC[]);;
 
 let PERM_SINGLE_SWAP_APPEND = prove
  (`!x2 x3:A list. PERM_SINGLE_SWAP (APPEND x2 x3) (APPEND x3 x2)`,
@@ -424,7 +424,7 @@ let PERM_SINGLE_SWAP_TC_CONS = prove
  (`!(x:A) M N. TC PERM_SINGLE_SWAP M N
                ==> TC PERM_SINGLE_SWAP (CONS x M) (CONS x N)`,
   GEN_TAC THEN MATCH_MP_TAC TC_INDUCT THEN
-  MESON_TAC[TC_INC; TC_TRANS; PERM_SINGLE_SWAP_CONS]);;
+  SMT_TAC[TC_INC; TC_TRANS; PERM_SINGLE_SWAP_CONS]);;
 
 let LSORTAUX_PERM_IS_TC_PSS = prove
  (`!l1 l2:A list. PERM l1 l2 ==> TC PERM_SINGLE_SWAP l1 l2`,
@@ -452,7 +452,7 @@ let PERM_TC = prove
   REWRITE_TAC[LSORTAUX_PERM_IS_TC_PSS] THEN
   SPEC_TAC(`x':A list`,`y:A list`) THEN SPEC_TAC(`x:A list`,`x:A list`) THEN
   MATCH_MP_TAC TC_INDUCT THEN
-  MESON_TAC[LSORTAUX_PSS_IS_PERM; PERM_TRANS]);;
+  SMT_TAC[LSORTAUX_PSS_IS_PERM; PERM_TRANS]);;
 
 let PERM_lifts_transitive_relations = prove
  (`!(f:A list->B) Q.
@@ -461,7 +461,7 @@ let PERM_lifts_transitive_relations = prove
      ==> !x y. PERM x y ==> Q (f x) (f y)`,
   REPEAT GEN_TAC THEN REWRITE_TAC[transitive_DEF; PERM_TC] THEN STRIP_TAC THEN
   MATCH_MP_TAC TC_INDUCT THEN REWRITE_TAC[PERM_SINGLE_SWAP_DEF] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let PERM_lifts_equalities = prove
  (`!f:A list->B.
@@ -471,7 +471,7 @@ let PERM_lifts_equalities = prove
   MP_TAC(ISPECL [`f:A list->B`; `(=):B->B->bool`]
     PERM_lifts_transitive_relations) THEN
   ASM_REWRITE_TAC[transitive_DEF] THEN ANTS_TAC THENL
-   [MESON_TAC[]; ASM_MESON_TAC[]]);;
+   [SMT_TAC[]; ASM_SMT_TAC[]]);;
 
 let PERM_lifts_invariants = prove
  (`!P:A list->bool.
@@ -481,7 +481,7 @@ let PERM_lifts_invariants = prove
   MP_TAC(ISPECL [`\l:A list. l`; `\l1 l2:A list. P l1 ==> P l2`]
     PERM_lifts_transitive_relations) THEN
   REWRITE_TAC[transitive_DEF] THEN ANTS_TAC THENL
-   [ASM_MESON_TAC[]; ASM_MESON_TAC[]]);;
+   [ASM_SMT_TAC[]; ASM_SMT_TAC[]]);;
 
 let PERM_lifts_monotonicities = prove
  (`!f:A list->B list.
@@ -497,12 +497,12 @@ let PERM_lifts_monotonicities = prove
 
 let PERM_EQUIVALENCE_ALT_DEF = prove
  (`!x y:A list. PERM x y <=> PERM x = PERM y`,
-  REWRITE_TAC[FUN_EQ_THM] THEN MESON_TAC[PERM_REFL; PERM_SYM; PERM_TRANS]);;
+  REWRITE_TAC[FUN_EQ_THM] THEN SMT_TAC[PERM_REFL; PERM_SYM; PERM_TRANS]);;
 
 let ALL_DISTINCT_PERM = prove
  (`!l1 l2:A list. PERM l1 l2 ==> (ALL_DISTINCT l1 <=> ALL_DISTINCT l2)`,
   MATCH_MP_TAC PERM_STRONG_IND THEN REWRITE_TAC[ALL_DISTINCT; MEM] THEN
-  REPEAT STRIP_TAC THEN ASM_MESON_TAC[PERM_MEM_EQ]);;
+  REPEAT STRIP_TAC THEN ASM_SMT_TAC[PERM_MEM_EQ]);;
 
 let LSORTAUX_ALL_DISTINCT_FILTER = prove
  (`!l:A list. ALL_DISTINCT l ==> !x. MEM x l ==> FILTER ((=) x) l = [x]`,
@@ -510,8 +510,8 @@ let LSORTAUX_ALL_DISTINCT_FILTER = prove
   STRIP_TAC THEN X_GEN_TAC `x:A` THEN DISCH_TAC THEN
   ASM_CASES_TAC `x:A = h` THENL
    [FIRST_X_ASSUM SUBST_ALL_TAC THEN REWRITE_TAC[CONS_11] THEN
-    ASM_MESON_TAC[LSORTAUX_MEM_FILTER_EQ];
-    ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[LSORTAUX_MEM_FILTER_EQ];
+    ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]]);;
 
 let PERM_ALL_DISTINCT = prove
  (`!l1 l2:A list.
@@ -519,9 +519,9 @@ let PERM_ALL_DISTINCT = prove
      ==> PERM l1 l2`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[PERM_DEF] THEN X_GEN_TAC `x:A` THEN
   ASM_CASES_TAC `MEM (x:A) l1` THENL
-   [SUBGOAL_THEN `MEM (x:A) l2` ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [SUBGOAL_THEN `MEM (x:A) l2` ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     ASM_SIMP_TAC[LSORTAUX_ALL_DISTINCT_FILTER];
-    SUBGOAL_THEN `~MEM (x:A) l2` MP_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    SUBGOAL_THEN `~MEM (x:A) l2` MP_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     UNDISCH_TAC `~MEM (x:A) l1` THEN REWRITE_TAC[LSORTAUX_MEM_FILTER_EQ] THEN
     SIMP_TAC[]]);;
 
@@ -529,7 +529,7 @@ let PERM_MAP = prove
  (`!(f:A->B) l1 l2. PERM l1 l2 ==> PERM (MAP f l1) (MAP f l2)`,
   GEN_TAC THEN MATCH_MP_TAC PERM_IND THEN
   REWRITE_TAC[MAP; PERM_REFL; PERM_CONS_IFF; PERM_SWAP_AT_FRONT] THEN
-  MESON_TAC[PERM_TRANS]);;
+  SMT_TAC[PERM_TRANS]);;
 
 let PERM_SUM = prove
  (`!l1 l2. PERM l1 l2 ==> SUM l1 = SUM l2`,
@@ -543,7 +543,7 @@ let PERM_FILTER = prove
    [ASM_CASES_TAC `(P:A->bool) x` THEN ASM_REWRITE_TAC[PERM_CONS_IFF];
     ASM_CASES_TAC `(P:A->bool) x` THEN ASM_CASES_TAC `(P:A->bool) y` THEN
     ASM_REWRITE_TAC[PERM_CONS_IFF; PERM_SWAP_AT_FRONT];
-    MESON_TAC[PERM_TRANS]]);;
+    SMT_TAC[PERM_TRANS]]);;
 
 let PERM_REVERSE = prove
  (`!ls:A list. PERM ls (REVERSE ls)`,
@@ -554,7 +554,7 @@ let PERM_REVERSE_EQ = prove
  (`!l1 l2:A list.
      (PERM (REVERSE l1) l2 <=> PERM l1 l2) /\
      (PERM l1 (REVERSE l2) <=> PERM l1 l2)`,
-  MESON_TAC[PERM_TRANS; PERM_SYM; PERM_REVERSE]);;
+  SMT_TAC[PERM_TRANS; PERM_SYM; PERM_REVERSE]);;
 
 let SORTED_NIL = prove
  (`!R. SORTED R ([]:A list)`,
@@ -598,7 +598,7 @@ let SORTED_EL_LESS = prove
     DISJ_CASES_THEN2 SUBST1_TAC (X_CHOOSE_THEN `k:num` SUBST1_TAC)
       (SPEC `n:num` num_CASES) THEN
     REWRITE_TAC[EL; HD; TL; LT_SUC; LT_REFL; CONJUNCT1 LT; LT_0] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     DISCH_TAC THEN CONJ_TAC THENL
      [MAP_EVERY X_GEN_TAC [`m:num`; `n:num`] THEN STRIP_TAC THEN
       FIRST_X_ASSUM(MP_TAC o SPECL [`SUC m`; `SUC n`]) THEN
@@ -614,11 +614,11 @@ let SORTED_PERM_EQ = prove
  (`!R. transitive R /\ antisymmetric R
        ==> !l1 l2:A list. SORTED R l1 /\ SORTED R l2 /\ PERM l1 l2 ==> l1 = l2`,
   GEN_TAC THEN STRIP_TAC THEN LIST_INDUCT_TAC THENL
-   [MESON_TAC[PERM_NIL]; ALL_TAC] THEN
+   [SMT_TAC[PERM_NIL]; ALL_TAC] THEN
   X_GEN_TAC `l2:A list` THEN
   DISJ_CASES_THEN2 SUBST1_TAC (X_CHOOSE_THEN `k:A` (X_CHOOSE_THEN `u:A list`
     SUBST1_TAC)) (ISPEC `l2:A list` list_CASES) THENL
-   [MESON_TAC[PERM_NIL; NOT_CONS_NIL]; ALL_TAC] THEN
+   [SMT_TAC[PERM_NIL; NOT_CONS_NIL]; ALL_TAC] THEN
   ASM_SIMP_TAC[SORTED_EQ; CONS_11] THEN STRIP_TAC THEN
   SUBGOAL_THEN `h:A = k` SUBST_ALL_TAC THENL
    [FIRST_ASSUM(MP_TAC o MATCH_MP PERM_MEM_EQ) THEN
@@ -627,24 +627,24 @@ let SORTED_PERM_EQ = prove
     FIRST_X_ASSUM(MP_TAC o REWRITE_RULE[antisymmetric_DEF] o
       check (fun th -> can (find_term ((=) `antisymmetric (R:A->A->bool)`))
                            (concl th))) THEN
-    ASM_MESON_TAC[];
-    RULE_ASSUM_TAC(REWRITE_RULE[PERM_CONS_IFF]) THEN ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[];
+    RULE_ASSUM_TAC(REWRITE_RULE[PERM_CONS_IFF]) THEN ASM_SMT_TAC[]]);;
 
 let SORTS_PERM_EQ = prove
  (`!R. transitive R /\ antisymmetric R /\ SORTS (f:(A->A->bool)->A list->A list) R
        ==> !l1 l2. f R l1 = f R l2 <=> PERM l1 l2`,
   REWRITE_TAC[SORTS_DEF] THEN REPEAT STRIP_TAC THEN EQ_TAC THENL
-   [ASM_MESON_TAC[PERM_TRANS; PERM_SYM];
+   [ASM_SMT_TAC[PERM_TRANS; PERM_SYM];
     DISCH_TAC THEN MP_TAC(SPEC `R:A->A->bool` SORTED_PERM_EQ) THEN
     ASM_REWRITE_TAC[] THEN DISCH_THEN MATCH_MP_TAC THEN
-    ASM_MESON_TAC[PERM_TRANS; PERM_SYM]]);;
+    ASM_SMT_TAC[PERM_TRANS; PERM_SYM]]);;
 
 let SORTED_FILTER = prove
  (`!R (ls:A list) P. transitive R /\ SORTED R ls ==> SORTED R (FILTER P ls)`,
   GEN_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[FILTER; SORTED_DEF] THEN
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `SORTED R (t:A list) /\ !y. MEM y t ==> R (h:A) y` STRIP_ASSUME_TAC
-  THENL [ASM_MESON_TAC[SORTED_EQ]; ALL_TAC] THEN
+  THENL [ASM_SMT_TAC[SORTED_EQ]; ALL_TAC] THEN
   COND_CASES_TAC THEN ASM_SIMP_TAC[SORTED_EQ; MEM_FILTER]);;
 
 let ALL_DISTINCT_SORTED_WEAKEN = prove
@@ -654,14 +654,14 @@ let ALL_DISTINCT_SORTED_WEAKEN = prove
      ==> SORTED R' ls`,
   GEN_TAC THEN MATCH_MP_TAC SORTED_IND THEN
   REWRITE_TAC[SORTED_DEF; ALL_DISTINCT; MEM] THEN REPEAT STRIP_TAC THENL
-   [ASM_MESON_TAC[];
-    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]]);;
+   [ASM_SMT_TAC[];
+    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]]);;
 
 let PERM_FUN_APPEND_C = prove
  (`!l1 l1' l2 l2':A list.
      PERM l1 = PERM l1' ==> PERM l2 = PERM l2'
      ==> PERM (APPEND l1 l2) = PERM (APPEND l1' l2')`,
-  REWRITE_TAC[GSYM PERM_EQUIVALENCE_ALT_DEF] THEN MESON_TAC[PERM_CONG]);;
+  REWRITE_TAC[GSYM PERM_EQUIVALENCE_ALT_DEF] THEN SMT_TAC[PERM_CONG]);;
 
 let PERM_FUN_CONS = prove
  (`!(x:A) l1 l1'. PERM l1 = PERM l1' ==> PERM (CONS x l1) = PERM (CONS x l1')`,
@@ -739,12 +739,12 @@ let PERM_FUN_APPEND_IFF = prove
 let PERM_FUN_CONG = prove
  (`!l1 l1' l2 l2':A list.
      PERM l1 = PERM l1' ==> PERM l2 = PERM l2' ==> (PERM l1 l2 <=> PERM l1' l2')`,
-  MESON_TAC[PERM_EQUIVALENCE_ALT_DEF]);;
+  SMT_TAC[PERM_EQUIVALENCE_ALT_DEF]);;
 
 let PERM_CONG_2 = prove
  (`!l1 l1' l2 l2':A list.
      PERM l1 l1' ==> PERM l2 l2' ==> (PERM l1 l2 <=> PERM l1' l2')`,
-  MESON_TAC[PERM_EQUIVALENCE_ALT_DEF]);;
+  SMT_TAC[PERM_EQUIVALENCE_ALT_DEF]);;
 
 let PERM_CONG_APPEND_IFF = prove
  (`!l l1 l1' l2 l2':A list.
@@ -752,7 +752,7 @@ let PERM_CONG_APPEND_IFF = prove
      ==> (PERM l1 l2 <=> PERM l1' l2')`,
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `PERM l1' (l2':A list) <=> PERM (APPEND l l1') (APPEND l l2')` SUBST1_TAC THENL
-   [REWRITE_TAC[PERM_APPEND_IFF]; ASM_MESON_TAC[PERM_TRANS; PERM_SYM]]);;
+   [REWRITE_TAC[PERM_APPEND_IFF]; ASM_SMT_TAC[PERM_TRANS; PERM_SYM]]);;
 
 let PERM_CONG_APPEND_IFF2 = prove
  (`!l1 l1' l1'' l2 l2' l2'':A list.
@@ -764,7 +764,7 @@ let PERM_CONG_APPEND_IFF2 = prove
 let PERM_FUN_SPLIT = prove
  (`!l l1 l1' l2:A list.
      PERM l (APPEND l1 l2) ==> PERM l1' l1 ==> PERM l (APPEND l1' l2)`,
-  MESON_TAC[PERM_EQUIVALENCE_ALT_DEF; PERM_APPEND_IFF; PERM_CONG; PERM_REFL;
+  SMT_TAC[PERM_EQUIVALENCE_ALT_DEF; PERM_APPEND_IFF; PERM_CONG; PERM_REFL;
             PERM_SYM; PERM_TRANS]);;
 
 let PERM_REWR = prove
@@ -793,7 +793,7 @@ let PERM_TO_APPEND_SIMPS = prove
 let PERM_FLAT = prove
  (`!l1 l2:(A list) list. PERM l1 l2 ==> PERM (FLAT l1) (FLAT l2)`,
   MATCH_MP_TAC PERM_IND THEN REWRITE_TAC[FLAT; PERM_REFL; PERM_APPEND_IFF] THEN
-  REWRITE_TAC[APPEND_ASSOC; PERM_SWAP_L_AT_FRONT] THEN MESON_TAC[PERM_TRANS]);;
+  REWRITE_TAC[APPEND_ASSOC; PERM_SWAP_L_AT_FRONT] THEN SMT_TAC[PERM_TRANS]);;
 
 let LSORTAUX_LIST_IND2 = prove
  (`!P:A list->bool.
@@ -809,8 +809,8 @@ let SORTED_weaken = prove
      ==> SORTED R' ls`,
   GEN_TAC THEN GEN_TAC THEN MATCH_MP_TAC LSORTAUX_LIST_IND2 THEN
   REWRITE_TAC[SORTED_DEF; MEM] THEN REPEAT STRIP_TAC THENL
-   [ASM_MESON_TAC[];
-    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[MEM]]);;
+   [ASM_SMT_TAC[];
+    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[MEM]]);;
 
 let sorted_map = prove
  (`!R (f:A->B) l. SORTED R (MAP f l) <=> SORTED (inv_image R f) l`,
@@ -835,11 +835,11 @@ let SORTED_ALL_DISTINCT = prove
        ==> !ls:A list. SORTED R ls ==> ALL_DISTINCT ls`,
   GEN_TAC THEN STRIP_TAC THEN LIST_INDUCT_TAC THEN
   ASM_SIMP_TAC[ALL_DISTINCT; SORTED_EQ] THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[irreflexive_DEF]) THEN ASM_MESON_TAC[]);;
+  RULE_ASSUM_TAC(REWRITE_RULE[irreflexive_DEF]) THEN ASM_SMT_TAC[]);;
 
 let sorted_filter = prove
  (`!R (ls:A list) P. transitive R ==> SORTED R ls ==> SORTED R (FILTER P ls)`,
-  MESON_TAC[SORTED_FILTER]);;
+  SMT_TAC[SORTED_FILTER]);;
 
 let SORTED_ALL_DISTINCT_LIST_TO_SET_EQ = prove
  (`!R. transitive R /\ antisymmetric R
@@ -859,13 +859,13 @@ let LSORTAUX_BIJ_COUNT = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[BIJ; INJ; SURJ; pred_set_count_DEF; IN_ELIM_THM] THEN
   MP_TAC(ISPECL [`{m:num | m < n}`; `f:num->num`] SURJECTIVE_IFF_INJECTIVE) THEN
   REWRITE_TAC[FINITE_NUMSEG_LT; SUBSET; FORALL_IN_IMAGE; IN_ELIM_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let LSORTAUX_EQ_LIST_OF_SEQ = prove
  (`!l (g:num->A) n. l = list_of_seq g n <=> LENGTH l = n /\ !i. i < n ==> EL i l = g i`,
   REPEAT GEN_TAC THEN REWRITE_TAC[LIST_EQ; LENGTH_LIST_OF_SEQ] THEN
   EQ_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[EL_LIST_OF_SEQ]);;
+  ASM_SMT_TAC[EL_LIST_OF_SEQ]);;
 
 let LSORTAUX_PERM_BIJ_EL = prove
  (`!l1 l2:A list.
@@ -933,14 +933,14 @@ let LSORTAUX_PERM_BIJ_EL = prove
       (X_CHOOSE_THEN `f:num->num` STRIP_ASSUME_TAC)
       (X_CHOOSE_THEN `g:num->num` STRIP_ASSUME_TAC)) THEN
     EXISTS_TAC `(f:num->num) o (g:num->num)` THEN
-    REWRITE_TAC[o_THM] THEN REPEAT CONJ_TAC THEN ASM_MESON_TAC[]]);;
+    REWRITE_TAC[o_THM] THEN REPEAT CONJ_TAC THEN ASM_SMT_TAC[]]);;
 
 let PERM_BIJ = prove
  (`!l1 l2:A list.
      PERM l1 l2
      ==> ?f. BIJ f (pred_set_count (LENGTH l1)) (pred_set_count (LENGTH l1)) /\
              l2 = list_of_seq (\i. EL (f i) l1) (LENGTH l1)`,
-  REWRITE_TAC[LSORTAUX_EQ_LIST_OF_SEQ] THEN MESON_TAC[LSORTAUX_PERM_BIJ_EL]);;
+  REWRITE_TAC[LSORTAUX_EQ_LIST_OF_SEQ] THEN SMT_TAC[LSORTAUX_PERM_BIJ_EL]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Registration of the HOL4 [simp] theorems of this file.                    *)

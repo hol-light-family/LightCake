@@ -330,15 +330,15 @@ let kernel_funs_inferred = prove
    [CASES_ON `ty:hol_type`; CASES_ON `tm:hol_term`; CASES_ON `th:thm`] THEN
   REWRITE_TAC[TYPE_TYPE_def; TERM_TYPE_def; THM_TYPE_def] THEN
   REPEAT STRIP_TAC THEN FIRST_X_ASSUM SUBST_ALL_TAC THEN
-  ASM_MESON_TAC[CAN2AAUX_Conv_NOT_IN_kernel_funs]);;
+  ASM_SMT_TAC[CAN2AAUX_Conv_NOT_IN_kernel_funs]);;
 let _ = cake_add_simps [kernel_funs_inferred];;
 
 let TYPE_from_TYPE_TYPE = prove
  (`candle_inferred ctxt v /\ TYPE_TYPE ty v ==> holKernelProof_TYPE ctxt ty`,
   ONCE_REWRITE_TAC[candle_inferred_cases] THEN REPEAT STRIP_TAC THENL
-   [ASM_MESON_TAC[kernel_funs_inferred];
+   [ASM_SMT_TAC[kernel_funs_inferred];
     MP_TAC EqualityType_TYPE_TYPE THEN REWRITE_TAC[EqualityType_def] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     CASES_ON `tm:hol_term` THEN CASES_ON `ty:hol_type` THEN
     GVS[TERM_TYPE_def; TYPE_TYPE_def];
     CASES_ON `th:thm` THEN CASES_ON `ty:hol_type` THEN
@@ -347,24 +347,24 @@ let TYPE_from_TYPE_TYPE = prove
 let TERM_from_TERM_TYPE = prove
  (`candle_inferred ctxt v /\ TERM_TYPE tm v ==> holKernelProof_TERM ctxt tm`,
   ONCE_REWRITE_TAC[candle_inferred_cases] THEN REPEAT STRIP_TAC THENL
-   [ASM_MESON_TAC[kernel_funs_inferred];
+   [ASM_SMT_TAC[kernel_funs_inferred];
     CASES_ON `ty:hol_type` THEN CASES_ON `tm:hol_term` THEN
     GVS[TYPE_TYPE_def; TERM_TYPE_def];
     MP_TAC EqualityType_TERM_TYPE THEN REWRITE_TAC[EqualityType_def] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     CASES_ON `th:thm` THEN CASES_ON `tm:hol_term` THEN
     GVS[THM_TYPE_def; TERM_TYPE_def]]);;
 
 let THM_from_THM_TYPE = prove
  (`candle_inferred ctxt v /\ THM_TYPE th v ==> holKernelProof_THM ctxt th`,
   ONCE_REWRITE_TAC[candle_inferred_cases] THEN REPEAT STRIP_TAC THENL
-   [ASM_MESON_TAC[kernel_funs_inferred];
+   [ASM_SMT_TAC[kernel_funs_inferred];
     CASES_ON `ty:hol_type` THEN CASES_ON `th:thm` THEN
     GVS[TYPE_TYPE_def; THM_TYPE_def];
     CASES_ON `tm:hol_term` THEN CASES_ON `th:thm` THEN
     GVS[TERM_TYPE_def; THM_TYPE_def];
     MP_TAC EqualityType_THM_TYPE THEN REWRITE_TAC[EqualityType_def] THEN
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Theorems applying kernel functions to any arguments (incl. wrong type)    *)
@@ -407,7 +407,7 @@ let same_clock_exists = prove
 
 let CAN2AAUX_LENGTH_SYM = prove
  (`!l:v list. (1 = LENGTH l <=> LENGTH l = 1) /\ (2 = LENGTH l <=> LENGTH l = 2)`,
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* the evaluation of a Mat on the value w of a variable, w split into its    *)
 (* constructor cases; head_def proves the HEAD conclusion                    *)
@@ -537,7 +537,7 @@ let evaluate_mat_thm = prove
       THM_TYPE_HEAD w /\
       evaluate s (sem_env_v_fupd (combin_K (nsBind a2 v2 (nsBind a1 v1 (sem_env_v env)))) env)
         [ee] = (s',res)`,
-  CAN2AAUX_MAT_CHECK_TAC [THM_TYPE_HEAD_def] THEN ASM_MESON_TAC[]);;
+  CAN2AAUX_MAT_CHECK_TAC [THM_TYPE_HEAD_def] THEN ASM_SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* The runtime checks of lists: check_ty, check_tm, check_thm, check_tm_tm,  *)
@@ -649,7 +649,7 @@ let CAN2AAUX_LIST_TYPE_HEAD_CONS = prove
  (`A h /\ LIST_TYPE_HEAD A t ==>
    LIST_TYPE_HEAD A (Conv (SOME (TypeStamp (implode "::") 1)) [h; t])`,
   REWRITE_TAC[LIST_TYPE_HEAD_def] THEN STRIP_TAC THEN
-  EXISTS_TAC `CONS one l` THEN ASM_REWRITE_TAC[LIST_TYPE_def; K_THM] THEN ASM_MESON_TAC[]);;
+  EXISTS_TAC `CONS one l` THEN ASM_REWRITE_TAC[LIST_TYPE_def; K_THM] THEN ASM_SMT_TAC[]);;
 
 let CAN2AAUX_LIST_TYPE_HEAD_NIL = prove
  (`LIST_TYPE_HEAD A (Conv (SOME (TypeStamp (implode "[]") 1)) [])`,
@@ -709,7 +709,7 @@ let CAN2AAUX_LIST_CHECK_GEN = prove
   GVS(CAN2AAUX_IGN @ CAN2AAUX_LENGTH_SYM :: LENGTH_EQ_NUM_compute :: pmatch_def :: same_ctor_def ::
       all_case_eqs()) THENL
    [ALL_TAC;
-    MESON_TAC[CAN2AAUX_LIST_TYPE_HEAD_NIL]] THEN
+    SMT_TAC[CAN2AAUX_LIST_TYPE_HEAD_NIL]] THEN
   FIRST_X_ASSUM (fun th -> DRULE th) THEN
   DISCH_THEN (DISJ_CASES_THEN2
     (fun th -> DISJ1_TAC THEN MP_TAC th THEN REWRITE_TAC[CAN2AAUX_clock_lemmas] THEN MESON_TAC[])
@@ -816,7 +816,7 @@ let CAN2AAUX_LIST_EVAL_TAC head_th =
   MP_TAC (ISPECL [`w:v`; `s:(FFI)state`] head_th) THEN STRIP_TAC THEN
   QPAT_X_ASSUM "evaluate _ _ [Let _ _ _] = _" MP_TAC THEN
   SIMP[evaluate_def; CAN2AAUX_evaluate_Opapp_vars; nsOptBind_def; RECORD_SELFID_ss] THEN
-  COND_CASES_TAC THEN SIMP[] THEN RW[same_clock_exists] THEN ASM_MESON_TAC[];;
+  COND_CASES_TAC THEN SIMP[] THEN RW[same_clock_exists] THEN ASM_SMT_TAC[];;
 
 let evaluate_ty_list_check = prove
  (`evaluate s env
@@ -933,7 +933,7 @@ let CAN2AAUX_HEAD_START_TAC v_def =
 let CAN2AAUX_HEAD_FINISH_TAC =
   REPEAT (FIRST_X_ASSUM (K ALL_TAC o check (can2aaux_is_eval_eq o concl))) THEN
   DISJ2_TAC THEN CAN2AAUX_SUBST_CONV_TAC THEN SIMP CAN2AAUX_HEAD_DEFS THEN
-  ASM_MESON_TAC[STRING_TYPE_HEAD_def];;
+  ASM_SMT_TAC[STRING_TYPE_HEAD_def];;
 
 let CAN2AAUX_HEAD_TAC v_def =
   CAN2AAUX_HEAD_START_TAC v_def THEN

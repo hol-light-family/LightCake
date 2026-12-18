@@ -36,7 +36,7 @@ let is_closest_finite_AND = prove
      is_closest float_is_finite r f /\ Q f
      ==> is_closest {a | float_is_finite a /\ Q a} r f`,
   REWRITE_TAC[is_closest_def; IN_ELIM_THM] THEN REWRITE_TAC[IN] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* a closest float to 0 in a set with float_plus_zero is a zero; and         *)
 (* float_plus_zero is one                                                    *)
@@ -195,7 +195,7 @@ let BAS7AUX_NEXT_LO_NN = prove
     ASM_SIMP_TAC[BAS7AUX_VAL_SUB_1] THEN COND_CASES_TAC THEN
     ASM_SIMP_TAC[EXP_1; BAS7AUX_NN_BORROW] THEN ASM_ARITH_TAC] THEN
   SUBGOAL_THEN `~(float_Exponent (f:(T,W)float) = word 0)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN
   SUBGOAL_THEN `?d. val (float_Exponent (f:(T,W)float)) = d + 1` STRIP_ASSUME_TAC THENL
    [EXISTS_TAC `val (float_Exponent (f:(T,W)float)) - 1` THEN
@@ -300,7 +300,7 @@ let next_hi_larger = prove
      ==> abs (float_to_real f) < abs (float_to_real (next_hi f))`,
   SIMP_TAC[BAS7AUX_NEXT_HI_REAL; BAS7AUX_ABS_ADD_SIGN; REAL_LT_IMP_LE;
            float_ulp_GT0] THEN
-  MESON_TAC[float_ulp_GT0; REAL_ARITH `&0 < u ==> x < x + u`]);;
+  SMT_TAC[float_ulp_GT0; REAL_ARITH `&0 < u ==> x < x + u`]);;
 
 let BAS7AUX_ABS_FLOAT_TO_REAL_N = prove
  (`!x:(T,W)float.
@@ -351,7 +351,7 @@ let float_bounds = prove
      ==> --largest(:T#W) <= r /\ r <= largest(:T#W)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `float_is_finite (a:(T,W)float)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[float_is_finite_thm]; ALL_TAC] THEN
+   [ASM_SMT_TAC[float_is_finite_thm]; ALL_TAC] THEN
   MP_TAC(ISPEC `a:(T,W)float` float_is_finite_float_value) THEN
   ASM_REWRITE_TAC[float_value_11] THEN DISCH_THEN SUBST1_TAC THEN
   MP_TAC(ISPEC `a:(T,W)float` LIEEE_ABS_FLOAT_LE_LARGEST) THEN
@@ -372,7 +372,7 @@ let float_is_finite_next_lo = prove
   ASM_REWRITE_TAC[float_accessors; float_accfupds] THEN
   COND_CASES_TAC THEN ASM_REWRITE_TAC[float_accessors; float_accfupds] THEN
   SUBGOAL_THEN `~(float_Exponent (f:(T,W)float) = word 0)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   REWRITE_TAC[GSYM VAL_EQ] THEN ASM_SIMP_TAC[BAS7AUX_VAL_SUB_1] THEN
   REWRITE_TAC[VAL_WORD_UINT_MAX] THEN
   MP_TAC(ISPEC `float_Exponent (f:(T,W)float)` VAL_BOUND) THEN

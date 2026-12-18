@@ -23,7 +23,7 @@ let LENGTH_EQ_5 = prove
      (5 = LENGTH xs <=> ?a1 a2 a3 a4 a5. xs = [a1;a2;a3;a4;a5])`,
   GEN_TAC THEN
   SUBGOAL_THEN `(5 = LENGTH (xs:A list)) <=> (LENGTH xs = 5)` SUBST1_TAC THENL
-   [MESON_TAC[]; REWRITE_TAC[]] THEN
+   [SMT_TAC[]; REWRITE_TAC[]] THEN
   REWRITE_TAC[LENGTH_EQ_CONS; LENGTH_EQ_NIL; num_CONV `5`; num_CONV `4`;
               num_CONV `3`; num_CONV `2`; num_CONV `1`] THEN
   MESON_TAC[]);;
@@ -49,7 +49,7 @@ let memory_rel_get_num = prove
                   [data_Number (&n),(a:A word_loc)]` ASSUME_TAC THENL
    [FIRST_X_ASSUM(MP_TAC o check (asp2_head_is "memory_rel" o concl)) THEN
     MATCH_MP_TAC memory_rel_rearrange THEN ASM_REWRITE_TAC[MEM] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `small_int (:A) (&n)` ASSUME_TAC THENL
    [REWRITE_TAC[small_int_def; INT_OF_NUM_LT] THEN
@@ -245,7 +245,7 @@ let ASP2AUX_COPY_IND = prove
                   val n = k ==>
                   (P:bool->A word->A word->A word->(A word->A word_loc)->(A word->bool)->bool)
                     be n a b m dm`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC num_WF THEN X_GEN_TAC `k:num` THEN DISCH_TAC THEN
   REPEAT GEN_TAC THEN DISCH_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
   STRIP_TAC THEN REPEAT GEN_TAC THEN
@@ -309,7 +309,7 @@ let CopyByteAdd_thm = prove
   GEN_REWRITE_TAC (RAND_CONV o LAND_CONV o RAND_CONV o LAND_CONV) [ByteCopyAdd_code_def] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[wl_get_var_def]) THEN
   SUBGOAL_THEN `!w:byte. word_zx (word_zx w:A word) = w` ASSUME_TAC THENL
-   [ASM_MESON_TAC[good_dimindex_w2w_byte]; ALL_TAC] THEN
+   [ASM_SMT_TAC[good_dimindex_w2w_byte]; ALL_TAC] THEN
   ASM_CASES_TAC `word_ult (n:A word) (word 4)` THEN ASM_REWRITE_TAC[] THENL
    [ASM_CASES_TAC `word_ult (n:A word) (word 2)` THEN ASM_REWRITE_TAC[] THENL
      [ASM_CASES_TAC `n:A word = word 0` THEN ASM_REWRITE_TAC[] THENL
@@ -394,7 +394,7 @@ let CopyByteSub_thm = prove
   GEN_REWRITE_TAC (RAND_CONV o LAND_CONV o RAND_CONV o LAND_CONV) [ByteCopySub_code_def] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[wl_get_var_def]) THEN
   SUBGOAL_THEN `!w:byte. word_zx (word_zx w:A word) = w` ASSUME_TAC THENL
-   [ASM_MESON_TAC[good_dimindex_w2w_byte]; ALL_TAC] THEN
+   [ASM_SMT_TAC[good_dimindex_w2w_byte]; ALL_TAC] THEN
   ASM_CASES_TAC `word_ult (n:A word) (word 4)` THEN ASM_REWRITE_TAC[] THENL
    [ASM_CASES_TAC `word_ult (n:A word) (word 2)` THEN ASM_REWRITE_TAC[] THENL
      [ASM_CASES_TAC `n:A word = word 0` THEN ASM_REWRITE_TAC[] THENL
@@ -600,12 +600,12 @@ let ASP2AUX_memory_rel_IMP = prove
      backend_common_word_shift (:A) <= shift_length c /\
      ~(data_to_word_config_len_size c = 0) /\
      data_to_word_config_len_size c + 7 < dimindex (:A)`,
-  REWRITE_TAC[memory_rel_def; heap_in_memory_store_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[memory_rel_def; heap_in_memory_store_def] THEN SMT_TAC[]);;
 
 let ASP2AUX_v_to_list_Block = prove
  (`!v l. data_v_to_list v = SOME l ==> ?ts tag vs. v = data_Block ts tag vs`,
   GEN_TAC THEN CASES_ON `v:data_v` THEN
-  REWRITE_TAC[data_v_to_list_def; option_DISTINCT] THEN MESON_TAC[]);;
+  REWRITE_TAC[data_v_to_list_def; option_DISTINCT] THEN SMT_TAC[]);;
 
 let ASP2AUX_get_real_offset_1 = prove
  (`good_dimindex (:A) ==>
@@ -785,7 +785,7 @@ let ASP2AUX_IS_SOME_set_var = prove
          IS_SOME (lookup (adjust_var n) (insert (adjust_var dest) w l))`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN GEN_TAC THEN
   REWRITE_TAC[lookup_insert; adjust_var_11] THEN COND_CASES_TAC THEN
-  REWRITE_TAC[IS_SOME_DEF] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[IS_SOME_DEF] THEN ASM_SMT_TAC[]);;
 
 (* encode_header c 3 len fails (len < 4) only for len_size 0 or 1 *)
 let ASP2AUX_encode_header_NONE = prove
@@ -872,15 +872,15 @@ let ASP2AUX_state_rel_WriteWord64 = prove
 let ASP2AUX_ONE_ARG_TAC : tactic =
   SUBGOAL_THEN `?a1. args = [a1:num]` STRIP_ASSUME_TAC THENL
    [SUBGOAL_THEN `LENGTH (args:num list) = 1` MP_TAC THENL
-     [ASM_MESON_TAC[data_to_word_gcProof_get_vars_IMP_LENGTH; LENGTH; ONE];
-      REWRITE_TAC[LENGTH_EQ_CONS; LENGTH_EQ_NIL; ONE] THEN MESON_TAC[]];
+     [ASM_SMT_TAC[data_to_word_gcProof_get_vars_IMP_LENGTH; LENGTH; ONE];
+      REWRITE_TAC[LENGTH_EQ_CONS; LENGTH_EQ_NIL; ONE] THEN SMT_TAC[]];
     ALL_TAC] THEN
   SUBGOAL_THEN `?w1. ws = [w1:A word_loc]` STRIP_ASSUME_TAC THENL
    [SUBGOAL_THEN `LENGTH (ws:(A word_loc)list) = 1` MP_TAC THENL
      [FIRST_X_ASSUM(SUBST1_TAC o SYM o check (fun th ->
         rand(concl th) = `LENGTH (ws:(A word_loc)list)`)) THEN
       REWRITE_TAC[LENGTH; ONE];
-      REWRITE_TAC[LENGTH_EQ_CONS; LENGTH_EQ_NIL; ONE] THEN MESON_TAC[]];
+      REWRITE_TAC[LENGTH_EQ_CONS; LENGTH_EQ_NIL; ONE] THEN SMT_TAC[]];
     ALL_TAC] THEN
   RVEQ_TAC THEN
   RULE_ASSUM_TAC(REWRITE_RULE[ZIP; APPEND; MAP]);;
@@ -1085,7 +1085,7 @@ let IN_adjust_var_lemma = prove
   STRIP_TAC THEN REPEAT(FIRST_X_ASSUM(SUBST_ALL_TAC o SYM)) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[domain_mk_wf; domain_inter; IN_INTER; SUBSET]) THEN
   REWRITE_TAC[domain_inter; IN_INTER] THEN
-  ASM_MESON_TAC[adjust_var_IN_adjust_set]);;
+  ASM_SMT_TAC[adjust_var_IN_adjust_set]);;
 
 (* HOL4 line 3393 *)
 let cut_env_envs_lookup_lookup = prove
@@ -1101,7 +1101,7 @@ let cut_env_envs_lookup_lookup = prove
   STRIP_TAC THEN RVEQ_TAC THEN
   RULE_ASSUM_TAC(REWRITE_RULE[SUBSET; mk_wf_inter; IN_domain_adjust_set_inter]) THEN
   ASM_REWRITE_TAC[lookup_inter_alt] THEN
-  ASM_MESON_TAC[domain_lookup]);;
+  ASM_SMT_TAC[domain_lookup]);;
 
 (* HOL4 line 3410 *)
 let env_to_list_domain = prove
@@ -1134,7 +1134,7 @@ let cut_envs_domain_IN = prove
      data_cut_env kept_names s_locals = SOME x /\
      n IN domain x ==>
      adjust_var n IN domain y2`,
-  MESON_TAC[IN_adjust_var_lemma]);;
+  SMT_TAC[IN_adjust_var_lemma]);;
 
 (* HOL4 line 3447 *)
 let inter_union_distrib = prove
@@ -1190,7 +1190,7 @@ let ASP2AUX_join_env_cut_MEM = prove
   COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT] THEN
   FIRST_X_ASSUM(CONJUNCTS_THEN ASSUME_TAC) THEN
   SUBGOAL_THEN `?w. lookup k (t_locals:(A word_loc)spt) = SOME w` STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[domain_lookup]; ALL_TAC] THEN
+   [ASM_SMT_TAC[domain_lookup]; ALL_TAC] THEN
   ASM_REWRITE_TAC[lookup_union; lookup_fromAList] THEN
   ASM_REWRITE_TAC[lookup_inter_alt] THEN CAKE_REWRITE_TAC[option_INJ] THEN
   DISCH_THEN SUBST_ALL_TAC THEN REWRITE_TAC[] THEN
@@ -1293,7 +1293,7 @@ let ASP2AUX_MEMREL_PICK_TAC (pred:term->bool) (is:int list) : tactic = fun (asl,
   let nl = itlist (fun i acc -> mk_cons (el i xs) acc) is rest in
   let goal' = mk_comb(rator(concl th), nl) in
   let th' = prove(mk_imp(concl th, goal'),
-    MATCH_MP_TAC memory_rel_rearrange THEN REWRITE_TAC[MEM] THEN MESON_TAC[]) in
+    MATCH_MP_TAC memory_rel_rearrange THEN REWRITE_TAC[MEM] THEN SMT_TAC[]) in
   ASSUME_TAC (MP th' th) g;;
 
 (* for a memory_rel assumption containing (data_Number (&n),a) in its list: *)
@@ -1362,7 +1362,7 @@ let ASP2AUX_copy_array_bounds = prove
   RULE_ASSUM_TAC(REWRITE_RULE[not_less_zero_int_eq]) THEN
   REPEAT(FIRST_X_ASSUM(CHOOSE_THEN SUBST_ALL_TAC o check (is_exists o concl))) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[INT_OF_NUM_ADD; INT_ABS_NUM; NUM_OF_INT_OF_NUM; NOT_LT]) THEN
-  REWRITE_TAC[INT_OF_NUM_EQ; UNWIND_THM1] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[INT_OF_NUM_EQ; UNWIND_THM1] THEN ASM_SMT_TAC[]);;
 
 let ASP2AUX_ByteArray_LENGTH = prove
  (`!c be ts refs sp st (m:A word -> A word_loc) dm bl p v vars fl vals.
@@ -1477,7 +1477,7 @@ let assign_CopyByte = prove
   SUBGOAL_THEN `?kept_names. names_opt = SOME (kept_names:num_set)` STRIP_ASSUME_TAC THENL
    [UNDISCH_TAC `~(op_requires_names (MemOp (CopyByte F)) <=>
                    names_opt = (NONE:num_set option))` THEN
-    REWRITE_TAC[op_requires_names_def] THEN MESON_TAC[option_nchotomy];
+    REWRITE_TAC[op_requires_names_def] THEN SMT_TAC[option_nchotomy];
     ALL_TAC] THEN
   FIRST_X_ASSUM SUBST_ALL_TAC THEN
   MP_TAC(ISPECL [`c:data_to_word_config`; `l1:num`; `l2:num`; `s:(C,FFI)data_state`;
@@ -1647,7 +1647,7 @@ let assign_CopyByte = prove
     DISCH_TAC THEN
     ASP2AUX_DRULE_N 4 ASP2AUX_memory_rel_cut_ret THEN
     REWRITE_TAC[IMP_IMP] THEN DISCH_THEN MATCH_MP_TAC THEN
-    REWRITE_TAC[MEM; MEM_APPEND] THEN MESON_TAC[]] THEN
+    REWRITE_TAC[MEM; MEM_APPEND] THEN SMT_TAC[]] THEN
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP stack_rel_IMP_size_of_stack) THEN
   REPEAT(FIRST_X_ASSUM(MP_TAC o check (fun th -> asp2_head_is "option_le" (concl th) &&
     free_in `ms:num option` (concl th)))) THEN
@@ -1732,7 +1732,7 @@ let evaluate_StringCmpLoop = prove
    [ASM_MESON_TAC[good_dimindex_w2w_byte]; ALL_TAC] THEN
   UNDISCH_TAC `be = wl_state_be (t1:(A,C,FFI)wl_state)` THEN DISCH_THEN(ASSUME_TAC o SYM) THEN
   SUBGOAL_THEN `!b1 b2:byte. (word_zx b1:A word = word_zx b2) <=> b1 = b2` ASSUME_TAC THENL
-   [ASM_MESON_TAC[ASP2AUX_word_zx_byte_11]; ALL_TAC] THEN
+   [ASM_SMT_TAC[ASP2AUX_word_zx_byte_11]; ALL_TAC] THEN
   COND_CASES_TAC THENL
    [REWRITE_TAC[option_INJ; PAIR_EQ] THEN STRIP_TAC THEN RVEQ_TAC THEN
     ASP2AUX_CRW_TAC (asp2_eval_rws @ asp2_eval_rws2) THEN
@@ -1767,7 +1767,7 @@ let evaluate_StringCmpLoop = prove
     ASP2AUX_CRW_TAC (asp2_eval_rws @ [wl_bad_fun_return_def; PAIR_EQ]) THEN
     MAP_EVERY EXISTS_TAC [`ck':num`; `ms:num option`] THEN
     REWRITE_TAC[wl_state_component_equality; wl_state_INFO.ri_accfupds; K_THM] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     REWRITE_TAC[option_INJ; PAIR_EQ] THEN STRIP_TAC THEN RVEQ_TAC THEN
     ASP2AUX_CRW_TAC (asp2_eval_rws @ asp2_eval_rws2) THEN
     MAP_EVERY EXISTS_TAC [`wl_state_clock (t1:(A,C,FFI)wl_state)`;
@@ -1955,7 +1955,7 @@ let ASP2AUX_nocall_IS_SOME = prove
   STRIP_TAC THEN RVEQ_TAC THEN GEN_TAC THEN
   REWRITE_TAC[lookup_insert; adjust_var_11] THEN COND_CASES_TAC THEN
   REWRITE_TAC[IS_SOME_DEF; mk_wf_inter; lookup_inter_alt] THEN
-  COND_CASES_TAC THEN REWRITE_TAC[IS_SOME_DEF] THEN ASM_MESON_TAC[]);;
+  COND_CASES_TAC THEN REWRITE_TAC[IS_SOME_DEF] THEN ASM_SMT_TAC[]);;
 
 (* evaluate_StringCmpLoop with the return location and the state first and *)
 (* the loop equation as a separate antecedent                              *)
@@ -2052,7 +2052,7 @@ let ASP2AUX_STRCMP_CALL_TAC : tactic =
     DISCH_TAC THEN
     ASP2AUX_DRULE_N 4 ASP2AUX_memory_rel_cut_ret THEN
     REWRITE_TAC[IMP_IMP] THEN DISCH_THEN MATCH_MP_TAC THEN
-    REWRITE_TAC[MEM; MEM_APPEND] THEN MESON_TAC[]] THEN
+    REWRITE_TAC[MEM; MEM_APPEND] THEN SMT_TAC[]] THEN
   FIRST_X_ASSUM(ASSUME_TAC o
     REWRITE_RULE[wl_state_INFO.ri_accfupds; K_THM; OPTION_MAP2_MAX_CANCEL] o
     REWRITE_RULE[wl_state_INFO.ri_accfupds; K_THM;
@@ -2075,7 +2075,7 @@ let assign_StringCmp = prove
   SUBGOAL_THEN `?kept_names. names_opt = SOME (kept_names:num_set)` STRIP_ASSUME_TAC THENL
    [UNDISCH_TAC `~(op_requires_names (MemOp (StringCmp b cmp)) <=>
                    names_opt = (NONE:num_set option))` THEN
-    REWRITE_TAC[op_requires_names_def] THEN MESON_TAC[option_nchotomy];
+    REWRITE_TAC[op_requires_names_def] THEN SMT_TAC[option_nchotomy];
     ALL_TAC] THEN
   FIRST_X_ASSUM SUBST_ALL_TAC THEN
   MP_TAC(ISPECL [`c:data_to_word_config`; `l1:num`; `l2:num`; `s:(C,FFI)data_state`;
@@ -2284,7 +2284,7 @@ let evaluate_XorLoop = prove
     ASP2AUX_CRW_TAC (asp2_eval_rws @ [wl_bad_fun_return_def; PAIR_EQ]) THEN
     MAP_EVERY EXISTS_TAC [`ck':num`; `ms:num option`] THEN
     REWRITE_TAC[wl_state_component_equality; wl_state_INFO.ri_accfupds; K_THM] THEN
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 let ASP2AUX_do_app_XorByte = prove
  (`!vals (x:(C,FFI)data_state) v s2.
@@ -2314,7 +2314,7 @@ let assign_XorByte = prove
   REPEAT GEN_TAC THEN DISCH_THEN SUBST_ALL_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `?kept_names. names_opt = SOME (kept_names:num_set)` STRIP_ASSUME_TAC THENL
    [UNDISCH_TAC `~(op_requires_names (MemOp XorByte) <=> names_opt = (NONE:num_set option))` THEN
-    REWRITE_TAC[op_requires_names_def] THEN MESON_TAC[option_nchotomy];
+    REWRITE_TAC[op_requires_names_def] THEN SMT_TAC[option_nchotomy];
     ALL_TAC] THEN
   FIRST_X_ASSUM SUBST_ALL_TAC THEN
   MP_TAC(ISPECL [`c:data_to_word_config`; `l1:num`; `l2:num`; `s:(C,FFI)data_state`;
@@ -2427,7 +2427,7 @@ let assign_XorByte = prove
     DISCH_TAC THEN
     ASP2AUX_DRULE_N 4 ASP2AUX_memory_rel_cut_ret THEN
     REWRITE_TAC[IMP_IMP] THEN DISCH_THEN MATCH_MP_TAC THEN
-    REWRITE_TAC[MEM; MEM_APPEND] THEN MESON_TAC[]] THEN
+    REWRITE_TAC[MEM; MEM_APPEND] THEN SMT_TAC[]] THEN
   FIRST_X_ASSUM(ASSUME_TAC o
     REWRITE_RULE[wl_state_INFO.ri_accfupds; K_THM; OPTION_MAP2_MAX_CANCEL] o
     REWRITE_RULE[wl_state_INFO.ri_accfupds; K_THM;
@@ -2460,7 +2460,7 @@ let ASP2AUX_memory_rel_write1 = prove
     (MP_TAC o SPEC `n:num`))) THEN
   SUBGOAL_THEN `f':A word = f` SUBST_ALL_TAC THENL
    [UNDISCH_TAC `FLOOKUP (st:(store_name,A word_loc)fmap) NextFree = SOME (wl_Word f')` THEN
-    ASM_REWRITE_TAC[option_INJ; injectivity "word_loc"] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[option_INJ; injectivity "word_loc"] THEN SMT_TAC[];
     ALL_TAC] THEN
   ASM_REWRITE_TAC[LET_DEF; LET_END_DEF]);;
 
@@ -2585,7 +2585,7 @@ let ASP2AUX_Block_MEM_01 = prove
   FIRST_X_ASSUM(MP_TAC o check (fun th -> asp2_head_is "memory_rel" (concl th) &&
     can (find_term ((=) `ys:data_v`)) (concl th) &&
     can (find_term ((=) `(m:A word->A word_loc) (word_add a (word_mul (word 2) bytes_in_word))`)) (concl th))) THEN
-  MATCH_MP_TAC memory_rel_rearrange THEN REWRITE_TAC[MEM] THEN MESON_TAC[]);;
+  MATCH_MP_TAC memory_rel_rearrange THEN REWRITE_TAC[MEM] THEN SMT_TAC[]);;
 
 let ASP2AUX_append_not_lower = prove
  (`!sp k. good_dimindex (:A) /\ sp * (dimindex (:A) DIV 8) < dimword (:A) /\
@@ -2858,7 +2858,7 @@ let evaluate_AppendMainLoop_code = prove
         check (fun th -> asp2_head_is "memory_rel" (concl th) &&
           free_in `m1:A word->A word_loc` (concl th))) THEN
       MATCH_MP_TAC memory_rel_rearrange THEN
-      REWRITE_TAC[ZIP; APPEND; MEM; MEM_APPEND] THEN MESON_TAC[]]]);;
+      REWRITE_TAC[ZIP; APPEND; MEM; MEM_APPEND] THEN SMT_TAC[]]]);;
 
 (* HOL4 line 5041 *)
 let data_to_word_assignProof_STOP_def = cake_def
@@ -3097,7 +3097,7 @@ let evaluate_AppendMainLoop_code_alt = prove
       FIRST_X_ASSUM(MP_TAC o REWRITE_RULE[wl_state_INFO.ri_accfupds; K_THM] o
         check (fun th -> asp2_head_is "memory_rel" (concl th) &&
           free_in `m1:A word->A word_loc` (concl th))) THEN
-      MATCH_MP_TAC memory_rel_rearrange THEN REWRITE_TAC[MEM] THEN MESON_TAC[]];
+      MATCH_MP_TAC memory_rel_rearrange THEN REWRITE_TAC[MEM] THEN SMT_TAC[]];
     MP_TAC(ISPECL [`sp:num`; `k:num`] (INST_TYPE [`:A`,`:A`] ASP2AUX_append_lower)) THEN
     ANTS_TAC THENL
      [ASM_REWRITE_TAC[] THEN UNDISCH_TAC `~(k + 3 <= sp)` THEN ARITH_TAC; DISCH_TAC] THEN
@@ -3287,7 +3287,7 @@ let evaluate_AppendLenLoop_code = prove
     FIRST_X_ASSUM(MP_TAC o check (fun th -> asp2_head_is "memory_rel" (concl th) &&
       can (find_term ((=) `ys:data_v`)) (concl th))) THEN
     ASM_REWRITE_TAC[] THEN DISCH_TAC THEN
-    DRULE_ALL memory_rel_Block_IMP THEN MESON_TAC[];
+    DRULE_ALL memory_rel_Block_IMP THEN SMT_TAC[];
     ALL_TAC] THEN
   DRULE_ALL (REWRITE_RULE[wl_get_var_def] get_var_get_real_addr_lemma) THEN DISCH_TAC THEN
   GEN_REWRITE_TAC (BINDER_CONV o BINDER_CONV o LAND_CONV o LAND_CONV o LAND_CONV o
@@ -3312,7 +3312,7 @@ let evaluate_AppendLenLoop_code = prove
      [FIRST_X_ASSUM(MP_TAC o check (fun th -> asp2_head_is "memory_rel" (concl th) &&
          can (find_term ((=) `ys:data_v`)) (concl th))) THEN
       ASM_REWRITE_TAC[] THEN MATCH_MP_TAC memory_rel_rearrange THEN
-      REWRITE_TAC[MEM] THEN MESON_TAC[];
+      REWRITE_TAC[MEM] THEN SMT_TAC[];
       UNDISCH_TAC `LENGTH (CONS (x:data_v) xs) <= wl_state_clock (t:(A,C,FFI)wl_state)` THEN
       REWRITE_TAC[LENGTH] THEN ARITH_TAC];
     ALL_TAC] THEN

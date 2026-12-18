@@ -238,8 +238,8 @@ let STACKPROPSAUX_rename_rws = prove
    (!d. stack_get_fp_var d (rename_state c f (z:(A,C,FFI)stack_state)) =
         stack_get_fp_var d z)`,
   REPEAT CONJ_TAC THENL
-   [REWRITE_TAC[BIJ; INJ; IN_UNIV] THEN MESON_TAC[];
-    MESON_TAC[set_var_find_name];
+   [REWRITE_TAC[BIJ; INJ; IN_UNIV] THEN SMT_TAC[];
+    SMT_TAC[set_var_find_name];
     REWRITE_TAC[set_fp_var_find_name];
     REWRITE_TAC[rename_state_with_memory];
     REWRITE_TAC[stack_get_fp_var_def] THEN SIMP[]]);;
@@ -328,7 +328,7 @@ let loc_check_rename_state = prove
    loc_check (stack_state_code s) (l1,l2)`,
   REWRITE_TAC[loc_check_def; domain_rename_state_code; STACKPROPSAUX_lookup_rename_code] THEN
   REWRITE_TAC[OPTION_MAP_EQ_SOME] THEN
-  MESON_TAC[stack_namesProof_get_labels_comp]);;
+  SMT_TAC[stack_namesProof_get_labels_comp]);;
 
 (* the fields that rename_state keeps, and helpers for comp_correct *)
 
@@ -470,7 +470,7 @@ let STACKPROPSAUX_CONTR_TAC : tactic = fun (asl,w as g) ->
 let STACKPROPSAUX_not_none = prove
  (`!x:A option. ~(x = NONE) <=> ?y. x = SOME y`,
   GEN_TAC THEN CASES_ON `x:A option` THEN
-  REWRITE_TAC[option_DISTINCT; option_INJ] THEN MESON_TAC[]);;
+  REWRITE_TAC[option_DISTINCT; option_INJ] THEN SMT_TAC[]);;
 
 let STACKPROPSAUX_NOT_NONE_TAC : tactic =
   REPEAT (FIRST_X_ASSUM (fun th ->
@@ -662,7 +662,7 @@ let names_ok_imp = prove
    !n. reg_name n (c:(A)asm_config) ==> reg_ok (tlookup f n) c`,
   REWRITE_TAC[stack_names_names_ok_def; LET_DEF; LET_END_DEF; EVERY_GENLIST;
               reg_name_def; reg_ok_def] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4 [local] *)
 
@@ -672,18 +672,18 @@ let names_ok_imp2 = prove
    ~(tlookup f n = tlookup f n')`,
   REWRITE_TAC[stack_names_names_ok_def; LET_DEF; LET_END_DEF; ALL_DISTINCT_GENLIST;
               reg_name_def] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let STACKPROPSAUX_tlookup_inj_name = prove
  (`stack_names_names_ok f (asm_config_reg_count c) (asm_config_avoid_regs c) /\
    reg_name n (c:(A)asm_config) /\ reg_name n' c
    ==> (tlookup f n = tlookup f n' <=> n = n')`,
-  MESON_TAC[names_ok_imp2]);;
+  SMT_TAC[names_ok_imp2]);;
 
 let STACKPROPSAUX_reg_ok_name = prove
  (`stack_names_names_ok f (asm_config_reg_count c) (asm_config_avoid_regs c) /\
    reg_name n (c:(A)asm_config) ==> reg_ok (tlookup f n) c`,
-  MESON_TAC[names_ok_imp]);;
+  SMT_TAC[names_ok_imp]);;
 
 (* case split on a boolean term t, rewriting the goal and the other        *)
 (* assumptions with t or ~t                                                 *)
@@ -742,7 +742,7 @@ let STACKPROPSAUX_inst_name_ok = prove
     RULE_ASSUM_TAC(REWRITE_RULE[distinctness "architecture"]) THEN
     ASM_REWRITE_TAC[distinctness "architecture"] THEN
     REPEAT STRIP_TAC THEN RVEQ_TAC THEN ASM_REWRITE_TAC[] THEN
-    STACKPROPSAUX_NAME_FACTS_TAC THEN ASM_MESON_TAC[];
+    STACKPROPSAUX_NAME_FACTS_TAC THEN ASM_SMT_TAC[];
     CASES_ON `a2:(A)addr` THEN
     REWRITE_TAC[inst_find_name_def] THEN CAKE_REWRITE_TAC[] THEN
     REWRITE_TAC[inst_ok_def; inst_name_def; addr_name_def] THEN

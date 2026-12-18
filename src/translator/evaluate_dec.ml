@@ -193,13 +193,13 @@ let con_check_eqv_ind = cake_ind "con_check_eqv";;
 (* HOL4 [local,simp]: not registered (descendants do not see it in HOL4) *)
 let con_check_eqv_refl = prove
  (`!x. con_check_eqv x x`,
-  SUBGOAL_THEN `!x y. x = y ==> con_check_eqv x x` (fun th -> MESON_TAC[th]) THEN
+  SUBGOAL_THEN `!x y. x = y ==> con_check_eqv x x` (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC con_check_eqv_ind THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
   DISCH_THEN (SUBST_ALL_TAC o SYM) THEN
   POP_ASSUM MP_TAC THEN QCASES_ON "x" THEN DISCH_TAC THEN
   ONCE_REWRITE_TAC[con_check_eqv_def] THEN SIMP[] THEN
   CONJ_TAC THEN MATCH_MP_TAC EVERY2_refl THEN REWRITE_TAC[FORALL_PAIR_THM] THEN
-  SIMP[] THEN ASM_MESON_TAC[]);;
+  SIMP[] THEN ASM_SMT_TAC[]);;
 
 let con_check_eqv_nsAppend = prove
  (`con_check_eqv x1 y1 /\ con_check_eqv x2 y2 ==>
@@ -207,7 +207,7 @@ let con_check_eqv_nsAppend = prove
   ONCE_REWRITE_TAC[con_check_eqv_def] THEN
   QCASES_ON "x1" THEN QCASES_ON "y1" THEN QCASES_ON "x2" THEN QCASES_ON "y2" THEN
   SIMP[nsAppend_def] THEN STRIP_TAC THEN
-  ASM_MESON_TAC[LIST_REL_APPEND_suff]);;
+  ASM_SMT_TAC[LIST_REL_APPEND_suff]);;
 
 (* helper: ALOOKUP in two alists related key by key *)
 let EVDECAUX_ALL2_ALOOKUP = prove
@@ -257,7 +257,7 @@ let con_check_eqv_switch = prove
    every_exp (one_con_check env1) e = every_exp (one_con_check env2) e`,
   DISCH_TAC THEN AP_THM_TAC THEN AP_TERM_TAC THEN REWRITE_TAC[FUN_EQ_THM] THEN
   GEN_TAC THEN QCASES_ON "x" THEN REWRITE_TAC[one_con_check_def] THEN
-  ASM_MESON_TAC[EVDECAUX_do_con_check]);;
+  ASM_SMT_TAC[EVDECAUX_do_con_check]);;
 
 (* HOL4 [local] *)
 let con_check_eqv_build_tdefs = prove
@@ -282,7 +282,7 @@ let EVDECAUX_check_CONS = prove
                    env_c1 = nsAppend env_c2 env_c0`,
   ONCE_REWRITE_TAC[check_cons_dec_list_def] THEN
   QCASES_ON "check_cons_dec env_c d1" THEN SIMP[] THEN
-  QCASES_ON "check_cons_dec_list (nsAppend a env_c) ds" THEN SIMP[] THEN MESON_TAC[]);;
+  QCASES_ON "check_cons_dec_list (nsAppend a env_c) ds" THEN SIMP[] THEN SMT_TAC[]);;
 
 let EVDECAUX_CONS_TAC : tactic =
   REPEAT GEN_TAC THEN DISCH_THEN (CONJUNCTS_THEN2 (LABEL_TAC "IH1") (LABEL_TAC "IH2")) THEN
@@ -348,7 +348,7 @@ let EVDECAUX_eq_evaluate_decs = prove
     COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT; option_INJ] THEN
     DISCH_THEN (CONJUNCTS_THEN2 (SUBST_ALL_TAC o SYM) (CONJUNCTS_THEN2 ASSUME_TAC MP_TAC)) THEN
     SUBGOAL_THEN `every_exp (one_con_check (sem_env_c (env:v sem_env))) e` ASSUME_TAC THENL
-     [ASM_MESON_TAC[con_check_eqv_switch]; ALL_TAC] THEN
+     [ASM_SMT_TAC[con_check_eqv_switch]; ALL_TAC] THEN
     SUBGOAL_THEN `evaluate_decs (st:(FFI)state) env [Dlet locs p e] =
                   evaluate_dec_list st env [Dlet locs p e]`
       SUBST1_TAC THENL
@@ -435,7 +435,7 @@ let evaluate_dec_list_eq_evaluate_decs = prove
      evaluate_dec_list st env ds = evaluate_decs st env ds`,
   REPEAT GEN_TAC THEN REWRITE_TAC[IS_SOME_EXISTS] THEN STRIP_TAC THEN
   MP_TAC (ISPEC `evaluate_dec_list (st:(FFI)state) env ds` PAIR_SURJECTIVE) THEN
-  STRIP_TAC THEN ASM_MESON_TAC[EVDECAUX_eq_evaluate_decs; con_check_eqv_refl]);;
+  STRIP_TAC THEN ASM_SMT_TAC[EVDECAUX_eq_evaluate_decs; con_check_eqv_refl]);;
 
 (* discharge a conjunction: assume the conjuncts that are not equations     *)
 (* with a variable on one side, then substitute those equations (the       *)
@@ -770,7 +770,7 @@ let eval_dec_list_no_eval_simulation = prove
     (* Dlet *)
     REPEAT GEN_TAC THEN REWRITE_TAC[evaluate_dec_list_def] THEN
     COND_CASES_TAC THEN REWRITE_TAC[] THENL
-     [ALL_TAC; REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[]] THEN
+     [ALL_TAC; REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[]] THEN
     MP_TAC (ISPEC `evaluate (st:(FFI)state) env [e]` PAIR_SURJECTIVE) THEN
     DISCH_THEN (X_CHOOSE_THEN `s2:(FFI)state` (X_CHOOSE_THEN `r2:(v list,v)result`
       ASSUME_TAC)) THEN
@@ -847,19 +847,19 @@ let evaluate_dec_list_call_FFI_rel_imp = prove
       ASM_REWRITE_TAC[] THEN
       DISCH_THEN (MP_TAC o SPECL [`s3:(FFI)state`; `r3:(v sem_env,v)result`]) THEN
       ASM_REWRITE_TAC[] THEN DISCH_TAC THEN SIMP[] THEN STRIP_TAC THEN
-      ASM_MESON_TAC[RTC_TRANS];
-      STRIP_TAC THEN ASM_MESON_TAC[]];
+      ASM_SMT_TAC[RTC_TRANS];
+      STRIP_TAC THEN ASM_SMT_TAC[]];
     (* Dlet *)
     REPEAT GEN_TAC THEN REWRITE_TAC[evaluate_dec_list_def] THEN
     COND_CASES_TAC THEN REWRITE_TAC[] THENL
-     [ALL_TAC; REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[RTC_REFL]] THEN
+     [ALL_TAC; REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[RTC_REFL]] THEN
     MP_TAC (ISPEC `evaluate (st:(FFI)state) env [e]` PAIR_SURJECTIVE) THEN
     DISCH_THEN (X_CHOOSE_THEN `s2:(FFI)state` (X_CHOOSE_THEN `r2:(v list,v)result`
       ASSUME_TAC)) THEN
     ASM_REWRITE_TAC[] THEN
     SUBGOAL_THEN `RTC call_FFI_rel (state_ffi (st:(FFI)state)) (state_ffi s2)` ASSUME_TAC THENL
-     [MATCH_MP_TAC (CONJUNCT1 evaluate_call_FFI_rel_imp) THEN ASM_MESON_TAC[]; ALL_TAC] THEN
-    QCASES_ON "r2" THEN SIMP[] THEN STRIP_TAC THEN ASM_MESON_TAC[];
+     [MATCH_MP_TAC (CONJUNCT1 evaluate_call_FFI_rel_imp) THEN ASM_SMT_TAC[]; ALL_TAC] THEN
+    QCASES_ON "r2" THEN SIMP[] THEN STRIP_TAC THEN ASM_SMT_TAC[];
     (* Dletrec *)
     REPEAT GEN_TAC THEN REWRITE_TAC[evaluate_dec_list_def] THEN EVERY_CASE_TAC THEN
     REWRITE_TAC[PAIR_EQ] THEN DISCH_THEN (SUBST1_TAC o SYM o CONJUNCT1) THEN SIMP[RTC_REFL];
@@ -882,7 +882,7 @@ let evaluate_dec_list_call_FFI_rel_imp = prove
     DISCH_THEN (X_CHOOSE_THEN `s2:(FFI)state` (X_CHOOSE_THEN `r2:(v sem_env,v)result`
       ASSUME_TAC)) THEN
     REMOVE_THEN "IH" (MP_TAC o SPECL [`s2:(FFI)state`; `r2:(v sem_env,v)result`]) THEN
-    ASM_REWRITE_TAC[] THEN DISCH_TAC THEN SIMP[] THEN STRIP_TAC THEN ASM_MESON_TAC[];
+    ASM_REWRITE_TAC[] THEN DISCH_TAC THEN SIMP[] THEN STRIP_TAC THEN ASM_SMT_TAC[];
     (* Dlocal *)
     REPEAT GEN_TAC THEN DISCH_THEN (CONJUNCTS_THEN2 (LABEL_TAC "IH2") (LABEL_TAC "IH1")) THEN
     REPEAT GEN_TAC THEN ONCE_REWRITE_TAC[evaluate_dec_list_def] THEN
@@ -896,5 +896,5 @@ let evaluate_dec_list_call_FFI_rel_imp = prove
       REMOVE_THEN "IH2" (MP_TAC o SPECL [`s2:(FFI)state`; `a:v sem_env`]) THEN
       ASM_REWRITE_TAC[] THEN
       DISCH_THEN (MP_TAC o SPECL [`s':(FFI)state`; `r:(v sem_env,v)result`]) THEN
-      ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[RTC_TRANS];
-      STRIP_TAC THEN ASM_MESON_TAC[]]]);;
+      ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[RTC_TRANS];
+      STRIP_TAC THEN ASM_SMT_TAC[]]]);;

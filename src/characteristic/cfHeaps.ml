@@ -35,7 +35,7 @@ let hchange_lemma = prove
      H ==>> H1 STAR H2 /\
      H1' STAR H2 ==>> H' ==>
      H ==>> H'`,
-  MESON_TAC[hchange_lemma']);;
+  SMT_TAC[hchange_lemma']);;
 
 (* ------------------------------------------------------------------------- *)
 (* Locality                                                                  *)
@@ -140,7 +140,7 @@ let local_frame_gc = prove
      HF H Q`,
   CF1AUX_UNFOLD_LOCAL_TAC THEN
   MAP_EVERY EXISTS_TAC [`H1:hprop`; `H2:hprop`; `Q1:res->hprop`] THEN
-  ASM_MESON_TAC[SEP_IMP_def]);;
+  ASM_SMT_TAC[SEP_IMP_def]);;
 
 let local_frame = prove
  (`!H1 H2 Q1 HF H Q.
@@ -151,10 +151,10 @@ let local_frame = prove
      HF H Q`,
   CF1AUX_UNFOLD_LOCAL_TAC THEN
   MAP_EVERY EXISTS_TAC [`H1:hprop`; `H2:hprop`; `Q1:res->hprop`] THEN
-  ASM_REWRITE_TAC[] THEN CONJ_TAC THENL [ASM_MESON_TAC[SEP_IMP_def]; ALL_TAC] THEN
+  ASM_REWRITE_TAC[] THEN CONJ_TAC THENL [ASM_SMT_TAC[SEP_IMP_def]; ALL_TAC] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[SEP_IMPPOST_def; STARPOST_def]) THEN
   REWRITE_TAC[SEP_IMPPOST_def; STARPOST_def] THEN
-  ASM_MESON_TAC[SEP_IMP_TRANS; CF1AUX_SEP_IMP_GC_R]);;
+  ASM_SMT_TAC[SEP_IMP_TRANS; CF1AUX_SEP_IMP_GC_R]);;
 
 let local_gc_pre_on = prove
  (`!HG H' HF H Q.
@@ -165,7 +165,7 @@ let local_gc_pre_on = prove
   CF1AUX_UNFOLD_LOCAL_TAC THEN
   MAP_EVERY EXISTS_TAC [`H':hprop`; `HG:hprop`; `Q:res->hprop`] THEN
   ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
-   [ONCE_REWRITE_TAC[STAR_COMM] THEN ASM_MESON_TAC[SEP_IMP_def];
+   [ONCE_REWRITE_TAC[STAR_COMM] THEN ASM_SMT_TAC[SEP_IMP_def];
     REWRITE_TAC[SEP_IMPPOST_def; STARPOST_def] THEN GEN_TAC THEN
     MATCH_MP_TAC SEP_IMP_STAR THEN REWRITE_TAC[SEP_IMP_REFL; hsimpl_gc]]);;
 
@@ -211,7 +211,7 @@ let hclean_prop = prove
      cf_is_local HF /\
      (P ==> HF H Q) ==>
      HF (H STAR set_sep_cond P) Q`,
-  MESON_TAC[local_intro_prop]);;
+  SMT_TAC[local_intro_prop]);;
 
 let hclean_prop_single = prove
  (`!HF P Q.
@@ -220,11 +220,11 @@ let hclean_prop_single = prove
      HF (set_sep_cond P) Q`,
   REPEAT GEN_TAC THEN
   MP_TAC(ISPECL [`HF:hprop->(res->hprop)->bool`; `set_sep_emp:hprop`] local_intro_prop) THEN
-  REWRITE_TAC[SEP_CLAUSES] THEN MESON_TAC[]);;
+  REWRITE_TAC[SEP_CLAUSES] THEN SMT_TAC[]);;
 
 let hclean_exists_single = prove
  (`!HF (A:C) (J:B->hprop) Q.
      cf_is_local HF /\
      (!x. HF (J x) Q) ==>
      HF ((SEP_EXISTS) J) Q`,
-  MESON_TAC[local_extract_exists]);;
+  SMT_TAC[local_extract_exists]);;

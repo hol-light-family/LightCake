@@ -44,7 +44,7 @@ let LPARSEAUX_OWHILE_THM = prove
    [EQ_TAC THEN STRIP_TAC THENL
      [UNDISCH_TAC `~(G:A->bool) (ITER n f s)` THEN
       STRUCT_CASES_TAC(SPEC `n:num` num_CASES) THEN
-      ASM_REWRITE_TAC[ITER_ALT] THEN MESON_TAC[];
+      ASM_REWRITE_TAC[ITER_ALT] THEN SMT_TAC[];
       EXISTS_TAC `SUC n` THEN ASM_REWRITE_TAC[ITER_ALT]];
     ALL_TAC] THEN
   COND_CASES_TAC THEN REWRITE_TAC[] THEN AP_TERM_TAC THEN
@@ -60,7 +60,7 @@ let LPARSEAUX_OWHILE_THM = prove
 let LPARSEAUX_OWHILE_EQ_NONE = prove
  (`!(G:A->bool) f s. OWHILE G f s = NONE <=> !n. G (ITER n f s)`,
   REPEAT GEN_TAC THEN REWRITE_TAC[OWHILE_DEF] THEN
-  COND_CASES_TAC THEN ASM_MESON_TAC[option_DISTINCT]);;
+  COND_CASES_TAC THEN ASM_SMT_TAC[option_DISTINCT]);;
 
 (* ------------------------------------------------------------------------- *)
 (* The machine: continuations and states.                                    *)
@@ -367,7 +367,7 @@ let LPARSEAUX_MAXerr_ASSOC = prove
   REWRITE_TAC[MAXerr_def] THEN
   MAP_EVERY ASM_CASES_TAC [`locsle l1 l2`; `locsle l2 l3`; `locsle l1 l3`] THEN
   ASM_REWRITE_TAC[MAXerr_def] THEN
-  ASM_MESON_TAC[locsle_total; locsle_TRANS]);;
+  ASM_SMT_TAC[locsle_total; locsle_TRANS]);;
 
 let LPARSEAUX_OME_ASSOC = prove
  (`!eo1 eo2 eo3:(locs#E)option.
@@ -479,7 +479,7 @@ let exec_correct = prove
       applykont G k j (CONS (SOME (f (APPEND (REVERSE vs) vlist))) stk)
                 (optmax MAXerr eo (SOME err)) errs)`,
   GEN_TAC THEN MP_TAC(SPEC `G:(A,B,C,E)peg` LPARSEAUX_exec_correct0) THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let pegexec_succeeds = prove
  (`!(G:(A,B,C,E)peg) i e j v eo eo0.
@@ -513,7 +513,7 @@ let peg_eval_executed = prove
  (`!(G:(A,B,C,E)peg) e s r.
      wfG G /\ e IN Gexprs G ==>
      (peg_eval G (s,e) r <=> peg_exec G e s [] NONE [] pegexec_done failed = Result r)`,
-  REPEAT STRIP_TAC THEN EQ_TAC THENL [MESON_TAC[pegexec]; ALL_TAC] THEN
+  REPEAT STRIP_TAC THEN EQ_TAC THENL [SMT_TAC[pegexec]; ALL_TAC] THEN
   DISCH_TAC THEN
   MP_TAC(SPEC `G:(A,B,C,E)peg` peg_eval_total) THEN ASM_REWRITE_TAC[] THEN
   DISCH_THEN(MP_TAC o SPECL [`s:(A#locs)list`; `e:(A,B,C,E)pegsym`]) THEN
@@ -543,7 +543,7 @@ let pegparse_def = cake_def
 let LPARSEAUX_peg_eval_start = prove
  (`!(G:(A,B,C,E)peg) s.
      wfG G ==> ?r. peg_eval G (s,peg_start G) r`,
-  MESON_TAC[peg_eval_total; start_IN_Gexprs]);;
+  SMT_TAC[peg_eval_total; start_IN_Gexprs]);;
 
 let pegparse_eq_SOME = prove
  (`!(G:(A,B,C,E)peg) s s' v eo.
@@ -560,7 +560,7 @@ let pegparse_eq_SOME = prove
   DISCH_THEN(fun th -> FIRST_ASSUM(fun th' -> REWRITE_TAC[MATCH_MP th th'])) THEN
   STRUCT_CASES_TAC(ISPEC `r:((A#locs)list,C,E)pegresult` pegresult_nchotomy) THEN
   REWRITE_TAC(option_INJ :: PAIR_EQ :: option_DISTINCT :: LPARSEAUX_CASE_RWS) THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let pegparse_eq_NONE = prove
  (`!(G:(A,B,C,E)peg) s.
@@ -577,12 +577,12 @@ let pegparse_eq_NONE = prove
   DISCH_THEN(fun th -> FIRST_ASSUM(fun th' -> REWRITE_TAC[MATCH_MP th th'])) THEN
   STRUCT_CASES_TAC(ISPEC `r:((A#locs)list,C,E)pegresult` pegresult_nchotomy) THEN
   REWRITE_TAC(option_INJ :: PAIR_EQ :: option_DISTINCT :: LPARSEAUX_CASE_RWS) THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let peg_exec_total = prove
  (`!(G:(A,B,C,E)peg) i.
      wfG G ==> ?r. peg_exec G (peg_start G) i [] NONE [] pegexec_done failed = Result r`,
-  MESON_TAC[LPARSEAUX_peg_eval_start; pegexec]);;
+  SMT_TAC[LPARSEAUX_peg_eval_start; pegexec]);;
 
 let coreloop_total = prove
  (`!(G:(A,B,C,E)peg) i.

@@ -66,7 +66,7 @@ let proves_consistent = prove
   MATCH_MP_TAC(TAUT `a /\ (a ==> b) ==> a /\ b`) THEN CONJ_TAC THENL
    [REWRITE_TAC[is_valuation0_def; is_type_valuation0_def; is_term_valuation0_def;
                 FST; SND; K_THM] THEN
-    CONJ_TAC THENL [ASM_MESON_TAC[boolean_in_boolset]; ALL_TAC] THEN
+    CONJ_TAC THENL [ASM_SMT_TAC[boolean_in_boolset]; ALL_TAC] THEN
     MAP_EVERY X_GEN_TAC [`x:mlstring`; `ty:hol_type`] THEN DISCH_TAC THEN
     EXPAND_TAC "sigma" THEN CONV_TAC(TOP_DEPTH_CONV GEN_BETA_CONV) THEN
     REWRITE_TAC[PAIR_EQ] THEN
@@ -77,7 +77,7 @@ let proves_consistent = prove
       FIRST_ASSUM(MATCH_MP_TAC o MATCH_MP typesem_inhabited) THEN
       EXISTS_TAC `FST (FST (thy:thy))` THEN ASM_REWRITE_TAC[] THEN
       CONJ_TAC THENL
-       [REWRITE_TAC[is_type_valuation0_def; K_THM] THEN ASM_MESON_TAC[boolean_in_boolset];
+       [REWRITE_TAC[is_type_valuation0_def; K_THM] THEN ASM_SMT_TAC[boolean_in_boolset];
         QPAT_ASSUM "is_interpretation0 _ _ _" (MP_TAC o REWRITE_RULE[is_interpretation0_def]) THEN
         SIMP_TAC[]]];
     DISCH_TAC] THEN
@@ -89,7 +89,7 @@ let proves_consistent = prove
      MATCH_MP termsem_equation) THEN
   ANTS_TAC THENL
    [ASM_REWRITE_TAC[is_structure0_def] THEN
-    CONJ_TAC THENL [ASM_MESON_TAC[theory_ok_sig]; ALL_TAC] THEN
+    CONJ_TAC THENL [ASM_SMT_TAC[theory_ok_sig]; ALL_TAC] THEN
     FIRST_ASSUM(fun th -> REWRITE_TAC[MATCH_MP term_ok_clauses (MATCH_MP theory_ok_sig th);
                                       typeof_def]) THEN
     ASM_REWRITE_TAC[type_ok_def; ALL; LENGTH];
@@ -106,7 +106,7 @@ let CBOOLAUX_FEVERY_1 = prove
   REPEAT GEN_TAC THEN EQ_TAC THENL
    [DISCH_THEN(MP_TAC o SPECL [`k:A`; `v:B`]) THEN REWRITE_TAC[];
     DISCH_TAC THEN REPEAT GEN_TAC THEN COND_CASES_TAC THEN
-    ASM_REWRITE_TAC[option_INJ; option_DISTINCT] THEN ASM_MESON_TAC[]]);;
+    ASM_REWRITE_TAC[option_INJ; option_DISTINCT] THEN ASM_SMT_TAC[]]);;
 
 let CBOOLAUX_FEVERY_2 = prove
  (`!(P:A#B->bool) k1 v1 k2 v2.
@@ -118,7 +118,7 @@ let CBOOLAUX_FEVERY_2 = prove
       DISCH_TAC THEN FIRST_X_ASSUM(MP_TAC o SPECL [`k1:A`; `v1:B`]) THEN
       ASM_REWRITE_TAC[]];
     STRIP_TAC THEN REPEAT GEN_TAC THEN REPEAT COND_CASES_TAC THEN
-    ASM_REWRITE_TAC[option_INJ; option_DISTINCT] THEN ASM_MESON_TAC[]]);;
+    ASM_REWRITE_TAC[option_INJ; option_DISTINCT] THEN ASM_SMT_TAC[]]);;
 
 let init_ctxt_has_model = prove
  (`is_set_theory (mem:U->U->bool) ==>
@@ -143,7 +143,7 @@ let init_ctxt_has_model = prove
   CONV_TAC(TOP_DEPTH_CONV GEN_BETA_CONV) THEN
   REWRITE_TAC([HD; TL; LENGTH_EQ_NIL; ALL] @ CBOOLAUX_STRING_THMS) THEN
   REWRITE_TAC[K_THM] THEN REPEAT CONJ_TAC THENL
-   [REWRITE_TAC[K_THM] THEN MESON_TAC[boolean_in_boolset; ASSUME `is_set_theory (mem:U->U->bool)`];
+   [REWRITE_TAC[K_THM] THEN SMT_TAC[boolean_in_boolset; ASSUME `is_set_theory (mem:U->U->bool)`];
     GEN_TAC THEN REWRITE_TAC[ARITH_RULE `2 = SUC (SUC 0)`; LENGTH_EQ_CONS; LENGTH_EQ_NIL] THEN
     REPEAT STRIP_TAC THEN REPEAT(FIRST_X_ASSUM SUBST_ALL_TAC) THEN
     RULE_ASSUM_TAC(REWRITE_RULE[ALL]) THEN REWRITE_TAC[HD; TL] THEN
@@ -167,14 +167,14 @@ let min_hol_consistent = prove
                                                       (conexts_of_upd upd)) ctxt)))`,
   DISCH_TAC THEN GEN_TAC THEN STRIP_TAC THEN
   FIRST_ASSUM(MATCH_MP_TAC o MATCH_MP proves_consistent) THEN CONJ_TAC THENL
-   [ASM_MESON_TAC[extends_theory_ok; init_theory_ok];
+   [ASM_SMT_TAC[extends_theory_ok; init_theory_ok];
     FIRST_ASSUM(X_CHOOSE_TAC `i:(mlstring->U list->U)#(mlstring->U list->U)` o
                 MATCH_MP init_ctxt_has_model) THEN
     MP_TAC(SPECL [`init_ctxt`; `ctxt:update list`]
              (MATCH_MP extends_consistent (ASSUME `is_set_theory (mem:U->U->bool)`))) THEN
     ASM_REWRITE_TAC[init_theory_ok] THEN
     DISCH_THEN(MP_TAC o SPEC `i:(mlstring->U list->U)#(mlstring->U list->U)`) THEN
-    ASM_REWRITE_TAC[] THEN MESON_TAC[]]);;
+    ASM_REWRITE_TAC[] THEN SMT_TAC[]]);;
 
 (* computations in the HOL contexts built from init_ctxt *)
 let CBOOLAUX_EVAL_CTXT_TAC : tactic =
@@ -293,7 +293,7 @@ let CBOOLAUX_fhol_model = prove
     ALL_TAC] THEN
   DISCH_THEN(MP_TAC o SPEC `i2:(mlstring->U list->U)#(mlstring->U list->U)`) THEN
   ANTS_TAC THENL
-   [ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[is_bool_interpretation0_def]; ALL_TAC] THEN
+   [ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[is_bool_interpretation0_def]; ALL_TAC] THEN
   DISCH_THEN(X_CHOOSE_THEN `i3:(mlstring->U list->U)#(mlstring->U list->U)`
                STRIP_ASSUME_TAC) THEN
   EXISTS_TAC `i3:(mlstring->U list->U)#(mlstring->U list->U)` THEN
@@ -322,14 +322,14 @@ let fhol_has_model = prove
                      set_of_list (FLAT (MAP (\upd. APPEND (axexts_of_upd upd)
                                                           (conexts_of_upd upd)) ctxt)))`,
   DISCH_TAC THEN GEN_TAC THEN STRIP_TAC THEN CONJ_TAC THENL
-   [ASM_MESON_TAC[extends_theory_ok; CBOOLAUX_theory_ok_fhol]; ALL_TAC] THEN
+   [ASM_SMT_TAC[extends_theory_ok; CBOOLAUX_theory_ok_fhol]; ALL_TAC] THEN
   FIRST_ASSUM(X_CHOOSE_THEN `i3:(mlstring->U list->U)#(mlstring->U list->U)`
     STRIP_ASSUME_TAC o MATCH_MP CBOOLAUX_fhol_model) THEN
   MP_TAC(SPECL [`fhol_ctxt`; `ctxt:update list`]
            (MATCH_MP extends_consistent (ASSUME `is_set_theory (mem:U->U->bool)`))) THEN
   ASM_REWRITE_TAC[CBOOLAUX_theory_ok_fhol] THEN
   DISCH_THEN(MP_TAC o SPEC `i3:(mlstring->U list->U)#(mlstring->U list->U)`) THEN
-  ASM_REWRITE_TAC[] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[] THEN SMT_TAC[]);;
 
 let fhol_consistent = prove
  (`is_set_theory (mem:U->U->bool) ==>
@@ -365,7 +365,7 @@ let hol_extends_fhol = prove
 let hol_extends_bool = prove
  (`hol_ctxt extends (mk_bool_ctxt init_ctxt)`,
   MATCH_MP_TAC extends_trans THEN
-  ASM_MESON_TAC[hol_extends_fhol; fhol_extends_bool]);;
+  ASM_SMT_TAC[hol_extends_fhol; fhol_extends_bool]);;
 
 let CBOOLAUX_theory_ok_hol = prove
  (`theory_ok ((alist_to_fmap (FLAT (MAP types_of_upd hol_ctxt)),
@@ -397,7 +397,7 @@ let CBOOLAUX_hol_model = prove
     CBOOLAUX_EVAL CBOOLAUX_AX_THMS;
     ALL_TAC] THEN
   DISCH_THEN(MP_TAC o SPEC `i3:(mlstring->U list->U)#(mlstring->U list->U)`) THEN
-  ASM_REWRITE_TAC[hol_ctxt_def] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[hol_ctxt_def] THEN SMT_TAC[]);;
 
 let hol_has_model = prove
  (`is_set_theory (mem:U->U->bool) /\ (?inf'. is_infinite mem inf') ==>
@@ -413,7 +413,7 @@ let hol_has_model = prove
                      set_of_list (FLAT (MAP (\upd. APPEND (axexts_of_upd upd)
                                                           (conexts_of_upd upd)) ctxt)))`,
   DISCH_TAC THEN GEN_TAC THEN STRIP_TAC THEN CONJ_TAC THENL
-   [ASM_MESON_TAC[extends_theory_ok; CBOOLAUX_theory_ok_hol]; ALL_TAC] THEN
+   [ASM_SMT_TAC[extends_theory_ok; CBOOLAUX_theory_ok_hol]; ALL_TAC] THEN
   FIRST_ASSUM(X_CHOOSE_TAC `i4:(mlstring->U list->U)#(mlstring->U list->U)` o
               MATCH_MP CBOOLAUX_hol_model) THEN
   MP_TAC(SPECL [`hol_ctxt`; `ctxt:update list`]
@@ -421,7 +421,7 @@ let hol_has_model = prove
              `is_set_theory (mem:U->U->bool) /\ (?inf'. is_infinite mem inf')`)))) THEN
   ASM_REWRITE_TAC[CBOOLAUX_theory_ok_hol] THEN
   DISCH_THEN(MP_TAC o SPEC `i4:(mlstring->U list->U)#(mlstring->U list->U)`) THEN
-  ASM_REWRITE_TAC[] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[] THEN SMT_TAC[]);;
 
 let hol_consistent = prove
  (`is_set_theory (mem:U->U->bool) /\ (?inf'. is_infinite mem inf')

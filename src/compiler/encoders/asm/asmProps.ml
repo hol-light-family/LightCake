@@ -24,7 +24,7 @@ type_invention_error := true;;
 let asm_deterministic = prove
  (`!(c:(A)asm_config) i s1 s2 s3.
      asm_step c s1 i s2 /\ asm_step c s1 i s3 ==> s2 = s3`,
-  REWRITE_TAC[asm_step_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[asm_step_def] THEN SMT_TAC[]);;
 
 (* -- well-formedness of encoding -- *)
 
@@ -194,7 +194,7 @@ let read_bytearray_IMP_bytes_in_memory = prove
   FIRST_ASSUM(MP_TAC o SPEC `p:A word`) THEN REWRITE_TAC[] THEN
   ASM_REWRITE_TAC[option_INJ] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   FIRST_X_ASSUM MATCH_MP_TAC THEN EXISTS_TAC `LENGTH (t:byte list)` THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let sym_target_state_rel = prove
  (`!(t:(A,B,C)target) s ms.
@@ -206,7 +206,7 @@ let sym_target_state_rel = prove
           ==> asm_state_regs s i = target_get_reg t ms i) /\
      (!i. i < asm_config_fp_reg_count (target_config t)
           ==> asm_state_fp_regs s i = target_get_fp_reg t ms i)`,
-  REWRITE_TAC[target_state_rel_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[target_state_rel_def] THEN SMT_TAC[]);;
 
 (* Not ported (evaluation forms for HOL4 automation, used only by the      *)
 (* target proofs of the encoders): all_pcs (numLib.SUC_RULE all_pcs_def)  *)
@@ -217,7 +217,7 @@ let asserts_IMP_FOLDR_COUNT_LIST = prove
      asserts n next ms P Q ==> Q (ITLIST next (COUNT_LIST n) (next n ms))`,
   INDUCT_TAC THEN
   REWRITE_TAC[asserts_def; COUNT_LIST_SNOC; FOLDR_SNOC; ITLIST; LET_DEF; LET_END_DEF] THEN
-  REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]);;
+  REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]);;
 
 (* helper (ASMAUX_): one step of the unrolling of the state lists of the  *)
 (* asserts lemmas                                                          *)
@@ -238,10 +238,10 @@ let asserts_IMP_FOLDR_COUNT_LIST_LESS = prove
   INDUCT_TAC THENL
    [INDUCT_TAC THEN REWRITE_TAC[CONJUNCT1 LT] THEN
     REWRITE_TAC[ASMAUX_ITLIST_REVERSE_GENLIST_SUB; asserts_def; LET_DEF; LET_END_DEF;
-                LIST_OF_SEQ; REVERSE; ITLIST] THEN MESON_TAC[];
+                LIST_OF_SEQ; REVERSE; ITLIST] THEN SMT_TAC[];
     INDUCT_TAC THEN REWRITE_TAC[CONJUNCT1 LT; LT_SUC] THEN
     REWRITE_TAC[ASMAUX_ITLIST_REVERSE_GENLIST_SUB; asserts_def; LET_DEF; LET_END_DEF] THEN
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 let asserts_WEAKEN = prove
  (`!n (next:num->A->A) s P Q next' P'.
@@ -252,27 +252,27 @@ let asserts_WEAKEN = prove
      ==> asserts n next s P Q ==> asserts n next' s P' Q`,
   INDUCT_TAC THEN REWRITE_TAC[asserts_def; LET_DEF; LET_END_DEF] THENL
    [REPEAT GEN_TAC THEN DISCH_THEN(MP_TAC o SPEC `0`) THEN
-    REWRITE_TAC[LE_REFL] THEN MESON_TAC[];
+    REWRITE_TAC[LE_REFL] THEN SMT_TAC[];
     ALL_TAC] THEN
   REPEAT GEN_TAC THEN DISCH_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `(next':num->A->A) (SUC n) = next (SUC n)` SUBST1_TAC THENL
    [FIRST_X_ASSUM(MP_TAC o SPEC `SUC n`) THEN REWRITE_TAC[LE_REFL] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     ALL_TAC] THEN
   CONJ_TAC THENL
    [FIRST_X_ASSUM(MP_TAC o SPEC `0`) THEN
     REWRITE_TAC[LE_0; ASMAUX_ITLIST_REVERSE_GENLIST_SUB; LIST_OF_SEQ; REVERSE;
                 ITLIST] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     ALL_TAC] THEN
   FIRST_X_ASSUM(MATCH_MP_TAC o REWRITE_RULE[IMP_IMP]) THEN
   EXISTS_TAC `next:num->A->A` THEN EXISTS_TAC `P:A->bool` THEN
   ASM_REWRITE_TAC[] THEN X_GEN_TAC `k:num` THEN DISCH_TAC THEN
   CONJ_TAC THENL
    [FIRST_X_ASSUM(MP_TAC o SPEC `k:num`) THEN ANTS_TAC THENL
-     [ASM_ARITH_TAC; MESON_TAC[]];
+     [ASM_ARITH_TAC; SMT_TAC[]];
     FIRST_X_ASSUM(MP_TAC o SPEC `SUC k`) THEN ASM_REWRITE_TAC[LE_SUC] THEN
-    REWRITE_TAC[ASMAUX_ITLIST_REVERSE_GENLIST_SUB] THEN MESON_TAC[]]);;
+    REWRITE_TAC[ASMAUX_ITLIST_REVERSE_GENLIST_SUB] THEN SMT_TAC[]]);;
 
 (* Not ported (evaluation form for HOL4 automation): asserts2_eval         *)
 (* (asserts2_def unfolded at the numerals 0 .. 20).                         *)
@@ -294,7 +294,7 @@ let asserts2_change_interfer = prove
 let asserts2_first = prove
  (`!n (fi:num->A->A) fc ms P. 1 <= n /\ asserts2 n fi fc ms P ==> P ms (fc ms)`,
   REPEAT GEN_TAC THEN ONCE_REWRITE_TAC[asserts2_def] THEN
-  ASM_CASES_TAC `n = 0` THEN ASM_REWRITE_TAC[] THENL [ARITH_TAC; MESON_TAC[]]);;
+  ASM_CASES_TAC `n = 0` THEN ASM_REWRITE_TAC[] THENL [ARITH_TAC; SMT_TAC[]]);;
 
 let asserts2_every = prove
  (`!n ms j (f:A->A) g P.
@@ -458,14 +458,14 @@ let RTC_asm_step_consts = prove
       check (fun th -> is_eq(concl th) && is_var(rhs(concl th)))) THEN
     REWRITE_TAC[asm_consts];
     REWRITE_TAC[];
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 let read_mem_word_IMP_mem_eq = prove
  (`!(a:A word) k s w s'.
      read_mem_word a k s = (w,s') ==> asm_state_mem s' = asm_state_mem s`,
   ONCE_REWRITE_TAC[SWAP_FORALL_THM] THEN INDUCT_TAC THEN
   REWRITE_TAC[read_mem_word_def; pair_CASE_def; PAIR_EQ] THENL
-   [MESON_TAC[]; ALL_TAC] THEN
+   [SMT_TAC[]; ALL_TAC] THEN
   REPEAT GEN_TAC THEN DISCH_THEN(SUBST1_TAC o SYM o CONJUNCT2) THEN
   REWRITE_TAC[asm_assert_def] THEN SIMP[] THEN ASM_MESON_TAC[PAIR]);;
 
@@ -482,7 +482,7 @@ let write_mem_word_mem_eq = prove
   INDUCT_TAC THEN REWRITE_TAC[write_mem_word_def; LET_DEF; LET_END_DEF] THEN
   SIMP[asm_assert_def; asm_upd_mem_def; APPLY_UPDATE_THM; write_mem_word_mem_domain;
        DE_MORGAN_THM] THEN
-  REPEAT STRIP_TAC THEN COND_CASES_TAC THEN ASM_MESON_TAC[]);;
+  REPEAT STRIP_TAC THEN COND_CASES_TAC THEN ASM_SMT_TAC[]);;
 
 let mem_op_outside_mem_domain = prove
  (`!m n a (s:(A)asm_state) x.
@@ -492,7 +492,7 @@ let mem_op_outside_mem_domain = prove
   REWRITE_TAC[asm_mem_op_def; asm_mem_load_def; asm_mem_store_def; LET_DEF;
               LET_END_DEF; pair_CASE_def] THEN
   SIMP[asm_assert_def; asm_upd_reg_def; DE_MORGAN_THM] THEN REPEAT STRIP_TAC THEN
-  ASM_MESON_TAC[read_mem_word_IMP_mem_eq; write_mem_word_mem_eq; PAIR]);;
+  ASM_SMT_TAC[read_mem_word_IMP_mem_eq; write_mem_word_mem_eq; PAIR]);;
 
 let inst_outside_mem_domain = prove
  (`!i (x:A word) s.
@@ -530,7 +530,7 @@ let RTC_asm_step_outside_mem_domain = prove
       RTC (\s1 s2. ?i. asm_step c s1 i s2) s1 s2
       ==> !a. ~(a IN asm_state_mem_domain s1)
               ==> asm_state_mem s2 a = asm_state_mem s1 a`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   GEN_TAC THEN MATCH_MP_TAC relation_RTC_INDUCT THEN CONJ_TAC THENL
    [REWRITE_TAC[];
     REPEAT GEN_TAC THEN REWRITE_TAC[] THEN
@@ -540,5 +540,5 @@ let RTC_asm_step_outside_mem_domain = prove
      `asm_state_mem_domain (s2:(A)asm_state) = asm_state_mem_domain s1`
      ASSUME_TAC THENL
      [UNDISCH_TAC `asm_step (c:(A)asm_config) s1 i s2` THEN
-      REWRITE_TAC[asm_step_def] THEN MESON_TAC[asm_consts];
-      ASM_MESON_TAC[]]]);;
+      REWRITE_TAC[asm_step_def] THEN SMT_TAC[asm_consts];
+      ASM_SMT_TAC[]]]);;

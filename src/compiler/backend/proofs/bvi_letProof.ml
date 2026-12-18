@@ -34,7 +34,7 @@ let bvi_letProof_env_rel_length = prove
     STRUCT_CASES_TAC(ISPEC `env:A list` list_CASES) THEN
     STRUCT_CASES_TAC(ISPEC `env2:A list` list_CASES) THEN
     REWRITE_TAC[bvi_letProof_env_rel_def; LENGTH; LE_SUC; LE_0] THEN
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 (* HOL4 [local] *)
 let bvi_letProof_env_rel_LLOOKUP_NONE = prove
@@ -89,22 +89,22 @@ let BVLPROPSAUX_delete_var_Rval = prove
      bvi_evaluate ([h],env,s) = (Rval a,s1) ==>
      ?b. bvi_evaluate ([bvi_let_delete_var h],env,s) = (Rval b,s1)`,
   GEN_TAC THEN CASES_ON `h:bvi_exp` THEN REWRITE_TAC[bvi_let_delete_var_def] THEN
-  TRY (MESON_TAC[] THEN NO_TAC) THEN
+  TRY (SMT_TAC[] THEN NO_TAC) THEN
   REWRITE_TAC[BVLPROPSAUX_bvi_evaluate_Const0] THEN
   REWRITE_TAC[bvi_evaluate_def] THEN REPEAT GEN_TAC THEN COND_CASES_TAC THEN
   REWRITE_TAC[PAIR_EQ; distinctness "result"; injectivity "result"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let bvi_letProof_evaluate_delete_var_Rerr_SING = prove
  (`!x (s:(C,FFI)bvi_state) r e env2.
      bvi_evaluate ([x],env2,s) = (Rerr e,r) /\ ~(e = Rabort Rtype_error) ==>
      bvi_evaluate ([bvi_let_delete_var x],env2,s) = (Rerr e,r)`,
   GEN_TAC THEN CASES_ON `x:bvi_exp` THEN REWRITE_TAC[bvi_let_delete_var_def] THEN
-  TRY (MESON_TAC[] THEN NO_TAC) THEN
+  TRY (SMT_TAC[] THEN NO_TAC) THEN
   REWRITE_TAC[BVLPROPSAUX_bvi_evaluate_Const0] THEN
   REWRITE_TAC[bvi_evaluate_def] THEN REPEAT GEN_TAC THEN COND_CASES_TAC THEN
   REWRITE_TAC[PAIR_EQ; distinctness "result"; injectivity "result"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4 [local] *)
 let bvi_letProof_evaluate_delete_var_Rerr = prove
@@ -132,13 +132,13 @@ let bvi_letProof_evaluate_delete_var_Rerr = prove
     STRIP_TAC THEN
     SUBGOAL_THEN `bvi_evaluate (MAP bvi_let_delete_var t,env2,s1:(C,FFI)bvi_state) =
                   (Rerr e,r)` SUBST1_TAC THENL
-     [FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[];
+     [FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[];
       REWRITE_TAC[pair_CASE; case_def "result"]];
     REWRITE_TAC[PAIR_EQ; injectivity "result"] THEN STRIP_TAC THEN
     MP_TAC(ISPECL [`h:bvi_exp`; `s:(C,FFI)bvi_state`; `s1:(C,FFI)bvi_state`;
                    `a:exn_or_ret error_result`; `env2:bvl_v list`]
                   bvi_letProof_evaluate_delete_var_Rerr_SING) THEN
-    ANTS_TAC THENL [ASM_MESON_TAC[]; DISCH_THEN SUBST1_TAC] THEN
+    ANTS_TAC THENL [ASM_SMT_TAC[]; DISCH_THEN SUBST1_TAC] THEN
     ASM_REWRITE_TAC[pair_CASE; case_def "result"]]);;
 
 (* local helpers: split an evaluation into named result parts, keeping its *)
@@ -164,7 +164,7 @@ let BVLPROPSAUX_delete_var_not_Var = prove
        bvi_let_delete_var h = h /\ !ys:bvi_exp list. bvi_let_extract h ys = 0`,
   GEN_TAC THEN CASES_ON `h:bvi_exp` THEN
   REWRITE_TAC[bvi_let_delete_var_def; bvi_let_extract_def; injectivity "bvi_exp";
-              distinctness "bvi_exp"] THEN MESON_TAC[]);;
+              distinctness "bvi_exp"] THEN SMT_TAC[]);;
 
 (* HOL4 [local] *)
 let bvi_letProof_evaluate_delete_var_Rval = prove
@@ -256,7 +256,7 @@ let compile_APPEND = prove
 
 let IMP_COMM = prove
  (`!b1 b2 b3. (b1 ==> b2 ==> b3) <=> (b2 ==> b1 ==> b3)`,
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4 exp2_size is list_size bvi_exp_size (bvi_let's exp2_size_APPEND is *)
 (* the same fact)                                                           *)
@@ -316,7 +316,7 @@ let BVLPROPSAUX_bvi_size_ind = prove
  (`!P. (!xs. (!ys. list_size bvi_exp_size ys < list_size bvi_exp_size xs ==> P ys)
              ==> P xs) ==> !xs. P xs`,
   GEN_TAC THEN MP_TAC(ISPEC `list_size bvi_exp_size` WF_MEASURE) THEN
-  REWRITE_TAC[WF_IND; MEASURE] THEN MESON_TAC[]);;
+  REWRITE_TAC[WF_IND; MEASURE] THEN SMT_TAC[]);;
 
 let BVLPROPSAUX_bvi_evaluate_Force_env = prove
  (`!loc n n' env env' (s:(C,FFI)bvi_state).
@@ -586,7 +586,7 @@ let BVLPROPSAUX_bvi_let_env_rel = prove
      bvi_evaluate (bvi_let_compile ax d xs,env2,s1) = (res,s2)`,
   MATCH_MP_TAC BVLPROPSAUX_bvi_size_ind THEN GEN_TAC THEN
   STRUCT_CASES_TAC(ISPEC `xs:bvi_exp list` list_CASES) THENL
-   [REWRITE_TAC[bvi_let_compile_def; bvi_evaluate_def] THEN MESON_TAC[];
+   [REWRITE_TAC[bvi_let_compile_def; bvi_evaluate_def] THEN SMT_TAC[];
     ALL_TAC] THEN
   STRUCT_CASES_TAC(ISPEC `t:bvi_exp list` list_CASES) THENL
    [CASES_ON `h:bvi_exp` THENL

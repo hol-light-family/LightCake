@@ -81,7 +81,7 @@ let PRTHMAUX_MEM_TL_TL = prove
  (`!(xs:A list) y. ~(LENGTH xs < 2) /\ MEM y (TL (TL xs)) ==> MEM y xs`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[LENGTH; TL; MEM] THEN
   SPEC_TAC(`t:A list`,`t:A list`) THEN LIST_INDUCT_TAC THEN
-  REWRITE_TAC[LENGTH; TL; MEM] THEN CONV_TAC NUM_REDUCE_CONV THEN MESON_TAC[]);;
+  REWRITE_TAC[LENGTH; TL; MEM] THEN CONV_TAC NUM_REDUCE_CONV THEN SMT_TAC[]);;
 
 (* termination of the decoding functions: an element of the list is smaller *)
 let PRTHMAUX_SEXP_TERM_TAC =
@@ -89,7 +89,7 @@ let PRTHMAUX_SEXP_TERM_TAC =
   REPEAT STRIP_TAC THEN MATCH_MP_TAC(ARITH_RULE `a < b ==> a < 1 + b`) THEN
   MATCH_MP_TAC MEM_IMP_sexp_size_LESS THEN
   TRY(MATCH_MP_TAC MEM_EL THEN ASM_ARITH_TAC) THEN
-  ASM_MESON_TAC[PRTHMAUX_MEM_TL_TL];;
+  ASM_SMT_TAC[PRTHMAUX_MEM_TL_TL];;
 
 let v_to_ty_def = cake_def_wf `MEASURE sexp_size` PRTHMAUX_SEXP_TERM_TAC
   `v_to_ty (Expr xs) =
@@ -200,7 +200,7 @@ let thm_to_string_def = cake_def
 (* it has an inverse: *)
 
 let char_list_to_defs_def = cake_def_wf `MEASURE (LENGTH:string->num)`
-  (REWRITE_TAC[MEASURE] THEN MESON_TAC[parse_IMP_LENGTH_LESS])
+  (REWRITE_TAC[MEASURE] THEN SMT_TAC[parse_IMP_LENGTH_LESS])
   `char_list_to_defs input =
      match mlsexp_parse input with
        INL _ -> []
@@ -228,7 +228,7 @@ let PRTHMAUX_parse_space = REWRITE_RULE[PRTHMAUX_CHR10] parse_space;;
 let PRTHMAUX_parse_nil = prove
  (`?msg. mlsexp_parse [] = INL (msg,[])`,
   REWRITE_TAC[mlsexp_parse_def; mlsexp_lex_def; mlsexp_lex_aux_def] THEN
-  CAKE_REWRITE_TAC[parse_aux_def] THEN MESON_TAC[]);;
+  CAKE_REWRITE_TAC[parse_aux_def] THEN SMT_TAC[]);;
 
 (* the definitions printed after the theorem are read back *)
 let PRTHMAUX_char_list_to_defs = prove
@@ -263,4 +263,4 @@ let thm_to_string_injective = prove
  (`!ctxt1 th1 ctxt2 th2.
      thm_to_string ctxt1 th1 = thm_to_string ctxt2 th2
      ==> ctxt1 = ctxt2 /\ th1 = th2`,
-  MESON_TAC[string_to_thm_thm_to_string; PAIR_EQ]);;
+  SMT_TAC[string_to_thm_thm_to_string; PAIR_EQ]);;

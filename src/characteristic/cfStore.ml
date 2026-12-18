@@ -81,7 +81,7 @@ let CF1AUX_store2heap_aux_IN = prove
   REPEAT GEN_TAC THEN SIMP[] THEN ASM_CASES_TAC `u:num = n` THENL
    [FIRST_X_ASSUM SUBST_ALL_TAC THEN
     REWRITE_TAC[SUB_REFL; EL; HD; LE_REFL; ARITH_RULE `~(n + 1 <= n) /\ n <= n + l`] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN ASM_CASES_TAC `n <= u` THENL
    [SUBGOAL_THEN `u - n = SUC (u - (n + 1))` SUBST1_TAC THENL
@@ -129,7 +129,7 @@ let store2heap_IN_unique_key = prove
  (`!s r x.
      cf_Mem r x IN (store2heap s) ==>
      !x'. cf_Mem r x' IN (store2heap s) ==> x = x'`,
-  MESON_TAC[store2heap_IN_EL]);;
+  SMT_TAC[store2heap_IN_EL]);;
 
 let Mem_NOT_IN_ffi2heap = prove
  (`~(cf_Mem rv x IN
@@ -168,7 +168,7 @@ let store2heap_LUPDATE = prove
   POP_ASSUM MP_TAC THEN
   REWRITE_TAC[store2heap_def; CF1AUX_store2heap_aux_IN; LENGTH_LUPDATE; EL_LUPDATE;
               SUB_0; LE_0; ADD_CLAUSES] THEN
-  ASM_CASES_TAC `u:num = r` THEN ASM_REWRITE_TAC[] THEN MESON_TAC[]);;
+  ASM_CASES_TAC `u:num = r` THEN ASM_REWRITE_TAC[] THEN SMT_TAC[]);;
 
 let st2heap_clock = prove
  (`!st ck.

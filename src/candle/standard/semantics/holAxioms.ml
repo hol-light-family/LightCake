@@ -131,7 +131,7 @@ let select_has_model_gen = prove
                (implode "@" =+ (sel:U list->U)) (SND i))` THEN
   REWRITE_TAC[FST; SND; APPLY_UPDATE_THM] THEN
   MATCH_MP_TAC(TAUT `a /\ (a ==> b) ==> a /\ b`) THEN CONJ_TAC THENL
-   [REWRITE_TAC[equal_on_def; FST; SND; APPLY_UPDATE_THM] THEN ASM_MESON_TAC[];
+   [REWRITE_TAC[equal_on_def; FST; SND; APPLY_UPDATE_THM] THEN ASM_SMT_TAC[];
     DISCH_TAC] THEN
   REWRITE_TAC[mk_select_ctxt_def; CBOOLAUX_tysof_NewAxiom; CBOOLAUX_tmsof_NewAxiom;
               CBOOLAUX_tysof_NewConst; CBOOLAUX_tmsof_NewConst] THEN
@@ -176,7 +176,7 @@ let select_has_model_gen = prove
     SUBGOAL_THEN `ALL (hol_term_ok (alist_to_fmap (FLAT (MAP types_of_upd ctxt)),
                                      alist_to_fmap (FLAT (MAP consts_of_upd ctxt)))) [p]`
       ASSUME_TAC THENL
-     [REWRITE_TAC[ALL] THEN ASM_MESON_TAC[theory_ok_def; FST; SND]; ALL_TAC] THEN
+     [REWRITE_TAC[ALL] THEN ASM_SMT_TAC[theory_ok_def; FST; SND]; ALL_TAC] THEN
     ASM_REWRITE_TAC[] THEN MATCH_MP_TAC satisfies_sig THEN
     EXISTS_TAC `i:(mlstring->U list->U)#(mlstring->U list->U)` THEN ASM_SIMP_TAC[] THEN
     FIRST_ASSUM(ACCEPT_TAC o REWRITE_RULE[FST] o MATCH_MP theory_ok_sig)] THEN
@@ -218,7 +218,7 @@ let select_has_model_gen = prove
                       (implode "x", Tyvar (implode "A"))` THEN
   ABBREV_TAC `ta = FST (v:(mlstring->U)#(mlstring#hol_type->U)) (implode "A")` THEN
   SUBGOAL_THEN `mem ((select:U->(U->bool)->U) ta (setSpec_holds mem pp)) ta` ASSUME_TAC THENL
-   [RULE_ASSUM_TAC(REWRITE_RULE[good_select0_def]) THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [RULE_ASSUM_TAC(REWRITE_RULE[good_select0_def]) THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   ASM_SIMP_TAC[apply_abstract] THEN
   SUBGOAL_THEN `mem (setSpec_apply mem pp xx) (setSpec_two (mem:U->U->bool)) /\
                 mem (setSpec_apply mem pp ((select:U->(U->bool)->U) ta (setSpec_holds mem pp))) (setSpec_two mem)`
@@ -228,7 +228,7 @@ let select_has_model_gen = prove
     ALL_TAC] THEN
   ASM_SIMP_TAC[CBOOLAUX_apply_boolrel] THEN CBOOLAUX_BOOLEAN_TAC THEN
   REWRITE_TAC[GSYM setSpec_holds_def] THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[good_select0_def]) THEN ASM_MESON_TAC[]);;
+  RULE_ASSUM_TAC(REWRITE_RULE[good_select0_def]) THEN ASM_SMT_TAC[]);;
 
 (* HOL4: Definition base_select_def (Overload base_select = base_select0 ^mem) *)
 let base_select0_def = cake_def
@@ -242,11 +242,11 @@ let good_select_base_select = prove
   DISCH_TAC THEN REWRITE_TAC[good_select0_def; base_select0_def] THEN
   REPEAT GEN_TAC THEN DISCH_TAC THEN
   SUBGOAL_THEN `?x:U. (mem:U->U->bool) x ty` (fun th -> REWRITE_TAC[th]) THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   REWRITE_TAC[some_DEF] THEN COND_CASES_TAC THEN REWRITE_TAC[option_CASE] THENL
-   [FIRST_X_ASSUM(MP_TAC o MATCH_MP (MESON[SELECT_AX] `(?x:U. P x) ==> P (@x. P x)`)) THEN
-    MESON_TAC[];
-    CONJ_TAC THENL [ASM_MESON_TAC[SELECT_AX]; ASM_MESON_TAC[]]]);;
+   [FIRST_X_ASSUM(MP_TAC o MATCH_MP (SMT[SELECT_AX] `(?x:U. P x) ==> P (@x. P x)`)) THEN
+    SMT_TAC[];
+    CONJ_TAC THENL [ASM_SMT_TAC[SELECT_AX]; ASM_SMT_TAC[]]]);;
 
 let select_has_model = prove
  (`is_set_theory (mem:U->U->bool) ==>
@@ -276,7 +276,7 @@ let select_has_model = prove
   ASM_REWRITE_TAC[] THEN
   DISCH_THEN(MP_TAC o SPECL [`i:(mlstring->U list->U)#(mlstring->U list->U)`;
                              `base_select0 (mem:U->U->bool)`]) THEN
-  ASM_SIMP_TAC[good_select_base_select] THEN MESON_TAC[]);;
+  ASM_SIMP_TAC[good_select_base_select] THEN SMT_TAC[]);;
 
 (* The axiom of infinity.  HOL4 proves infinity_has_model_gen in one proof; *)
 (* here the model of the extended context is built from a model of the     *)
@@ -336,7 +336,7 @@ let CBOOLAUX_termsem_equation_val = prove
      is_valuation0 mem (FST (FST thy)) (FST i) v /\ hol_term_ok (FST thy) (s === t)
      ==> termsem0 mem (SND (FST thy)) i v (s === t) =
          boolean mem (termsem0 mem (SND (FST thy)) i v s = termsem0 mem (SND (FST thy)) i v t)`,
-  MESON_TAC[CBOOLAUX_termsem_equation; CBOOLAUX_structure]);;
+  SMT_TAC[CBOOLAUX_termsem_equation; CBOOLAUX_structure]);;
 
 (* the termsem lemmas of the connectives, with their side conditions, in a  *)
 (* standard signature whose lookups are assumptions                          *)
@@ -758,7 +758,7 @@ let CBOOLAUX_infinity_core = prove
    QPAT_ASSUM "is_infinite _ _" (MP_TAC o REWRITE_RULE[is_infinite_def; INFINITE_INJ_NOT_SURJ]) THEN
    DISCH_THEN(X_CHOOSE_THEN `fi:U->U` STRIP_ASSUME_TAC) THEN
    SUBGOAL_THEN `!x:U. mem x inf' ==> (mem:U->U->bool) (fi x) inf'` ASSUME_TAC THENL
-    [RULE_ASSUM_TAC(REWRITE_RULE[INJ; IN_ELIM_THM]) THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+    [RULE_ASSUM_TAC(REWRITE_RULE[INJ; IN_ELIM_THM]) THEN ASM_SMT_TAC[]; ALL_TAC] THEN
    EXISTS_TAC `abstract (mem:U->U->bool) inf' inf' fi` THEN
    MATCH_MP_TAC(TAUT `a /\ (a ==> b) ==> a /\ b`) THEN CONJ_TAC THENL
     [FIRST_ASSUM(MATCH_MP_TAC o MATCH_MP abstract_in_funspace) THEN ASM_REWRITE_TAC[];
@@ -796,7 +796,7 @@ let CBOOLAUX_infinity_core = prove
    QPAT_X_ASSUM "INJ _ _ _" (MP_TAC o REWRITE_RULE[INJ; IN_ELIM_THM]) THEN
    QPAT_X_ASSUM "~SURJ _ _ _" (MP_TAC o REWRITE_RULE[SURJ; IN_ELIM_THM]) THEN
    QPAT_X_ASSUM "!a. mem a inf' ==> setSpec_apply mem (abstract mem inf' inf' fi) a = fi a" MP_TAC THEN
-   POP_ASSUM_LIST(K ALL_TAC) THEN MESON_TAC[]);;
+   POP_ASSUM_LIST(K ALL_TAC) THEN SMT_TAC[]);;
 
 (* the axiom of infinity has a model (HOL4 proves it with extends_consistent *)
 (* and the model construction inline)                                         *)
@@ -806,7 +806,7 @@ let CBOOLAUX_extends_tl = prove
  (`!a l c. CONS a l extends c /\ ~(CONS a l = c) ==> l extends c`,
   REWRITE_TAC[extends_def] THEN REPEAT GEN_TAC THEN
   GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [RTC_CASES_R] THEN
-  REWRITE_TAC[CONS_11] THEN MESON_TAC[]);;
+  REWRITE_TAC[CONS_11] THEN SMT_TAC[]);;
 
 (* the context ctxt1 (an abbreviation) is not equal to a shorter one *)
 let CBOOLAUX_LENGTH_NEQ_TAC : tactic =
@@ -1006,4 +1006,4 @@ let infinity_has_model = prove
   FIRST_ASSUM(MP_TAC o SPEC `ctxt:update list` o MATCH_MP infinity_has_model_gen) THEN
   ASM_REWRITE_TAC[] THEN
   DISCH_THEN(MP_TAC o SPECL [`i:(mlstring->U list->U)#(mlstring->U list->U)`; `inf':U`]) THEN
-  ASM_REWRITE_TAC[] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[] THEN SMT_TAC[]);;

@@ -233,8 +233,8 @@ let mrec_bind = prove
    (let split =
       NAMED_CASES_ON "ht" ["r0"; "u0"; "e0 g0"] THEN FS[o_THM] THEN
       TRY(QCASES_ON "e0" THEN FS[o_THM]) THEN
-      REWRITE_TAC[GSYM itree_bind_assoc] THEN ASM_MESON_TAC[] in
-    [split; FS[]; split; FS[] THEN ASM_MESON_TAC[]; split; FS[]]));;
+      REWRITE_TAC[GSYM itree_bind_assoc] THEN ASM_SMT_TAC[] in
+    [split; FS[]; split; FS[] THEN ASM_SMT_TAC[]; split; FS[]]));;
 let _ = cake_add_simps [mrec_bind];;
 
 (* ------------------------------------------------------------------------- *)
@@ -896,7 +896,7 @@ let mrec_Ret_INR = prove
   TRY(GEN_REWRITE_TAC (LAND_CONV o LAND_CONV o RAND_CONV) [itree_iter_thm]) THEN
   CONV_TAC(DEPTH_CONV BETA_CONV) THEN REWRITE_TAC[pair_CASE] THEN
   REPEAT(TOP_CASE_TAC THEN SIMP[]) THEN SIMP[] THEN
-  DISCH_THEN(SUBST1_TAC o SYM) THEN MESON_TAC[]);;
+  DISCH_THEN(SUBST1_TAC o SYM) THEN SMT_TAC[]);;
 
 (* HOL4 proves mrec_While by a case split on mrec h_prog (h_prog (p,s)) and *)
 (* mrec_Ret_INR; here mrec_bind gives the bind directly                     *)
@@ -939,7 +939,7 @@ let FUNPOW_Ret_strip = prove
      ITER n Tau t = ITER m Tau (itree_Ret x)
      ==> n <= m /\ t = ITER (m - n) Tau (itree_Ret x)`,
   INDUCT_TAC THEN REPEAT GEN_TAC THEN REWRITE_TAC[ITER; LE_0; SUB_0] THEN
-  QCASES_ON "m" THEN SIMP[ITER; LE_SUC; SUB_SUC] THEN ASM_MESON_TAC[]);;
+  QCASES_ON "m" THEN SIMP[ITER; LE_SUC; SUB_SUC] THEN ASM_SMT_TAC[]);;
 
 let FUNPOW_Ret_simp = prove
  (`!n (t:(A,E,R)itree) m x.
@@ -953,7 +953,7 @@ let FUNPOW_Tau_Ret_eq_simp = prove
  (`!n (x:R) m y.
      ITER n Tau (itree_Ret x:(A,E,R)itree) = ITER m Tau (itree_Ret y) <=>
      n = m /\ x = y`,
-  MESON_TAC[FUNPOW_Tau_Ret_eq]);;
+  SMT_TAC[FUNPOW_Tau_Ret_eq]);;
 let _ = cake_add_simps [FUNPOW_Tau_Ret_eq_simp];;
 
 (* HOL4 proves bind_FUNPOW_Ret with strip_tau; here by induction on n       *)
@@ -964,7 +964,7 @@ let bind_FUNPOW_Ret = prove
      ==> ?r n' m. ht = ITER n' Tau (itree_Ret r) /\
                   k r = ITER m Tau (itree_Ret x) /\ n = n' + m`,
   INDUCT_TAC THEN GEN_TAC THEN QCASES_ON "ht" THEN SIMP[ITER] THEN
-  REPEAT STRIP_TAC THEN ASM_MESON_TAC[ITER; ADD_CLAUSES]);;
+  REPEAT STRIP_TAC THEN ASM_SMT_TAC[ITER; ADD_CLAUSES]);;
 
 let FUNPOW_Ret_simp2 = prove
  (`!n (x:R) r.
@@ -976,7 +976,7 @@ let _ = cake_add_simps [FUNPOW_Ret_simp2];;
 let FUNPOW_Tau_Vis_eq_simp = prove
  (`!n (e:E) (k:A->(A,E,R)itree) m e' k'.
      ITER n Tau (Vis e k) = ITER m Tau (Vis e' k') <=> n = m /\ e = e' /\ k = k'`,
-  MESON_TAC[FUNPOW_Tau_Vis_eq]);;
+  SMT_TAC[FUNPOW_Tau_Vis_eq]);;
 let _ = cake_add_simps [FUNPOW_Tau_Vis_eq_simp];;
 
 let FUNPOW_Vis_strip = prove
@@ -984,7 +984,7 @@ let FUNPOW_Vis_strip = prove
      ITER n Tau t = ITER m Tau (Vis e k)
      ==> n <= m /\ t = ITER (m - n) Tau (Vis e k)`,
   INDUCT_TAC THEN REPEAT GEN_TAC THEN REWRITE_TAC[ITER; LE_0; SUB_0] THEN
-  QCASES_ON "m" THEN SIMP[ITER; LE_SUC; SUB_SUC] THEN ASM_MESON_TAC[]);;
+  QCASES_ON "m" THEN SIMP[ITER; LE_SUC; SUB_SUC] THEN ASM_SMT_TAC[]);;
 
 let FUNPOW_Vis_simp = prove
  (`!n (t:(A,E,R)itree) m e k.
@@ -1007,7 +1007,7 @@ let bind_FUNPOW_Vis = prove
   FIRST_X_ASSUM(MP_TAC o SPECL [`u:(A,E,R)itree`; `t:R->(A,E,B)itree`; `e:E`;
                                 `k:A->(A,E,B)itree`]) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THENL
-   [DISJ1_TAC THEN ASM_MESON_TAC[];
+   [DISJ1_TAC THEN ASM_SMT_TAC[];
     DISJ2_TAC THEN MAP_EVERY QEXISTS_TAC ["x"; "SUC m"] THEN
     ASM_REWRITE_TAC[ITER; SUB_SUC; LE_SUC]]);;
 
@@ -1483,7 +1483,7 @@ let mrec_FUNPOW_Ret_INR = prove
   SUBGOAL_THEN
    `!n p (s:(A)bstate) x.
       mrec h_prog (h_prog (p,s)) = ITER n Tau (itree_Ret x) ==> ?y. x = INR y`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC num_WF THEN X_GEN_TAC `n:num` THEN DISCH_TAC THEN
   GEN_TAC THEN QCASES_ON "p" THEN REPEAT GEN_TAC THEN
   REWRITE_TAC[mrec_prog_nonrec; mrec_If; mrec_ExtCall] THEN
@@ -1492,7 +1492,7 @@ let mrec_FUNPOW_Ret_INR = prove
   GVS_ASM([PITRAUX_Tau_FUNPOW_Ret; PITRAUX_bind_FUNPOW_Ret; o_THM;
            mrec_h_handle_call_ret_lemma; mrec_h_handle_deccall_ret_lemma] @
           all_case_eqs()) THEN
-  SIMP[] THEN ASM_MESON_TAC[ARITH_RULE `!a b. b <= SUC (a + b)`]);;
+  SIMP[] THEN ASM_SMT_TAC[ARITH_RULE `!a b. b <= SUC (a + b)`]);;
 
 let PITRAUX_mrec_Skip_loop_unfold = prove
  (`!t:(A)bstate.
@@ -1511,13 +1511,13 @@ let mrec_Skip_loop_spin = prove
                                           t:(A)bstate))) \\/
            (?t. x = Tau (mrec h_prog (h_prog (While (panLang_Const (word 1))
                                                    panLang_Skip,t:(A)bstate)))))" THEN
-  REWRITE_TAC[] THEN CONJ_TAC THENL [MESON_TAC[]; ALL_TAC] THEN
+  REWRITE_TAC[] THEN CONJ_TAC THENL [SMT_TAC[]; ALL_TAC] THEN
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   TRY(FIRST_X_ASSUM(fun th ->
         if fst(dest_const(fst(strip_comb(rhs(concl th))))) = "mrec"
         then ASSUME_TAC(ONCE_REWRITE_RULE[PITRAUX_mrec_Skip_loop_unfold] th)
         else failwith "unfold")) THEN
-  FS[] THEN REWRITE_TAC[GSYM spin] THEN MESON_TAC[]);;
+  FS[] THEN REWRITE_TAC[GSYM spin] THEN SMT_TAC[]);;
 
 (* HOL4: Skip_loop_spin *)
 
@@ -1648,7 +1648,7 @@ let nondiv_eq_Ret = prove
     (X:((ffi_outcome+byte list)+((A)pan_result)option#(A)bstate,ev,
         (ffi_outcome+byte list)+((A)pan_result)option#(A)bstate)itree).
      ~pan_itreeSem_div fs X <=> ?n r. ltree fs X = ITER n Tau (itree_Ret r)`,
-  REWRITE_TAC[pan_itreeSem_div_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[pan_itreeSem_div_def] THEN SMT_TAC[]);;
 let _ = cake_add_simps [nondiv_eq_Ret];;
 
 let div_Tau = prove
@@ -1657,7 +1657,7 @@ let div_Tau = prove
         (ffi_outcome+byte list)+((A)pan_result)option#(A)bstate)itree).
      pan_itreeSem_div fs (Tau u) <=> pan_itreeSem_div fs u`,
   REWRITE_TAC[pan_itreeSem_div_def; ltree_simps; PITRAUX_Tau_FUNPOW_Ret] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 let _ = cake_add_simps [div_Tau];;
 
 let div_Ret = prove

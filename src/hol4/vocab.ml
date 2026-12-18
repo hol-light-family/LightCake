@@ -69,13 +69,13 @@ let ADMISSIBLE_OPTION_MAP = prove
         ==> admissible (<<) p s (\f x. OPTION_MAP (h f x) (o1 f x))`,
   REWRITE_TAC[admissible; FORALL_PAIR_THM] THEN REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `(o1:(A->B)->P->C option) g a = o1 f a` SUBST1_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   ASM_CASES_TAC `(o1:(A->B)->P->C option) f a = NONE` THEN
   ASM_REWRITE_TAC[OPTION_MAP_DEF] THEN
-  FIRST_X_ASSUM(MP_TAC o MATCH_MP (MESON[cases "option"]
+  FIRST_X_ASSUM(MP_TAC o MATCH_MP (SMT[cases "option"]
     `~(x:C option = NONE) ==> ?y. x = SOME y`)) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[OPTION_MAP_DEF; option_INJ] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let ADMISSIBLE_OPTION_BIND = prove
  (`!(<<) (p:(A->B)->P->bool) (s:P->A) (h:(A->B)->P->C->D option) o1.
@@ -85,13 +85,13 @@ let ADMISSIBLE_OPTION_BIND = prove
         ==> admissible (<<) p s (\f x. OPTION_BIND (o1 f x) (h f x))`,
   REWRITE_TAC[admissible; FORALL_PAIR_THM] THEN REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `(o1:(A->B)->P->C option) g a = o1 f a` SUBST1_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   ASM_CASES_TAC `(o1:(A->B)->P->C option) f a = NONE` THEN
   ASM_REWRITE_TAC[OPTION_BIND_DEF] THEN
-  FIRST_X_ASSUM(MP_TAC o MATCH_MP (MESON[cases "option"]
+  FIRST_X_ASSUM(MP_TAC o MATCH_MP (SMT[cases "option"]
     `~(x:C option = NONE) ==> ?y. x = SOME y`)) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[OPTION_BIND_DEF] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let ADMISSIBLE_OPTION_IGNORE_BIND = prove
  (`!(<<) (p:(A->B)->P->bool) (s:P->A) (m:(A->B)->P->D option) o1.
@@ -100,13 +100,13 @@ let ADMISSIBLE_OPTION_IGNORE_BIND = prove
         ==> admissible (<<) p s (\f x. OPTION_IGNORE_BIND (o1 f x) (m f x))`,
   REWRITE_TAC[admissible; OPTION_IGNORE_BIND_DEF] THEN REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `(o1:(A->B)->P->C option) g a = o1 f a` SUBST1_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   ASM_CASES_TAC `(o1:(A->B)->P->C option) f a = NONE` THEN
   ASM_REWRITE_TAC[OPTION_BIND_DEF] THEN
-  FIRST_X_ASSUM(MP_TAC o MATCH_MP (MESON[cases "option"]
+  FIRST_X_ASSUM(MP_TAC o MATCH_MP (SMT[cases "option"]
     `~(x:C option = NONE) ==> ?y. x = SOME y`)) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[OPTION_BIND_DEF] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 do_list (uncurry cake_register_admissible)
   ["OPTION_MAP",ADMISSIBLE_OPTION_MAP; "OPTION_BIND",ADMISSIBLE_OPTION_BIND;
@@ -265,16 +265,16 @@ let ADMISSIBLE_OPT_MMAP = prove
         ==> admissible (<<) p s (\f x. OPT_MMAP (h f x) (l f x))`,
   REWRITE_TAC[admissible; FORALL_PAIR_THM] THEN REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `(l:(A->B)->P->C list) g a = l f a` SUBST1_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `!y. MEM y ((l:(A->B)->P->C list) f a)
                     ==> (h:(A->B)->P->C->D option) f a y = h g a y`
-  MP_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  MP_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   SPEC_TAC(`(l:(A->B)->P->C list) f a`,`ll:C list`) THEN
   LIST_INDUCT_TAC THEN REWRITE_TAC[OPT_MMAP_DEF; MEM] THEN
   DISCH_TAC THEN
   FIRST_X_ASSUM(MP_TAC o check (is_imp o concl)) THEN
-  ANTS_TAC THENL [ASM_MESON_TAC[]; DISCH_THEN SUBST1_TAC] THEN
-  AP_THM_TAC THEN AP_TERM_TAC THEN ASM_MESON_TAC[]);;
+  ANTS_TAC THENL [ASM_SMT_TAC[]; DISCH_THEN SUBST1_TAC] THEN
+  AP_THM_TAC THEN AP_TERM_TAC THEN ASM_SMT_TAC[]);;
 
 cake_register_admissible "OPT_MMAP" ADMISSIBLE_OPT_MMAP;;
 

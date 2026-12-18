@@ -67,7 +67,7 @@ let CMPSYNPAUX_proves_eq_ok = prove
   FIRST_ASSUM(MP_TAC o MATCH_MP proves_term_ok) THEN
   REWRITE_TAC[FST; SND; ALL] THEN STRIP_TAC THEN
   SUBGOAL_THEN `is_std_sig (FST (thy:thy))` ASSUME_TAC THENL
-   [ASM_MESON_TAC[theory_ok_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[theory_ok_def]; ALL_TAC] THEN
   UNDISCH_TAC `hol_term_ok (FST (thy:thy)) (x === y)` THEN
   ASM_SIMP_TAC[term_ok_equation]);;
 
@@ -97,19 +97,19 @@ let CMPSYNPAUX_term_ok_Comb = prove
      hol_term_ok sig s /\ hol_term_ok sig t /\
      ?rty. typeof s = Fun (typeof t) rty`,
   REWRITE_TAC[hol_term_ok_def; WELLTYPED_CLAUSES] THEN
-  MESON_TAC[term_ok_welltyped]);;
+  SMT_TAC[term_ok_welltyped]);;
 
 (* an argument of an application replaced by one of the same type *)
 let CMPSYNPAUX_welltyped_arg = prove
  (`!f x y. welltyped (hol_Comb f x) /\ welltyped y /\ typeof y = typeof x
            ==> welltyped (hol_Comb f y)`,
-  REWRITE_TAC[WELLTYPED_CLAUSES] THEN MESON_TAC[]);;
+  REWRITE_TAC[WELLTYPED_CLAUSES] THEN SMT_TAC[]);;
 
 (* the function of an application replaced by one of the same type *)
 let CMPSYNPAUX_welltyped_fun = prove
  (`!f g x. welltyped (hol_Comb f x) /\ welltyped g /\ typeof g = typeof f
            ==> welltyped (hol_Comb g x)`,
-  REWRITE_TAC[WELLTYPED_CLAUSES] THEN MESON_TAC[]);;
+  REWRITE_TAC[WELLTYPED_CLAUSES] THEN SMT_TAC[]);;
 
 let CMPSYNPAUX_typeof_Comb_arg = prove
  (`!f x y. typeof (hol_Comb f y) = typeof (hol_Comb f x)`,
@@ -123,7 +123,7 @@ let CMPSYNPAUX_proves_Comb_ok = prove
          welltyped (hol_Comb f x)`,
   REPEAT GEN_TAC THEN
   DISCH_THEN(STRIP_ASSUME_TAC o MATCH_MP CMPSYNPAUX_proves_eq_ok) THEN
-  ASM_MESON_TAC[hol_term_ok_def]);;
+  ASM_SMT_TAC[hol_term_ok_def]);;
 
 let replaceL1 = prove
  (`!thy x y f r z.
@@ -139,10 +139,10 @@ let replaceL1 = prove
   MATCH_MP_TAC CMPSYNPAUX_cong_fun THEN ASM_REWRITE_TAC[] THEN
   SUBGOAL_THEN `welltyped (hol_Comb f y)` ASSUME_TAC THENL
    [MATCH_MP_TAC CMPSYNPAUX_welltyped_arg THEN EXISTS_TAC `x:hol_term` THEN
-    ASM_MESON_TAC[term_ok_welltyped; WELLTYPED_CLAUSES; hol_term_ok_def];
+    ASM_SMT_TAC[term_ok_welltyped; WELLTYPED_CLAUSES; hol_term_ok_def];
     ALL_TAC] THEN
   CONJ_TAC THENL
-   [MATCH_MP_TAC CMPSYNPAUX_cong_arg THEN ASM_MESON_TAC[sym_equation; hol_term_ok_def];
+   [MATCH_MP_TAC CMPSYNPAUX_cong_arg THEN ASM_SMT_TAC[sym_equation; hol_term_ok_def];
     MATCH_MP_TAC CMPSYNPAUX_welltyped_fun THEN
     EXISTS_TAC `hol_Comb f x` THEN ASM_REWRITE_TAC[CMPSYNPAUX_typeof_Comb_arg]]);;
 
@@ -158,7 +158,7 @@ let replaceL2 = prove
   MATCH_MP_TAC trans_equation_simple THEN
   EXISTS_TAC `hol_Comb f x` THEN ASM_REWRITE_TAC[] THEN
   MATCH_MP_TAC CMPSYNPAUX_cong_arg THEN
-  ASM_MESON_TAC[sym_equation; CMPSYNPAUX_welltyped_arg; term_ok_welltyped]);;
+  ASM_SMT_TAC[sym_equation; CMPSYNPAUX_welltyped_arg; term_ok_welltyped]);;
 
 let replaceL3 = prove
  (`!thy x y f s t z.
@@ -174,17 +174,17 @@ let replaceL3 = prove
   EXISTS_TAC `hol_Comb (hol_Comb (hol_Comb f x) s) t` THEN ASM_REWRITE_TAC[] THEN
   SUBGOAL_THEN `welltyped (hol_Comb f y)` ASSUME_TAC THENL
    [MATCH_MP_TAC CMPSYNPAUX_welltyped_arg THEN EXISTS_TAC `x:hol_term` THEN
-    ASM_MESON_TAC[term_ok_welltyped; WELLTYPED_CLAUSES];
+    ASM_SMT_TAC[term_ok_welltyped; WELLTYPED_CLAUSES];
     ALL_TAC] THEN
   SUBGOAL_THEN `welltyped (hol_Comb (hol_Comb f y) s)` ASSUME_TAC THENL
    [MATCH_MP_TAC CMPSYNPAUX_welltyped_fun THEN
     EXISTS_TAC `hol_Comb f x` THEN
     ASM_REWRITE_TAC[CMPSYNPAUX_typeof_Comb_arg] THEN
-    ASM_MESON_TAC[term_ok_welltyped; WELLTYPED_CLAUSES];
+    ASM_SMT_TAC[term_ok_welltyped; WELLTYPED_CLAUSES];
     ALL_TAC] THEN
   MATCH_MP_TAC CMPSYNPAUX_cong_fun THEN ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
    [MATCH_MP_TAC CMPSYNPAUX_cong_fun THEN ASM_REWRITE_TAC[] THEN
-    MATCH_MP_TAC CMPSYNPAUX_cong_arg THEN ASM_MESON_TAC[sym_equation];
+    MATCH_MP_TAC CMPSYNPAUX_cong_arg THEN ASM_SMT_TAC[sym_equation];
     MATCH_MP_TAC CMPSYNPAUX_welltyped_fun THEN
     EXISTS_TAC `hol_Comb (hol_Comb f x) s` THEN
     ASM_REWRITE_TAC[typeof_def]]);;
@@ -236,27 +236,27 @@ let DEDUCT_ANTISYM_simple = prove
 let CMPSYNPAUX_welltyped_Comb = prove
  (`!s t. welltyped (hol_Comb s t) <=>
          welltyped s /\ welltyped t /\ typeof s = Fun (typeof t) (codomain (typeof s))`,
-  REWRITE_TAC[WELLTYPED_CLAUSES] THEN MESON_TAC[codomain_def]);;
+  REWRITE_TAC[WELLTYPED_CLAUSES] THEN SMT_TAC[codomain_def]);;
 
 let CMPSYNPAUX_term_ok_Comb_alt = prove
  (`!sig s t. hol_term_ok sig (hol_Comb s t) <=>
              hol_term_ok sig s /\ hol_term_ok sig t /\
              typeof s = Fun (typeof t) (codomain (typeof s))`,
   REWRITE_TAC[hol_term_ok_def; CMPSYNPAUX_welltyped_Comb] THEN
-  MESON_TAC[term_ok_welltyped]);;
+  SMT_TAC[term_ok_welltyped]);;
 
 let CMPSYNPAUX_has_type = prove
  (`!t ty. t has_type ty <=> welltyped t /\ typeof t = ty`,
-  MESON_TAC[WELLTYPED; WELLTYPED_LEMMA]);;
+  SMT_TAC[WELLTYPED; WELLTYPED_LEMMA]);;
 
 let CMPSYNPAUX_term_ok_Abs_Var = prove
  (`!sig n ty t. hol_term_ok sig (hol_Abs (hol_Var n ty) t) <=>
                 type_ok (FST sig) ty /\ hol_term_ok sig t`,
-  REWRITE_TAC[hol_term_ok_def; injectivity "hol_term"] THEN MESON_TAC[]);;
+  REWRITE_TAC[hol_term_ok_def; injectivity "hol_term"] THEN SMT_TAC[]);;
 
 let CMPSYNPAUX_has_type_welltyped = prove
  (`!t ty. t has_type ty ==> welltyped t`,
-  MESON_TAC[welltyped_def]);;
+  SMT_TAC[welltyped_def]);;
 
 let CMPSYNPAUX_welltyped_equation = prove
  (`!s t. welltyped (s === t) <=> welltyped s /\ welltyped t /\ typeof s = typeof t`,
@@ -264,7 +264,7 @@ let CMPSYNPAUX_welltyped_equation = prove
 
 let CMPSYNPAUX_welltyped_Abs_Var = prove
  (`!n ty t. welltyped (hol_Abs (hol_Var n ty) t) <=> welltyped t`,
-  REWRITE_TAC[WELLTYPED_CLAUSES] THEN MESON_TAC[]);;
+  REWRITE_TAC[WELLTYPED_CLAUSES] THEN SMT_TAC[]);;
 
 let CMPSYNPAUX_typeof_equation = prove
  (`!s t. typeof (s === t) = Bool`,
@@ -340,7 +340,7 @@ let CMPSYNPAUX_proves_INST = prove
   UNDISCH_TAC `ALL (\(s',x,ty). s' has_type ty /\ hol_term_ok (FST (thy:thy)) s')
                    (ilist:(hol_term#mlstring#hol_type)list)` THEN
   REWRITE_TAC[GSYM ALL_MEM; FORALL_PROD; MEM_MAP; EXISTS_PROD; PAIR_EQ] THEN
-  REWRITE_TAC[PAIR_EQ; LEFT_IMP_EXISTS_THM] THEN MESON_TAC[]);;
+  REWRITE_TAC[PAIR_EQ; LEFT_IMP_EXISTS_THM] THEN SMT_TAC[]);;
 
 (* HOL4: rw [ok_def] \\ qpat_x_assum `ax` assume_tac                       *)
 (*   \\ dxrule_at_then (Pos (el 2)) (qspec_then ilist mp_tac) proves_INST  *)
@@ -515,12 +515,12 @@ let term_ok_NUMERAL = prove
  (`!thy N. numeral_thy_ok thy ==>
      (hol_term_ok (FST thy) (_NUMERAL N) <=>
       hol_term_ok (FST thy) N /\ N has_type Num)`,
-  REPEAT STRIP_TAC THEN CMPSYNPAUX_WT_TAC THEN MESON_TAC[term_ok_welltyped]);;
+  REPEAT STRIP_TAC THEN CMPSYNPAUX_WT_TAC THEN SMT_TAC[term_ok_welltyped]);;
 let _ = cake_add_simps [term_ok_NUMERAL];;
 
 let NUMERAL_has_type = prove
  (`!N. _NUMERAL N has_type Num <=> N has_type Num`,
-  GEN_TAC THEN CMPSYNPAUX_WT_TAC THEN MESON_TAC[]);;
+  GEN_TAC THEN CMPSYNPAUX_WT_TAC THEN SMT_TAC[]);;
 let _ = cake_add_simps [NUMERAL_has_type];;
 
 let has_type_0 = prove
@@ -532,12 +532,12 @@ let term_ok_SUC = prove
  (`!thy N. numeral_thy_ok thy ==>
      (hol_term_ok (FST thy) (_SUC N) <=>
       hol_term_ok (FST thy) N /\ N has_type Num)`,
-  REPEAT STRIP_TAC THEN CMPSYNPAUX_WT_TAC THEN MESON_TAC[term_ok_welltyped]);;
+  REPEAT STRIP_TAC THEN CMPSYNPAUX_WT_TAC THEN SMT_TAC[term_ok_welltyped]);;
 let _ = cake_add_simps [term_ok_SUC];;
 
 let SUC_has_type = prove
  (`!N. _SUC N has_type Num <=> N has_type Num`,
-  GEN_TAC THEN CMPSYNPAUX_WT_TAC THEN MESON_TAC[]);;
+  GEN_TAC THEN CMPSYNPAUX_WT_TAC THEN SMT_TAC[]);;
 let _ = cake_add_simps [SUC_has_type];;
 
 (* The numeral_thy_ok theorems with object variables replaced with meta   *)
@@ -669,27 +669,27 @@ let MOD_eqn = prove
 let COND_has_type = prove
  (`!p m n. _COND p m n has_type Num <=>
            p has_type Bool /\ m has_type Num /\ n has_type Num`,
-  REPEAT GEN_TAC THEN CMPSYNPAUX_WT_TAC THEN MESON_TAC[]);;
+  REPEAT GEN_TAC THEN CMPSYNPAUX_WT_TAC THEN SMT_TAC[]);;
 let _ = cake_add_simps [COND_has_type];;
 
 let LESS_has_type = prove
  (`!m n. _LESS m n has_type Bool <=> m has_type Num /\ n has_type Num`,
-  REPEAT GEN_TAC THEN CMPSYNPAUX_WT_TAC THEN MESON_TAC[]);;
+  REPEAT GEN_TAC THEN CMPSYNPAUX_WT_TAC THEN SMT_TAC[]);;
 let _ = cake_add_simps [LESS_has_type];;
 
 let SUB_has_type = prove
  (`!m n. _SUB m n has_type Num <=> m has_type Num /\ n has_type Num`,
-  REPEAT GEN_TAC THEN CMPSYNPAUX_WT_TAC THEN MESON_TAC[]);;
+  REPEAT GEN_TAC THEN CMPSYNPAUX_WT_TAC THEN SMT_TAC[]);;
 let _ = cake_add_simps [SUB_has_type];;
 
 let MOD_has_type = prove
  (`!m n. _MOD m n has_type Num <=> m has_type Num /\ n has_type Num`,
-  REPEAT GEN_TAC THEN CMPSYNPAUX_WT_TAC THEN MESON_TAC[]);;
+  REPEAT GEN_TAC THEN CMPSYNPAUX_WT_TAC THEN SMT_TAC[]);;
 let _ = cake_add_simps [MOD_has_type];;
 
 let DIV_has_type = prove
  (`!m n. _DIV m n has_type Num <=> m has_type Num /\ n has_type Num`,
-  REPEAT GEN_TAC THEN CMPSYNPAUX_WT_TAC THEN MESON_TAC[]);;
+  REPEAT GEN_TAC THEN CMPSYNPAUX_WT_TAC THEN SMT_TAC[]);;
 let _ = cake_add_simps [DIV_has_type];;
 
 let MOD_eqn1 = prove
@@ -755,7 +755,7 @@ let _ = cake_add_simps [num2term_has_type];;
 
 let num2term_welltyped = prove
  (`!n. welltyped (num2term n)`,
-  MESON_TAC[welltyped_def; num2term_has_type]);;
+  SMT_TAC[welltyped_def; num2term_has_type]);;
 let _ = cake_add_simps [num2term_welltyped];;
 
 CMPSYNPAUX_wt_thms := [num2term_typeof; num2term_welltyped; num2term_has_type];;
@@ -790,7 +790,7 @@ let _ = cake_add_simps [num2bit_has_type];;
 
 let num2bit_welltyped = prove
  (`!n. welltyped (num2bit n)`,
-  MESON_TAC[welltyped_def; num2bit_has_type]);;
+  SMT_TAC[welltyped_def; num2bit_has_type]);;
 let _ = cake_add_simps [num2bit_welltyped];;
 
 CMPSYNPAUX_wt_thms := !CMPSYNPAUX_wt_thms @
@@ -1687,7 +1687,7 @@ let compute_thy_ok_terms_ok = prove
      let numth = find (fun th -> concl th = `hol_term_ok (FST (thy:thy)) _CEXP_NUM_TM`) ths in
      (REPEAT CONJ_TAC THEN TRY (FIRST (map ACCEPT_TAC ths)) THEN
       MP_TAC numth THEN REWRITE_TAC[hol_term_ok_def; type_ok_def; ALL] THEN
-      MESON_TAC[]) g));;
+      SMT_TAC[]) g));;
 
 let compute_thy_ok_theory_ok = prove
  (`!thy. compute_thy_ok thy ==> theory_ok thy`,
@@ -1722,12 +1722,12 @@ let CMPSYNPAUX_bop2term_has_type = prove
  (`!bop t1 t2. bop2term bop t1 t2 has_type Cexp <=>
                t1 has_type Cexp /\ t2 has_type Cexp`,
   MATCH_MP_TAC compute_binop_INDUCT THEN REWRITE_TAC[bop2term_def] THEN
-  REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN CMPSYNPAUX_WT_TAC THEN MESON_TAC[]);;
+  REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN CMPSYNPAUX_WT_TAC THEN SMT_TAC[]);;
 
 let CMPSYNPAUX_uop2term_has_type = prove
  (`!uop t. uop2term uop t has_type Cexp <=> t has_type Cexp`,
   MATCH_MP_TAC uop_INDUCT THEN REWRITE_TAC[uop2term_def] THEN
-  REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN CMPSYNPAUX_WT_TAC THEN MESON_TAC[]);;
+  REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN CMPSYNPAUX_WT_TAC THEN SMT_TAC[]);;
 
 let CMPSYNPAUX_FOLDL_typeof = prove
  (`!cs tm (g:compute_exp->hol_term).
@@ -1754,13 +1754,13 @@ let CMPSYNPAUX_FOLDL_term_ok = prove
   LIST_INDUCT_TAC THEN REWRITE_TAC[FOLDL; MAP; LENGTH; app_type; MEM] THEN
   REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
   SUBGOAL_THEN `hol_term_ok sig ((g:compute_exp->hol_term) h) /\ g h has_type Cexp`
-    STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    STRIP_ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   REPEAT CONJ_TAC THENL
    [REWRITE_TAC[CMPSYNPAUX_term_ok_Comb_alt] THEN ASM_REWRITE_TAC[] THEN
     IMP_RES_TAC WELLTYPED_LEMMA THEN ASM_REWRITE_TAC[codomain_def];
     MATCH_MP_TAC (CONJUNCT1 (CONJUNCT2 (CONJUNCT2 has_type_rules))) THEN
     EXISTS_TAC `(Cexp)` THEN ASM_REWRITE_TAC[];
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 let cexp2term_typeof = prove
  (`!cv. typeof (cexp2term cv) = Cexp`,
@@ -1782,7 +1782,7 @@ let _ = cake_add_simps [cexp2term_has_type];;
 
 let cexp2term_welltyped = prove
  (`!cv. welltyped (cexp2term cv)`,
-  MESON_TAC[welltyped_def; cexp2term_has_type]);;
+  SMT_TAC[welltyped_def; cexp2term_has_type]);;
 let _ = cake_add_simps [cexp2term_welltyped];;
 
 CMPSYNPAUX_wt_thms := !CMPSYNPAUX_wt_thms @
@@ -1816,7 +1816,7 @@ let cexp2term_term_ok = prove
   REWRITE_TAC[cexp2term_def; cexp_consts_def; IN_UNION; NOT_IN_EMPTY] THEN
   REPEAT STRIP_TAC THEN
   REPEAT (FIRST_X_ASSUM (MP_TAC o check (is_imp o concl)) THEN
-          ANTS_TAC THENL [ASM_MESON_TAC[]; DISCH_TAC]) THEN
+          ANTS_TAC THENL [ASM_SMT_TAC[]; DISCH_TAC]) THEN
   TRY (CMPSYNPAUX_WT_TAC THEN NO_TAC) THENL
    [IRULE uop2term_term_ok THEN CMPSYNPAUX_WT_TAC;
     IRULE bop2term_term_ok THEN CMPSYNPAUX_WT_TAC;
@@ -1828,7 +1828,7 @@ let cexp2term_term_ok = prove
     FIRST_X_ASSUM(MP_TAC o SPEC `c:compute_exp` o check (is_forall o concl)) THEN
     ASM_REWRITE_TAC[] THEN DISCH_THEN MATCH_MP_TAC THEN REPEAT STRIP_TAC THEN
     FIRST_X_ASSUM MATCH_MP_TAC THEN
-    REWRITE_TAC[IN_UNIONS; IN_SET_OF_LIST; MEM_MAP] THEN ASM_MESON_TAC[]]);;
+    REWRITE_TAC[IN_UNIONS; IN_SET_OF_LIST; MEM_MAP] THEN ASM_SMT_TAC[]]);;
 
 let bool2term_term_ok = prove
  (`!thy b. bool_thy_ok thy ==> hol_term_ok (FST thy) (bool2term b)`,
@@ -1848,7 +1848,7 @@ let CMPSYNPAUX_cexp_value_cases = prove
        (?a b. q = compute_Pair a b /\ cexp_value a /\ cexp_value b)`,
   GEN_TAC THEN STRUCT_CASES_TAC (SPEC `q:compute_exp` (CONJUNCT1 (cases "compute_exp"))) THEN
   REWRITE_TAC[cexp_value_def; injectivity "compute_exp"; distinctness "compute_exp"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let CMPSYNPAUX_value_term_ok = prove
  (`!thy v. compute_thy_ok thy /\ cexp_value v ==> hol_term_ok (FST thy) (cexp2term v)`,
@@ -1875,7 +1875,7 @@ let CMPSYNPAUX_EQ_cexpterm = prove
         CMPSYNPAUX_EQN_TAC EQ_bool2term_num2bit];
       SUBGOAL_THEN `hol_term_ok (FST (thy:thy)) (cexp2term a) /\
                     hol_term_ok (FST thy) (cexp2term b)` STRIP_ASSUME_TAC THENL
-       [ASM_MESON_TAC[CMPSYNPAUX_value_term_ok]; ALL_TAC] THEN
+       [ASM_SMT_TAC[CMPSYNPAUX_value_term_ok]; ALL_TAC] THEN
       CMPSYNPAUX_EQN_TAC CEXP_EQ_eqn4];
     ALL_TAC] THEN
   (* Pair p q *)
@@ -1883,7 +1883,7 @@ let CMPSYNPAUX_EQ_cexpterm = prove
   STRIP_TAC THEN X_GEN_TAC `r:compute_exp` THEN STRIP_TAC THEN
   SUBGOAL_THEN `hol_term_ok (FST (thy:thy)) (cexp2term p) /\
                 hol_term_ok (FST thy) (cexp2term q)` STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[CMPSYNPAUX_value_term_ok]; ALL_TAC] THEN
+   [ASM_SMT_TAC[CMPSYNPAUX_value_term_ok]; ALL_TAC] THEN
   FIRST_X_ASSUM(DISJ_CASES_THEN STRIP_ASSUME_TAC o MATCH_MP CMPSYNPAUX_cexp_value_cases o
                 check (fun th -> concl th = `cexp_value r`)) THEN
   ASM_REWRITE_TAC[cexp2term_def; injectivity "compute_exp";
@@ -1891,7 +1891,7 @@ let CMPSYNPAUX_EQ_cexpterm = prove
    [CMPSYNPAUX_EQN_TAC CEXP_EQ_eqn5; ALL_TAC] THEN
   SUBGOAL_THEN `hol_term_ok (FST (thy:thy)) (cexp2term a) /\
                 hol_term_ok (FST thy) (cexp2term b)` STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[CMPSYNPAUX_value_term_ok]; ALL_TAC] THEN
+   [ASM_SMT_TAC[CMPSYNPAUX_value_term_ok]; ALL_TAC] THEN
   CMPSYNPAUX_TRANS_TAC CEXP_EQ_eqn2 THEN
   MATCH_MP_TAC replaceL3 THEN EXISTS_TAC `bool2term ((p:compute_exp) = a)` THEN CONJ_TAC THENL
    [MATCH_MP_TAC sym_equation THEN

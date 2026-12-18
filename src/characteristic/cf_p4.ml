@@ -69,7 +69,7 @@ let CF2BAUX_sound_step = prove
           | cf_Div io -> F)
      ==> cf_sound p e (\env. cf_local (R env))`,
   REPEAT STRIP_TAC THEN MATCH_MP_TAC sound_local THEN REWRITE_TAC[cf_sound_def] THEN
-  REPEAT STRIP_TAC THEN MATCH_MP_TAC CF2BAUX_htriple_valid_step THEN ASM_MESON_TAC[]);;
+  REPEAT STRIP_TAC THEN MATCH_MP_TAC CF2BAUX_htriple_valid_step THEN ASM_SMT_TAC[]);;
 
 (* helpers: expressions with the same runs have the same Hoare triples      *)
 let CF2BAUX_sound_cong = prove
@@ -293,7 +293,7 @@ let CF2BAUX_seq_Div = prove
       ASM_REWRITE_TAC[];
       FIRST_X_ASSUM SUBST_ALL_TAC THEN
       USE_THEN "C" (fun th -> FIRST_ASSUM(SUBST1_TAC o MATCH_MP th)) THEN
-      MESON_TAC[]];
+      SMT_TAC[]];
     ALL_TAC] THEN
   MATCH_MP_TAC(ISPECL [`IMAGE (\ck. llist_fromList (ffi_state_io_events (state_ffi
                       (FST ((K:(FFI)state->(FFI)state#(v list,v)result)
@@ -310,17 +310,17 @@ let CF2BAUX_seq_Div = prove
   USE_THEN "init" (STRIP_ASSUME_TAC o SPEC `k:num`) THENL
    [FIRST_X_ASSUM SUBST_ALL_TAC THEN FIRST_X_ASSUM SUBST_ALL_TAC THEN
     USE_THEN "B" (fun th -> FIRST_ASSUM(SUBST1_TAC o MATCH_MP th)) THEN
-    MESON_TAC[GEN_ALL LPREFIX_REFL];
+    SMT_TAC[GEN_ALL LPREFIX_REFL];
     FIRST_X_ASSUM SUBST_ALL_TAC THEN
     USE_THEN "C" (fun th -> FIRST_ASSUM(SUBST1_TAC o MATCH_MP th)) THEN
     EXISTS_TAC `llist_fromList (ffi_state_io_events (state_ffi
                   (FST ((K:(FFI)state->(FFI)state#(v list,v)result)
                          (state_clock_fupd (combin_K 0) st')))))` THEN
-    CONJ_TAC THENL [MESON_TAC[]; ALL_TAC] THEN
+    CONJ_TAC THENL [SMT_TAC[]; ALL_TAC] THEN
     REWRITE_TAC[LPREFIX_fromList_fromList] THEN
     MATCH_MP_TAC cf_isPREFIX_TRANS THEN
     EXISTS_TAC `ffi_state_io_events (state_ffi (st':(FFI)state))` THEN CONJ_TAC THENL
-     [ASM_MESON_TAC[io_events_mono_def];
+     [ASM_SMT_TAC[io_events_mono_def];
       USE_THEN "mono" (MP_TAC o SPEC `state_clock_fupd (combin_K 0) (st':(FFI)state)`) THEN
       REWRITE_TAC[io_events_mono_def] THEN SIMP[]]]);;
 
@@ -473,7 +473,7 @@ let CF2BAUX_sound_Let = prove
        `(Q':res->hprop) (cf_Val a)`; `Q:res->hprop`] o REWRITE_RULE[cf_sound_def]) THEN
     ASM_REWRITE_TAC[htriple_valid_def] THEN
     DISCH_THEN(MP_TAC o SPECL [`st1:(FFI)state`; `h_f:heap`; `h_k UNION h_g:heap`]) THEN
-    ANTS_TAC THENL [ASM_MESON_TAC[SPLIT_of_SPLIT3_2u3]; ALL_TAC] THEN
+    ANTS_TAC THENL [ASM_SMT_TAC[SPLIT_of_SPLIT3_2u3]; ALL_TAC] THEN
     ANTS_TAC THENL [ASM_REWRITE_TAC[]; ALL_TAC] THEN
     DISCH_THEN(X_CHOOSE_THEN `r2:res` (X_CHOOSE_THEN `h_f2:heap` (X_CHOOSE_THEN `h_g2:heap`
       (X_CHOOSE_THEN `heap2:heap` STRIP_ASSUME_TAC)))) THEN
@@ -558,7 +558,7 @@ let CF2BAUX_sound_Handle = prove
     ANTS_TAC THENL
      [REWRITE_TAC[GSYM ALL_MEM] THEN BETA_TAC THEN ASM_REWRITE_TAC[]; ALL_TAC] THEN
     ANTS_TAC THENL [ASM_REWRITE_TAC[]; ALL_TAC] THEN
-    ANTS_TAC THENL [ASM_MESON_TAC[SPLIT_of_SPLIT3_2u3]; ALL_TAC] THEN
+    ANTS_TAC THENL [ASM_SMT_TAC[SPLIT_of_SPLIT3_2u3]; ALL_TAC] THEN
     ANTS_TAC THENL [ASM_REWRITE_TAC[]; ALL_TAC] THEN
     DISCH_THEN(X_CHOOSE_THEN `r2:res` (X_CHOOSE_THEN `h_f2:heap` (X_CHOOSE_THEN `h_g2:heap`
       (X_CHOOSE_THEN `heap2:heap` STRIP_ASSUME_TAC)))) THEN
@@ -775,10 +775,10 @@ let CF2BAUX_STAR_REF = prove
   REWRITE_TAC[STAR_def; SEP_EXISTS_THM; set_sep_one_def] THEN
   REPEAT GEN_TAC THEN EQ_TAC THENL
    [STRIP_TAC THEN FIRST_X_ASSUM SUBST_ALL_TAC THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[CF2BAUX_SPLIT_SING]) THEN ASM_MESON_TAC[];
+    RULE_ASSUM_TAC(REWRITE_RULE[CF2BAUX_SPLIT_SING]) THEN ASM_SMT_TAC[];
     STRIP_TAC THEN
     MAP_EVERY EXISTS_TAC [`(h:heap) DELETE cf_Mem l (Refv x)`; `{cf_Mem l (Refv x)}`] THEN
-    ASM_REWRITE_TAC[CF2BAUX_SPLIT_SING] THEN ASM_MESON_TAC[]]);;
+    ASM_REWRITE_TAC[CF2BAUX_SPLIT_SING] THEN ASM_SMT_TAC[]]);;
 
 let CF2BAUX_STAR_ARRAY = prove
  (`!(P:hprop) a vs (h:heap).
@@ -790,10 +790,10 @@ let CF2BAUX_STAR_ARRAY = prove
   REWRITE_TAC[STAR_def; SEP_EXISTS_THM; set_sep_one_def] THEN
   REPEAT GEN_TAC THEN EQ_TAC THENL
    [STRIP_TAC THEN FIRST_X_ASSUM SUBST_ALL_TAC THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[CF2BAUX_SPLIT_SING]) THEN ASM_MESON_TAC[];
+    RULE_ASSUM_TAC(REWRITE_RULE[CF2BAUX_SPLIT_SING]) THEN ASM_SMT_TAC[];
     STRIP_TAC THEN
     MAP_EVERY EXISTS_TAC [`(h:heap) DELETE cf_Mem l (Varray vs)`; `{cf_Mem l (Varray vs)}`] THEN
-    ASM_REWRITE_TAC[CF2BAUX_SPLIT_SING] THEN ASM_MESON_TAC[]]);;
+    ASM_REWRITE_TAC[CF2BAUX_SPLIT_SING] THEN ASM_SMT_TAC[]]);;
 
 let CF2BAUX_store_IN = prove
  (`!(p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list)) (st:(FFI)state)
@@ -832,7 +832,7 @@ let CF2BAUX_DELETE_update = prove
     MATCH_MP_TAC CF2BAUX_Mem_IN_st2heap_unique THEN
     MAP_EVERY EXISTS_TAC [`p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list)`;
                           `st:(FFI)state`; `l:num`] THEN
-    ASM_MESON_TAC[CF2BAUX_Mem_IN_st2heap];
+    ASM_SMT_TAC[CF2BAUX_Mem_IN_st2heap];
     SET_TAC[]]);;
 
 let CF2BAUX_SPLIT_update = prove
@@ -854,7 +854,7 @@ let CF2BAUX_SPLIT_update = prove
      [MATCH_MP_TAC CF2BAUX_Mem_IN_st2heap_unique THEN
       MAP_EVERY EXISTS_TAC [`p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list)`;
                             `st:(FFI)state`; `l:num`] THEN
-      ASM_MESON_TAC[CF2BAUX_Mem_IN_st2heap];
+      ASM_SMT_TAC[CF2BAUX_Mem_IN_st2heap];
       RULE_ASSUM_TAC(REWRITE_RULE[SPLIT_def]) THEN ASM SET_TAC[]];
     ALL_TAC] THEN
   REWRITE_TAC[st2heap_def] THEN SIMP[] THEN
@@ -901,7 +901,7 @@ let CF2BAUX_store_at_tac loc x =
   SUBGOAL_THEN (subst [x,`x:v store_v`; loc,`l:num`]
     `l < LENGTH (state_refs (st:(FFI)state)) /\ EL l (state_refs st) = x /\
      store_lookup l (state_refs st) = SOME (x:v store_v)`) STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[CF2BAUX_store_IN; IN_DELETE]; ALL_TAC];;
+   [ASM_SMT_TAC[CF2BAUX_store_IN; IN_DELETE]; ALL_TAC];;
 
 let CF2BAUX_store_tac x = CF2BAUX_store_at_tac `l:num` x;;
 
@@ -1216,7 +1216,7 @@ let CF2BAUX_sound_copyaw8str = prove
   QPAT_X_ASSUM "app_copyaw8str _ _ _ _ _"
     (STRIP_ASSUME_TAC o REWRITE_RULE[app_copyaw8str_def; SEP_IMP_def]) THEN
   SUBGOAL_THEN `((HF:hprop) STAR cf_W8ARRAY s ws) h_i` ASSUME_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   FIRST_ASSUM(X_CHOOSE_THEN `ls:num` (CONJUNCTS_THEN2 SUBST_ALL_TAC STRIP_ASSUME_TAC) o
     REWRITE_RULE[CF2BAUX_STAR_W8ARRAY]) THEN
   CF2BAUX_store_at_tac `ls:num` `W8array ws:v store_v` THEN
@@ -1227,7 +1227,7 @@ let CF2BAUX_sound_copyaw8str = prove
    [REWRITE_TAC[do_app_def] THEN CAKE_REWRITE_TAC[] THEN ASM_REWRITE_TAC[] THEN
     CAKE_REWRITE_TAC[] THEN ASM_SIMP_TAC[CF2BAUX_copy_array_NONE] THEN
     CAKE_REWRITE_TAC[ws_to_chars_def; o_DEF];
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 (* helpers: the byte and character conversions of CopyStrAw8 *)
 let CF2BAUX_chars_to_ws = prove
@@ -1330,7 +1330,7 @@ let CF2BAUX_dest_opapp_SOME = prove
              ?pxs. dest_opapp f0 = SOME (f,pxs) /\ xs = APPEND pxs [x])`,
   REPEAT GEN_TAC THEN REWRITE_TAC[dest_opapp_def] THEN REPEAT TOP_CASE_TAC THEN
   REWRITE_TAC[CONS_11; NOT_CONS_NIL; option_DISTINCT; option_INJ; PAIR_EQ] THEN
-  ASM_MESON_TAC[option_DISTINCT; option_INJ; PAIR_EQ]);;
+  ASM_SMT_TAC[option_DISTINCT; option_INJ; PAIR_EQ]);;
 
 let CF2BAUX_evaluate_Opapp = prove
  (CASE_TERM `!(st:(FFI)state) env es vs.
@@ -1419,7 +1419,7 @@ let CF2BAUX_tick = prove
     ALL_TAC] THEN
   CONJ_TAC THENL
    [REPEAT GEN_TAC THEN USE_THEN "K" (fun th -> REWRITE_TAC[th]) THEN COND_CASES_TAC THENL
-     [REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[]; ALL_TAC] THEN
+     [REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[]; ALL_TAC] THEN
     STRIP_TAC THEN ASM_REWRITE_TAC[with_clock_clock; ADD_EQ_0] THEN
     REMOVE_THEN "add" (MP_TAC o SPECL [`dec_clock (s:(FFI)state)`; `s2:(FFI)state`;
       `r:(v list,v)result`; `extra:num`]) THEN
@@ -1432,7 +1432,7 @@ let CF2BAUX_tick = prove
   CONJ_TAC THENL
    [X_GEN_TAC `ck:num` THEN ASM_CASES_TAC `ck = 0` THENL
      [USE_THEN "K" (fun th -> REWRITE_TAC[th]) THEN ASM_REWRITE_TAC[with_clock_clock] THEN
-      MESON_TAC[];
+      SMT_TAC[];
       SUBGOAL_THEN `ck = (ck - 1) + 1` SUBST1_TAC THENL
        [UNDISCH_TAC `~(ck = 0)` THEN ARITH_TAC; ASM_REWRITE_TAC[]]];
     ALL_TAC] THEN
@@ -1449,7 +1449,7 @@ let CF2BAUX_tick = prove
   ASM_CASES_TAC `k = 0` THENL
    [EXISTS_TAC `llist_fromList (ffi_state_io_events (state_ffi (FST
        ((R:(FFI)state->(FFI)state#(v list,v)result) (state_clock_fupd (combin_K 0) st)))))` THEN
-    CONJ_TAC THENL [MESON_TAC[]; ALL_TAC] THEN
+    CONJ_TAC THENL [SMT_TAC[]; ALL_TAC] THEN
     USE_THEN "K" (fun th -> REWRITE_TAC[th]) THEN
     ASM_REWRITE_TAC[with_clock_clock; LPREFIX_fromList_fromList] THEN
     USE_THEN "mono" (MP_TAC o SPEC `state_clock_fupd (combin_K 0) (st:(FFI)state)`) THEN
@@ -1463,7 +1463,7 @@ let CF2BAUX_tick = prove
     ALL_TAC] THEN
   EXISTS_TAC `llist_fromList (ffi_state_io_events (state_ffi (FST
        ((R:(FFI)state->(FFI)state#(v list,v)result) (state_clock_fupd (combin_K (k - 1)) st)))))` THEN
-  REWRITE_TAC[LPREFIX_REFL] THEN MESON_TAC[]);;
+  REWRITE_TAC[LPREFIX_REFL] THEN SMT_TAC[]);;
 
 let CF2BAUX_evaluate_to_heap_tick = prove
  (`!(st:(FFI)state) env e env' e'
@@ -1497,7 +1497,7 @@ let CF2BAUX_dest_opapp_App = prove
  (`!e f xs. dest_opapp e = SOME (f,xs) ==> ?args. e = App Opapp args`,
   GEN_TAC THEN QCASES_ON "e" THEN REWRITE_TAC[dest_opapp_def; option_DISTINCT] THEN
   RENAME1 "App opr l" THEN QCASES_ON "opr" THEN REWRITE_TAC[dest_opapp_def; option_DISTINCT] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let CF2BAUX_evaluate_to_heap_Opapp1 = prove
  (`!(st:(FFI)state) env f x fv xv env' e
@@ -1614,7 +1614,7 @@ let CF2BAUX_opapp_htriple = prove
       SUBGOAL_THEN `~(xvs:v list = [])` ASSUME_TAC THENL
        [FIRST_ASSUM(MP_TAC o MATCH_MP exp2v_list_LENGTH o
           check (fun th -> rand(lhs(concl th)) = `pxs:exp list`)) THEN
-        ASM_MESON_TAC[LENGTH_EQ_NIL];
+        ASM_SMT_TAC[LENGTH_EQ_NIL];
         ALL_TAC] THEN
       SUBGOAL_THEN `htriple_valid (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list))
          (App Opapp args0) env H
@@ -1645,7 +1645,7 @@ let CF2BAUX_opapp_htriple = prove
       QPAT_X_ASSUM "cfApp_app_basic _ _ _ _ _" (MP_TAC o
         SPECL [`h_f:heap`; `h_k UNION h_g:heap`; `st1:(FFI)state`] o
         REWRITE_RULE[cfApp_app_basic_def]) THEN
-      ANTS_TAC THENL [ASM_MESON_TAC[SPLIT_of_SPLIT3_2u3]; ALL_TAC] THEN
+      ANTS_TAC THENL [ASM_SMT_TAC[SPLIT_of_SPLIT3_2u3]; ALL_TAC] THEN
       ANTS_TAC THENL [ASM_REWRITE_TAC[]; ALL_TAC] THEN
       DISCH_THEN(X_CHOOSE_THEN `env':v sem_env` (X_CHOOSE_THEN `e0:exp` (X_CHOOSE_THEN `r2:res`
         (X_CHOOSE_THEN `h_f2:heap` (X_CHOOSE_THEN `h_g2:heap` (X_CHOOSE_THEN `heap2:heap`
@@ -1709,8 +1709,8 @@ let cf_sound = prove
   FIRST [MATCH_ACCEPT_TAC CF2BAUX_sound_Lit; MATCH_ACCEPT_TAC CF2BAUX_sound_Con;
          MATCH_ACCEPT_TAC CF2BAUX_sound_Var; MATCH_ACCEPT_TAC CF2BAUX_sound_Raise;
          REWRITE_TAC[cf_bottom_def; sound_local_false] THEN NO_TAC;
-         MATCH_MP_TAC CF2BAUX_sound_Let_Fun THEN ASM_MESON_TAC[];
-         MATCH_MP_TAC CF2BAUX_sound_Let THEN ASM_MESON_TAC[];
+         MATCH_MP_TAC CF2BAUX_sound_Let_Fun THEN ASM_SMT_TAC[];
+         MATCH_MP_TAC CF2BAUX_sound_Let THEN ASM_SMT_TAC[];
          MATCH_MP_TAC CF2BAUX_sound_Letrec THEN ASM_REWRITE_TAC[];
          MATCH_MP_TAC CF2BAUX_sound_Log THEN ASM_REWRITE_TAC[];
          MATCH_MP_TAC CF2BAUX_sound_If THEN ASM_REWRITE_TAC[];

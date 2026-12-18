@@ -668,7 +668,7 @@ let bvl_to_bvi_compile_exps_SING = prove
   REPEAT STRIP_TAC THEN
   FIRST_X_ASSUM(MP_TAC o MATCH_MP bvl_to_bvi_compile_exps_LENGTH) THEN
   CASES_ON `c:bvi_exp list` THEN REWRITE_TAC[LENGTH; NOT_SUC; SUC_INJ] THEN
-  REWRITE_TAC[LENGTH_EQ_NIL; CONS_11] THEN MESON_TAC[]);;
+  REWRITE_TAC[LENGTH_EQ_NIL; CONS_11] THEN SMT_TAC[]);;
 
 let bvl_to_bvi_compile_single_def = cake_def
   `bvl_to_bvi_compile_single n (name,arg_count,exp) =

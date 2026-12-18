@@ -86,7 +86,7 @@ let strip_sxcons_ind = prove
   GEN_TAC THEN STRIP_TAC THEN MATCH_MP_TAC simpleSexp_sexp_INDUCT THEN
   REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
   ASM_REWRITE_TAC[simpleSexp_sexp_11; simpleSexp_sexp_distinct] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4: strip_sxcons_thm *)
 
@@ -134,7 +134,7 @@ let sxMEM_sizelt = prove
     ASM_REWRITE_TAC[] THEN ARITH_TAC;
     GEN_TAC THEN COND_CASES_TAC THEN
     REWRITE_TAC[option_DISTINCT; option_INJ] THEN
-    MESON_TAC[MEM]]);;
+    SMT_TAC[MEM]]);;
 
 let dstrip_sexp_def = cake_def
   `(dstrip_sexp (SX_CONS sym args) =

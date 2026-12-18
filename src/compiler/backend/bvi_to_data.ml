@@ -63,7 +63,7 @@ let op_requires_names_eqn = prove
   GEN_TAC THEN EVERY_CASE_TAC THEN
   REWRITE_TAC[op_requires_names_def; distinctness "clos_op"; injectivity "clos_op";
               distinctness "mem_op"; injectivity "mem_op"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4: op_requires_names_pmatch (the same statement in this port) *)
 
@@ -391,7 +391,7 @@ let bvi_to_data_compile_LENGTH = prove
 let compile_SING_IMP = prove
  (`bvi_to_data_compile n env tail live [x] = (c,vs,new_var) ==> ?t. vs = [t]`,
   DISCH_THEN (MP_TAC o MATCH_MP bvi_to_data_compile_LENGTH) THEN
-  REWRITE_TAC[LENGTH; LENGTH_EQ_CONS; LENGTH_EQ_NIL] THEN MESON_TAC[]);;
+  REWRITE_TAC[LENGTH; LENGTH_EQ_CONS; LENGTH_EQ_NIL] THEN SMT_TAC[]);;
 
 (* combine dataLang optimisations *)
 

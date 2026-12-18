@@ -72,7 +72,7 @@ let REFS_PRED_FRAME_imp = prove
      REFS_PRED_FRAME ro H (refs1,s1) (refs2,s2) ==> REFS_PRED H refs2 s2`,
   REWRITE_TAC[FORALL_PAIR_THM; REFS_PRED_def; REFS_PRED_FRAME_def] THEN
   REPEAT STRIP_TAC THEN FIRST_X_ASSUM(MP_TAC o SPEC `cf_GC`) THEN
-  REWRITE_TAC[GSYM STAR_ASSOC; GC_STAR_GC] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[GSYM STAR_ASSOC; GC_STAR_GC] THEN ASM_SMT_TAC[]);;
 
 let REFS_PRED_FRAME_trans = prove
  (`REFS_PRED_FRAME ro H ((refs1:A),(s1:(FFI)state)) (refs2,s2) ==>
@@ -80,7 +80,7 @@ let REFS_PRED_FRAME_trans = prove
    REFS_PRED_FRAME ro H (refs1,s1) (refs3,s3)`,
   QCASES_ON "H" THEN REWRITE_TAC[REFS_PRED_FRAME_def] THEN
   REPEAT STRIP_TAC THENL
-   [RES_TAC THEN ASM_REWRITE_TAC[] THEN SIMP[] THEN MESON_TAC[];
+   [RES_TAC THEN ASM_REWRITE_TAC[] THEN SIMP[] THEN SMT_TAC[];
     ASM_REWRITE_TAC[];
     ASM_REWRITE_TAC[];
     FIRST_X_ASSUM(MP_TAC o SPEC `F' STAR cf_GC`) THEN
@@ -107,7 +107,7 @@ let REFS_PRED_FRAME_same = prove
 let store2heap_aux_Mem = prove
  (`!s n x. x IN (store2heap_aux n s) ==> ?n' v. x = cf_Mem n' v`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[store2heap_aux_def; NOT_IN_EMPTY; IN_INSERT] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let store2heap_aux_IN_LENGTH = prove
  (`!s r x n. cf_Mem r x IN (store2heap_aux n s) ==> r < n + LENGTH s`,
@@ -155,13 +155,13 @@ let store2heap_aux_SPLIT = prove
 let store2heap_DISJOINT = prove
  (`DISJOINT (store2heap s1) (store2heap_aux (LENGTH s1) s2)`,
   REWRITE_TAC[store2heap_def] THEN
-  MESON_TAC[store2heap_aux_DISJOINT; ADD_CLAUSES]);;
+  SMT_TAC[store2heap_aux_DISJOINT; ADD_CLAUSES]);;
 
 let store2heap_SPLIT = prove
  (`!s1 s2. SPLIT (store2heap (APPEND s1 s2))
                  (store2heap s1, store2heap_aux (LENGTH s1) s2)`,
   REWRITE_TAC[store2heap_def] THEN
-  MESON_TAC[store2heap_aux_SPLIT; ADD_CLAUSES]);;
+  SMT_TAC[store2heap_aux_SPLIT; ADD_CLAUSES]);;
 
 let SPLIT_DECOMPOSWAP = prove
  (`SPLIT (s1:A->bool) (s2,s3) ==> SPLIT s2 (u,v) ==> SPLIT s1 (u,v UNION s3)`,
@@ -179,7 +179,7 @@ let st2heap_SPLIT_FFI = prove
      SPLIT (store2heap (state_refs st) UNION ffi2heap f (state_ffi st))
            (store2heap (state_refs st), ffi2heap f (state_ffi st))`,
   REWRITE_TAC[SPLIT_def; IN_DISJOINT; store2heap_def] THEN
-  MESON_TAC[store2heap_aux_Mem; Mem_NOT_IN_ffi2heap]);;
+  SMT_TAC[store2heap_aux_Mem; Mem_NOT_IN_ffi2heap]);;
 
 let SPLIT3_swap12 = prove
  (`!h h1 h2 h3:A->bool. SPLIT3 h (h1,h2,h3) <=> SPLIT3 h (h2,h1,h3)`,
@@ -187,7 +187,7 @@ let SPLIT3_swap12 = prove
 
 let SPLIT_of_SPLIT3_1u3 = prove
  (`!h h1 h2 h3:A->bool. SPLIT3 h (h1,h2,h3) ==> SPLIT h (h2,h1 UNION h3)`,
-  MESON_TAC[SPLIT3_swap12; SPLIT_of_SPLIT3_2u3]);;
+  SMT_TAC[SPLIT3_swap12; SPLIT_of_SPLIT3_2u3]);;
 
 let SPLIT2_SPLIT3 = prove
  (`SPLIT (s1:A->bool) (s2,t3) /\ SPLIT s2 (t1,t2) ==> SPLIT3 s1 (t1,t2,t3)`,
@@ -199,7 +199,7 @@ let SPLIT_SYM = prove
 
 let MON1AUX_ffi2heap_DISJOINT = prove
  (`!p (s:(FFI)ffi_state) n l. DISJOINT (ffi2heap p s) (store2heap_aux n l)`,
-  REWRITE_TAC[IN_DISJOINT] THEN MESON_TAC[store2heap_aux_Mem; Mem_NOT_IN_ffi2heap]);;
+  REWRITE_TAC[IN_DISJOINT] THEN SMT_TAC[store2heap_aux_Mem; Mem_NOT_IN_ffi2heap]);;
 
 let STATE_APPEND_JUNK = prove
  (`!H p (s:(FFI)state) refs junk.
@@ -233,7 +233,7 @@ let REFS_PRED_qappend = prove
  (`!H (refs:A) (s:(FFI)state).
      REFS_PRED H refs s ==>
      !junk. REFS_PRED H refs (state_refs_fupd (combin_K (APPEND (state_refs s) junk)) s)`,
-  MESON_TAC[REFS_PRED_append]);;
+  SMT_TAC[REFS_PRED_append]);;
 
 let REFS_PRED_FRAME_append = prove
  (`!H (refs:A) (s:(FFI)state).
@@ -241,7 +241,7 @@ let REFS_PRED_FRAME_append = prove
        (refs,state_refs_fupd (combin_K (APPEND (state_refs s) junk)) s)`,
   REWRITE_TAC[FORALL_PAIR_THM; REFS_PRED_FRAME_def] THEN REPEAT STRIP_TAC THEN
   SIMP[] THENL
-   [MESON_TAC[];
+   [SMT_TAC[];
     MATCH_MP_TAC STATE_APPEND_JUNK THEN ASM_REWRITE_TAC[with_same_refs]]);;
 
 (* Proof of STORE_EXTRACT_FROM_HPROP:                                        *)
@@ -264,14 +264,14 @@ let st2heap_REF_MEM = prove
    cf_Mem l (Refv xv) IN store2heap (state_refs s)`,
   REWRITE_TAC[cf_REF_def; SEP_CLAUSES; SEP_EXISTS_THM] THEN
   REWRITE_TAC[GSYM STAR_ASSOC; cf_HCOND_EXTRACT] THEN
-  SIMP[] THEN MESON_TAC[st2heap_CELL_MEM]);;
+  SIMP[] THEN SMT_TAC[st2heap_CELL_MEM]);;
 
 let st2heap_ARRAY_MEM = prove
  (`(cf_ARRAY (Loc T l) av STAR H) (st2heap p (s:(FFI)state)) ==>
    cf_Mem l (Varray av) IN store2heap (state_refs s)`,
   REWRITE_TAC[cf_ARRAY_def; SEP_CLAUSES; SEP_EXISTS_THM] THEN
   REWRITE_TAC[GSYM STAR_ASSOC; cf_HCOND_EXTRACT] THEN
-  SIMP[] THEN MESON_TAC[st2heap_CELL_MEM]);;
+  SIMP[] THEN SMT_TAC[st2heap_CELL_MEM]);;
 
 let store2heap_aux_LOC_MEM = prove
  (`!l rv H n s. (cf_cell l rv STAR H) (store2heap_aux n s) ==>
@@ -284,17 +284,17 @@ let store2heap_LOC_MEM = prove
 
 let isPREFIX_TAKE = prove
  (`!l (s:A list). TAKE l s <<= s`,
-  MESON_TAC[IS_PREFIX_APPEND; TAKE_DROP]);;
+  SMT_TAC[IS_PREFIX_APPEND; TAKE_DROP]);;
 
 let isPREFIX_APPEND_EQ = prove
  (`!a1 a2 (b1:A list) b2.
      LENGTH a1 = LENGTH a2 ==>
      (APPEND a1 b1 <<= APPEND a2 b2 <=> a2 = a1 /\ b1 <<= b2)`,
   LIST_INDUCT_TAC THENL
-   [MESON_TAC[LENGTH_NIL_SYM; APPEND];
+   [SMT_TAC[LENGTH_NIL_SYM; APPEND];
     GEN_TAC THEN QCASES_ON "a2" THEN
     ASM_REWRITE_TAC[LENGTH; NOT_SUC; SUC_INJ; APPEND; isPREFIX_THM; CONS_11] THEN
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 let STATE_DECOMPOS_FROM_HPROP = prove
  (`!l rv H p (s:(FFI)state).
@@ -316,7 +316,7 @@ let STATE_DECOMPOS_FROM_HPROP_REF = prove
      ?ps. APPEND ps [Refv xv] <<= state_refs s /\ LENGTH ps = l`,
   REWRITE_TAC[cf_REF_def; SEP_CLAUSES; SEP_EXISTS_THM] THEN
   REWRITE_TAC[GSYM STAR_ASSOC; cf_HCOND_EXTRACT] THEN SIMP[] THEN
-  MESON_TAC[STATE_DECOMPOS_FROM_HPROP]);;
+  SMT_TAC[STATE_DECOMPOS_FROM_HPROP]);;
 
 let STATE_DECOMPOS_FROM_HPROP_ARRAY = prove
  (`!l av H p (s:(FFI)state).
@@ -324,7 +324,7 @@ let STATE_DECOMPOS_FROM_HPROP_ARRAY = prove
      ?ps. APPEND ps [Varray av] <<= state_refs s /\ LENGTH ps = l`,
   REWRITE_TAC[cf_ARRAY_def; SEP_CLAUSES; SEP_EXISTS_THM] THEN
   REWRITE_TAC[GSYM STAR_ASSOC; cf_HCOND_EXTRACT] THEN SIMP[] THEN
-  MESON_TAC[STATE_DECOMPOS_FROM_HPROP]);;
+  SMT_TAC[STATE_DECOMPOS_FROM_HPROP]);;
 
 let STATE_EXTRACT_FROM_HPROP = prove
  (`!l rv H p (s:(FFI)state).
@@ -341,7 +341,7 @@ let STATE_EXTRACT_FROM_HPROP_REF = prove
      !junk. EL l (APPEND (state_refs s) junk) = Refv xv`,
   REWRITE_TAC[cf_REF_def; SEP_CLAUSES; SEP_EXISTS_THM] THEN
   REWRITE_TAC[GSYM STAR_ASSOC; cf_HCOND_EXTRACT] THEN SIMP[] THEN
-  MESON_TAC[STATE_EXTRACT_FROM_HPROP]);;
+  SMT_TAC[STATE_EXTRACT_FROM_HPROP]);;
 
 let STATE_EXTRACT_FROM_HPROP_ARRAY = prove
  (`!l av H p (s:(FFI)state).
@@ -349,11 +349,11 @@ let STATE_EXTRACT_FROM_HPROP_ARRAY = prove
      !junk. EL l (APPEND (state_refs s) junk) = Varray av`,
   REWRITE_TAC[cf_ARRAY_def; SEP_CLAUSES; SEP_EXISTS_THM] THEN
   REWRITE_TAC[GSYM STAR_ASSOC; cf_HCOND_EXTRACT] THEN SIMP[] THEN
-  MESON_TAC[STATE_EXTRACT_FROM_HPROP]);;
+  SMT_TAC[STATE_EXTRACT_FROM_HPROP]);;
 
 let MON1AUX_NOT_IN_store2heap = prove
  (`!s0 x. ~(cf_Mem (LENGTH s0) x IN store2heap s0)`,
-  MESON_TAC[store2heap_IN_LENGTH; LT_REFL]);;
+  SMT_TAC[store2heap_IN_LENGTH; LT_REFL]);;
 
 let MON1AUX_NOT_IN_store2heap_aux = prove
  (`!n s x. ~(cf_Mem n x IN store2heap_aux (n + 1) s)`,
@@ -445,7 +445,7 @@ let STATE_UPDATE_HPROP_CELL = prove
   SUBGOAL_THEN `?s0 s1. state_refs (s:(FFI)state) = APPEND (APPEND s0 [rv]) s1 /\
                         LENGTH s0 = l` STRIP_ASSUME_TAC THENL
    [FIRST_ASSUM(MP_TAC o MATCH_MP STATE_DECOMPOS_FROM_HPROP) THEN
-    REWRITE_TAC[IS_PREFIX_APPEND] THEN MESON_TAC[];
+    REWRITE_TAC[IS_PREFIX_APPEND] THEN SMT_TAC[];
     ALL_TAC] THEN
   FIRST_X_ASSUM(SUBST_ALL_TAC o SYM) THEN
   SUBGOAL_THEN `st2heap p (s:(FFI)state) =
@@ -504,7 +504,7 @@ let RARRAY_HPROP_SAT_EQ = prove
 let ml_monad_translatorBase_GC_ABSORB_L = prove
  (`!A B s. (A STAR B STAR cf_GC) s ==> (A STAR cf_GC) s`,
   REWRITE_TAC[GSYM STAR_ASSOC] THEN REWRITE_TAC[STAR_def] THEN
-  MESON_TAC[SAT_GC]);;
+  SMT_TAC[SAT_GC]);;
 
 let st2heap_SPLIT = prove
  (`SPLIT (st2heap ffi (state_refs_fupd (combin_K (APPEND (state_refs s) junk)) (s:(FFI)state)))
@@ -514,7 +514,7 @@ let st2heap_SPLIT = prove
 
 let MON1AUX_STAR_I = prove
  (`!p q (s:A->bool) u v. SPLIT s (u,v) /\ p u /\ q v ==> (p STAR q) s`,
-  REWRITE_TAC[STAR_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[STAR_def] THEN SMT_TAC[]);;
 
 let REFS_PRED_FRAME_remove_junk = prove
  (`REFS_PRED_FRAME ro H (n_st,state_refs_fupd (combin_K (APPEND (state_refs s1) junk)) s1)

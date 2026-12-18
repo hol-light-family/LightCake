@@ -497,7 +497,7 @@ let pattern_exh_pmatch_list_LENGTH = prove
                 LENGTH ps = LENGTH vs`,
   GEN_TAC THEN LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN
   REWRITE_TAC(LENGTH :: SUC_INJ :: IL1AUX_PE_SIMPS) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4: pmatch_list_append *)
 
@@ -531,13 +531,13 @@ let pmatch_list_anys = prove
 let MEM_ctor_nub = prove
  (`!l (x:A). MEM x (ctor_nub l) <=> MEM x l`,
   LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[ctor_nub_def; MEM] THEN
-  GEN_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[MEM] THEN ASM_MESON_TAC[]);;
+  GEN_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[MEM] THEN ASM_SMT_TAC[]);;
 
 let MEM_ctor_keep = prove
  (`!xs (ys:A list) x. MEM x (ctor_keep xs ys) <=> MEM x xs /\ MEM x ys`,
   LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[ctor_keep_def; MEM] THEN
   REPEAT GEN_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[MEM] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let MEM_tag_ctors = prove
  (`!sibs t a. MEM (TagC t a) (tag_ctors sibs) <=> MEM (t,a) sibs`,
@@ -550,25 +550,25 @@ let MEM_spec_mats = prove
 
 let MEM_add_head = prove
  (`!yss (x:A) ys. MEM ys (add_head x yss) <=> ?zs. MEM zs yss /\ ys = CONS x zs`,
-  LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[add_head_def; MEM] THEN MESON_TAC[]);;
+  LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[add_head_def; MEM] THEN SMT_TAC[]);;
 
 let MEM_mk_prods = prove
  (`!xs (yss:(A list) list) zs.
      MEM zs (mk_prods xs yss) <=> ?x ys. MEM x xs /\ MEM ys yss /\ zs = CONS x ys`,
   LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[mk_prods_def; MEM; MEM_APPEND; MEM_add_head] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let MEM_mk_refs = prove
  (`!ps q. MEM q (mk_refs ps) <=> ?p. MEM p ps /\ q = pattern_semantics_Ref p`,
-  LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[mk_refs_def; MEM] THEN MESON_TAC[]);;
+  LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[mk_refs_def; MEM] THEN SMT_TAC[]);;
 
 let MEM_mk_conses = prove
  (`!pss t q. MEM q (mk_conses t pss) <=> ?ps. MEM ps pss /\ q = pattern_semantics_Cons t ps`,
-  LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[mk_conses_def; MEM] THEN MESON_TAC[]);;
+  LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[mk_conses_def; MEM] THEN SMT_TAC[]);;
 
 let MEM_mk_rows = prove
  (`!ps r. MEM r (mk_rows ps) <=> ?p. MEM p ps /\ r = [p]`,
-  LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[mk_rows_def; MEM] THEN MESON_TAC[]);;
+  LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[mk_rows_def; MEM] THEN SMT_TAC[]);;
 
 (* Expanding Or-patterns.  An expanded pattern never type-fails where the  *)
 (* original does not, and if an expanded pattern matches then so does the   *)
@@ -649,7 +649,7 @@ let dest_val_eq_SOME = prove
      (?r w. v = pattern_semantics_RefPtr r /\ FLOOKUP refs r = SOME w /\
             as = [w] /\ c = RefC)`,
   REPEAT GEN_TAC THEN QCASES_ON "v" THEN FS[dest_val_def] THEN REPEAT IL1AUX_SPLIT_TAC THEN
-  FS[dest_val_def] THEN TRY CASE_TAC THEN FS[] THEN MESON_TAC[]);;
+  FS[dest_val_def] THEN TRY CASE_TAC THEN FS[] THEN SMT_TAC[]);;
 
 let LENGTH_dest_val = prove
  (`!refs v c as. dest_val refs v = SOME (c,as) ==> LENGTH as = ctor_arity c`,
@@ -712,8 +712,8 @@ let spec_mat_MEM = prove
          pattern_semantics_pmatch_list refs row (APPEND as vs) =
          pattern_semantics_pmatch_list refs r (CONS v vs)`,
   LIST_INDUCT_TAC THEN FS[spec_mat_def; MEM_APPEND] THEN RW[] THENL
-   [DRULE_ALL spec_row_thm THEN MESON_TAC[MEM];
-    RES_TAC THEN ASM_MESON_TAC[MEM]]);;
+   [DRULE_ALL spec_row_thm THEN SMT_TAC[MEM];
+    RES_TAC THEN ASM_SMT_TAC[MEM]]);;
 
 let default_row_thm = prove
  (`!r row refs v vs.
@@ -729,8 +729,8 @@ let default_mat_MEM = prove
          pattern_semantics_pmatch_list refs row vs =
          pattern_semantics_pmatch_list refs r (CONS v vs)`,
   LIST_INDUCT_TAC THEN FS[default_mat_def; MEM_APPEND] THEN RW[] THENL
-   [DRULE default_row_thm THEN MESON_TAC[MEM];
-    RES_TAC THEN ASM_MESON_TAC[MEM]]);;
+   [DRULE default_row_thm THEN SMT_TAC[MEM];
+    RES_TAC THEN ASM_SMT_TAC[MEM]]);;
 
 (* Soundness of the matrix algorithm: "ok" (no row type-fails) is          *)
 (* inherited by the sub-matrices, and "hit" (some row succeeds) is          *)
@@ -769,7 +769,7 @@ let exh_matrix_thm = prove
       RES_TAC THEN FS[];
       FS[GSYM EX_MEM] THEN RW[] THEN DRULE default_mat_MEM THEN
       DISCH_THEN (QSPECL_THEN ["refs"; "v"; "vs'"] STRIP_ASSUME_TAC) THEN GVS[] THEN
-      ASM_MESON_TAC[]];
+      ASM_SMT_TAC[]];
     (* the column's constructors are known, so the value has one of them:  *)
     (* work in the matrix specialised for it                                *)
     SUBGOAL_THEN `ALL (\r. ~(pattern_semantics_pmatch_list refs r (CONS v vs') =
@@ -781,7 +781,7 @@ let exh_matrix_thm = prove
      [FS[MEM_spec_mats; GSYM ALL_MEM] THEN RW[] THEN DRULE_ALL spec_mat_MEM THEN
       DISCH_THEN (QSPEC_THEN "vs'" STRIP_ASSUME_TAC) THEN GVS[] THEN RES_TAC THEN FS[];
       FS[GSYM EX_MEM] THEN RW[] THEN DRULE_ALL spec_mat_MEM THEN
-      DISCH_THEN (QSPEC_THEN "vs'" STRIP_ASSUME_TAC) THEN GVS[] THEN ASM_MESON_TAC[]]]);;
+      DISCH_THEN (QSPEC_THEN "vs'" STRIP_ASSUME_TAC) THEN GVS[] THEN ASM_SMT_TAC[]]]);;
 
 (* From the matrix back to match. *)
 

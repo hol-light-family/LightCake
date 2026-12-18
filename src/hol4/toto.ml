@@ -46,7 +46,7 @@ let TO_of_LinearOrder = new_definition
 
 let trichotomous_ALT = prove
  (`!R:A->A->bool. trichotomous R <=> !x y. ~R x y /\ ~R y x ==> x = y`,
-  REWRITE_TAC[trichotomous_DEF] THEN MESON_TAC[]);;
+  REWRITE_TAC[trichotomous_DEF] THEN SMT_TAC[]);;
 
 (* HOL4 LinearOrder r, i.e. Order r /\ trichotomous r, written out *)
 
@@ -58,7 +58,7 @@ let TotOrd_TO_of_LO = prove
               TotOrd; TO_of_LinearOrder] THEN
   GEN_TAC THEN STRIP_TAC THEN REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN
   REPEAT COND_CASES_TAC THEN ASM_REWRITE_TAC[distinctness "ordering"] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* Utility theorem for equality of pairs: *)
 
@@ -145,10 +145,10 @@ let lexTO_thm = prove
               SPLIT_PAIRS] THEN
   SUBGOAL_THEN `FST (x:A#B) = FST (y:A#B) <=>
                 (R:A->A->ordering) (FST x) (FST y) = EQUAL` SUBST1_TAC THENL
-   [ASM_MESON_TAC[TO_equal_eq]; ALL_TAC] THEN
+   [ASM_SMT_TAC[TO_equal_eq]; ALL_TAC] THEN
   SUBGOAL_THEN `SND (x:A#B) = SND (y:A#B) <=>
                 (V:B->B->ordering) (SND x) (SND y) = EQUAL` SUBST1_TAC THENL
-   [ASM_MESON_TAC[TO_equal_eq]; ALL_TAC] THEN
+   [ASM_SMT_TAC[TO_equal_eq]; ALL_TAC] THEN
   MP_TAC(ISPEC `(R:A->A->ordering) (FST (x:A#B)) (FST (y:A#B))`
                ordering_nchotomy) THEN
   MP_TAC(ISPEC `(V:B->B->ordering) (SND (x:A#B)) (SND (y:A#B))`
@@ -176,7 +176,7 @@ let TO_lexTO = prove
   REWRITE_TAC[TotOrd; FORALL_PAIR_THM; PAIR_EQ; FST; SND; ordering_case_eq;
               distinctness "ordering"] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* num, lists, images.                                                       *)
@@ -201,7 +201,7 @@ let imageOrd = new_definition
 
 let TO_injection = prove
  (`!cp:C->C->ordering. TotOrd cp ==> !f:D->C. ONE_ONE f ==> TotOrd (imageOrd f cp)`,
-  REWRITE_TAC[TotOrd; imageOrd; ONE_ONE] THEN MESON_TAC[]);;
+  REWRITE_TAC[TotOrd; imageOrd; ONE_ONE] THEN SMT_TAC[]);;
 
 let StrongLinearOrder_of_TO_TO_of_LinearOrder = prove
  (`!R:A->A->bool.
@@ -235,16 +235,16 @@ let Strong_Strong_of_TO = prove
   REWRITE_TAC[StrongLinearOrder; StrongOrder; irreflexive_DEF; transitive_DEF;
               trichotomous_DEF; LCMPAUX_StrongLinearOrder_of_TO_LESS] THEN
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THENL
-   [ASM_MESON_TAC[distinctness "ordering"];
-    ASM_MESON_TAC[];
+   [ASM_SMT_TAC[distinctness "ordering"];
+    ASM_SMT_TAC[];
     MP_TAC(ISPEC `(c:A->A->ordering) a b` ordering_nchotomy) THEN
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 let TotOrd_TO_of_Strong = prove
  (`!r:A->A->bool. StrongLinearOrder r ==> TotOrd (TO_of_LinearOrder r)`,
   GEN_TAC THEN REWRITE_TAC[StrongLinearOrder; StrongOrder] THEN STRIP_TAC THEN
   MATCH_MP_TAC TotOrd_TO_of_LO THEN ASM_REWRITE_TAC[antisymmetric_DEF] THEN
-  ASM_MESON_TAC[irreflexive_DEF; transitive_DEF]);;
+  ASM_SMT_TAC[irreflexive_DEF; transitive_DEF]);;
 
 let TO_of_less_rel = prove
  (`!r:A->A->bool.
@@ -260,7 +260,7 @@ let TO_of_greater_ler = prove
   REWRITE_TAC[StrongLinearOrder; StrongOrder; irreflexive_DEF; transitive_DEF;
               trichotomous_DEF; TO_of_LinearOrder] THEN
   REPEAT STRIP_TAC THEN REPEAT COND_CASES_TAC THEN
-  ASM_REWRITE_TAC[distinctness "ordering"] THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[distinctness "ordering"] THEN ASM_SMT_TAC[]);;
 
 let StrongOrder_ALT = prove
  (`!Z:A->A->bool. StrongOrder Z <=> irreflexive Z /\ transitive Z`,
@@ -273,7 +273,7 @@ let SLO_LEX = prove
   REWRITE_TAC[StrongLinearOrder; StrongOrder; irreflexive_DEF; transitive_DEF;
               trichotomous_DEF; FORALL_PAIR_THM; LEX_THM; PAIR_EQ] THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let StrongLinearOrder_LESS = prove
  (`StrongLinearOrder ((<):num->num->bool)`,
@@ -291,7 +291,7 @@ let SLO_listorder = prove
     LIST_INDUCT_TAC THEN MAP_EVERY X_GEN_TAC [`y:A list`; `z:A list`] THEN
     STRUCT_CASES_TAC(ISPEC `y:A list` list_CASES) THEN
     STRUCT_CASES_TAC(ISPEC `z:A list` list_CASES) THEN
-    ASM_REWRITE_TAC[listorder] THEN ASM_MESON_TAC[];
+    ASM_REWRITE_TAC[listorder] THEN ASM_SMT_TAC[];
     LIST_INDUCT_TAC THEN X_GEN_TAC `y:A list` THEN
     STRUCT_CASES_TAC(ISPEC `y:A list` list_CASES) THEN
-    ASM_REWRITE_TAC[listorder; NOT_CONS_NIL; CONS_11] THEN ASM_MESON_TAC[]]);;
+    ASM_REWRITE_TAC[listorder; NOT_CONS_NIL; CONS_11] THEN ASM_SMT_TAC[]]);;

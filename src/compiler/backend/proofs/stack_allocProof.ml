@@ -116,7 +116,7 @@ let STALLOCAUX_ALLOC_CASES_TAC : tactic = fun (asl,w as g) ->
 (* assumptions of the partial collection)                                    *)
 let STALLOCAUX_ERROR_TAC : tactic = fun (asl,w as g) ->
   let is_err t = try fst(dest_const t) = "stack_Error" with Failure _ -> false in
-  MESON_TAC (filter (fun th -> can (find_term is_err) (concl th)) (map snd asl)) g;;
+  SMT_TAC (filter (fun th -> can (find_term is_err) (concl th)) (map snd asl)) g;;
 
 (* HOL4 line 4592 *)
 let alloc_correct_lemma_Generational = prove
@@ -434,7 +434,7 @@ let alloc_correct_lemma_Generational = prove
          [pax;i;pa;ib;pb;pbx;old;m;dm], [i1;pa1;ib1;pb1;m1;_] ->
            SUBGOAL_THEN (mk_iff(mk_eq(tt,`word 0:A word`),mk_conj(mk_eq(pbx,pb),mk_eq(pax,pa))))
              ASSUME_TAC THENL
-            [REWRITE_TAC[WORD_OR_EQ_0; WORD_SUB_EQ_0] THEN MESON_TAC[]; ALL_TAC] THEN
+            [REWRITE_TAC[WORD_OR_EQ_0; WORD_SUB_EQ_0] THEN SMT_TAC[]; ALL_TAC] THEN
            MP_TAC(ISPECL [`conf:data_to_word_config`; k; pax; i; pa; ib; pb; pbx; old; m; dm;
                           i1; pa1; ib1; pb1; m1; tt; `T`; s0] word_gen_gc_move_loop_code_thm)
        | _ -> failwith "args") g) THEN
@@ -525,7 +525,7 @@ let alloc_correct_lemma_Generational = prove
          [pax;i;pa;ib;pb;pbx;old;m;dm], [i1;pa1;ib1;pb1;m1;_] ->
            SUBGOAL_THEN (mk_iff(mk_eq(tt,`word 0:A word`),mk_conj(mk_eq(pbx,pb),mk_eq(pax,pa))))
              ASSUME_TAC THENL
-            [REWRITE_TAC[WORD_OR_EQ_0; WORD_SUB_EQ_0] THEN MESON_TAC[]; ALL_TAC] THEN
+            [REWRITE_TAC[WORD_OR_EQ_0; WORD_SUB_EQ_0] THEN SMT_TAC[]; ALL_TAC] THEN
            MP_TAC(ISPECL [`conf:data_to_word_config`; k; pax; i; pa; ib; pb; pbx; old; m; dm;
                           i1; pa1; ib1; pb1; m1; tt; `T`; s0] word_gen_gc_move_loop_code_thm)
        | _ -> failwith "args") g) THEN
@@ -579,7 +579,7 @@ let filter_bitmap_map_bitmap_IMP = prove
   REWRITE_TAC[filter_bitmap_def; option_DISTINCT] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   REMOVE_THEN "ih" (fun ih -> GVS[map_bitmap_def; APPEND; option_case_eq; pair_case_eq] THEN
                               ASSUME_TAC ih) THEN
-  FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]);;
+  FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 4998 *)
 let enc_dec_stack = prove
@@ -645,13 +645,13 @@ let alloc_correct_lemma_None = prove
     REWRITE_TAC[stackSem_alloc_def; stack_gc_def; stack_set_store_def] THEN
     CONV_TAC (stallocaux_norm []) THEN
     COND_CASES_TAC THENL
-     [CAKE_REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+     [CAKE_REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN ASM_SMT_TAC[]; ALL_TAC] THEN
     ASM_REWRITE_TAC[word_gc_fun_def; LET_DEF; LET_END_DEF] THEN CAKE_REWRITE_TAC[] THEN
     STALLOCAUX_OPT_CASES_TAC `stack_enc_stack (stack_state_bitmaps (s:(A,C,FFI)stack_state))
                 (DROP (stack_state_stack_space s) (stack_state_stack s))` ["wl"] THEN
-    CAKE_REWRITE_TAC[PAIR_EQ] THENL [STRIP_TAC THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+    CAKE_REWRITE_TAC[PAIR_EQ] THENL [STRIP_TAC THEN ASM_SMT_TAC[]; ALL_TAC] THEN
     COND_CASES_TAC THENL
-     [ALL_TAC; CAKE_REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN ASM_MESON_TAC[]] THEN
+     [ALL_TAC; CAKE_REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN ASM_SMT_TAC[]] THEN
     POP_ASSUM(MP_TAC o REWRITE_RULE[]) THEN
     REWRITE_TAC[word_gc_fun_assum_def; FDOM_FUPDATE; INSERT_SUBSET; IN_INSERT;
                 FAPPLY_FUPDATE_THM; distinctness "store_name"] THEN
@@ -661,7 +661,7 @@ let alloc_correct_lemma_None = prove
     REWRITE_TAC[theWord_def] THEN CAKE_REWRITE_TAC[] THEN
     STALLOCAUX_OPT_CASES_TAC `stack_dec_stack (stack_state_bitmaps (s:(A,C,FFI)stack_state)) wl
                 (DROP (stack_state_stack_space s) (stack_state_stack s))` ["stk"] THEN
-    CAKE_REWRITE_TAC[PAIR_EQ] THENL [STRIP_TAC THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+    CAKE_REWRITE_TAC[PAIR_EQ] THENL [STRIP_TAC THEN ASM_SMT_TAC[]; ALL_TAC] THEN
     FIRST_ASSUM(fun th1 -> FIRST_ASSUM(fun th2 ->
       MP_TAC (MATCH_MP enc_dec_stack (CONJ th1 th2)))) THEN
     DISCH_THEN(SUBST_ALL_TAC o SYM) THEN
@@ -795,12 +795,12 @@ let find_code_IMP_lookup = prove
      ?k. lookup k s = SOME x /\ stack_find_code dest regs = (lookup k:(B)spt->B option)`,
   GEN_TAC THEN STRUCT_CASES_TAC (ISPEC `dest:num+num` (cases "sum")) THEN
   REWRITE_TAC[stack_find_code_def; FUN_EQ_THM] THEN REPEAT GEN_TAC THENL
-   [MESON_TAC[]; ALL_TAC] THEN
+   [SMT_TAC[]; ALL_TAC] THEN
   STALLOCAUX_OPT_CASES_TAC `FLOOKUP (regs:(num,(A)word_loc)fmap) a` ["v"] THEN
   CAKE_REWRITE_TAC[option_DISTINCT] THEN
   STRUCT_CASES_TAC(ISPEC `v:(A)word_loc` (cases "word_loc")) THEN
   CAKE_REWRITE_TAC[option_DISTINCT] THEN
-  COND_CASES_TAC THEN CAKE_REWRITE_TAC[option_DISTINCT] THEN MESON_TAC[]);;
+  COND_CASES_TAC THEN CAKE_REWRITE_TAC[option_DISTINCT] THEN SMT_TAC[]);;
 
 (* HOL4 line 5146 *)
 let alloc_length_stack = prove
@@ -862,7 +862,7 @@ let find_code_regs_SUBMAP = prove
   STALLOCAUX_OPT_CASES_TAC `FLOOKUP (r1:(num,(A)word_loc)fmap) a` ["v"] THEN
   CAKE_REWRITE_TAC[option_DISTINCT] THEN DISCH_TAC THEN
   SUBGOAL_THEN `FLOOKUP (r2:(num,(A)word_loc)fmap) a = SOME v` (fun th -> REWRITE_TAC[th]) THENL
-   [ASM_MESON_TAC[FLOOKUP_SUBMAP]; CAKE_REWRITE_TAC[] THEN ASM_REWRITE_TAC[]]);;
+   [ASM_SMT_TAC[FLOOKUP_SUBMAP]; CAKE_REWRITE_TAC[] THEN ASM_REWRITE_TAC[]]);;
 
 (* for each split comp n m x = (q,m') in the assumptions: get_labels x is   *)
 (* a subset of get_labels q, from the induction hypotheses (by MESON)       *)
@@ -907,7 +907,7 @@ let ALOOKUP_prog_comp = prove
   LIST_INDUCT_TAC THEN REWRITE_TAC[ALOOKUP_DEF; MAP; option_DISTINCT; FORALL_PAIR_THM] THEN
   REPEAT GEN_TAC THEN
   SUBGOAL_THEN `?n:num p:(A)stack_prog. h = (n,p)` (CHOOSE_THEN (CHOOSE_THEN SUBST_ALL_TAC)) THENL
-   [MESON_TAC[PAIR]; ALL_TAC] THEN
+   [SMT_TAC[PAIR]; ALL_TAC] THEN
   REWRITE_TAC[stack_alloc_prog_comp_def; FST; SND] THEN
   COND_CASES_TAC THEN ASM_REWRITE_TAC[option_INJ] THEN
   DISCH_THEN SUBST_ALL_TAC THEN REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
@@ -922,13 +922,13 @@ let loc_check_compile = prove
     REWRITE_TAC[stack_alloc_compile_def; ALOOKUP_APPEND; stack_alloc_stubs_def; ALOOKUP_DEF] THEN
     STRIP_TAC THENL
      [DISJ1_TAC THEN ASM_REWRITE_TAC[] THEN COND_CASES_TAC THEN REWRITE_TAC[option_CASE] THENL
-       [MESON_TAC[]; ALL_TAC] THEN
+       [SMT_TAC[]; ALL_TAC] THEN
       EXISTS_TAC `FST (stack_alloc_comp l1 (next_lab (v:(A)stack_prog) 2) v)` THEN
       MATCH_MP_TAC ALOOKUP_prog_comp THEN ASM_REWRITE_TAC[ALOOKUP_toAList];
       DISJ2_TAC THEN MAP_EVERY EXISTS_TAC
         [`n:num`; `FST (stack_alloc_comp n (next_lab (e:(A)stack_prog) 2) e)`] THEN
       SUBGOAL_THEN `~(gc_stub_location = n)` (fun th -> REWRITE_TAC[th; option_CASE]) THENL
-       [ASM_MESON_TAC[]; ALL_TAC] THEN
+       [ASM_SMT_TAC[]; ALL_TAC] THEN
       CONJ_TAC THENL
        [MATCH_MP_TAC ALOOKUP_prog_comp THEN ASM_REWRITE_TAC[ALOOKUP_toAList];
         ASM_MESON_TAC[stack_allocProof_get_labels_comp; SUBSET]]]));;
@@ -936,7 +936,7 @@ let loc_check_compile = prove
 (* HOL4 line 5206 *)
 let SUBMAP_DOMSUB_both = prove
  (`!(f:(A,B)fmap) g c. f SUBMAP g ==> f \\ c SUBMAP g \\ c`,
-  REWRITE_TAC[GSYM SUBMAP_DOMSUB_gen] THEN MESON_TAC[SUBMAP_TRANS; SUBMAP_DOMSUB]);;
+  REWRITE_TAC[GSYM SUBMAP_DOMSUB_gen] THEN SMT_TAC[SUBMAP_TRANS; SUBMAP_DOMSUB]);;
 
 (* HOL4 line 5214 *)
 let SUBMAP_FUPDATE_both = prove
@@ -1004,7 +1004,7 @@ let STALLOCAUX_rx_word_exp_big = prove
        (stack_state_code_fupd (combin_K (cf (stack_state_code s))) s)))))))) e = SOME w`,
   REPEAT GEN_TAC THEN
   DISCH_THEN(MP_TAC o SPEC `ext:(num,(A)word_loc)fmap` o MATCH_MP STALLOCAUX_rx_word_exp) THEN
-  MATCH_MP_TAC(MESON[] `(a:(A word)option) = b ==> a = SOME (w:A word) ==> b = SOME w`) THEN
+  MATCH_MP_TAC(SMT[] `(a:(A word)option) = b ==> a = SOME (w:A word) ==> b = SOME w`) THEN
   CONV_TAC SYM_CONV THEN MATCH_MP_TAC STACKPROPSAUX_word_exp_frame THEN
   CONV_TAC (stallocaux_norm []));;
 let STALLOCAUX_rx_get_var_big = prove
@@ -1271,7 +1271,7 @@ let STALLOCAUX_word_exp_sub = prove
   FIRST_X_ASSUM(MP_TAC o SPEC `stack_state_regs (t:(A,C,FFI)stack_state)` o
                 MATCH_MP STALLOCAUX_rx_word_exp) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[SUBMAP_FUNION_ABSORPTION]) THEN ASM_REWRITE_TAC[] THEN
-  MATCH_MP_TAC(MESON[] `(a:(A word)option) = b ==> a = SOME (w:A word) ==> b = SOME w`) THEN
+  MATCH_MP_TAC(SMT[] `(a:(A word)option) = b ==> a = SOME (w:A word) ==> b = SOME w`) THEN
   MATCH_MP_TAC STACKPROPSAUX_word_exp_frame THEN CONV_TAC (stallocaux_norm []) THEN
   ASM_REWRITE_TAC[]);;
 
@@ -1394,7 +1394,7 @@ let STALLOCAUX_CC_BUFFER_TAC : tactic = fun (asl,w as g) ->
 
 let STALLOCAUX_SUBMAP_DOMSUB_L = prove
  (`!(f:(A,B)fmap) g k. f SUBMAP g ==> f \\ k SUBMAP g`,
-  MESON_TAC[SUBMAP_TRANS; SUBMAP_DOMSUB]);;
+  SMT_TAC[SUBMAP_TRANS; SUBMAP_DOMSUB]);;
 
 let STALLOCAUX_SUBMAP_TAC : tactic =
   REPEAT (FIRST [MATCH_ACCEPT_TAC SUBMAP_REFL; MATCH_ACCEPT_TAC SUBMAP_FEMPTY;
@@ -1437,7 +1437,7 @@ let STALLOCAUX_ASM_NORM_TAC : tactic = fun (asl,w as g) ->
 let STALLOCAUX_SUBMAP_FL_TAC : tactic =
   REWRITE_TAC[SUBMAP_FLOOKUP_EQN; FLOOKUP_UPDATE; DOMSUB_FLOOKUP_THM] THEN
   REPEAT GEN_TAC THEN REPEAT COND_CASES_TAC THEN
-  ASM_MESON_TAC[FLOOKUP_SUBMAP; option_DISTINCT];;
+  ASM_SMT_TAC[FLOOKUP_SUBMAP; option_DISTINCT];;
 
 let STALLOCAUX_DISTINCT_TAC : tactic =
   FIRST_ASSUM(fun th -> if stallocaux_head_is "ALL_DISTINCT" (concl th) then
@@ -1464,7 +1464,7 @@ let STALLOCAUX_CC_STORECONSTS_SOME_TAC : tactic =
    [MP_TAC (ISPECL [`a:num`; `s:(A,C,FFI)stack_state`;
                     `stack_Seq (stack_StoreConsts t1 t2 NONE) (stack_Return 0):(A)stack_prog`;
                     `c:data_to_word_config`] lookup_IMP_lookup_compile) THEN
-    ANTS_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    ANTS_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     STRIP_TAC THEN ASM_REWRITE_TAC[option_INJ] THEN
     ONCE_REWRITE_TAC[stack_alloc_comp_def] THEN CAKE_REWRITE_TAC[LET_DEF; LET_END_DEF] THEN
     ONCE_REWRITE_TAC[stack_alloc_comp_def] THEN CAKE_REWRITE_TAC[LET_DEF; LET_END_DEF];
@@ -1707,9 +1707,9 @@ let STALLOCAUX_code_ok_evaluate = prove
   DISCH_THEN(MP_TAC o MATCH_MP FOLDL_OPTION_CHOICE_EQ_SOME_IMP_MEM) THEN
   REWRITE_TAC[MEM; MEM_MAP; MEM_GENLIST; o_THM] THEN
   STRIP_TAC THENL
-   [ASM_MESON_TAC[];
+   [ASM_SMT_TAC[];
     FIRST_X_ASSUM(MP_TAC o SYM) THEN ASM_REWRITE_TAC[lookup_fromAList; o_THM] THEN
-    DISCH_THEN(MP_TAC o MATCH_MP ALOOKUP_MEM) THEN ASM_MESON_TAC[]]);;
+    DISCH_THEN(MP_TAC o MATCH_MP ALOOKUP_MEM) THEN ASM_SMT_TAC[]]);;
 
 let STALLOCAUX_comp_rec = prove
  (`(!n m (p1:(A)stack_prog) p2.
@@ -1898,14 +1898,14 @@ let STALLOCAUX_get_var_sub = prove
  (`!r (s:(A,C,FFI)stack_state) x (t:(A,C,FFI)stack_state).
      stack_get_var r s = SOME x /\ stack_state_regs s SUBMAP stack_state_regs t ==>
      stack_get_var r t = SOME x`,
-  REWRITE_TAC[stack_get_var_def] THEN MESON_TAC[FLOOKUP_SUBMAP]);;
+  REWRITE_TAC[stack_get_var_def] THEN SMT_TAC[FLOOKUP_SUBMAP]);;
 
 let STALLOCAUX_get_var_imm_sub = prove
  (`!ri (s:(A,C,FFI)stack_state) x (t:(A,C,FFI)stack_state).
      stack_get_var_imm ri s = SOME x /\ stack_state_regs s SUBMAP stack_state_regs t ==>
      stack_get_var_imm ri t = SOME x`,
   GEN_TAC THEN STRUCT_CASES_TAC (ISPEC `ri:(A)reg_imm` (cases "reg_imm")) THEN
-  REWRITE_TAC[stack_get_var_imm_def] THEN MESON_TAC[STALLOCAUX_get_var_sub]);;
+  REWRITE_TAC[stack_get_var_imm_def] THEN SMT_TAC[STALLOCAUX_get_var_sub]);;
 
 (* rewrite f .. X .. (X the bigger state) to SOME w, from f .. s .. = SOME w *)
 let STALLOCAUX_CC_SUB_TAC (name:string) (spos:int) (lemma:thm) : tactic = fun (asl,w as g) ->
@@ -2059,7 +2059,7 @@ let STALLOCAUX_cc_Loop = prove
     DISCH_TAC THEN
     FIRST_X_ASSUM(fun th -> if is_imp (concl th) && is_forall (lhand (concl th))
                             then MATCH_MP_TAC th else NO_TAC) THEN
-    ASM_MESON_TAC[STALLOCAUX_exit_loop_halt])]);;
+    ASM_SMT_TAC[STALLOCAUX_exit_loop_halt])]);;
 
 (* from lookup k (code s) = SOME p: the lookup in the compiled code, with   *)
 (* fresh m1 n1                                                              *)
@@ -2069,7 +2069,7 @@ let STALLOCAUX_CC_LOOKUP_TAC : tactic = fun (asl,w as g) ->
                  stallocaux_head_is "stack_state_code" (rand (lhs c))) asl) in
   (MP_TAC (SPEC `c:data_to_word_config`
              (MATCH_MP (REWRITE_RULE[IMP_CONJ] lookup_IMP_lookup_compile) th)) THEN
-   ANTS_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+   ANTS_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
    DISCH_THEN(X_CHOOSE_THEN `m1:num` (X_CHOOSE_THEN `n1:num` ASSUME_TAC))) g;;
 
 (* find_code (INL d) regs code = SOME p: add lookup d code = SOME p *)
@@ -2127,7 +2127,7 @@ let STALLOCAUX_cc_JumpLower = prove
     STALLOCAUX_CC_CALLEE_TAC `regs:(num,(A)word_loc)fmap` THEN
     ANTS_TAC THENL
      [ASM_REWRITE_TAC[] THEN REWRITE_TAC[stack_dec_clock_def] THEN
-      CONV_TAC (stallocaux_norm []) THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[];
+      CONV_TAC (stallocaux_norm []) THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[];
       ALL_TAC] THEN
     DISCH_THEN(X_CHOOSE_THEN `ck:num` (X_CHOOSE_THEN `regs1:(num,(A)word_loc)fmap`
       STRIP_ASSUME_TAC)) THEN
@@ -2292,13 +2292,13 @@ let STALLOCAUX_find_code_compile = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `stack_find_code dest (regs2:(num,(A)word_loc)fmap)
                   (stack_state_code (s:(A,C,FFI)stack_state)) = SOME prog`
-    ASSUME_TAC THENL [ASM_MESON_TAC[find_code_regs_SUBMAP]; ALL_TAC] THEN
+    ASSUME_TAC THENL [ASM_SMT_TAC[find_code_regs_SUBMAP]; ALL_TAC] THEN
   FIRST_X_ASSUM(X_CHOOSE_THEN `k:num` STRIP_ASSUME_TAC o MATCH_MP find_code_IMP_lookup) THEN
   MP_TAC (ISPECL [`k:num`; `s:(A,C,FFI)stack_state`; `prog:(A)stack_prog`;
                   `c:data_to_word_config`] lookup_IMP_lookup_compile) THEN
-  ANTS_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  ANTS_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   STRIP_TAC THEN MAP_EVERY EXISTS_TAC [`m1:num`; `n1:num`] THEN
-  ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 let STALLOCAUX_quad_cases = prove
  (`!a:(A)stack_prog#num#num#num. ?rh lr l1 l2. a = (rh,lr,l1,l2)`,
@@ -2631,7 +2631,7 @@ let STALLOCAUX_SEM_eval_det = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   DISJ_CASES_TAC(SPECL [`k1:num`; `k2:num`] LE_CASES) THEN
   FIRST_X_ASSUM(X_CHOOSE_THEN `d:num` SUBST_ALL_TAC o REWRITE_RULE[LE_EXISTS]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let STALLOCAUX_SEM_eval_mono_clock = prove
  (`!p (x:(A,C,FFI)stack_state) k1 k2 r1 x1.
@@ -2709,7 +2709,7 @@ let STALLOCAUX_SEM_semantics_sim = prove
     REWRITE_TAC[stack_semantics_def; LET_DEF; LET_END_DEF] THEN
     COND_CASES_TAC THEN REWRITE_TAC[] THEN
     FIRST_X_ASSUM(MP_TAC o REWRITE_RULE[NOT_EXISTS_THM]) THEN
-    MESON_TAC[];
+    SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN
     `!k. FST (stack_evaluate (stack_Call NONE (INL start) NONE:(A)stack_prog,
@@ -2788,11 +2788,11 @@ let STALLOCAUX_SEM_semantics_sim = prove
   REWRITE_TAC[stack_semantics_def; LET_DEF; LET_END_DEF] THEN
    COND_CASES_TAC THENL
     [FIRST_X_ASSUM(MP_TAC o check (is_exists o concl)) THEN
-     USE_THEN "okt" (fun th -> MESON_TAC[th]);
+     USE_THEN "okt" (fun th -> SMT_TAC[th]);
      ALL_TAC] THEN
    COND_CASES_TAC THENL
     [FIRST_X_ASSUM(MP_TAC o check (is_exists o concl)) THEN
-     USE_THEN "oks" (fun th -> MESON_TAC[th]);
+     USE_THEN "oks" (fun th -> SMT_TAC[th]);
      ALL_TAC] THEN
   MATCH_MP_TAC BASICAUX_option_CASE_cong THEN CONJ_TAC THENL
   [AP_TERM_TAC THEN ABS_TAC THEN EQ_TAC THEN STRIP_TAC THENL
@@ -3036,7 +3036,7 @@ let next_lab_EQ_MAX = prove
  (`!(q:(A)stack_prog) aux. next_lab q aux = MAX aux (next_lab q 0)`,
   SUBGOAL_THEN
     `!(q:(A)stack_prog) (n:num) aux. next_lab q aux = MAX aux (next_lab q 0)`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC next_lab_ind THEN REPEAT GEN_TAC THEN CASES_ON `p:(A)stack_prog` THEN
   CONV_TAC(RAND_CONV(ONCE_REWRITE_CONV[next_lab_def])) THEN
   CAKE_REWRITE_TAC[] THEN
@@ -3275,7 +3275,7 @@ let stack_alloc_comp_stack_asm_name = prove
   CAKE_REWRITE_TAC[stack_asm_name_def; stack_asm_remove_def] THEN
   EVERY_CASE_TAC THEN REPEAT (CHANGED_TAC STTAILAUX_COMP_EQ_TAC) THEN
   CAKE_REWRITE_TAC[stack_asm_name_def; stack_asm_remove_def] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* the definitions that make up the gc code of word_gc_code, unfolded where *)
 (* HOL4 uses EVAL_TAC or the definitions                                    *)
@@ -3370,7 +3370,7 @@ let stack_allocProof_stack_alloc_stack_asm_convs = prove
   CONJ_TAC THEN MAP_EVERY X_GEN_TAC [`p1:num`; `p2:(A)stack_prog`] THEN DISCH_TAC THEN
   MP_TAC(ISPECL [`p1:num`; `next_lab (p2:(A)stack_prog) 2`; `p2:(A)stack_prog`;
                  `c:(A)asm_config`] stack_alloc_comp_stack_asm_name) THEN
-  (ANTS_TAC THENL [ASM_MESON_TAC[]; ALL_TAC]) THEN
+  (ANTS_TAC THENL [ASM_SMT_TAC[]; ALL_TAC]) THEN
   SPEC_TAC(`stack_alloc_comp p1 (next_lab (p2:(A)stack_prog) 2) p2`,
            `q:(A)stack_prog#num`) THEN
   REWRITE_TAC[FORALL_PAIR_THM] THEN CAKE_REWRITE_TAC[] THEN SIMP_TAC[FST]);;
@@ -3387,7 +3387,7 @@ let STTAILAUX_comp_reg_bound = prove
   CAKE_REWRITE_TAC[reg_bound_def] THEN
   EVERY_CASE_TAC THEN REPEAT (CHANGED_TAC STTAILAUX_COMP_EQ_TAC) THEN
   CAKE_REWRITE_TAC[reg_bound_def; FST] THEN
-  ASM_MESON_TAC[ARITH_RULE `!sp. 10 <= sp ==> 0 < sp`]);;
+  ASM_SMT_TAC[ARITH_RULE `!sp. 10 <= sp ==> 0 < sp`]);;
 
 (* HOL4 line 6270 *)
 let stack_alloc_reg_bound = prove
@@ -3408,7 +3408,7 @@ let stack_alloc_reg_bound = prove
     LIST_INDUCT_TAC THEN REWRITE_TAC[MAP; ALL] THEN
     SPEC_TAC(`h:num#(A)stack_prog`,`h:num#(A)stack_prog`) THEN
     REWRITE_TAC[FORALL_PAIR_THM; stack_alloc_prog_comp_def; SND] THEN
-    ASM_MESON_TAC[STTAILAUX_comp_reg_bound]]);;
+    ASM_SMT_TAC[STTAILAUX_comp_reg_bound]]);;
 
 (* the comp part of stack_alloc_call_args *)
 let STTAILAUX_comp_call_args = prove
@@ -3421,7 +3421,7 @@ let STTAILAUX_comp_call_args = prove
   CAKE_REWRITE_TAC[call_args_def] THEN
   EVERY_CASE_TAC THEN REPEAT (CHANGED_TAC STTAILAUX_COMP_EQ_TAC) THEN
   CAKE_REWRITE_TAC[call_args_def; FST] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4 line 6304; HOL4: stack_alloc_call_args *)
 let stack_allocProof_stack_alloc_call_args = prove
@@ -3441,7 +3441,7 @@ let stack_allocProof_stack_alloc_call_args = prove
     LIST_INDUCT_TAC THEN REWRITE_TAC[MAP; ALL] THEN
     SPEC_TAC(`h:num#(A)stack_prog`,`h:num#(A)stack_prog`) THEN
     REWRITE_TAC[FORALL_PAIR_THM; stack_alloc_prog_comp_def; SND] THEN
-    ASM_MESON_TAC[STTAILAUX_comp_call_args]]);;
+    ASM_SMT_TAC[STTAILAUX_comp_call_args]]);;
 
 (* HOL4 line 6333 *)
 (* HOL4 dconf with <| has_fp_ops := b1; has_fp_tern := b2 |> *)

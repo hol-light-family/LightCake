@@ -93,7 +93,7 @@ let type_pes_cons = prove
          type_p tvs tenv p t1 bindings /\
          type_e tenv (bind_var_list tvs' bindings tenvE) e t2) /\
       type_pes tvs tvs' tenv tenvE pes t1 t2)`,
-  REWRITE_TAC[type_pes_def; MEM; PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[type_pes_def; MEM; PAIR_EQ] THEN SMT_TAC[]);;
 
 (* ---------- check_freevars ---------- *)
 
@@ -101,7 +101,7 @@ let check_freevars_add = prove
  (`!tvs tvs' t. check_freevars tvs tvs' t
      ==> !tvs''. tvs'' >= tvs ==> check_freevars tvs'' tvs' t`,
   MATCH_MP_TAC check_freevars_ind THEN RW[check_freevars_def] THENL
-   [ASM_MESON_TAC[EVERY_MEM]; ASM_ARITH_TAC]);;
+   [ASM_SMT_TAC[EVERY_MEM]; ASM_ARITH_TAC]);;
 
 (* ---------- type_subst ---------- *)
 
@@ -114,9 +114,9 @@ let check_freevars_subst_single = prove
   MATCH_MP_TAC check_freevars_ind THEN
   RW[check_freevars_def; type_subst_def; EVERY_MAP; ALOOKUP_EQ_FLOOKUP] THENL
    [CASE_TAC THEN FS[check_freevars_def; ALOOKUP_NONE] THENL
-     [ASM_MESON_TAC[MAP_FST_ZIP];
+     [ASM_SMT_TAC[MAP_FST_ZIP];
       FIRST_X_ASSUM(MP_TAC o MATCH_MP ALOOKUP_MEM) THEN ASM_SIMP_TAC[MEM_ZIP] THEN
-      FS[EVERY_MEM] THEN ASM_MESON_TAC[MEM_EL]];
+      FS[EVERY_MEM] THEN ASM_SMT_TAC[MEM_EL]];
     FS[EVERY_MEM] THEN ASM_MESON_TAC[]]);;
 
 let check_freevars_subst_list = prove
@@ -127,7 +127,7 @@ let check_freevars_subst_list = prove
      ==> ALL (check_freevars dbmax tvs')
              (MAP (type_subst (alist_to_fmap (ZIP tvs ts))) ts')`,
   GEN_TAC THEN GEN_TAC THEN GEN_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN
-  RW[] THEN ASM_MESON_TAC[check_freevars_subst_single]);;
+  RW[] THEN ASM_SMT_TAC[check_freevars_subst_single]);;
 
 (* ---------- deBruijn_inc ---------- *)
 
@@ -139,7 +139,7 @@ let deBruijn_inc0 = prove
 (* MAP f (MAP g l) = MAP h l from the hypothesis !y. MEM y l ==> ...    *)
 let TPROPSAUX_MAP_EQ_TAC =
   REWRITE_TAC[GSYM MAP_o] THEN MATCH_MP_TAC MAP_EQ THEN
-  REWRITE_TAC[GSYM ALL_MEM; o_THM] THEN ASM_MESON_TAC[];;
+  REWRITE_TAC[GSYM ALL_MEM; o_THM] THEN ASM_SMT_TAC[];;
 
 let deBruijn_inc_deBruijn_inc = prove
  (`!sk i2 t i1.
@@ -175,7 +175,7 @@ let type_subst_deBruijn_inc_list = prove
      ALL (check_freevars 0 tvs) ts'
      ==> MAP (deBruijn_inc sk inc) (MAP (type_subst (alist_to_fmap (ZIP tvs ts))) ts') =
          MAP (type_subst (alist_to_fmap (ZIP tvs (MAP (\t. deBruijn_inc sk inc t) ts)))) ts'`,
-  LIST_INDUCT_TAC THEN RW[] THEN ASM_MESON_TAC[type_subst_deBruijn_inc_single]);;
+  LIST_INDUCT_TAC THEN RW[] THEN ASM_SMT_TAC[type_subst_deBruijn_inc_single]);;
 
 let check_freevars_deBruijn_inc = prove
  (`!tvs tvs' t. check_freevars tvs tvs' t
@@ -258,7 +258,7 @@ let type_subst_deBruijn_subst_single = prove
   RW[deBruijn_subst_def; deBruijn_inc_def; type_subst_def; check_freevars_def;
      ALOOKUP_EQ_FLOOKUP] THENL
    [ASM_SIMP_TAC[ALOOKUP_ZIP_MAP_SND; o_THM] THEN CASE_TAC THEN
-    SIMP[OPTION_MAP_DEF] THEN FS[ALOOKUP_NONE] THEN ASM_MESON_TAC[MAP_FST_ZIP];
+    SIMP[OPTION_MAP_DEF] THEN FS[ALOOKUP_NONE] THEN ASM_SMT_TAC[MAP_FST_ZIP];
     SIMP[MAP_MAP_o; MAP_EQ_f; o_THM] THEN FS[EVERY_MEM] THEN ASM_MESON_TAC[]]);;
 
 let type_subst_deBruijn_subst_list = prove
@@ -269,7 +269,7 @@ let type_subst_deBruijn_subst_list = prove
          MAP (type_subst (alist_to_fmap (ZIP tvs (MAP (\t. deBruijn_subst inc ts' t) ts)))) ts''`,
   GEN_TAC THEN GEN_TAC THEN GEN_TAC THEN GEN_TAC THEN GEN_TAC THEN
   LIST_INDUCT_TAC THEN
-  RW[] THEN ASM_MESON_TAC[type_subst_deBruijn_subst_single]);;
+  RW[] THEN ASM_SMT_TAC[type_subst_deBruijn_subst_single]);;
 
 let check_freevars_lem = prove
  (`!l tvs' t.
@@ -436,7 +436,7 @@ let check_freevars_type_name_subst = prove
   FS[EVERY_MEM] THEN
   MATCH_MP_TAC check_freevars_subst_single THEN
   ASM_REWRITE_TAC[LENGTH_MAP; EVERY_MAP; EVERY_MEM] THEN
-  CONJ_TAC THENL [ALL_TAC; ASM_MESON_TAC[]] THEN
+  CONJ_TAC THENL [ALL_TAC; ASM_SMT_TAC[]] THEN
   FIRST_X_ASSUM(MP_TAC o MATCH_MP tenv_abbrev_ok_lookup o
     CONJ (ASSUME `tenv_abbrev_ok (tenvT:tenv_abbrev)`)) THEN
   DISCH_THEN(MATCH_MP_TAC o MATCH_MP check_freevars_add) THEN ARITH_TAC);;
@@ -533,7 +533,7 @@ let tveLookup_inc_none = prove
  (`!n inc e. tveLookup n inc e = NONE <=> tveLookup n 0 e = NONE`,
   TPROPSAUX_INDUCT_ON `e:tenv_val_exp` THEN REWRITE_TAC[tveLookup_def] THEN
   REPEAT STRIP_TAC THEN TRY COND_CASES_TAC THEN
-  REWRITE_TAC[option_DISTINCT] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[option_DISTINCT] THEN ASM_SMT_TAC[]);;
 
 let tveLookup_freevars = prove
  (`!n tvs tenvE tvs' t.
@@ -542,10 +542,10 @@ let tveLookup_freevars = prove
      ==> check_freevars tvs' [] t`,
   TPROPSAUX_INDUCT_ON `tenvE:tenv_val_exp` THEN
   RW[tveLookup_def; tenv_val_exp_ok_def] THEN FS[] THENL
-   [FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[];
+   [FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[];
     POP_ASSUM MP_TAC THEN COND_CASES_TAC THEN RW[] THENL
      [GVS[] THEN ASM_SIMP_TAC[nil_deBruijn_inc];
-      FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]]]);;
+      FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]]]);;
 
 (* the kit's RW can leave a goal whose assumptions contain ~T (a split     *)
 (* conditional whose guard became T): close such goals as HOL4's rw does  *)
@@ -666,7 +666,7 @@ let tveLookup_freevars_subst = prove
         `check_freevars (LENGTH (targs:t list) + num_tvs a3) [] a2`)) THEN
       DISCH_THEN(MP_TAC o SPECL [`num_tvs a3`; `targs:t list`; `inc:num`]) THEN
       ASM_REWRITE_TAC[];
-      ASM_MESON_TAC[]]]);;
+      ASM_SMT_TAC[]]]);;
 
 let tenv_val_exp_ok_db_merge = prove
  (`!e1 e2. tenv_val_exp_ok (db_merge e1 e2) ==> tenv_val_exp_ok e2`,
@@ -687,7 +687,7 @@ let TPROPSAUX_tveLookup_freevars = prove
      [FIRST_ASSUM(MP_TAC o SPECL [`inc:num`; `a1:num`] o
                   MATCH_MP check_freevars_deBruijn_inc) THEN
       REWRITE_TAC[ADD_AC];
-      ASM_MESON_TAC[]]]);;
+      ASM_SMT_TAC[]]]);;
 
 let tveLookup_no_tvs = prove
  (`!tvs l tenv n t.
@@ -696,12 +696,12 @@ let tveLookup_no_tvs = prove
   TPROPSAUX_INDUCT_ON `tenv:tenv_val_exp` THEN
   REWRITE_TAC[tveLookup_def; num_tvs_def; tenv_val_exp_ok_def; ADD_EQ_0] THEN
   REPEAT STRIP_TAC THENL
-   [ASM_REWRITE_TAC[ADD_CLAUSES] THEN ASM_MESON_TAC[];
+   [ASM_REWRITE_TAC[ADD_CLAUSES] THEN ASM_SMT_TAC[];
     SUBGOAL_THEN `check_freevars a1 [] a2` ASSUME_TAC THENL
-     [ASM_MESON_TAC[ADD_CLAUSES]; ALL_TAC] THEN
+     [ASM_SMT_TAC[ADD_CLAUSES]; ALL_TAC] THEN
     MP_TAC(SPECL [`a1:num`; `tvs:num`; `a2:t`] nil_deBruijn_inc) THEN
     ASM_REWRITE_TAC[CONJUNCT1 deBruijn_inc0] THEN DISCH_THEN SUBST1_TAC THEN
-    COND_CASES_TAC THEN REWRITE_TAC[] THEN ASM_MESON_TAC[]]);;
+    COND_CASES_TAC THEN REWRITE_TAC[] THEN ASM_SMT_TAC[]]);;
 
 let deBruijn_subst_E_bvl = prove
  (CASE_TERM `!tenv1 tenv2 tvs.
@@ -762,7 +762,7 @@ let type_ps_length = prove
      type_ps tvs tenvC ps ts tenv ==> LENGTH ps = LENGTH ts`,
   GEN_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN
   ONCE_REWRITE_TAC[type_p_cases] THEN RW[] THEN RW[LENGTH] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let type_p_freevars = prove
  (`(!tvs tenvC p t env'.
@@ -781,7 +781,7 @@ let TPROPSAUX_check_freevars_lem = prove
      check_freevars (inc + LENGTH targs) tvs' t /\ ALL (check_freevars tvs tvs') targs
      ==> check_freevars (inc + tvs) tvs'
            (deBruijn_subst inc (MAP (deBruijn_inc 0 inc) targs) t)`,
-  MESON_TAC[check_freevars_lem]);;
+  SMT_TAC[check_freevars_lem]);;
 
 (* type_subst_deBruijn_subst_list with its lambda eta-reduced *)
 let TPROPSAUX_type_subst_deBruijn_subst_list =
@@ -827,7 +827,7 @@ let type_p_subst = prove
        SUBST1_TAC THENL
        [MATCH_MP_TAC EQ_SYM THEN
         MATCH_MP_TAC TPROPSAUX_type_subst_deBruijn_subst_list THEN
-        CONJ_TAC THENL [ASM_MESON_TAC[]; ASM_MESON_TAC[tenv_ctor_ok_lookup]];
+        CONJ_TAC THENL [ASM_SMT_TAC[]; ASM_SMT_TAC[tenv_ctor_ok_lookup]];
         FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[]]];
     SUBGOAL_THEN
      `deBruijn_subst inc (MAP (deBruijn_inc 0 inc) targs)
@@ -864,7 +864,7 @@ let type_p_tenvV_indep = prove
       type_ps tvs (type_env_v_fupd (combin_K tenvV) tenv) ps t bindings)`,
   MATCH_MP_TAC pat_INDUCT THEN REPEAT STRIP_TAC THEN
   ONCE_REWRITE_TAC[type_p_cases] THEN SIMP_NOASM[] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let type_es_list_rel = prove
  (`!es ts tenv tenvE. type_es tenv tenvE es ts = ALL2 (type_e tenv tenvE) es ts`,
@@ -875,13 +875,13 @@ let type_es_list_rel = prove
 
 let type_es_length = prove
  (`!tenv tenvE es ts. type_es tenv tenvE es ts ==> LENGTH es = LENGTH ts`,
-  REWRITE_TAC[type_es_list_rel] THEN MESON_TAC[LIST_REL_LENGTH]);;
+  REWRITE_TAC[type_es_list_rel] THEN SMT_TAC[LIST_REL_LENGTH]);;
 
 let type_funs_MAP_FST = prove
  (`!funs tenv tenvE env.
      type_funs tenv tenvE funs env ==> MAP FST funs = MAP FST env`,
   LIST_INDUCT_TAC THEN ONCE_REWRITE_TAC[type_e_cases] THEN RW[] THEN
-  RW[MAP] THEN ASM_MESON_TAC[]);;
+  RW[MAP] THEN ASM_SMT_TAC[]);;
 
 let tenv_val_exp_ok_bvl_tvs = prove
  (`!funs tenv env tvs bindings tenvE.
@@ -891,7 +891,7 @@ let tenv_val_exp_ok_bvl_tvs = prove
   LIST_INDUCT_TAC THEN ONCE_REWRITE_TAC[type_e_cases] THEN
   RW[check_freevars_def] THEN
   RW[check_freevars_def; bind_var_list_def; tenv_val_exp_ok_def] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let tenv_val_exp_ok_bvl_funs = prove
  (`!funs env tenv bindings (tenv_val:tenv_val) tenvE.
@@ -901,7 +901,7 @@ let tenv_val_exp_ok_bvl_funs = prove
   LIST_INDUCT_TAC THEN REPEAT GEN_TAC THEN ONCE_REWRITE_TAC[type_e_cases] THEN
   RW[check_freevars_def] THEN
   RW[check_freevars_def; bind_var_list_def; tenv_val_exp_ok_def] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let TPROPSAUX_tveLookup_freevars_subst0 = prove
  (`!tenvE targs n t.
@@ -944,16 +944,16 @@ let type_e_freevars = prove
     SUBGOAL_THEN `?p0 e0. MEM ((p0:pat),(e0:exp)) pes` STRIP_ASSUME_TAC THENL
      [UNDISCH_TAC `~(pes:(pat#exp)list = [])` THEN
       SPEC_TAC(`pes:(pat#exp)list`,`l:(pat#exp)list`) THEN LIST_INDUCT_TAC THEN
-      REWRITE_TAC[MEM; NOT_CONS_NIL] THEN MESON_TAC[PAIR];
+      REWRITE_TAC[MEM; NOT_CONS_NIL] THEN SMT_TAC[PAIR];
       ALL_TAC] THEN
     FIRST_X_ASSUM(MP_TAC o SPECL [`p0:pat`; `e0:exp`]) THEN ASM_REWRITE_TAC[] THEN
     STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
-    MATCH_MP_TAC tenv_val_exp_ok_bvl THEN ASM_MESON_TAC[type_p_freevars];
+    MATCH_MP_TAC tenv_val_exp_ok_bvl THEN ASM_SMT_TAC[type_p_freevars];
     (* Let *)
     CASES_ON `n:mlstring option` THEN FS[num_tvs_def; tenv_val_exp_ok_def] THEN
     ASM_MESON_TAC[];
     (* Letrec *)
-    ASM_MESON_TAC[tenv_val_exp_ok_bvl_funs]]);;
+    ASM_SMT_TAC[tenv_val_exp_ok_bvl_funs]]);;
 
 let TPROPSAUX_tveLookup_merge_none = prove
  (`!x tenvE1 tenvE2 targs' a b.
@@ -989,7 +989,7 @@ let TPROPSAUX_type_e_subst_var_local = prove
                   `LENGTH (targs:t list)`; `t:t`; `0`] tveLookup_subst_some) THEN
     ASM_REWRITE_TAC[ADD_CLAUSES];
     SUBGOAL_THEN `tenv_val_exp_ok tenvE2` ASSUME_TAC THENL
-     [ASM_MESON_TAC[tenv_val_exp_ok_db_merge; bind_tvar_rewrites]; ALL_TAC] THEN
+     [ASM_SMT_TAC[tenv_val_exp_ok_db_merge; bind_tvar_rewrites]; ALL_TAC] THEN
     SUBGOAL_THEN `!inc. tveLookup x inc tenvE2 = SOME (LENGTH (targs:t list),t)`
       ASSUME_TAC THENL
      [UNDISCH_TAC `tveLookup x (num_tvs tenvE1 + 0)
@@ -999,7 +999,7 @@ let TPROPSAUX_type_e_subst_var_local = prove
       ASM_MESON_TAC[tveLookup_no_tvs];
       ALL_TAC] THEN
     SUBGOAL_THEN `check_freevars (LENGTH (targs:t list)) [] t` ASSUME_TAC THENL
-     [ASM_MESON_TAC[tveLookup_freevars]; ALL_TAC] THEN
+     [ASM_SMT_TAC[tveLookup_freevars]; ALL_TAC] THEN
     EXISTS_TAC `t:t` THEN CONJ_TAC THENL
      [MATCH_MP_TAC (CONJUNCT1 deBruijn_subst2) THEN ASM_REWRITE_TAC[];
       ASM_REWRITE_TAC[tveLookup_db_merge_some; tveLookup_subst_none;
@@ -1048,9 +1048,9 @@ let TPROPSAUX_type_e_subst_var = prove
                    NONE` THENL
      [SUBGOAL_THEN `tveLookup a 0 (db_merge (deBruijn_subst_tenvE targs' tenvE1)
                                             (bind_tvar tvs' tenvE2)) = NONE`
-        ASSUME_TAC THENL [ASM_MESON_TAC[TPROPSAUX_tveLookup_merge_none]; ALL_TAC] THEN
+        ASSUME_TAC THENL [ASM_SMT_TAC[TPROPSAUX_tveLookup_merge_none]; ALL_TAC] THEN
       ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN GLOBAL_TAC;
-      FIRST_X_ASSUM(MP_TAC o MATCH_MP (MESON[cases "option"]
+      FIRST_X_ASSUM(MP_TAC o MATCH_MP (SMT[cases "option"]
         `~(x:(num#t)option = NONE) ==> ?y. x = SOME y`)) THEN
       STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
       REWRITE_TAC[option_INJ] THEN DISCH_THEN SUBST_ALL_TAC THEN
@@ -1192,7 +1192,7 @@ let type_e_subst = prove
                          (ts:t list))`
       SUBST1_TAC THENL
      [MATCH_MP_TAC EQ_SYM THEN MATCH_MP_TAC TPROPSAUX_type_subst_deBruijn_subst_list THEN
-      CONJ_TAC THENL [ASM_REWRITE_TAC[]; ASM_MESON_TAC[tenv_ctor_ok_lookup]];
+      CONJ_TAC THENL [ASM_REWRITE_TAC[]; ASM_SMT_TAC[tenv_ctor_ok_lookup]];
       FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[]];
     (* Var *)
     MATCH_MP_TAC TPROPSAUX_type_e_subst_var THEN ASM_REWRITE_TAC[tenv_val_ok_def];
@@ -1236,7 +1236,7 @@ let type_e_subst = prove
     SUBGOAL_THEN `tenv_val_exp_ok (bind_var_list 0 bindings
                     (db_merge tenvE1 (bind_tvar (LENGTH (targs:t list)) tenvE2)))`
       ASSUME_TAC THENL
-     [ASM_MESON_TAC[tenv_val_exp_ok_bvl_funs]; ALL_TAC] THEN
+     [ASM_SMT_TAC[tenv_val_exp_ok_bvl_funs]; ALL_TAC] THEN
     REPEAT (FIRST_X_ASSUM(MP_TAC o SPECL [`bind_var_list 0 bindings tenvE1`; `targs:t list`;
                                           `tvs:num`])) THEN
     REWRITE_TAC[num_tvs_bind_var_list; deBruijn_subst_E_bvl; db_merge_bvl; ADD_CLAUSES] THEN
@@ -1264,7 +1264,7 @@ let type_e_subst = prove
     (* type_funs: the name is new *)
     UNDISCH_TAC `ALOOKUP (bindings:(mlstring#t)list) fn = NONE` THEN
     REWRITE_TAC[ALOOKUP_FAILS; MEM_MAP; EXISTS_PAIR_THM] THEN CAKE_REWRITE_TAC[] THEN
-    REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[]]);;
+    REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[]]);;
 
 let type_funs_Tfn = prove
  (`!tenv tenvE funs bindings (tvs:num) t n.
@@ -1272,7 +1272,7 @@ let type_funs_Tfn = prove
      ==> ?t1 t2. t = Tfn t1 t2 /\ check_freevars (num_tvs tenvE) [] (Tfn t1 t2)`,
   GEN_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN REPEAT GEN_TAC THEN
   ONCE_REWRITE_TAC[type_e_cases] THEN RW[] THEN FS[] THEN
-  TPROPSAUX_ASM_COND_TAC THEN TPROPSAUX_RW[] THEN ASM_MESON_TAC[]);;
+  TPROPSAUX_ASM_COND_TAC THEN TPROPSAUX_RW[] THEN ASM_SMT_TAC[]);;
 
 let type_funs_lookup = prove
  (`!fn tenvE funs bindings n e tenv.
@@ -1280,7 +1280,7 @@ let type_funs_lookup = prove
      ==> ?t. ALOOKUP bindings fn = SOME t`,
   GEN_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN REPEAT GEN_TAC THEN
   ONCE_REWRITE_TAC[type_e_cases] THEN RW[MEM] THEN FS[] THEN
-  TRY COND_CASES_TAC THEN ASM_MESON_TAC[option_DISTINCT]);;
+  TRY COND_CASES_TAC THEN ASM_SMT_TAC[option_DISTINCT]);;
 
 let type_funs_find_recfun = prove
  (`!fn (env:A) funs bindings (e:exp) tenv tenvE t.
@@ -1290,7 +1290,7 @@ let type_funs_find_recfun = prove
   ONCE_REWRITE_TAC[type_e_cases] THEN RW[] THEN FS[] THEN
   ONCE_REWRITE_TAC[find_recfun_def] THEN CAKE_REWRITE_TAC[] THEN
   COND_CASES_TAC THEN REWRITE_TAC[option_INJ; PAIR_EQ] THEN
-  POP_ASSUM MP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  POP_ASSUM MP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 (* the rules of type_funs as equations (HOL4 uses simp [Once type_e_cases]) *)
 let TPROPSAUX_type_funs_cases = prove
@@ -1305,7 +1305,7 @@ let TPROPSAUX_type_funs_cases = prove
         ALOOKUP bindings' fn = NONE)`,
   CONJ_TAC THEN REPEAT GEN_TAC THEN
   GEN_REWRITE_TAC LAND_CONV [type_e_cases] THEN
-  REWRITE_TAC[NOT_CONS_NIL; CONS_11; PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[NOT_CONS_NIL; CONS_11; PAIR_EQ] THEN SMT_TAC[]);;
 
 let type_recfun_lookup = prove
  (`!fn funs n e tenv tenvE bindings (tvs:num) t1 t2.
@@ -1321,7 +1321,7 @@ let type_recfun_lookup = prove
   REWRITE_TAC[FORALL_PAIR_THM] THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[TPROPSAUX_type_funs_cases] THEN REPEAT GEN_TAC THEN
   COND_CASES_TAC THEN REWRITE_TAC[option_INJ; PAIR_EQ] THEN STRIP_TAC THEN
-  GVS[ALOOKUP_THM] THEN ASM_MESON_TAC[]);;
+  GVS[ALOOKUP_THM] THEN ASM_SMT_TAC[]);;
 
 let type_funs_distinct = prove
  (CASE_TERM `!tenv tenvE funs bindings.
@@ -1336,8 +1336,8 @@ let type_funs_distinct = prove
     REWRITE_TAC[EXISTS_PAIR_THM] THEN CAKE_REWRITE_TAC[] THEN STRIP_TAC THEN
     MP_TAC(SPECL [`p1:mlstring`; `tenvE:tenv_val_exp`; `t:(mlstring#mlstring#exp)list`;
                   `bindings':(mlstring#t)list`] type_funs_lookup) THEN
-    ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[option_DISTINCT];
-    ASM_MESON_TAC[]]);;
+    ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[option_DISTINCT];
+    ASM_SMT_TAC[]]);;
 
 let type_funs_tenv_exp_ok = prove
  (`!funs env tenv tenvE tvs bindings.
@@ -1349,7 +1349,7 @@ let type_funs_tenv_exp_ok = prove
        REWRITE_TAC[FORALL_PAIR_THM] THEN REPEAT GEN_TAC) THEN
   REWRITE_TAC[TPROPSAUX_type_funs_cases] THEN
   RW[bind_var_list_def; tenv_val_exp_ok_def] THEN
-  FS[ADD_CLAUSES] THEN ASM_MESON_TAC[]);;
+  FS[ADD_CLAUSES] THEN ASM_SMT_TAC[]);;
 
 (* HOL4 has x and t1 free; targs' is not used *)
 let type_e_subst_lem = prove
@@ -1428,15 +1428,15 @@ let ctMap_ok_merge_imp = prove
    [MATCH_MP_TAC fevery_funion THEN ASM_REWRITE_TAC[];
     REWRITE_TAC[FLOOKUP_FUNION] THEN REPEAT GEN_TAC THEN
     CASES_ON `FLOOKUP (ctMap1:ctMap) (ExnStamp ex)` THEN CAKE_REWRITE_TAC[] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     REWRITE_TAC[FLOOKUP_FUNION] THEN REPEAT GEN_TAC THEN
     CASES_ON `FLOOKUP (ctMap1:ctMap) (TypeStamp cn x)` THEN CAKE_REWRITE_TAC[] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     REWRITE_TAC[FLOOKUP_FUNION] THEN REPEAT GEN_TAC THEN
     CASES_ON `FLOOKUP (ctMap1:ctMap) stamp1` THEN
     CASES_ON `FLOOKUP (ctMap1:ctMap) stamp2` THEN CAKE_REWRITE_TAC[] THEN
     REWRITE_TAC[option_INJ] THEN STRIP_TAC THENL
-     [ASM_MESON_TAC[]; ALL_TAC; ALL_TAC; ASM_MESON_TAC[]] THEN
+     [ASM_SMT_TAC[]; ALL_TAC; ALL_TAC; ASM_SMT_TAC[]] THEN
     (* the mixed cases: ti is in the range of both maps *)
     FIRST_X_ASSUM(MP_TAC o GEN_REWRITE_RULE I [IN_DISJOINT]) THEN
     ASM_MESON_TAC[TPROPSAUX_ti_IN_FRANGE]]);;
@@ -1525,7 +1525,7 @@ let TPROPSAUX_FRANGE_fupdate_list = prove
               SPTAUX_optcase_lemma] THEN
   REPEAT GEN_TAC THEN DISCH_THEN(X_CHOOSE_THEN `k:stamp` MP_TAC) THEN
   CASES_ON `ALOOKUP (REVERSE (l:(stamp#(mlstring list#t list#num))list)) k` THEN
-  CAKE_REWRITE_TAC[] THEN REWRITE_TAC[option_INJ; o_THM] THEN ASM_MESON_TAC[]);;
+  CAKE_REWRITE_TAC[] THEN REWRITE_TAC[option_INJ; o_THM] THEN ASM_SMT_TAC[]);;
 
 let TPROPSAUX_FRANGE_ctors = prove
  (CASE_TERM `!next (tvs:mlstring list) (ctors:(mlstring#ast_t list)list) (id:num)
@@ -1576,7 +1576,7 @@ let ctMap_ok_type_defs = prove
                   `tds:(mlstring list#mlstring#(mlstring#ast_t list)list)list`;
                   `ids:num list`; `ti:num`] TPROPSAUX_FRANGE_type_def_to_ctMap) THEN
     FIRST_X_ASSUM(MP_TAC o MATCH_MP TPROPSAUX_FRANGE_ctors) THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN ASM SET_TAC[];
     MATCH_MP_TAC TPROPSAUX_ctMap_ok_ctors THEN ASM_REWRITE_TAC[] THEN
     REPEAT STRIP_TAC THEN FIRST_X_ASSUM(MP_TAC o GEN_REWRITE_RULE I [GSYM ALL_MEM]) THEN
@@ -1590,7 +1590,7 @@ let all_distinct_map_fst_lemma = prove
   LIST_INDUCT_TAC THEN REWRITE_TAC[MAP; ALL_DISTINCT] THEN
   SPEC_TAC(`h:A#B`,`h:A#B`) THEN REWRITE_TAC[FORALL_PAIR_THM] THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[MEM_MAP; EXISTS_PAIR_THM] THEN CAKE_REWRITE_TAC[] THEN
-  REWRITE_TAC[PAIR_EQ] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[PAIR_EQ] THEN ASM_SMT_TAC[]);;
 
 let check_ctor_tenv_change_tenvT = prove
  (CASE_TERM `!tenvT1 env tenvT2.
@@ -1603,7 +1603,7 @@ let check_ctor_tenv_change_tenvT = prove
   MATCH_MP_TAC check_ctor_tenv_ind THEN
   RW[check_ctor_tenv_def] THEN FS[EVERY_MEM; MEM_FLAT; MEM_MAP; o_THM] THEN
   RULE_ASSUM_TAC(CAKE_REWRITE_RULE[] o REWRITE_RULE[FORALL_PAIR_THM]) THEN
-  REWRITE_TAC[FORALL_PAIR_THM] THEN CAKE_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[FORALL_PAIR_THM] THEN CAKE_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 let check_ctor_tenv_EVERY = prove
  (CASE_TERM `!tenvT tds.
@@ -1633,9 +1633,9 @@ let nsLookup_add_tenvE1 = prove
      ==> nsLookup (add_tenvE tenvE tenvV) (Short n) = SOME (tvs2,t)`,
   TPROPSAUX_INDUCT_ON `tenvE:tenv_val_exp` THEN
   TPROPSAUX_RW[tveLookup_def; add_tenvE_def] THEN FS[] THENL
-   [ASM_MESON_TAC[];
+   [ASM_SMT_TAC[];
     TPROPSAUX_ASM_COND_TAC THEN TPROPSAUX_RW[] THENL
-     [ASM_MESON_TAC[nil_deBruijn_inc]; ASM_MESON_TAC[]]]);;
+     [ASM_SMT_TAC[nil_deBruijn_inc]; ASM_SMT_TAC[]]]);;
 
 let nsLookup_add_tenvE2 = prove
  (`!tenvE tenvV n tvs t tvs2.
@@ -1643,7 +1643,7 @@ let nsLookup_add_tenvE2 = prove
      ==> nsLookup (add_tenvE tenvE tenvV) (Short n) = SOME (tvs2,t)`,
   TPROPSAUX_INDUCT_ON `tenvE:tenv_val_exp` THEN
   TPROPSAUX_RW[tveLookup_def; add_tenvE_def] THEN FS[] THEN
-  TRY (TPROPSAUX_ASM_COND_TAC THEN TPROPSAUX_RW[]) THEN ASM_MESON_TAC[]);;
+  TRY (TPROPSAUX_ASM_COND_TAC THEN TPROPSAUX_RW[]) THEN ASM_SMT_TAC[]);;
 
 let nsLookup_add_tenvE3 = prove
  (`!tenvE tenvV n t tvs2 mn.
@@ -1679,7 +1679,7 @@ let TPROPSAUX_ALL2_ALL_SND = prove
  (`!(R:A->B->bool) Q l1 l2. ALL2 (\a b. R a b /\ Q b) l1 l2 ==> ALL Q l2`,
   GEN_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN GEN_TAC THEN
   STRUCT_CASES_TAC(ISPEC `l2:B list` list_CASES) THEN
-  REWRITE_TAC[ALL2; ALL] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[ALL2; ALL] THEN ASM_SMT_TAC[]);;
 
 let type_v_freevars = prove
  (`!tvs tenvC tenvS v t. type_v tvs tenvC tenvS v t ==> check_freevars tvs [] t`,
@@ -1714,7 +1714,7 @@ let TPROPSAUX_ALL2_MAP = prove
      ==> ALL2 R2 l1 (MAP f l2)`,
   GEN_TAC THEN GEN_TAC THEN GEN_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN GEN_TAC THEN
   STRUCT_CASES_TAC(ISPEC `l2:B list` list_CASES) THEN
-  REWRITE_TAC[ALL2; ALL; MAP] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[ALL2; ALL; MAP] THEN ASM_SMT_TAC[]);;
 
 let TPROPSAUX_ALOOKUP_MAP_SND = prove
  (CASE_TERM `!(f:B->C) (l:(A#B)list) k v.
@@ -1763,7 +1763,7 @@ let typeSysProps_type_subst = prove
     RULE_ASSUM_TAC(REWRITE_RULE[TPROPSAUX_FEMPTY_FUPDATE_LIST_REVERSE]) THEN
     REWRITE_TAC[TPROPSAUX_FEMPTY_FUPDATE_LIST_REVERSE] THEN
     SUBGOAL_THEN `ALL (check_freevars 0 tvs'') (ts:t list)` ASSUME_TAC THENL
-     [ASM_MESON_TAC[ctMap_ok_lookup]; ALL_TAC] THEN
+     [ASM_SMT_TAC[ctMap_ok_lookup]; ALL_TAC] THEN
     SUBGOAL_THEN
      `MAP (type_subst (alist_to_fmap (ZIP tvs'' (MAP (deBruijn_subst 0 targs) ts')))) ts =
       MAP (deBruijn_subst 0 targs)
@@ -1787,7 +1787,7 @@ let typeSysProps_type_subst = prove
     MAP_EVERY EXISTS_TAC [`tenv:type_env`; `tenvE:tenv_val_exp`] THEN ASM_REWRITE_TAC[] THEN
     REPEAT CONJ_TAC THENL
      [TPROPSAUX_NSALL2_MONO_TAC THEN REWRITE_TAC[FORALL_PAIR_THM] THEN CAKE_REWRITE_TAC[] THEN
-      MESON_TAC[];
+      SMT_TAC[];
       MATCH_MP_TAC deBruijn_subst_check_freevars2 THEN ASM_REWRITE_TAC[];
       MATCH_MP_TAC type_e_subst_lem THEN FS[tenv_ok_def; bind_tvar_rewrites]];
     (* Recclosure *)
@@ -1796,7 +1796,7 @@ let typeSysProps_type_subst = prove
                                (bindings:(mlstring#t)list)`) THEN
     ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THENL
      [TPROPSAUX_NSALL2_MONO_TAC THEN REWRITE_TAC[FORALL_PAIR_THM] THEN CAKE_REWRITE_TAC[] THEN
-      MESON_TAC[];
+      SMT_TAC[];
       MP_TAC(SPECL [`tenv:type_env`;
                     `bind_var_list 0 bindings (bind_tvar (LENGTH (targs:t list)) tenvE)`;
                     `funs:(mlstring#mlstring#exp)list`; `bindings:(mlstring#t)list`]
@@ -1809,7 +1809,7 @@ let typeSysProps_type_subst = prove
                   db_merge_def; deBruijn_subst_tenvE_def; ADD_CLAUSES; deBruijn_inc0] THEN
       DISCH_THEN MATCH_MP_TAC THEN FS[tenv_ok_def] THEN
       MATCH_MP_TAC tenv_val_exp_ok_bvl_funs THEN
-      ASM_REWRITE_TAC[bind_tvar_rewrites] THEN ASM_MESON_TAC[];
+      ASM_REWRITE_TAC[bind_tvar_rewrites] THEN ASM_SMT_TAC[];
       MATCH_MP_TAC TPROPSAUX_ALOOKUP_MAP_SND THEN ASM_REWRITE_TAC[]];
     (* Loc: Ref_t *)
     ASM_SIMP_TAC[nil_deBruijn_subst];
@@ -1856,7 +1856,7 @@ let nsMap_build_ctor_tenv = prove
   REWRITE_TAC[PAIR_MAP_THM; I_THM] THEN CAKE_REWRITE_TAC[] THEN
   REPEAT STRIP_TAC THEN REWRITE_TAC[PAIR_EQ] THEN
   CONV_TAC SYM_CONV THEN FIRST_X_ASSUM MATCH_MP_TAC THEN DISJ1_TAC THEN
-  REWRITE_TAC[MEM_MAP; EXISTS_PAIR_THM] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[MEM_MAP; EXISTS_PAIR_THM] THEN ASM_SMT_TAC[]);;
 
 let type_d_check_uniq = prove
  (`(!check tenv d tdecs new_tenv.
@@ -1865,7 +1865,7 @@ let type_d_check_uniq = prove
       type_ds check tenv d tdecs new_tenv ==> type_ds F tenv d tdecs new_tenv)`,
   MATCH_MP_TAC type_d_ind THEN REPEAT STRIP_TAC THEN
   ONCE_REWRITE_TAC[type_d_cases] THEN REWRITE_TAC[distinctness "dec"; injectivity "dec"] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let extend_dec_tenv_ok = prove
  (`!tenv tenv'. tenv_ok tenv /\ tenv_ok tenv' ==> tenv_ok (extend_dec_tenv tenv tenv')`,
@@ -1922,7 +1922,7 @@ let type_d_tenv_ok_helper = prove
     REWRITE_TAC[num_tvs_bind_var_list; bind_tvar_rewrites; num_tvs_def; ADD_CLAUSES] THEN
     DISCH_THEN MATCH_MP_TAC THEN FS[tenv_ok_def] THEN
     MATCH_MP_TAC tenv_val_exp_ok_bvl_funs THEN
-    REWRITE_TAC[bind_tvar_rewrites; tenv_val_exp_ok_def] THEN ASM_MESON_TAC[];
+    REWRITE_TAC[bind_tvar_rewrites; tenv_val_exp_ok_def] THEN ASM_SMT_TAC[];
     (* Dtype *)
     REWRITE_TAC[tenv_ok_def; type_env_INFO.ri_accessors; tenv_val_ok_nsEmpty;
                 TPROPSAUX_tenv_abbrev_ok_tdefs] THEN
@@ -1940,15 +1940,15 @@ let type_d_tenv_ok_helper = prove
     FS[tenv_ok_def; tenv_val_ok_def; tenv_ctor_ok_def; tenv_abbrev_ok_def; nsAll_nsLift] THEN
     ASM_REWRITE_TAC[ETA_AX];
     (* Dlocal *)
-    ASM_MESON_TAC[extend_dec_tenv_ok];
+    ASM_SMT_TAC[extend_dec_tenv_ok];
     (* type_ds *)
-    ASM_MESON_TAC[extend_dec_tenv_ok]]);;
+    ASM_SMT_TAC[extend_dec_tenv_ok]]);;
 
 let type_d_tenv_ok = prove
  (`!check tenv d tdecs tenv'.
      type_d check tenv d tdecs tenv' /\ tenv_ok tenv
      ==> tenv_ok (extend_dec_tenv tenv' tenv)`,
-  MESON_TAC[extend_dec_tenv_ok; type_d_tenv_ok_helper]);;
+  SMT_TAC[extend_dec_tenv_ok; type_d_tenv_ok_helper]);;
 
 (* ---------- type_ds ---------- *)
 

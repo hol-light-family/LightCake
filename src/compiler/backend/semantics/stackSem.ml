@@ -100,7 +100,7 @@ let filter_bitmap_ind = prove
      (!v6. P (CONS T v6) [])
      ==> !v v1. P v v1`,
   GEN_TAC THEN STRIP_TAC THEN LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[] THEN
-  LIST_INDUCT_TAC THEN BOOL_CASES_TAC `h:bool` THEN ASM_MESON_TAC[]);;
+  LIST_INDUCT_TAC THEN BOOL_CASES_TAC `h:bool` THEN ASM_SMT_TAC[]);;
 
 let STACKPAUX_map_bitmap_DEF = cake_def
   `(map_bitmap [] (ts:A list) rs = SOME ([]:A list,ts,rs)) /\
@@ -152,14 +152,14 @@ let map_bitmap_ind = prove
      ==> !v v1 v2. P v v1 v2`,
   GEN_TAC THEN STRIP_TAC THEN LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[] THEN
   BOOL_CASES_TAC `h:bool` THEN LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let filter_bitmap_LENGTH = prove
  (`!bs (xs:A list) x y. filter_bitmap bs xs = SOME (x,y) ==> LENGTH y <= LENGTH xs`,
   MATCH_MP_TAC filter_bitmap_ind THEN REWRITE_TAC[filter_bitmap_def] THEN
   REWRITE_TAC[option_DISTINCT; option_INJ; PAIR_EQ; LENGTH] THEN
   REPEAT STRIP_TAC THENL
-   [ASM_MESON_TAC[LE_REFL];
+   [ASM_SMT_TAC[LE_REFL];
     RES_TAC THEN ASM_ARITH_TAC;
     POP_ASSUM MP_TAC THEN
     REWRITE_TAC[option_case_eq; pair_case_eq; option_DISTINCT; option_INJ; PAIR_EQ] THEN
@@ -285,7 +285,7 @@ let stack_word_exp_ind = prove
                  `\l:((A)wl_exp)list. !a. MEM a l ==> P (v:(A,C,FFI)stack_state) a`]
                 wl_exp_INDUCT) THEN
   REWRITE_TAC[MEM] THEN ANTS_TAC THENL
-   [REPEAT CONJ_TAC THEN ASM_MESON_TAC[]; SIMP_TAC[]]);;
+   [REPEAT CONJ_TAC THEN ASM_SMT_TAC[]; SIMP_TAC[]]);;
 
 (* HOL4: get_var_def, get_vars_def, get_fp_var_def, set_var_def,          *)
 (* set_fp_var_def, set_store_def, empty_env_def                             *)
@@ -900,7 +900,7 @@ let copy_words_for_pattern_LESS_EQ = prove
   REPEAT COND_CASES_TAC THEN
   REWRITE_TAC[option_DISTINCT; option_INJ; PAIR_EQ; LET_DEF; LET_END_DEF] THEN
   REPEAT STRIP_TAC THEN TRY ASM_ARITH_TAC THEN
-  ASM_MESON_TAC[ARITH_RULE `i + 1 <= j ==> i <= j`]);;
+  ASM_SMT_TAC[ARITH_RULE `i + 1 <= j ==> i <= j`]);;
 
 (* HOL4: copy_words_def; Termination WF_REL_TAC measure (LENGTH bs - i),   *)
 (* with copy_words_for_pattern_LESS_EQ                                      *)
@@ -1448,7 +1448,7 @@ let STACKPAUX_CLOCK_IF_TAC : tactic =
   REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN ASSUME_TAC) THEN
   REPEAT GEN_TAC THEN ONCE_REWRITE_TAC[STACKPAUX_evaluate_fix_def] THEN
   REWRITE_TAC[option_case_eq; pair_case_eq; COND_CASE_EQ; PAIR_EQ] THEN
-  REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[LE_REFL] THEN ASM_MESON_TAC[];;
+  REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[LE_REFL] THEN ASM_SMT_TAC[];;
 
 let STACKPAUX_evaluate_clock = prove
  (`!p vs (s2:(A,C,FFI)stack_state).
@@ -1478,7 +1478,7 @@ let stack_fix_clock_evaluate = prove
   MP_TAC(ISPEC `stack_evaluate (xs:(A)stack_prog,s:(A,C,FFI)stack_state)`
            PAIR_SURJECTIVE) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[SND] THEN
-  MATCH_MP_TAC stack_evaluate_clock THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC stack_evaluate_clock THEN ASM_SMT_TAC[]);;
 
 (* HOL4: evaluate_def[compute,allow_rebind] and evaluate_ind[allow_rebind]: *)
 (* the theorems without fix_clock                                            *)

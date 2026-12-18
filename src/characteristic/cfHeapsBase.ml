@@ -55,7 +55,7 @@ let encode_list_11 = prove
      encode_list (f:A->ffi) xs = encode_list f ys /\
      (!x y. f x = f y <=> x = y) ==>
      xs = ys`,
-  REWRITE_TAC[encode_list_def; cf_List_11] THEN MESON_TAC[INJECTIVE_MAP]);;
+  REWRITE_TAC[encode_list_def; cf_List_11] THEN SMT_TAC[INJECTIVE_MAP]);;
 
 let encode_option_def = cake_def
   `(encode_option (e:A->ffi) NONE = cf_List []) /\
@@ -65,7 +65,7 @@ let encode_option_11 = prove
  (`!x y. encode_option (f:A->ffi) x = encode_option f y /\
          (!x y. f x = f y <=> x = y) ==> x = y`,
   REPEAT GEN_TAC THEN QCASES_ON "x" THEN QCASES_ON "y" THEN
-  SIMP[encode_option_def; cf_List_11; CONS_11; NOT_CONS_NIL] THEN MESON_TAC[]);;
+  SIMP[encode_option_def; cf_List_11; CONS_11; NOT_CONS_NIL] THEN SMT_TAC[]);;
 
 let encode_bool_def = cake_def
   `(encode_bool F = cf_Num 0) /\
@@ -525,20 +525,20 @@ let hpull_prop = prove
  (`!(H:(A->bool)->bool) H' P.
      (P ==> H ==>> H') ==>
      (H STAR set_sep_cond P ==>> H')`,
-  REWRITE_TAC[SEP_IMP_def; cond_STAR] THEN MESON_TAC[]);;
+  REWRITE_TAC[SEP_IMP_def; cond_STAR] THEN SMT_TAC[]);;
 
 let hpull_prop_single = prove
  (`!(H':(A->bool)->bool) P.
      (P ==> set_sep_emp ==>> H') ==>
      (set_sep_cond P ==>> H')`,
-  REWRITE_TAC[SEP_IMP_def; set_sep_cond_def; set_sep_emp_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[SEP_IMP_def; set_sep_cond_def; set_sep_emp_def] THEN SMT_TAC[]);;
 
 (* HOL4: A is a vacuous variable *)
 let hpull_exists_single = prove
  (`!(A:C) (H':(A->bool)->bool) (J:B->(A->bool)->bool).
      (!x. (J x) ==>> H') ==>
      ((SEP_EXISTS) J ==>> H')`,
-  REWRITE_TAC[SEP_IMP_def; SEP_EXISTS] THEN MESON_TAC[]);;
+  REWRITE_TAC[SEP_IMP_def; SEP_EXISTS] THEN SMT_TAC[]);;
 
 let SEP_IMP_rew = prove
  (`!(H1:(A->bool)->bool) H2 H1' H2'.
@@ -553,23 +553,23 @@ let hsimpl_prop = prove
  (`!(H':(A->bool)->bool) H P.
      P /\ (H' ==>> H) ==>
      (H' ==>> H STAR set_sep_cond P)`,
-  REWRITE_TAC[SEP_IMP_def; cond_STAR] THEN MESON_TAC[]);;
+  REWRITE_TAC[SEP_IMP_def; cond_STAR] THEN SMT_TAC[]);;
 
 let hsimpl_prop_single = prove
  (`!(H':(A->bool)->bool) P.
      P /\ (H' ==>> set_sep_emp) ==>
      (H' ==>> set_sep_cond P)`,
-  REWRITE_TAC[SEP_IMP_def; set_sep_cond_def; set_sep_emp_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[SEP_IMP_def; set_sep_cond_def; set_sep_emp_def] THEN SMT_TAC[]);;
 
 let hsimpl_exists_single = prove
  (`!(x:B) (H':(A->bool)->bool) (J:B->(A->bool)->bool).
      (H' ==>> J x) ==>
      (H' ==>> (SEP_EXISTS) J)`,
-  REWRITE_TAC[SEP_IMP_def; SEP_EXISTS] THEN MESON_TAC[]);;
+  REWRITE_TAC[SEP_IMP_def; SEP_EXISTS] THEN SMT_TAC[]);;
 
 let hsimpl_gc = prove
  (`!H. H ==>> cf_GC`,
-  REWRITE_TAC[cf_GC_def; SEP_IMP_def; SEP_EXISTS_THM] THEN MESON_TAC[]);;
+  REWRITE_TAC[cf_GC_def; SEP_IMP_def; SEP_EXISTS_THM] THEN SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Automatic rewrites for post-condition injections                          *)

@@ -117,7 +117,7 @@ let LOG2_def = new_definition
 
 let LOG2_PROPERTY = prove
  (`!n. 0 < n ==> 2 EXP LOG2 n <= n /\ n < 2 EXP SUC (LOG2 n)`,
-  REWRITE_TAC[LOG2_def] THEN MESON_TAC[LOG; ARITH_RULE `1 < 2`]);;
+  REWRITE_TAC[LOG2_def] THEN SMT_TAC[LOG; ARITH_RULE `1 < 2`]);;
 
 let LOG2_UNIQUE = prove
  (`!n p. 2 EXP p <= n /\ n < 2 EXP SUC p ==> LOG2 n = p`,
@@ -200,7 +200,7 @@ let ODD_MOD2_LEM = ODD_MOD;;
 
 let LESS_MULT_MONO2 = prove
  (`!a b x y. a < x /\ b < y ==> a * b < x * y`,
-  MESON_TAC[LT_MULT2]);;
+  SMT_TAC[LT_MULT2]);;
 
 let DIV_GT0 = prove
  (`!a b. b <= a /\ 0 < b ==> 0 < a DIV b`,
@@ -219,7 +219,7 @@ let ADD_BIT0 = prove
 
 let BIT_IMP_GE_TWOEXP = prove
  (`!i n. numbit i n ==> 2 EXP i <= n`,
-  MESON_TAC[NOT_BIT_GT_TWOEXP; NOT_LT]);;
+  SMT_TAC[NOT_BIT_GT_TWOEXP; NOT_LT]);;
 
 let NOT_BITS2 = prove
  (`!n a. ~(BITS n n a = 1) <=> BITS n n a = 0`,
@@ -248,7 +248,7 @@ let NUMBIT_MOD_2EXP = prove
  (`!i k n. numbit i (n MOD 2 EXP k) <=> i < k /\ numbit i n`,
   REPEAT GEN_TAC THEN
   MP_TAC(AP_TERM `\s:num->bool. i IN s` (SPECL [`n:num`; `k:num`] BITS_OF_NUM_MOD)) THEN
-  REWRITE_TAC[IN_BITS_OF_NUM; IN_ELIM_THM; GSYM numbit] THEN MESON_TAC[]);;
+  REWRITE_TAC[IN_BITS_OF_NUM; IN_ELIM_THM; GSYM numbit] THEN SMT_TAC[]);;
 
 let NUMBIT_DIV_2EXP = prove
  (`!i k n. numbit i (n DIV 2 EXP k) <=> numbit (k + i) n`,
@@ -555,7 +555,7 @@ let WORD_FINITE = prove
   EXISTS_TAC `IMAGE (word:num->N word) {n | n < 2 EXP dimindex(:N)}` THEN
   SIMP_TAC[FINITE_IMAGE; FINITE_NUMSEG_LT] THEN
   REWRITE_TAC[SUBSET; IN_IMAGE; IN_ELIM_THM] THEN
-  MESON_TAC[WORD_VAL; VAL_BOUND]);;
+  SMT_TAC[WORD_VAL; VAL_BOUND]);;
 
 let n2w_def = prove
  (`!n. word n:N word = word_of_bits (\i. numbit i n)`,
@@ -582,7 +582,7 @@ let word_0 = prove
 
 let word_bit_def = prove
  (`!b w:N word. bit b w <=> b <= dimindex(:N) - 1 /\ bit b w`,
-  REWRITE_TAC[GSYM LT_DIMINDEX_LE_HB] THEN MESON_TAC[BIT_GUARD]);;
+  REWRITE_TAC[GSYM LT_DIMINDEX_LE_HB] THEN SMT_TAC[BIT_GUARD]);;
 
 let word_bit = prove
  (`!w:N word b. b < dimindex(:N) ==> (bit b w <=> bit b w)`,
@@ -590,12 +590,12 @@ let word_bit = prove
 
 let word_bit_thm = prove
  (`!n w:N word. bit n w <=> n < dimindex(:N) /\ bit n w`,
-  MESON_TAC[BIT_GUARD]);;
+  SMT_TAC[BIT_GUARD]);;
 
 let w2w = prove
  (`!w:M word i.
      i < dimindex(:N) ==> (bit i (word_zx w:N word) <=> i < dimindex(:M) /\ bit i w)`,
-  SIMP_TAC[BIT_WORD_ZX] THEN MESON_TAC[BIT_GUARD]);;
+  SIMP_TAC[BIT_WORD_ZX] THEN SMT_TAC[BIT_GUARD]);;
 
 let w2w_def = word_zx;;
 
@@ -666,14 +666,14 @@ let word_lsl_def = prove
      word_shl w n =
      word_of_bits (\i. i < dimindex(:N) /\ n <= i /\ bit (i - n) w):N word`,
   REWRITE_TAC[WORD_EQ_BITS_ALT; BIT_WORD_SHL; BIT_WORD_OF_BITS; IN] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let word_lsr_def = prove
  (`!w:N word n.
      word_ushr w n =
      word_of_bits (\i. i + n < dimindex(:N) /\ bit (i + n) w):N word`,
   REWRITE_TAC[WORD_EQ_BITS_ALT; BIT_WORD_USHR; BIT_WORD_OF_BITS; IN] THEN
-  REPEAT STRIP_TAC THEN ASM_MESON_TAC[BIT_GUARD]);;
+  REPEAT STRIP_TAC THEN ASM_SMT_TAC[BIT_GUARD]);;
 
 let word_asr_def = prove
  (`!w:N word n.
@@ -715,7 +715,7 @@ let WORD_LOWER_REFL = prove
 
 let WORD_LOWER_NOT_EQ = prove
  (`!a b:N word. word_ult a b ==> ~(a = b)`,
-  MESON_TAC[WORD_LOWER_REFL]);;
+  SMT_TAC[WORD_LOWER_REFL]);;
 
 let WORD_LOWER_EQ_TRANS = prove
  (`!a b c:N word. word_ule a b /\ word_ule b c ==> word_ule a c`,
@@ -878,25 +878,25 @@ let WORD_SUB_SUB = WORD_RULE
 
 let WORD_EQ_ADD_LCANCEL = prove
  (`!v w x:N word. word_add v w = word_add v x <=> w = x`,
-  MESON_TAC[WORD_RULE `!v w:N word. word_sub (word_add v w) v = w`]);;
+  SMT_TAC[WORD_RULE `!v w:N word. word_sub (word_add v w) v = w`]);;
 
 let WORD_ADD_INV_0_EQ = prove
  (`!v w:N word. word_add v w = v <=> w = word 0`,
-  MESON_TAC[WORD_RULE `!v w:N word. word_sub (word_add v w) v = w`;
+  SMT_TAC[WORD_RULE `!v w:N word. word_sub (word_add v w) v = w`;
             WORD_SUB_REFL; WORD_ADD_0]);;
 
 let WORD_EQ_NEG = prove
  (`!v w:N word. word_neg v = word_neg w <=> v = w`,
-  MESON_TAC[WORD_NEG_NEG]);;
+  SMT_TAC[WORD_NEG_NEG]);;
 
 let WORD_ADD_EQ_SUB = prove
  (`!v w x:N word. word_add v w = x <=> v = word_sub x w`,
-  MESON_TAC[WORD_RULE `!v w:N word. word_sub (word_add v w) w = v`;
+  SMT_TAC[WORD_RULE `!v w:N word. word_sub (word_add v w) w = v`;
             WORD_RULE `!v w:N word. word_add (word_sub v w) w = v`]);;
 
 let WORD_EQ_SUB_RADD = prove
  (`!v w x:N word. word_sub v w = x <=> v = word_add x w`,
-  MESON_TAC[WORD_RULE `!v w:N word. word_sub (word_add v w) w = v`;
+  SMT_TAC[WORD_RULE `!v w:N word. word_sub (word_add v w) w = v`;
             WORD_RULE `!v w:N word. word_add (word_sub v w) w = v`]);;
 
 let WORD_LITERAL_ADD = prove
@@ -981,7 +981,7 @@ let word_bit_test = prove
  (`!n w:N word. bit n w <=> ~(word_and w (word (2 EXP n)) = word 0)`,
   REPEAT GEN_TAC THEN
   REWRITE_TAC[WORD_EQ_BITS_ALT; BIT_WORD_AND; BIT_WORD_POW2; BIT_WORD_0] THEN
-  MESON_TAC[BIT_GUARD]);;
+  SMT_TAC[BIT_GUARD]);;
 
 let word_bit_or = prove
  (`!n w1 w2:N word. bit n (word_or w1 w2) <=> bit n w1 \/ bit n w2`,
@@ -1025,16 +1025,16 @@ let word_arith_lemma4 = prove
 
 let WORD_EQ_ADD_RCANCEL = prove
  (`!v w x:N word. word_add v w = word_add x w <=> v = x`,
-  MESON_TAC[WORD_RULE `!v w:N word. word_sub (word_add v w) w = v`]);;
+  SMT_TAC[WORD_RULE `!v w:N word. word_sub (word_add v w) w = v`]);;
 
 (* a = b <=> c = d for words, when a - b is c - d or its negation *)
 
 let WORD_EQ_CANCEL_TAC =
   ONCE_REWRITE_TAC[GSYM WORD_SUB_EQ_0] THEN
   FIRST
-   [MATCH_MP_TAC(MESON[] `!x y:N word. x = y ==> (x = word 0 <=> y = word 0)`) THEN
+   [MATCH_MP_TAC(SMT[] `!x y:N word. x = y ==> (x = word 0 <=> y = word 0)`) THEN
     CONV_TAC WORD_RULE;
-    MATCH_MP_TAC(MESON[WORD_NEG_EQ_0]
+    MATCH_MP_TAC(SMT[WORD_NEG_EQ_0]
       `!x y:N word. x = word_neg y ==> (x = word 0 <=> y = word 0)`) THEN
     CONV_TAC WORD_RULE];;
 
@@ -1215,14 +1215,14 @@ let word_extract_n2w = prove
 let WORD_BITS_EXTRACT = prove
  (`!h l (w:N word). word_bits h l w = word_extract h l w`,
   REWRITE_TAC[WORD_EQ_BITS_ALT; BIT_WORD_BITS; BIT_WORD_EXTRACT] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let WORD_w2w_EXTRACT = prove
  (`!w:M word. word_zx w:N word = word_extract (dimindex(:M) - 1) 0 w`,
   GEN_TAC THEN REWRITE_TAC[WORD_EQ_BITS_ALT; BIT_WORD_ZX; BIT_WORD_EXTRACT] THEN
   X_GEN_TAC `i:num` THEN DISCH_TAC THEN ASM_REWRITE_TAC[ADD_CLAUSES] THEN
   ONCE_REWRITE_TAC[BIT_GUARD] THEN
-  REWRITE_TAC[GSYM CONJ_ASSOC; GSYM LT_DIMINDEX_LE_HB] THEN MESON_TAC[]);;
+  REWRITE_TAC[GSYM CONJ_ASSOC; GSYM LT_DIMINDEX_LE_HB] THEN SMT_TAC[]);;
 
 let WORD_ALL_BITS = prove
  (`!w:N word h. dimindex(:N) - 1 <= h ==> word_bits h 0 w = w`,
@@ -1314,7 +1314,7 @@ let WORD_EXTRACT_ID = prove
   ASM_CASES_TAC `bit i (w:N word)` THEN ASM_REWRITE_TAC[] THEN
   REWRITE_TAC[ARITH_RULE `i <= h <=> i < SUC h`] THEN
   UNDISCH_TAC `bit i (w:N word)` THEN REWRITE_TAC[GSYM NUMBIT_VAL] THEN
-  ASM_MESON_TAC[NOT_BIT_GT_TWOEXP; LTE_TRANS; WORDSAUX_EXP2_LE; NOT_LT]);;
+  ASM_SMT_TAC[NOT_BIT_GT_TWOEXP; LTE_TRANS; WORDSAUX_EXP2_LE; NOT_LT]);;
 
 let WORD_EXTRACT_LSL2 = prove
  (`!h l n (w:A word).
@@ -1459,7 +1459,7 @@ let word_and_n2w = prove
  (`!n m. word_and (word n) (word m):N word =
          word (BITWISE (dimindex(:N)) (/\) n m)`,
   REWRITE_TAC[WORD_EQ_BITS_ALT; BIT_WORD_AND; BIT_WORD; GSYM numbit; NUMBIT_BITWISE] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* the concatenation; HOL4 'a + 'b is (M,N)finite_sum *)
 
@@ -1707,7 +1707,7 @@ let integer_int_sub = INT_SUB;;
 
 let INT_OF_NUM = prove
  (`!i. &(num_of_int i) = i <=> &0 <= i`,
-  MESON_TAC[NUM_OF_INT]);;
+  SMT_TAC[NUM_OF_INT]);;
 
 let NUM_POSINT_EXISTS = prove
  (`!i:int. &0 <= i ==> ?n. i = &n`,
@@ -1879,7 +1879,7 @@ let word_slice_alt_def = prove
 let BIT_WORD_SLICE_ALT = prove
  (`!h l (w:N word) i. bit i (word_slice_alt h l w) <=> l <= i /\ i < h /\ bit i w`,
   REPEAT GEN_TAC THEN REWRITE_TAC[word_slice_alt_DEF; BIT_WORD_OF_BITS; IN] THEN
-  MESON_TAC[BIT_GUARD]);;
+  SMT_TAC[BIT_GUARD]);;
 
 let set_byte_DEF = new_definition
   `set_byte (a:N word) (b:byte) (w:N word) is_bigendian =
@@ -1980,7 +1980,7 @@ let get_byte_set_byte = prove
      8 <= dimindex(:N) ==> get_byte a (set_byte a b w be) be = b`,
   REPEAT STRIP_TAC THEN
   FIRST_ASSUM(MP_TAC o SPECL [`a:N word`; `be:bool`] o MATCH_MP
-   (MESON[BYTE_INDEX_BOUND]
+   (SMT[BYTE_INDEX_BOUND]
      `8 <= dimindex(:N) ==> !a:N word be. byte_index a be + 8 <= dimindex(:N)`)) THEN
   REWRITE_TAC[get_byte_DEF; set_byte_DEF] THEN
   CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
@@ -2119,7 +2119,7 @@ let aligned_extract = prove
   REWRITE_TAC[aligned_DEF; WORD_EQ_BITS_ALT; BIT_ALIGN; BIT_WORD_EXTRACT; BIT_WORD_0] THEN
   ASM_CASES_TAC `p = 0` THEN ASM_REWRITE_TAC[LE_0; ADD_CLAUSES] THEN
   EQ_TAC THEN REPEAT STRIP_TAC THENL
-   [ASM_MESON_TAC[ARITH_RULE `~(p = 0) /\ i <= p - 1 ==> ~(p <= i)`];
+   [ASM_SMT_TAC[ARITH_RULE `~(p = 0) /\ i <= p - 1 ==> ~(p <= i)`];
     ASM_CASES_TAC `bit i (w:N word)` THEN ASM_REWRITE_TAC[] THEN
     FIRST_X_ASSUM(MP_TAC o SPEC `i:num`) THEN ASM_REWRITE_TAC[] THEN
     ASM_ARITH_TAC]);;
@@ -2179,17 +2179,17 @@ let aligned_add_sub = prove
     REWRITE_TAC[WORD_ADD_0; WORD_SUB_0];
     RULE_ASSUM_TAC(REWRITE_RULE[NOT_LE]) THEN
     ASM_SIMP_TAC[aligned_hol_light; LT_IMP_LE] THEN
-    MESON_TAC[ALIGNED_WORD_ADD_EQ; ALIGNED_WORD_SUB_EQ]]);;
+    SMT_TAC[ALIGNED_WORD_ADD_EQ; ALIGNED_WORD_SUB_EQ]]);;
 
 let aligned_add_sub_cor = prove
  (`!p (a:N word) b.
      alignment_aligned p a /\ alignment_aligned p b ==>
      alignment_aligned p (word_add a b) /\ alignment_aligned p (word_sub a b)`,
-  MESON_TAC[aligned_add_sub]);;
+  SMT_TAC[aligned_add_sub]);;
 
 let byte_aligned_add = prove
  (`!x y:N word. byte_aligned x /\ byte_aligned y ==> byte_aligned (word_add x y)`,
-  REWRITE_TAC[byte_aligned_DEF] THEN MESON_TAC[aligned_add_sub_cor]);;
+  REWRITE_TAC[byte_aligned_DEF] THEN SMT_TAC[aligned_add_sub_cor]);;
 
 let aligned_mul_shift_1 = prove
  (`!p (w:N word). alignment_aligned p (word_mul (word_shl (word 1) p) w)`,
@@ -2215,7 +2215,7 @@ let aligned_add_pow = prove
    (!k n (w:N word).
       alignment_aligned k (word_add w (word (n * 2 EXP k))) <=> alignment_aligned k w)`,
   SUBGOAL_THEN `!k n. alignment_aligned k (word (n * 2 EXP k):N word)` ASSUME_TAC THENL
-   [REPEAT GEN_TAC THEN MATCH_MP_TAC MOD_0_aligned THEN REWRITE_TAC[MOD_EQ_0] THEN MESON_TAC[];
+   [REPEAT GEN_TAC THEN MATCH_MP_TAC MOD_0_aligned THEN REWRITE_TAC[MOD_EQ_0] THEN SMT_TAC[];
     ASM_SIMP_TAC[aligned_add_sub; aligned_pow2]]);;
 
 let align_ls = prove
@@ -2285,10 +2285,10 @@ let align_add_aligned_gen = prove
   SUBGOAL_THEN `align p (word_add c (word (val(b:N word) MOD 2 EXP p))):N word = c`
   SUBST1_TAC THENL
    [MATCH_MP_TAC align_add_aligned THEN CONJ_TAC THENL
-     [EXPAND_TAC "c" THEN MATCH_MP_TAC(MESON[aligned_add_sub_cor]
+     [EXPAND_TAC "c" THEN MATCH_MP_TAC(SMT[aligned_add_sub_cor]
        `!p (a:N word) b. alignment_aligned p a /\ alignment_aligned p b
                          ==> alignment_aligned p (word_add a b)`) THEN
-      ASM_REWRITE_TAC[] THEN MATCH_MP_TAC MOD_0_aligned THEN REWRITE_TAC[MOD_EQ_0] THEN MESON_TAC[];
+      ASM_REWRITE_TAC[] THEN MATCH_MP_TAC MOD_0_aligned THEN REWRITE_TAC[MOD_EQ_0] THEN SMT_TAC[];
       REWRITE_TAC[VAL_WORD] THEN MATCH_MP_TAC LET_TRANS THEN
       EXISTS_TAC `val(b:N word) MOD 2 EXP p` THEN
       REWRITE_TAC[MOD_LE; MOD_LT_EQ; EXP_2_NE_0]];
@@ -2339,11 +2339,11 @@ let WORD_SUB_RZERO = WORD_SUB_0;;
 
 let WORD_LCANCEL_SUB = prove
  (`!v w x:N word. word_sub v w = word_sub x w <=> v = x`,
-  MESON_TAC[WORD_RULE `!v w:N word. word_add (word_sub v w) w = v`]);;
+  SMT_TAC[WORD_RULE `!v w:N word. word_add (word_sub v w) w = v`]);;
 
 let WORD_RCANCEL_SUB = prove
  (`!v w x:N word. word_sub v w = word_sub v x <=> w = x`,
-  MESON_TAC[WORD_RULE `!v w:N word. word_sub v (word_sub v w) = w`]);;
+  SMT_TAC[WORD_RULE `!v w:N word. word_sub v (word_sub v w) = w`]);;
 
 let WORD_ADD_LID_UNIQ = prove
  (`!v w:N word. word_add v w = w <=> v = word 0`,

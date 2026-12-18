@@ -2124,7 +2124,7 @@ let define_v_fun ty =
     MATCH_MP_TAC ind THEN REPEAT STRIP_TAC THEN
     REWRITE_TAC (def_thm :: ty_inv_defs) THEN
     REWRITE_TAC (tr_type_rep_ss_rws ()) THEN
-    tr_quiet_tac (ASM_MESON_TAC [])) in
+    tr_quiet_tac (ASM_SMT_TAC [])) in
   let res = map (fun t -> prove (mk_imp (asms, mk_is_tr t),
                                  DISCH_TAC THEN MP_TAC thm THEN ASM_REWRITE_TAC [] THEN
                                  STRIP_TAC THEN ASM_REWRITE_TAC []))
@@ -2658,7 +2658,7 @@ let tr_cover_rules tyname =
                  (CONJUNCTS th))
    with Failure _ -> []);;
 
-let tr_EXISTS_REFL' = prove (`!a:A. (?x. a = x) <=> T`, MESON_TAC []);;
+let tr_EXISTS_REFL' = prove (`!a:A. (?x. a = x) <=> T`, SMT_TAC []);;
 
 let rec tr_cover_tac rules depth : tactic = fun (asl,w as g) ->
   let close = REWRITE_TAC (rules @ [EXISTS_REFL; tr_EXISTS_REFL'; UNWIND_THM1; UNWIND_THM2])
@@ -3098,7 +3098,7 @@ let tr_merge_ind_cases ith =
     prove (goal,
       GEN_TAC THEN DISCH_TAC THEN MATCH_MP_TAC ith THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
       FIRST_X_ASSUM MATCH_MP_TAC THEN POP_ASSUM STRIP_ASSUME_TAC THEN REPEAT CONJ_TAC THEN
-      (FIRST_ASSUM ACCEPT_TAC ORELSE tr_quiet_tac (ASM_MESON_TAC [])))
+      (FIRST_ASSUM ACCEPT_TAC ORELSE tr_quiet_tac (ASM_SMT_TAC [])))
   with Failure _ -> ith;;
 
 let preprocess_def def =
@@ -4556,7 +4556,7 @@ let prove_ind_thm ind ind_thm_goal = cake_with_legacy_kit (fun () ->
       LAST_X_ASSUM MATCH_MP_TAC THEN REPEAT STRIP_TAC THEN
       RFS [ARITH_ss] THEN RFS [FORALL_PAIR_THM] THEN
       IMP_RES_TAC LENGTH_EQ_SUC_IMP THEN RVEQ_TAC THEN
-      RFS [ADD1; UNCURRY_SIMP; ARITH_ss] THEN tr_quiet_tac (ASM_MESON_TAC []) in
+      RFS [ADD1; UNCURRY_SIMP; ARITH_ss] THEN tr_quiet_tac (ASM_SMT_TAC []) in
     try tr_auto_prove "prove_ind_thm" (ind_thm_goal, tac)
     with Failure _ ->
       if not !tr_ind_meson then failwith "prove_ind_thm: tac2 off" else

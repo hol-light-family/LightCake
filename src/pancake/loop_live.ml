@@ -53,7 +53,7 @@ let size_inter = prove
   REPEAT STRIP_TAC THEN
   STRUCT_CASES_TAC (ISPEC `l2:B spt` (cases "spt")) THEN
   REWRITE_TAC[spt_CASE; size_mk_BN; size_mk_BS; sptree_size_def] THEN
-  ASM_MESON_TAC[ARITH_RULE `n1 <= m1 /\ n2 <= m2
+  ASM_SMT_TAC[ARITH_RULE `n1 <= m1 /\ n2 <= m2
                             ==> n1 + n2 <= m1 + m2 /\ n1 + n2 <= m1 + m2 + 1 /\
                                 n1 + n2 + 1 <= m1 + m2 + 1`;
                 ARITH_RULE `0 <= n /\ 0 <= n + 1 /\ 1 <= 1 /\ 1 <= n + m + 1`]);;
@@ -226,7 +226,7 @@ let fixedpoint_thm = prove
   COND_CASES_TAC THENL
    [REWRITE_TAC[option_INJ; PAIR_EQ] THEN STRIP_TAC THEN RVEQ_TAC THEN
     RULE_ASSUM_TAC(REWRITE_RULE[PLOOPAUX_inter_inter]) THEN ASM_REWRITE_TAC[];
-    COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT] THEN ASM_MESON_TAC[]]);;
+    COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT] THEN ASM_SMT_TAC[]]);;
 
 let mark_all_def = cake_def
   `(mark_all (loop_Seq p1 p2:(A)loop_prog) =

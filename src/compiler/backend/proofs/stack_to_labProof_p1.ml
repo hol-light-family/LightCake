@@ -336,7 +336,7 @@ let asm_fetch_aux_SOME_append = prove
 let asm_fetch_aux_SOME_isPREFIX = prove
  (`!pc (code:((A)sec)list) l code2.
      asm_fetch_aux pc code = SOME l /\ code <<= code2 ==> asm_fetch_aux pc code2 = SOME l`,
-  REWRITE_TAC[IS_PREFIX_APPEND] THEN MESON_TAC[asm_fetch_aux_SOME_append]);;
+  REWRITE_TAC[IS_PREFIX_APPEND] THEN SMT_TAC[asm_fetch_aux_SOME_append]);;
 
 (* HOL4 line 173 *)
 let loc_to_pc_APPEND = prove
@@ -350,7 +350,7 @@ let loc_to_pc_APPEND = prove
   CASES_ON `xs:((A)line)list` THEN CAKE_REWRITE_TAC[] THEN FS[] THEN
   COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
   COND_CASES_TAC THEN ASM_REWRITE_TAC[] THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   CASES_ON `loc_to_pc n1 n2 (CONS (Section k a1) (ys:((A)sec)list))` THEN
   CAKE_REWRITE_TAC[option_DISTINCT; option_INJ] THEN
   RES_TAC_SINGLE THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
@@ -364,21 +364,21 @@ let code_installed_APPEND = prove
      ==> stack_to_labProof_code_installed pc ls (APPEND code code2)`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[stack_to_labProof_code_installed_def] THEN
   REPEAT GEN_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[] THENL
-   [CASES_ON `h:(A)line` THEN FS[] THEN ASM_MESON_TAC[loc_to_pc_APPEND];
-    ASM_MESON_TAC[asm_fetch_aux_SOME_append]]);;
+   [CASES_ON `h:(A)line` THEN FS[] THEN ASM_SMT_TAC[loc_to_pc_APPEND];
+    ASM_SMT_TAC[asm_fetch_aux_SOME_append]]);;
 
 (* HOL4 line 208 *)
 let code_installed_isPREFIX = prove
  (`!ls pc (code:((A)sec)list) code2.
      stack_to_labProof_code_installed pc ls code /\ code <<= code2
      ==> stack_to_labProof_code_installed pc ls code2`,
-  REWRITE_TAC[IS_PREFIX_APPEND] THEN MESON_TAC[code_installed_APPEND]);;
+  REWRITE_TAC[IS_PREFIX_APPEND] THEN SMT_TAC[code_installed_APPEND]);;
 
 (* HOL4 line 219 *)
 let loc_to_pc_isPREFIX = prove
  (`!n m (code:((A)sec)list) pc code2.
      loc_to_pc n m code = SOME pc /\ code <<= code2 ==> loc_to_pc n m code2 = SOME pc`,
-  REWRITE_TAC[IS_PREFIX_APPEND] THEN MESON_TAC[loc_to_pc_APPEND]);;
+  REWRITE_TAC[IS_PREFIX_APPEND] THEN SMT_TAC[loc_to_pc_APPEND]);;
 
 (* HOL4 line 228 [local] *)
 let MAP_prog_to_section_FST = prove
@@ -466,7 +466,7 @@ let loc_to_pc_append2 = prove
                  `pc + LENGTH (FLAT (MAP (FILTER ((~) o is_Label) o Section_lines)
                                        (t:((A)sec)list)))`]
          S2LP1AUX_loc_to_pc_skip) THEN
-  ANTS_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  ANTS_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[option_INJ] THEN ARITH_TAC);;
 
 (* HOL4 line 278 *)
@@ -487,14 +487,14 @@ let code_installed_append2 = prove
      [MP_TAC(ISPECL [`k:num`; `a1:num`; `c1:((A)sec)list`; `c2:((A)sec)list`; `pc:num`]
                loc_to_pc_append2) THEN
       ASM_REWRITE_TAC[] THEN DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[ADD_SYM];
-      ASM_MESON_TAC[]];
+      ASM_SMT_TAC[]];
     CONJ_TAC THENL
-     [ASM_MESON_TAC[asm_fetch_aux_SOME_append2];
+     [ASM_SMT_TAC[asm_fetch_aux_SOME_append2];
       FIRST_X_ASSUM(MP_TAC o SPECL [`pc + 1`; `c1:((A)sec)list`; `c2:((A)sec)list`;
                                     `k:num`]) THEN
       ASM_REWRITE_TAC[ADD_ASSOC]];
     CONJ_TAC THENL
-     [ASM_MESON_TAC[asm_fetch_aux_SOME_append2];
+     [ASM_SMT_TAC[asm_fetch_aux_SOME_append2];
       FIRST_X_ASSUM(MP_TAC o SPECL [`pc + 1`; `c1:((A)sec)list`; `c2:((A)sec)list`;
                                     `k:num`]) THEN
       ASM_REWRITE_TAC[ADD_ASSOC]]]);;
@@ -635,7 +635,7 @@ let stack_to_labProof_code_installed_cons = prove
 let S2LP1AUX_prog_to_section_Section = prove
  (`!n (p:(A)stack_prog). ?ls. prog_to_section (n,p) = Section n ls`,
   REPEAT GEN_TAC THEN REWRITE_TAC[prog_to_section_def] THEN
-  REPEAT PAIRARG_TAC THEN MESON_TAC[]);;
+  REPEAT PAIRARG_TAC THEN SMT_TAC[]);;
 
 (* HOL4 line 417 [local] *)
 let code_installed_prog_to_section_lemma = prove
@@ -678,7 +678,7 @@ let S2LP1AUX_loc_to_pc_label = prove
   LIST_INDUCT_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   ONCE_REWRITE_TAC[loc_to_pc_def] THEN
   ASM_REWRITE_TAC[APPEND; FILTER; LENGTH] THEN CAKE_REWRITE_TAC[] THENL
-   [COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `~(?k. (h:(A)line) = lab_Label n l2 k)` ASSUME_TAC THENL
    [STRIP_TAC THEN UNDISCH_TAC `~MEM (n,l2) (lab_extract_labels (CONS (h:(A)line) t))` THEN
     ASM_REWRITE_TAC[lab_extract_labels_def; MEM];
@@ -687,7 +687,7 @@ let S2LP1AUX_loc_to_pc_label = prove
   SUBGOAL_THEN `~MEM (n,l2) (lab_extract_labels (t:((A)line)list))` ASSUME_TAC THENL
    [UNDISCH_TAC `~MEM (n,l2) (lab_extract_labels (CONS (h:(A)line) t))` THEN
     SPEC_TAC(`h:(A)line`,`h:(A)line`) THEN MATCH_MP_TAC line_INDUCT THEN
-    REWRITE_TAC[lab_extract_labels_def; MEM; DE_MORGAN_THM] THEN MESON_TAC[];
+    REWRITE_TAC[lab_extract_labels_def; MEM; DE_MORGAN_THM] THEN SMT_TAC[];
     ALL_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`n:num`; `l2:num`; `v:num`; `ts:((A)line)list`;
                                 `code:((A)sec)list`]) THEN
@@ -717,7 +717,7 @@ let labs_correct_hd = prove
   RULE_ASSUM_TAC(CONV_RULE(DEPTH_CONV GEN_BETA_CONV)) THEN
   REWRITE_TAC[GSYM APPEND_ASSOC; APPEND] THEN
   REPEAT(FIRST_X_ASSUM(STRIP_ASSUME_TAC o check (is_conj o concl))) THEN RVEQ_TAC THEN
-  MATCH_MP_TAC S2LP1AUX_loc_to_pc_label THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC S2LP1AUX_loc_to_pc_label THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 468 *)
 let labels_ok_def = cake_def
@@ -746,7 +746,7 @@ let labels_ok_imp = prove
   SPEC_TAC(`s:(A)sec`,`s:(A)sec`) THEN MATCH_MP_TAC sec_INDUCT THEN
   CAKE_REWRITE_TAC[LET_DEF; LET_END_DEF; sec_labels_ok_def; o_THM;
                    lab_Section_lines_def; GSYM EVERY_sec_label_ok] THEN
-  REWRITE_TAC[GSYM ALL_MEM] THEN MESON_TAC[]);;
+  REWRITE_TAC[GSYM ALL_MEM] THEN SMT_TAC[]);;
 
 (* labels_ok of a section and more code (local helper) *)
 let S2LP1AUX_labels_ok_cons = prove
@@ -781,7 +781,7 @@ let S2LP1AUX_labs_correct_cons = prove
   REWRITE_TAC[is_Label_def; sec_label_ok_def] THEN CAKE_REWRITE_TAC[] THEN
   STRIP_TAC THENL
    [RVEQ_TAC THEN CONJ_TAC THENL
-     [ASM_MESON_TAC[];
+     [ASM_SMT_TAC[];
       MP_TAC(ISPECL [`lines:((A)line)list`; `n:num`; `m:num`; `a1:num`;
                      `code:((A)sec)list`; `pc:num`] S2LP1AUX_loc_to_pc_skip) THEN
       ASM_REWRITE_TAC[S2LP1AUX_o_is_Label]];
@@ -815,7 +815,7 @@ let labels_ok_labs_correct = prove
     ASM_REWRITE_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `ALL sec_labels_ok (t:((A)sec)list)` MP_TAC THENL
-   [ASM_MESON_TAC[labels_ok_imp]; ALL_TAC] THEN
+   [ASM_SMT_TAC[labels_ok_imp]; ALL_TAC] THEN
   UNDISCH_TAC `~MEM n (MAP Section_num (t:((A)sec)list))` THEN
   POP_ASSUM MP_TAC THEN REWRITE_TAC[GSYM ALL_MEM; MEM_MAP] THEN
   REPEAT DISCH_TAC THEN X_GEN_TAC `s:(A)sec` THEN DISCH_TAC THEN
@@ -825,18 +825,18 @@ let labels_ok_labs_correct = prove
   REWRITE_TAC[sec_labels_ok_def; lab_Section_num_def] THEN CAKE_REWRITE_TAC[] THEN
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `~(a0:num = n)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[lab_Section_num_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[lab_Section_num_def]; ALL_TAC] THEN
   ASM_SIMP_TAC[loc_to_pc_skip_section] THEN
   CASES_ON `loc_to_pc a0 0 (t:((A)sec)list)` THEN
   RULE_ASSUM_TAC(CAKE_REWRITE_RULE[]) THEN CAKE_REWRITE_TAC[] THEN
-  MATCH_MP_TAC S2LP1AUX_labs_correct_cons THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC S2LP1AUX_labs_correct_cons THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 569 (rest and code are free in HOL4) *)
 let labs_correct_append = prove
  (`!ls pc rest (code:((A)sec)list).
      labs_correct pc (APPEND ls rest) code ==> labs_correct pc ls code`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[labs_correct_def; APPEND] THEN
-  REPEAT GEN_TAC THEN COND_CASES_TAC THEN ASM_MESON_TAC[]);;
+  REPEAT GEN_TAC THEN COND_CASES_TAC THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 577 *)
 let code_installed_prog_to_section = prove
@@ -858,7 +858,7 @@ let code_installed_prog_to_section = prove
   UNDISCH_TAC `loc_to_pc n 0 (MAP prog_to_section (prog4:(num#(A)stack_prog)list)) =
                SOME pc` THEN
   REWRITE_TAC[FST; append_thm] THEN DISCH_THEN SUBST1_TAC THEN CAKE_REWRITE_TAC[] THEN
-  MESON_TAC[labs_correct_append]);;
+  SMT_TAC[labs_correct_append]);;
 
 (* HOL4 line 601 (extract_labels of stackLang programs is stackProps';       *)
 (* the third component of the oracle, HOL4 _, is named b0) *)
@@ -915,7 +915,7 @@ let loc_check_IMP_loc_to_pc = prove
      ==> ?v. loc_to_pc l1 l2 (lab_state_code t1) = SOME v`,
   REPEAT GEN_TAC THEN REWRITE_TAC[loc_check_def; domain_lookup] THEN
   REWRITE_TAC[stack_to_labProof_state_rel_def] THEN STRIP_TAC THEN
-  RVEQ_TAC THEN RES_TAC THEN ASM_MESON_TAC[code_installed_get_labels_IMP]);;
+  RVEQ_TAC THEN RES_TAC THEN ASM_SMT_TAC[code_installed_get_labels_IMP]);;
 
 (* HOL4 line 655 *)
 let stack_to_labProof_state_rel_dec_clock = prove
@@ -923,14 +923,14 @@ let stack_to_labProof_state_rel_dec_clock = prove
      stack_to_labProof_state_rel s t
      ==> stack_to_labProof_state_rel (stack_dec_clock s) (lab_dec_clock t)`,
   REWRITE_TAC[stack_to_labProof_state_rel_def; stack_dec_clock_def; lab_dec_clock_def] THEN
-  SIMP[] THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  SIMP[] THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 662 *)
 let state_rel_with_pc = prove
  (`!(s:(A,C,FFI)stack_state) t pc.
      stack_to_labProof_state_rel s t ==> stack_to_labProof_state_rel s (lab_upd_pc pc t)`,
   REWRITE_TAC[stack_to_labProof_state_rel_def; lab_upd_pc_def] THEN
-  SIMP[] THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  SIMP[] THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 669 *)
 let stack_to_labProof_state_rel_with_clock = prove
@@ -939,7 +939,7 @@ let stack_to_labProof_state_rel_with_clock = prove
      ==> stack_to_labProof_state_rel (stack_state_clock_fupd (combin_K k) s)
            (lab_state_clock_fupd (combin_K k) t)`,
   REWRITE_TAC[stack_to_labProof_state_rel_def] THEN
-  SIMP[] THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  SIMP[] THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 675 *)
 let set_var_upd_reg = prove
@@ -957,7 +957,7 @@ let set_var_Word_upd_reg = prove
      stack_to_labProof_state_rel s t
      ==> stack_to_labProof_state_rel (stack_set_var a (wl_Word b) s)
            (lab_upd_reg a (wl_Word b) t)`,
-  MESON_TAC[set_var_upd_reg]);;
+  SMT_TAC[set_var_upd_reg]);;
 
 let _ = cake_add_simps [set_var_Word_upd_reg];;
 
@@ -980,7 +980,7 @@ let mem_store_upd_mem = prove
   COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT; option_INJ] THEN
   DISCH_THEN(CONJUNCTS_THEN2 MP_TAC (SUBST1_TAC o SYM)) THEN
   REWRITE_TAC[stack_to_labProof_state_rel_def; lab_upd_mem_def] THEN
-  SIMP[] THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  SIMP[] THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 711 (HOL4 read_reg x t, an Overload of labSem, is              *)
 (* lab_state_regs t x) *)
@@ -988,7 +988,7 @@ let state_rel_read_reg_FLOOKUP_regs = prove
  (`!(s:(A,C,FFI)stack_state) t x y.
      stack_to_labProof_state_rel s t /\ FLOOKUP (stack_state_regs s) x = SOME y
      ==> y = lab_state_regs t x`,
-  REWRITE_TAC[stack_to_labProof_state_rel_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[stack_to_labProof_state_rel_def] THEN SMT_TAC[]);;
 
 (* HOL4 line 719 *)
 let state_rel_read_fp_reg_FLOOKUP_fp_regs = prove
@@ -996,7 +996,7 @@ let state_rel_read_fp_reg_FLOOKUP_fp_regs = prove
      stack_to_labProof_state_rel s t /\ stack_get_fp_var n s = SOME x
      ==> x = lab_read_fp_reg n t`,
   REWRITE_TAC[stack_to_labProof_state_rel_def; stack_get_fp_var_def; lab_read_fp_reg_def] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4 line 728 *)
 let state_rel_get_var_imm = prove
@@ -1005,7 +1005,7 @@ let state_rel_get_var_imm = prove
      ==> lab_reg_imm r t = x`,
   GEN_TAC THEN GEN_TAC THEN GEN_TAC THEN CASES_ON `r:(A)reg_imm` THEN
   REWRITE_TAC[stack_get_var_imm_def; lab_reg_imm_def; stack_get_var_def; option_INJ] THEN
-  MESON_TAC[state_rel_read_reg_FLOOKUP_regs]);;
+  SMT_TAC[state_rel_read_reg_FLOOKUP_regs]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Local helpers of inst_correct: what state_rel says about registers,      *)
@@ -1016,13 +1016,13 @@ let S2LP1AUX_rel_regs = prove
  (`!(s:(A,C,FFI)stack_state) t r v.
      stack_to_labProof_state_rel s t /\ FLOOKUP (stack_state_regs s) r = SOME v
      ==> lab_state_regs t r = v`,
-  REWRITE_TAC[stack_to_labProof_state_rel_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[stack_to_labProof_state_rel_def] THEN SMT_TAC[]);;
 
 let S2LP1AUX_rel_fp_regs = prove
  (`!(s:(A,C,FFI)stack_state) t d f.
      stack_to_labProof_state_rel s t /\ FLOOKUP (stack_state_fp_regs s) d = SOME f
      ==> lab_state_fp_regs t d = f`,
-  REWRITE_TAC[stack_to_labProof_state_rel_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[stack_to_labProof_state_rel_def] THEN SMT_TAC[]);;
 
 let S2LP1AUX_rel_mem = prove
  (`!(s:(A,C,FFI)stack_state) t.
@@ -1039,7 +1039,7 @@ let S2LP1AUX_rel_memory_fupd = prove
      ==> stack_to_labProof_state_rel (stack_state_memory_fupd (combin_K m) s)
            (lab_state_mem_fupd (combin_K m) t)`,
   REWRITE_TAC[stack_to_labProof_state_rel_def] THEN
-  SIMP[] THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  SIMP[] THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 (* S2LP1AUX_ASM_CASE_TAC splits the outermost case of the assumptions      *)
 let S2LP1AUX_ASM_CASE_TAC : tactic = fun (asl,w as gl) ->
@@ -1139,7 +1139,7 @@ let flatten_leq = prove
 let NOT_bad_fun_return_IMP_SOME = prove
  (`!(q:((A)stack_result)option). ~stack_bad_fun_return q ==> ?n. q = SOME n`,
   GEN_TAC THEN CASES_ON `q:((A)stack_result)option` THEN
-  REWRITE_TAC[stack_bad_fun_return_def; option_INJ] THEN MESON_TAC[]);;
+  REWRITE_TAC[stack_bad_fun_return_def; option_INJ] THEN SMT_TAC[]);;
 
 (* HOL4 line 909 *)
 let no_ret_correct = prove
@@ -1154,7 +1154,7 @@ let no_ret_correct = prove
   REPEAT (PAIRARG_TAC ORELSE S2LP1AUX_TOP_CASE_TAC) THEN GVS[IS_SOME_DEF] THEN
   TRY(FIRST_X_ASSUM(MP_TAC o MATCH_MP NOT_bad_fun_return_IMP_SOME) THEN
       DISCH_THEN CAKE_STRIP_ASSUME_TAC THEN ASM_REWRITE_TAC[IS_SOME_DEF]) THEN
-  ASM_MESON_TAC[FST; IS_SOME_DEF; cases "option"]);;
+  ASM_SMT_TAC[FST; IS_SOME_DEF; cases "option"]);;
 
 (* HOL4 line 926: val s = s:('a,'c,'ffi) labSem$state (an annotation) *)
 
@@ -1268,7 +1268,7 @@ let S2LP1AUX_extract_labels_next_lab = prove
  (`!(p:(A)stack_prog) e. MEM e (stack_extract_labels p) ==> SND e < next_lab p 2`,
   SUBGOAL_THEN
    `!(p:(A)stack_prog) (aux:num) e. MEM e (stack_extract_labels p) ==> SND e < next_lab p 2`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC next_lab_ind THEN REPEAT GEN_TAC THEN STRIP_TAC THEN GEN_TAC THEN
   ONCE_REWRITE_TAC[S2LP1AUX_next_lab_thm] THEN
   CASES_ON `p:(A)stack_prog` THEN
@@ -1432,7 +1432,7 @@ let S2LP1AUX_lp_call2 = prove
 
 let S2LP1AUX_extract_labels_lt = prove
  (`!(p:(A)stack_prog) m. next_lab p 2 <= m ==> !e. MEM e (stack_extract_labels p) ==> SND e < m`,
-  MESON_TAC[S2LP1AUX_extract_labels_next_lab; LTE_TRANS]);;
+  SMT_TAC[S2LP1AUX_extract_labels_next_lab; LTE_TRANS]);;
 
 let S2LP1AUX_extract_labels_compile_jump = prove
  (`!d (l:((A)line)list). lab_extract_labels (CONS (compile_jump d) l) = lab_extract_labels l`,
@@ -1461,7 +1461,7 @@ let S2LP1AUX_LP_FIN_TAC (lemmas:thm list) : tactic =
   TRY(REWRITE_TAC[ALL; ALL_DISTINCT; MEM; LE_REFL] THEN NO_TAC) THEN
   REPEAT(FIRST_X_ASSUM(STRIP_ASSUME_TAC o
            MATCH_MP (ARITH_RULE `MAX a b <= m ==> a <= m /\ b <= m`))) THEN
-  IMP_RES_TAC (MESON[next_lab_non_zero; LE_TRANS]
+  IMP_RES_TAC (SMT[next_lab_non_zero; LE_TRANS]
                  `!(p:(A)stack_prog) m. next_lab p 2 <= m ==> 2 <= m`) THEN
   IMP_RES_TAC S2LP1AUX_extract_labels_lt THEN
   RULE_ASSUM_TAC(REWRITE_RULE[PAIR_EQ; MEM; MEM_APPEND]) THEN
@@ -1554,7 +1554,7 @@ let S2LP1AUX_lp_weaken = prove
      ==> ALL (\(l1,l2). l1 = n /\ ~(l2 = 0)) L /\ ALL_DISTINCT L /\
          (!lab. MEM lab L ==> MEM lab E \/ SND lab < nl') /\ nl <= nl'`,
   REPEAT GEN_TAC THEN REWRITE_TAC[GSYM ALL_MEM; FORALL_PAIR_THM] THEN
-  CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN MESON_TAC[]);;
+  CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN SMT_TAC[]);;
 
 (* HOL4 line 1091 *)
 let stack_to_lab_lab_pres_T = prove
@@ -1648,15 +1648,15 @@ let prog_to_section_labels_ok = prove
     ASSUME_TAC THENL
    [MATCH_MP_TAC S2LP1AUX_extract_labels_lt THEN ASM_REWRITE_TAC[]; ALL_TAC] THEN
   COND_CASES_TAC THEN CONJ_TAC THENL
-   [REPEAT GEN_TAC THEN STRIP_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [REPEAT GEN_TAC THEN STRIP_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     ASM_REWRITE_TAC[] THEN ASM_ARITH_TAC;
     REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ] THEN REPEAT GEN_TAC THEN
     DISCH_TAC THEN DISCH_THEN(CONJUNCTS_THEN SUBST_ALL_TAC) THEN
     RES_TAC THEN RES_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[SND]) THEN ASM_ARITH_TAC;
-    REPEAT GEN_TAC THEN STRIP_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    REPEAT GEN_TAC THEN STRIP_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     ASM_REWRITE_TAC[] THEN ARITH_TAC;
     SUBGOAL_THEN `stack_to_lab_flatten F (p:(A)stack_prog) n (next_lab p 2) [] [] = (lines,nr,m)`
-      ASSUME_TAC THENL [ASM_MESON_TAC[flatten_T_F]; ALL_TAC] THEN
+      ASSUME_TAC THENL [ASM_SMT_TAC[flatten_T_F]; ALL_TAC] THEN
     MP_TAC (ISPECL [`F`; `p:(A)stack_prog`; `n:num`; `next_lab (p:(A)stack_prog) 2`;
                     `[]:num list`; `[]:num list`; `lines:((A)line)app_list`; `nr:bool`;
                     `m:num`] S2LP1AUX_lab_pres_eq) THEN
@@ -1672,7 +1672,7 @@ let prog_to_section_labels_ok = prove
 let NOT_MEM_find_lab_IMP = prove
  (`!bs n. ~MEM (find_lab n bs) bs ==> find_lab n bs = 0`,
   REWRITE_TAC[find_lab_def; oEL_THM] THEN REPEAT GEN_TAC THEN
-  COND_CASES_TAC THEN CAKE_REWRITE_TAC[] THEN ASM_MESON_TAC[MEM_EL]);;
+  COND_CASES_TAC THEN CAKE_REWRITE_TAC[] THEN ASM_SMT_TAC[MEM_EL]);;
 
 (* HOL4 line 1192 *)
 let is_some_loc_to_pc_prefix = prove
@@ -1687,7 +1687,7 @@ let every_is_some_loc_to_pc_prefix = prove
  (`!n cs (c1:((A)sec)list) c2.
      ALL (\k. IS_SOME (loc_to_pc n k c1)) cs /\ c1 <<= c2
      ==> ALL (\k. IS_SOME (loc_to_pc n k c2)) cs`,
-  REWRITE_TAC[GSYM ALL_MEM] THEN MESON_TAC[is_some_loc_to_pc_prefix]);;
+  REWRITE_TAC[GSYM ALL_MEM] THEN SMT_TAC[is_some_loc_to_pc_prefix]);;
 
 (* ------------------------------------------------------------------------- *)
 (* flatten_correct is proved by induction on stack_evaluate; the property   *)
@@ -1891,7 +1891,7 @@ let S2LP1AUX_fc_halt = prove
                                 (t1:(A,C,FFI)lab_state)`] THEN
   IMP_RES_TAC S2LP1AUX_eval_halt THEN ASM_REWRITE_TAC[] THEN
   REWRITE_TAC[stack_empty_env_def] THEN SIMP[] THEN
-  ASM_MESON_TAC[S2LP1AUX_rel_basic]);;
+  ASM_SMT_TAC[S2LP1AUX_rel_basic]);;
 
 (* case Break *)
 let S2LP1AUX_fc_break = prove
@@ -1908,15 +1908,15 @@ let S2LP1AUX_fc_break = prove
     REWRITE_TAC[GSYM ALL_MEM; MEM_APPEND; MEM] THEN
     DISCH_THEN(MP_TAC o SPEC `find_lab k bs`) THEN
     REWRITE_TAC[GSYM IS_SOME_EXISTS] THEN
-    DISCH_THEN MATCH_MP_TAC THEN MESON_TAC[NOT_MEM_find_lab_IMP];
+    DISCH_THEN MATCH_MP_TAC THEN SMT_TAC[NOT_MEM_find_lab_IMP];
     ALL_TAC] THEN
   MAP_EVERY EXISTS_TAC [`1`; `lab_upd_pc pc (t1:(A,C,FFI)lab_state)`] THEN
   REWRITE_TAC[ARITH_RULE `(c + 1) + ck1 = (c + ck1) + 1`] THEN
   IMP_RES_TAC S2LP1AUX_eval_jump THEN ASM_REWRITE_TAC[] THEN
   REWRITE_TAC[lab_upd_pc_def] THEN SIMP[IS_PREFIX_REFL] THEN
   CONJ_TAC THENL
-   [ASM_MESON_TAC[S2LP1AUX_rel_lookup_loc];
-    ASM_MESON_TAC[state_rel_with_pc; lab_upd_pc_def]]);;
+   [ASM_SMT_TAC[S2LP1AUX_rel_lookup_loc];
+    ASM_SMT_TAC[state_rel_with_pc; lab_upd_pc_def]]);;
 
 (* case Continue *)
 let S2LP1AUX_fc_continue = prove
@@ -2006,7 +2006,7 @@ let S2LP1AUX_fc_inst = prove
   CASES_ON `stack_inst i (s:(A,C,FFI)stack_state)` THEN S2LP1AUX_FC_RESULT_TAC THEN
   IMP_RES_TAC stack_to_labProof_inst_correct THEN
   SUBGOAL_THEN `~lab_state_failed (asm_inst i (t1:(A,C,FFI)lab_state))` ASSUME_TAC THENL
-   [ASM_MESON_TAC[S2LP1AUX_rel_basic]; ALL_TAC] THEN
+   [ASM_SMT_TAC[S2LP1AUX_rel_basic]; ALL_TAC] THEN
   MAP_EVERY EXISTS_TAC [`1`; `inc_pc (asm_inst i (t1:(A,C,FFI)lab_state))`] THEN
   REWRITE_TAC[ARITH_RULE `(c + 1) + ck1 = (c + ck1) + 1`] THEN
   IMP_RES_TAC S2LP1AUX_eval_inst THEN ASM_REWRITE_TAC[] THEN
@@ -2064,11 +2064,11 @@ let S2LP1AUX_FC_JUMPREG_TAC : tactic =
     REWRITE_TAC[lab_upd_pc_def] THEN SIMP_NOASM[IS_PREFIX_REFL] THEN
     ASM_REWRITE_TAC[option_INJ] THEN
     REWRITE_TAC[GSYM lab_upd_pc_def] THEN
-    ASM_MESON_TAC[S2LP1AUX_rel_lookup_loc; state_rel_with_pc];
+    ASM_SMT_TAC[S2LP1AUX_rel_lookup_loc; state_rel_with_pc];
     MAP_EVERY EXISTS_TAC [`1`; `lab_state_clock_fupd (combin_K (lab_state_clock t1 + 1))
                                   (t1:(A,C,FFI)lab_state)`] THEN
     SIMP_NOASM[IS_PREFIX_REFL] THEN
-    ASM_MESON_TAC[S2LP1AUX_rel_lookup_loc]];;
+    ASM_SMT_TAC[S2LP1AUX_rel_lookup_loc]];;
 
 let S2LP1AUX_fc_return = prove
  (`!k (s:(A,C,FFI)stack_state). S2LP1AUX_fc (stack_Return k) s`,
@@ -2084,7 +2084,7 @@ let S2LP1AUX_rel_code_buffer_fupd = prove
      ==> stack_to_labProof_state_rel (stack_state_code_buffer_fupd (combin_K cb) s)
            (lab_state_code_buffer_fupd (combin_K cb) t)`,
   REWRITE_TAC[stack_to_labProof_state_rel_def] THEN
-  SIMP_NOASM[] THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  SIMP_NOASM[] THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 (* case LocValue *)
 let S2LP1AUX_fc_locvalue = prove
@@ -2216,7 +2216,7 @@ let S2LP1AUX_concl_seq = prove
       ASM_REWRITE_TAC[] THEN REWRITE_TAC[ADD_ASSOC] THEN ASM_REWRITE_TAC[];
       ALL_TAC] THEN
     ASM_REWRITE_TAC[] THEN
-    CONJ_TAC THENL [ASM_MESON_TAC[IS_PREFIX_TRANS]; ALL_TAC] THEN
+    CONJ_TAC THENL [ASM_SMT_TAC[IS_PREFIX_TRANS]; ALL_TAC] THEN
     POP_ASSUM MP_TAC THEN
     STRUCT_CASES_TAC(ISPEC `r:((A)stack_result)option` (cases "option")) THEN
     CAKE_REWRITE_TAC[OPTION_MAP_DEF] THEN TRY(ASM_REWRITE_TAC[ADD_ASSOC] THEN NO_TAC) THEN
@@ -2369,7 +2369,7 @@ let S2LP1AUX_concl_seq_gen = prove
       [GEN_TAC THEN REWRITE_TAC[ARITH_RULE `(a + b + c) + d = (a + b) + (c + d)`] THEN
        ASM_REWRITE_TAC[] THEN REWRITE_TAC[ADD_ASSOC] THEN ASM_REWRITE_TAC[];
        ALL_TAC]) THEN
-    ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[IS_PREFIX_TRANS];
+    ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[IS_PREFIX_TRANS];
     STRIP_TAC THEN
     FIRST_X_ASSUM(MP_TAC o SPEC `ck':num`) THEN
     REWRITE_TAC[ADD_ASSOC] THEN DISCH_THEN SUBST1_TAC THEN ASM_REWRITE_TAC[]]);;
@@ -2566,7 +2566,7 @@ let S2LP1AUX_fc_if = prove
     RULE_ASSUM_TAC(REWRITE_RULE[PAIR_EQ]) THEN
     REPEAT(FIRST_X_ASSUM(CONJUNCTS_THEN ASSUME_TAC o check (is_conj o concl))) THEN
     RVEQ_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[]) THEN TRY(FIRST_ASSUM CONTR_TAC) THEN
-    ASM_MESON_TAC[]] THEN
+    ASM_SMT_TAC[]] THEN
   SUBGOAL_THEN `wl_word_cmp cmp (lab_state_regs (t1:(A,C,FFI)lab_state) r1) (lab_reg_imm ri t1) = SOME b /\
                 wl_word_cmp (stack_to_lab_negate cmp) (lab_state_regs t1 r1) (lab_reg_imm ri t1) =
                 SOME (~b)` STRIP_ASSUME_TAC THENL
@@ -2971,7 +2971,7 @@ let S2LP1AUX_fc_jumplower = prove
     RULE_ASSUM_TAC(REWRITE_RULE[PAIR_EQ]) THEN
     REPEAT(FIRST_X_ASSUM(CONJUNCTS_THEN ASSUME_TAC o check (is_conj o concl))) THEN
     RVEQ_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[]) THEN TRY(FIRST_ASSUM CONTR_TAC) THEN
-    ASM_MESON_TAC[]] THEN
+    ASM_SMT_TAC[]] THEN
   SUBGOAL_THEN `wl_word_cmp Lower (lab_state_regs (t1:(A,C,FFI)lab_state) r1)
                   (lab_reg_imm (Reg r2) t1) = SOME (asm_word_cmp Lower (x:A word) y)` ASSUME_TAC THENL
    [RULE_ASSUM_TAC(REWRITE_RULE[stack_get_var_def]) THEN
@@ -3208,7 +3208,7 @@ let S2LP1AUX_find_code_INR = prove
   MP_TAC(ISPEC `a:(A)word_loc` (cases "word_loc")) THEN STRIP_TAC THEN
   ASM_REWRITE_TAC[distinctness "word_loc"; injectivity "word_loc"; option_DISTINCT] THEN
   CAKE_REWRITE_TAC[] THEN COND_CASES_TAC THEN
-  ASM_REWRITE_TAC[option_DISTINCT] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[option_DISTINCT] THEN SMT_TAC[]);;
 
 (* the callee of a call is installed (local helper) *)
 let S2LP1AUX_find_code_rel = prove
@@ -3575,9 +3575,9 @@ let S2LP1AUX_fc_call_some = prove
      ANTS_TAC THENL
       [CONJ_TAC THENL
         [MATCH_MP_TAC code_installed_isPREFIX THEN
-         EXISTS_TAC `lab_state_code (t1:(A,C,FFI)lab_state)` THEN ASM_MESON_TAC[];
+         EXISTS_TAC `lab_state_code (t1:(A,C,FFI)lab_state)` THEN ASM_SMT_TAC[];
          MATCH_MP_TAC every_is_some_loc_to_pc_prefix THEN
-         EXISTS_TAC `lab_state_code (t1:(A,C,FFI)lab_state)` THEN ASM_MESON_TAC[]];
+         EXISTS_TAC `lab_state_code (t1:(A,C,FFI)lab_state)` THEN ASM_SMT_TAC[]];
        ALL_TAC] THEN
      DISCH_THEN(X_CHOOSE_THEN `ck':num` (X_CHOOSE_THEN `t3:(A,C,FFI)lab_state` ASSUME_TAC)) THEN
      MAP_EVERY EXISTS_TAC [`(1 + ck) + ck':num`; `t3:(A,C,FFI)lab_state`] THEN
@@ -3635,9 +3635,9 @@ let S2LP1AUX_fc_call_some = prove
    ANTS_TAC THENL
     [CONJ_TAC THENL
       [MATCH_MP_TAC code_installed_isPREFIX THEN
-       EXISTS_TAC `lab_state_code (t1:(A,C,FFI)lab_state)` THEN ASM_MESON_TAC[];
+       EXISTS_TAC `lab_state_code (t1:(A,C,FFI)lab_state)` THEN ASM_SMT_TAC[];
        MATCH_MP_TAC every_is_some_loc_to_pc_prefix THEN
-       EXISTS_TAC `lab_state_code (t1:(A,C,FFI)lab_state)` THEN ASM_MESON_TAC[]];
+       EXISTS_TAC `lab_state_code (t1:(A,C,FFI)lab_state)` THEN ASM_SMT_TAC[]];
      ALL_TAC] THEN
    DISCH_THEN(X_CHOOSE_THEN `ck':num` (X_CHOOSE_THEN `t3:(A,C,FFI)lab_state` ASSUME_TAC)) THEN
 ASM_CASES_TAC `r:((A)stack_result)option = NONE` THENL
@@ -3691,9 +3691,9 @@ ASM_CASES_TAC `r:((A)stack_result)option = NONE` THENL
    ANTS_TAC THENL
     [CONJ_TAC THENL
       [MATCH_MP_TAC code_installed_isPREFIX THEN
-       EXISTS_TAC `lab_state_code (t1:(A,C,FFI)lab_state)` THEN ASM_MESON_TAC[];
+       EXISTS_TAC `lab_state_code (t1:(A,C,FFI)lab_state)` THEN ASM_SMT_TAC[];
        MATCH_MP_TAC every_is_some_loc_to_pc_prefix THEN
-       EXISTS_TAC `lab_state_code (t1:(A,C,FFI)lab_state)` THEN ASM_MESON_TAC[]];
+       EXISTS_TAC `lab_state_code (t1:(A,C,FFI)lab_state)` THEN ASM_SMT_TAC[]];
      ALL_TAC] THEN
    DISCH_THEN(X_CHOOSE_THEN `ck':num` (X_CHOOSE_THEN `t3:(A,C,FFI)lab_state` ASSUME_TAC)) THEN
    MAP_EVERY EXISTS_TAC [`(1 + ck) + ck':num`; `t3:(A,C,FFI)lab_state`] THEN
@@ -3840,8 +3840,8 @@ let S2LP1AUX_rel_ffi_return = prove
    STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   CONJ_TAC THENL
     [REPEAT STRIP_TAC THEN REWRITE_TAC[get_reg_value_def] THEN
-     COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[];
-     ASM_MESON_TAC[]]);;
+     COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[];
+     ASM_SMT_TAC[]]);;
 
 (* record update lemmas of the clock (local helpers) *)
 let S2LP1AUX_clock_fupd_fupd = prove
@@ -3896,7 +3896,7 @@ let S2LP1AUX_fc_ffi = prove
      RULE_ASSUM_TAC(REWRITE_RULE[PAIR_EQ]) THEN
      REPEAT(FIRST_X_ASSUM(CONJUNCTS_THEN ASSUME_TAC o check (is_conj o concl))) THEN
      RVEQ_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[]) THEN TRY(FIRST_ASSUM CONTR_TAC) THEN
-     ASM_MESON_TAC[]] THEN
+     ASM_SMT_TAC[]] THEN
   ASM_CASES_TAC `?bytes bytes2.
      read_bytearray w2 (val (w1:A word)) (mem_load_byte_aux (stack_state_memory (s:(A,C,FFI)stack_state))
        (stack_state_mdomain s) (stack_state_be s)) = SOME bytes /\
@@ -3912,7 +3912,7 @@ let S2LP1AUX_fc_ffi = prove
      RULE_ASSUM_TAC(REWRITE_RULE[PAIR_EQ]) THEN
      REPEAT(FIRST_X_ASSUM(CONJUNCTS_THEN ASSUME_TAC o check (is_conj o concl))) THEN
      RVEQ_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[]) THEN TRY(FIRST_ASSUM CONTR_TAC) THEN
-     ASM_MESON_TAC[]] THEN
+     ASM_SMT_TAC[]] THEN
   ABBREV_TAC `ta = inc_pc (lab_upd_reg (lab_state_link_reg t1) (wl_Loc n l)
                       (t1:(A,C,FFI)lab_state))` THEN
    FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP S2LP1AUX_rel_basic) THEN
@@ -4111,7 +4111,7 @@ let S2LP1AUX_word_exp_add = prove
   ASM_REWRITE_TAC[distinctness "word_loc"; injectivity "word_loc"] THEN
   CAKE_REWRITE_TAC[IS_SOME_DEF; THE_DEF; option_DISTINCT; option_INJ] THEN
   REWRITE_TAC[word_op_def] THEN CAKE_REWRITE_TAC[ITLIST; WORD_ADD_0; option_INJ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* the state relation after a shared memory load or store that returns   *)
 (* (local helpers) *)
@@ -4132,8 +4132,8 @@ let S2LP1AUX_rel_shload = prove
   SIMP[FLOOKUP_UPDATE; APPLY_UPDATE_THM; shift_seq_def] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   CONJ_TAC THENL
-   [REPEAT GEN_TAC THEN COND_CASES_TAC THEN REWRITE_TAC[option_INJ] THEN ASM_MESON_TAC[];
-    ASM_MESON_TAC[]]);;
+   [REPEAT GEN_TAC THEN COND_CASES_TAC THEN REWRITE_TAC[option_INJ] THEN ASM_SMT_TAC[];
+    ASM_SMT_TAC[]]);;
 
 let S2LP1AUX_rel_shstore = prove
  (`!(s:(A,C,FFI)stack_state) t nf.
@@ -4146,7 +4146,7 @@ let S2LP1AUX_rel_shstore = prove
            (lab_state_ffi_fupd (combin_K nf)
            (lab_state_pc_fupd (combin_K (lab_state_pc t + 1)) t)))))`,
   REPEAT GEN_TAC THEN REWRITE_TAC[stack_to_labProof_state_rel_def; stack_dec_clock_def] THEN
-  SIMP[shift_seq_def] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  SIMP[shift_seq_def] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 (* the first byte of a word (local helper) *)
 let S2LP1AUX_take1_word_to_bytes = prove
@@ -4199,7 +4199,7 @@ let S2LP1AUX_shm_load = prove
                    v IN lab_state_shared_mem_domain (t1:(A,C,FFI)lab_state)
                   else byte_align v IN lab_state_shared_mem_domain t1)` ASSUME_TAC THENL
     [ASM_REWRITE_TAC[] THEN POP_ASSUM_LIST(MP_TAC o end_itlist CONJ) THEN
-     COND_CASES_TAC THEN ASM_MESON_TAC[];
+     COND_CASES_TAC THEN ASM_SMT_TAC[];
      ALL_TAC] THEN
    FIRST_X_ASSUM(MP_TAC o check (fun th -> is_eq (concl th) && is_pair (rhs (concl th)) &&
      not (is_pair (lhs (concl th))))) THEN
@@ -4268,7 +4268,7 @@ let S2LP1AUX_shm_store = prove
                    v IN lab_state_shared_mem_domain (t1:(A,C,FFI)lab_state)
                   else byte_align v IN lab_state_shared_mem_domain t1)` ASSUME_TAC THENL
     [ASM_REWRITE_TAC[] THEN POP_ASSUM_LIST(MP_TAC o end_itlist CONJ) THEN
-     COND_CASES_TAC THEN ASM_MESON_TAC[];
+     COND_CASES_TAC THEN ASM_SMT_TAC[];
      ALL_TAC] THEN
    FIRST_X_ASSUM(MP_TAC o check (fun th -> is_eq (concl th) && is_pair (rhs (concl th)) &&
      not (is_pair (lhs (concl th))))) THEN
@@ -4348,7 +4348,7 @@ let S2LP1AUX_SHM_STORE_TAC (opc:term) (n:term) (defn:thm) : tactic =
      [S2LP1AUX_SHM_ERR_TAC;
       MP_TAC(ISPEC `a':(A)word_loc` (cases "word_loc")) THEN STRIP_TAC THEN
       ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THENL
-       [ASM_MESON_TAC[]; S2LP1AUX_SHM_ERR_TAC]]];;
+       [ASM_SMT_TAC[]; S2LP1AUX_SHM_ERR_TAC]]];;
 
 (* case ShMemOp (HOL4 lines 2526-2640) *)
 let S2LP1AUX_fc_shmemop = prove
@@ -4362,12 +4362,12 @@ let S2LP1AUX_fc_shmemop = prove
    [FIRST_X_ASSUM(X_CHOOSE_THEN `x:A word` ASSUME_TAC) THEN
     SUBGOAL_THEN `stack_word_exp (s:(A,C,FFI)stack_state) (wl_Op asm_Add [wl_Var a; wl_Const w]) =
                   SOME (word_add x w)` ASSUME_TAC THENL
-     [REWRITE_TAC[S2LP1AUX_word_exp_add] THEN ASM_MESON_TAC[]; ALL_TAC];
+     [REWRITE_TAC[S2LP1AUX_word_exp_add] THEN ASM_SMT_TAC[]; ALL_TAC];
     SUBGOAL_THEN `stack_word_exp (s:(A,C,FFI)stack_state) (wl_Op asm_Add [wl_Var a; wl_Const w]) =
                   NONE` ASSUME_TAC THENL
      [MP_TAC(ISPEC `stack_word_exp (s:(A,C,FFI)stack_state)
                       (wl_Op asm_Add [wl_Var a; wl_Const w])` (cases "option")) THEN
-      REWRITE_TAC[S2LP1AUX_word_exp_add] THEN ASM_MESON_TAC[];
+      REWRITE_TAC[S2LP1AUX_word_exp_add] THEN ASM_SMT_TAC[];
       ALL_TAC] THEN
     FIRST_X_ASSUM(MP_TAC o check (fun th -> is_eq (concl th) && is_pair (rhs (concl th)) &&
       not (is_pair (lhs (concl th))))) THEN
@@ -4469,8 +4469,8 @@ let S2LP1AUX_rel_install = prove
    [REPEAT GEN_TAC THEN COND_CASES_TAC THEN REWRITE_TAC[option_INJ] THEN
     COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT] THEN DISCH_TAC THEN
    SUBGOAL_THEN `lab_state_cc_regs (t:(A,C,FFI)lab_state) 0 n = NONE` SUBST1_TAC THENL
-    [ASM_MESON_TAC[]; REWRITE_TAC[get_reg_value_def]] THEN
-   COND_CASES_TAC THENL [ASM_MESON_TAC[]; ASM_MESON_TAC[]];
+    [ASM_SMT_TAC[]; REWRITE_TAC[get_reg_value_def]] THEN
+   COND_CASES_TAC THENL [ASM_SMT_TAC[]; ASM_SMT_TAC[]];
     REPEAT GEN_TAC THEN REWRITE_TAC[lookup_union] THEN
    MP_TAC(ISPEC `lookup n (stack_state_code (s:(A,C,FFI)stack_state))` (cases "option")) THEN
    STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[option_INJ] THENL
@@ -4603,7 +4603,7 @@ let S2LP1AUX_EVAL_ERR_TAC : tactic =
   RULE_ASSUM_TAC(REWRITE_RULE[PAIR_EQ]) THEN
   REPEAT(FIRST_X_ASSUM(CONJUNCTS_THEN ASSUME_TAC o check (is_conj o concl))) THEN
   RVEQ_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[]) THEN TRY(FIRST_ASSUM CONTR_TAC) THEN
-  ASM_MESON_TAC[];;
+  ASM_SMT_TAC[];;
 
 let S2LP1AUX_IAFTER = subst [S2LP1AUX_TA,`ta:(A,C,FFI)lab_state`]
   `lab_state_pc_fupd (combin_K ((lab_state_pc (t1:(A,C,FFI)lab_state) + 1) + 1))
@@ -4644,7 +4644,7 @@ let S2LP1AUX_fc_install = prove
      RULE_ASSUM_TAC(REWRITE_RULE[PAIR_EQ]) THEN
      REPEAT(FIRST_X_ASSUM(CONJUNCTS_THEN ASSUME_TAC o check (is_conj o concl))) THEN
      RVEQ_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[]) THEN TRY(FIRST_ASSUM CONTR_TAC) THEN
-     ASM_MESON_TAC[]] THEN
+     ASM_SMT_TAC[]] THEN
   SUBGOAL_THEN `?cfg progs bm. stack_state_compile_oracle (s:(A,C,FFI)stack_state) 0 =
                    (cfg,progs,bm)` STRIP_ASSUME_TAC THENL [MESON_TAC[PAIR_SURJECTIVE]; ALL_TAC] THEN
    FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP S2LP1AUX_rel_basic) THEN

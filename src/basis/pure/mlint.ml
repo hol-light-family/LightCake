@@ -103,7 +103,7 @@ let add_lt_divisible_iff = prove
    [DISCH_TAC THEN SUBGOAL_THEN `y < n:num` ASSUME_TAC THENL
      [ASM_ARITH_TAC; ALL_TAC] THEN
     SUBGOAL_THEN `y = 0` SUBST_ALL_TAC THENL
-     [ASM_MESON_TAC[MOD_LT]; ASM_ARITH_TAC];
+     [ASM_SMT_TAC[MOD_LT]; ASM_ARITH_TAC];
     ARITH_TAC]);;
 
 (* the decimal digits of n, the last one split off *)
@@ -474,7 +474,7 @@ let fromString_thm = prove
               ARITH_RULE `2 <= SUC n <=> ~(n = 0)`] THEN
   DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "h1") (LABEL_TAC "h2")) THEN
   ASM_CASES_TAC `h = CHR 126 \/ h = CHR 45` THEN ASM_REWRITE_TAC[] THENL
-   [REMOVE_THEN "h2" MP_TAC THEN ANTS_TAC THENL [ASM_MESON_TAC[]; STRIP_TAC] THEN
+   [REMOVE_THEN "h2" MP_TAC THEN ANTS_TAC THENL [ASM_SMT_TAC[]; STRIP_TAC] THEN
     ASM_SIMP_TAC[PURE2AUX_FROMCHARS_DIGITS; GSYM LENGTH_EQ_NIL; OPTION_MAP_DEF;
                  o_THM];
     ALL_TAC] THEN
@@ -482,7 +482,7 @@ let fromString_thm = prove
    [REMOVE_THEN "h2" MP_TAC THEN ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
     ASM_SIMP_TAC[PURE2AUX_FROMCHARS_DIGITS; GSYM LENGTH_EQ_NIL; OPTION_MAP_DEF];
     ALL_TAC] THEN
-  REMOVE_THEN "h1" MP_TAC THEN ANTS_TAC THENL [ASM_MESON_TAC[]; DISCH_TAC] THEN
+  REMOVE_THEN "h1" MP_TAC THEN ANTS_TAC THENL [ASM_SMT_TAC[]; DISCH_TAC] THEN
   MP_TAC(SPEC `CONS (h:char) t` PURE2AUX_FROMCHARS_DIGITS) THEN
   ASM_REWRITE_TAC[NOT_CONS_NIL; LENGTH] THEN DISCH_THEN SUBST1_TAC THEN
   REWRITE_TAC[OPTION_MAP_DEF]);;
@@ -507,14 +507,14 @@ let fromString_toString_Num = prove
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `?h t. num_to_dec_string (num_of_int n) = CONS h t`
    STRIP_ASSUME_TAC THENL
-   [MESON_TAC[num_to_dec_string_nil; list_CASES]; ALL_TAC] THEN
+   [SMT_TAC[num_to_dec_string_nil; list_CASES]; ALL_TAC] THEN
   SUBGOAL_THEN `ALL isDigit (CONS h t)` ASSUME_TAC THENL
    [FIRST_X_ASSUM(SUBST1_TAC o SYM) THEN
     REWRITE_TAC[EVERY_isDigit_num_to_dec_string];
     ALL_TAC] THEN
   SUBGOAL_THEN `~(h = CHR 126) /\ ~(h = CHR 45) /\ ~(h = CHR 43)`
    STRIP_ASSUME_TAC THENL
-   [MATCH_MP_TAC PURE2AUX_DIGIT_NOT_SIGN THEN ASM_MESON_TAC[ALL]; ALL_TAC] THEN
+   [MATCH_MP_TAC PURE2AUX_DIGIT_NOT_SIGN THEN ASM_SMT_TAC[ALL]; ALL_TAC] THEN
   MP_TAC(SPEC `CONS (h:char) t` fromString_thm) THEN
   ASM_REWRITE_TAC[NOT_CONS_NIL; HD] THEN DISCH_THEN SUBST1_TAC THEN
   UNDISCH_TAC `num_to_dec_string (num_of_int n) = CONS h t` THEN
@@ -543,7 +543,7 @@ let toString_len_1 = prove
        ~(HD (num_to_dec_string i) = CHR 45) /\
        ~(HD (num_to_dec_string i) = CHR 43)`,
   GEN_TAC THEN MATCH_MP_TAC PURE2AUX_DIGIT_NOT_SIGN THEN
-  MATCH_MP_TAC fromString_hd THEN MESON_TAC[]);;
+  MATCH_MP_TAC fromString_hd THEN SMT_TAC[]);;
 
 let fromString_int_to_string = prove
  (`!neg_char i.
@@ -560,7 +560,7 @@ let fromString_int_to_string = prove
   ANTS_TAC THENL
    [ASM_REWRITE_TAC[EVERY_isDigit_num_to_dec_string] THEN
     MP_TAC(SPEC `num_of_int (abs i)` num_to_dec_string_nil) THEN
-    REWRITE_TAC[GSYM LENGTH_EQ_NIL] THEN ASM_MESON_TAC[ARITH_RULE
+    REWRITE_TAC[GSYM LENGTH_EQ_NIL] THEN ASM_SMT_TAC[ARITH_RULE
      `~(n = 0) ==> SUC n >= 2`];
     DISCH_THEN SUBST1_TAC] THEN
   ASM_REWRITE_TAC[toNum_toString] THEN
@@ -683,7 +683,7 @@ let num_to_str_11 = prove
 let num_to_str_not_nil = prove
  (`!i s. num_to_str i = implode s ==> ~(s = "")`,
   REWRITE_TAC[num_to_str_thm; injectivity "mlstring"] THEN
-  MESON_TAC[num_to_dec_string_nil]);;
+  SMT_TAC[num_to_dec_string_nil]);;
 
 let ORD_HEX_BOUND1 = prove
  (`!i. i < 10 ==> 48 <= ORD (HEX i)`,
@@ -710,7 +710,7 @@ let num_to_str_imp_cons = prove
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP num_to_str_not_nil) THEN
   POP_ASSUM MP_TAC THEN POP_ASSUM MP_TAC THEN
   STRUCT_CASES_TAC(ISPEC `s:string` list_CASES) THEN
-  REWRITE_TAC[ALL; NOT_CONS_NIL; CONS_11] THEN MESON_TAC[]);;
+  REWRITE_TAC[ALL; NOT_CONS_NIL; CONS_11] THEN SMT_TAC[]);;
 
 (* two lists of P-elements followed by a non-P element: equal prefixes *)
 
@@ -719,7 +719,7 @@ let PURE2AUX_ALL_APPEND_CONS = prove
      ALL P s1 /\ ALL P s2 /\ ~P x1 /\ ~P x2 /\
      APPEND s1 (CONS x1 xs1) = APPEND s2 (CONS x2 xs2) ==> s1 = s2`,
   GEN_TAC THEN LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN
-  REWRITE_TAC[APPEND; ALL; CONS_11; NOT_CONS_NIL] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[APPEND; ALL; CONS_11; NOT_CONS_NIL] THEN ASM_SMT_TAC[]);;
 
 let num_to_str_APPEND_11 = prove
  (`!s1 x1 xs1 s2 x2 xs2 n1 n2.
@@ -733,9 +733,9 @@ let num_to_str_APPEND_11 = prove
                    `x1:char`; `xs1:string`; `x2:char`; `xs2:string`]
                   PURE2AUX_ALL_APPEND_CONS) THEN
     DISCH_THEN MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
-    ASM_MESON_TAC[num_to_str_every];
+    ASM_SMT_TAC[num_to_str_every];
     ALL_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o check (is_eq o concl) o
                 GEN_REWRITE_RULE I [APPEND_LCANCEL]) THEN
   DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[] THEN
-  ASM_MESON_TAC[num_to_str_11]);;
+  ASM_SMT_TAC[num_to_str_11]);;

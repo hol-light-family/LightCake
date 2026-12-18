@@ -390,7 +390,7 @@ let type_name_subst_ind = prove
      ==> (!x1 x2. P x1 x2)`,
   GEN_TAC THEN STRIP_TAC THEN MATCH_MP_TAC (cake_ind "type_name_subst") THEN
   ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN
-  ASM_MESON_TAC[MESON[cases "option"; PAIR]
+  ASM_SMT_TAC[MESON[cases "option"; PAIR]
     `!x:(mlstring list#t)option. x = NONE \/ ?a b. x = SOME (a,b)`]);;
 
 cake_ind_store := ("type_name_subst",type_name_subst_ind) :: !cake_ind_store;;

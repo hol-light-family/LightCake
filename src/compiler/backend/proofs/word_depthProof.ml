@@ -67,7 +67,7 @@ let MEM_max_depth_graphs = prove
     GEN_REWRITE_TAC (RAND_CONV o RAND_CONV) [max_depth_graphs_def] THEN
     CASES_ON `lookup h (code:(num#(A)wl_prog)spt)` THEN CAKE_REWRITE_TAC[option_le_def] THEN
     CASES_ON `a':num#(A)wl_prog` THEN CAKE_REWRITE_TAC[] THEN
-    MESON_TAC[option_le_trans; option_le_X_MAX_X]]);;
+    SMT_TAC[option_le_trans; option_le_X_MAX_X]]);;
 
 let WDPAUX_MAX_MONO = prove
  (`!a1 a2 b1 b2:num option. option_le a1 a2 /\ option_le b1 b2 ==>
@@ -102,7 +102,7 @@ let option_le_max_depth_graph = prove
    [FIRST_X_ASSUM(MP_TAC o check (fun th -> is_neg (concl th))) THEN
     FIRST_ASSUM(MP_TAC o check (fun th -> try fst(dest_const(rator(rator(concl th)))) = "SUBSET"
       with Failure _ -> false)) THEN
-    REWRITE_TAC[SUBSET; IN_SET_OF_LIST] THEN MESON_TAC[]; ALL_TAC] THEN
+    REWRITE_TAC[SUBSET; IN_SET_OF_LIST] THEN SMT_TAC[]; ALL_TAC] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[option_INJ; PAIR_EQ]) THEN
   CASES_ON `lookup a (funs:(num#(A)wl_prog)spt)` THEN
   CAKE_REWRITE_TAC[max_depth_def; option_le_def] THEN
@@ -122,10 +122,10 @@ let option_le_max_depth_graph = prove
         with Failure _ -> false)) THEN
       FIRST_ASSUM(MP_TAC o check (fun th -> concl th = `LENGTH (ns2:num list) <= LENGTH (ns:num list)`)) THEN
       FIRST_ASSUM(MP_TAC o check (fun th -> concl th = `LENGTH (ns:num list) < total'`)) THEN
-      REWRITE_TAC[SUBSET; IN_INSERT] THEN MESON_TAC[LET_TRANS]; ALL_TAC] THEN
+      REWRITE_TAC[SUBSET; IN_INSERT] THEN SMT_TAC[LET_TRANS]; ALL_TAC] THEN
     ASM_REWRITE_TAC[max_depth_mk_Branch; max_depth_def] THEN
     MATCH_MP_TAC WDPAUX_MAX_MONO THEN REWRITE_TAC[option_le_refl] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     (fun (asl,w as g) ->
        let ret = find_term (fun t -> is_var t && fst(dest_var t) = "ret") w in
        DISJ_CASES_THEN MP_TAC (ISPEC ret (cases "option")) g) THEN
@@ -140,7 +140,7 @@ let option_le_max_depth_graph = prove
       then SUBST1_TAC th else NO_TAC) THEN CAKE_REWRITE_TAC[] THEN
     REWRITE_TAC[max_depth_mk_Branch; max_depth_def] THEN
     REPEAT (MATCH_MP_TAC WDPAUX_MAX_MONO THEN CONJ_TAC) THEN
-    REWRITE_TAC[option_le_refl] THEN ASM_MESON_TAC[]]);;
+    REWRITE_TAC[option_le_refl] THEN ASM_SMT_TAC[]]);;
 
 (* HOL4 line 103 *)
 let option_le_max_depth_graphs = prove
@@ -168,7 +168,7 @@ let LENGTH_LESS_size = prove
   MATCH_MP_TAC CARD_PSUBSET THEN REWRITE_TAC[FINITE_domain; PSUBSET] THEN
   ASM_REWRITE_TAC[] THEN DISCH_TAC THEN
   SUBGOAL_THEN `(name:num) IN domain (funs:(A)spt)` MP_TAC THENL
-   [REWRITE_TAC[domain_lookup] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [REWRITE_TAC[domain_lookup] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   FIRST_X_ASSUM(SUBST1_TAC o SYM o check (is_eq o concl)) THEN
   ASM_REWRITE_TAC[IN_SET_OF_LIST]);;
 
@@ -228,7 +228,7 @@ let WDPAUX_NR_TAC : tactic =
     option_le_X_MAX_X; option_DISTINCT; option_INJ; distinctness "wl_result"; OPTION_MAP2_SOME_0;
     OPTION_MAP2_THM; WDPAUX_MAP2_NONE; option_le_def] THEN
   REWRITE_TAC[option_le_X_MAX_X] THEN
-  TRY (ASM_MESON_TAC[]);;
+  TRY (ASM_SMT_TAC[]);;
 let WDPAUX_push_env_NONE = prove
  (`!envs (s:(A,C,FFI)wl_state). ?l.
      wl_state_stack (wl_push_env envs NONE s) =
@@ -346,7 +346,7 @@ let WDPAUX_ALLOC_TAC : tactic =
   ASM_REWRITE_TAC[call_graph_def; max_depth_def; OPTION_MAP2_SOME_0] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   TRY (MATCH_MP_TAC WDPAUX_ALLOC_BOUND THEN FIRST_ASSUM ACCEPT_TAC) THEN
-  TRY (ASM_MESON_TAC[]);;
+  TRY (ASM_SMT_TAC[]);;
 let WDPAUX_MT_TAC : tactic =
   REPEAT GEN_TAC THEN DISCH_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   FIRST_X_ASSUM(MP_TAC o check (IL2AUX_is_eval_eq o concl)) THEN
@@ -366,7 +366,7 @@ let WDPAUX_MT_TAC : tactic =
      let vs,_ = strip_forall ih in
      DISCH_THEN(MP_TAC o SPECL (res1 :: s1' :: tl (tl vs))) g) THEN
   ASM_REWRITE_TAC[wl_state_INFO.ri_accfupds; K_THM; call_graph_def] THEN
-  REWRITE_TAC[option_DISTINCT; distinctness "wl_result"; option_INJ] THEN ASM_MESON_TAC[];;
+  REWRITE_TAC[option_DISTINCT; distinctness "wl_result"; option_INJ] THEN ASM_SMT_TAC[];;
 let WDPAUX_SEQ_BOUND = prove
  (`!x0 x1 m ss g d1 d2:num option.
      option_le x0 (OPTION_MAP2 MAX m (OPTION_MAP2 (+) ss (OPTION_MAP2 MAX g d1))) /\
@@ -413,7 +413,7 @@ let WDPAUX_SEQ_TAC : tactic =
       `funs:(num#(A)wl_prog)spt`; `n:num`; `ns:num list`; `funs2:(num#(A)wl_prog)spt`]) THEN
     ASM_REWRITE_TAC[] THEN
     REWRITE_TAC[OPTION_MAP2_NONE; DE_MORGAN_THM] THEN
-    MESON_TAC[WDPAUX_BRANCH_BOUND]] THEN
+    SMT_TAC[WDPAUX_BRANCH_BOUND]] THEN
   FIRST_X_ASSUM(SUBST_ALL_TAC o check (fun th -> concl th = `r0:((A)wl_result)option = NONE`)) THEN
   (fun (asl,w as g) ->
      let (_,bimp) = dest_conj w in
@@ -437,11 +437,11 @@ let WDPAUX_SEQ_TAC : tactic =
     STRIP_ASSUME_TAC THENL
    [CONJ_TAC THENL
      [MATCH_MP_TAC (GEN_ALL subspt_trans) THEN EXISTS_TAC `wl_state_code (s:(A,C,FFI)wl_state)` THEN
-      ASM_MESON_TAC[evaluate_code_only_grows];
-      ASM_MESON_TAC[evaluate_NONE_stack_size_const]]; ALL_TAC] THEN
+      ASM_SMT_TAC[evaluate_code_only_grows];
+      ASM_SMT_TAC[evaluate_NONE_stack_size_const]]; ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   MATCH_MP_TAC WDPAUX_SEQ_BOUND THEN
-  EXISTS_TAC `wl_state_stack_max (s0:(A,C,FFI)wl_state)` THEN ASM_MESON_TAC[];;
+  EXISTS_TAC `wl_state_stack_max (s0:(A,C,FFI)wl_state)` THEN ASM_SMT_TAC[];;
 (* the conclusion of an induction hypothesis !vs. A1 /\ .. /\ An ==> C, the  *)
 (* variables named funs n ns funs2 instantiated with the variables of the     *)
 (* goal of these names, the others by matching the Ai with the assumptions   *)
@@ -503,7 +503,7 @@ let WDPAUX_IF_TAC : tactic =
   TRY (FIRST_X_ASSUM(MP_TAC o MATCH_MP WDPAUX_BRANCH_BOUND o check (fun th ->
          try fst(dest_const(fst(strip_comb(concl th)))) = "option_le" with Failure _ -> false)) THEN
        SIMP_TAC[]) THEN
-  ASM_MESON_TAC[];;
+  ASM_SMT_TAC[];;
 let WDPAUX_stack_size_const = prove
  (`!c (s:(A,C,FFI)wl_state) res s1.
      wl_evaluate (c,s) = (res,s1) /\
@@ -512,7 +512,7 @@ let WDPAUX_stack_size_const = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   MP_TAC(ISPECL [`c:(A)wl_prog`; `s:(A,C,FFI)wl_state`] wl_evaluate_stack_swap) THEN
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
-  MESON_TAC[wl_s_key_eq_stack_size]);;
+  SMT_TAC[wl_s_key_eq_stack_size]);;
 let WDPAUX_loop_err = prove
  (`!x:((W)wl_result)option.
      (wl_cont_loop x ==> ~(x = SOME wl_Error)) /\
@@ -531,7 +531,7 @@ let WDPAUX_loop_err = prove
   TRY (STRUCT_CASES_TAC (ISPEC `a:(W)wl_result` (cases "wl_result"))) THEN
   REWRITE_TAC[wl_cont_loop_def; wl_exit_loop_def; option_DISTINCT; option_INJ;
     distinctness "wl_result"; injectivity "wl_result"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* WDPAUX_IH_TAC with extra rewrites for the side conditions *)
 let WDPAUX_IH_RW_TAC (rws:thm list) (ih0:thm) : tactic = fun (asl,w as g) ->
@@ -624,22 +624,22 @@ let WDPAUX_LOOP_TAC : tactic =
           (try fst(dest_const(fst(strip_comb(fst(dest_pair(rand(lhs(concl th)))))))) = "wl_STOP"
            with Failure _ -> false)) asl
      then ALL_TAC g
-     else (REMOVE_THEN "ih1" (K ALL_TAC) THEN ASM_MESON_TAC[]) g) THEN
+     else (REMOVE_THEN "ih1" (K ALL_TAC) THEN ASM_SMT_TAC[]) g) THEN
   (* the recursive call *)
   (SUBGOAL_THEN `wl_state_locals_size (y:(A,C,FFI)wl_state) =
        lookup n (wl_state_stack_size (s:(A,C,FFI)wl_state)) /\
      wl_stack_size (wl_state_stack y) = wl_stack_size (wl_state_stack s) /\
      subspt (funs2:(num#(A)wl_prog)spt) (wl_state_code y)` STRIP_ASSUME_TAC THENL
    [REPEAT CONJ_TAC THENL
-     [FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[];
+     [FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[];
       MP_TAC(ISPECL [`c:(A)wl_prog`; `wl_state_locals_fupd (combin_K l) (s:(A,C,FFI)wl_state)`;
         `x:((A)wl_result)option`; `y:(A,C,FFI)wl_state`] WDPAUX_stack_size_const) THEN
       REWRITE_TAC[wl_state_INFO.ri_accfupds; K_THM] THEN DISCH_THEN MATCH_MP_TAC THEN
-      ASM_MESON_TAC[];
+      ASM_SMT_TAC[];
       MATCH_MP_TAC (GEN_ALL subspt_trans) THEN
       EXISTS_TAC `wl_state_code (wl_state_locals_fupd (combin_K l) (s:(A,C,FFI)wl_state))` THEN
       CONJ_TAC THENL [ASM_REWRITE_TAC[wl_state_INFO.ri_accfupds; K_THM];
-                      ASM_MESON_TAC[evaluate_code_only_grows]]];
+                      ASM_SMT_TAC[evaluate_code_only_grows]]];
     ALL_TAC]) THEN
   REMOVE_THEN "ih1" (WDPAUX_IH_RW_TAC [wl_state_INFO.ri_accfupds; K_THM; wl_dec_clock_def;
     wl_STOP_def; call_graph_def]) THEN
@@ -648,7 +648,7 @@ let WDPAUX_LOOP_TAC : tactic =
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   TRY (MATCH_MP_TAC WDPAUX_LOOP_BOUND THEN
        EXISTS_TAC `wl_state_stack_max (y:(A,C,FFI)wl_state)` THEN ASM_REWRITE_TAC[] THEN NO_TAC) THEN
-  ASM_MESON_TAC[];;
+  ASM_SMT_TAC[];;
 
 (* ------------------------------------------------------------------------- *)
 (* The call case of max_depth_call_graph_lemma (HOL4: Resume                 *)
@@ -776,8 +776,8 @@ let WDPAUX_call_result_facts = prove
     FIRST_X_ASSUM(MP_TAC o REWRITE_RULE[IL2AUX_ss_norm_def] o check (fun th ->
       try fst(dest_const(fst(strip_comb(concl th)))) = "IL2AUX_ss_norm" with Failure _ -> false)) THEN
     ASM_REWRITE_TAC[wl_call_env_const; wl_dec_clock_const] THEN STRIP_TAC THEN
-    MATCH_MP_TAC WDPAUX_key_eq_pop_gen THEN ASM_MESON_TAC[];
-    ASM_MESON_TAC[wl_s_key_eq_stack_size]]);;
+    MATCH_MP_TAC WDPAUX_key_eq_pop_gen THEN ASM_SMT_TAC[];
+    ASM_SMT_TAC[wl_s_key_eq_stack_size]]);;
 
 let WDPAUX_call_exc_facts = prove
  (`!args1 ss envs hn h hl1 hl2 (s:(A,C,FFI)wl_state) prog x y s2.
@@ -796,8 +796,8 @@ let WDPAUX_call_exc_facts = prove
                        with Failure _ -> false)) THEN
     REWRITE_TAC[wl_call_env_const; IL2AUX_push_env_some_stack; wl_dec_clock_const] THEN
     REWRITE_TAC[RICHAUX_LASTN_CONS] THEN
-    REWRITE_TAC[CONS_11; injectivity "stack_frame"] THEN MESON_TAC[];
-    ASM_MESON_TAC[wl_s_key_eq_stack_size]]);;
+    REWRITE_TAC[CONS_11; injectivity "stack_frame"] THEN SMT_TAC[];
+    ASM_SMT_TAC[wl_s_key_eq_stack_size]]);;
 
 let WDPAUX_call_eval_tail = prove
  (`!d args handler (s:(A,C,FFI)wl_state) res s1.
@@ -858,7 +858,7 @@ let WDPAUX_call_eval_ret = prove
   REWRITE_TAC(IL2AUX_clock_case_eqs @ [PAIR_EQ; DE_MORGAN_THM]) THEN
   REPEAT STRIP_TAC THEN RVEQ_TAC THEN
   RULE_ASSUM_TAC(REWRITE_RULE IL2AUX_res_rws) THEN TRY (FIRST_ASSUM CONTR_TAC) THEN
-  IL2AUX_EXISTS_ASM_RW_TAC [] THEN ASM_MESON_TAC[]);;
+  IL2AUX_EXISTS_ASM_RW_TAC [] THEN ASM_SMT_TAC[]);;
 
 let WDPAUX_CALL_INTRO : tactic =
   REPEAT GEN_TAC THEN
@@ -872,7 +872,7 @@ let WDPAUX_ret_cases = prove
  (`!ret:(num list#((1)spt#(1)spt)#(A)wl_prog#num#num)option.
      ret = NONE \/ ?rn names ret_prog l1 l2. ret = SOME (rn,names,ret_prog,l1,l2)`,
   REWRITE_TAC[FORALL_OPTION_THM; FORALL_PAIR_THM; option_DISTINCT; option_INJ; PAIR_EQ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let WDPAUX_find_code_SOME = prove
  (`!d (args:((A)word_loc)list) (code:(num#B)spt) (ssize:(C)spt) args1 prog ss.
@@ -1049,13 +1049,13 @@ let WDPAUX_lookup_funs2_MEM = prove
      MEM d ns /\ set_of_list ns SUBSET domain funs2 /\ subspt funs2 code /\
      lookup d code = SOME y ==> lookup d funs2 = SOME y`,
   REWRITE_TAC[SUBSET; IN_SET_OF_LIST; domain_lookup; subspt_lookup] THEN
-  MESON_TAC[option_INJ]);;
+  SMT_TAC[option_INJ]);;
 
 let WDPAUX_lookup_funs_sub = prove
  (`!d (funs:(num#(A)wl_prog)spt) funs2 code y.
      subspt funs funs2 /\ subspt funs2 code /\ lookup d funs = SOME y ==>
      lookup d funs2 = SOME y /\ lookup d code = SOME y /\ d IN domain funs2`,
-  REWRITE_TAC[subspt_lookup; domain_lookup] THEN MESON_TAC[]);;
+  REWRITE_TAC[subspt_lookup; domain_lookup] THEN SMT_TAC[]);;
 
 (* res is not NONE, Break or Continue after a tail call *)
 let WDPAUX_BFR_TAC : tactic =
@@ -1081,7 +1081,7 @@ let WDPAUX_lookup_cases = prove
  (`!d (funs:(num#(A)wl_prog)spt). lookup d funs = NONE \/ ?a body. lookup d funs = SOME (a,body)`,
   REPEAT GEN_TAC THEN
   STRUCT_CASES_TAC (ISPEC `lookup d (funs:(num#(A)wl_prog)spt)` (cases "option")) THEN
-  REWRITE_TAC[option_DISTINCT; option_INJ] THEN MESON_TAC[PAIR_SURJECTIVE]);;
+  REWRITE_TAC[option_DISTINCT; option_INJ] THEN SMT_TAC[PAIR_SURJECTIVE]);;
 
 let WDPAUX_is_lookup_SOME th =
   let c = concl th in is_eq c &&
@@ -1115,7 +1115,7 @@ let WDPAUX_PROG_BODY_TAC : tactic =
          rand (lhs (concl th)) = `wl_state_code (s:(A,C,FFI)wl_state)`) asl in
       match lks with
         [l1;l2] -> MP_TAC (TRANS (SYM l1) l2) THEN REWRITE_TAC[option_INJ; PAIR_EQ] THEN
-                   MESON_TAC[]
+                   SMT_TAC[]
       | _ -> failwith "WDPAUX_PROG_BODY_TAC"); ALL_TAC];;
 
 let WDPAUX_TAIL_NMEM_TAC : tactic =
@@ -1140,7 +1140,7 @@ let WDPAUX_code_grows = prove
  (`!p (t:(A,C,FFI)wl_state) r t' (funs2:(num#(A)wl_prog)spt).
      wl_evaluate (p,t) = (r,t') /\ subspt funs2 (wl_state_code t) ==>
      subspt funs2 (wl_state_code t')`,
-  MESON_TAC[evaluate_code_only_grows; subspt_trans]);;
+  SMT_TAC[evaluate_code_only_grows; subspt_trans]);;
 
 (* discharge the ~(.. = NONE) antecedents of the stack implications of the  *)
 (* induction hypotheses by option arithmetic                                 *)
@@ -1346,7 +1346,7 @@ let max_depth_call_graph = prove
     `funs:(num#(A)wl_prog)spt`] max_depth_call_graph_lemma) THEN
   ANTS_TAC THENL
    [ASM_REWRITE_TAC[subspt_refl; MEM; ALL_DISTINCT; set_of_list; INSERT_SUBSET;
-                    EMPTY_SUBSET; domain_lookup] THEN MESON_TAC[];
+                    EMPTY_SUBSET; domain_lookup] THEN SMT_TAC[];
     ALL_TAC] THEN
   ASM_REWRITE_TAC[full_call_graph_def; max_depth_graphs_def] THEN
   CAKE_REWRITE_TAC[max_depth_def] THEN
@@ -1399,7 +1399,7 @@ let max_depth_Call_SOME = prove
     [RULE_ASSUM_TAC(REWRITE_RULE[subspt_lookup]) THEN
      FIRST_X_ASSUM(MP_TAC o SPECL [`dest:num`; `(a:num,body:(A)wl_prog)`] o
        check (is_forall o concl)) THEN
-     ASM_REWRITE_TAC[option_INJ; PAIR_EQ] THEN MESON_TAC[];
+     ASM_REWRITE_TAC[option_INJ; PAIR_EQ] THEN SMT_TAC[];
      ALL_TAC]) THEN
   WDPAUX_CALL_SOME_TAC);;
 
@@ -1430,7 +1430,7 @@ let max_depth_Call_NONE = prove
     [RULE_ASSUM_TAC(REWRITE_RULE[subspt_lookup]) THEN
      FIRST_X_ASSUM(MP_TAC o SPECL [`dest:num`; `(a:num,body:(A)wl_prog)`] o
        check (is_forall o concl)) THEN
-     ASM_REWRITE_TAC[option_INJ; PAIR_EQ] THEN MESON_TAC[];
+     ASM_REWRITE_TAC[option_INJ; PAIR_EQ] THEN SMT_TAC[];
      ALL_TAC]) THEN
   MP_TAC (ISPECL [`body:(A)wl_prog`;
     `wl_call_env xs (lookup dest (wl_state_stack_size s)) (wl_dec_clock (s:(A,C,FFI)wl_state))`;

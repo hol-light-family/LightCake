@@ -67,12 +67,12 @@ let io_events_mono_trans = prove
      io_events_mono ffi1 ffi2 /\ io_events_mono ffi2 ffi3 ==>
      io_events_mono ffi1 ffi3`,
   REWRITE_TAC[io_events_mono_def] THEN
-  MESON_TAC[IS_PREFIX_TRANS; IS_PREFIX_ANTISYM]);;
+  SMT_TAC[IS_PREFIX_TRANS; IS_PREFIX_ANTISYM]);;
 
 let io_events_mono_antisym = prove
  (`!(s1:(FFI)ffi_state) s2.
      io_events_mono s1 s2 /\ io_events_mono s2 s1 ==> s1 = s2`,
-  REWRITE_TAC[io_events_mono_def] THEN MESON_TAC[IS_PREFIX_ANTISYM]);;
+  REWRITE_TAC[io_events_mono_def] THEN SMT_TAC[IS_PREFIX_ANTISYM]);;
 
 let call_FFI_rel_io_events_mono = prove
  (`!(s1:(FFI)ffi_state) s2. RTC call_FFI_rel s1 s2 ==> io_events_mono s1 s2`,
@@ -84,7 +84,7 @@ let call_FFI_rel_io_events_mono = prove
     DISCH_THEN(MP_TAC o AP_TERM `LENGTH:io_event list->num`) THEN
     REWRITE_TAC[LENGTH_APPEND; LENGTH] THEN ARITH_TAC;
     MATCH_MP_TAC RTC_INDUCT_R THEN REWRITE_TAC[io_events_mono_refl] THEN
-    ASM_MESON_TAC[io_events_mono_trans]]);;
+    ASM_SMT_TAC[io_events_mono_trans]]);;
 
 let do_app_call_FFI_rel = prove
  (`!r (ffi:(FFI)ffi_state) op vs r' ffi' res.
@@ -132,7 +132,7 @@ let EVPROPSAUX_do_eval_res_Rval = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[do_eval_res_def] THEN
   CASES_ON `do_eval vs (state_eval_state (s:(FFI)state))` THEN
   CAKE_REWRITE_TAC[PAIR_EQ] THEN REPEAT PAIRARG_TAC THEN
-  CAKE_REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[]);;
+  CAKE_REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[]);;
 
 let EVPROPSAUX_do_eval_res_Rerr = prove
  (`!vs (s:(FFI)state) s1 e.
@@ -141,7 +141,7 @@ let EVPROPSAUX_do_eval_res_Rerr = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[do_eval_res_def] THEN
   CASES_ON `do_eval vs (state_eval_state (s:(FFI)state))` THEN
   CAKE_REWRITE_TAC[PAIR_EQ] THEN REPEAT PAIRARG_TAC THEN
-  CAKE_REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[]);;
+  CAKE_REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[]);;
 
 (* the do_eval facts behind the do_eval_res steps among the assumptions *)
 let EVPROPSAUX_DO_EVAL_RES_TAC : tactic = fun (asl,w as gl) ->
@@ -186,7 +186,7 @@ let EVPROPSAUX_RTC_CLOSE_TAC : tactic = fun (asl,w as gl) ->
       (is_eq c && (try fst(dest_type(type_of(lhs c))) = "ffi_state"
                    with Failure _ -> false)))
     (map snd asl) in
-  (REWRITE_TAC EVPROPSAUX_REC_RW THEN MESON_TAC(RTC_TRANS :: RTC_REFL :: facts)) gl;;
+  (REWRITE_TAC EVPROPSAUX_REC_RW THEN SMT_TAC(RTC_TRANS :: RTC_REFL :: facts)) gl;;
 
 (* HOL4 proves this by induction on the FST form; here the induction is on  *)
 (* the form with an equation evaluate .. = (s',r), from which both follow    *)
@@ -222,7 +222,7 @@ let evaluate_call_FFI_rel_imp = prove
       RTC call_FFI_rel (state_ffi s) (state_ffi s')) /\
    (!(s:(FFI)state) e p s' r.
       evaluate_decs s e p = (s',r) ==> RTC call_FFI_rel (state_ffi s) (state_ffi s'))`,
-  MESON_TAC[PAIR; FST; evaluate_call_FFI_rel]);;
+  SMT_TAC[PAIR; FST; evaluate_call_FFI_rel]);;
 
 (* HOL4 [local] *)
 let evaluate_decs_call_FFI_rel = prove
@@ -238,7 +238,7 @@ let evaluate_decs_call_FFI_rel_imp = prove
 let do_app_io_events_mono = prove
  (`!r (ffi:(FFI)ffi_state) op vs r' ffi' res.
      do_app (r,ffi) op vs = SOME ((r',ffi'),res) ==> io_events_mono ffi ffi'`,
-  MESON_TAC[do_app_call_FFI_rel; call_FFI_rel_io_events_mono]);;
+  SMT_TAC[do_app_call_FFI_rel; call_FFI_rel_io_events_mono]);;
 
 let evaluate_io_events_mono = prove
  (`(!(s:(FFI)state) e exp.
@@ -247,7 +247,7 @@ let evaluate_io_events_mono = prove
       io_events_mono (state_ffi s) (state_ffi (FST (evaluate_match s e v pes errv)))) /\
    (!(s:(FFI)state) e d.
       io_events_mono (state_ffi s) (state_ffi (FST (evaluate_decs s e d))))`,
-  MESON_TAC[evaluate_call_FFI_rel; call_FFI_rel_io_events_mono]);;
+  SMT_TAC[evaluate_call_FFI_rel; call_FFI_rel_io_events_mono]);;
 
 let evaluate_io_events_mono_imp = prove
  (`(!(s:(FFI)state) e p s' r.
@@ -257,7 +257,7 @@ let evaluate_io_events_mono_imp = prove
       io_events_mono (state_ffi s) (state_ffi s')) /\
    (!(s:(FFI)state) e p s' r.
       evaluate_decs s e p = (s',r) ==> io_events_mono (state_ffi s) (state_ffi s'))`,
-  MESON_TAC[PAIR; FST; evaluate_io_events_mono]);;
+  SMT_TAC[PAIR; FST; evaluate_io_events_mono]);;
 
 let is_clock_io_mono_def = cake_def
   `is_clock_io_mono (f:(FFI)state->(FFI)state#(A,B)result) (s:(FFI)state) <=>
@@ -370,7 +370,7 @@ let is_clock_io_mono_bind = prove
   STRIP_TAC THEN REPEAT GEN_TAC THEN
   DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN
   REPEAT CONJ_TAC THENL
-   [ASM_MESON_TAC[io_events_mono_trans];
+   [ASM_SMT_TAC[io_events_mono_trans];
     ASM_ARITH_TAC; ASM_ARITH_TAC; ASM_ARITH_TAC; ASM_ARITH_TAC;
     ALL_TAC] THEN
   X_GEN_TAC `clk:num` THEN
@@ -387,7 +387,7 @@ let is_clock_io_mono_bind = prove
     SUBGOAL_THEN `s2:(FFI)state = s1 /\ r2:(C,D)result = Rerr (Rabort Rtimeout_error)`
       STRIP_ASSUME_TAC THENL
      [UNDISCH_TAC `(g:(A,B)result->(FFI)state->(FFI)state#(C,D)result) r1 s1 = s2,r2` THEN
-      ASM_REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[];
+      ASM_REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[];
       ALL_TAC] THEN
     ASM_REWRITE_TAC[] THEN ASM_CASES_TAC `clk <= state_clock (s:(FFI)state)` THEN
     ASM_REWRITE_TAC[] THEN
@@ -406,7 +406,7 @@ let is_clock_io_mono_bind = prove
     SUBGOAL_THEN `~(clk >= state_clock (s:(FFI)state) - state_clock (s1:(FFI)state))`
       ASSUME_TAC THENL [RFS[]; ALL_TAC] THEN
     CONJ_TAC THENL
-     [DISCH_TAC THEN EVPROPSAUX_ARITH_TAC; ASM_MESON_TAC[io_events_mono_trans]];
+     [DISCH_TAC THEN EVPROPSAUX_ARITH_TAC; ASM_SMT_TAC[io_events_mono_trans]];
     ALL_TAC] THEN
   (* neither times out: the second computation runs with the adjusted clock *)
   SUBGOAL_THEN `clk >= state_clock (s:(FFI)state) - state_clock (s1:(FFI)state)`
@@ -488,7 +488,7 @@ let EVPROPSAUX_is_clock_io_mono_leaf = prove
   ASM_REWRITE_TAC[is_clock_io_mono_def; pair_CASE; LE_REFL; SUB_REFL; SUB_0; GE; LE_0;
                   state_INFO.ri_accfupds; state_INFO.ri_fupdfupds; K_o_THM; K_THM;
                   io_events_mono_refl] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* functions that agree at s with every clock are interchangeable *)
 let EVPROPSAUX_cong_ext = prove
@@ -541,7 +541,7 @@ let is_clock_io_mono_do_app_simple = prove
   MATCH_MP_TAC EVPROPSAUX_is_clock_io_mono_leaf THEN
   REWRITE_TAC[state_INFO.ri_fupdcanon; state_INFO.ri_accfupds; K_THM; LE_REFL] THEN
   CONJ_TAC THENL
-   [ASM_MESON_TAC[do_app_io_events_mono];
+   [ASM_SMT_TAC[do_app_io_events_mono];
     FIRST_X_ASSUM(MP_TAC o MATCH_MP do_app_refs_length) THEN REWRITE_TAC[FST]]);;
 
 let is_clock_io_mono_acc_safe = prove
@@ -664,7 +664,7 @@ let EVPROPSAUX_LEAF_TAC : tactic =
   MATCH_MP_TAC EVPROPSAUX_is_clock_io_mono_leaf THEN BETA_TAC THEN
   REWRITE_TAC[state_INFO.ri_fupdcanon; state_INFO.ri_accfupds; K_THM; LE_REFL; LE_ADD;
               io_events_mono_refl] THEN
-  ASM_MESON_TAC[EVPROPSAUX_update_thunk_LENGTH; LE_REFL];;
+  ASM_SMT_TAC[EVPROPSAUX_update_thunk_LENGTH; LE_REFL];;
 
 let EVPROPSAUX_icim_do_eval_res = prove
  (`!vs (s:(FFI)state).
@@ -686,7 +686,7 @@ let EVPROPSAUX_ICIM_TAC : tactic = fun (asl,w as gl) ->
   else if EVPROPSAUX_is_const_app ["do_eval_res"] b then
     MATCH_ACCEPT_TAC EVPROPSAUX_icim_do_eval_res gl
   else if EVPROPSAUX_is_const_app ["evaluate"; "evaluate_match"; "evaluate_decs"] b then
-    (FIRST_ASSUM MATCH_ACCEPT_TAC ORELSE ASM_MESON_TAC[]) gl
+    (FIRST_ASSUM MATCH_ACCEPT_TAC ORELSE ASM_SMT_TAC[]) gl
   else if is_case_app b && scrut_has_x b &&
           EVPROPSAUX_is_const_app ["do_app"] (scrutinee_of b) then
     (MATCH_ACCEPT_TAC is_clock_io_mono_do_app_simple ORELSE fallback) gl
@@ -753,7 +753,7 @@ let evaluate_add_to_clock = prove
      evaluate s env es = (s',r) /\ ~(r = Rerr (Rabort Rtimeout_error)) ==>
      evaluate (state_clock_fupd (combin_K (state_clock s + extra)) s) env es =
      (state_clock_fupd (combin_K (state_clock s' + extra)) s',r)`,
-  MESON_TAC(EVPROPSAUX_extra_lemmas is_clock_io_mono_extra is_clock_io_mono_evaluate));;
+  SMT_TAC(EVPROPSAUX_extra_lemmas is_clock_io_mono_extra is_clock_io_mono_evaluate));;
 
 let evaluate_match_add_to_clock = prove
  (`!(s:(FFI)state) env v pes err_v s' r extra.
@@ -761,13 +761,13 @@ let evaluate_match_add_to_clock = prove
      ~(r = Rerr (Rabort Rtimeout_error)) ==>
      evaluate_match (state_clock_fupd (combin_K (state_clock s + extra)) s) env v pes err_v =
      (state_clock_fupd (combin_K (state_clock s' + extra)) s',r)`,
-  MESON_TAC(EVPROPSAUX_extra_lemmas is_clock_io_mono_extra is_clock_io_mono_evaluate));;
+  SMT_TAC(EVPROPSAUX_extra_lemmas is_clock_io_mono_extra is_clock_io_mono_evaluate));;
 
 let list_result_eq_Rval = prove
  (`!(r:(A,B)result) r'. list_result r = Rval r' <=> ?v. r' = [v] /\ r = Rval v`,
   GEN_TAC THEN CASES_ON `r:(A,B)result` THEN
   REWRITE_TAC[list_result_def; injectivity "result"; distinctness "result"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 let _ = cake_add_simps [list_result_eq_Rval];;
 
 let list_result_eq_Rerr = prove
@@ -810,7 +810,7 @@ let evaluate_sing = prove
  (`!(s:(FFI)state) env e s' vs. evaluate s env [e] = (s',Rval vs) ==> ?v. vs = [v]`,
   REPEAT STRIP_TAC THEN FIRST_X_ASSUM(MP_TAC o MATCH_MP (CONJUNCT1 evaluate_length)) THEN
   STRUCT_CASES_TAC(ISPEC `vs:v list` list_CASES) THEN
-  REWRITE_TAC[LENGTH; NOT_SUC; SUC_INJ; LENGTH_EQ_NIL; CONS_11] THEN MESON_TAC[]);;
+  REWRITE_TAC[LENGTH; NOT_SUC; SUC_INJ; LENGTH_EQ_NIL; CONS_11] THEN SMT_TAC[]);;
 
 let evaluate_cons = prove
  (CASE_TERM `!(s:(FFI)state) env e es.
@@ -893,13 +893,13 @@ let evaluate_decs_add_to_clock = prove
      evaluate_decs s e p = (s',r) /\ ~(r = Rerr (Rabort Rtimeout_error)) ==>
      evaluate_decs (state_clock_fupd (combin_K (state_clock s + extra)) s) e p =
      (state_clock_fupd (combin_K (state_clock s' + extra)) s',r)`,
-  MESON_TAC(EVPROPSAUX_extra_lemmas is_clock_io_mono_extra
+  SMT_TAC(EVPROPSAUX_extra_lemmas is_clock_io_mono_extra
               is_clock_io_mono_evaluate_decs));;
 
 (* HOL4 [local] *)
 let add_lemma = prove
  (`!(k:num) k'. ?extra. k = k' + extra \/ k' = k + extra`,
-  MESON_TAC[LE_EXISTS; LE_CASES]);;
+  SMT_TAC[LE_EXISTS; LE_CASES]);;
 
 (* HOL4 [local] *)
 let with_clock_ffi = prove
@@ -942,7 +942,7 @@ let evaluate_decs_clock_determ = prove
   MP_TAC THENL
    [REPEAT CONJ_TAC THEN STRIP_TAC THENL
      [DISJ_CASES_TAC(SPECL [`k1:num`; `k2:num`] LE_CASES) THEN
-      ASM_MESON_TAC[EVPROPSAUX_decs_clock_le];
+      ASM_SMT_TAC[EVPROPSAUX_decs_clock_le];
       REWRITE_TAC[GSYM NOT_LE] THEN DISCH_TAC THEN
       MP_TAC(SPECL [`s:(FFI)state`; `e:v sem_env`; `p:dec list`; `k2:num`; `k1:num`;
                     `s2:(FFI)state`; `r2:(v sem_env,v)result`; `s1:(FFI)state`;
@@ -968,7 +968,7 @@ let evaluate_add_to_clock_io_events_mono = prove
       io_events_mono (state_ffi (FST (evaluate_match s e v d er)))
         (state_ffi (FST (evaluate_match (state_clock_fupd (combin_K (state_clock s + extra)) s)
                            e v d er))))`,
-  MESON_TAC(EVPROPSAUX_extra_lemmas is_clock_io_mono_extra_mono
+  SMT_TAC(EVPROPSAUX_extra_lemmas is_clock_io_mono_extra_mono
               is_clock_io_mono_evaluate));;
 
 let evaluate_decs_add_to_clock_io_events_mono = prove
@@ -976,7 +976,7 @@ let evaluate_decs_add_to_clock_io_events_mono = prove
      io_events_mono (state_ffi (FST (evaluate_decs s e d)))
        (state_ffi (FST (evaluate_decs (state_clock_fupd (combin_K (state_clock s + extra)) s)
                           e d)))`,
-  MESON_TAC(EVPROPSAUX_extra_lemmas is_clock_io_mono_extra_mono
+  SMT_TAC(EVPROPSAUX_extra_lemmas is_clock_io_mono_extra_mono
               is_clock_io_mono_evaluate_decs));;
 
 let evaluate_decs_ffi_mono_clock = prove
@@ -1001,7 +1001,7 @@ let EVPROPSAUX_icim_part1 = prove
      state_next_type_stamp s <= state_next_type_stamp s' /\
      state_next_exn_stamp s <= state_next_exn_stamp s' /\
      LENGTH (state_refs s) <= LENGTH (state_refs s')`,
-  REWRITE_TAC[EVPROPSAUX_icim_ALT] THEN MESON_TAC[]);;
+  REWRITE_TAC[EVPROPSAUX_icim_ALT] THEN SMT_TAC[]);;
 
 let EVPROPSAUX_evaluate_mono = prove
  (`(!(s:(FFI)state) env es s' r.
@@ -1041,7 +1041,7 @@ let evaluate_next_type_stamp_mono = prove
     state_next_type_stamp s <= state_next_type_stamp s') /\
    (evaluate_decs (s:(FFI)state) env ds = (s',res3) ==>
     state_next_type_stamp s <= state_next_type_stamp s')`,
-  MESON_TAC[EVPROPSAUX_evaluate_mono]);;
+  SMT_TAC[EVPROPSAUX_evaluate_mono]);;
 
 let evaluate_next_exn_stamp_mono = prove
  (`(evaluate (s:(FFI)state) env es = (s',res1) ==>
@@ -1050,7 +1050,7 @@ let evaluate_next_exn_stamp_mono = prove
     state_next_exn_stamp s <= state_next_exn_stamp s') /\
    (evaluate_decs (s:(FFI)state) env ds = (s',res3) ==>
     state_next_exn_stamp s <= state_next_exn_stamp s')`,
-  MESON_TAC[EVPROPSAUX_evaluate_mono]);;
+  SMT_TAC[EVPROPSAUX_evaluate_mono]);;
 
 (* HOL4: LIST_CONJ [pair_case_eq, result_case_eq, error_result_case_eq,     *)
 (* bool_case_eq, option_case_eq, list_case_eq, exp_or_val_case_eq,           *)
@@ -1172,7 +1172,7 @@ let evaluateProps_do_app_ffi_unchanged = prove
      do_app (refs,ffi) op vs = SOME ((refs',ffi),r) ==>
      (!outcome. ~(r = Rerr (Rabort (Rffi_error outcome)))) ==>
      !ffi2:(B)ffi_state. do_app (refs,ffi2) op vs = SOME ((refs',ffi2),r)`,
-  MESON_TAC[do_app_SOME_ffi_same]);;
+  SMT_TAC[do_app_SOME_ffi_same]);;
 
 (* HOL4's s with ffi := nffi changes the type of the state; here it is      *)
 (* written with the record constructor                                      *)
@@ -1207,7 +1207,7 @@ let EVPROPSAUX_FFI_EQ_TAC : tactic = fun (asl,w as gl) ->
       mk_eq(mk_icomb(c,t),mk_icomb(c,a))) runs in
   MAP_EVERY (fun e -> SUBGOAL_THEN e ASSUME_TAC THENL
                         [REWRITE_TAC EVPROPSAUX_REC_RW THEN
-                         MESON_TAC(io_events_mono_antisym :: io_events_mono_trans :: facts);
+                         SMT_TAC(io_events_mono_antisym :: io_events_mono_trans :: facts);
                          ALL_TAC]) eqs gl;;
 
 (* do_app with another ffi state, when the ffi state does not change *)
@@ -1297,14 +1297,14 @@ let evaluate_set_clock = prove
      evaluate s env exps = (s1,res) /\ ~(res = Rerr (Rabort Rtimeout_error)) ==>
      !ck. ?ck1. evaluate (state_clock_fupd (combin_K ck1) s) env exps =
                 (state_clock_fupd (combin_K ck) s1,res)`,
-  MESON_TAC EVPROPSAUX_set_clock_lemmas);;
+  SMT_TAC EVPROPSAUX_set_clock_lemmas);;
 
 let evaluate_decs_set_clock = prove
  (`!(s:(FFI)state) env decs s1 res.
      evaluate_decs s env decs = (s1,res) /\ ~(res = Rerr (Rabort Rtimeout_error)) ==>
      !ck. ?ck1. evaluate_decs (state_clock_fupd (combin_K ck1) s) env decs =
                 (state_clock_fupd (combin_K ck) s1,res)`,
-  MESON_TAC EVPROPSAUX_set_clock_lemmas);;
+  SMT_TAC EVPROPSAUX_set_clock_lemmas);;
 
 let is_clock_io_mono_minimal = prove
  (`!(f:(FFI)state->(FFI)state#(A,B)result) s s' r k.
@@ -1329,7 +1329,7 @@ let evaluate_minimal_clock = prove
      ==> ?s''. evaluate (state_clock_fupd (combin_K k) s) env es =
                (s'',Rerr (Rabort Rtimeout_error)) /\
                io_events_mono (state_ffi s'') (state_ffi s')`,
-  MESON_TAC EVPROPSAUX_minimal_lemmas);;
+  SMT_TAC EVPROPSAUX_minimal_lemmas);;
 
 let evaluate_match_minimal_clock = prove
  (`!(s:(FFI)state) env v pes err_v s' r k.
@@ -1338,7 +1338,7 @@ let evaluate_match_minimal_clock = prove
      ==> ?s''. evaluate_match (state_clock_fupd (combin_K k) s) env v pes err_v =
                (s'',Rerr (Rabort Rtimeout_error)) /\
                io_events_mono (state_ffi s'') (state_ffi s')`,
-  MESON_TAC EVPROPSAUX_minimal_lemmas);;
+  SMT_TAC EVPROPSAUX_minimal_lemmas);;
 
 let evaluate_set_init_clock = prove
  (`!(st:(FFI)state) env xs st' res.
@@ -1382,7 +1382,7 @@ let can_pmatch_all_EVERY = prove
 let same_type_trans = prove
  (`!t1 t2 t3. same_type t1 t2 /\ same_type t1 t3 ==> same_type t2 t3`,
   REPEAT GEN_TAC THEN CASES_ON `t1:stamp` THEN CASES_ON `t2:stamp` THEN
-  CASES_ON `t3:stamp` THEN REWRITE_TAC[same_type_def] THEN MESON_TAC[]);;
+  CASES_ON `t3:stamp` THEN REWRITE_TAC[same_type_def] THEN SMT_TAC[]);;
 
 let evaluate_refs_length_mono = prove
  (`(!(s:(FFI)state) env es s' r.
@@ -1390,7 +1390,7 @@ let evaluate_refs_length_mono = prove
    (!(s:(FFI)state) env v pes err_v s' r.
       evaluate_match s env v pes err_v = (s',r) ==>
       LENGTH (state_refs s) <= LENGTH (state_refs s'))`,
-  MESON_TAC[EVPROPSAUX_evaluate_mono]);;
+  SMT_TAC[EVPROPSAUX_evaluate_mono]);;
 
 (* the contradictions of a run with no eval state that reaches Eval or Denv *)
 let EVPROPSAUX_NO_EVAL_CONTR_TAC : tactic = fun (asl,w as gl) ->
@@ -1480,7 +1480,7 @@ let evaluate_ffi_etc_intro = prove
 let same_type_sym = prove
  (`!t1 t2. same_type t1 t2 ==> same_type t2 t1`,
   REPEAT GEN_TAC THEN CASES_ON `t1:stamp` THEN CASES_ON `t2:stamp` THEN
-  REWRITE_TAC[same_type_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[same_type_def] THEN SMT_TAC[]);;
 
 let pmatch_not_type_error_EQ = prove
  (`(!envC refs v acc. ~(pmatch envC refs Pany v acc = Match_type_error) <=> T) /\
@@ -1522,7 +1522,7 @@ let pmatch_not_type_error_EQ = prove
     CAKE_REWRITE_TAC[PAIR_EQ; same_ctor_def] THEN
     REWRITE_TAC[UNWIND_THM1; RIGHT_EXISTS_AND_THM; LEFT_EXISTS_AND_THM] THEN
     REPEAT COND_CASES_TAC THEN ASM_REWRITE_TAC[distinctness "match_result"] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     CASES_ON `v:v` THEN REWRITE_TAC[pmatch_def] THEN CAKE_REWRITE_TAC[] THEN
     CASES_ON `a0:stamp option` THEN REWRITE_TAC[pmatch_def] THEN CAKE_REWRITE_TAC[] THEN
     REWRITE_TAC[UNWIND_THM1] THEN COND_CASES_TAC THEN
@@ -1531,7 +1531,7 @@ let pmatch_not_type_error_EQ = prove
     CAKE_REWRITE_TAC[] THEN
     TRY(CASES_ON `pmatch_list envC refs ps vs acc:((varN#v)list)match_result` THEN
         CAKE_REWRITE_TAC[] THEN NO_TAC) THEN
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 let EVPROPSAUX_call_FFI_io_return = prove
  (`!(ffi:(FFI)ffi_state) s conf bytes ffi' bytes' l.
@@ -1569,7 +1569,7 @@ let do_app_ffi_mono = prove
     MP_TAC(ISPECL [`refs:(v store_v)list`; `ffi:(FFI)ffi_state`; `op:op`; `args:v list`;
                    `refs':(v store_v)list`; `ffi':(FFI)ffi_state`; `r:(v,v)result`]
                   do_app_ffi_changed) THEN
-    ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_MESON_TAC[]]);;
+    ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_SMT_TAC[]]);;
 
 let do_app_SOME_ffi_same_oracle_state = prove
  (`!refs (ffi:(FFI)ffi_state) op args refs' ffi' r l.
@@ -1582,11 +1582,11 @@ let do_app_SOME_ffi_same_oracle_state = prove
    [FIRST_X_ASSUM(CHOOSE_THEN SUBST1_TAC) THEN
     REWRITE_TAC[do_app_def] THEN CAKE_REWRITE_TAC[] THEN
     STRIP_TAC THEN GVS(EVALAUX_do_app_eqs @ [case_eq "ffi_result"]) THENL
-     [ASM_MESON_TAC[EVPROPSAUX_call_FFI_io_return];
-      ASM_MESON_TAC[EVPROPSAUX_call_FFI_io_final]];
+     [ASM_SMT_TAC[EVPROPSAUX_call_FFI_io_return];
+      ASM_SMT_TAC[EVPROPSAUX_call_FFI_io_final]];
     RULE_ASSUM_TAC(REWRITE_RULE[NOT_EXISTS_THM]) THEN DISCH_TAC THEN
     SUBGOAL_THEN `ffi':(FFI)ffi_state = ffi` SUBST_ALL_TAC THENL
-     [ASM_MESON_TAC[do_app_ffi_unchanged]; ALL_TAC] THEN
+     [ASM_SMT_TAC[do_app_ffi_unchanged]; ALL_TAC] THEN
     MP_TAC(ISPECL [`refs:(v store_v)list`; `ffi:(FFI)ffi_state`;
                    `ffi_state_io_events_fupd (combin_K l) (ffi:(FFI)ffi_state)`; `op:op`;
                    `args:v list`] EVALAUX_do_app_ffi_indep) THEN
@@ -1789,7 +1789,7 @@ let evaluate_Apps_Funs = prove
        (sem_env_v_fupd (combin_K (nsAppend (alist_to_ns (ZIP (REVERSE ns) vs)) (sem_env_v env1)))
           env1) [e]`,
   MATCH_MP_TAC SNOC_INDUCT THEN CONJ_TAC THENL
-   [REWRITE_TAC[LENGTH] THEN MESON_TAC[LENGTH_EQ_NIL]; ALL_TAC] THEN
+   [REWRITE_TAC[LENGTH] THEN SMT_TAC[LENGTH_EQ_NIL]; ALL_TAC] THEN
   X_GEN_TAC `l:exp list` THEN DISCH_TAC THEN X_GEN_TAC `y:exp` THEN
   REPEAT GEN_TAC THEN REWRITE_TAC[SNOC_APPEND; evaluate_append; REVERSE_APPEND; REVERSE;
                                   APPEND; ast_Apps_def; LENGTH_APPEND; LENGTH] THEN
@@ -1803,7 +1803,7 @@ let evaluate_Apps_Funs = prove
   ASM_REWRITE_TAC[] THEN CASES_ON `q2:(v list,v)result` THEN CAKE_REWRITE_TAC[PAIR_EQ] THEN
   STRIP_TAC THEN RVEQ_TAC THEN
   SUBGOAL_THEN `?vy. a':v list = [vy]` (CHOOSE_THEN SUBST_ALL_TAC) THENL
-   [ASM_MESON_TAC[evaluate_sing]; ALL_TAC] THEN
+   [ASM_SMT_TAC[evaluate_sing]; ALL_TAC] THEN
   ASM_CASES_TAC `l:exp list = []` THENL
    [(* one argument *)
     FIRST_X_ASSUM SUBST_ALL_TAC THEN
@@ -1814,7 +1814,7 @@ let evaluate_Apps_Funs = prove
     RULE_ASSUM_TAC(REWRITE_RULE[LENGTH; NOT_SUC; SUC_INJ; LENGTH_EQ_NIL; HD; TL]) THEN
     TRY(FIRST_ASSUM(CONTR_TAC o check (fun th -> concl th = `F`))) THEN
     SUBGOAL_THEN `a1:varN list = []` SUBST_ALL_TAC THENL
-     [ASM_MESON_TAC[LENGTH_EQ_NIL]; ALL_TAC] THEN
+     [ASM_SMT_TAC[LENGTH_EQ_NIL]; ALL_TAC] THEN
     REWRITE_TAC[REVERSE; APPEND; ast_Apps_def; ZIP; LENGTH] THEN
     RULE_ASSUM_TAC(REWRITE_RULE[ast_Funs_def; LENGTH]) THEN
     MP_TAC(ISPECL [`t1:(FFI)state`; `env:v sem_env`; `x':exp`; `y:exp`; `s1:(FFI)state`;
@@ -1834,7 +1834,7 @@ let evaluate_Apps_Funs = prove
   DISJ_CASES_THEN2 SUBST_ALL_TAC
     (X_CHOOSE_THEN `n2:varN` (X_CHOOSE_THEN `ns2:varN list` SUBST_ALL_TAC))
     (ISPEC `ns1:varN list` list_CASES) THENL
-   [ASM_MESON_TAC[LENGTH_EQ_NIL; LENGTH]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LENGTH_EQ_NIL; LENGTH]; ALL_TAC] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[ast_Funs_def]) THEN
   FIRST_X_ASSUM(MP_TAC o SPECL
     [`App Opapp [x'; y]`; `CONS (n2:varN) ns2`; `a:v list`; `st:(FFI)state`;
@@ -1881,7 +1881,7 @@ let evaluate_Apps_Funs_timeout = prove
      evaluate st env [Apps x (REVERSE l)] =
      (state_clock_fupd (combin_K 0) s2,Rerr (Rabort Rtimeout_error))`,
   MATCH_MP_TAC SNOC_INDUCT THEN CONJ_TAC THENL
-   [REWRITE_TAC[LENGTH] THEN MESON_TAC[LENGTH_EQ_NIL]; ALL_TAC] THEN
+   [REWRITE_TAC[LENGTH] THEN SMT_TAC[LENGTH_EQ_NIL]; ALL_TAC] THEN
   X_GEN_TAC `l:exp list` THEN DISCH_TAC THEN X_GEN_TAC `y:exp` THEN
   REPEAT GEN_TAC THEN REWRITE_TAC[SNOC_APPEND; evaluate_append; REVERSE_APPEND; REVERSE;
                                   APPEND; ast_Apps_def; LENGTH_APPEND; LENGTH] THEN
@@ -1895,7 +1895,7 @@ let evaluate_Apps_Funs_timeout = prove
   ASM_REWRITE_TAC[] THEN CASES_ON `q2:(v list,v)result` THEN CAKE_REWRITE_TAC[PAIR_EQ] THEN
   STRIP_TAC THEN RVEQ_TAC THEN
   SUBGOAL_THEN `?vy. a':v list = [vy]` (CHOOSE_THEN SUBST_ALL_TAC) THENL
-   [ASM_MESON_TAC[evaluate_sing]; ALL_TAC] THEN
+   [ASM_SMT_TAC[evaluate_sing]; ALL_TAC] THEN
   DISJ_CASES_THEN2 SUBST_ALL_TAC
     (X_CHOOSE_THEN `n:varN` (X_CHOOSE_THEN `ns1:varN list` SUBST_ALL_TAC))
     (ISPEC `ns:varN list` list_CASES) THEN
@@ -1970,7 +1970,7 @@ let evaluate_Apps = prove
   ASM_REWRITE_TAC[] THEN CASES_ON `q2:(v list,v)result` THEN CAKE_REWRITE_TAC[PAIR_EQ] THEN
   STRIP_TAC THEN RVEQ_TAC THEN
   SUBGOAL_THEN `?v0. a':v list = [v0]` (CHOOSE_THEN SUBST_ALL_TAC) THENL
-   [ASM_MESON_TAC[evaluate_sing]; ALL_TAC] THEN
+   [ASM_SMT_TAC[evaluate_sing]; ALL_TAC] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[LAST_APPEND; NOT_CONS_NIL; LAST]) THEN
   REWRITE_TAC[BUTLAST_APPEND; NOT_CONS_NIL; BUTLAST; APPEND_NIL] THEN
   (* the first application, of the function to the last argument *)

@@ -64,7 +64,7 @@ let weak_tenvE_freevars = prove
  (`!tenv tenv' tvs t.
      weak_tenvE tenv' tenv /\ check_freevars (num_tvs tenv) tvs t
      ==> check_freevars (num_tvs tenv') tvs t`,
-  RW[weak_tenvE_def] THEN ASM_MESON_TAC[check_freevars_add]);;
+  RW[weak_tenvE_def] THEN ASM_SMT_TAC[check_freevars_add]);;
 
 let weak_tenvE_bind = prove
  (`!tenv tenv' n tvs t.
@@ -99,7 +99,7 @@ let weak_tenvE_bind_var_list = prove
      ==> weak_tenvE (bind_var_list tvs bindings tenvE') (bind_var_list tvs bindings tenvE)`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[bind_var_list_def] THEN
   SPEC_TAC(`h:mlstring#t`,`h:mlstring#t`) THEN REWRITE_TAC[FORALL_PAIR_THM] THEN
-  REWRITE_TAC[bind_var_list_def] THEN ASM_MESON_TAC[weak_tenvE_bind]);;
+  REWRITE_TAC[bind_var_list_def] THEN ASM_SMT_TAC[weak_tenvE_bind]);;
 
 let eLookupC_weak = prove
  (`!cn tenv tenv' tvs ts tn.
@@ -128,14 +128,14 @@ let type_p_weakening = prove
                        ==> type_ps tvs' tenv' ps ts bindings)`,
   MATCH_MP_TAC type_p_ind THEN RW[] THEN ONCE_REWRITE_TAC[type_p_cases] THEN
   RW[] THEN FS[EVERY_MEM; weak_def] THEN
-  ASM_MESON_TAC[check_freevars_add; eLookupC_weak]);;
+  ASM_SMT_TAC[check_freevars_add; eLookupC_weak]);;
 
 let TPROPSAUX_option_ext = prove
  (`!x y:A option. x = y <=> (!v. x = SOME v <=> y = SOME v)`,
   REPEAT GEN_TAC THEN
   STRUCT_CASES_TAC (ISPEC `x:A option` (cases "option")) THEN
   STRUCT_CASES_TAC (ISPEC `y:A option` (cases "option")) THEN
-  REWRITE_TAC[option_DISTINCT; option_INJ] THEN MESON_TAC[]);;
+  REWRITE_TAC[option_DISTINCT; option_INJ] THEN SMT_TAC[]);;
 
 let TPROPSAUX_weak_lookup_varE = prove
  (`!n tenvE tenvE'. weak_tenvE tenvE' tenvE ==> lookup_varE n tenvE' = lookup_varE n tenvE`,
@@ -155,7 +155,7 @@ let TPROPSAUX_weakening_var = prove
                      lookup_var n tenvE' tenv' = SOME (LENGTH targs',t')`,
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `ALL (check_freevars (num_tvs tenvE') []) (targs:t list)` ASSUME_TAC THENL
-   [FS[EVERY_MEM] THEN ASM_MESON_TAC[weak_tenvE_freevars]; ALL_TAC] THEN
+   [FS[EVERY_MEM] THEN ASM_SMT_TAC[weak_tenvE_freevars]; ALL_TAC] THEN
   FIRST_ASSUM(ASSUME_TAC o SPEC `n:(mlstring,mlstring)id` o
               MATCH_MP TPROPSAUX_weak_lookup_varE) THEN
   UNDISCH_TAC `lookup_var n tenvE tenv = SOME (LENGTH (targs:t list),t)` THEN
@@ -201,24 +201,24 @@ let type_e_weakening_lem = prove
   MATCH_MP_TAC type_e_ind THEN RW[weak_def] THEN ONCE_REWRITE_TAC[type_e_cases] THEN
   RW[] THENL
    [(* Raise *)
-    ASM_MESON_TAC[weak_tenvE_freevars];
+    ASM_SMT_TAC[weak_tenvE_freevars];
     (* Handle *)
     PES_TAC `p:pat` `e':exp`;
     (* Con (SOME cn) *)
     MAP_EVERY EXISTS_TAC [`tvs:mlstring list`; `ts:t list`] THEN ASM_REWRITE_TAC[] THEN
     REPEAT CONJ_TAC THENL
-     [FS[EVERY_MEM] THEN ASM_MESON_TAC[weak_tenvE_freevars];
+     [FS[EVERY_MEM] THEN ASM_SMT_TAC[weak_tenvE_freevars];
       FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[];
-      ASM_MESON_TAC[eLookupC_weak]];
+      ASM_SMT_TAC[eLookupC_weak]];
     (* Var *)
-    MATCH_MP_TAC TPROPSAUX_weakening_var THEN ASM_MESON_TAC[];
+    MATCH_MP_TAC TPROPSAUX_weakening_var THEN ASM_SMT_TAC[];
     (* Fun: the argument type *)
-    ASM_MESON_TAC[weak_tenvE_freevars];
+    ASM_SMT_TAC[weak_tenvE_freevars];
     (* Fun: the body *)
     FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
     MATCH_MP_TAC weak_tenvE_bind THEN ASM_REWRITE_TAC[];
     (* App *)
-    EXISTS_TAC `ts:t list` THEN ASM_MESON_TAC[weak_tenvE_freevars];
+    EXISTS_TAC `ts:t list` THEN ASM_SMT_TAC[weak_tenvE_freevars];
     (* Mat *)
     EXISTS_TAC `t1:t` THEN CONJ_TAC THENL
      [FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[];
@@ -232,7 +232,7 @@ let type_e_weakening_lem = prove
     FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
     MATCH_MP_TAC weak_tenvE_bind_var_list THEN ASM_REWRITE_TAC[];
     (* type_funs: the function type *)
-    ASM_MESON_TAC[weak_tenvE_freevars];
+    ASM_SMT_TAC[weak_tenvE_freevars];
     (* type_funs: the body *)
     FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
     MATCH_MP_TAC weak_tenvE_bind THEN ASM_REWRITE_TAC[]]);;
@@ -247,7 +247,7 @@ let type_e_weakening = prove
    (!tenv tenvE funs bindings tenv' tenvE'.
       type_funs tenv tenvE funs bindings /\ weak tenv' tenv /\ weak_tenvE tenvE' tenvE
       ==> type_funs tenv' tenvE' funs bindings)`,
-  MESON_TAC[type_e_weakening_lem]);;
+  SMT_TAC[type_e_weakening_lem]);;
 
 let gt_0 = prove
  (`!x:num. x >= 0`,
@@ -260,7 +260,7 @@ let weak_ctMap_lookup = prove
  (`!(ctMap:(A,B#C)fmap) ctMap' tvs ts stamp.
      weakCT ctMap' ctMap /\ FLOOKUP ctMap stamp = SOME (tvs,ts)
      ==> FLOOKUP ctMap' stamp = SOME (tvs,ts)`,
-  RW[weakCT_def] THEN ASM_MESON_TAC[FLOOKUP_SUBMAP]);;
+  RW[weakCT_def] THEN ASM_SMT_TAC[FLOOKUP_SUBMAP]);;
 
 let weakCT_refl = prove
  (`!ctMap:(A,B)fmap. weakCT ctMap ctMap`,
@@ -268,12 +268,12 @@ let weakCT_refl = prove
 
 let weakCT_trans = prove
  (`weakCT (C1:(A,B)fmap) C2 /\ weakCT C2 C3 ==> weakCT C1 C3`,
-  RW[weakCT_def] THEN ASM_MESON_TAC[SUBMAP_TRANS]);;
+  RW[weakCT_def] THEN ASM_SMT_TAC[SUBMAP_TRANS]);;
 
 let disjoint_env_weakCT = prove
  (`!ctMap ctMap':(A,B)fmap.
      DISJOINT (FDOM ctMap') (FDOM ctMap) ==> weakCT (FUNION ctMap' ctMap) ctMap`,
-  RW[weakCT_def] THEN ASM_MESON_TAC[SUBMAP_FUNION_ID]);;
+  RW[weakCT_def] THEN ASM_SMT_TAC[SUBMAP_FUNION_ID]);;
 
 let weakCT2 = prove
  (`!ctMap ctMap':(A,B)fmap. weakCT (FUNION ctMap' ctMap) ctMap'`,
@@ -285,7 +285,7 @@ let type_tenv_ctor_weakening = prove
      weakCT ctMap' ctMap /\ nsAll2 (type_ctor ctMap) envC tenvC
      ==> nsAll2 (type_ctor ctMap') envC tenvC`,
   RW[weakCT_def; weakS_def] THEN TPROPSAUX_NSALL2_MONO_TAC THEN
-  REWRITE_TAC[FORALL_PAIR_THM; type_ctor_def] THEN ASM_MESON_TAC[FLOOKUP_SUBMAP]);;
+  REWRITE_TAC[FORALL_PAIR_THM; type_ctor_def] THEN ASM_SMT_TAC[FLOOKUP_SUBMAP]);;
 
 let type_tenv_val_weakening_lemma = prove
  (CASE_TERM `!ctMap tenvS (tenvV:(M,N,num#t)namespace) (envV:(M,N,v)namespace) ctMap' tenvS'.
@@ -298,7 +298,7 @@ let type_tenv_val_weakening_lemma = prove
             envV tenvV
      ==> nsAll2 (\i v p. match p with (tvs,t) -> type_v tvs ctMap' tenvS' v t) envV tenvV`,
   REPEAT STRIP_TAC THEN TPROPSAUX_NSALL2_MONO_TAC THEN
-  REWRITE_TAC[FORALL_PAIR_THM] THEN CAKE_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[FORALL_PAIR_THM] THEN CAKE_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 (* HOL4: remove_lambda_prod (local; the same as typeSysProps' one) *)
 let weakening_remove_lambda_prod = remove_lambda_prod;;
@@ -312,27 +312,27 @@ let type_v_weakening = prove
     FIRST_X_ASSUM(MP_TAC o check (fun th ->
       is_comb (concl th) &&
       fst(strip_comb(concl th)) = `ALL2:(v->t->bool)->v list->t list->bool`)) THEN
-    MATCH_MP_TAC MONO_ALL2 THEN BETA_TAC THEN ASM_MESON_TAC[] in
+    MATCH_MP_TAC MONO_ALL2 THEN BETA_TAC THEN ASM_SMT_TAC[] in
   let ALL_FV_TAC =
     FIRST_X_ASSUM(MP_TAC o check (fun th ->
       is_comb (concl th) &&
       fst(strip_comb(concl th)) = `ALL:(t->bool)->t list->bool`)) THEN
-    MATCH_MP_TAC MONO_ALL THEN ASM_MESON_TAC[check_freevars_add; gt_0] in
+    MATCH_MP_TAC MONO_ALL THEN ASM_SMT_TAC[check_freevars_add; gt_0] in
   let CONV_CASE_TAC =
     MAP_EVERY EXISTS_TAC [`tvs':mlstring list`; `ts:t list`] THEN ASM_REWRITE_TAC[] THEN
     REPEAT CONJ_TAC THEN
-    FIRST [ASM_MESON_TAC[weak_ctMap_lookup]; ALL2_MONO_TAC; ALL_FV_TAC] in
+    FIRST [ASM_SMT_TAC[weak_ctMap_lookup]; ALL2_MONO_TAC; ALL_FV_TAC] in
   let CLOS_COMMON_TAC =
     REPEAT CONJ_TAC THEN
-    TRY (FIRST [MATCH_MP_TAC type_tenv_ctor_weakening THEN ASM_MESON_TAC[];
-                MATCH_MP_TAC type_tenv_val_weakening_lemma THEN ASM_MESON_TAC[]]) in
+    TRY (FIRST [MATCH_MP_TAC type_tenv_ctor_weakening THEN ASM_SMT_TAC[];
+                MATCH_MP_TAC type_tenv_val_weakening_lemma THEN ASM_SMT_TAC[]]) in
   let WEAK_REFL_TAC =
     REWRITE_TAC[weak_def] THEN MATCH_MP_TAC weak_tenv_refl THEN FS[tenv_ok_def] in
-  let LOC_TAC = FS[weakS_def] THEN ASM_MESON_TAC[FLOOKUP_SUBMAP] in
+  let LOC_TAC = FS[weakS_def] THEN ASM_SMT_TAC[FLOOKUP_SUBMAP] in
   let VEC_TAC =
     FIRST_X_ASSUM(MP_TAC o check (fun th ->
       is_comb (concl th) && fst(strip_comb(concl th)) = `ALL:(v->bool)->v list->bool`)) THEN
-    MATCH_MP_TAC MONO_ALL THEN BETA_TAC THEN ASM_MESON_TAC[] in
+    MATCH_MP_TAC MONO_ALL THEN BETA_TAC THEN ASM_SMT_TAC[] in
   MATCH_MP_TAC type_v_ind THEN RW[] THEN ONCE_REWRITE_TAC[type_v_cases] THEN RW[] THENL
    [(* Conv (SOME stamp), from tvs = 0 *)
     CONV_CASE_TAC;
@@ -345,7 +345,7 @@ let type_v_weakening = prove
     (* Closure, from tvs = 0 *)
     MAP_EVERY EXISTS_TAC [`tenv:type_env`; `tenvE:tenv_val_exp`] THEN ASM_REWRITE_TAC[] THEN
     CLOS_COMMON_TAC THENL
-     [ASM_MESON_TAC[check_freevars_add; gt_0];
+     [ASM_SMT_TAC[check_freevars_add; gt_0];
       MATCH_MP_TAC (CONJUNCT1 type_e_weakening) THEN
       MAP_EVERY EXISTS_TAC [`tenv:type_env`; `Bind_name n 0 t1 (bind_tvar 0 tenvE)`] THEN
       ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
@@ -379,9 +379,9 @@ let type_all_env_weakening = prove
      weakCT ctMap' ctMap /\ weakS tenvS' tenvS /\ type_all_env ctMap tenvS env tenv
      ==> type_all_env ctMap' tenvS' env tenv`,
   RW[type_all_env_def] THENL
-   [ASM_MESON_TAC[type_tenv_ctor_weakening];
+   [ASM_SMT_TAC[type_tenv_ctor_weakening];
     TPROPSAUX_NSALL2_MONO_TAC THEN REWRITE_TAC[FORALL_PAIR_THM] THEN CAKE_REWRITE_TAC[] THEN
-    ASM_MESON_TAC[type_v_weakening]]);;
+    ASM_SMT_TAC[type_v_weakening]]);;
 
 let type_sv_weakening = prove
  (`!ctMap tenvS st sv ctMap' tenvS'.
@@ -389,16 +389,16 @@ let type_sv_weakening = prove
      ==> type_sv ctMap' tenvS' sv st`,
   REPEAT GEN_TAC THEN CASES_ON `sv:v store_v` THEN CASES_ON `st:store_t` THEN
   RW[type_sv_def] THENL
-   [ASM_MESON_TAC[type_v_weakening];
+   [ASM_SMT_TAC[type_v_weakening];
     FIRST_X_ASSUM(MP_TAC o check (fun th -> is_comb (concl th) &&
       fst(strip_comb(concl th)) = `ALL:(v->bool)->v list->bool`)) THEN
-    MATCH_MP_TAC MONO_ALL THEN BETA_TAC THEN ASM_MESON_TAC[type_v_weakening]]);;
+    MATCH_MP_TAC MONO_ALL THEN BETA_TAC THEN ASM_SMT_TAC[type_v_weakening]]);;
 
 (* HOL4 names the store argument of type_s tenvS and the store typing st *)
 let type_s_weakening = prove
  (`!ctMap tenvS st ctMap'.
      type_s ctMap tenvS st /\ weakCT ctMap' ctMap ==> type_s ctMap' tenvS st`,
-  RW[type_s_def] THEN ASM_MESON_TAC[type_sv_weakening; weakS_refl]);;
+  RW[type_s_def] THEN ASM_SMT_TAC[type_sv_weakening; weakS_refl]);;
 
 let weak_tenv_extend_dec_tenv = prove
  (`!tenv1 tenv2 tenv3.
@@ -471,7 +471,7 @@ let type_d_weakening = prove
       ALL_TAC] THEN
     ASM_REWRITE_TAC[] THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
     SUBGOAL_THEN `tenv_ok tenv1` ASSUME_TAC THENL
-     [ASM_MESON_TAC[type_d_tenv_ok_helper]; ALL_TAC] THEN
+     [ASM_SMT_TAC[type_d_tenv_ok_helper]; ALL_TAC] THEN
     ASM_SIMP_TAC[extend_dec_tenv_ok; weak_extend_dec_tenv];
     (* type_ds *)
     MAP_EVERY EXISTS_TAC [`tenv1:type_env`; `tenv2:type_env`; `decls1:num->bool`;
@@ -483,5 +483,5 @@ let type_d_weakening = prove
       ALL_TAC] THEN
     ASM_REWRITE_TAC[] THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
     SUBGOAL_THEN `tenv_ok tenv1` ASSUME_TAC THENL
-     [ASM_MESON_TAC[type_d_tenv_ok_helper]; ALL_TAC] THEN
+     [ASM_SMT_TAC[type_d_tenv_ok_helper]; ALL_TAC] THEN
     ASM_SIMP_TAC[extend_dec_tenv_ok; weak_extend_dec_tenv]]);;

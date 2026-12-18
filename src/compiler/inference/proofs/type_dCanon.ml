@@ -35,27 +35,27 @@ let tenv_equiv_def = cake_def
 
 let INFER1AUX_nsAll2_eq_refl = prove
  (`!e:(M,N,V)namespace. nsAll2 (\i v1 v2. v1 = v2) e e`,
-  REWRITE_TAC[nsAll2_def; nsSub_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[nsAll2_def; nsSub_def] THEN SMT_TAC[]);;
 
 let INFER1AUX_nsAll2_eq_sym = prove
  (`!e1 e2:(M,N,V)namespace.
      nsAll2 (\i v1 v2. v1 = v2) e1 e2 ==> nsAll2 (\i v1 v2. v1 = v2) e2 e1`,
-  REWRITE_TAC[nsAll2_def; nsSub_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[nsAll2_def; nsSub_def] THEN SMT_TAC[]);;
 
 let INFER1AUX_NOT_NONE = prove
  (`!x:A option. ~(x = NONE) <=> ?v. x = SOME v`,
-  MESON_TAC[cases "option"; option_DISTINCT]);;
+  SMT_TAC[cases "option"; option_DISTINCT]);;
 
 let INFER1AUX_nsAll2_eq_lookup = prove
  (`!e1 e2:(M,N,V)namespace n.
      nsAll2 (\i v1 v2. v1 = v2) e1 e2 ==> nsLookup e1 n = nsLookup e2 n`,
   REPEAT STRIP_TAC THEN
   ASM_CASES_TAC `nsLookup (e1:(M,N,V)namespace) n = NONE` THENL
-   [ASM_MESON_TAC[nsAll2_nsLookup_none]; ALL_TAC] THEN
+   [ASM_SMT_TAC[nsAll2_nsLookup_none]; ALL_TAC] THEN
   FIRST_X_ASSUM(X_CHOOSE_TAC `v:V` o REWRITE_RULE[INFER1AUX_NOT_NONE]) THEN
   MP_TAC(ISPECL [`\(i:(M,N)id) (v1:V) (v2:V). v1 = v2`; `e1:(M,N,V)namespace`;
                  `e2:(M,N,V)namespace`; `n:(M,N)id`; `v:V`] nsAll2_nsLookup1) THEN
-  ASM_REWRITE_TAC[] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[] THEN SMT_TAC[]);;
 
 let tenv_equiv_refl = prove
  (`!tenv. tenv_equiv tenv tenv`,
@@ -64,7 +64,7 @@ let _ = cake_add_simps [tenv_equiv_refl];;
 
 let tenv_equiv_sym = prove
  (`!t1 t2. tenv_equiv t1 t2 ==> tenv_equiv t2 t1`,
-  REWRITE_TAC[tenv_equiv_def] THEN MESON_TAC[INFER1AUX_nsAll2_eq_sym]);;
+  REWRITE_TAC[tenv_equiv_def] THEN SMT_TAC[INFER1AUX_nsAll2_eq_sym]);;
 
 let tenv_equiv_tenvLift = prove
  (`!t1 t2 m. tenv_equiv t1 t2 ==> tenv_equiv (tenvLift m t1) (tenvLift m t2)`,
@@ -78,7 +78,7 @@ let check_type_names_tenv_equiv = prove
   STRIP_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[EVERY_MEM]) THEN
   REWRITE_TAC[EVERY_MEM] THEN
   FIRST_ASSUM(fun th -> REWRITE_TAC[GSYM(MATCH_MP INFER1AUX_nsAll2_eq_lookup th)]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let lookup_var_tenv_equiv = prove
  (`!tenv1 tenv2 n bvs.
@@ -107,7 +107,7 @@ let type_name_subst_tenv_equiv = prove
   FIRST_ASSUM(fun th -> REWRITE_TAC[MATCH_MP INFER1AUX_nsAll2_eq_lookup th]) THEN
   REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   SUBGOAL_THEN `MAP (type_name_subst t1) l = MAP (type_name_subst t2) l` SUBST1_TAC THEN
-  REWRITE_TAC[MAP_EQ_f] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[MAP_EQ_f] THEN ASM_SMT_TAC[]);;
 
 (* apply one of the rules of an inductive definition (backward) *)
 let INFER1AUX_RULE_TAC rules : tactic =
@@ -130,7 +130,7 @@ let type_p_tenv_equiv = prove
   FIRST_ASSUM(fun th -> REWRITE_TAC[MATCH_MP type_name_subst_tenv_equiv th]) THEN
   INFER1AUX_RULE_TAC type_p_rules THEN
   ASM_SIMP_TAC[] THEN INFER1AUX_EQUIV_LOOKUP_TAC THEN
-  ASM_MESON_TAC[check_type_names_tenv_equiv; type_name_subst_tenv_equiv]);;
+  ASM_SMT_TAC[check_type_names_tenv_equiv; type_name_subst_tenv_equiv]);;
 
 let type_e_tenv_equiv = prove
  (`(!tenv1 bvs e t.
@@ -148,12 +148,12 @@ let type_e_tenv_equiv = prove
   INFER1AUX_RULE_TAC type_e_rules THEN
   FIRST_ASSUM(fun th -> REWRITE_TAC[GSYM(MATCH_MP lookup_var_tenv_equiv th)]) THEN
   ASM_SIMP_TAC[] THEN INFER1AUX_EQUIV_LOOKUP_TAC THEN
-  TRY(ASM_MESON_TAC[check_type_names_tenv_equiv; type_name_subst_tenv_equiv]) THEN
+  TRY(ASM_SMT_TAC[check_type_names_tenv_equiv; type_name_subst_tenv_equiv]) THEN
   TRY(EXISTS_TAC `t1:t`) THEN ASM_SIMP_TAC[] THEN
   MAP_EVERY X_GEN_TAC [`p':pat`; `e':exp`] THEN DISCH_TAC THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`p':pat`; `e':exp`]) THEN ASM_REWRITE_TAC[] THEN
   STRIP_TAC THEN EXISTS_TAC `bindings:(mlstring#t)list` THEN ASM_SIMP_TAC[] THEN
-  ASM_MESON_TAC[type_p_tenv_equiv]);;
+  ASM_SMT_TAC[type_p_tenv_equiv]);;
 
 let type_pe_determ_tenv_equiv = prove
  (`!t1 x y z t2.
@@ -162,7 +162,7 @@ let type_pe_determ_tenv_equiv = prove
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP tenv_equiv_sym) THEN
   FIRST_X_ASSUM MATCH_MP_TAC THEN
   MAP_EVERY EXISTS_TAC [`t1':t`; `t2':t`] THEN
-  ASM_MESON_TAC[type_p_tenv_equiv; type_e_tenv_equiv]);;
+  ASM_SMT_TAC[type_p_tenv_equiv; type_e_tenv_equiv]);;
 
 (* -- *)
 
@@ -192,7 +192,7 @@ let type_pe_determ_canon_tenv_equiv = prove
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP tenv_equiv_sym) THEN
   FIRST_X_ASSUM MATCH_MP_TAC THEN
   MAP_EVERY EXISTS_TAC [`t1':t`; `t2':t`] THEN
-  ASM_MESON_TAC[type_p_tenv_equiv; type_e_tenv_equiv]);;
+  ASM_SMT_TAC[type_p_tenv_equiv; type_e_tenv_equiv]);;
 
 (* A "canonical" version of type_d that produces the type identifiers in   *)
 (* ascending order.  It also drops the extra_checks argument so it          *)
@@ -353,7 +353,7 @@ let extend_bij_def = cake_def
 let extend_bij_id = prove
  (`!f g s n. extend_bij f f s 0 = f /\ extend_bij f g {} n = f`,
   REWRITE_TAC[extend_bij_def; FUN_EQ_THM; NOT_IN_EMPTY; ADD_CLAUSES] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 let _ = cake_add_simps [extend_bij_id];;
 
 let extend_bij_compose = prove
@@ -361,7 +361,7 @@ let extend_bij_compose = prove
      extend_bij (extend_bij f g ids n) h jds (n + m) =
      extend_bij f (extend_bij g h jds m) (ids UNION jds) n`,
   REWRITE_TAC[extend_bij_def; FUN_EQ_THM; IN_UNION] THEN REPEAT GEN_TAC THEN
-  REPEAT COND_CASES_TAC THEN ASM_REWRITE_TAC[ADD_ASSOC] THEN ASM_MESON_TAC[]);;
+  REPEAT COND_CASES_TAC THEN ASM_REWRITE_TAC[ADD_ASSOC] THEN ASM_SMT_TAC[]);;
 
 (* needs monotonicity of set_tids_tenv *)
 let set_tids_tenv_extend_dec_tenv = prove
@@ -369,11 +369,11 @@ let set_tids_tenv_extend_dec_tenv = prove
      set_tids_tenv (s' UNION s) t' /\ set_tids_tenv (s' UNION s) t
      ==> set_tids_tenv (s' UNION s) (extend_dec_tenv t' t)`,
   REWRITE_TAC[extend_dec_tenv_def; set_tids_tenv_def; type_env_INFO.ri_accessors] THEN
-  MESON_TAC[nsAll_nsAppend]);;
+  SMT_TAC[nsAll_nsAppend]);;
 
 let INFER1AUX_nsAll_mono_tc = prove
  (`!P Q (e:(M,N,V)namespace). nsAll P e ==> (!id x. P id x ==> Q id x) ==> nsAll Q e`,
-  MESON_TAC[nsAll_mono]);;
+  SMT_TAC[nsAll_mono]);;
 
 let set_tids_tenv_remap = prove
  (`!tids tenv f.
@@ -384,7 +384,7 @@ let set_tids_tenv_remap = prove
   REWRITE_TAC[FORALL_PAIR_THM] THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[set_tids_subset_def; set_tids_ts_tid_rename; EVERY_MAP; o_THM] THEN
   REWRITE_TAC[EVERY_MEM; set_tids_ts_tid_rename] THEN
-  MESON_TAC[IMAGE_SUBSET; FUN_IN_IMAGE]);;
+  SMT_TAC[IMAGE_SUBSET; FUN_IN_IMAGE]);;
 
 let good_remap_extend_bij = prove
  (`!f g ids n. good_remap f /\ prim_tids F ids ==> good_remap (extend_bij f g ids n)`,
@@ -408,15 +408,15 @@ let BIJ_extend_bij = prove
   MATCH_MP_TAC(TAUT `a /\ b /\ c ==> (a /\ b) /\ (a /\ c)`) THEN REPEAT CONJ_TAC THENL
    [X_GEN_TAC `x:num` THEN COND_CASES_TAC THEN
     ASM_SIMP_TAC[LT_ADD_LCANCEL] THEN DISCH_TAC THEN
-    MATCH_MP_TAC(ARITH_RULE `a < n ==> a < n + b`) THEN ASM_MESON_TAC[];
+    MATCH_MP_TAC(ARITH_RULE `a < n ==> a < n + b`) THEN ASM_SMT_TAC[];
     MAP_EVERY X_GEN_TAC [`x:num`; `y:num`] THEN
     REPEAT COND_CASES_TAC THEN REWRITE_TAC[EQ_ADD_LCANCEL] THENL
-     [ASM_MESON_TAC[];
-      ASM_MESON_TAC[ARITH_RULE `f < n ==> ~(n + g = f)`];
-      ASM_MESON_TAC[ARITH_RULE `f < n ==> ~(f = n + g)`];
-      ASM_MESON_TAC[]];
+     [ASM_SMT_TAC[];
+      ASM_SMT_TAC[ARITH_RULE `f < n ==> ~(n + g = f)`];
+      ASM_SMT_TAC[ARITH_RULE `f < n ==> ~(f = n + g)`];
+      ASM_SMT_TAC[]];
     X_GEN_TAC `z:num` THEN DISCH_TAC THEN ASM_CASES_TAC `z < n` THENL
-     [ASM_MESON_TAC[];
+     [ASM_SMT_TAC[];
       SUBGOAL_THEN `?y. y IN ids /\ (g:num->num) y = z - n` STRIP_ASSUME_TAC THENL
        [FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_ARITH_TAC; ALL_TAC] THEN
       EXISTS_TAC `y:num` THEN ASM_REWRITE_TAC[] THEN ASM_ARITH_TAC]]);;
@@ -424,7 +424,7 @@ let BIJ_extend_bij = prove
 let set_tids_subset_mono = prove
  (`!tids t tids'.
      set_tids_subset tids t /\ tids SUBSET tids' ==> set_tids_subset tids' t`,
-  REWRITE_TAC[set_tids_subset_def] THEN MESON_TAC[SUBSET_TRANS]);;
+  REWRITE_TAC[set_tids_subset_def] THEN SMT_TAC[SUBSET_TRANS]);;
 
 let set_tids_tenv_mono = prove
  (`!tids tenv tids'.
@@ -432,13 +432,13 @@ let set_tids_tenv_mono = prove
   REWRITE_TAC[set_tids_tenv_def] THEN REPEAT STRIP_TAC THEN
   FIRST_X_ASSUM(MATCH_MP_TAC o MATCH_MP INFER1AUX_nsAll_mono_tc) THEN
   REWRITE_TAC[FORALL_PAIR_THM] THEN CAKE_REWRITE_TAC[] THEN
-  REWRITE_TAC[EVERY_MEM] THEN ASM_MESON_TAC[set_tids_subset_mono; SUBSET]);;
+  REWRITE_TAC[EVERY_MEM] THEN ASM_SMT_TAC[set_tids_subset_mono; SUBSET]);;
 
 let check_freevars_ts_tid_rename = prove
  (`!f ts ls t. check_freevars ts ls (ts_tid_rename f t) <=> check_freevars ts ls t`,
   GEN_TAC THEN MATCH_MP_TAC check_freevars_ind THEN
   REWRITE_TAC[ts_tid_rename_def; check_freevars_def; EVERY_MAP; EVERY_MEM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let sing_renum_def = cake_def
   `sing_renum (m:num) (n:num) = \x. if x = m then n else x`;;
@@ -458,27 +458,27 @@ let sing_renum_NOT_tscheme_inst = prove
   REWRITE_TAC[ts_tid_rename_def; tscheme_inst_def; deBruijn_subst_def; injectivity "t";
               check_freevars_def] THEN
   ASM_CASES_TAC `tn:num = m` THENL
-   [FIRST_X_ASSUM SUBST_ALL_TAC THEN REWRITE_TAC[sing_renum_def] THEN ASM_MESON_TAC[];
+   [FIRST_X_ASSUM SUBST_ALL_TAC THEN REWRITE_TAC[sing_renum_def] THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `?y. MEM y l /\ m IN set_tids y` STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `sing_renum m n tn = tn` SUBST1_TAC THENL
    [ASM_REWRITE_TAC[sing_renum_def]; ALL_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o SPEC `y:t` o REWRITE_RULE[EVERY_MEM]) THEN
   ASM_REWRITE_TAC[tscheme_inst_def] THEN STRIP_TAC THEN
   REWRITE_TAC[MAP_EQ_ID; MAP_MAP_o; MAP_EQ_f; o_THM; EVERY_MEM; MEM_MAP] THEN
-  REPEAT STRIP_TAC THEN ASM_MESON_TAC[EVERY_MEM]);;
+  REPEAT STRIP_TAC THEN ASM_SMT_TAC[EVERY_MEM]);;
 
 let sing_renum_NOTIN_ID = prove
  (`!m n t. ~(m IN set_tids t) ==> ts_tid_rename (sing_renum m n) t = t`,
   REPEAT GEN_TAC THEN SPEC_TAC(`t:t`,`t:t`) THEN MATCH_MP_TAC t_ind THEN
   REWRITE_TAC[set_tids_def; ts_tid_rename_def; IN_INSERT; IN_UNIONS; IN_SET_OF_LIST;
               MEM_MAP; injectivity "t"; MAP_EQ_ID; EVERY_MEM; sing_renum_def] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let sing_renum_IN_NOT_ID = prove
  (`!m n t. m IN set_tids t /\ ~(m = n) ==> ~(ts_tid_rename (sing_renum m n) t = t)`,
-  MESON_TAC[sing_renum_NOT_tscheme_inst]);;
+  SMT_TAC[sing_renum_NOT_tscheme_inst]);;
 
 let INFER1AUX_nsAll2_nsMap_id = prove
  (`!P (g:V->V) (e:(M,N,V)namespace).
@@ -499,7 +499,7 @@ let sing_renum_NOTIN_tenv_ID = prove
   FIRST_ASSUM(MATCH_MP_TAC o MATCH_MP (REWRITE_RULE[IMP_CONJ] INFER1AUX_nsAll2_nsMap_id)) THEN
   REWRITE_TAC[FORALL_PAIR_THM] THEN CAKE_REWRITE_TAC[PAIR_EQ] THEN
   REWRITE_TAC[set_tids_subset_def; SUBSET; EVERY_MEM; MAP_EQ_ID] THEN
-  ASM_MESON_TAC[sing_renum_NOTIN_ID; sing_renum_def]);;
+  ASM_SMT_TAC[sing_renum_NOTIN_ID; sing_renum_def]);;
 
 let INFER1AUX_tydefs =
   [typeSystem_Tarray_def; typeSystem_Tbool_def; typeSystem_Tchar_def; typeSystem_Texn_def;
@@ -548,7 +548,7 @@ let type_p_ts_tid_rename = prove
   ASM_REWRITE_TAC[check_freevars_ts_tid_rename] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[remap_tenv_def; type_env_INFO.ri_accessors]) THEN
   ASM_REWRITE_TAC[remap_tenv_def; type_env_INFO.ri_accessors] THEN
-  ASM_MESON_TAC[check_type_names_ts_tid_rename; ts_tid_rename_type_name_subst]);;
+  ASM_SMT_TAC[check_type_names_ts_tid_rename; ts_tid_rename_type_name_subst]);;
 
 let INFER1AUX_t_of_rename = prove
  (`!f ty. good_remap f ==> ts_tid_rename f (t_of ty) = t_of ty`,
@@ -572,7 +572,7 @@ let type_op_ts_tid_rename = prove
   REWRITE_TAC(MAP :: ts_tid_rename_def :: INFER1AUX_tydefs) THEN
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[EVERY_MEM; LENGTH_MAP; MEM_MAP] THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[EVERY_MEM]) THEN ASM_MESON_TAC[]);;
+  RULE_ASSUM_TAC(REWRITE_RULE[EVERY_MEM]) THEN ASM_SMT_TAC[]);;
 
 let remap_tenvE_def = cake_def
   `(remap_tenvE (f:num->num) Empty = Empty) /\
@@ -727,7 +727,7 @@ let type_e_ts_tid_rename = prove
     MP_TAC(SPECL [`f:num->num`; `tenv:type_env`; `t:ast_t`] INFER1AUX_tns_remap) THEN
     ASM_REWRITE_TAC[] THEN DISCH_THEN(fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th])) THEN
     ASM_REWRITE_TAC[] THEN REWRITE_TAC[remap_tenv_def; type_env_INFO.ri_accessors] THEN
-    ASM_MESON_TAC[check_type_names_ts_tid_rename];
+    ASM_SMT_TAC[check_type_names_ts_tid_rename];
     (* funs *)
     RULE_ASSUM_TAC(REWRITE_RULE[check_freevars_def; ALL]) THEN
     ASM_REWRITE_TAC[check_freevars_def; ALL; check_freevars_ts_tid_rename] THEN NO_TAC;
@@ -745,7 +745,7 @@ let type_e_ts_tid_rename = prove
 let good_remap_LINV = prove
  (`!f s t. good_remap f /\ prim_tids T s /\ INJ f s t ==> good_remap (LINV f s o f)`,
   REWRITE_TAC[good_remap_def; prim_tids_def; MAP_EQ_ID; EVERY_MEM; o_THM] THEN
-  MESON_TAC[LINV_DEF]);;
+  SMT_TAC[LINV_DEF]);;
 
 let ts_tid_rename_LINV = prove
  (`!s t f x.
@@ -754,7 +754,7 @@ let ts_tid_rename_LINV = prove
   REWRITE_TAC[ts_tid_rename_def; MAP_MAP_o; set_tids_subset_def; SUBSET; MAP_EQ_ID;
               set_tids_def; IN_INSERT; IN_UNIONS; IN_SET_OF_LIST; MEM_MAP; o_THM;
               injectivity "t"] THEN
-  REPEAT STRIP_TAC THENL [ASM_MESON_TAC[]; ASM_MESON_TAC[LINV_DEF]]);;
+  REPEAT STRIP_TAC THENL [ASM_SMT_TAC[]; ASM_SMT_TAC[LINV_DEF]]);;
 
 let LINVI_def = cake_def
   `LINVI (f:A->A) (s:A->bool) (y:A) =
@@ -766,7 +766,7 @@ let INFER1AUX_nsAll2_nsMap_lookup_id = prove
      ==> nsAll2 (\i v1 v2. v1 = v2) (nsMap g e) e`,
   REWRITE_TAC[nsAll2_def; nsSub_def; nsLookup_nsMap; nsLookupMod_nsMap;
               OPTION_MAP_EQ_NONE; OPTION_MAP_EQ_SOME] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let INFER1AUX_tenv_equiv_nsMap = prove
  (`!tenv gv gc gt.
@@ -806,12 +806,12 @@ let remap_tenv_LINV = prove
   CAKE_REWRITE_TAC[o_THM; PAIR_EQ; MAP_MAP_o] THEN REPEAT STRIP_TAC THEN
   RES_TAC THEN REWRITE_TAC[MAP_EQ_ID; o_THM] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[EVERY_MEM]) THEN
-  ASM_MESON_TAC[ts_tid_rename_LINV; LINV_DEF]);;
+  ASM_SMT_TAC[ts_tid_rename_LINV; LINV_DEF]);;
 
 let good_remap_BIJ = prove
  (`!f s t. good_remap f /\ prim_tids T s /\ BIJ f s t ==> good_remap (LINV f s)`,
   REWRITE_TAC[good_remap_def; prim_tids_def; MAP_EQ_ID; EVERY_MEM; BIJ] THEN
-  MESON_TAC[LINV_DEF]);;
+  SMT_TAC[LINV_DEF]);;
 
 let good_remap_LINVI = prove
  (`!f s t. good_remap f /\ prim_tids T s /\ INJ f s t ==> good_remap (LINVI f s)`,
@@ -820,7 +820,7 @@ let good_remap_LINVI = prove
   SUBGOAL_THEN `LINV_OPT f s (x:num) = SOME x` (fun th -> REWRITE_TAC[th] THEN
     CAKE_REWRITE_TAC[]) THEN
   FIRST_ASSUM(fun th -> REWRITE_TAC[MATCH_MP INJ_LINV_OPT th]) THEN
-  ASM_MESON_TAC[INJ]);;
+  ASM_SMT_TAC[INJ]);;
 
 let INJ_LINVI = prove
  (`!(f:A->A) s t x. INJ f s t /\ x IN s ==> LINVI f s (f x) = x`,
@@ -828,12 +828,12 @@ let INJ_LINVI = prove
   SUBGOAL_THEN `LINV_OPT f s ((f:A->A) x) = SOME x` (fun th -> REWRITE_TAC[th] THEN
     CAKE_REWRITE_TAC[]) THEN
   FIRST_ASSUM(fun th -> REWRITE_TAC[MATCH_MP INJ_LINV_OPT th]) THEN
-  ASM_MESON_TAC[INJ]);;
+  ASM_SMT_TAC[INJ]);;
 
 let LINVI_RINV = prove
  (`!(f:A->A) s t y. INJ f s t /\ (?x. x IN s /\ f x = y) ==> f (LINVI f s y) = y`,
   REPEAT STRIP_TAC THEN FIRST_X_ASSUM(SUBST_ALL_TAC o SYM) THEN
-  ASM_MESON_TAC[INJ_LINVI]);;
+  ASM_SMT_TAC[INJ_LINVI]);;
 
 let ts_tid_rename_LINVI = prove
  (`!s t f x.
@@ -842,7 +842,7 @@ let ts_tid_rename_LINVI = prove
   REWRITE_TAC[ts_tid_rename_def; MAP_MAP_o; set_tids_subset_def; SUBSET; MAP_EQ_ID;
               set_tids_def; IN_INSERT; IN_UNIONS; IN_SET_OF_LIST; MEM_MAP; o_THM;
               injectivity "t"] THEN
-  REPEAT STRIP_TAC THENL [ASM_MESON_TAC[]; ASM_MESON_TAC[INJ_LINVI]]);;
+  REPEAT STRIP_TAC THENL [ASM_SMT_TAC[]; ASM_SMT_TAC[INJ_LINVI]]);;
 
 let remap_tenv_LINVI = prove
  (`!f s t tenv.
@@ -855,13 +855,13 @@ let remap_tenv_LINVI = prove
   CAKE_REWRITE_TAC[o_THM; PAIR_EQ; MAP_MAP_o] THEN REPEAT STRIP_TAC THEN
   RES_TAC THEN REWRITE_TAC[MAP_EQ_ID; o_THM] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[EVERY_MEM]) THEN
-  ASM_MESON_TAC[ts_tid_rename_LINVI; INJ_LINVI]);;
+  ASM_SMT_TAC[ts_tid_rename_LINVI; INJ_LINVI]);;
 
 let ts_tid_rename_compose = prove
  (`!g t f. ts_tid_rename f (ts_tid_rename g t) = ts_tid_rename (f o g) t`,
   MATCH_MP_TAC ts_tid_rename_ind THEN
   REWRITE_TAC[ts_tid_rename_def; MAP_MAP_o; o_THM; injectivity "t"; MAP_EQ_f] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let remap_tenv_compose = prove
  (`!f g tenv. remap_tenv f (remap_tenv g tenv) = remap_tenv (f o g) tenv`,
@@ -876,14 +876,14 @@ let ts_tid_rename_eq_id = prove
   MATCH_MP_TAC ts_tid_rename_ind THEN
   REWRITE_TAC[ts_tid_rename_def; set_tids_def; MAP_EQ_ID; injectivity "t"; NOT_IN_EMPTY;
               IN_INSERT; IN_UNIONS; IN_SET_OF_LIST; MEM_MAP] THEN
-  REPEAT STRIP_TAC THEN ASM_SIMP_TAC[] THEN MESON_TAC[]);;
+  REPEAT STRIP_TAC THEN ASM_SIMP_TAC[] THEN SMT_TAC[]);;
 
 let ts_tid_rename_eq_f = prove
  (`!f t g. ts_tid_rename f t = ts_tid_rename g t <=> !x. x IN set_tids t ==> f x = g x`,
   MATCH_MP_TAC ts_tid_rename_ind THEN
   REWRITE_TAC[ts_tid_rename_def; set_tids_def; MAP_EQ_f; injectivity "t"; NOT_IN_EMPTY;
               IN_INSERT; IN_UNIONS; IN_SET_OF_LIST; MEM_MAP] THEN
-  REPEAT STRIP_TAC THEN ASM_SIMP_TAC[] THEN MESON_TAC[]);;
+  REPEAT STRIP_TAC THEN ASM_SIMP_TAC[] THEN SMT_TAC[]);;
 
 let inj_ts_tid_rename_eq = prove
  (`!f t1 t2.
@@ -901,13 +901,13 @@ let inj_ts_tid_rename_eq = prove
     RULE_ASSUM_TAC(REWRITE_RULE[EVERY_MEM]) THEN
     FIRST_X_ASSUM(MP_TAC o SPEC `x:t` o check (is_forall o concl)) THEN
     ASM_REWRITE_TAC[] THEN DISCH_THEN MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
-    ASM_MESON_TAC[];
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[];
+    ASM_SMT_TAC[]]);;
 
 let INFER1AUX_good_remap_sing_renum = prove
  (`!m n tids. ~(m IN tids) /\ prim_tids T tids ==> good_remap (sing_renum m n)`,
   REWRITE_TAC[good_remap_def; prim_tids_def; sing_renum_def; MAP_EQ_ID; EVERY_MEM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let type_p_ts_tid_rename_sing_renum = prove
  (`!m tids tvs tenv p t bindings n.
@@ -918,11 +918,11 @@ let type_p_ts_tid_rename_sing_renum = prove
            (MAP (\(nn:mlstring,t). (nn,ts_tid_rename (sing_renum m n) t)) bindings)`,
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `good_remap (sing_renum m n)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[INFER1AUX_good_remap_sing_renum]; ALL_TAC] THEN
+   [ASM_SMT_TAC[INFER1AUX_good_remap_sing_renum]; ALL_TAC] THEN
   FIRST_ASSUM(MP_TAC o MATCH_MP (CONJUNCT1 (MATCH_MP type_p_ts_tid_rename
     (ASSUME `good_remap (sing_renum m n)`)))) THEN
   DISCH_TAC THEN FIRST_ASSUM(MATCH_MP_TAC o MATCH_MP (CONJUNCT1 type_p_tenv_equiv)) THEN
-  ASM_MESON_TAC[sing_renum_NOTIN_tenv_ID]);;
+  ASM_SMT_TAC[sing_renum_NOTIN_tenv_ID]);;
 
 let type_e_ts_tid_rename_sing_renum = prove
  (`!m tids tenv tenvE e t n.
@@ -933,11 +933,11 @@ let type_e_ts_tid_rename_sing_renum = prove
            (ts_tid_rename (sing_renum m n) t)`,
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `good_remap (sing_renum m n)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[INFER1AUX_good_remap_sing_renum]; ALL_TAC] THEN
+   [ASM_SMT_TAC[INFER1AUX_good_remap_sing_renum]; ALL_TAC] THEN
   FIRST_ASSUM(MP_TAC o MATCH_MP (CONJUNCT1 (MATCH_MP type_e_ts_tid_rename
     (ASSUME `good_remap (sing_renum m n)`)))) THEN
   DISCH_TAC THEN FIRST_ASSUM(MATCH_MP_TAC o MATCH_MP (CONJUNCT1 type_e_tenv_equiv)) THEN
-  ASM_MESON_TAC[sing_renum_NOTIN_tenv_ID]);;
+  ASM_SMT_TAC[sing_renum_NOTIN_tenv_ID]);;
 
 let type_funs_ts_tid_rename_sing_renum = prove
  (`!m tids tenv tenvE funs res n.
@@ -948,17 +948,17 @@ let type_funs_ts_tid_rename_sing_renum = prove
            (MAP (\(z:mlstring,t). (z,ts_tid_rename (sing_renum m n) t)) res)`,
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `good_remap (sing_renum m n)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[INFER1AUX_good_remap_sing_renum]; ALL_TAC] THEN
+   [ASM_SMT_TAC[INFER1AUX_good_remap_sing_renum]; ALL_TAC] THEN
   FIRST_ASSUM(MP_TAC o MATCH_MP (CONJUNCT2 (CONJUNCT2 (MATCH_MP type_e_ts_tid_rename
     (ASSUME `good_remap (sing_renum m n)`))))) THEN
   DISCH_TAC THEN
   FIRST_ASSUM(MATCH_MP_TAC o MATCH_MP (CONJUNCT2 (CONJUNCT2 type_e_tenv_equiv))) THEN
-  ASM_MESON_TAC[sing_renum_NOTIN_tenv_ID]);;
+  ASM_SMT_TAC[sing_renum_NOTIN_tenv_ID]);;
 
 let INFER1AUX_ALL2_same_MEM = prove
  (`!(R:A->A->bool) l x. ALL2 R l l /\ MEM x l ==> R x x`,
   GEN_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[ALL2; MEM; NOT_CONS_NIL; HD; TL] THEN
-  REPEAT STRIP_TAC THEN ASM_MESON_TAC[]);;
+  REPEAT STRIP_TAC THEN ASM_SMT_TAC[]);;
 
 let type_pe_bindings_tids = prove
  (`!tids tenv tvs p t bindings e.
@@ -985,7 +985,7 @@ let type_pe_bindings_tids = prove
     C CONJ (ASSUME `MEM (p_1:mlstring,p_2:t) bindings`)) THEN
   REWRITE_TAC[o_THM] THEN
   MP_TAC(SPECL [`x:num`; `x + 1`; `p_2:t`] sing_renum_NOT_tscheme_inst) THEN
-  ASM_REWRITE_TAC[ARITH_RULE `~(x = x + 1)`] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[ARITH_RULE `~(x = x + 1)`] THEN SMT_TAC[]);;
 
 let type_funs_bindings_tids = prove
  (`!tenv bindings tvs funs tids.
@@ -1015,7 +1015,7 @@ let type_funs_bindings_tids = prove
     C CONJ (ASSUME `MEM (p_1:mlstring,p_2:t) bindings`)) THEN
   REWRITE_TAC[o_THM] THEN
   MP_TAC(SPECL [`x:num`; `x + 1`; `p_2:t`] sing_renum_NOT_tscheme_inst) THEN
-  ASM_REWRITE_TAC[ARITH_RULE `~(x = x + 1)`] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[ARITH_RULE `~(x = x + 1)`] THEN SMT_TAC[]);;
 
 let type_pe_bindings_tids_0 = prove
  (`!tids tenv p t bindings e.
@@ -1049,11 +1049,11 @@ let type_pe_determ_remap = prove
   DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "det") STRIP_ASSUME_TAC) THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `good_remap (LINV f tids)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[good_remap_BIJ]; ALL_TAC] THEN
+   [ASM_SMT_TAC[good_remap_BIJ]; ALL_TAC] THEN
   FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP type_p_ts_tid_rename) THEN
   FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP type_e_ts_tid_rename) THEN
   SUBGOAL_THEN `tenv_equiv (remap_tenv (LINV f tids) (remap_tenv f tenv)) tenv` ASSUME_TAC
-  THENL [ASM_MESON_TAC[remap_tenv_LINV]; ALL_TAC] THEN
+  THENL [ASM_SMT_TAC[remap_tenv_LINV]; ALL_TAC] THEN
   SUBGOAL_THEN
    `!t tb. type_p 0 (remap_tenv f tenv) p t tb /\ type_e (remap_tenv f tenv) Empty e t
            ==> type_p 0 tenv p (ts_tid_rename (LINV f tids) t)
@@ -1078,17 +1078,17 @@ let type_pe_determ_remap = prove
    [USE_THEN "det" MATCH_MP_TAC THEN
     MAP_EVERY EXISTS_TAC [`ts_tid_rename (LINV f tids) t1`;
                           `ts_tid_rename (LINV f tids) t2`] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `INJ (LINV f tids) (pred_set_count n) (tids:num->bool)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[BIJ_LINV_BIJ; BIJ]; ALL_TAC] THEN
+   [ASM_SMT_TAC[BIJ_LINV_BIJ; BIJ]; ALL_TAC] THEN
   MATCH_MP_TAC(ISPEC `\(n:mlstring,t). (n,ts_tid_rename (LINV f tids) t)` INJ_MAP_EQ_2) THEN
   ASM_REWRITE_TAC[FORALL_PAIR_THM; IN_SET_OF_LIST; PAIR_EQ] THEN
   MAP_EVERY X_GEN_TAC [`k1:mlstring`; `u1:t`; `k2:mlstring`; `u2:t`] THEN STRIP_TAC THEN
   ASM_REWRITE_TAC[] THEN MATCH_MP_TAC inj_ts_tid_rename_eq THEN
   EXISTS_TAC `LINV (f:num->num) (tids:num->bool)` THEN ASM_REWRITE_TAC[] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[EVERY_MEM; FORALL_PAIR_THM; set_tids_subset_def; SUBSET]) THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[INJ]) THEN ASM_MESON_TAC[]);;
+  RULE_ASSUM_TAC(REWRITE_RULE[INJ]) THEN ASM_SMT_TAC[]);;
 
 (* DEVIATION: the hypothesis check_ctor_tenv tenvt xs is added (HOL Light's  *)
 (* ZIP in type_name_subst)                                                   *)
@@ -1124,7 +1124,7 @@ let build_ctor_tenv_type_identities = prove
         SIMP_TAC[check_ctor_tenv_def]];
       ALL_TAC] THEN
     DISCH_THEN(MATCH_MP_TAC o MATCH_MP INFER1AUX_nsAll_mono_tc) THEN
-    REWRITE_TAC[FORALL_PAIR_THM] THEN CAKE_REWRITE_TAC[IN_INSERT; MEM] THEN MESON_TAC[];
+    REWRITE_TAC[FORALL_PAIR_THM] THEN CAKE_REWRITE_TAC[IN_INSERT; MEM] THEN SMT_TAC[];
     MATCH_MP_TAC nsAll_alist_to_ns THEN
     REWRITE_TAC[EVERY_REVERSE; ALL_MAP] THEN
     UNDISCH_TAC `check_ctor_tenv tenvT (CONS (tvs,tn,ctors) tds)` THEN
@@ -1138,11 +1138,11 @@ let build_ctor_tenv_type_identities = prove
     ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
      [UNDISCH_TAC `prim_tids T tids` THEN REWRITE_TAC[prim_tids_def] THEN
       MATCH_MP_TAC MONO_ALL THEN SIMP_TAC[IN_UNION];
-      ASM_MESON_TAC[]]]);;
+      ASM_SMT_TAC[]]]);;
 
 let DISJOINT_CARD_UNION = prove
  (`!s t:A->bool. FINITE s /\ FINITE t /\ DISJOINT s t ==> CARD (s UNION t) = CARD s + CARD t`,
-  MESON_TAC[CARD_UNION; DISJOINT]);;
+  SMT_TAC[CARD_UNION; DISJOINT]);;
 
 (* Helpers for type_d_type_d_canon *)
 
@@ -1155,7 +1155,7 @@ let INFER1AUX_tenv_equiv_extend = prove
      tenv_equiv a1 b1 /\ tenv_equiv a2 b2
      ==> tenv_equiv (extend_dec_tenv a1 a2) (extend_dec_tenv b1 b2)`,
   REWRITE_TAC[tenv_equiv_def; extend_dec_tenv_def; type_env_INFO.ri_accessors] THEN
-  MESON_TAC[nsAll2_nsAppend]);;
+  SMT_TAC[nsAll2_nsAppend]);;
 
 let INFER1AUX_set_tids_tenv_empty = prove
  (`!tids. set_tids_tenv tids (type_env_REC nsEmpty nsEmpty nsEmpty)`,
@@ -1172,7 +1172,7 @@ let INFER1AUX_nsAll2_nsMap_agree = prove
      ==> nsAll2 (\i v1 v2. v1 = v2) (nsMap g1 e) (nsMap g2 e)`,
   REWRITE_TAC[nsAll2_def; nsSub_def; nsLookup_nsMap; nsLookupMod_nsMap;
               OPTION_MAP_EQ_NONE; OPTION_MAP_EQ_SOME] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let INFER1AUX_remap_tenv_agree = prove
  (`!tids tenv f g.
@@ -1270,7 +1270,7 @@ let INFER1AUX_tscheme_inst_transfer = prove
   REWRITE_TAC[ts_tid_rename_deBruijn_subst; ts_tid_rename_compose] THEN
   DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[ts_tid_rename_eq_id; o_THM] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[set_tids_subset_def; SUBSET]) THEN
-  ASM_MESON_TAC[BIJ_LINV_INV]);;
+  ASM_SMT_TAC[BIJ_LINV_INV]);;
 
 let INFER1AUX_ALL2_transfer = prove
  (`!f tids n tvs tvs' (b':(mlstring#t)list) (b:(mlstring#t)list).
@@ -1287,7 +1287,7 @@ let INFER1AUX_ALL2_transfer = prove
   SPEC_TAC(`h:mlstring#t`,`h:mlstring#t`) THEN
   SPEC_TAC(`h':mlstring#t`,`h':mlstring#t`) THEN REWRITE_TAC[FORALL_PAIR_THM] THEN
   REPEAT GEN_TAC THEN REWRITE_TAC[] THEN STRIP_TAC THEN CONJ_TAC THENL
-   [MATCH_MP_TAC INFER1AUX_tscheme_inst_transfer THEN ASM_MESON_TAC[];
+   [MATCH_MP_TAC INFER1AUX_tscheme_inst_transfer THEN ASM_SMT_TAC[];
     FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[]]);;
 
 let INFER1AUX_pull_back = prove
@@ -1310,9 +1310,9 @@ let INFER1AUX_pull_back = prove
                   funs (MAP (\(n:mlstring,t). (n,ts_tid_rename (LINV f tids) t)) b'))`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `good_remap (LINV f tids)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[good_remap_BIJ]; ALL_TAC] THEN
+   [ASM_SMT_TAC[good_remap_BIJ]; ALL_TAC] THEN
   SUBGOAL_THEN `tenv_equiv (remap_tenv (LINV f tids) (remap_tenv f tenv)) tenv` ASSUME_TAC
-  THENL [ASM_MESON_TAC[remap_tenv_LINV]; ALL_TAC] THEN
+  THENL [ASM_SMT_TAC[remap_tenv_LINV]; ALL_TAC] THEN
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP tenv_equiv_sym o
     check (fun th -> concl th = `tenv_equiv (remap_tenv f tenv) mt`)) THEN
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN DISCH_TAC THENL
@@ -1406,7 +1406,7 @@ let INFER1AUX_TDC_DEXN_TAC =
                    ts_tid_rename f (type_name_subst (type_env_t tenv) t) =
                    type_name_subst (type_env_t mapped_tenv) t` ASSUME_TAC THENL
    [GEN_TAC THEN DISCH_TAC THEN MATCH_MP_TAC INFER1AUX_mapped_tns THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[EVERY_MEM]) THEN ASM_MESON_TAC[];
+    RULE_ASSUM_TAC(REWRITE_RULE[EVERY_MEM]) THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   EXISTS_TAC `\x:num. x` THEN
   EXISTS_TAC `type_env_REC nsEmpty
@@ -1422,11 +1422,11 @@ let INFER1AUX_TDC_DEXN_TAC =
       CONJ_TAC THENL
        [FIRST_ASSUM(MP_TAC o CONJUNCT1 o REWRITE_RULE[set_tids_tenv_def]) THEN
         REWRITE_TAC[];
-        RULE_ASSUM_TAC(REWRITE_RULE[EVERY_MEM]) THEN ASM_MESON_TAC[]];
+        RULE_ASSUM_TAC(REWRITE_RULE[EVERY_MEM]) THEN ASM_SMT_TAC[]];
       UNDISCH_TAC `prim_tids T tids` THEN
       REWRITE_TAC[prim_tids_def; prim_type_nums_def; ALL] THEN SIMP_TAC[]];
     MATCH_MP_TAC(el 5 (CONJUNCTS type_d_canon_rules)) THEN ASM_REWRITE_TAC[] THEN
-    REWRITE_TAC[EVERY_MEM] THEN ASM_MESON_TAC[];
+    REWRITE_TAC[EVERY_MEM] THEN ASM_SMT_TAC[];
     REWRITE_TAC[remap_tenv_def; type_env_INFO.ri_accessors; nsMap_nsEmpty;
                 nsMap_nsSing] THEN
     CAKE_REWRITE_TAC[MAP_MAP_o] THEN
@@ -1434,7 +1434,7 @@ let INFER1AUX_TDC_DEXN_TAC =
     SUBGOAL_THEN `MAP (ts_tid_rename f o type_name_subst (type_env_t tenv)) ts =
                   MAP (type_name_subst (type_env_t mapped_tenv)) ts`
       (fun th -> REWRITE_TAC[th; tenv_equiv_refl]) THEN
-    REWRITE_TAC[MAP_EQ_f; o_THM] THEN ASM_MESON_TAC[]];;
+    REWRITE_TAC[MAP_EQ_f; o_THM] THEN ASM_SMT_TAC[]];;
 
 let INFER1AUX_remap_tenvLift = prove
  (`!h mn x. remap_tenv h (tenvLift mn x) = tenvLift mn (remap_tenv h x)`,
@@ -1534,7 +1534,7 @@ let INFER1AUX_TDC_DLET_MONO_TAC =
                 (MAP (\(n:mlstring,t). (n,ts_tid_rename f t)) bindings))) nsEmpty nsEmpty` THEN
   REWRITE_TAC[tenv_equiv_refl] THEN CONJ_TAC THENL
    [MATCH_MP_TAC INFER1AUX_set_tids_tenv_alist THEN
-    MATCH_MP_TAC type_pe_bindings_tids_0 THEN ASM_MESON_TAC[];
+    MATCH_MP_TAC type_pe_bindings_tids_0 THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   MATCH_MP_TAC(el 1 (CONJUNCTS type_d_canon_rules)) THEN
   EXISTS_TAC `ts_tid_rename f t` THEN ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THENL
@@ -1769,11 +1769,11 @@ let INFER1AUX_nsMap_build_ctor_tenv = prove
    [FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
      [REPEAT STRIP_TAC THEN FIRST_X_ASSUM(MP_TAC o SPEC `SUC k`) THEN
       ASM_REWRITE_TAC[LENGTH; LT_SUC; EL; TL];
-      ASM_MESON_TAC[]];
+      ASM_SMT_TAC[]];
     AP_TERM_TAC THEN REWRITE_TAC[GSYM MAP_REVERSE] THEN AP_TERM_TAC THEN
     REWRITE_TAC[MAP_MAP_o; MAP_EQ_f; FORALL_PAIR_THM; o_THM] THEN CAKE_REWRITE_TAC[] THEN
     REPEAT STRIP_TAC THEN REWRITE_TAC[PAIR_EQ; MAP_MAP_o; MAP_EQ_f; o_THM] THENL
-     [ASM_MESON_TAC[];
+     [ASM_SMT_TAC[];
       FIRST_X_ASSUM(MP_TAC o SPEC `0`) THEN REWRITE_TAC[LENGTH; LT_0; EL; HD]]]);;
 
 let INFER1AUX_index_EL = prove
@@ -1792,7 +1792,7 @@ let INFER1AUX_index_BIJ = prove
              (pred_set_count (LENGTH ids))`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[BIJ; INJ; SURJ; IN_SET_OF_LIST; IN_COUNT; MEM_EXISTS_EL] THEN
   REPEAT CONJ_TAC THEN REPEAT STRIP_TAC THEN
-  ASM_SIMP_TAC[INFER1AUX_index_EL] THEN ASM_MESON_TAC[INFER1AUX_index_EL]);;
+  ASM_SIMP_TAC[INFER1AUX_index_EL] THEN ASM_SMT_TAC[INFER1AUX_index_EL]);;
 
 let INFER1AUX_check_ctor_tenv_names = prove
  (`!E tdefs tvs tn ctors cn ts t.
@@ -1800,13 +1800,13 @@ let INFER1AUX_check_ctor_tenv_names = prove
      ==> check_type_names E t`,
   REWRITE_TAC[check_ctor_tenv_EVERY; EVERY_MEM; FORALL_PAIR_THM] THEN
   CAKE_REWRITE_TAC[] THEN REWRITE_TAC[EVERY_MEM; FORALL_PAIR_THM] THEN
-  CAKE_REWRITE_TAC[] THEN REWRITE_TAC[EVERY_MEM] THEN MESON_TAC[]);;
+  CAKE_REWRITE_TAC[] THEN REWRITE_TAC[EVERY_MEM] THEN SMT_TAC[]);;
 
 let INFER1AUX_nsAll2_eq_trans = prove
  (`!a b c:(M,N,V)namespace.
      nsAll2 (\i v1 v2. v1 = v2) a b /\ nsAll2 (\i v1 v2. v1 = v2) b c
      ==> nsAll2 (\i v1 v2. v1 = v2) a c`,
-  REWRITE_TAC[nsAll2_def; nsSub_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[nsAll2_def; nsSub_def] THEN SMT_TAC[]);;
 
 let INFER1AUX_prims_lt = prove
  (`!f tids n.
@@ -1818,7 +1818,7 @@ let INFER1AUX_prims_lt = prove
     REWRITE_TAC[prim_tids_def; prim_type_nums_def; ALL] THEN SIMP_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `f Tdouble_num < n` MP_TAC THENL
-   [RULE_ASSUM_TAC(REWRITE_RULE[BIJ; INJ; IN_COUNT]) THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [RULE_ASSUM_TAC(REWRITE_RULE[BIJ; INJ; IN_COUNT]) THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   REWRITE_TAC[INFER1AUX_GR] THEN
   REWRITE_TAC[prim_type_nums_def; ITLIST; typeSystem_Tarray_num_def; typeSystem_Tbool_num_def;
               typeSystem_Tchar_num_def; typeSystem_Texn_num_def; typeSystem_Tfn_num_def;
@@ -1844,9 +1844,9 @@ let INFER1AUX_MEM_MAP2_tenvT = prove
   DISCH_THEN(X_CHOOSE_THEN `tn:mlstring` (X_CHOOSE_THEN `ctors:(mlstring#ast_t list)list`
     SUBST1_TAC)) THEN
   CAKE_REWRITE_TAC[] THEN STRIP_TAC THENL
-   [ASM_REWRITE_TAC[SND] THEN MESON_TAC[];
+   [ASM_REWRITE_TAC[SND] THEN SMT_TAC[];
     FIRST_X_ASSUM(MP_TAC o SPECL [`t':num list`; `x:mlstring#mlstring list#t`]) THEN
-    ASM_REWRITE_TAC[] THEN MESON_TAC[]]);;
+    ASM_REWRITE_TAC[] THEN SMT_TAC[]]);;
 
 let INFER1AUX_tenvT_set_tids = prove
  (CASE_TERM `!tids (tdefs:(mlstring list#mlstring#(mlstring#ast_t list)list)list) ids.
@@ -1868,7 +1868,7 @@ let INFER1AUX_tenvT_set_tids = prove
   REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[MEM_MAP]) THEN
   REPEAT(FIRST_X_ASSUM(STRIP_ASSUME_TAC o check (is_exists o concl))) THEN
-  ASM_MESON_TAC[set_tids_def; NOT_IN_EMPTY]);;
+  ASM_SMT_TAC[set_tids_def; NOT_IN_EMPTY]);;
 
 let INFER1AUX_Dtype_set_tids = prove
  (CASE_TERM `!tids tenv (tdefs:(mlstring list#mlstring#(mlstring#ast_t list)list)list) ids.
@@ -1902,7 +1902,7 @@ let INFER1AUX_Dtype_set_tids = prove
     FIRST_ASSUM(MP_TAC o CONJUNCT1 o REWRITE_RULE[set_tids_tenv_def]) THEN
     MATCH_MP_TAC nsAll_mono THEN
     REWRITE_TAC[FORALL_PAIR_THM] THEN CAKE_REWRITE_TAC[] THEN
-    MESON_TAC[set_tids_subset_mono; SUBSET_UNION]]);;
+    SMT_TAC[set_tids_subset_mono; SUBSET_UNION]]);;
 
 let INFER1AUX_Dtype_tns = prove
  (CASE_TERM `!ff f tids tenv mt tenvT tenvT' t.
@@ -1924,7 +1924,7 @@ let INFER1AUX_Dtype_tns = prove
     REWRITE_TAC[FORALL_PAIR_THM] THEN CAKE_REWRITE_TAC[PAIR_EQ] THEN
     REPEAT STRIP_TAC THEN RES_TAC THEN
     RULE_ASSUM_TAC(REWRITE_RULE[set_tids_subset_def; SUBSET]) THEN
-    REWRITE_TAC[ts_tid_rename_eq_f] THEN ASM_MESON_TAC[];
+    REWRITE_TAC[ts_tid_rename_eq_f] THEN ASM_SMT_TAC[];
     UNDISCH_TAC `tenv_equiv (remap_tenv f tenv) mt` THEN SIMP_TAC[tenv_equiv_def]]);;
 
 let INFER1AUX_Dtype_remap = prove
@@ -1960,9 +1960,9 @@ let INFER1AUX_Dtype_remap = prove
                                (mlstring#ast_t list)list)list)))` ASSUME_TAC THENL
    [REPEAT STRIP_TAC THEN REWRITE_TAC[extend_bij_def; IN_SET_OF_LIST] THEN
     SUBGOAL_THEN `MEM (EL k ids) (ids:num list)` (fun th -> REWRITE_TAC[th]) THENL
-     [ASM_MESON_TAC[MEM_EL]; ALL_TAC] THEN
+     [ASM_SMT_TAC[MEM_EL]; ALL_TAC] THEN
     SUBGOAL_THEN `k < LENGTH (tdefs:(mlstring list#mlstring#(mlstring#ast_t list)list)list)`
-      ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+      ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     ASM_SIMP_TAC[EL_LIST_OF_SEQ] THEN REWRITE_TAC[ADD_SYM];
     ALL_TAC] THEN
   SUBGOAL_THEN `good_remap (extend_bij f g (set_of_list (ids:num list)) n)` ASSUME_TAC THENL
@@ -1988,8 +1988,8 @@ let INFER1AUX_Dtype_remap = prove
   CONJ_TAC THENL
    [REWRITE_TAC[extend_bij_def] THEN
     UNDISCH_TAC `DISJOINT (set_of_list ids) (tids:num->bool)` THEN
-    REWRITE_TAC[IN_DISJOINT] THEN MESON_TAC[];
-    MATCH_MP_TAC INFER1AUX_check_ctor_tenv_names THEN ASM_MESON_TAC[]]);;
+    REWRITE_TAC[IN_DISJOINT] THEN SMT_TAC[];
+    MATCH_MP_TAC INFER1AUX_check_ctor_tenv_names THEN ASM_SMT_TAC[]]);;
 
 let INFER1AUX_TDC_DTYPE_TAC =
   REPEAT GEN_TAC THEN STRIP_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -1997,11 +1997,11 @@ let INFER1AUX_TDC_DTYPE_TAC =
                                                  with Failure _ -> false)) THEN
   SUBGOAL_THEN `CARD (set_of_list (type_identities:num list)) = LENGTH (tdefs:(mlstring list#
                   mlstring#(mlstring#ast_t list)list)list)` SUBST1_TAC THENL
-   [ASM_MESON_TAC[ALL_DISTINCT_CARD_LIST_TO_SET]; ALL_TAC] THEN
+   [ASM_SMT_TAC[ALL_DISTINCT_CARD_LIST_TO_SET]; ALL_TAC] THEN
   SUBGOAL_THEN `prim_tids F (set_of_list (type_identities:num list))` ASSUME_TAC THENL
    [UNDISCH_TAC `DISJOINT (set_of_list type_identities)
                    (set_of_list (CONS Tlist_num (CONS Tbool_num prim_type_nums)))` THEN
-    REWRITE_TAC[prim_tids_def; IN_DISJOINT; EVERY_MEM; IN_SET_OF_LIST] THEN MESON_TAC[];
+    REWRITE_TAC[prim_tids_def; IN_DISJOINT; EVERY_MEM; IN_SET_OF_LIST] THEN SMT_TAC[];
     ALL_TAC] THEN
   EXISTS_TAC `THE o ALOOKUP (ZIP (type_identities:num list) (COUNT_LIST (LENGTH type_identities)))` THEN
   EXISTS_TAC (CASE_TERM `type_env_REC nsEmpty
@@ -2106,7 +2106,7 @@ let type_d_canon_tenv_ok = prove
     REWRITE_TAC[num_tvs_bind_var_list; bind_tvar_rewrites; num_tvs_def; ADD_CLAUSES] THEN
     DISCH_THEN MATCH_MP_TAC THEN FS[tenv_ok_def] THEN
     MATCH_MP_TAC tenv_val_exp_ok_bvl_funs THEN
-    REWRITE_TAC[bind_tvar_rewrites; tenv_val_exp_ok_def] THEN ASM_MESON_TAC[];
+    REWRITE_TAC[bind_tvar_rewrites; tenv_val_exp_ok_def] THEN ASM_SMT_TAC[];
     (* Dtype *)
     REWRITE_TAC[tenv_ok_def; type_env_INFO.ri_accessors; tenv_val_ok_nsEmpty;
                 TPROPSAUX_tenv_abbrev_ok_tdefs] THEN
@@ -2124,6 +2124,6 @@ let type_d_canon_tenv_ok = prove
     FS[tenv_ok_def; tenv_val_ok_def; tenv_ctor_ok_def; tenv_abbrev_ok_def; nsAll_nsLift] THEN
     ASM_REWRITE_TAC[ETA_AX];
     (* Dlocal *)
-    ASM_MESON_TAC[extend_dec_tenv_ok];
+    ASM_SMT_TAC[extend_dec_tenv_ok];
     (* type_ds *)
-    ASM_MESON_TAC[extend_dec_tenv_ok]]);;
+    ASM_SMT_TAC[extend_dec_tenv_ok]]);;

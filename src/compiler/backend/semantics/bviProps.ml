@@ -120,7 +120,7 @@ let _ = cake_add_simps [domain_bvi_to_bvl_code];;
 (* HOL4 [local] *)
 let pair_case_elim = prove
  (CASE_TERM `!(p:A#B) f. (match p with (x,y) -> f x y) <=> ?x y. p = (x,y) /\ f x y`,
-  REWRITE_TAC[FORALL_PAIR_THM; pair_CASE; PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[FORALL_PAIR_THM; pair_CASE; PAIR_EQ] THEN SMT_TAC[]);;
 
 (* HOL4: prove_case_elim_thm makes  ty_CASE x f1 .. fn <=> (?a. x = C1 a /\ *)
 (* f1 a) \/ ...  for a bool-valued case; here from the case equation        *)
@@ -229,7 +229,7 @@ let bvi_evaluate_LENGTH = prove
      match bvi_evaluate (xs,s,env) with
        (Rval res,s1) -> LENGTH xs = LENGTH res
      | _ -> T`,
-  REWRITE_TAC[BVLPROPSAUX_match_Rval] THEN MESON_TAC[bvi_evaluate_IMP_LENGTH]);;
+  REWRITE_TAC[BVLPROPSAUX_match_Rval] THEN SMT_TAC[bvi_evaluate_IMP_LENGTH]);;
 
 let evaluate_SING_IMP = prove
  (`!x env (s1:(C,FFI)bvi_state) vs s2.
@@ -429,7 +429,7 @@ let BVLPROPSAUX_bvi_do_app_inc = prove
   CASES_ON `bvi_do_app op vs (s:(C,FFI)bvi_state)` THEN
   REWRITE_TAC[map_result_def] THEN
   CASES_ON `a:bvl_v#(C,FFI)bvi_state` THEN
-  REWRITE_TAC[pair_CASE; injectivity "result"; PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[pair_CASE; injectivity "result"; PAIR_EQ] THEN SMT_TAC[]);;
 
 (* HOL4 [local] *)
 let do_app_inv_clock = prove
@@ -495,20 +495,20 @@ let BVLPROPSAUX_bvi_do_app_consts = prove
   REPEAT STRIP_TAC THEN RVEQ_TAC THEN
   TRY (FIRST_X_ASSUM(STRIP_ASSUME_TAC o MATCH_MP BVLPROPSAUX_do_app_aux_consts)) THEN
   ASM_REWRITE_TAC[bvl_to_bvi_def; bvi_state_INFO.ri_accfupds] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let do_app_code = prove
  (`!op a (s1:(C,FFI)bvi_state) x0 s2.
      bvi_do_app op a s1 = Rval (x0,s2) /\ ~(op = clos_Install) ==>
      bvi_state_code s2 = bvi_state_code s1`,
-  MESON_TAC[BVLPROPSAUX_bvi_do_app_consts]);;
+  SMT_TAC[BVLPROPSAUX_bvi_do_app_consts]);;
 
 let do_app_oracle = prove
  (`!op a (s1:(C,FFI)bvi_state) x0 s2.
      bvi_do_app op a s1 = Rval (x0,s2) /\ ~(op = clos_Install) ==>
      bvi_state_compile_oracle s2 = bvi_state_compile_oracle s1 /\
      bvi_state_compile s2 = bvi_state_compile s1`,
-  MESON_TAC[BVLPROPSAUX_bvi_do_app_consts]);;
+  SMT_TAC[BVLPROPSAUX_bvi_do_app_consts]);;
 
 (* HOL4 [local] *)
 let GENLIST_add_split = prove
@@ -602,7 +602,7 @@ let BVLPROPSAUX_bvi_evaluate_code_lemma = prove
   RULE_ASSUM_TAC(REWRITE_RULE[bvi_dec_clock_def; bvi_state_INFO.ri_accfupds; K_THM]) THEN
   ASM_REWRITE_TAC[bvi_dec_clock_def; bvi_state_INFO.ri_accfupds; K_THM;
                   BVLPROPSAUX_bvi_code_inv_refl] THEN
-  ASM_MESON_TAC[BVLPROPSAUX_bvi_code_inv_trans; BVLPROPSAUX_bvi_code_inv_refl]);;
+  ASM_SMT_TAC[BVLPROPSAUX_bvi_code_inv_trans; BVLPROPSAUX_bvi_code_inv_refl]);;
 
 (* a local helper: evaluate_global_mono_lemma in implication form *)
 let BVLPROPSAUX_bvi_global_mono = prove
@@ -614,7 +614,7 @@ let BVLPROPSAUX_bvi_global_mono = prove
   IMP_RES_TAC BVLPROPSAUX_bvi_do_app_code THEN
   RULE_ASSUM_TAC(REWRITE_RULE[dec_clock_global; bvi_state_INFO.ri_accfupds]) THEN
   ASM_REWRITE_TAC[dec_clock_global; bvi_state_INFO.ri_accfupds] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let bvi_evaluate_code = prove
  (`!xs env (s1:(C,FFI)bvi_state) vs s2.
@@ -638,13 +638,13 @@ let evaluate_global_mono_lemma = prove
  (`!xs env (s:(C,FFI)bvi_state).
      IS_SOME (bvi_state_global s) ==>
      IS_SOME (bvi_state_global (SND (bvi_evaluate (xs,env,s))))`,
-  MESON_TAC[BVLPROPSAUX_bvi_global_mono; PAIR; SND]);;
+  SMT_TAC[BVLPROPSAUX_bvi_global_mono; PAIR; SND]);;
 
 let evaluate_global_mono = prove
  (`!xs env (s:(C,FFI)bvi_state) res t.
      bvi_evaluate (xs,env,s) = (res,t) ==>
      IS_SOME (bvi_state_global s) ==> IS_SOME (bvi_state_global t)`,
-  MESON_TAC[evaluate_global_mono_lemma; SND]);;
+  SMT_TAC[evaluate_global_mono_lemma; SND]);;
 
 let bvi_do_app_err = prove
  (`!op vs (s:(C,FFI)bvi_state) e.
@@ -658,7 +658,7 @@ let bvi_do_app_aux_const = prove
  (`!op vs (s:(C,FFI)bvi_state) y z.
      bvi_do_app_aux op vs s = SOME (SOME (y,z)) ==>
      bvi_state_clock z = bvi_state_clock s`,
-  MESON_TAC[BVLPROPSAUX_do_app_aux_consts]);;
+  SMT_TAC[BVLPROPSAUX_do_app_aux_consts]);;
 
 (* HOL4 proves do_app_cfg_swap later (with the adj_orac lemmas), after    *)
 (* do_app_with_code and do_app_with_code_err; here these follow from it    *)
@@ -730,7 +730,7 @@ let BVLPROPSAUX_is_glob = prove
  (CASE_TERM `!op. BVLPROPSAUX_is_glob op <=> (?g. op = GlobOp g)`,
   REWRITE_TAC[BVLPROPSAUX_is_glob_def] THEN MATCH_MP_TAC clos_op_INDUCT THEN
   REWRITE_TAC[case_def "clos_op"; distinctness "clos_op"; injectivity "clos_op"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let BVLPROPSAUX_bvl_do_app_frame = prove
  (`!op vs (s:(A,FFI)bvl_state) g c (cmp:B -> (num # num # bvl_exp) list ->
@@ -754,7 +754,7 @@ let BVLPROPSAUX_bvl_do_app_frame = prove
               distinctness "clos_op"; injectivity "clos_op"] THEN
   REPEAT STRIP_TAC THEN RVEQ_TAC THEN
   REWRITE_TAC[bvl_state_INFO.ri_accfupds; bvl_state_INFO.ri_accessors; K_THM] THEN
-  ASM_MESON_TAC[SUBSET]);;
+  ASM_SMT_TAC[SUBSET]);;
 
 let BVLPROPSAUX_do_app_aux_SOME_NONE = prove
  (`!op vs (s:(A,FFI)bvi_state).
@@ -788,7 +788,7 @@ let BVLPROPSAUX_bvl_to_bvi_swap = prove
               bvi_state_INFO.ri_accfupds; K_THM; bvi_state_INFO.ri_fupdfupds; K_o_THM;
               bvi_state_INFO.ri_fupdcanon] THEN
   REWRITE_TAC[bvi_state_component_equality; bvi_state_INFO.ri_accfupds; K_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* instantiate a universally quantified variable v of an assumption       *)
 (* !.. v ... . A1 /\ .. /\ t = v /\ .. ==> C  with t (no bound variables) *)
@@ -914,7 +914,7 @@ let do_app_cfg_swap = prove
              (bvi_state_global_fupd (combin_K (bvi_state_global s))
                (bvi_state_ffi_fupd (combin_K (bvi_state_ffi s)) t)))) =
        Rerr error))`,
-  REWRITE_TAC[GSYM BVLPROPSAUX_swap_def] THEN MESON_TAC[BVLPROPSAUX_bvi_do_app_swap]);;
+  REWRITE_TAC[GSYM BVLPROPSAUX_swap_def] THEN SMT_TAC[BVLPROPSAUX_bvi_do_app_swap]);;
 
 let bvi_do_app_with_code = prove
  (`!op vs (s:(C,FFI)bvi_state) r s' c.
@@ -964,7 +964,7 @@ let bvi_evaluate_add_clock = prove
      bvi_evaluate (exps,env,s1) = (res,s2) /\
      ~(res = Rerr (Rabort Rtimeout_error)) ==>
      !ck. bvi_evaluate (exps,env,bvi_inc_clock ck s1) = (res,bvi_inc_clock ck s2)`,
-  MESON_TAC[evaluate_inv_clock]);;
+  SMT_TAC[evaluate_inv_clock]);;
 
 let do_app_aux_io_events_mono = prove
  (`!op vs (s:(C,FFI)bvi_state) x y.
@@ -1070,7 +1070,7 @@ let bvi_evaluate_add_to_clock_io_events_mono = prove
        (bvi_state_ffi (SND (bvi_evaluate (exps,env,bvi_inc_clock extra s))))`,
   REPEAT GEN_TAC THEN
   ASM_CASES_TAC `FST (bvi_evaluate (exps,env,s:(C,FFI)bvi_state)) = Rerr (Rabort Rtimeout_error)`
-  THENL [ASM_MESON_TAC[BVLPROPSAUX_bvi_atc_TO; PAIR]; ALL_TAC] THEN
+  THENL [ASM_SMT_TAC[BVLPROPSAUX_bvi_atc_TO; PAIR]; ALL_TAC] THEN
   MP_TAC(ISPECL [`exps:bvi_exp list`; `env:bvl_v list`; `s:(C,FFI)bvi_state`;
                  `FST (bvi_evaluate (exps,env,s:(C,FFI)bvi_state))`;
                  `SND (bvi_evaluate (exps,env,s:(C,FFI)bvi_state))`] bvi_evaluate_add_clock) THEN
@@ -1097,7 +1097,7 @@ let bvi_evaluate_genlist_vars = prove
       n + skip <= LENGTH env ==>
       bvi_evaluate (list_of_seq (\arg. bvi_Var (arg + skip)) n,env,st) =
       (Rval (TAKE n (DROP skip env)),st)`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   INDUCT_TAC THEN REPEAT STRIP_TAC THENL
    [REWRITE_TAC[list_of_seq; bvi_evaluate_def; TAKE]; ALL_TAC] THEN
   REWRITE_TAC[GENLIST_CONS; o_DEF] THEN
@@ -1276,7 +1276,7 @@ let do_app_adj_orac = prove
           bvi_do_app op args (adj_orac cc f s) = Rerr e)`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN ASM_CASES_TAC `op = clos_Install` THENL
    [ASM_REWRITE_TAC[bvi_do_app_def] THEN
-    ASM_MESON_TAC[bvi_do_install_adj_orac; bvi_do_install_Rerr_type];
+    ASM_SMT_TAC[bvi_do_install_adj_orac; bvi_do_install_Rerr_type];
     ALL_TAC] THEN
   CONJ_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THENL
    [QSPECL_THEN ["op"; "args"; "s"; "t"; "adj_orac cc f s"; "v"] MP_TAC do_app_cfg_swap_Rval THEN
@@ -1293,7 +1293,7 @@ let BVLPROPSAUX_do_app_adj_Rval = prove
      adj_orac_ok cc f s /\ bvi_do_app op args s = Rval (v,t) ==>
      bvi_do_app op args (adj_orac cc f s) = Rval (v,adj_orac cc f t) /\
      adj_orac_ok cc f t`,
-  MESON_TAC[do_app_adj_orac]);;
+  SMT_TAC[do_app_adj_orac]);;
 
 let BVLPROPSAUX_do_app_adj_Rerr = prove
  (`!(cc:B -> (num # num # bvi_exp) list -> (byte list # int64 list # B) option)
@@ -1301,7 +1301,7 @@ let BVLPROPSAUX_do_app_adj_Rerr = prove
      adj_orac_ok cc f s /\ bvi_do_app op args s = Rerr e /\
      ~(e = Rabort Rtype_error) ==>
      bvi_do_app op args (adj_orac cc f s) = Rerr e`,
-  MESON_TAC[do_app_adj_orac]);;
+  SMT_TAC[do_app_adj_orac]);;
 
 (* resolution as BVLPROPSAUX_bvi_RES_TAC, simplifying after each step and   *)
 (* counting alpha-equivalent facts as known                                  *)
@@ -1352,7 +1352,7 @@ let evaluate_adj_orac_rel = prove
      bvi_evaluate (xs,env,s) = (res,t1) /\ ~(res = Rerr (Rabort Rtype_error)) /\
      bvi_adj_orac_rel cc f s s2 ==>
      ?t2. bvi_evaluate (xs,env,s2) = (res,t2) /\ bvi_adj_orac_rel cc f t1 t2`,
-  REWRITE_TAC[bvi_adj_orac_rel_def] THEN MESON_TAC[bvi_evaluate_adj_orac]);;
+  REWRITE_TAC[bvi_adj_orac_rel_def] THEN SMT_TAC[bvi_evaluate_adj_orac]);;
 
 (* HOL4 [local] *)
 let adj_orac_initial_state = prove

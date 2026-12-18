@@ -201,7 +201,7 @@ let CBOOLAUX_termsem_in_boolset = prove
 let CBOOLAUX_interp_nil_value = prove
  (`!(mem:U->U->bool) gamma name f.
      is_set_theory mem /\ interprets0 mem gamma name [] f ==> gamma name [] = f []`,
-  MESON_TAC[DISCH_ALL interprets_nil]);;
+  SMT_TAC[DISCH_ALL interprets_nil]);;
 
 let CBOOLAUX_is_valuation_update = prove
  (`!(mem:U->U->bool) tys dl v x ty m.
@@ -209,7 +209,7 @@ let CBOOLAUX_is_valuation_update = prove
      ==> is_valuation0 mem tys dl (FST v, ((x,ty) =+ m) (SND v))`,
   REWRITE_TAC[is_valuation0_def; is_term_valuation0_def; FST; SND; APPLY_UPDATE_THM] THEN
   REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN COND_CASES_TAC THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[PAIR_EQ]) THEN ASM_MESON_TAC[]);;
+  RULE_ASSUM_TAC(REWRITE_RULE[PAIR_EQ]) THEN ASM_SMT_TAC[]);;
 
 let CBOOLAUX_is_valuation_update2 = prove
  (`!(mem:U->U->bool) tys dl tau sigma x ty m.
@@ -289,7 +289,7 @@ let CBOOLAUX_QUANT_TAC sig_def int_def : tactic =
                    (FST (v:(mlstring->U)#(mlstring#hol_type->U))) y)`
   ASSUME_TAC THENL
    [FIRST_ASSUM(MATCH_MP_TAC o MATCH_MP typesem_inhabited) THEN
-    EXISTS_TAC `FST (s:sig)` THEN ASM_MESON_TAC[is_valuation0_def; is_interpretation0_def];
+    EXISTS_TAC `FST (s:sig)` THEN ASM_SMT_TAC[is_valuation0_def; is_interpretation0_def];
     ALL_TAC] THEN
   ASM_SIMP_TAC[HD; typesem_Bool] THEN
   SUBGOAL_THEN
@@ -394,22 +394,22 @@ let CBOOLAUX_apply_boolrel = prove
      is_set_theory mem /\ mem b1 (setSpec_two mem) /\ mem b2 (setSpec_two mem)
      ==> setSpec_apply mem (setSpec_apply mem (Boolrel0 mem R) b1) b2 =
          boolean mem (R (b1 = setSpec_true mem) (b2 = setSpec_true mem))`,
-  MESON_TAC[apply_boolrel]);;
+  SMT_TAC[apply_boolrel]);;
 
 let CBOOLAUX_true_in_boolset = prove
  (`!(mem:U->U->bool). is_set_theory mem ==> mem (setSpec_true mem) (setSpec_two mem)`,
-  MESON_TAC[mem_boolset]);;
+  SMT_TAC[mem_boolset]);;
 
 let CBOOLAUX_false_in_boolset = prove
  (`!(mem:U->U->bool). is_set_theory mem ==> mem (setSpec_false mem) (setSpec_two mem)`,
-  MESON_TAC[mem_boolset]);;
+  SMT_TAC[mem_boolset]);;
 
 let CBOOLAUX_abstract_eq2 = prove
  (`!(mem:U->U->bool) s t f g.
      is_set_theory mem /\ (!x. mem x s ==> mem (g x) t /\ f x = g x)
      ==> abstract mem s t f = abstract mem s t g`,
   REPEAT STRIP_TAC THEN FIRST_ASSUM(MATCH_MP_TAC o MATCH_MP abstract_eq) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* AndDef: two functions of funspace boolset (funspace boolset boolset) are  *)
 (* equal iff they agree on Boolrel (/\)                                       *)
@@ -433,7 +433,7 @@ let CBOOLAUX_and_sem = prove
    (fun th -> ASM_SIMP_TAC[th]) THENL
    [REPEAT STRIP_TAC THEN MATCH_MP_TAC apply_abstract_matchable THEN
     ASM_SIMP_TAC[boolrel_in_funspace; CBOOLAUX_apply_boolrel; boolean_in_boolset];
-    REWRITE_TAC[boolean_def] THEN ASM_MESON_TAC[true_neq_false]]);;
+    REWRITE_TAC[boolean_def] THEN ASM_SMT_TAC[true_neq_false]]);;
 
 (* ImpliesDef *)
 let CBOOLAUX_implies_sem = prove
@@ -443,8 +443,8 @@ let CBOOLAUX_implies_sem = prove
           (b1 = setSpec_true mem ==> b2 = setSpec_true mem))`,
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `b1 = setSpec_true mem \/ b1 = setSpec_false (mem:U->U->bool)` MP_TAC
-  THENL [ASM_MESON_TAC[mem_boolset]; ALL_TAC] THEN
-  STRIP_TAC THEN ASM_REWRITE_TAC[boolean_def] THEN ASM_MESON_TAC[true_neq_false]);;
+  THENL [ASM_SMT_TAC[mem_boolset]; ALL_TAC] THEN
+  STRIP_TAC THEN ASM_REWRITE_TAC[boolean_def] THEN ASM_SMT_TAC[true_neq_false]);;
 
 (* ForallDef *)
 let CBOOLAUX_forall_sem = prove
@@ -477,7 +477,7 @@ let CBOOLAUX_VSUBST_id = prove
     ASM_REWRITE_TAC[VFREE_IN_def];
     REWRITE_TAC[VSUBST_def];
     REWRITE_TAC[VSUBST_def; VFREE_IN_def; DE_MORGAN_THM; injectivity "hol_term"] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     DISCH_THEN(fun ih -> GEN_TAC THEN DISCH_TAC THEN MP_TAC (CONJUNCT2 ih)) THEN
     REWRITE_TAC[VSUBST_def] THEN CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
     DISCH_TAC THEN
@@ -494,8 +494,8 @@ let CBOOLAUX_VSUBST_id = prove
                       (FILTER (\(s',s). ~(s = a0)) (ilist:(hol_term#hol_term)list))`
       (fun th -> REWRITE_TAC[th]) THENL
      [REWRITE_TAC[NOT_EX; GSYM ALL_MEM; FORALL_PAIR_THM] THEN
-      CONV_TAC(TOP_DEPTH_CONV GEN_BETA_CONV) THEN ASM_MESON_TAC[];
-      ASM_MESON_TAC[]]]);;
+      CONV_TAC(TOP_DEPTH_CONV GEN_BETA_CONV) THEN ASM_SMT_TAC[];
+      ASM_SMT_TAC[]]]);;
 
 (* the axiom of a constant definition with a closed term *)
 let CBOOLAUX_conexts_ConstDef = prove
@@ -507,7 +507,7 @@ let CBOOLAUX_conexts_ConstDef = prove
   REWRITE_TAC[CONS_11] THEN
   SUBGOAL_THEN `VSUBST [hol_Const n (typeof D),hol_Var n (typeof D)] D = D` MP_TAC THENL
    [MATCH_MP_TAC CBOOLAUX_VSUBST_id THEN REWRITE_TAC[MEM; PAIR_EQ] THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[CLOSED_def]) THEN ASM_MESON_TAC[];
+    RULE_ASSUM_TAC(REWRITE_RULE[CLOSED_def]) THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   REWRITE_TAC[equation_def; VSUBST_def; REV_ASSOCD; typeof_def] THEN
   DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[]);;
@@ -519,13 +519,13 @@ let CBOOLAUX_termsem_equation = prove
      is_set_theory mem /\ is_structure0 mem sig i v /\ hol_term_ok sig (s === t)
      ==> termsem0 mem (SND sig) i v (s === t) =
          boolean mem (termsem0 mem (SND sig) i v s = termsem0 mem (SND sig) i v t)`,
-  MESON_TAC[termsem_equation]);;
+  SMT_TAC[termsem_equation]);;
 
 let CBOOLAUX_structure = prove
  (`!(mem:U->U->bool) thy i v.
      theory_ok thy /\ models0 mem i thy /\ is_valuation0 mem (FST (FST thy)) (FST i) v
      ==> is_structure0 mem (FST thy) i v`,
-  SIMP_TAC[is_structure0_def; models0_def] THEN MESON_TAC[theory_ok_sig]);;
+  SIMP_TAC[is_structure0_def; models0_def] THEN SMT_TAC[theory_ok_sig]);;
 
 let CBOOLAUX_std_type_facts = prove
  (`!(mem:U->U->bool) i.
@@ -549,12 +549,12 @@ let CBOOLAUX_axiom_termsem = prove
   DISCH_THEN(MP_TAC o SPEC `v:(mlstring->U)#(mlstring#hol_type->U)`) THEN
   ASM_REWRITE_TAC[] THEN
   SUBGOAL_THEN `hol_term_ok (FST (thy:thy)) (hol_Const c ty === D)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[theory_ok_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[theory_ok_def]; ALL_TAC] THEN
   FIRST_ASSUM(MP_TAC o SPECL [`FST (thy:thy)`; `i:(mlstring->U list->U)#(mlstring->U list->U)`;
      `v:(mlstring->U)#(mlstring#hol_type->U)`; `hol_Const c ty`; `D:hol_term`;
      `SND (FST (thy:thy))`] o MATCH_MP termsem_equation) THEN
   ASM_REWRITE_TAC[is_structure0_def] THEN
-  ANTS_TAC THENL [ASM_MESON_TAC[theory_ok_sig]; ALL_TAC] THEN
+  ANTS_TAC THENL [ASM_SMT_TAC[theory_ok_sig]; ALL_TAC] THEN
   DISCH_THEN SUBST1_TAC THEN ASM_SIMP_TAC[boolean_eq_true]);;
 
 let CBOOLAUX_interp_from_def = prove
@@ -572,7 +572,7 @@ let CBOOLAUX_interp_from_def = prove
                   (FST (i:(mlstring->U list->U)#(mlstring->U list->U))) (tau,sigma)`
   STRIP_ASSUME_TAC THENL
    [FIRST_ASSUM(MATCH_MP_TAC o MATCH_MP term_valuation_exists) THEN
-    ASM_MESON_TAC[models0_def; is_interpretation0_def];
+    ASM_SMT_TAC[models0_def; is_interpretation0_def];
     ALL_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o SPEC `(tau:mlstring->U,sigma:mlstring#hol_type->U)`) THEN
   ASM_REWRITE_TAC[FST] THEN DISCH_THEN(SUBST1_TAC o SYM) THEN
@@ -625,7 +625,7 @@ let CBOOLAUX_VAL_OK_TAC : tactic =
       [ASM_SIMP_TAC[CBOOLAUX_is_valuation_update2; PAIR; typesem_def; MAP];
        SUBGOAL_THEN (mk_comb(`hol_term_ok (FST (thy:thy))`, tm)) ASSUME_TAC THENL
         [CBOOLAUX_TERM_OK_TAC THEN REWRITE_TAC[WELLTYPED_CLAUSES; typeof_def; codomain_def] THEN
-         REWRITE_TAC CBOOLAUX_STRING_THMS THEN MESON_TAC[];
+         REWRITE_TAC CBOOLAUX_STRING_THMS THEN SMT_TAC[];
          ALL_TAC]]);;
 
 (* the termsem lemmas of the connectives, with their side conditions *)
@@ -985,4 +985,4 @@ let extends_is_bool_interpretation = prove
   FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP extends_sub) THEN ASM_REWRITE_TAC[] THEN
   CONJ_TAC THENL
    [FIRST_ASSUM(ACCEPT_TAC o REWRITE_RULE[FST] o MATCH_MP theory_ok_sig);
-    RULE_ASSUM_TAC(REWRITE_RULE[theory_ok_def; FST; SND]) THEN ASM_MESON_TAC[]]);;
+    RULE_ASSUM_TAC(REWRITE_RULE[theory_ok_def; FST; SND]) THEN ASM_SMT_TAC[]]);;

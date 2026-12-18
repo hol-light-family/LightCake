@@ -58,7 +58,7 @@ let remove_eq_inv = prove
 let remove_eqs_inv = prove
  (`!vv cs. CPstate_inv cs ==> CPstate_inv (remove_eqs cs vv)`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[remove_eqs_def] THEN
-  ASM_MESON_TAC[remove_eq_inv]);;
+  ASM_SMT_TAC[remove_eq_inv]);;
 
 let n_lt_n1 = prove
  (`n:num < n + 1 /\ (x:num < y /\ y < z ==> x < z)`,
@@ -76,7 +76,7 @@ let set_eq_inv = prove
   REWRITE_TAC[CPstate_inv_def; WPROOF2AUX_cs_acc; lookup_insert; domain_insert; IN_INSERT] THEN
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN REPEAT COND_CASES_TAC THEN
   ASM_REWRITE_TAC[option_INJ] THEN RVEQ_TAC THEN
-  ASM_MESON_TAC[n_lt_n1; option_INJ; option_DISTINCT; domain_lookup]);;
+  ASM_SMT_TAC[n_lt_n1; option_INJ; option_DISTINCT; domain_lookup]);;
 
 let WPROOF2AUX_lookup_inter_eq_SOME = prove
  (`!m1 m2:A spt k v.
@@ -85,7 +85,7 @@ let WPROOF2AUX_lookup_inter_eq_SOME = prove
   MP_TAC(ISPEC `lookup k (m1:A spt)` (nchotomy_of_type `:(A)option`)) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[option_DISTINCT] THEN
   COND_CASES_TAC THEN ASM_REWRITE_TAC[option_DISTINCT; option_INJ] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let WPROOF2AUX_ALOOKUP_FILTER = prove
  (`!P (l:(A#B)list) s c.
@@ -98,12 +98,12 @@ let merge_eqs_inv = prove
   REWRITE_TAC[CPstate_inv_def; merge_eqs_def; WPROOF2AUX_cs_acc; domain_lookup;
               WPROOF2AUX_lookup_inter_eq_SOME] THEN
   STRIP_TAC THEN REPEAT CONJ_TAC THEN REPEAT GEN_TAC THENL
-   [ASM_MESON_TAC[ARITH_RULE `c < a ==> c < MAX a b`];
+   [ASM_SMT_TAC[ARITH_RULE `c < a ==> c < MAX a b`];
     ASM_MESON_TAC[ARITH_RULE `c < a ==> c < MAX a b`];
     DISCH_THEN(MP_TAC o MATCH_MP WPROOF2AUX_ALOOKUP_FILTER) THEN
     CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN
-    ASM_MESON_TAC[ARITH_RULE `c < a ==> c < MAX a b`];
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[ARITH_RULE `c < a ==> c < MAX a b`];
+    ASM_SMT_TAC[]]);;
 
 let set_store_eq_inv = prove
  (`CPstate_inv cs ==> CPstate_inv (set_store_eq cs name e)`,
@@ -118,7 +118,7 @@ let set_store_eq_inv = prove
               lookup_insert; domain_insert; IN_INSERT; ALOOKUP_THM; K_THM] THEN
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN REPEAT COND_CASES_TAC THEN
   ASM_REWRITE_TAC[option_INJ] THEN RVEQ_TAC THEN
-  ASM_MESON_TAC[n_lt_n1; option_INJ; option_DISTINCT; domain_lookup]);;
+  ASM_SMT_TAC[n_lt_n1; option_INJ; option_DISTINCT; domain_lookup]);;
 
 let same_classD = prove
  (`CPstate_inv cs /\ lookup_eq cs x = lookup_eq cs y ==>
@@ -131,7 +131,7 @@ let same_classD = prove
   REWRITE_TAC[lookup_eq_def; CPstate_inv_def] THEN
   (* the tidy-up of EVERY_CASE_TAC (HOL4's) leaves some cases as disjunctions *)
   EVERY_CASE_TAC THEN
-  ASM_MESON_TAC[option_INJ; option_DISTINCT]);;
+  ASM_SMT_TAC[option_INJ; option_DISTINCT]);;
 
 let same_classD' = prove
  (`CPstate_inv cs /\ lookup_store_eq cs x = SOME (lookup_eq cs y) ==>
@@ -141,7 +141,7 @@ let same_classD' = prove
   REWRITE_TAC[lookup_store_eq_def; lookup_eq_def; CPstate_inv_def] THEN
   (* the tidy-up of EVERY_CASE_TAC (HOL4's) leaves some cases as disjunctions *)
   EVERY_CASE_TAC THEN REWRITE_TAC[option_DISTINCT; option_INJ] THEN
-  ASM_MESON_TAC[option_INJ; option_DISTINCT]);;
+  ASM_SMT_TAC[option_INJ; option_DISTINCT]);;
 
 let lookup_eqI = prove
  (`!cs r v.
@@ -182,7 +182,7 @@ let WPROOF2AUX_set_eq_cases = prove
   MP_TAC(ISPEC `lookup s (copy_state_to_eq cs)` (nchotomy_of_type `:(num)option`)) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
   COND_CASES_TAC THEN CAKE_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[nchotomy_of_type `:(num)option`]);;
+  ASM_SMT_TAC[nchotomy_of_type `:(num)option`]);;
 
 let WPROOF2AUX_lookup_eq_REC = prove
  (CASE_TERM
@@ -205,17 +205,17 @@ let WPROOF2AUX_lookup_eq_cases = prove
   STRIP_TAC THEN ASM_REWRITE_TAC[option_DISTINCT; option_INJ] THEN CAKE_REWRITE_TAC[] THEN
   MP_TAC(ISPEC `lookup a (copy_state_from_eq cs)` (nchotomy_of_type `:(num)option`)) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[option_DISTINCT; option_INJ] THEN CAKE_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let WPROOF2AUX_inv_rep = prove
  (`!cs c r. CPstate_inv cs /\ lookup c (copy_state_from_eq cs) = SOME r ==>
             lookup r (copy_state_to_eq cs) = SOME c`,
-  REWRITE_TAC[CPstate_inv_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[CPstate_inv_def] THEN SMT_TAC[]);;
 
 let WPROOF2AUX_inv_class = prove
  (`!cs v c. CPstate_inv cs /\ lookup v (copy_state_to_eq cs) = SOME c ==>
             c < copy_state_next cs`,
-  REWRITE_TAC[CPstate_inv_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[CPstate_inv_def] THEN SMT_TAC[]);;
 
 (* lookup_eq after set_eq cs t s with t and s alloc vars and t unclassified *)
 
@@ -262,7 +262,7 @@ let WPROOF2AUX_lookup_eq_set_eq = prove
        STRIP_TAC THEN ASM_REWRITE_TAC[] THEN DISCH_THEN SUBST_ALL_TAC THEN
        FIRST_ASSUM(MP_TAC o MATCH_MP WPROOF2AUX_inv_rep o CONJ (ASSUME `CPstate_inv cs`)) THEN
        ASM_REWRITE_TAC[option_DISTINCT; option_INJ] THEN
-       DISCH_THEN SUBST_ALL_TAC THEN ASM_MESON_TAC[option_DISTINCT];
+       DISCH_THEN SUBST_ALL_TAC THEN ASM_SMT_TAC[option_DISTINCT];
        ALL_TAC] THEN
      ASM_CASES_TAC `v:num = t` THEN ASM_REWRITE_TAC[lookup_insert] THEN
      CAKE_REWRITE_TAC[] THEN
@@ -337,7 +337,7 @@ let WPROOF2AUX_lookup_eq_unclassified = prove
             lookup_eq cs v = t ==> v = t`,
   REPEAT STRIP_TAC THEN
   MP_TAC(SPECL [`cs:copy_state`; `v:num`] WPROOF2AUX_lookup_eq_cases) THEN
-  STRIP_TAC THENL [ASM_MESON_TAC[]; ASM_MESON_TAC[]; ALL_TAC] THEN
+  STRIP_TAC THENL [ASM_SMT_TAC[]; ASM_SMT_TAC[]; ALL_TAC] THEN
   MP_TAC(SPECL [`cs:copy_state`; `c:num`; `r:num`] WPROOF2AUX_inv_rep) THEN
   ASM_REWRITE_TAC[] THEN
   FIRST_X_ASSUM(SUBST_ALL_TAC o SYM o check (fun th -> concl th = `lookup_eq cs v = t`)) THEN
@@ -356,10 +356,10 @@ let lookup_eq_set_eqD = prove
     FIRST_X_ASSUM(MP_TAC o check (fun th -> concl th = `lookup_eq (set_eq cs t s) v = r`)) THEN
     ASM_SIMP_TAC[WPROOF2AUX_lookup_eq_set_eq] THEN
     COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN DISCH_THEN(SUBST1_TAC o SYM) THEN
-    ASM_MESON_TAC[WPROOF2AUX_lookup_eq_unclassified];
+    ASM_SMT_TAC[WPROOF2AUX_lookup_eq_unclassified];
     FIRST_X_ASSUM(MP_TAC o check (fun th -> concl th = `lookup_eq (set_eq cs t s) v = r`)) THEN
     ASM_SIMP_TAC[lookup_eq_set_eq_not_alloc_var] THEN DISCH_THEN(SUBST1_TAC o SYM) THEN
-    ASM_MESON_TAC[WPROOF2AUX_lookup_eq_unclassified]]);;
+    ASM_SMT_TAC[WPROOF2AUX_lookup_eq_unclassified]]);;
 let CPstate_models_def = cake_def
   `CPstate_models (cs:copy_state) (S:(A,C,FFI)wl_state) <=>
      (!v c vrep. lookup v (copy_state_to_eq cs) = SOME c ==>
@@ -401,7 +401,7 @@ let CPstate_model = prove
    lookup (lookup_eq cs v) (wl_state_locals st) = lookup v (wl_state_locals st)`,
   REWRITE_TAC[CPstate_models_def] THEN STRIP_TAC THEN
   MP_TAC(SPECL [`cs:copy_state`; `v:num`] WPROOF2AUX_lookup_eq_cases) THEN
-  STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 let CPstate_modelsI = prove
  (`CPstate_inv cs /\
    (!x y. lookup_eq cs x = lookup_eq cs y ==>
@@ -432,10 +432,10 @@ let CPstate_modelsD = prove
   STRIP_TAC THEN CONJ_TAC THEN REPEAT GEN_TAC THEN DISCH_TAC THENL
    [MP_TAC(INST [`x:num`,`x:num`; `y:num`,`y:num`] same_classD) THEN
     ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[CPstate_models_def]) THEN ASM_MESON_TAC[];
+    RULE_ASSUM_TAC(REWRITE_RULE[CPstate_models_def]) THEN ASM_SMT_TAC[];
     MP_TAC(INST [`x:num`,`x:num`; `y:num`,`y:num`] same_classD') THEN
     ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[CPstate_models_def]) THEN ASM_MESON_TAC[]]);;
+    RULE_ASSUM_TAC(REWRITE_RULE[CPstate_models_def]) THEN ASM_SMT_TAC[]]);;
 
 let remove_eq_model = prove
  (`CPstate_models cs (st:(A,C,FFI)wl_state) ==> CPstate_models (remove_eq cs t) st`,
@@ -454,7 +454,7 @@ let remove_eq_model_insert' = prove
   RULE_ASSUM_TAC(REWRITE_RULE[CPstate_models_def; CPstate_inv_def]) THEN
   ASM_REWRITE_TAC[lookup_insert] THEN
   CONJ_TAC THEN REPEAT GEN_TAC THEN REPEAT DISCH_TAC THEN
-  REPEAT COND_CASES_TAC THEN ASM_MESON_TAC[option_DISTINCT]);;
+  REPEAT COND_CASES_TAC THEN ASM_SMT_TAC[option_DISTINCT]);;
 let remove_eq_model_insert = prove
  (`CPstate_inv cs ==>
    CPstate_models cs (st:(A,C,FFI)wl_state) ==>
@@ -487,9 +487,9 @@ let merge_eqs_model1 = prove
   REWRITE_TAC[CPstate_models_def; merge_eqs_def; WPROOF2AUX_cs_acc;
               WPROOF2AUX_lookup_inter_eq_SOME] THEN
   STRIP_TAC THEN CONJ_TAC THEN REPEAT GEN_TAC THEN REPEAT STRIP_TAC THENL
-   [ASM_MESON_TAC[];
+   [ASM_SMT_TAC[];
     FIRST_X_ASSUM(MP_TAC o MATCH_MP WPROOF2AUX_ALOOKUP_FILTER) THEN
-    CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN ASM_MESON_TAC[]]);;
+    CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN ASM_SMT_TAC[]]);;
 
 let merge_eqs_model2 = prove
  (`CPstate_models cs2 (st:(A,C,FFI)wl_state) ==>
@@ -497,9 +497,9 @@ let merge_eqs_model2 = prove
   REWRITE_TAC[CPstate_models_def; merge_eqs_def; WPROOF2AUX_cs_acc;
               WPROOF2AUX_lookup_inter_eq_SOME] THEN
   STRIP_TAC THEN CONJ_TAC THEN REPEAT GEN_TAC THEN REPEAT STRIP_TAC THENL
-   [ASM_MESON_TAC[];
+   [ASM_SMT_TAC[];
     FIRST_X_ASSUM(MP_TAC o MATCH_MP WPROOF2AUX_ALOOKUP_FILTER) THEN
-    CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN ASM_MESON_TAC[]]);;
+    CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN ASM_SMT_TAC[]]);;
 
 let set_eq_store_to_eq = prove
  (`copy_state_store_to_eq (set_eq cs t s) = copy_state_store_to_eq cs`,
@@ -579,7 +579,7 @@ let lookup_store_eq_set_eqD = prove
    (~(r = t) ==> lookup_store_eq cs v = SOME r)`,
   REPEAT DISCH_TAC THEN
   SUBGOAL_THEN `~(lookup_store_eq cs v = SOME t)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[WPROOF2AUX_lookup_store_eq_unclassified]; ALL_TAC] THEN
+   [ASM_SMT_TAC[WPROOF2AUX_lookup_store_eq_unclassified]; ALL_TAC] THEN
   ASM_CASES_TAC `both_alloc_vars (t,s)` THENL
    [ALL_TAC;
     FIRST_X_ASSUM(MP_TAC o check (fun th -> is_eq(concl th) && rand(concl th) = `SOME (r:num)`)) THEN
@@ -677,11 +677,11 @@ let copy_prop_move_model_aux = prove
       RULE_ASSUM_TAC(REWRITE_RULE[DE_MORGAN_THM]) THEN
       USE_THEN "U" (fun u -> ASSUME_TAC(MP (SPEC `y:num` u) (CONJUNCT1 (ASSUME
         `~(y = t) /\ ~(lookup_eq cs1 y = lookup_eq cs1 s)`)))) THEN
-      ASM_MESON_TAC[];
+      ASM_SMT_TAC[];
       RULE_ASSUM_TAC(REWRITE_RULE[DE_MORGAN_THM]) THEN
       USE_THEN "U" (fun u -> ASSUME_TAC(MP (SPEC `x:num` u) (CONJUNCT1 (ASSUME
         `~(x = t) /\ ~(lookup_eq cs1 x = lookup_eq cs1 s)`)))) THEN
-      ASM_MESON_TAC[];
+      ASM_SMT_TAC[];
       RULE_ASSUM_TAC(REWRITE_RULE[DE_MORGAN_THM]) THEN
       ASM_REWRITE_TAC[] THEN USE_THEN "D1" MATCH_MP_TAC THEN ASM_REWRITE_TAC[]];
     REPEAT GEN_TAC THEN REWRITE_TAC[ASSUME `!z. lookup_eq (set_eq cs1 t s) z =
@@ -771,7 +771,7 @@ let MAP_get_var_eqD = prove
 
 let WPROOF2AUX_cp_FORALL_PAIR_EQ_IMP = prove
  (`!(t:A#B) (Q:A->B->bool). (!x y. t = (x,y) ==> Q x y) <=> Q (FST t) (SND t)`,
-  REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ] THEN SMT_TAC[]);;
 
 let WPROOF2AUX_cpm_CONS = prove
  (`!x y xs cs.
@@ -864,19 +864,19 @@ let copy_prop_move_inv = prove
 let copy_prop_inst_inv = prove
  (`CPstate_inv cs ==> copy_prop_inst (ins:(A)inst) cs = (prog', cs') ==> CPstate_inv cs'`,
   SUBGOAL_THEN `!(ins:(A)inst) cs. CPstate_inv cs ==> CPstate_inv (SND (copy_prop_inst ins cs))`
-    (fun th -> MESON_TAC[th; SND]) THEN
+    (fun th -> SMT_TAC[th; SND]) THEN
   MATCH_MP_TAC copy_prop_inst_ind THEN REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN
   REWRITE_TAC[copy_prop_inst_def; LET_DEF; LET_END_DEF] THEN
   CAKE_REWRITE_TAC[pair_CASE_def; FST; SND] THEN
   REPEAT COND_CASES_TAC THEN REWRITE_TAC[FST; SND] THEN
-  MESON_TAC[remove_eq_inv; remove_eqs_inv]);;
+  SMT_TAC[remove_eq_inv; remove_eqs_inv]);;
 
 let copy_prop_prog_inv = prove
  (`CPstate_inv cs /\ copy_prop_prog (prog:(A)wl_prog) cs = (prog', cs') ==>
    CPstate_inv cs'`,
   SUBGOAL_THEN `!(prog:(A)wl_prog) cs. CPstate_inv cs ==>
                   CPstate_inv (SND (copy_prop_prog prog cs))`
-    (fun th -> MESON_TAC[th; SND]) THEN
+    (fun th -> SMT_TAC[th; SND]) THEN
   MATCH_MP_TAC copy_prop_prog_ind THEN REPEAT CONJ_TAC THEN REPEAT STRIP_TAC THEN
   RULE_ASSUM_TAC(REWRITE_RULE[WPROOF2AUX_cp_FORALL_PAIR_EQ_IMP]) THEN
   REWRITE_TAC[copy_prop_prog_def; LET_DEF; LET_END_DEF] THEN
@@ -885,7 +885,7 @@ let copy_prop_prog_inv = prove
   CAKE_REWRITE_TAC[pair_CASE_def; FST; SND] THEN
   ASM_SIMP_TAC[empty_eq_inv; remove_eq_inv; remove_eqs_inv; set_store_eq_inv] THEN
   TRY (MATCH_MP_TAC merge_eqs_inv THEN ASM_SIMP_TAC[] THEN NO_TAC) THEN
-  ASM_MESON_TAC[copy_prop_move_inv; copy_prop_inst_inv; PAIR]);;
+  ASM_SMT_TAC[copy_prop_move_inv; copy_prop_inst_inv; PAIR]);;
 
 let empty_eq_model = prove
  (`CPstate_models empty_eq (st:(A,C,FFI)wl_state)`,
@@ -900,7 +900,7 @@ let WPROOF2AUX_get_vars_CONS = prove
   STRIP_TAC THEN ASM_REWRITE_TAC[option_DISTINCT; option_INJ] THEN CAKE_REWRITE_TAC[option_DISTINCT] THEN
   MP_TAC(ISPEC `wl_get_vars vs (st:(A,C,FFI)wl_state)` (nchotomy_of_type `:(((A)word_loc)list)option`)) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[option_DISTINCT; option_INJ] THEN CAKE_REWRITE_TAC[option_DISTINCT; option_INJ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let copy_prop_move_model = prove
  (`CPstate_inv cs ==>
@@ -962,7 +962,7 @@ let copy_prop_move_model = prove
 let EVERY_NOT_MEM_D = prove
  (`ALL (\t. ~MEM t ss) (tt:A list) ==> set_of_list tt INTER set_of_list ss = {}`,
   REWRITE_TAC[GSYM ALL_MEM; EXTENSION; IN_INTER; IN_SET_OF_LIST; NOT_IN_EMPTY] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let copy_prop_move_correct = prove
  (`CPstate_inv cs /\
@@ -1113,7 +1113,7 @@ let remove_eq_model_unset_var = prove
   REWRITE_TAC[CPstate_models_def; CPstate_inv_def; wl_unset_var_def;
               wl_state_INFO.ri_accfupds; K_THM; lookup_delete] THEN
   REPEAT STRIP_TAC THEN REPEAT COND_CASES_TAC THEN
-  ASM_MESON_TAC[option_DISTINCT]);;
+  ASM_SMT_TAC[option_DISTINCT]);;
 
 let CPstate_modelsD_copy_prop_share = prove
  (`CPstate_inv cs ==>
@@ -1134,7 +1134,7 @@ let lookup_store_eq_SOME = prove
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[option_DISTINCT] THEN
   MP_TAC(ISPEC `lookup a (copy_state_from_eq cs)` (nchotomy_of_type `:(num)option`)) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[option_DISTINCT; option_INJ] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let lookup_remove_eq = prove
  (`lookup n (copy_state_to_eq (remove_eq cs n)) = NONE`,
@@ -1166,7 +1166,7 @@ let WPROOF2AUX_set_store_eq_cases = prove
   MP_TAC(ISPEC `lookup y (copy_state_to_eq cs)` (nchotomy_of_type `:(num)option`)) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
   COND_CASES_TAC THEN CAKE_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[nchotomy_of_type `:(num)option`]);;
+  ASM_SMT_TAC[nchotomy_of_type `:(num)option`]);;
 
 let WPROOF2AUX_lookup_eq_store_fupd = prove
  (`!f cs y. lookup_eq (copy_state_store_to_eq_fupd f cs) y = lookup_eq cs y`,
@@ -1184,7 +1184,7 @@ let WPROOF2AUX_lookup_eq_fresh = prove
   MP_TAC(ISPEC `lookup y (copy_state_to_eq cs)` (nchotomy_of_type `:(num)option`)) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
   SUBGOAL_THEN `~(a = copy_state_next cs)` (fun th -> REWRITE_TAC[th]) THEN
-  ASM_MESON_TAC[WPROOF2AUX_inv_class; LT_REFL]);;
+  ASM_SMT_TAC[WPROOF2AUX_inv_class; LT_REFL]);;
 
 let lookup_eq_set_store_eq = prove
  (`CPstate_inv cs /\ is_alloc_var x ==>
@@ -1219,7 +1219,7 @@ let lookup_store_eq_set_store_eq_1 = prove
   CAKE_REWRITE_TAC[option_INJ] THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[option_INJ] THEN
   DISCH_THEN(SUBST1_TAC o SYM) THEN REWRITE_TAC[] THEN
   SUBGOAL_THEN `lookup r (copy_state_to_eq cs) = SOME c` ASSUME_TAC THENL
-   [ASM_MESON_TAC[WPROOF2AUX_inv_rep]; ALL_TAC] THEN
+   [ASM_SMT_TAC[WPROOF2AUX_inv_rep]; ALL_TAC] THEN
   ASM_REWRITE_TAC[lookup_eq_def] THEN CAKE_REWRITE_TAC[] THEN
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[]);;
 
@@ -1229,7 +1229,7 @@ let lookup_store_eq_set_store_eq_2 = prove
    lookup_store_eq cs t = SOME y`,
   STRIP_TAC THEN
   SUBGOAL_THEN `~(t:store_name = s)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   UNDISCH_TAC `lookup_store_eq (set_store_eq cs s x) t = SOME y` THEN
   MP_TAC(SPECL [`cs:copy_state`; `s:store_name`; `x:num`] WPROOF2AUX_set_store_eq_cases) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
@@ -1343,13 +1343,13 @@ let evaluate_Loop_body_cong_err = prove
       wl_evaluate (wl_Loop names c exit_names, s) = (res, s1) /\
       ~(res = SOME wl_Error) ==>
       wl_evaluate (wl_Loop names c' exit_names, s) = (res, s1)`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC num_WF THEN X_GEN_TAC `n:num` THEN DISCH_TAC THEN
   MAP_EVERY X_GEN_TAC [`s:(A,C,FFI)wl_state`; `res:((A)wl_result)option`;
                        `s1:(A,C,FFI)wl_state`] THEN
   DISCH_TAC THEN ONCE_REWRITE_TAC[WPROOF2AUX_cp_eval_clause "wl_Loop"] THEN
   CASES_ON `wl_cut_state (names,LN) (s:(A,C,FFI)wl_state)` THEN CAKE_REWRITE_TAC[] THEN
-  REWRITE_TAC[PAIR_EQ] THENL [MESON_TAC[]; ALL_TAC] THEN
+  REWRITE_TAC[PAIR_EQ] THENL [SMT_TAC[]; ALL_TAC] THEN
   MP_TAC(ISPEC `wl_evaluate (c:(A)wl_prog,a:(A,C,FFI)wl_state)` PAIR_SURJECTIVE) THEN
   DISCH_THEN(X_CHOOSE_THEN `r:((A)wl_result)option` (X_CHOOSE_THEN `t:(A,C,FFI)wl_state`
     ASSUME_TAC)) THEN
@@ -1360,7 +1360,7 @@ let evaluate_Loop_body_cong_err = prove
     SIMP[wl_cont_loop_def; wl_exit_loop_def; PAIR_EQ] THEN ASM_MESON_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `wl_evaluate (c':(A)wl_prog,a:(A,C,FFI)wl_state) = (r,t)` SUBST1_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   REWRITE_TAC[pair_CASE] THEN
   FIRST_X_ASSUM(MP_TAC o check (fun th -> is_eq (concl th) && is_cond (lhs (concl th)))) THEN
   COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
@@ -1569,7 +1569,7 @@ let WPROOF2AUX_cpc_Set = prove
     MATCH_ACCEPT_TAC WPROOF2AUX_cpc_Set_Var;
     MATCH_MP_TAC WPROOF2AUX_cpc_id THEN POP_ASSUM MP_TAC THEN
     CASES_ON `exp:(A)wl_exp` THEN REWRITE_TAC[copy_prop_prog_def] THEN
-    CAKE_REWRITE_TAC[] THEN MESON_TAC[]]);;
+    CAKE_REWRITE_TAC[] THEN SMT_TAC[]]);;
 
 let WPROOF2AUX_locals_fupd_id = prove
  (`!st:(A,C,FFI)wl_state. wl_state_locals_fupd (combin_K (wl_state_locals st)) st = st`,
@@ -1587,7 +1587,7 @@ let WPROOF2AUX_cpc_Get = prove
     MP_TAC(ISPEC `wl_get_store name (st:(A,C,FFI)wl_state)`
              (nchotomy_of_type `:((A)word_loc)option`)) THEN
     STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[PAIR_EQ; option_INJ] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     ALL_TAC] THEN
   FIRST_X_ASSUM(SUBST_ALL_TAC o check (fun th -> concl th = `err:((A)wl_result)option = NONE`)) THEN
   FIRST_X_ASSUM(SUBST_ALL_TAC o check (fun th -> is_eq(concl th) &&
@@ -1631,7 +1631,7 @@ let WPROOF2AUX_sh_mem_set_var_NONE = prove
   STRIP_TAC THEN ASM_REWRITE_TAC[sh_mem_set_var_def; PAIR_EQ; option_DISTINCT] THEN
   MP_TAC(ISPEC `a:(FFI)ffi_result` (nchotomy_of_type `:(FFI)ffi_result`)) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[sh_mem_set_var_def; PAIR_EQ; option_DISTINCT] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let WPROOF2AUX_sh_mem_store_NONE = prove
  (`(wl_sh_mem_store a w (st:(A,C,FFI)wl_state) = (NONE:((A)wl_result)option, st') ==>
@@ -1645,7 +1645,7 @@ let WPROOF2AUX_sh_mem_store_NONE = prove
   REWRITE_TAC[wl_sh_mem_store_def; wl_sh_mem_store_byte_def; wl_sh_mem_store16_def;
               wl_sh_mem_store32_def] THEN
   REPEAT CONJ_TAC THEN COND_CASES_TAC THEN REWRITE_TAC[PAIR_EQ; option_DISTINCT] THEN
-  EVERY_CASE_TAC THEN REWRITE_TAC[PAIR_EQ; option_DISTINCT] THEN MESON_TAC[]);;
+  EVERY_CASE_TAC THEN REWRITE_TAC[PAIR_EQ; option_DISTINCT] THEN SMT_TAC[]);;
 
 let WPROOF2AUX_share_inst_NONE = prove
  (`!op v ad (st:(A,C,FFI)wl_state) st'.
@@ -1654,9 +1654,9 @@ let WPROOF2AUX_share_inst_NONE = prove
      (?f. st' = wl_state_ffi_fupd f st)`,
   REPEAT GEN_TAC THEN CASES_ON `op:memop` THEN REWRITE_TAC[share_inst_def] THEN
   TRY(DISCH_THEN(MP_TAC o MATCH_MP WPROOF2AUX_sh_mem_set_var_NONE) THEN
-      MESON_TAC[] THEN NO_TAC) THEN
+      SMT_TAC[] THEN NO_TAC) THEN
   EVERY_CASE_TAC THEN REWRITE_TAC[PAIR_EQ; option_DISTINCT] THEN
-  FIRST (map (fun th -> DISCH_THEN(MP_TAC o MATCH_MP (GEN_ALL th)) THEN MESON_TAC[])
+  FIRST (map (fun th -> DISCH_THEN(MP_TAC o MATCH_MP (GEN_ALL th)) THEN SMT_TAC[])
              (CONJUNCTS WPROOF2AUX_sh_mem_store_NONE)));;
 
 let WPROOF2AUX_cpc_ShareInst = prove
@@ -1686,7 +1686,7 @@ let WPROOF2AUX_cpc_MustTerminate = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN WPROOF2AUX_cp_SUBST_TAC THEN
   UNDISCH_TAC `wl_evaluate (MustTerminate p1, st:(A,C,FFI)wl_state) = (err, st')` THEN
   REWRITE_TAC[wl_evaluate_def; LET_DEF; LET_END_DEF] THEN
-  COND_CASES_TAC THENL [REWRITE_TAC[PAIR_EQ] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+  COND_CASES_TAC THENL [REWRITE_TAC[PAIR_EQ] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   ABBREV_TAC `st1 = wl_state_clock_fupd (combin_K (MustTerminate_limit (:A)))
                       (wl_state_termdep_fupd (combin_K (wl_state_termdep st - 1))
                          (st:(A,C,FFI)wl_state))` THEN
@@ -1694,7 +1694,7 @@ let WPROOF2AUX_cpc_MustTerminate = prove
   DISCH_THEN(X_CHOOSE_THEN `r:((A)wl_result)option`
     (X_CHOOSE_THEN `t:(A,C,FFI)wl_state` ASSUME_TAC)) THEN
   ASM_REWRITE_TAC[pair_CASE] THEN
-  COND_CASES_TAC THENL [REWRITE_TAC[PAIR_EQ] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+  COND_CASES_TAC THENL [REWRITE_TAC[PAIR_EQ] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN
   FIRST_X_ASSUM(SUBST_ALL_TAC o check (fun th -> concl th = `r:((A)wl_result)option = err`)) THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`cs:copy_state`; `st1:(A,C,FFI)wl_state`;
@@ -1799,7 +1799,7 @@ let WPROOF2AUX_cpc_Loop = prove
     `FST (copy_prop_prog (c:(A)wl_prog) empty_eq)`;
     `SND (copy_prop_prog (c:(A)wl_prog) empty_eq)`;
     `res:((A)wl_result)option`; `s':(A,C,FFI)wl_state`] o check (is_forall o concl)) THEN
-  ASM_REWRITE_TAC[PAIR; empty_eq_inv; empty_eq_model] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[PAIR; empty_eq_inv; empty_eq_model] THEN SMT_TAC[]);;
 
 (* the WF induction hypothesis instantiated for the subprograms of the goal *)
 

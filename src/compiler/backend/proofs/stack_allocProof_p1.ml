@@ -83,10 +83,10 @@ let lookup_IMP_lookup_compile = prove
   REWRITE_TAC[lookup_fromAList; stack_alloc_compile_def; ALOOKUP_APPEND] THEN
   SUBGOAL_THEN `ALOOKUP (stack_alloc_stubs c:(num#(A)stack_prog)list) dest = NONE`
     SUBST1_TAC THENL
-   [REWRITE_TAC[stack_alloc_stubs_def; ALOOKUP_THM] THEN ASM_MESON_TAC[];
+   [REWRITE_TAC[stack_alloc_stubs_def; ALOOKUP_THM] THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   CAKE_REWRITE_TAC[] THEN REWRITE_TAC[prog_comp_lemma; ALOOKUP_MAP_2] THEN
-  ASM_REWRITE_TAC[ALOOKUP_toAList; OPTION_MAP_DEF; option_INJ] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[ALOOKUP_toAList; OPTION_MAP_DEF; option_INJ] THEN SMT_TAC[]);;
 
 (* HOL4 line 100 *)
 let map_bitmap_APPEND = prove
@@ -245,7 +245,7 @@ let stack_allocProof_word_and_one_eq_0_iff = prove
   GEN_TAC THEN REWRITE_TAC[WORD_EQ_BITS_ALT; BIT_WORD_AND; BIT_WORD_0; BIT_WORD_1] THEN
   EQ_TAC THENL
    [DISCH_THEN(MP_TAC o SPEC `0`) THEN REWRITE_TAC[DIMINDEX_GT_0];
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 (* HOL4 line 252 *)
 let split_num_forall_to_10 = prove
@@ -285,14 +285,14 @@ let is_fwd_ptr_iff = prove
  (`!w:(A)word_loc. is_fwd_ptr w <=> ?v. w = wl_Word v /\ word_and v (word 3) = word 0`,
   GEN_TAC THEN CASES_ON `w:(A)word_loc` THEN
   REWRITE_TAC[is_fwd_ptr_def; injectivity "word_loc"; distinctness "word_loc"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4 line 294 *)
 let isWord_thm = prove
  (`!w:(A)word_loc. isWord w <=> ?v. w = wl_Word v`,
   GEN_TAC THEN CASES_ON `w:(A)word_loc` THEN
   REWRITE_TAC[isWord_def; injectivity "word_loc"; distinctness "word_loc"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4 line 300 *)
 let lower_2w_eq = prove
@@ -327,7 +327,7 @@ let word_msb_IFF_lsr_EQ_0 = prove
     REWRITE_TAC[NOT_FORALL_THM; NOT_IMP] THEN STRIP_TAC THEN
     POP_ASSUM MP_TAC THEN ONCE_REWRITE_TAC[BIT_GUARD] THEN
     STRIP_TAC THEN SUBGOAL_THEN `i = 0` SUBST_ALL_TAC THENL
-     [ASM_ARITH_TAC; ASM_MESON_TAC[ADD_CLAUSES]]]);;
+     [ASM_ARITH_TAC; ASM_SMT_TAC[ADD_CLAUSES]]]);;
 
 (* HOL4 line 327 *)
 let map_bitmap_IMP_LENGTH = prove
@@ -339,7 +339,7 @@ let map_bitmap_IMP_LENGTH = prove
   POP_ASSUM MP_TAC THEN
   REWRITE_TAC[option_case_eq; pair_case_eq; option_DISTINCT; option_INJ; PAIR_EQ] THEN
   STRIP_TAC THEN RVEQ_TAC THEN REWRITE_TAC[LENGTH; SUC_INJ] THEN
-  FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[PAIR]);;
+  FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[PAIR]);;
 
 (* HOL4 line 337 *)
 let filter_bitmap_IMP_LENGTH = prove
@@ -348,10 +348,10 @@ let filter_bitmap_IMP_LENGTH = prove
   MATCH_MP_TAC filter_bitmap_ind THEN REWRITE_TAC[filter_bitmap_def] THEN
   REWRITE_TAC[option_DISTINCT; option_INJ; PAIR_EQ; LENGTH; ADD_CLAUSES] THEN
   REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[SUC_INJ] THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   POP_ASSUM MP_TAC THEN
   REWRITE_TAC[option_case_eq; pair_case_eq; option_DISTINCT; option_INJ; PAIR_EQ] THEN
-  STRIP_TAC THEN RVEQ_TAC THEN ASM_MESON_TAC[]);;
+  STRIP_TAC THEN RVEQ_TAC THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 347 *)
 let EL_LENGTH_ADD_LEMMA = prove
@@ -713,7 +713,7 @@ let stallocaux_apply_lemma (facts:thm list) (lemma:thm) (tm:term) : thm =
 
 let STALLOCAUX_ev_inst_tac ilemma =
   REPEAT GEN_TAC THEN DISCH_TAC THEN MATCH_MP_TAC STALLOCAUX_ev_inst THEN
-  MATCH_MP_TAC ilemma THEN ASM_MESON_TAC[];;
+  MATCH_MP_TAC ilemma THEN ASM_SMT_TAC[];;
 
 let STALLOCAUX_ev_move = prove
  (`!r1 r2 v (s:(A,C,FFI)stack_state).
@@ -1234,7 +1234,7 @@ let word_gc_move_loop_F = prove
       word_gc_move_loop k conf (pb:A word,i,pa,old,m,dm,F) = (i1,pa1,m1,c1) ==> ~c1`,
   INDUCT_TAC THEN ONCE_REWRITE_TAC[word_gc_move_loop_def] THEN
   REWRITE_TAC[NOT_SUC; SUC_SUB1; LET_DEF; LET_END_DEF] THEN REPEAT GEN_TAC THEN
-  REPEAT COND_CASES_TAC THEN REWRITE_TAC[PAIR_EQ] THEN TRY(MESON_TAC[]) THEN
+  REPEAT COND_CASES_TAC THEN REWRITE_TAC[PAIR_EQ] THEN TRY(SMT_TAC[]) THEN
   REPEAT PAIRARG_TAC THEN ASM_MESON_TAC[]);;
 
 (* HOL4 line 548 *)
@@ -1242,7 +1242,7 @@ let word_gc_move_loop_ok = prove
  (`!k conf pb i pa old m dm c i1 pa1 m1 c1.
      word_gc_move_loop k conf (pb:A word,i,pa,old,m,dm,c) = (i1,pa1,m1,c1) ==> c1 ==> c`,
   REPEAT GEN_TAC THEN ASM_CASES_TAC `c:bool` THEN ASM_REWRITE_TAC[] THEN
-  MESON_TAC[word_gc_move_loop_F]);;
+  SMT_TAC[word_gc_move_loop_F]);;
 
 (* HOL4 line 554 (the HOL4 val gc_lemma, line 519, is unfolded here) *)
 let gc_thm = prove
@@ -1403,7 +1403,7 @@ let word_gc_move_roots_bitmaps = prove
   STALLOCAUX_SPLIT_FN_TAC "word_gc_move_roots" ["ws1";"i3";"pa3";"m3";"c3"] THEN
   STALLOCAUX_SPLIT_FN_TAC "word_gc_move_roots" ["ws2";"i4";"pa4";"m4";"c4"] THEN
   SUBGOAL_THEN `LENGTH (ws1:((A)word_loc)list) = LENGTH (ts:((A)word_loc)list)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[word_gc_move_roots_IMP_LENGTH]; ALL_TAC] THEN
+   [ASM_SMT_TAC[word_gc_move_roots_IMP_LENGTH]; ALL_TAC] THEN
   SUBGOAL_THEN `filter_bitmap a (t:((A)word_loc)list) = SOME (ts,ws')` ASSUME_TAC THENL
    [ASM_REWRITE_TAC[]; ALL_TAC] THEN
   MP_TAC(ISPECL [`a:bool list`; `ws1:((A)word_loc)list`; `t:((A)word_loc)list`;
@@ -1534,7 +1534,7 @@ let STALLOCAUX_LIST_CASES_TAC (tm:term) (names:string list) : tactic = fun (asl,
   let disj = mk_disj(mk_eq(tm,nil), list_mk_exists([h;t], mk_eq(tm,mk_cons h t))) in
   let use th = ASSUME_TAC th THEN REWRITE_TAC[th] THEN CAKE_REWRITE_TAC[] in
   (SUBGOAL_THEN disj MP_TAC THENL
-   [MESON_TAC[list_CASES];
+   [SMT_TAC[list_CASES];
     DISCH_THEN(DISJ_CASES_THEN2 use (REPEAT_TCL CHOOSE_THEN use))]) g;;
 
 (* helpers for word_gc_move_bitmaps_unroll *)
@@ -1549,7 +1549,7 @@ let STALLOCAUX_bitmaps_next = prove
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP DROP_IMP_LESS_LENGTH) THEN
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP DROP_EQ_CONS_IMP_DROP_SUC) THEN
   SUBGOAL_THEN `1 <= val (w:A word)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[VAL_EQ_0; ARITH_RULE `1 <= n <=> ~(n = 0)`]; ALL_TAC] THEN
+   [ASM_SMT_TAC[VAL_EQ_0; ARITH_RULE `1 <= n <=> ~(n = 0)`]; ALL_TAC] THEN
   SUBGOAL_THEN `val (word_sub (w:A word) (word 1)) = val w - 1` ASSUME_TAC THENL
    [ASM_REWRITE_TAC[VAL_WORD_SUB_CASES; VAL_WORD_1]; ALL_TAC] THEN
   REPEAT CONJ_TAC THENL
@@ -1596,7 +1596,7 @@ let word_gc_move_bitmaps_unroll = prove
   REWRITE_TAC[read_bitmap_def] THEN CAKE_REWRITE_TAC[option_DISTINCT] THEN
   MP_TAC(ISPECL [`w:A word`; `bitmaps:(A word)list`; `y:A word`; `ys:(A word)list`]
            STALLOCAUX_bitmaps_next) THEN
-  (ANTS_TAC THENL [ASM_MESON_TAC[]; STRIP_TAC]) THEN
+  (ANTS_TAC THENL [ASM_SMT_TAC[]; STRIP_TAC]) THEN
   ASM_REWRITE_TAC[read_bitmap_def; word_gc_move_bitmap_def; LET_DEF; LET_END_DEF] THEN
   COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THENL
    [FIRST_ASSUM(fun th -> REWRITE_TAC[MATCH_MP get_bits_intro th]) THEN
@@ -1610,7 +1610,7 @@ let word_gc_move_bitmaps_unroll = prove
     STALLOCAUX_SPLIT_FN_TAC "word_gc_move_roots" ["wl2";"i4";"pa4";"m4";"c4"] THEN
     SUBGOAL_THEN `LENGTH (zs:((A)word_loc)list) = LENGTH (wl1:((A)word_loc)list)`
       ASSUME_TAC THENL
-     [ASM_MESON_TAC[word_gc_move_roots_IMP_LENGTH]; ALL_TAC] THEN
+     [ASM_SMT_TAC[word_gc_move_roots_IMP_LENGTH]; ALL_TAC] THEN
     MP_TAC(ISPECL [`get_bits (y:A word)`; `stack:((A)word_loc)list`; `zs:((A)word_loc)list`;
                    `rs:((A)word_loc)list`; `wl2:((A)word_loc)list`; `bs:bool list`;
                    `wl1:((A)word_loc)list`] map_bitmap_APPEND_APPEND) THEN
@@ -1620,7 +1620,7 @@ let word_gc_move_bitmaps_unroll = prove
     MP_TAC(ISPECL [`get_bits (y:A word)`; `stack:((A)word_loc)list`; `wl1:((A)word_loc)list`;
                    `zs:((A)word_loc)list`; `rs:((A)word_loc)list`; `t2:((A)word_loc)list`;
                    `t1:((A)word_loc)list`; `t3:((A)word_loc)list`] filter_bitmap_map_bitmap) THEN
-    (ANTS_TAC THENL [ASM_MESON_TAC[]; STRIP_TAC]) THEN RVEQ_TAC THEN
+    (ANTS_TAC THENL [ASM_SMT_TAC[]; STRIP_TAC]) THEN RVEQ_TAC THEN
     ASM_REWRITE_TAC[APPEND] THEN CAKE_REWRITE_TAC[] THEN ASM_REWRITE_TAC[] THEN
     CAKE_REWRITE_TAC[] THEN
     STALLOCAUX_OPT_CASES_TAC `map_bitmap bs (wl2:((A)word_loc)list) rs` ["u1";"u2";"u3"] THEN
@@ -1770,7 +1770,7 @@ let word_gc_move_code_thm = prove
 (* the clock witness, a function of a new witness: ?x. P x from ?y. P (f y) *)
 let STALLOCAUX_EX_FUN = prove
  (`!P (f:num->num). (?y. P (f y)) ==> (?x:num. P x)`,
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* the goal ?x. P x (x the clock): continue with ?v. P (f v), f = \v. t *)
 let STALLOCAUX_CLOCK_FN_TAC (f:term) : tactic = fun (asl,w as g) ->
@@ -2638,10 +2638,10 @@ let STALLOCAUX_word_gc_move_Word = prove
      word_gc_move conf (wl_Word g,i,pa,old,m,dm) = (w1,i1,pa1,m1,c1) ==>
      ?g1. w1 = wl_Word g1`,
   REPEAT GEN_TAC THEN REWRITE_TAC[word_gc_move_def; LET_DEF; LET_END_DEF] THEN
-  COND_CASES_TAC THEN REWRITE_TAC[PAIR_EQ] THENL [MESON_TAC[]; ALL_TAC] THEN
-  COND_CASES_TAC THEN REWRITE_TAC[PAIR_EQ] THENL [MESON_TAC[]; ALL_TAC] THEN
+  COND_CASES_TAC THEN REWRITE_TAC[PAIR_EQ] THENL [SMT_TAC[]; ALL_TAC] THEN
+  COND_CASES_TAC THEN REWRITE_TAC[PAIR_EQ] THENL [SMT_TAC[]; ALL_TAC] THEN
   STALLOCAUX_SPLIT_FN_TAC "memcpy" ["pa2";"m2";"c2"] THEN
-  REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[]);;
 
 (* for a store key k with isWord (FAPPLY store k): choose the word (named), *)
 (* add FLOOKUP store k = SOME (wl_Word x) (k IN FDOM store is an assumption) *)
@@ -2730,14 +2730,14 @@ let alloc_correct_lemma_Simple = prove
                      DISCH_THEN SUBST1_TAC]) THEN
     CONV_TAC (stallocaux_norm [])) THEN
   (COND_CASES_TAC THENL
-     [CAKE_REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+     [CAKE_REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN ASM_SMT_TAC[]; ALL_TAC] THEN
     REWRITE_TAC[LET_DEF; LET_END_DEF] THEN CAKE_REWRITE_TAC[] THEN
     STALLOCAUX_SPLIT_FN_TAC "word_gc_move" ["w1";"i1";"pa1";"m1";"c1"] THEN
     STALLOCAUX_SPLIT_FN_TAC "word_gc_move_roots_bitmaps" ["stk2";"i2";"pa2";"m2";"c2"] THEN
     STALLOCAUX_SPLIT_FN_TAC "word_gc_move_loop" ["i3";"pa3";"m3";"c3"]) THEN
   (REWRITE_TAC[FAPPLY_FUPDATE_THM; distinctness "store_name"] THEN
     COND_CASES_TAC THENL
-     [ALL_TAC; CAKE_REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN ASM_MESON_TAC[]] THEN
+     [ALL_TAC; CAKE_REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN ASM_SMT_TAC[]] THEN
     FIRST_X_ASSUM(CONJUNCTS_THEN2 MP_TAC ASSUME_TAC) THEN
     REWRITE_TAC[word_gc_fun_assum_def; FDOM_FUPDATE; INSERT_SUBSET; IN_INSERT;
                 FAPPLY_FUPDATE_THM; distinctness "store_name"] THEN

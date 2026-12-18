@@ -59,7 +59,7 @@ let _ = translate balanced_map_glue_def;;
 let SetProg_glue_side_thm = prove
  (`!(m:(K,V)balanced_map) n. SetProg_glue_side m n`,
   REWRITE_TAC[tr_fetch "glue_side_def"] THEN
-  MESON_TAC[SetProg_deleteFindmin_side_thm; SetProg_deleteFindmax_side_thm;
+  SMT_TAC[SetProg_deleteFindmin_side_thm; SetProg_deleteFindmax_side_thm;
             distinctness "balanced_map"]);;
 let _ = update_precondition SetProg_glue_side_thm;;
 

@@ -99,7 +99,7 @@ let GC1AUX_heap_length_CONS = prove
 
 let heap_lookup_MEM = prove
  (`!heap n (x:(A,B)heap_element). heap_lookup n heap = SOME x ==> MEM x heap`,
-  LIST_INDUCT_TAC THEN RW[heap_lookup_def; MEM] THEN ASM_MESON_TAC[]);;
+  LIST_INDUCT_TAC THEN RW[heap_lookup_def; MEM] THEN ASM_SMT_TAC[]);;
 
 let MEM_IMP_heap_lookup = prove
  (`!xs (x:(A,B)heap_element). MEM x xs ==> ?j. heap_lookup j xs = SOME x`,
@@ -237,10 +237,10 @@ let gc_shared_gc_forward_ptr_ok = prove
   LIST_INDUCT_TAC THEN REWRITE_TAC[gc_forward_ptr_def; PAIR_EQ] THEN
   REPEAT GEN_TAC THEN REPEAT COND_CASES_TAC THEN
   REWRITE_TAC[PAIR_EQ; pair_case_eq] THENL
-   [MESON_TAC[];
+   [SMT_TAC[];
     REWRITE_TAC[LEFT_IMP_EXISTS_THM] THEN
     X_GEN_TAC `ys:((A,B)heap_element)list` THEN X_GEN_TAC `y:bool` THEN
-    BOOL_CASES_TAC `y:bool` THEN REWRITE_TAC[] THEN ASM_MESON_TAC[]]);;
+    BOOL_CASES_TAC `y:bool` THEN REWRITE_TAC[] THEN ASM_SMT_TAC[]]);;
 
 let gc_forward_ptr_thm = prove
  (`!ha (ys:(A heap_address)list) l (d:B) hb a (u:A) c.
@@ -281,12 +281,12 @@ let gc_shared_ADDR_MAP_EQ = prove
      (!p (d:A). MEM (Pointer p d) xs ==> f p = g p)
      ==> ADDR_MAP f xs = ADDR_MAP g xs`,
   LIST_INDUCT_TAC THEN TRY (CASES_ON `h:A heap_address`) THEN
-  RW[ADDR_MAP_def; MEM] THEN ASM_MESON_TAC[]);;
+  RW[ADDR_MAP_def; MEM] THEN ASM_SMT_TAC[]);;
 
 let ADDR_MAP_LENGTH = prove
  (`!xs (f:num->num). LENGTH xs = LENGTH (ADDR_MAP f xs:(A heap_address)list)`,
   LIST_INDUCT_TAC THEN TRY (CASES_ON `h:A heap_address`) THEN
-  REWRITE_TAC[ADDR_MAP_def; LENGTH; SUC_INJ] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[ADDR_MAP_def; LENGTH; SUC_INJ] THEN ASM_SMT_TAC[]);;
 
 let ADDR_MAP_APPEND = prove
  (`!h1 h2 (f:num->num).
@@ -357,7 +357,7 @@ let GC1AUX_NOT_IN_heap_map = prove
 let NOT_IN_heap_map = prove
  (`!ha (ys:(A heap_address)list) l (d:B) hb.
      ~(heap_length ha IN FDOM (heap_map 0 (APPEND ha (CONS (DataElement ys l d) hb))))`,
-  MESON_TAC[GC1AUX_NOT_IN_heap_map; ADD_CLAUSES]);;
+  SMT_TAC[GC1AUX_NOT_IN_heap_map; ADD_CLAUSES]);;
 
 let gc_shared_isSomeDataOrForward_lemma = prove
  (`!ha ptr (ys:(A heap_address)list) l (d:B) hb a (u:A).
@@ -407,7 +407,7 @@ let gc_shared_heaps_similar_lemma = prove
   ASM_REWRITE_TAC[] THEN
   MAP_EVERY EXISTS_TAC
     [`DataElement ys l d:(A,B)heap_element`; `t':((A,B)heap_element)list`] THEN
-  ASM_REWRITE_TAC[el_length_def; isDataElement_def] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[el_length_def; isDataElement_def] THEN SMT_TAC[]);;
 
 let heap_lookup_PREFIX = prove
  (`!xs (x:(A,B)heap_element) ys.
@@ -422,7 +422,7 @@ let gc_shared_heap_lookup_EXTEND = prove
      heap_lookup n xs = SOME x ==> heap_lookup n (APPEND xs ys) = SOME x`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[heap_lookup_def; APPEND; option_DISTINCT] THEN
   REPEAT GEN_TAC THEN REPEAT COND_CASES_TAC THEN
-  REWRITE_TAC[option_DISTINCT] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[option_DISTINCT] THEN ASM_SMT_TAC[]);;
 
 let heap_map_APPEND = prove
  (`!xs n ys:((A,B)heap_element)list.
@@ -444,7 +444,7 @@ let GC1AUX_FDOM_heap_map = prove
 
 let FDOM_heap_map = prove
  (`!xs. ~(heap_length xs IN FDOM (heap_map 0 (xs:((A,B)heap_element)list)))`,
-  MESON_TAC[GC1AUX_FDOM_heap_map; ADD_CLAUSES]);;
+  SMT_TAC[GC1AUX_FDOM_heap_map; ADD_CLAUSES]);;
 
 let gc_shared_heap_addresses_APPEND = prove
  (`!xs ys:((A,B)heap_element)list n.
@@ -489,10 +489,10 @@ let heap_similar_Data_IMP_DataOrForward = prove
     FS[isForwardPointer_def; isSomeDataOrForward_def; isSomeForwardPointer_def;
        isSomeDataElement_def];
     SUBGOAL_THEN `el_length (a0:(A,B)heap_element) = el_length (h:(A,B)heap_element)`
-      SUBST1_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+      SUBST1_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     POP_ASSUM MP_TAC THEN COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT] THEN
     DISCH_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
-    ASM_REWRITE_TAC[isSomeDataElement_def] THEN ASM_MESON_TAC[]]);;
+    ASM_REWRITE_TAC[isSomeDataElement_def] THEN ASM_SMT_TAC[]]);;
 
 let FILTER_LEMMA = prove
  (`!heap:((A,B)heap_element)list.
@@ -514,7 +514,7 @@ let heap_map_EMPTY = prove
   LIST_INDUCT_TAC THEN TRY (CASES_ON `h:(A,B)heap_element`) THEN
   REWRITE_TAC[heap_map_def; FILTER; isForwardPointer_def; FDOM_FEMPTY;
               NOT_CONS_NIL] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let MEM_ADDR_MAP = prove
  (`!xs (f:num->num) ptr (u:A).
@@ -522,7 +522,7 @@ let MEM_ADDR_MAP = prove
   LIST_INDUCT_TAC THEN TRY (CASES_ON `h:A heap_address`) THEN
   REWRITE_TAC[ADDR_MAP_def; MEM; injectivity "heap_address";
               distinctness "heap_address"] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let gc_shared_heap_length_heap_expand = prove
  (`!n. heap_length (heap_expand n:((A,B)heap_element)list) = n`,
@@ -535,14 +535,14 @@ let EVERY_isDataElement_IMP_LEMMA = prove
  (`!heap2:((A,B)heap_element)list.
      ALL isDataElement heap2 ==> FILTER isForwardPointer heap2 = []`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[ALL; FILTER; isDataElement_def] THEN
-  STRIP_TAC THEN ASM_REWRITE_TAC[isForwardPointer_def] THEN ASM_MESON_TAC[]);;
+  STRIP_TAC THEN ASM_REWRITE_TAC[isForwardPointer_def] THEN ASM_SMT_TAC[]);;
 
 let isSome_heap_looukp_IMP_APPEND = prove
  (`!xs ptr ys:((A,B)heap_element)list.
      isSomeDataElement (heap_lookup ptr xs)
      ==> isSomeDataElement (heap_lookup ptr (APPEND xs ys))`,
   REWRITE_TAC[isSomeDataElement_def] THEN
-  MESON_TAC[gc_shared_heap_lookup_EXTEND]);;
+  SMT_TAC[gc_shared_heap_lookup_EXTEND]);;
 
 let heap_split_APPEND_if = prove
  (CASE_TERM `!h1 n h2:((A,B)heap_element)list.
@@ -727,7 +727,7 @@ let GC1AUX_heap_length_heap_filter_eq = prove
     IMP_RES_TAC heap_lookup_IMP_heap_filter THEN
     ASM_REWRITE_TAC[GC1AUX_heap_length_CONS; heap_length_NIL; el_length_def];
     FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SIMP_TAC[FINITE_DELETE] THEN
-    ASM_MESON_TAC[IN_INSERT]]);;
+    ASM_SMT_TAC[IN_INSERT]]);;
 
 let heap_length_heap_filter_eq = prove
  (`!s t (f:num->num) (heap:((A,B)heap_element)list) (heap2:((C,B)heap_element)list).
@@ -758,7 +758,7 @@ let heap_length_heap_filter = prove
  (`!heap:((A,B)heap_element)list.
      heap_length (heap_filter (heap_addresses 0 heap) heap) = heap_length heap`,
   REWRITE_TAC[heap_filter_def] THEN
-  MESON_TAC[heap_length_heap_filter_aux; UNION_EMPTY]);;
+  SMT_TAC[heap_length_heap_filter_aux; UNION_EMPTY]);;
 
 let heap_filter_aux_APPEND = prove
  (`!xs ys:((A,B)heap_element)list n s.

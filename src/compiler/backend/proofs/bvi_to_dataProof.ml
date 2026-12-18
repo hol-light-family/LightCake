@@ -270,7 +270,7 @@ let bvi_to_dataProof_v_to_bytes_eq = prove
   ASM_REWRITE_TAC[OPTION_MAP_DEF; option_DISTINCT; option_INJ] THEN
   REWRITE_TAC[GSYM data_to_bvi_number_eq; MAP_o] THEN
   GEN_REWRITE_TAC LAND_CONV [EQ_SYM_EQ] THEN
-  REWRITE_TAC[GSYM MAP_o; MAP_data_to_bvi_Number] THEN MESON_TAC[]);;
+  REWRITE_TAC[GSYM MAP_o; MAP_data_to_bvi_Number] THEN SMT_TAC[]);;
 let _ = cake_add_simps [bvi_to_dataProof_v_to_bytes_eq];;
 
 (* HOL4 line 246 *)
@@ -282,7 +282,7 @@ let bvi_to_dataProof_v_to_words_eq = prove
   ASM_REWRITE_TAC[OPTION_MAP_DEF; option_DISTINCT; option_INJ] THEN
   REWRITE_TAC[GSYM data_to_bvi_word_eq] THEN
   GEN_REWRITE_TAC LAND_CONV [EQ_SYM_EQ] THEN
-  REWRITE_TAC[MAP_data_to_bvi_Word64] THEN MESON_TAC[]);;
+  REWRITE_TAC[MAP_data_to_bvi_Word64] THEN SMT_TAC[]);;
 let _ = cake_add_simps [bvi_to_dataProof_v_to_words_eq];;
 
 (* HOL4 line 256 (HOL4's unused binder b of both conjuncts is left out) *)
@@ -330,7 +330,7 @@ let var_corr_inter = prove
  (`!t p vs z. var_corr z vs (sptree_inter (p:A spt) (t:B spt)) ==> var_corr z vs p`,
   REPEAT GEN_TAC THEN REWRITE_TAC[var_corr_def] THEN
   MATCH_MP_TAC MONO_ALL2 THEN
-  REWRITE_TAC[data_get_var_def; lookup_inter_alt] THEN MESON_TAC[option_DISTINCT]);;
+  REWRITE_TAC[data_get_var_def; lookup_inter_alt] THEN SMT_TAC[option_DISTINCT]);;
 
 (* HOL4 line 302 *)
 let get_vars_mk_wf = prove
@@ -347,7 +347,7 @@ let get_vars_inter = prove
   MATCH_MP_TAC EVERY_get_vars THEN REWRITE_TAC[GSYM ALL_MEM] THEN
   X_GEN_TAC `x:num` THEN DISCH_TAC THEN
   SUBGOAL_THEN `x IN domain (sptree_inter (p:A spt) (t:B spt))` MP_TAC THENL
-   [ASM_MESON_TAC[data_get_vars_IMP_domain]; ALL_TAC] THEN
+   [ASM_SMT_TAC[data_get_vars_IMP_domain]; ALL_TAC] THEN
   REWRITE_TAC[domain_inter; IN_INTER; lookup_inter_alt] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[]);;
 
@@ -373,7 +373,7 @@ let data_to_bvi_v_eq = prove
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN CASES_ON `v:data_v` THEN
   REWRITE_TAC[data_to_bvi_v_def; injectivity "bvl_v"; distinctness "bvl_v";
               injectivity "data_v"; distinctness "data_v"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 let _ = cake_add_simps [data_to_bvi_v_eq];;
 
 (* HOL4 line 351: data_to_bvi_v_eq with each left side turned around       *)
@@ -388,7 +388,7 @@ let data_to_bvi_v_eq' = prove
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN CASES_ON `v:data_v` THEN
   REWRITE_TAC[data_to_bvi_v_def; injectivity "bvl_v"; distinctness "bvl_v";
               injectivity "data_v"; distinctness "data_v"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 let _ = cake_add_simps [data_to_bvi_v_eq'];;
 
 (* HOL4 line 355: the conjuncts of data_to_bvi_v_eq, saved under the names *)
@@ -428,7 +428,7 @@ let data_to_bvi_ref_eq = prove
                    rs = MAP data_to_bvi_v rs')`,
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN CASES_ON `v:(data_v)bvl_ref` THEN
   REWRITE_TAC[data_to_bvi_ref_def; injectivity "bvl_ref"; distinctness "bvl_ref"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 let _ = cake_add_simps [data_to_bvi_ref_eq];;
 
 (* HOL4 line 377: data_to_bvi_ref_eq with each left side turned around *)
@@ -445,7 +445,7 @@ let data_to_bvi_ref_eq' = prove
                    rs = MAP data_to_bvi_v rs')`,
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN CASES_ON `v:(data_v)bvl_ref` THEN
   REWRITE_TAC[data_to_bvi_ref_def; injectivity "bvl_ref"; distinctness "bvl_ref"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 let _ = cake_add_simps [data_to_bvi_ref_eq'];;
 
 (* HOL4 line 381: the conjuncts of data_to_bvi_ref_eq, saved under the     *)
@@ -482,7 +482,7 @@ let data_to_bvi_result_eq = prove
   STRUCT_CASES_TAC(ISPEC `a:(data_v)error_result` (cases "error_result")) THEN
   REWRITE_TAC[data_to_bvi_result_def; injectivity "result"; distinctness "result";
               injectivity "error_result"; distinctness "error_result"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 let _ = cake_add_simps [data_to_bvi_result_eq];;
 
 (* HOL4 line 397 *)
@@ -517,12 +517,12 @@ let data_to_bvi_do_eq = prove
     REWRITE_TAC[bvl_isClos_def; data_isClos_def; MAP_EQ_NIL; LENGTH_MAP] THEN
     RULE_ASSUM_TAC(REWRITE_RULE[data_isClos_def]) THEN
     COND_CASES_TAC THEN REWRITE_TAC[] THEN COND_CASES_TAC THEN REWRITE_TAC[] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     (* CONS *)
     ASM_SIMP_TAC[] THEN
     MP_TAC(ISPEC `data_do_eq (refs:((data_v)bvl_ref)spt) v1 v2` (cases "eq_result")) THEN
     STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
-    COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]]);;
+    COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]]);;
 
 (* HOL4 line 429 *)
 let data_to_bvi_v_list_to_v_APPEND = prove
@@ -561,7 +561,7 @@ let refs_rel_LEAST_eq = prove
     (fun th -> REWRITE_TAC[th]) THEN
   GEN_TAC THEN ASM_REWRITE_TAC[FDOM_FLOOKUP; domain_lookup; lookup_map] THEN
   CASES_ON `lookup x (s2:((data_v)bvl_ref)spt)` THEN
-  REWRITE_TAC[OPTION_MAP_DEF; option_DISTINCT; option_INJ] THEN MESON_TAC[]);;
+  REWRITE_TAC[OPTION_MAP_DEF; option_DISTINCT; option_INJ] THEN SMT_TAC[]);;
 
 (* local helper for do_build_thm: one part *)
 let DATAPAUX_B2D_do_part = prove
@@ -605,7 +605,7 @@ let do_build_thm = prove
    [REWRITE_TAC[bvl_do_build_def; data_do_build_def; PAIR_EQ] THEN STRIP_TAC THEN
     MAP_EVERY EXISTS_TAC [`(m2:num->data_v) (k - 1)`; `t:((data_v)bvl_ref)spt`;
                           `ts:num option`] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     ALL_TAC] THEN
   STRIP_TAC THEN
   MP_TAC(ISPECL [`h:const_part`; `m1:num->bvl_v`; `m2:num->data_v`;
@@ -677,7 +677,7 @@ let data_to_bvi_finalise_cons = prove
                         (lookup n (delete ptr (refs:((data_v)bvl_ref)spt)))`
       ASSUME_TAC THENL
      [GEN_TAC THEN ASM_REWRITE_TAC[DOMSUB_FLOOKUP_THM; lookup_delete] THEN
-      REPEAT COND_CASES_TAC THEN ASM_REWRITE_TAC[OPTION_MAP_DEF] THEN ASM_MESON_TAC[];
+      REPEAT COND_CASES_TAC THEN ASM_REWRITE_TAC[OPTION_MAP_DEF] THEN ASM_SMT_TAC[];
       ALL_TAC] THEN
     MP_TAC(ISPEC `bvi_finalise_cons (data_to_bvi_v a3)
                     ((brefs:(num,(bvl_v)bvl_ref)fmap) \\ ptr)` (cases "option")) THEN
@@ -701,7 +701,7 @@ let data_to_bvi_finalise_cons = prove
     REWRITE_TAC[data_to_bvi_v_def; MAP_APPEND; MAP] THEN ASM_REWRITE_TAC[] THEN
     GEN_TAC THEN REWRITE_TAC[FLOOKUP_UPDATE; lookup_insert] THEN
     REPEAT COND_CASES_TAC THEN ASM_REWRITE_TAC[OPTION_MAP_DEF; data_to_bvi_ref_def] THEN
-    ASM_MESON_TAC[] in
+    ASM_SMT_TAC[] in
   MATCH_MP_TAC data_finalise_cons_ind THEN REPEAT CONJ_TAC THENL
    [REPEAT GEN_TAC THEN DISCH_THEN(LABEL_TAC "ih") THEN REPEAT GEN_TAC THEN
     DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC MP_TAC) THEN REWRITE_TAC[data_to_bvi_v_def] THEN
@@ -751,7 +751,7 @@ let DATAPAUX_B2D_int_app = prove
               data_to_bvi_v_Boolv] THEN
   TRY COND_CASES_TAC THEN
   REWRITE_TAC[OPTION_MAP_DEF; data_to_bvi_v_def; data_to_bvi_v_Boolv] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let DATAPAUX_B2D_word_app = prove
  (`!op vs. ~(op = WordTest W8 (Compare Gt)) /\ ~(op = WordTest W8 (Compare Geq))
@@ -841,7 +841,7 @@ let DATAPAUX_B2D_STEP_TAC =
 let DATAPAUX_LOOKUP_MESON_TAC : tactic =
   let has c tm = can (find_term (fun t -> is_const t && fst(dest_const t) = c)) tm in
   (fun (asl,w as gl) ->
-     MESON_TAC(option_CASES :: option_DISTINCT ::
+     SMT_TAC(option_CASES :: option_DISTINCT ::
                filter (fun th -> has "lookup" (concl th) && not (has "bvi_evaluate" (concl th)))
                       (map snd asl)) gl) ORELSE
   ASM_MESON_TAC[option_CASES; option_DISTINCT];;
@@ -866,7 +866,7 @@ let DATAPAUX_FAST_MESON_TAC thl : tactic =
   REPEAT CONJ_TAC THEN
   FIRST [REPEAT disch_imp THEN mp_sat;
          FIRST_X_ASSUM(fun th -> if is_imp (concl th) && is_disj (lhand (concl th))
-                                 then MP_TAC th THEN MESON_TAC[] else NO_TAC);
+                                 then MP_TAC th THEN SMT_TAC[] else NO_TAC);
          ASM_MESON_TAC thl];;
 
 (* the theorem CASE x (\a. e) .. (\b c. e) = e of a case constant (all arms the *)
@@ -921,21 +921,21 @@ let DATAPAUX_B2D_PRE_TAC =
   REWRITE_TAC[distinctness "clos_op"; injectivity "clos_op"; distinctness "int_op";
               distinctness "block_op"; distinctness "glob_op"; distinctness "mem_op";
               distinctness "thunk_op"; injectivity "mem_op";
-              MESON[] `(!b:bool. ~(c = b)) <=> F`] THEN
+              SMT[] `(!b:bool. ~(c = b)) <=> F`] THEN
   REPEAT GEN_TAC THEN REWRITE_TAC[IMP_CONJ] THEN
   REPEAT (DISCH_THEN(fun th -> if is_neg (concl th) then ASSUME_TAC th else failwith "")) THEN
   DISCH_THEN(STRIP_ASSUME_TAC o REWRITE_RULE[bvi_to_dataProof_state_rel_def; lookup_map]) THEN
   SUBGOAL_THEN `domain (bvi_state_code (r:(C,FFI)bvi_state)) =
                 domain (data_state_code (t:(C,FFI)data_state))` ASSUME_TAC THENL
-   [ASM_MESON_TAC[bvi_to_dataProof_code_rel_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[bvi_to_dataProof_code_rel_def]; ALL_TAC] THEN
   SUBGOAL_THEN `!v1 v2. bvl_do_eq (bvi_state_refs (r:(C,FFI)bvi_state))
                           (data_to_bvi_v v1) (data_to_bvi_v v2) =
                         data_do_eq (data_state_refs (t:(C,FFI)data_state)) v1 v2`
-    ASSUME_TAC THENL [ASM_MESON_TAC[DATAPAUX_B2D_do_eq_rw]; ALL_TAC] THEN
+    ASSUME_TAC THENL [ASM_SMT_TAC[DATAPAUX_B2D_do_eq_rw]; ALL_TAC] THEN
   SUBGOAL_THEN `!m v. bvl_bad_thunk_update m (data_to_bvi_v v)
                         (bvi_state_refs (r:(C,FFI)bvi_state)) <=>
                       data_bad_thunk_update m v (data_state_refs (t:(C,FFI)data_state))`
-    ASSUME_TAC THENL [ASM_MESON_TAC[DATAPAUX_B2D_bad_thunk]; ALL_TAC] THEN
+    ASSUME_TAC THENL [ASM_SMT_TAC[DATAPAUX_B2D_bad_thunk]; ALL_TAC] THEN
   SUBGOAL_THEN `(minimal ptr. ~(ptr IN FDOM (bvi_state_refs (r:(C,FFI)bvi_state)))) =
                 (minimal ptr. ~(ptr IN domain (data_state_refs (t:(C,FFI)data_state))))`
     ASSUME_TAC THENL
@@ -1231,7 +1231,7 @@ let DATAPAUX_B2D_var_corr_EL = prove
  (`!env corr (t:A spt) n.
      var_corr env corr t /\ n < LENGTH env
      ==> n < LENGTH corr /\ data_get_var (EL n corr) t = SOME (EL n env)`,
-  REWRITE_TAC[var_corr_def; LIST_REL_EL_EQN] THEN MESON_TAC[]);;
+  REWRITE_TAC[var_corr_def; LIST_REL_EL_EQN] THEN SMT_TAC[]);;
 
 let DATAPAUX_B2D_state_rel_fupds = prove
  (`!(s:(C,FFI)bvi_state) (t:(C,FFI)data_state) x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 b.
@@ -1362,8 +1362,8 @@ let DATAPAUX_B2D_CHOOSE_TAC (names:(string*string) list) : thm_tactic =
 let DATAPAUX_B2D_RES_RWS =
   [injectivity "result"; distinctness "result"; injectivity "error_result";
    distinctness "error_result"; injectivity "exn_or_ret"; distinctness "exn_or_ret";
-   option_DISTINCT; option_INJ; EXISTS_REFL; MESON[] `!a:A. ?x. a = x`;
-   MESON[] `!P (a:A). (?x. a = x /\ P x) <=> P a`; UNWIND_THM1; UNWIND_THM2];;
+   option_DISTINCT; option_INJ; EXISTS_REFL; SMT[] `!a:A. ?x. a = x`;
+   SMT[] `!P (a:A). (?x. a = x /\ P x) <=> P a`; UNWIND_THM1; UNWIND_THM2];;
 
 (* case split on a pres variable and simplify the assumptions *)
 let DATAPAUX_B2D_PRES_TAC (pres:term) : tactic =
@@ -1496,17 +1496,17 @@ let DATAPAUX_B2D_var_corr_APPEND = prove
  (`!a vs env corr (t:A spt).
      var_corr a vs t /\ var_corr env corr t
      ==> var_corr (APPEND a env) (APPEND vs corr) t`,
-  REWRITE_TAC[var_corr_def] THEN MESON_TAC[LIST_REL_APPEND_suff]);;
+  REWRITE_TAC[var_corr_def] THEN SMT_TAC[LIST_REL_APPEND_suff]);;
 
 let DATAPAUX_B2D_var_corr_APPEND_IMP = prove
  (`!a vs env corr (t:A spt).
      var_corr (APPEND a env) (APPEND vs corr) t /\ LENGTH a = LENGTH vs
      ==> var_corr env corr t`,
-  REWRITE_TAC[var_corr_def] THEN MESON_TAC[LIST_REL_APPEND_IMP]);;
+  REWRITE_TAC[var_corr_def] THEN SMT_TAC[LIST_REL_APPEND_IMP]);;
 
 let DATAPAUX_B2D_var_corr_LENGTH = prove
  (`!a vs (t:A spt). var_corr a vs t ==> LENGTH a = LENGTH vs`,
-  REWRITE_TAC[var_corr_def] THEN MESON_TAC[LIST_REL_LENGTH]);;
+  REWRITE_TAC[var_corr_def] THEN SMT_TAC[LIST_REL_LENGTH]);;
 
 (* prove a goal ~(jump_exc t = NONE) ==> ~(jump_exc t' = NONE) from the    *)
 (* assumptions of that form                                                *)
@@ -1514,7 +1514,7 @@ let DATAPAUX_B2D_JUMP_TAC : tactic = fun (asl,w as g) ->
   let is_je t = can (find_term (fun u -> is_const u && fst(dest_const u) = "data_jump_exc")) t in
   let ok th = let c = concl th in
     is_imp c && (let a,b = dest_imp c in is_neg a && is_neg b && is_je a && is_je b) in
-  MESON_TAC (map snd (filter (fun (_,th) -> ok th) asl)) g;;
+  SMT_TAC (map snd (filter (fun (_,th) -> ok th) asl)) g;;
 
 (* local copy of state_rel_dec_clock (HOL4 states it after compile_correct) *)
 let DATAPAUX_B2D_state_rel_dec_clock = prove
@@ -1572,7 +1572,7 @@ let DATAPAUX_B2D_var_corr_transfer = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[var_corr_def; LIST_REL_EL_EQN; data_get_var_def] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `lookup (EL n corr) (t':A spt) = lookup (EL n corr) t` SUBST1_TAC THENL
-   [FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[MEM_EL]; ALL_TAC] THEN
+   [FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[MEM_EL]; ALL_TAC] THEN
   ASM_SIMP_TAC[]);;
 
 let DATAPAUX_B2D_get_vars_inter_names = prove
@@ -1585,7 +1585,7 @@ let DATAPAUX_B2D_get_vars_inter_names = prove
   REWRITE_TAC[lookup_mk_wf; lookup_inter_alt] THEN
   SUBGOAL_THEN `(a:num) IN domain (names:B spt)` (fun th -> REWRITE_TAC[th]) THEN
   UNDISCH_TAC `set_of_list args SUBSET domain (names:B spt)` THEN
-  REWRITE_TAC[SUBSET; IN_SET_OF_LIST] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[SUBSET; IN_SET_OF_LIST] THEN ASM_SMT_TAC[]);;
 
 (* local helper for compile_correct[Op]: the NONE-branch facts after the  *)
 (* assignment of n1 in a state t3 whose locals are a part of those of t2  *)
@@ -1630,7 +1630,7 @@ let DATAPAUX_B2D_OP_FACTS = prove
     FIRST_X_ASSUM(MP_TAC o SPECL [`k:num`; `x:data_v`] o
       check (fun th -> can (find_term ((=) `t3:(C,FFI)data_state`)) (concl th) &&
                        is_forall (concl th))) THEN
-    ASM_REWRITE_TAC[] THEN MESON_TAC[option_DISTINCT];
+    ASM_REWRITE_TAC[] THEN SMT_TAC[option_DISTINCT];
     ALL_TAC] THEN
   SUBGOAL_THEN `var_corr env corr
     (sptree_map data_to_bvi_v (data_state_locals (data_set_var n1 pv (t3:(C,FFI)data_state))))`
@@ -1671,14 +1671,14 @@ let DATAPAUX_B2D_OP_FACTS = prove
     COND_CASES_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
     SUBGOAL_THEN `lookup k (data_state_locals (t3:(C,FFI)data_state)) =
                   lookup k (data_state_locals (t2:(C,FFI)data_state))` SUBST1_TAC THENL
-     [FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+     [FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]; ALL_TAC] THEN
     FIRST_X_ASSUM(MATCH_MP_TAC o
       check (fun th -> can (find_term ((=) `t1:(C,FFI)data_state`)) (concl th))) THEN
     ASM_REWRITE_TAC[];
     DISCH_TAC THEN
     MP_TAC(ISPECL [`t2:(C,FFI)data_state`; `t3:(C,FFI)data_state`] DSEMAUX_jump_exc_cong) THEN
     ASM_REWRITE_TAC[] THEN DISCH_THEN SUBST1_TAC THEN
-    REWRITE_TAC[OPTION_MAP_EQ_NONE] THEN ASM_MESON_TAC[]]);;
+    REWRITE_TAC[OPTION_MAP_EQ_NONE] THEN ASM_SMT_TAC[]]);;
 
 let DATAPAUX_B2D_iAssign_Rval = prove
  (`!n1 op args live env (t2:(C,FFI)data_state) (r:(C,FFI)bvi_state) zs v r'.
@@ -1776,10 +1776,10 @@ let DATAPAUX_B2D_iAssign_Rerr = prove
   RVEQ_TAC THEN EXISTS_TAC `x:final_event` THEN REWRITE_TAC[] THEN
   REWRITE_TAC[iAssign_def; LET_DEF; LET_END_DEF; op_requires_names_def;
               distinctness "clos_op"; injectivity "clos_op"] THEN
-  REWRITE_TAC[MESON[] `!a:A. ?x. a = x`] THEN
+  REWRITE_TAC[SMT[] `!a:A. ?x. a = x`] THEN
   REWRITE_TAC[data_evaluate_def; IS_NONE_DEF; data_cut_state_opt_def; data_cut_state_def;
               data_cut_env_def; op_requires_names_def; distinctness "clos_op";
-              injectivity "clos_op"; MESON[] `!a:A. ?x. a = x`] THEN
+              injectivity "clos_op"; SMT[] `!a:A. ?x. a = x`] THEN
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
   MP_TAC(ISPECL [`i:mlstring`; `zs:data_v list`; `r:(C,FFI)bvi_state`;
@@ -1907,7 +1907,7 @@ let DATAPAUX_B2D_Assign_Rval = prove
   MP_TAC(ISPEC `nopt:num_set option` (cases "option")) THEN
   DISCH_THEN(DISJ_CASES_THEN2 SUBST_ALL_TAC (X_CHOOSE_THEN `nms:num_set` SUBST_ALL_TAC)) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[IS_SOME_DEF; option_DISTINCT; option_INJ;
-                              MESON[] `!a:A P. (!x. a = x ==> P x) <=> P a`]) THENL
+                              SMT[] `!a:A P. (!x. a = x ==> P x) <=> P a`]) THENL
    [REWRITE_TAC[data_evaluate_def; IS_NONE_DEF; data_cut_state_opt_def] THEN
     ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
     MP_TAC(ISPECL [`op:clos_op`; `zs:data_v list`; `t2:(C,FFI)data_state`]
@@ -1961,7 +1961,7 @@ let DATAPAUX_B2D_iAssign_swap_Rval = prove
                   injectivity "clos_op"; distinctness "int_op"; distinctness "word_op";
                   injectivity "word_op"; IS_SOME_DEF; option_INJ; option_DISTINCT;
                   injectivity "test"; distinctness "opb";
-                  MESON[] `!a:A P. (!x. a = x ==> P x) <=> P a`] THEN
+                  SMT[] `!a:A P. (!x. a = x ==> P x) <=> P a`] THEN
   REWRITE_TAC[option_CASE] THEN
   DISCH_THEN(DATAPAUX_B2D_CHOOSE_TAC []) THEN ASM_REWRITE_TAC[] THEN
   REPEAT DATAPAUX_EXISTS_MATCH_TAC THEN ASM_REWRITE_TAC[]);;
@@ -2030,7 +2030,7 @@ let DATAPAUX_B2D_Assign_Rval_gen = prove
   MP_TAC(ISPEC `nopt:num_set option` (cases "option")) THEN
   DISCH_THEN(DISJ_CASES_THEN2 SUBST_ALL_TAC (X_CHOOSE_THEN `nms:num_set` SUBST_ALL_TAC)) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[IS_SOME_DEF; option_DISTINCT; option_INJ;
-                              MESON[] `!a:A P. (!x. a = x ==> P x) <=> P a`]) THENL
+                              SMT[] `!a:A P. (!x. a = x ==> P x) <=> P a`]) THENL
    [REWRITE_TAC[data_evaluate_def; IS_NONE_DEF; data_cut_state_opt_def] THEN
     ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
     MP_TAC(ISPECL [`op:clos_op`; `zs:data_v list`; `t2:(C,FFI)data_state`]
@@ -2178,7 +2178,7 @@ let DATAPAUX_B2D_iAssign_CopyByte_Rval = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   REWRITE_TAC[iAssign_def; LET_DEF; LET_END_DEF; op_requires_names_def;
               distinctness "clos_op"; injectivity "clos_op"; distinctness "mem_op";
-              injectivity "mem_op"; MESON[] `!a:A. ?x. a = x`; MESON[] `?b:bool. ~b`] THEN
+              injectivity "mem_op"; SMT[] `!a:A. ?x. a = x`; SMT[] `?b:bool. ~b`] THEN
   MP_TAC(ISPECL [`n1:num`; `MemOp (CopyByte F)`; `args:num list`;
     `SOME (list_to_num_set (APPEND (APPEND args live) env))`; `t2:(C,FFI)data_state`;
     `r:(C,FFI)bvi_state`; `zs:data_v list`; `v:bvl_v`; `r':(C,FFI)bvi_state`]
@@ -2186,9 +2186,9 @@ let DATAPAUX_B2D_iAssign_CopyByte_Rval = prove
   ASM_REWRITE_TAC[DATAPAUX_B2D_do_app_CopyByte; distinctness "clos_op"; op_requires_names_def;
                   injectivity "clos_op"; injectivity "mem_op"; distinctness "mem_op";
                   op_space_req_def; IS_SOME_DEF; option_INJ;
-                  MESON[] `!a:A. ?x. a = x`;
-                  MESON[] `!a:A P. (!x. a = x ==> P x) <=> P a`;
-                  MESON[] `?b:bool. ~b`] THEN
+                  SMT[] `!a:A. ?x. a = x`;
+                  SMT[] `!a:A P. (!x. a = x ==> P x) <=> P a`;
+                  SMT[] `?b:bool. ~b`] THEN
   REWRITE_TAC[option_CASE] THEN
   DISCH_THEN(DATAPAUX_B2D_CHOOSE_TAC []) THEN ASM_REWRITE_TAC[] THEN
   REPEAT DATAPAUX_EXISTS_MATCH_TAC THEN ASM_REWRITE_TAC[]);;
@@ -2251,12 +2251,12 @@ let DATAPAUX_B2D_var_corr_domain = prove
   DISCH_THEN(X_CHOOSE_THEN `i:num` STRIP_ASSUME_TAC) THEN
   FIRST_X_ASSUM(MP_TAC o SPEC `i:num`) THEN ASM_REWRITE_TAC[domain_lookup] THEN
   MP_TAC(ISPEC `lookup (EL i corr) (t:data_v spt)` (cases "option")) THEN
-  STRIP_TAC THEN ASM_REWRITE_TAC[OPTION_MAP_DEF; option_DISTINCT] THEN MESON_TAC[]);;
+  STRIP_TAC THEN ASM_REWRITE_TAC[OPTION_MAP_DEF; option_DISTINCT] THEN SMT_TAC[]);;
 
 let DATAPAUX_B2D_ALL_domain = prove
  (`!live (t:A spt). ALL (\n. ~(lookup n t = NONE)) live ==> set_of_list live SUBSET domain t`,
   REWRITE_TAC[GSYM ALL_MEM; SUBSET; IN_SET_OF_LIST; domain_lookup] THEN
-  MESON_TAC[option_CASES; option_DISTINCT]);;
+  SMT_TAC[option_CASES; option_DISTINCT]);;
 
 (* local helpers for the Force, Call and LetCall cases of compile_correct *)
 let DATAPAUX_B2D_jump_transfer = prove
@@ -2318,7 +2318,7 @@ let DATAPAUX_B2D_jump_Env = prove
   REPEAT GEN_TAC THEN DISCH_THEN(MP_TAC o MATCH_MP DATAPAUX_B2D_jump_transfer) THEN
   DISCH_THEN(fun th -> W(fun (_,w) -> MP_TAC(SPEC (rand(lhand w)) th))) THEN
   REWRITE_TAC[data_state_INFO.ri_accfupds; K_THM; injectivity "list"] THEN
-  ANTS_TAC THENL [MESON_TAC[]; ALL_TAC] THEN DISCH_THEN SUBST1_TAC THEN
+  ANTS_TAC THENL [SMT_TAC[]; ALL_TAC] THEN DISCH_THEN SUBST1_TAC THEN
   REWRITE_TAC[option_INJ; data_state_component_equality; data_state_INFO.ri_accfupds; K_THM]);;
 
 let DATAPAUX_B2D_state_rel_call_push = prove
@@ -2384,7 +2384,7 @@ let DATAPAUX_B2D_FORCE_FACTS = prove
   MATCH_MP_TAC DATAPAUX_B2D_OP_FACTS THEN EXISTS_TAC `t1:(C,FFI)data_state` THEN
   MP_TAC(ISPECL [`t3:(C,FFI)data_state`; `t1:(C,FFI)data_state`; `[]:num list`;
                  `live:num list`; `corr:num list`] DATAPAUX_B2D_cut_facts) THEN
-  ASM_REWRITE_TAC[APPEND] THEN STRIP_TAC THEN ASM_REWRITE_TAC[LE_REFL] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[APPEND] THEN STRIP_TAC THEN ASM_REWRITE_TAC[LE_REFL] THEN SMT_TAC[]);;
 
 (* the callee of a Force, Call or LetCall: compile_correct for the body,    *)
 (* compiled with tail = T and then optimised (its hypothesis is the         *)
@@ -2428,14 +2428,14 @@ let DATAPAUX_B2D_CALLEE = prove
   ANTS_TAC THENL
    [DISCH_THEN SUBST_ALL_TAC THEN
     RULE_ASSUM_TAC(REWRITE_RULE[data_to_bvi_result_def]) THEN
-    ASM_MESON_TAC[distinctness "result"];
+    ASM_SMT_TAC[distinctness "result"];
     ALL_TAC] THEN
   DISCH_THEN(X_CHOOSE_THEN `safe:bool` (X_CHOOSE_THEN `peak:num` (X_CHOOSE_THEN `smx:num option`
     (X_CHOOSE_THEN `ls2:num option` SUBST1_TAC)))) THEN
   REWRITE_TAC[PAIR_MAP_THM; I_THM; PAIR_EQ; option_INJ] THEN
   REPEAT DATAPAUX_EXISTS_EQ_ANY_TAC THEN EXISTS_TAC `ls:num option` THEN
   ASM_REWRITE_TAC[GSYM state_rel_peak_safe; data_state_INFO.ri_accfupds; K_THM] THEN
-  DISCH_TAC THEN MATCH_MP_TAC DATAPAUX_B2D_jump_fupds THEN ASM_MESON_TAC[]);;
+  DISCH_TAC THEN MATCH_MP_TAC DATAPAUX_B2D_jump_fupds THEN ASM_SMT_TAC[]);;
 
 (* close a goal with an assumption ~(x = x) *)
 let DATAPAUX_B2D_NEQ_REFL_TAC : tactic =
@@ -2508,7 +2508,7 @@ let DATAPAUX_B2D_CC_NIL = prove
   RULE_ASSUM_TAC(REWRITE_RULE[LENGTH; ARITH_RULE `~(0 = 1)`]) THEN
   ASM_REWRITE_TAC[data_evaluate_def; ALL; LE_REFL; var_corr_def; ALL2] THEN
   CAKE_REWRITE_TAC[] THEN REWRITE_TAC[ALL2] THEN
-  ASM_MESON_TAC[NOT_LT; option_DISTINCT]
+  ASM_SMT_TAC[NOT_LT; option_DISTINCT]
 );;
 
 (* HOL4: compile_correct[CONS] *)
@@ -2559,7 +2559,7 @@ let DATAPAUX_B2D_CC_CONS = prove
        [UNDISCH_TAC `var_corr [w] [tv]
           (sptree_map data_to_bvi_v (data_state_locals (t2:(C,FFI)data_state)))` THEN
         REWRITE_TAC[var_corr_def; ALL2; data_get_var_def; lookup_map] THEN
-        MESON_TAC[OPTION_MAP_DEF; option_DISTINCT];
+        SMT_TAC[OPTION_MAP_DEF; option_DISTINCT];
         UNDISCH_TAC `ALL (\n. ~(lookup n (data_state_locals (t1:(C,FFI)data_state)) = NONE))
                        live` THEN
         REWRITE_TAC[GSYM ALL_MEM] THEN DATAPAUX_LOOKUP_MESON_TAC];
@@ -2606,7 +2606,7 @@ let DATAPAUX_B2D_CC_CONS = prove
         ASM_REWRITE_TAC[OPTION_MAP_DEF]];
       SUBGOAL_THEN `(?v. e2 = Rraise (Exn v))
                     ==> ~(data_jump_exc (t2:(C,FFI)data_state) = NONE)` ASSUME_TAC THENL
-       [RULE_ASSUM_TAC(REWRITE_RULE DATAPAUX_B2D_RES_RWS) THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+       [RULE_ASSUM_TAC(REWRITE_RULE DATAPAUX_B2D_RES_RWS) THEN ASM_SMT_TAC[]; ALL_TAC] THEN
       REMOVE_THEN "ih2" (MP_TAC o SPECL [`Rerr e2:bvi_result`; `s3:(C,FFI)bvi_state`;
         `t2:(C,FFI)data_state`; `next_var:num`; `corr:num list`; `F`;
         `CONS (tv:num) live`]) THEN
@@ -2718,7 +2718,7 @@ let DATAPAUX_B2D_CC_IF = prove
       MP_TAC(ISPEC `lookup tv (data_state_locals (t2:(C,FFI)data_state))`
                (cases "option")) THEN
       STRIP_TAC THEN ASM_REWRITE_TAC[OPTION_MAP_DEF; option_DISTINCT; option_INJ] THEN
-      MESON_TAC[];
+      SMT_TAC[];
       ALL_TAC] THEN
     FIRST_X_ASSUM(SUBST_ALL_TAC o SYM o
       check ((=) `data_to_bvi_v z = w` o concl)) THEN
@@ -2775,7 +2775,7 @@ let DATAPAUX_B2D_CC_IF = prove
             MP_TAC(ISPEC `lookup tv2 (data_state_locals (t3:(C,FFI)data_state))`
                      (cases "option")) THEN
             STRIP_TAC THEN ASM_REWRITE_TAC[OPTION_MAP_DEF; option_DISTINCT; option_INJ] THEN
-            MESON_TAC[];
+            SMT_TAC[];
             ALL_TAC] THEN
           FIRST_X_ASSUM(SUBST_ALL_TAC o SYM o
             check ((=) `data_to_bvi_v z2 = w2` o concl)) THEN
@@ -2850,7 +2850,7 @@ let DATAPAUX_B2D_CC_IF = prove
             MP_TAC(ISPEC `lookup tv2 (data_state_locals (t3:(C,FFI)data_state))`
                      (cases "option")) THEN
             STRIP_TAC THEN ASM_REWRITE_TAC[OPTION_MAP_DEF; option_DISTINCT; option_INJ] THEN
-            MESON_TAC[];
+            SMT_TAC[];
             ALL_TAC] THEN
           FIRST_X_ASSUM(SUBST_ALL_TAC o SYM o
             check ((=) `data_to_bvi_v z2 = w2` o concl)) THEN
@@ -3003,7 +3003,7 @@ let DATAPAUX_B2D_CC_RAISE = prove
     STRIP_TAC THEN ASM_REWRITE_TAC[OPTION_MAP_DEF; option_DISTINCT; option_INJ] THEN
     DISCH_THEN(SUBST_ALL_TAC o SYM) THEN
     SUBGOAL_THEN `?t3. data_jump_exc (t2:(C,FFI)data_state) = SOME t3` STRIP_ASSUME_TAC THENL
-     [ASM_MESON_TAC[option_CASES]; ALL_TAC] THEN
+     [ASM_SMT_TAC[option_CASES]; ALL_TAC] THEN
     REWRITE_TAC[bvi_to_data_compile_def; LET_DEF; LET_END_DEF] THEN
     ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[PAIR_EQ] THEN
     REPEAT DATAPAUX_EXISTS_EQ_ANY_TAC THEN
@@ -3015,7 +3015,7 @@ let DATAPAUX_B2D_CC_RAISE = prove
     CAKE_REWRITE_TAC[] THEN
     REWRITE_TAC(data_to_bvi_result_def :: DATAPAUX_B2D_RES_RWS) THEN
     CONJ_TAC THENL
-     [ASM_MESON_TAC[DATAPAUX_B2D_state_rel_jump_exc];
+     [ASM_SMT_TAC[DATAPAUX_B2D_state_rel_jump_exc];
       MATCH_MP_TAC DATAPAUX_B2D_jump_exc_restore THEN
       EXISTS_TAC `t2:(C,FFI)data_state` THEN ASM_REWRITE_TAC[]];
     REMOVE_THEN "ih" (MP_TAC o SPECL [`Rerr e:bvi_result`; `s0:(C,FFI)bvi_state`;
@@ -3215,7 +3215,7 @@ let DATAPAUX_B2D_CC_TICK = prove
   ASM_CASES_TAC `bvi_state_clock (s:(C,FFI)bvi_state) = 0` THEN ASM_REWRITE_TAC[] THENL
    [REWRITE_TAC[PAIR_EQ] THEN DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN
     SUBGOAL_THEN `data_state_clock (t1:(C,FFI)data_state) = 0` ASSUME_TAC THENL
-     [ASM_MESON_TAC[bvi_to_dataProof_state_rel_def]; ALL_TAC] THEN
+     [ASM_SMT_TAC[bvi_to_dataProof_state_rel_def]; ALL_TAC] THEN
     REPEAT DATAPAUX_EXISTS_EQ_ANY_TAC THEN REWRITE_TAC[DATAPAUX_B2D_Seq_Tick] THEN
     ASM_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN
     REPEAT DATAPAUX_EXISTS_EQ_ANY_TAC THEN
@@ -3224,7 +3224,7 @@ let DATAPAUX_B2D_CC_TICK = prove
                     DATAPAUX_B2D_RES_RWS);
     DISCH_TAC THEN
     SUBGOAL_THEN `~(data_state_clock (t1:(C,FFI)data_state) = 0)` ASSUME_TAC THENL
-     [ASM_MESON_TAC[bvi_to_dataProof_state_rel_def]; ALL_TAC] THEN
+     [ASM_SMT_TAC[bvi_to_dataProof_state_rel_def]; ALL_TAC] THEN
     REPEAT DATAPAUX_EXISTS_EQ_ANY_TAC THEN REWRITE_TAC[DATAPAUX_B2D_Seq_Tick] THEN
     ASM_REWRITE_TAC[] THEN
     REMOVE_THEN "ih" (MP_TAC o SPECL [`res:bvi_result`; `s2:(C,FFI)bvi_state`;
@@ -3258,7 +3258,7 @@ let DATAPAUX_B2D_CC_FORCE = prove
     STRIP_TAC THEN
     UNDISCH_TAC `OPTION_MAP data_to_bvi_v (lookup (EL n corr)
                    (data_state_locals (t1:(C,FFI)data_state))) = SOME (EL n env)` THEN
-    ASM_REWRITE_TAC[OPTION_MAP_DEF; option_DISTINCT; option_INJ] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[OPTION_MAP_DEF; option_DISTINCT; option_INJ] THEN SMT_TAC[];
     ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN
   MP_TAC(ISPEC `bvi_dest_thunk (data_to_bvi_v z) (bvi_state_refs (s:(C,FFI)bvi_state))`
@@ -3417,7 +3417,7 @@ let DATAPAUX_B2D_CC_FORCE = prove
         REWRITE_TAC[data_fix_clock_evaluate; bvi_to_data_compile_exp_def] THEN
         ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
         SUBGOAL_THEN `data_to_bvi_result r = (res:bvi_result)` ASSUME_TAC THENL
-         [ASM_MESON_TAC[]; ALL_TAC] THEN
+         [ASM_SMT_TAC[]; ALL_TAC] THEN
         RULE_ASSUM_TAC(REWRITE_RULE[data_call_env_def; data_push_env_def; data_dec_clock_def;
                                     LET_DEF; LET_END_DEF; data_state_INFO.ri_accfupds; K_THM]) THEN
         MP_TAC(ISPEC `r:(data_v list,data_v)result` (cases "result")) THEN
@@ -3438,7 +3438,7 @@ let DATAPAUX_B2D_CC_FORCE = prove
                         data_state_handler t3 = data_state_handler t1` STRIP_ASSUME_TAC THENL
            [FIRST_X_ASSUM(MP_TAC o check (fun th -> is_imp (concl th) &&
                                                     is_disj (lhand (concl th)))) THEN
-            REWRITE_TAC(MAP :: DATAPAUX_B2D_RES_RWS) THEN MESON_TAC[];
+            REWRITE_TAC(MAP :: DATAPAUX_B2D_RES_RWS) THEN SMT_TAC[];
             ALL_TAC] THEN
           REWRITE_TAC[LENGTH; HD; data_pop_env_def; ARITH_RULE `SUC 0 = 1`] THEN
           ASM_REWRITE_TAC[] THEN
@@ -3555,7 +3555,7 @@ let DATAPAUX_B2D_ALL_live = prove
      (!k x. lookup k (data_state_locals t1) = SOME x /\ (~MEM k live ==> MEM k corr)
             ==> lookup k (data_state_locals t2) = SOME x)
      ==> ALL (\n. ~(lookup n (data_state_locals t2) = NONE)) live`,
-  REWRITE_TAC[GSYM ALL_MEM] THEN MESON_TAC[option_CASES; option_DISTINCT]);;
+  REWRITE_TAC[GSYM ALL_MEM] THEN SMT_TAC[option_CASES; option_DISTINCT]);;
 
 let DATAPAUX_B2D_domain_live_corr = prove
  (`!(t:(C,FFI)data_state) env corr live.
@@ -3634,7 +3634,7 @@ let DATAPAUX_B2D_jump_push_T = prove
               ARITH_RULE `n < SUC n`; LASTN_LEMMA] THEN
   CAKE_REWRITE_TAC[option_INJ] THEN
   REWRITE_TAC[data_state_component_equality; data_state_INFO.ri_accfupds; K_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let DATAPAUX_B2D_jump_push_T_ne = prove
  (`!(t:(C,FFI)data_state) a ss env.
@@ -3673,7 +3673,7 @@ let DATAPAUX_B2D_HANDLER_START = prove
     ASSUME_TAC THENL
    [REPEAT STRIP_TAC THEN REWRITE_TAC[GSYM NOT_LE] THEN DISCH_TAC THEN
     SUBGOAL_THEN `lookup k (data_state_locals (t2:(C,FFI)data_state)) = SOME x` MP_TAC THENL
-     [ASM_MESON_TAC[]; ASM_SIMP_TAC[option_DISTINCT]];
+     [ASM_SMT_TAC[]; ASM_SIMP_TAC[option_DISTINCT]];
     ALL_TAC] THEN
   SUBGOAL_THEN `var_corr env corr (sptree_map data_to_bvi_v (data_state_locals (t3:(C,FFI)data_state)))`
     ASSUME_TAC THENL
@@ -3686,7 +3686,7 @@ let DATAPAUX_B2D_HANDLER_START = prove
     ASSUME_TAC THENL
    [REPEAT STRIP_TAC THEN
     MP_TAC(ISPEC `lookup k (data_state_locals (t3:(C,FFI)data_state))` (cases "option")) THEN
-    STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[NOT_LE];
+    STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[NOT_LE];
     ALL_TAC] THEN
   REPEAT CONJ_TAC THENL
    [REWRITE_TAC[DATAPAUX_B2D_var_corr_CONS; data_get_var_def; lookup_map; lookup_insert;
@@ -3776,7 +3776,7 @@ let DATAPAUX_B2D_HANDLER_END = prove
     SIMP_TAC[DATAPAUX_B2D_var_corr_CONS];
     REPEAT GEN_TAC THEN REWRITE_TAC[lookup_insert] THEN COND_CASES_TAC THENL
      [DISCH_TAC THEN ASM_ARITH_TAC; DISCH_TAC THEN MATCH_MP_TAC(ARITH_RULE `k < n2 ==> k < n2 + 1`) THEN
-      ASM_MESON_TAC[]];
+      ASM_SMT_TAC[]];
     REPEAT STRIP_TAC THEN REWRITE_TAC[lookup_insert] THEN
     SUBGOAL_THEN `k < (n:num)` ASSUME_TAC THENL
      [REWRITE_TAC[GSYM NOT_LE] THEN DISCH_TAC THEN
@@ -3788,15 +3788,15 @@ let DATAPAUX_B2D_HANDLER_END = prove
       rand(snd(strip_forall(concl th))) =
         `lookup k (data_state_locals (t5:(C,FFI)data_state)) = SOME x`
       with _ -> false)) THEN
-    REWRITE_TAC[MEM] THEN CONJ_TAC THENL [ALL_TAC; ASM_MESON_TAC[]] THEN
+    REWRITE_TAC[MEM] THEN CONJ_TAC THENL [ALL_TAC; ASM_SMT_TAC[]] THEN
     FIRST_X_ASSUM(MATCH_MP_TAC o check (fun th -> try
       rand(snd(strip_forall(concl th))) =
         `lookup k (data_state_locals (th:(C,FFI)data_state)) = SOME x`
       with _ -> false)) THEN
-    CONJ_TAC THENL [ASM_MESON_TAC[]; ASM_MESON_TAC[]];
-    ASM_MESON_TAC[];
-    ASM_MESON_TAC[];
-    ASM_MESON_TAC[DATAPAUX_B2D_jump_NONE_cong];
+    CONJ_TAC THENL [ASM_SMT_TAC[]; ASM_SMT_TAC[]];
+    ASM_SMT_TAC[];
+    ASM_SMT_TAC[];
+    ASM_SMT_TAC[DATAPAUX_B2D_jump_NONE_cong];
     REWRITE_TAC[var_corr_def; ALL2; data_get_var_def; lookup_map; lookup_insert;
                 OPTION_MAP_DEF]]);;
 
@@ -3816,7 +3816,7 @@ let DATAPAUX_B2D_var_corr_SING = prove
   REPEAT GEN_TAC THEN
   MP_TAC(ISPEC `lookup k (t:data_v spt)` (cases "option")) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[OPTION_MAP_DEF; option_DISTINCT; option_INJ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* the Call case of compile_correct split on the handler: the statement of *)
 (* the case with handler replaced by h                                      *)
@@ -3954,7 +3954,7 @@ let DATAPAUX_B2D_CALL_NONE = prove
                         data_state_INFO.ri_accfupds; K_THM] THEN
             SIMP_TAC[lookup_fromList_outside];
             DISCH_TAC THEN MATCH_MP_TAC DATAPAUX_B2D_jump_push THEN
-            REWRITE_TAC[funpow_dec_clock_clock; jump_exc_NONE] THEN ASM_MESON_TAC[]];
+            REWRITE_TAC[funpow_dec_clock_clock; jump_exc_NONE] THEN ASM_SMT_TAC[]];
           ALL_TAC] THEN
         DISCH_THEN(MP_TAC o MATCH_MP DATAPAUX_B2D_CALLEE) THEN
         ANTS_TAC THENL [FIRST_ASSUM ACCEPT_TAC; ALL_TAC] THEN
@@ -3973,7 +3973,7 @@ let DATAPAUX_B2D_CALL_NONE = prove
         REWRITE_TAC[data_fix_clock_evaluate; bvi_to_data_compile_exp_def] THEN
         ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
         SUBGOAL_THEN `data_to_bvi_result r = (res:bvi_result)` ASSUME_TAC THENL
-         [ASM_MESON_TAC[]; ALL_TAC] THEN
+         [ASM_SMT_TAC[]; ALL_TAC] THEN
         RULE_ASSUM_TAC(REWRITE_RULE[data_call_env_def; data_push_env_def; data_dec_clock_def;
                                     funpow_dec_clock_clock; LET_DEF; LET_END_DEF;
                                     data_state_INFO.ri_accfupds; K_THM]) THEN
@@ -3995,7 +3995,7 @@ let DATAPAUX_B2D_CALL_NONE = prove
                         data_state_handler t3 = data_state_handler t2` STRIP_ASSUME_TAC THENL
            [FIRST_X_ASSUM(MP_TAC o check (fun th -> is_imp (concl th) &&
                                                     is_disj (lhand (concl th)))) THEN
-            REWRITE_TAC(MAP :: DATAPAUX_B2D_RES_RWS) THEN MESON_TAC[];
+            REWRITE_TAC(MAP :: DATAPAUX_B2D_RES_RWS) THEN SMT_TAC[];
             ALL_TAC] THEN
           REWRITE_TAC[LENGTH; HD; data_pop_env_def; DATAPAUX_B2D_set_vars_sing] THEN
           ASM_REWRITE_TAC[] THEN
@@ -4215,7 +4215,7 @@ let DATAPAUX_B2D_CALL_SOME = prove
           REWRITE_TAC[data_call_env_def; data_push_env_def; data_dec_clock_def;
                       funpow_dec_clock_clock; LET_DEF; LET_END_DEF;
                       data_state_INFO.ri_accfupds; K_THM] THEN
-          REWRITE_TAC(MAP :: DATAPAUX_B2D_RES_RWS) THEN MESON_TAC[];
+          REWRITE_TAC(MAP :: DATAPAUX_B2D_RES_RWS) THEN SMT_TAC[];
           ALL_TAC] THEN
         SUBGOAL_THEN `data_evaluate (data_Call (SOME ([n2],list_to_num_set (APPEND live corr))) dest vs
                          (SOME (next_var,data_Seq c2 (data_Move n2 vv))),
@@ -4339,7 +4339,7 @@ let DATAPAUX_B2D_CALL_SOME = prove
                            data_state_stack (t5:(C,FFI)data_state)` THEN
               UNDISCH_TAC `data_state_handler (data_set_var next_var xv (t3:(C,FFI)data_state)) =
                            data_state_handler (t5:(C,FFI)data_state)` THEN
-              MESON_TAC[];
+              SMT_TAC[];
               ALL_TAC] THEN
               SUBGOAL_THEN `data_evaluate (data_Call (SOME ([n2],list_to_num_set (APPEND live corr))) dest vs
                          (SOME (next_var,data_Seq c2 (data_Move n2 vv))),
@@ -4496,7 +4496,7 @@ let DATAPAUX_B2D_LETCALL_START = prove
   SUBGOAL_THEN `!k. MEM k live ==> ?x. lookup k (data_state_locals (t2:(C,FFI)data_state)) = SOME x`
     ASSUME_TAC THENL
    [UNDISCH_TAC `ALL (\n. ~(lookup n (data_state_locals (t2:(C,FFI)data_state)) = NONE)) live` THEN
-    REWRITE_TAC[GSYM ALL_MEM] THEN MESON_TAC[option_CASES; option_DISTINCT];
+    REWRITE_TAC[GSYM ALL_MEM] THEN SMT_TAC[option_CASES; option_DISTINCT];
     ALL_TAC] THEN
   REWRITE_TAC[DATAPAUX_B2D_lookup_set_vars_seq; lookup_mk_wf; lookup_inter_alt;
               domain_list_to_num_set; MEM_APPEND] THEN
@@ -4516,7 +4516,7 @@ let DATAPAUX_B2D_LETCALL_START = prove
       FIRST_X_ASSUM(X_CHOOSE_TAC `x:data_v` o C MATCH_MP (ASSUME `MEM (k:num) corr`) o
         check (fun th -> try rand(lhand(snd(dest_forall(concl th)))) = `corr:num list`
                          with _ -> false)) THEN
-      SUBGOAL_THEN `k < (n1:num)` ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+      SUBGOAL_THEN `k < (n1:num)` ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
       ASM_REWRITE_TAC[] THEN COND_CASES_TAC THENL [ASM_ARITH_TAC; REWRITE_TAC[]]];
     X_GEN_TAC `k:num` THEN DISCH_TAC THEN
     COND_CASES_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
@@ -4524,9 +4524,9 @@ let DATAPAUX_B2D_LETCALL_START = prove
     FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_ARITH_TAC;
     REWRITE_TAC[GSYM ALL_MEM] THEN X_GEN_TAC `j:num` THEN DISCH_TAC THEN
     COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT] THEN ASM_REWRITE_TAC[] THEN
-    ASM_MESON_TAC[option_DISTINCT];
+    ASM_SMT_TAC[option_DISTINCT];
     REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC ASSUME_TAC) THEN
-    SUBGOAL_THEN `k < (n1:num)` ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    SUBGOAL_THEN `k < (n1:num)` ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     COND_CASES_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN ASM_REWRITE_TAC[]]);;
 
 (* after the continuation of a LetCall returned normally: the NONE-branch   *)
@@ -4571,15 +4571,15 @@ let DATAPAUX_B2D_LETCALL_END = prove
       rand(snd(strip_forall(concl th))) =
         `lookup k (data_state_locals (t5:(C,FFI)data_state)) = SOME x`
       with _ -> false)) THEN
-    REWRITE_TAC[MEM_APPEND] THEN CONJ_TAC THENL [ALL_TAC; ASM_MESON_TAC[]] THEN
+    REWRITE_TAC[MEM_APPEND] THEN CONJ_TAC THENL [ALL_TAC; ASM_SMT_TAC[]] THEN
     FIRST_X_ASSUM(MATCH_MP_TAC o check (fun th -> try
       rand(snd(strip_forall(concl th))) =
         `lookup k (data_state_locals (t4:(C,FFI)data_state)) = SOME x`
       with _ -> false)) THEN
-    ASM_MESON_TAC[];
-    ASM_MESON_TAC[];
-    ASM_MESON_TAC[];
-    ASM_MESON_TAC[DATAPAUX_B2D_jump_NONE_cong]]);;
+    ASM_SMT_TAC[];
+    ASM_SMT_TAC[];
+    ASM_SMT_TAC[];
+    ASM_SMT_TAC[DATAPAUX_B2D_jump_NONE_cong]]);;
 
 let DATAPAUX_B2D_Seq_SOME2 = prove
  (`!c1 (t:(C,FFI)data_state) r t2.
@@ -4827,7 +4827,7 @@ let DATAPAUX_B2D_CC_LETCALL = prove
         SUBGOAL_THEN `(?v. (r4:bvi_result) = Rerr (Rraise (Exn v))) ==>
                       (?v. (res:bvi_result) = Rerr (Rraise (Exn v)))` ASSUME_TAC THENL
          [FIRST_ASSUM(MP_TAC o check (fun th -> is_disj (concl th))) THEN
-          MESON_TAC[distinctness "exn_or_ret"; injectivity "result"; injectivity "error_result"];
+          SMT_TAC[distinctness "exn_or_ret"; injectivity "result"; injectivity "error_result"];
           ALL_TAC] THEN
         SUBGOAL_THEN `~(bvi_state_clock (s0:(C,FFI)bvi_state) < ticks) /\
                       ~(bvi_state_clock (s0:(C,FFI)bvi_state) - ticks = 0)` STRIP_ASSUME_TAC THENL
@@ -4879,7 +4879,7 @@ let DATAPAUX_B2D_CC_LETCALL = prove
                        ==> ~(data_jump_exc (t1:(C,FFI)data_state) = NONE)` THEN
           UNDISCH_TAC `~(data_jump_exc (t1:(C,FFI)data_state) = NONE)
                        ==> ~(data_jump_exc (t2:(C,FFI)data_state) = NONE)` THEN
-          MESON_TAC[];
+          SMT_TAC[];
           ALL_TAC] THEN
         FIRST_X_ASSUM(DISJ_CASES_THEN STRIP_ASSUME_TAC o check (fun th -> is_disj (concl th))) THENL
          [FIRST_X_ASSUM(SUBST_ALL_TAC o check (fun th -> try lhs(concl th) = `r4:bvi_result`
@@ -4901,7 +4901,7 @@ let DATAPAUX_B2D_CC_LETCALL = prove
             REWRITE_TAC[data_call_env_def; data_push_env_def; data_dec_clock_def;
                         funpow_dec_clock_clock; LET_DEF; LET_END_DEF;
                         data_state_INFO.ri_accfupds; K_THM] THEN
-            REWRITE_TAC DATAPAUX_B2D_RES_RWS THEN MESON_TAC[];
+            REWRITE_TAC DATAPAUX_B2D_RES_RWS THEN SMT_TAC[];
             ALL_TAC] THEN
           SUBGOAL_THEN `ALL_DISTINCT (list_of_seq (\i. next_var + i) (LENGTH (vs':data_v list)))` ASSUME_TAC THENL
            [REWRITE_TAC[ALL_DISTINCT_GENLIST] THEN ARITH_TAC; ALL_TAC] THEN
@@ -4988,7 +4988,7 @@ let DATAPAUX_B2D_CC_LETCALL = prove
                            data_state_stack (t5:(C,FFI)data_state)` THEN
               UNDISCH_TAC `data_state_handler (t4:(C,FFI)data_state) =
                            data_state_handler (t5:(C,FFI)data_state)` THEN
-              MESON_TAC[];
+              SMT_TAC[];
               ALL_TAC] THEN
             MP_TAC(ISPECL [`t1:(C,FFI)data_state`; `t2:(C,FFI)data_state`;
               `t4:(C,FFI)data_state`; `t5:(C,FFI)data_state`; `n:num`; `next_var:num`;
@@ -5255,18 +5255,18 @@ let B2DFINAUX_bvi_call_start = prove
   MP_TAC(ISPEC `lookup start (bvi_state_code (s1:(C,FFI)bvi_state))` (cases "option")) THEN
   DISCH_THEN(DISJ_CASES_THEN2 SUBST1_TAC (X_CHOOSE_THEN `p:num#bvi_exp` SUBST1_TAC)) THEN
   CAKE_REWRITE_TAC[PAIR_EQ] THENL
-   [MESON_TAC[]; ALL_TAC] THEN
+   [SMT_TAC[]; ALL_TAC] THEN
   MP_TAC(ISPEC `p:num#bvi_exp` PAIR_SURJECTIVE) THEN
   DISCH_THEN(X_CHOOSE_THEN `arity:num` (X_CHOOSE_THEN `exp:bvi_exp` SUBST1_TAC)) THEN
   CAKE_REWRITE_TAC[LENGTH] THEN
   ASM_CASES_TAC `arity = 0` THENL
    [POP_ASSUM SUBST1_TAC;
-    ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[]] THEN
+    ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[]] THEN
   REWRITE_TAC[option_INJ; PAIR_EQ; UNWIND_THM1; ARITH_RULE `x < 0 + 1 <=> x = 0`;
               ADD_CLAUSES] THEN
   CAKE_REWRITE_TAC[] THEN
   COND_CASES_TAC THEN ASM_REWRITE_TAC[] THENL
-   [REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[]; ALL_TAC] THEN
+   [REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[]; ALL_TAC] THEN
   MP_TAC(ISPEC `bvi_evaluate ([exp],[],bvi_dec_clock 1 (s1:(C,FFI)bvi_state))`
            PAIR_SURJECTIVE) THEN
   DISCH_THEN(X_CHOOSE_THEN `r0:bvi_result` (X_CHOOSE_THEN `s0:(C,FFI)bvi_state`
@@ -5610,7 +5610,7 @@ let B2DFINAUX_data_not_fail = prove
   REWRITE_TAC[data_to_bvi_result_def] THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[FORALL_UNWIND_THM1; FORALL_UNWIND_THM2; injectivity "error_result";
               distinctness "error_result"; injectivity "abort"; distinctness "abort"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* the terminating runs of the two sides of compile_prog_semantics agree   *)
 (* clock by clock                                                         *)

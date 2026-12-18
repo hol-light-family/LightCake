@@ -339,8 +339,8 @@ let CLOS2AUX_ADMISSIBLE_MAP2 = prove
   REWRITE_TAC[admissible; FORALL_PAIR_THM] THEN REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `(l1:(A->B)->P->C list) g a = l1 f a /\
                 (l2:(A->B)->P->D list) g a = l2 f a`
-    (fun th -> REWRITE_TAC[th]) THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
-  MATCH_MP_TAC CLOS2AUX_MAP2_CONG THEN ASM_MESON_TAC[]);;
+    (fun th -> REWRITE_TAC[th]) THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
+  MATCH_MP_TAC CLOS2AUX_MAP2_CONG THEN ASM_SMT_TAC[]);;
 
 let merge_def =
   let saved = !cake_admissible_rules in
@@ -390,7 +390,7 @@ let CLOS2AUX_MEM_ZIP_FST = prove
   REPEAT STRIP_TAC THEN
   MP_TAC(ISPECL [`xs:A list`; `ys:B list`; `p:A#B`] MEM_ZIP) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_REWRITE_TAC[FST] THEN
-  ASM_MESON_TAC[MEM_EL]);;
+  ASM_SMT_TAC[MEM_EL]);;
 
 let CLOS2AUX_MERGE_TUP_TC_TAC : tactic =
   REWRITE_TAC[IMP_CONJ] THEN REPEAT GEN_TAC THEN REPEAT DISCH_TAC THEN
@@ -501,7 +501,7 @@ let known_op_pmatch = prove
 
 let clos_known_EL_MEM_LEMMA = prove
  (`!xs i (x:A). i < LENGTH xs /\ x = EL i xs ==> MEM x xs`,
-  MESON_TAC[MEM_EL]);;
+  SMT_TAC[MEM_EL]);;
 
 let clos_approx_def = cake_def
   `clos_approx max_size loc num_args body =
@@ -762,12 +762,12 @@ let known_sing = prove
   REPEAT GEN_TAC THEN
   STRUCT_CASES_TAC(ISPEC `p1:(clos_exp#val_approx) list` list_CASES) THEN
   REWRITE_TAC[LENGTH; NOT_SUC; SUC_INJ; LENGTH_EQ_NIL; CONS_11] THEN
-  MESON_TAC[PAIR]);;
+  SMT_TAC[PAIR]);;
 
 let known_sing_EQ_E = prove
  (`!limit e vs (g0:val_approx spt) all g.
      clos_known_known limit [e] vs g0 = (all,g) ==> ?e' apx. all = [(e',apx)]`,
-  MESON_TAC[PAIR_EQ; known_sing]);;
+  SMT_TAC[PAIR_EQ; known_sing]);;
 
 (* HOL4: compile *)
 

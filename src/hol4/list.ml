@@ -125,18 +125,18 @@ let list_MAP_ID = prove
 
 let list_MAP_EQ_NIL = prove
  (`(MAP (f:A->B) l = [] <=> l = []) /\ ([] = MAP f l <=> l = [])`,
-  MESON_TAC[MAP_EQ_NIL]);;
+  SMT_TAC[MAP_EQ_NIL]);;
 
 let MAP_EQ_CONS = prove
  (`MAP (f:A->B) l = CONS h t <=>
    ?x0 t0. l = CONS x0 t0 /\ h = f x0 /\ t = MAP f t0`,
   STRUCT_CASES_TAC(ISPEC `l:A list` list_CASES) THEN
   REWRITE_TAC[MAP; NOT_CONS_NIL; GSYM NOT_CONS_NIL; CONS_11] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let MAP_EQ_SING = prove
  (`(MAP (f:A->B) l = [x]) <=> ?x0. (l = [x0]) /\ (x = f x0)`,
-  REWRITE_TAC[MAP_EQ_CONS; list_MAP_EQ_NIL] THEN MESON_TAC[]);;
+  REWRITE_TAC[MAP_EQ_CONS; list_MAP_EQ_NIL] THEN SMT_TAC[]);;
 
 let list_MAP_o = prove
  (`!f:B->C. !g:A->B. MAP (f o g) = (MAP f) o (MAP g)`,
@@ -171,7 +171,7 @@ let MONO_EVERY = MONO_ALL;;
 
 let EXISTS_MEM = prove
  (`!P l:A list. EX P l <=> ?e. MEM e l /\ P e`,
-  REWRITE_TAC[GSYM EX_MEM] THEN MESON_TAC[]);;
+  REWRITE_TAC[GSYM EX_MEM] THEN SMT_TAC[]);;
 
 let EXISTS_MAP = prove
  (`!P (f:A->B) l. EX P (MAP f l) <=> EX (\x. P (f x)) l`,
@@ -180,7 +180,7 @@ let EXISTS_MAP = prove
 let MEM_FLAT = prove
  (`!x:A L. MEM x (FLAT L) <=> ?l. MEM l L /\ MEM x l`,
   GEN_TAC THEN LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[FLAT; MEM; MEM_APPEND] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let EVERY_FLAT = prove
  (`ALL (P:A->bool) (FLAT ls) <=> ALL (ALL P) ls`,
@@ -199,24 +199,24 @@ let NOT_EXISTS = prove
 
 let list_MEM_MAP = prove
  (`!(l:A list) (f:A->B) x. MEM x (MAP f l) <=> ?y. x = f y /\ MEM y l`,
-  REWRITE_TAC[MEM_MAP] THEN MESON_TAC[]);;
+  REWRITE_TAC[MEM_MAP] THEN SMT_TAC[]);;
 
 let MEM_MAP_f = prove
  (`!(f:A->B) l a. MEM a l ==> MEM (f a) (MAP f l)`,
-  REWRITE_TAC[MEM_MAP] THEN MESON_TAC[]);;
+  REWRITE_TAC[MEM_MAP] THEN SMT_TAC[]);;
 
 let LENGTH_NIL = LENGTH_EQ_NIL;;
 
 let LENGTH_NIL_SYM = prove
  (`(0 = LENGTH (l:A list)) <=> (l = [])`,
-  MESON_TAC[LENGTH_EQ_NIL]);;
+  SMT_TAC[LENGTH_EQ_NIL]);;
 
 let SING_HD = prove
  (`(([HD xs] = xs) <=> (LENGTH xs = 1)) /\
    ((xs = [HD xs]) <=> (LENGTH (xs:A list) = 1))`,
   STRUCT_CASES_TAC(ISPEC `xs:A list` list_CASES) THEN
   REWRITE_TAC[HD; LENGTH; CONS_11; NOT_CONS_NIL; GSYM NOT_CONS_NIL] THEN
-  REWRITE_TAC[ONE; SUC_INJ; NOT_SUC; LENGTH_EQ_NIL] THEN MESON_TAC[]);;
+  REWRITE_TAC[ONE; SUC_INJ; NOT_SUC; LENGTH_EQ_NIL] THEN SMT_TAC[]);;
 
 let NULL_EQ = prove
  (`!l:A list. NULL l <=> l = []`,
@@ -228,7 +228,7 @@ let NULL_LENGTH = prove
 
 let LENGTH_CONS = prove
  (`!l n. (LENGTH l = SUC n) <=> ?h:A. ?l'. (LENGTH l' = n) /\ (l = CONS h l')`,
-  REWRITE_TAC[LENGTH_EQ_CONS] THEN MESON_TAC[]);;
+  REWRITE_TAC[LENGTH_EQ_CONS] THEN SMT_TAC[]);;
 let LENGTH_EQ_SUM = prove
  (`!l:A list n1 n2.
      LENGTH l = n1 + n2 <=>
@@ -288,7 +288,7 @@ let LENGTH_EQ_NUM_compute = prove
 let APPEND_eq_NIL = prove
  (`(!l1 l2:A list. ([] = APPEND l1 l2) <=> (l1 = []) /\ (l2 = [])) /\
    (!l1 l2:A list. (APPEND l1 l2 = []) <=> (l1 = []) /\ (l2 = []))`,
-  MESON_TAC[APPEND_EQ_NIL]);;
+  SMT_TAC[APPEND_EQ_NIL]);;
 
 let MAP_EQ_APPEND = prove
  (`MAP (f:A->B) l = APPEND l1 l2 <=>
@@ -312,7 +312,7 @@ let APPEND_EQ_SING = prove
   STRUCT_CASES_TAC(ISPEC `l1:A list` list_CASES) THEN
   REWRITE_TAC[APPEND; CONS_11; NOT_CONS_NIL; GSYM NOT_CONS_NIL;
               APPEND_EQ_NIL] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let APPEND_11 = prove
  (`(!l1 l2 l3:A list. (APPEND l1 l2 = APPEND l1 l3) <=> (l2 = l3)) /\
@@ -326,7 +326,7 @@ let APPEND_LENGTH_EQ = prove
   LIST_INDUCT_TAC THEN GEN_TAC THEN
   STRUCT_CASES_TAC(ISPEC `l1':A list` list_CASES) THEN
   REWRITE_TAC[LENGTH; APPEND; NOT_SUC; GSYM NOT_SUC; SUC_INJ; CONS_11] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let APPEND_11_LENGTH = prove
  (`(!l1 l2 l1' l2':A list. LENGTH l1 = LENGTH l1' ==>
@@ -351,13 +351,13 @@ let LIST_EQ_REWRITE = prove
  (`!l1 l2:A list. (l1 = l2) <=>
      ((LENGTH l1 = LENGTH l2) /\
       (!x. x < LENGTH l1 ==> EL x l1 = EL x l2))`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[LIST_EQ] THEN MESON_TAC[]);;
+  REPEAT GEN_TAC THEN REWRITE_TAC[LIST_EQ] THEN SMT_TAC[]);;
 
 let list_LIST_EQ = prove
  (`!l1 l2:A list.
      (LENGTH l1 = LENGTH l2) /\ (!x. x < LENGTH l1 ==> (EL x l1 = EL x l2))
      ==> (l1 = l2)`,
-  MESON_TAC[LIST_EQ_REWRITE]);;
+  SMT_TAC[LIST_EQ_REWRITE]);;
 
 let FILTER_EQ_NIL = prove
  (`!P l:A list. (FILTER P l = []) <=> (ALL (\x. ~(P x)) l)`,
@@ -384,19 +384,19 @@ let FILTER_EQ_CONS = prove
   REWRITE_TAC[FILTER] THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[CONS_11] THEN
   EQ_TAC THEN STRIP_TAC THENL
   [MAP_EVERY EXISTS_TAC [`[]:A list`; `t:A list`] THEN
-   ASM_REWRITE_TAC[APPEND; FILTER] THEN ASM_MESON_TAC[];
+   ASM_REWRITE_TAC[APPEND; FILTER] THEN ASM_SMT_TAC[];
    POP_ASSUM_LIST(MP_TAC o end_itlist CONJ) THEN
    STRUCT_CASES_TAC(ISPEC `l1:A list` list_CASES) THEN
    REWRITE_TAC[APPEND; FILTER; CONS_11] THENL
-   [MESON_TAC[];
-    COND_CASES_TAC THEN REWRITE_TAC[NOT_CONS_NIL] THEN ASM_MESON_TAC[]];
+   [SMT_TAC[];
+    COND_CASES_TAC THEN REWRITE_TAC[NOT_CONS_NIL] THEN ASM_SMT_TAC[]];
    MAP_EVERY EXISTS_TAC [`CONS (h:A) l1`; `l2:A list`] THEN
    ASM_REWRITE_TAC[APPEND; FILTER];
    POP_ASSUM_LIST(MP_TAC o end_itlist CONJ) THEN
    STRUCT_CASES_TAC(ISPEC `l1:A list` list_CASES) THEN
    REWRITE_TAC[APPEND; FILTER; CONS_11] THENL
-   [MESON_TAC[];
-    COND_CASES_TAC THEN REWRITE_TAC[NOT_CONS_NIL] THEN ASM_MESON_TAC[]]]);;
+   [SMT_TAC[];
+    COND_CASES_TAC THEN REWRITE_TAC[NOT_CONS_NIL] THEN ASM_SMT_TAC[]]]);;
 
 let FILTER_F = prove
  (`!xs:A list. FILTER (\x. F) xs = []`,
@@ -416,7 +416,7 @@ let EVERY_FILTER_IMP = prove
 let SUM_eq_0 = prove
  (`!ls. (SUM ls = 0) <=> !x. MEM x ls ==> (x = 0)`,
   LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[SUM; MEM; ADD_EQ_0] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let NULL_FILTER = prove
  (`!P ls:A list. NULL (FILTER P ls) <=> !x. MEM x ls ==> ~P x`,
@@ -436,7 +436,7 @@ let LIST_REL_ind = prove
      !a0 a1. ALL2 (R:A->B->bool) a0 a1 ==> LIST_REL' a0 a1`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN LIST_INDUCT_TAC THEN GEN_TAC THEN
   STRUCT_CASES_TAC(ISPEC `a1:B list` list_CASES) THEN
-  REWRITE_TAC[ALL2] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[ALL2] THEN ASM_SMT_TAC[]);;
 
 let LIST_REL_EL_EQN = prove
  (`!R l1 l2. ALL2 (R:A->B->bool) l1 l2 <=>
@@ -446,7 +446,7 @@ let LIST_REL_EL_EQN = prove
   STRUCT_CASES_TAC(ISPEC `l2:B list` list_CASES) THEN
   ASM_REWRITE_TAC[ALL2; LENGTH; NOT_SUC; GSYM NOT_SUC; SUC_INJ;
                   CONJUNCT1 LT; LISTAUX_FORALL_LT_SUC; EL; HD; TL] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let LIST_REL_mono = MONO_ALL2;;
 
@@ -462,14 +462,14 @@ let LIST_REL_CONS1 = prove
    ?h' t'. (xs = CONS h' t') /\ R h h' /\ ALL2 R t t'`,
   STRUCT_CASES_TAC(ISPEC `xs:B list` list_CASES) THEN
   REWRITE_TAC[ALL2; NOT_CONS_NIL; GSYM NOT_CONS_NIL; CONS_11] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let LIST_REL_CONS2 = prove
  (`ALL2 (R:A->B->bool) xs (CONS h t) <=>
    ?h' t'. (xs = CONS h' t') /\ R h' h /\ ALL2 R t' t`,
   STRUCT_CASES_TAC(ISPEC `xs:A list` list_CASES) THEN
   REWRITE_TAC[ALL2; NOT_CONS_NIL; GSYM NOT_CONS_NIL; CONS_11] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let LIST_REL_CONJ = prove
  (`ALL2 (\a b. (P:A->B->bool) a b /\ Q a b) l1 l2 <=>
@@ -500,7 +500,7 @@ let LIST_REL_SPLIT1 = prove
      ?ys1 ys2. (zs = APPEND ys1 ys2) /\ ALL2 P xs1 ys1 /\ ALL2 P xs2 ys2`,
   LIST_INDUCT_TAC THEN
   ASM_REWRITE_TAC[APPEND; LIST_REL_NIL; LIST_REL_CONS1] THENL
-  [MESON_TAC[APPEND]; ALL_TAC] THEN
+  [SMT_TAC[APPEND]; ALL_TAC] THEN
   X_GEN_TAC `zs:B list` THEN EQ_TAC THEN STRIP_TAC THENL
   [MAP_EVERY EXISTS_TAC [`CONS (h':B) ys1`; `ys2:B list`] THEN
    ASM_REWRITE_TAC[APPEND; CONS_11] THEN
@@ -514,7 +514,7 @@ let LIST_REL_SPLIT2 = prove
      ?ys1 ys2. (zs = APPEND ys1 ys2) /\ ALL2 P ys1 xs1 /\ ALL2 P ys2 xs2`,
   LIST_INDUCT_TAC THEN
   ASM_REWRITE_TAC[APPEND; LIST_REL_NIL; LIST_REL_CONS2] THENL
-  [MESON_TAC[APPEND]; ALL_TAC] THEN
+  [SMT_TAC[APPEND]; ALL_TAC] THEN
   X_GEN_TAC `zs:A list` THEN EQ_TAC THEN STRIP_TAC THENL
   [MAP_EVERY EXISTS_TAC [`CONS (h':A) ys1`; `ys2:A list`] THEN
    ASM_REWRITE_TAC[APPEND; CONS_11] THEN
@@ -542,8 +542,8 @@ let FOLDR_CONG = prove
   SPEC_TAC(`l':A list`,`l':A list`) THEN LIST_INDUCT_TAC THEN
   REWRITE_TAC[ITLIST; MEM] THEN DISCH_TAC THEN
   FIRST_X_ASSUM(MP_TAC o check (is_imp o concl)) THEN
-  ANTS_TAC THENL [ASM_MESON_TAC[]; DISCH_THEN SUBST1_TAC] THEN
-  ASM_MESON_TAC[]);;
+  ANTS_TAC THENL [ASM_SMT_TAC[]; DISCH_THEN SUBST1_TAC] THEN
+  ASM_SMT_TAC[]);;
 
 let MAP_CONG = prove
  (`!l1 l2 (f:A->B) f'.
@@ -564,7 +564,7 @@ let LISTAUX_EXISTS_LT_SUC = prove
   REPEAT GEN_TAC THEN
   MP_TAC(BETA_RULE(SPECL [`\j. ~((P:num->bool) j)`; `k:num`]
                          LISTAUX_FORALL_LT_SUC)) THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4 ZIP_def: the clause ZIP (l1,[]) = [] is false in HOL Light for a
    non-empty l1 and is left out. *)
@@ -639,12 +639,12 @@ let REVERSE_DEF = REVERSE;;
 
 let REVERSE_11 = prove
  (`!l1 l2:A list. (REVERSE l1 = REVERSE l2) <=> (l1 = l2)`,
-  MESON_TAC[REVERSE_REVERSE]);;
+  SMT_TAC[REVERSE_REVERSE]);;
 
 let MEM_REVERSE = prove
  (`!l (x:A). MEM x (REVERSE l) <=> MEM x l`,
   LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[REVERSE; MEM; MEM_APPEND] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let LAST_DEF = LAST;;
 
@@ -813,7 +813,7 @@ let MAP_EQ_EVERY2 = prove
   STRUCT_CASES_TAC(ISPEC `l2:B list` list_CASES) THEN
   ASM_REWRITE_TAC[MAP; ALL2; LENGTH; CONS_11; NOT_CONS_NIL;
                   GSYM NOT_CONS_NIL; NOT_SUC; GSYM NOT_SUC; SUC_INJ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let EVERY2_EVERY = prove
  (`!l1 l2 (f:A->B->bool).
@@ -822,7 +822,7 @@ let EVERY2_EVERY = prove
   STRUCT_CASES_TAC(ISPEC `l2:B list` list_CASES) THEN
   ASM_REWRITE_TAC[ALL2; LENGTH; ZIP_def; ALL; UNCURRY_DEF; NOT_SUC;
                   GSYM NOT_SUC; SUC_INJ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let EVERY2_LENGTH = prove
  (`!P l1 l2. ALL2 (P:A->B->bool) l1 l2 ==> (LENGTH l1 = LENGTH l2)`,
@@ -835,11 +835,11 @@ let EVERY2_LENGTH = prove
 let LISTAUX_ALL_DISTINCT_PAIRWISE = prove
  (`!l:A list. ALL_DISTINCT l <=> PAIRWISE (\x y. ~(x = y)) l`,
   LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[ALL_DISTINCT; PAIRWISE; GSYM ALL_MEM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let LISTAUX_FILTER_EQ_NIL_MEM = prove
  (`!(x:A) l. FILTER ((=) x) l = [] <=> ~MEM x l`,
-  REWRITE_TAC[FILTER_EQ_NIL; GSYM ALL_MEM] THEN MESON_TAC[]);;
+  REWRITE_TAC[FILTER_EQ_NIL; GSYM ALL_MEM] THEN SMT_TAC[]);;
 
 let ALL_DISTINCT_FILTER = prove
  (`!l:A list. ALL_DISTINCT l <=> !x. MEM x l ==> (FILTER ((=) x) l = [x])`,
@@ -855,7 +855,7 @@ let ALL_DISTINCT_FILTER = prove
     ASM_REWRITE_TAC[] THEN X_GEN_TAC `x:A` THEN DISCH_TAC THEN
     SUBGOAL_THEN `~((x:A) = h)` ASSUME_TAC THENL
     [UNDISCH_TAC `~MEM (h:A) t` THEN UNDISCH_TAC `MEM (x:A) t` THEN
-     MESON_TAC[];
+     SMT_TAC[];
      FIRST_X_ASSUM(MP_TAC o SPEC `x:A`) THEN ASM_REWRITE_TAC[]]]]);;
 
 let FILTER_ALL_DISTINCT = prove
@@ -866,7 +866,7 @@ let FILTER_ALL_DISTINCT = prove
 let ALL_DISTINCT_MAP = prove
  (`!(f:A->B) ls. ALL_DISTINCT (MAP f ls) ==> ALL_DISTINCT ls`,
   GEN_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[ALL_DISTINCT; MAP] THEN
-  ASM_MESON_TAC[MEM_MAP_f]);;
+  ASM_SMT_TAC[MEM_MAP_f]);;
 
 let LISTAUX_FORALL2_LT_SUC = prove
  (`!Q k. (!n1 n2. n1 < SUC k /\ n2 < SUC k ==> Q n1 n2) <=>
@@ -874,7 +874,7 @@ let LISTAUX_FORALL2_LT_SUC = prove
          (!j. j < k ==> Q (SUC j) 0) /\
          (!i j. i < k /\ j < k ==> Q (SUC i) (SUC j))`,
   REWRITE_TAC[GSYM IMP_IMP; RIGHT_FORALL_IMP_THM] THEN
-  REWRITE_TAC[LISTAUX_FORALL_LT_SUC] THEN MESON_TAC[]);;
+  REWRITE_TAC[LISTAUX_FORALL_LT_SUC] THEN SMT_TAC[]);;
 
 let EL_ALL_DISTINCT_EL_EQ = prove
  (`!l:A list. ALL_DISTINCT l <=>
@@ -883,13 +883,13 @@ let EL_ALL_DISTINCT_EL_EQ = prove
   LIST_INDUCT_TAC THEN REWRITE_TAC[ALL_DISTINCT; LENGTH; CONJUNCT1 LT] THEN
   ASM_REWRITE_TAC[LISTAUX_FORALL2_LT_SUC; EL; HD; TL; NOT_SUC; GSYM NOT_SUC;
                   SUC_INJ] THEN
-  REWRITE_TAC[MEM_EXISTS_EL] THEN MESON_TAC[]);;
+  REWRITE_TAC[MEM_EXISTS_EL] THEN SMT_TAC[]);;
 
 let ALL_DISTINCT_APPEND = prove
  (`!l1 l2:A list. ALL_DISTINCT (APPEND l1 l2) <=>
      (ALL_DISTINCT l1 /\ ALL_DISTINCT l2 /\ (!e. MEM e l1 ==> ~(MEM e l2)))`,
   LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[APPEND; ALL_DISTINCT; MEM; MEM_APPEND] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let ALL_DISTINCT_APPEND' = prove
  (`!l1 l2:A list. ALL_DISTINCT (APPEND l1 l2) <=>
@@ -897,7 +897,7 @@ let ALL_DISTINCT_APPEND' = prove
      DISJOINT (set_of_list l1) (set_of_list l2)`,
   REWRITE_TAC[ALL_DISTINCT_APPEND; DISJOINT; EXTENSION; IN_INTER;
               NOT_IN_EMPTY; IN_SET_OF_LIST] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let ALL_DISTINCT_ZIP = prove
  (`!(l1:A list) (l2:B list).
@@ -909,14 +909,14 @@ let ALL_DISTINCT_ZIP = prove
   STRIP_TAC THEN CONJ_TAC THENL
   [DISCH_THEN(MP_TAC o MATCH_MP (ISPEC `FST:A#B->A` MEM_MAP_f)) THEN
    ASM_SIMP_TAC[MAP_FST_ZIP];
-   ASM_MESON_TAC[]]);;
+   ASM_SMT_TAC[]]);;
 
 let ALL_DISTINCT_REVERSE = prove
  (`!l:A list. ALL_DISTINCT (REVERSE l) <=> ALL_DISTINCT l`,
   LIST_INDUCT_TAC THEN
   ASM_REWRITE_TAC[REVERSE; ALL_DISTINCT_APPEND; ALL_DISTINCT; MEM;
                   MEM_REVERSE] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* LRC: a path of R steps, listing the elements but the last.               *)
@@ -948,20 +948,20 @@ let LISTAUX_MAP_EQ_IMP = prove
   STRUCT_CASES_TAC(ISPEC `l2:A list` list_CASES) THEN
   REWRITE_TAC[MAP; NOT_CONS_NIL; GSYM NOT_CONS_NIL; CONS_11; MEM] THEN
   STRIP_TAC THEN CONJ_TAC THENL
-  [ASM_MESON_TAC[]; FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]]);;
+  [ASM_SMT_TAC[]; FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]]);;
 
 let INJ_MAP_EQ = prove
  (`!(f:A->B) l1 l2.
      INJ f (set_of_list l1 UNION set_of_list l2) UNIV /\ MAP f l1 = MAP f l2
      ==> l1 = l2`,
   REWRITE_TAC[INJ; IN_UNION; IN_SET_OF_LIST; IN_UNIV] THEN
-  MESON_TAC[LISTAUX_MAP_EQ_IMP]);;
+  SMT_TAC[LISTAUX_MAP_EQ_IMP]);;
 
 let INJ_MAP_EQ_IFF = prove
  (`!(f:A->B) l1 l2.
      INJ f (set_of_list l1 UNION set_of_list l2) UNIV ==>
      ((MAP f l1 = MAP f l2) <=> (l1 = l2))`,
-  MESON_TAC[INJ_MAP_EQ]);;
+  SMT_TAC[INJ_MAP_EQ]);;
 
 let ALL_DISTINCT_CARD_LIST_TO_SET = prove
  (`!ls:A list. ALL_DISTINCT ls ==> (CARD (set_of_list ls) = LENGTH ls)`,
@@ -1010,7 +1010,7 @@ let LIST_TO_SET_SNOC = prove
  (`set_of_list (SNOC (x:A) ls) = x INSERT set_of_list ls`,
   REWRITE_TAC[EXTENSION; IN_INSERT; IN_SET_OF_LIST; LISTAUX_SNOC_APPEND;
               MEM_APPEND; MEM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let APPEND_SNOC = prove
  (`!l1 (x:A) l2. APPEND l1 (SNOC x l2) = SNOC x (APPEND l1 l2)`,
@@ -1022,7 +1022,7 @@ let EVERY_SNOC = prove
 
 let MEM_SNOC = prove
  (`!(y:A) x l. MEM y (SNOC x l) <=> (y = x) \/ MEM y l`,
-  REWRITE_TAC[LISTAUX_SNOC_APPEND; MEM_APPEND; MEM] THEN MESON_TAC[]);;
+  REWRITE_TAC[LISTAUX_SNOC_APPEND; MEM_APPEND; MEM] THEN SMT_TAC[]);;
 
 let SNOC_11 = prove
  (`!(x:A) y a b. (SNOC x y = SNOC a b) <=> (x = a) /\ (y = b)`,
@@ -1033,7 +1033,7 @@ let SNOC_11 = prove
     REWRITE_TAC[LENGTH_APPEND; LENGTH] THEN ARITH_TAC;
     MP_TAC(ISPECL [`y:A list`; `b:A list`] APPEND_LENGTH_EQ) THEN
     ASM_REWRITE_TAC[] THEN DISCH_THEN(MP_TAC o SPECL [`[x:A]`; `[a:A]`]) THEN
-    ASM_REWRITE_TAC[LENGTH; CONS_11] THEN MESON_TAC[]];
+    ASM_REWRITE_TAC[LENGTH; CONS_11] THEN SMT_TAC[]];
    STRIP_TAC THEN ASM_REWRITE_TAC[]]);;
 
 (* ------------------------------------------------------------------------- *)
@@ -1062,7 +1062,7 @@ let isPREFIX_TRANS = prove
   REPEAT GEN_TAC THEN
   STRUCT_CASES_TAC(ISPEC `y:A list` list_CASES) THEN
   STRUCT_CASES_TAC(ISPEC `z:A list` list_CASES) THEN
-  REWRITE_TAC[isPREFIX; list_CASE] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[isPREFIX; list_CASE] THEN ASM_SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* PAD_LEFT, PAD_RIGHT.                                                      *)
@@ -1091,13 +1091,13 @@ let NULL_GENLIST = prove
 let MEM_GENLIST = prove
  (`MEM (x:A) (list_of_seq f n) <=> ?m. m < n /\ (x = f m)`,
   REWRITE_TAC[MEM_EXISTS_EL; LENGTH_LIST_OF_SEQ] THEN
-  MESON_TAC[EL_LIST_OF_SEQ]);;
+  SMT_TAC[EL_LIST_OF_SEQ]);;
 
 let ALL_DISTINCT_GENLIST = prove
  (`ALL_DISTINCT (list_of_seq (f:num->A) n) <=>
    (!m1 m2. m1 < n /\ m2 < n /\ (f m1 = f m2) ==> (m1 = m2))`,
   REWRITE_TAC[EL_ALL_DISTINCT_EL_EQ; LENGTH_LIST_OF_SEQ] THEN
-  MESON_TAC[EL_LIST_OF_SEQ]);;
+  SMT_TAC[EL_LIST_OF_SEQ]);;
 
 let GENLIST_CONG = prove
  (`!n1 n2 (f1:num->A) f2.
@@ -1140,7 +1140,7 @@ let SUM_ACC_DEF = new_recursive_definition list_RECURSION
 
 let EXISTS_LIST = prove
  (`(?l:A list. P l) <=> P [] \/ ?h t. P (CONS h t)`,
-  MESON_TAC[list_CASES]);;
+  SMT_TAC[list_CASES]);;
 
 let APPEND_EQ_APPEND = prove
  (`(APPEND l1 l2 = APPEND m1 m2) <=>
@@ -1148,16 +1148,16 @@ let APPEND_EQ_APPEND = prove
    (?l. (m1 = APPEND l1 l) /\ (l2 = APPEND l m2))`,
   SPEC_TAC(`m1:A list`,`m1:A list`) THEN SPEC_TAC(`l1:A list`,`l1:A list`) THEN
   LIST_INDUCT_TAC THEN GEN_TAC THENL
-  [REWRITE_TAC[APPEND; APPEND_eq_NIL] THEN MESON_TAC[APPEND];
+  [REWRITE_TAC[APPEND; APPEND_eq_NIL] THEN SMT_TAC[APPEND];
    STRUCT_CASES_TAC(ISPEC `m1:A list` list_CASES) THEN
    ASM_REWRITE_TAC[APPEND; CONS_11; NOT_CONS_NIL; GSYM NOT_CONS_NIL] THEN
-   MESON_TAC[APPEND]]);;
+   SMT_TAC[APPEND]]);;
 
 let APPEND_EQ_CONS = prove
  (`(APPEND l1 l2 = CONS (h:A) t) <=>
    ((l1 = []) /\ (l2 = CONS h t)) \/ ?lt. (l1 = CONS h lt) /\ (t = APPEND lt l2)`,
   STRUCT_CASES_TAC(ISPEC `l1:A list` list_CASES) THEN
-  REWRITE_TAC[APPEND; CONS_11; NOT_CONS_NIL] THEN MESON_TAC[]);;
+  REWRITE_TAC[APPEND; CONS_11; NOT_CONS_NIL] THEN SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* LUPDATE.                                                                  *)
@@ -1210,7 +1210,7 @@ let LUPDATE_SEM = prove
    (!(e:A) n l p.
       p < LENGTH l ==> (EL p (LUPDATE e n l) = if p = n then e else EL p l))`,
   REWRITE_TAC[LENGTH_LUPDATE; EL_LUPDATE] THEN REPEAT STRIP_TAC THEN
-  ASM_CASES_TAC `p:num = n` THEN ASM_MESON_TAC[]);;
+  ASM_CASES_TAC `p:num = n` THEN ASM_SMT_TAC[]);;
 
 let LUPDATE_LENGTH = prove
  (`!xs (x:A) y ys.
@@ -1222,14 +1222,14 @@ let MEM_LUPDATE_E = prove
  (`!l (x:A) y i. MEM x (LUPDATE y i l) ==> (x = y) \/ MEM x l`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[LUPDATE_DEF; MEM] THEN
   REPEAT GEN_TAC THEN COND_CASES_TAC THEN REWRITE_TAC[MEM] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let MEM_LUPDATE = prove
  (`!l (x:A) y i. MEM x (LUPDATE y i l) <=>
      i < LENGTH l /\ (x = y) \/
      ?j. j < LENGTH l /\ ~(i = j) /\ (EL j l = x)`,
   REWRITE_TAC[MEM_EXISTS_EL; LENGTH_LUPDATE; EL_LUPDATE] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let LUPDATE_MAP = prove
  (`!(x:A) n l (f:A->B). MAP f (LUPDATE x n l) = LUPDATE (f x) n (MAP f l)`,
@@ -1255,7 +1255,7 @@ let splitAtPki_def = new_recursive_definition list_RECURSION
 let LISTAUX_OLEAST_0 = prove
  (`!Q. Q 0 ==> (OLEAST) Q = SOME 0`,
   GEN_TAC THEN DISCH_TAC THEN REWRITE_TAC[OLEAST_DEF] THEN
-  COND_CASES_TAC THENL [ALL_TAC; ASM_MESON_TAC[]] THEN
+  COND_CASES_TAC THENL [ALL_TAC; ASM_SMT_TAC[]] THEN
   REWRITE_TAC[option_INJ] THEN MATCH_MP_TAC MINIMAL_UNIQUE THEN
   ASM_REWRITE_TAC[CONJUNCT1 LT]);;
 
@@ -1263,7 +1263,7 @@ let LISTAUX_OLEAST_SUC = prove
  (`!Q. ~Q 0 ==> (OLEAST) Q = OPTION_MAP SUC ((OLEAST) (\i. Q (SUC i)))`,
   GEN_TAC THEN DISCH_TAC THEN REWRITE_TAC[OLEAST_DEF] THEN
   SUBGOAL_THEN `(?n. (Q:num->bool) n) <=> (?n. Q (SUC n))` SUBST1_TAC THENL
-  [ASM_MESON_TAC[num_CASES]; ALL_TAC] THEN
+  [ASM_SMT_TAC[num_CASES]; ALL_TAC] THEN
   COND_CASES_TAC THEN ASM_REWRITE_TAC[OPTION_MAP_DEF; option_INJ] THEN
   FIRST_ASSUM(MP_TAC o BETA_RULE o GEN_REWRITE_RULE I [MINIMAL]) THEN
   ABBREV_TAC `m = minimal n. (Q:num->bool) (SUC n)` THEN
@@ -1312,7 +1312,7 @@ let splitAtPki_MAP = prove
    `(\i. i < LENGTH (l:A list) /\ (P:num->B->bool) i (EL i (MAP (f:A->B) l))) =
     (\i. i < LENGTH l /\ flip ((o) (o) P) f i (EL i l))`
    SUBST1_TAC THENL
-  [REWRITE_TAC[FUN_EQ_THM; flip_DEF; o_THM] THEN MESON_TAC[EL_MAP];
+  [REWRITE_TAC[FUN_EQ_THM; flip_DEF; o_THM] THEN SMT_TAC[EL_MAP];
    ALL_TAC] THEN
   SPEC_TAC(`OLEAST i. i < LENGTH (l:A list) /\
                       flip ((o) (o) (P:num->B->bool)) (f:A->B) i (EL i l)`,
@@ -1325,7 +1325,7 @@ let splitAtPki_change_predicate = prove
    ==> (splitAtPki P1 (k:A list->A list->B) l = splitAtPki P2 k l)`,
   REWRITE_TAC[splitAtPki_EQN] THEN DISCH_TAC THEN
   AP_THM_TAC THEN AP_THM_TAC THEN AP_TERM_TAC THEN AP_TERM_TAC THEN
-  REWRITE_TAC[FUN_EQ_THM] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[FUN_EQ_THM] THEN ASM_SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* LLEX and nub.                                                             *)
@@ -1349,7 +1349,7 @@ let nub_NIL = CONJUNCT1 list_nub_DEF;;
 let LISTAUX_MEM_NUB = prove
  (`!l (x:A). MEM x (list_nub l) <=> MEM x l`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[list_nub_DEF; MEM] THEN
-  COND_CASES_TAC THEN ASM_REWRITE_TAC[MEM] THEN ASM_MESON_TAC[]);;
+  COND_CASES_TAC THEN ASM_REWRITE_TAC[MEM] THEN ASM_SMT_TAC[]);;
 
 let nub_set = prove
  (`!l:A list. set_of_list (list_nub l) = set_of_list l`,
@@ -1365,7 +1365,7 @@ let nub_EQ0 = prove
   SPEC_TAC(`l:A list`,`l:A list`) THEN
   LIST_INDUCT_TAC THEN REWRITE_TAC[list_nub_DEF; NOT_CONS_NIL] THEN
   COND_CASES_TAC THEN ASM_REWRITE_TAC[NOT_CONS_NIL] THEN
-  ASM_MESON_TAC[MEM]);;
+  ASM_SMT_TAC[MEM]);;
 
 (* ------------------------------------------------------------------------- *)
 (* More about LIST_REL (EVERY2), REVERSE, GENLIST, FLAT.                     *)
@@ -1375,7 +1375,7 @@ let LIST_TO_SET_FLAT = prove
  (`!ls:(A list) list.
      set_of_list (FLAT ls) = UNIONS (set_of_list (MAP set_of_list ls))`,
   REWRITE_TAC[EXTENSION; IN_UNIONS; IN_SET_OF_LIST; MEM_FLAT; MEM_MAP] THEN
-  MESON_TAC[IN_SET_OF_LIST]);;
+  SMT_TAC[IN_SET_OF_LIST]);;
 
 let LIST_REL_APPEND_suff = prove
  (`ALL2 (R:A->B->bool) l1 l2 /\ ALL2 R l3 l4 ==>
@@ -1383,7 +1383,7 @@ let LIST_REL_APPEND_suff = prove
   SPEC_TAC(`l2:B list`,`l2:B list`) THEN SPEC_TAC(`l1:A list`,`l1:A list`) THEN
   LIST_INDUCT_TAC THEN GEN_TAC THEN
   STRUCT_CASES_TAC(ISPEC `l2:B list` list_CASES) THEN
-  REWRITE_TAC[ALL2; APPEND] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[ALL2; APPEND] THEN ASM_SMT_TAC[]);;
 
 let EVERY2_REVERSE = prove
  (`!R l1 l2. ALL2 (R:A->B->bool) l1 l2 ==> ALL2 R (REVERSE l1) (REVERSE l2)`,
@@ -1406,14 +1406,14 @@ let EVERY2_trans = prove
   DISCH_TAC THEN LIST_INDUCT_TAC THEN REPEAT GEN_TAC THEN
   STRUCT_CASES_TAC(ISPEC `y:A list` list_CASES) THEN
   STRUCT_CASES_TAC(ISPEC `z:A list` list_CASES) THEN
-  REWRITE_TAC[ALL2] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[ALL2] THEN ASM_SMT_TAC[]);;
 
 let EVERY2_sym = prove
  (`(!x y. R1 x y ==> R2 y x) ==>
    !x y. ALL2 (R1:A->B->bool) x y ==> ALL2 (R2:B->A->bool) y x`,
   DISCH_TAC THEN LIST_INDUCT_TAC THEN GEN_TAC THEN
   STRUCT_CASES_TAC(ISPEC `y:B list` list_CASES) THEN
-  REWRITE_TAC[ALL2] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[ALL2] THEN ASM_SMT_TAC[]);;
 
 let EVERY2_LUPDATE_same = prove
  (`!P l1 l2 v1 v2 n.
@@ -1442,7 +1442,7 @@ let LIST_REL_trans = prove
      (!n. n < LENGTH l1 /\ R (EL n l1) (EL n l2) /\ R (EL n l2) (EL n l3)
           ==> R (EL n l1) (EL n l3)) /\
      ALL2 (R:A->A->bool) l1 l2 /\ ALL2 R l2 l3 ==> ALL2 R l1 l3`,
-  REWRITE_TAC[LIST_REL_EL_EQN] THEN MESON_TAC[]);;
+  REWRITE_TAC[LIST_REL_EL_EQN] THEN SMT_TAC[]);;
 
 let LIST_REL_eq = prove
  (`ALL2 (=) = ((=):A list->A list->bool)`,
@@ -1453,7 +1453,7 @@ let LIST_REL_eq = prove
 let LIST_REL_MEM_IMP = prove
  (`!xs ys (P:A->B->bool) x.
      ALL2 P xs ys /\ MEM x xs ==> ?y. MEM y ys /\ P x y`,
-  REWRITE_TAC[LIST_REL_EL_EQN; MEM_EXISTS_EL] THEN MESON_TAC[]);;
+  REWRITE_TAC[LIST_REL_EL_EQN; MEM_EXISTS_EL] THEN SMT_TAC[]);;
 
 let LIST_REL_SNOC = prove
  (`(ALL2 (R:A->B->bool) (SNOC x xs) yys <=>
@@ -1462,7 +1462,7 @@ let LIST_REL_SNOC = prove
       ?x xs. (xxs = SNOC x xs) /\ ALL2 R xs ys /\ R x y)`,
   REWRITE_TAC[LISTAUX_SNOC_APPEND; LIST_REL_SPLIT1; LIST_REL_SPLIT2;
               LIST_REL_CONS1; LIST_REL_CONS2; LIST_REL_NIL] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let LIST_REL_APPEND_IMP = prove
  (`!xs ys xs1 ys1.
@@ -1471,19 +1471,19 @@ let LIST_REL_APPEND_IMP = prove
   LIST_INDUCT_TAC THEN GEN_TAC THEN
   STRUCT_CASES_TAC(ISPEC `ys:B list` list_CASES) THEN
   REWRITE_TAC[APPEND; ALL2; LENGTH; NOT_SUC; GSYM NOT_SUC; SUC_INJ] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let LIST_REL_APPEND = prove
  (`ALL2 (R:A->B->bool) l1 l2 /\ ALL2 R l3 l4 <=>
    ALL2 R (APPEND l1 l3) (APPEND l2 l4) /\
    (LENGTH l1 = LENGTH l2) /\ (LENGTH l3 = LENGTH l4)`,
-  MESON_TAC[LIST_REL_APPEND_suff; LIST_REL_LENGTH; LIST_REL_APPEND_IMP]);;
+  SMT_TAC[LIST_REL_APPEND_suff; LIST_REL_LENGTH; LIST_REL_APPEND_IMP]);;
 
 let LIST_REL_APPEND_EQ = prove
  (`(LENGTH (x1:A list) = LENGTH (x2:B list)) ==>
    (ALL2 (R:A->B->bool) (APPEND x1 y1) (APPEND x2 y2) <=>
     ALL2 R x1 x2 /\ ALL2 R y1 y2)`,
-  MESON_TAC[LIST_REL_APPEND_suff; LIST_REL_APPEND_IMP]);;
+  SMT_TAC[LIST_REL_APPEND_suff; LIST_REL_APPEND_IMP]);;
 
 let LIST_REL_MAP_inv_image = prove
  (`ALL2 (R:B->B->bool) (MAP (f:A->B) l1) (MAP f l2) <=>
@@ -1492,11 +1492,11 @@ let LIST_REL_MAP_inv_image = prove
 
 let SWAP_REVERSE = prove
  (`!l1 l2:A list. (l1 = REVERSE l2) <=> (l2 = REVERSE l1)`,
-  MESON_TAC[REVERSE_REVERSE]);;
+  SMT_TAC[REVERSE_REVERSE]);;
 
 let SWAP_REVERSE_SYM = prove
  (`!l1 l2:A list. (REVERSE l1 = l2) <=> (l1 = REVERSE l2)`,
-  MESON_TAC[REVERSE_REVERSE]);;
+  SMT_TAC[REVERSE_REVERSE]);;
 
 let BIGUNION_IMAGE_set_SUBSET = prove
  (`(UNIONS (IMAGE (f:A->B->bool) (set_of_list ls)) SUBSET s) <=>
@@ -1514,7 +1514,7 @@ let LIST_EQ_MAP_PAIR = prove
   LIST_INDUCT_TAC THEN GEN_TAC THEN
   STRUCT_CASES_TAC(ISPEC `l2:(A#B) list` list_CASES) THEN
   REWRITE_TAC[MAP; CONS_11; NOT_CONS_NIL; GSYM NOT_CONS_NIL] THEN
-  ASM_MESON_TAC[PAIR]);;
+  ASM_SMT_TAC[PAIR]);;
 
 let TAKE_SUM = prove
  (`!n m l:A list. TAKE (n + m) l = APPEND (TAKE n l) (TAKE m (DROP n l))`,
@@ -1533,13 +1533,13 @@ let ALL_DISTINCT_MAP_INJ = prove
      ALL_DISTINCT ls ==> ALL_DISTINCT (MAP f ls)`,
   REWRITE_TAC[LISTAUX_ALL_DISTINCT_PAIRWISE; PAIRWISE_MAP] THEN
   REPEAT STRIP_TAC THEN MATCH_MP_TAC PAIRWISE_IMPLIES THEN
-  EXISTS_TAC `\x y:A. ~(x = y)` THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  EXISTS_TAC `\x y:A. ~(x = y)` THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 let LIST_TO_SET_GENLIST = prove
  (`!(f:num->A) n. set_of_list (list_of_seq f n) = IMAGE f (pred_set_count n)`,
   REWRITE_TAC[EXTENSION; IN_SET_OF_LIST; MEM_GENLIST; IN_IMAGE; pred_set_count_DEF;
               IN_ELIM_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4 MEM_ZIP_MEM_MAP has ZIP ps for a pair ps; HOL Light's ZIP is curried *)
 let MEM_ZIP_MEM_MAP = prove
@@ -1562,7 +1562,7 @@ let EVERY2_MAP = prove
 
 let exists_list_GENLIST = prove
  (`(?ls:A list. P ls) <=> (?n f. P (list_of_seq f n))`,
-  MESON_TAC[LIST_OF_SEQ_EQ_SELF]);;
+  SMT_TAC[LIST_OF_SEQ_EQ_SELF]);;
 
 let EVERY2_MEM_MONO = prove
  (`!P Q l1 l2.
@@ -1573,11 +1573,11 @@ let EVERY2_MEM_MONO = prove
   REWRITE_TAC[ALL2; ZIP_def; MEM] THEN STRIP_TAC THEN CONJ_TAC THENL
   [FIRST_X_ASSUM(MP_TAC o SPEC `(h:A,h':B)`) THEN
    ASM_REWRITE_TAC[UNCURRY_DEF];
-   FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]]);;
+   FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]]);;
 
 let mem_exists_set = prove
  (`!(x:A) (y:B) l. MEM (x,y) l ==> ?z. (x = FST z) /\ z IN set_of_list l`,
-  REWRITE_TAC[IN_SET_OF_LIST] THEN MESON_TAC[FST]);;
+  REWRITE_TAC[IN_SET_OF_LIST] THEN SMT_TAC[FST]);;
 
 let every_zip_snd = prove
  (`!(l1:A list) (l2:B list) P.
@@ -1640,7 +1640,7 @@ let ZIP_EQ_NIL = prove
 let LUPDATE_SAME = prove
  (`!n ls:A list. n < LENGTH ls ==> (LUPDATE (EL n ls) n ls = ls)`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[LIST_EQ; LENGTH_LUPDATE; EL_LUPDATE] THEN
-  REPEAT STRIP_TAC THEN COND_CASES_TAC THEN ASM_MESON_TAC[]);;
+  REPEAT STRIP_TAC THEN COND_CASES_TAC THEN ASM_SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* OPT_MMAP and oEL.                                                         *)
@@ -1660,7 +1660,7 @@ let oEL_THM = prove
 let oEL_EQ_EL = prove
  (`!xs n (y:A). (oEL n xs = SOME y) <=> n < LENGTH xs /\ (y = EL n xs)`,
   REWRITE_TAC[oEL_THM] THEN REPEAT GEN_TAC THEN COND_CASES_TAC THEN
-  ASM_REWRITE_TAC[option_INJ; option_DISTINCT] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[option_INJ; option_DISTINCT] THEN SMT_TAC[]);;
 
 let LISTAUX_EL_DROP = prove
  (`!(l:A list) m n. m + n < LENGTH l ==> EL n (DROP m l) = EL (m + n) l`,
@@ -1712,13 +1712,13 @@ let LIST_REL_O = prove
   LIST_INDUCT_TAC THEN X_GEN_TAC `z:C list` THEN
   STRUCT_CASES_TAC(ISPEC `z:C list` list_CASES) THEN
   ASM_REWRITE_TAC[ALL2; LIST_REL_NIL] THENL
-  [MESON_TAC[]; MESON_TAC[ALL2]; MESON_TAC[ALL2]; ALL_TAC] THEN
+  [SMT_TAC[]; SMT_TAC[ALL2]; SMT_TAC[ALL2]; ALL_TAC] THEN
   EQ_TAC THENL
   [DISCH_THEN(CONJUNCTS_THEN2 (X_CHOOSE_TAC `y0:B`) (X_CHOOSE_TAC `ys:B list`)) THEN
    EXISTS_TAC `CONS (y0:B) ys` THEN ASM_REWRITE_TAC[ALL2];
    DISCH_THEN(X_CHOOSE_THEN `y:B list` MP_TAC) THEN
    STRUCT_CASES_TAC(ISPEC `y:B list` list_CASES) THEN REWRITE_TAC[ALL2] THEN
-   MESON_TAC[]]);;
+   SMT_TAC[]]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Further HOL4 [simp] and export_rewrites lemmas of listTheory.             *)
@@ -1739,7 +1739,7 @@ let oHD_thm = oHD_DEF;;
 let LIST_TO_SET_EQ_EMPTY = prove
  (`((set_of_list (l:A list) = {}) <=> (l = [])) /\
    (({} = set_of_list l) <=> (l = []))`,
-  MESON_TAC[SET_OF_LIST_EQ_EMPTY]);;
+  SMT_TAC[SET_OF_LIST_EQ_EMPTY]);;
 
 let CONS_ACYCLIC = prove
  (`!l (x:A). ~(l = CONS x l) /\ ~(CONS x l = l)`,
@@ -1904,14 +1904,14 @@ let MAPi_CONG = prove
   SPEC_TAC(`l2:A list`,`l2:A list`) THEN
   LIST_INDUCT_TAC THEN REWRITE_TAC[MAPi_DEF; MEM; CONS_11] THEN
   REPEAT STRIP_TAC THENL
-  [ASM_MESON_TAC[];
+  [ASM_SMT_TAC[];
    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SIMP_TAC[o_THM]]);;
 
 let EL_MAPi = prove
  (`!(f:num->A->B) n l. n < LENGTH l ==> EL n (MAPi f l) = f n (EL n l)`,
   SUBGOAL_THEN
    `!l (f:num->A->B) n. n < LENGTH l ==> EL n (MAPi f l) = f n (EL n l)`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   LIST_INDUCT_TAC THEN GEN_TAC THEN INDUCT_TAC THEN
   ASM_SIMP_TAC[MAPi_DEF; EL; HD; TL; LENGTH; LT_SUC; o_THM; CONJUNCT1 LT;
                LT_0]);;
@@ -1982,12 +1982,12 @@ let LISTAUX_SNOC_INDUCT = prove
  (`!P. P [] /\ (!(x:A) l. P l ==> P (APPEND l [x])) ==> !l. P l`,
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `!l:A list. P (REVERSE l)`
-    (fun th -> MESON_TAC[th; REVERSE_REVERSE]) THEN
+    (fun th -> SMT_TAC[th; REVERSE_REVERSE]) THEN
   LIST_INDUCT_TAC THEN ASM_SIMP_TAC[REVERSE]);;
 
 let LISTAUX_SNOC_CASES = prove
  (`!l:A list. l = [] \/ ?x l'. l = APPEND l' [x]`,
-  MESON_TAC[APPEND_BUTLAST_LAST]);;
+  SMT_TAC[APPEND_BUTLAST_LAST]);;
 
 let LIST_RELi_EL_EQN = prove
  (`LIST_RELi (R:num->A->B->bool) l1 l2 <=>
@@ -2001,7 +2001,7 @@ let LIST_RELi_EL_EQN = prove
    ASM_CASES_TAC `i < LENGTH (l2:B list)` THEN ASM_SIMP_TAC[] THEN
    SUBGOAL_THEN `i = LENGTH (l2:B list)` SUBST_ALL_TAC THENL
    [ASM_ARITH_TAC; ASM_REWRITE_TAC[SUB_REFL; EL; HD]] THEN
-   ASM_MESON_TAC[];
+   ASM_SMT_TAC[];
    ALL_TAC] THEN
   SPEC_TAC(`l2:B list`,`l2:B list`) THEN SPEC_TAC(`l1:A list`,`l1:A list`) THEN
   MATCH_MP_TAC LISTAUX_SNOC_INDUCT THEN CONJ_TAC THENL
@@ -2074,7 +2074,7 @@ let LISTAUX_ALL2_CONG = prove
   GEN_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN GEN_TAC THEN
   STRUCT_CASES_TAC (ISPEC `l2:D list` list_CASES) THEN
   REWRITE_TAC[ALL2; MEM] THEN STRIP_TAC THEN
-  BINOP_TAC THENL [ASM_MESON_TAC[]; FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]]);;
+  BINOP_TAC THENL [ASM_SMT_TAC[]; FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]]);;
 
 let LISTAUX_ADMISSIBLE_ALL2 = prove
  (`!(<<) (p:(A->B)->P->bool) (s:P->A) (h:(A->B)->P->C->D->bool) l1 l2.
@@ -2085,13 +2085,13 @@ let LISTAUX_ADMISSIBLE_ALL2 = prove
   REWRITE_TAC[admissible; FORALL_PAIR_THM] THEN REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `(l1:(A->B)->P->C list) g a = l1 f a /\
                 (l2:(A->B)->P->D list) g a = l2 f a`
-    STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    STRIP_ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN MATCH_MP_TAC LISTAUX_ALL2_CONG THEN
   REPEAT STRIP_TAC THEN FIRST_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[]);;
 
 let LISTAUX_ALL2_EL = prove
  (`ALL2 (R:A->B->bool) l1 l2 /\ n < LENGTH l1 ==> R (EL n l1) (EL n l2)`,
-  REWRITE_TAC[LIST_REL_EL_EQN] THEN MESON_TAC[]);;
+  REWRITE_TAC[LIST_REL_EL_EQN] THEN SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Lemmas used by several later files.                                       *)
@@ -2099,4 +2099,4 @@ let LISTAUX_ALL2_EL = prove
 
 let LISTAUX_LENGTH_EQ_1 = prove
  (`!l:A list. LENGTH l = 1 <=> ?a. l = [a]`,
-  GEN_TAC THEN REWRITE_TAC[ONE; LENGTH_EQ_CONS; LENGTH_EQ_NIL] THEN MESON_TAC[]);;
+  GEN_TAC THEN REWRITE_TAC[ONE; LENGTH_EQ_CONS; LENGTH_EQ_NIL] THEN SMT_TAC[]);;

@@ -47,7 +47,7 @@ let BAS1AUX_LIST_WORD_UNIQUE = prove
  (`!l1 l2 f. LIST_TYPE (ml_WORD:byte->v->bool) l1 f /\ LIST_TYPE ml_WORD l2 f
              ==> l1 = l2`,
   MP_TAC (EqualityType_rule [] `:byte list`) THEN
-  REWRITE_TAC[EqualityType_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[EqualityType_def] THEN SMT_TAC[]);;
 
 let n2w2_UNICITY_R = prove
  (`!n1 n2. n1 < 256 EXP 2 ==> ((n2w2 n1 = n2w2 n2 /\ n2 < 256 EXP 2) <=> n1 = n2)`,
@@ -56,7 +56,7 @@ let n2w2_UNICITY_R = prove
    [STRIP_TAC THEN
     MP_TAC (CONV_RULE (ONCE_DEPTH_CONV NUM_REDUCE_CONV) (SPEC `n1:num` w22n_n2w2)) THEN
     MP_TAC (CONV_RULE (ONCE_DEPTH_CONV NUM_REDUCE_CONV) (SPEC `n2:num` w22n_n2w2)) THEN
-    ASM_REWRITE_TAC[] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[] THEN SMT_TAC[];
     DISCH_THEN SUBST_ALL_TAC THEN ASM_REWRITE_TAC[]]);;
 
 let WORD_n2w2_UNICITY_L = prove
@@ -67,7 +67,7 @@ let WORD_n2w2_UNICITY_L = prove
     SUBGOAL_THEN `n2w2 n1 = n2w2 n2` ASSUME_TAC THENL
      [MATCH_MP_TAC BAS1AUX_LIST_WORD_UNIQUE THEN EXISTS_TAC `f:v` THEN
       ASM_REWRITE_TAC[];
-      ASM_MESON_TAC[n2w2_UNICITY_R]];
+      ASM_SMT_TAC[n2w2_UNICITY_R]];
     DISCH_THEN SUBST_ALL_TAC THEN ASM_REWRITE_TAC[]]);;
 
 (* needed? (HOL4 comment) *)
@@ -80,7 +80,7 @@ let n2w8_UNICITY_R = prove
     SUBGOAL_THEN `n1 <= 256 EXP 8 - 1 /\ n2 <= 256 EXP 8 - 1` STRIP_ASSUME_TAC THENL
      [UNDISCH_TAC `n1 < 256 EXP 8` THEN UNDISCH_TAC `n2 < 256 EXP 8` THEN
       CONV_TAC NUM_REDUCE_CONV THEN ARITH_TAC;
-      ASM_REWRITE_TAC[] THEN MESON_TAC[]];
+      ASM_REWRITE_TAC[] THEN SMT_TAC[]];
     DISCH_THEN SUBST_ALL_TAC THEN ASM_REWRITE_TAC[]]);;
 
 let WORD_n2w8_UNICITY_L = prove

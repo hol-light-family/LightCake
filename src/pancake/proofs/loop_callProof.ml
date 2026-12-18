@@ -32,7 +32,7 @@ let PLOOPAUX_get_vars_length = prove
   [DISCH_THEN(SUBST1_TAC o SYM) THEN REWRITE_TAC[LENGTH]; ALL_TAC] THEN
   REPEAT TOP_CASE_TAC THEN REWRITE_TAC[option_DISTINCT; option_INJ] THEN
   DISCH_THEN(SUBST1_TAC o SYM) THEN REWRITE_TAC[LENGTH; SUC_INJ] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let get_vars_front = prove
  (`!xs ys (s:(A,FFI)loop_state).
@@ -48,7 +48,7 @@ let get_vars_front = prove
    REWRITE_TAC[BUTLAST; get_vars_def];
    ALL_TAC] THEN
   SUBGOAL_THEN `~(a':((A)word_loc)list = [])` ASSUME_TAC THENL
-  [ASM_MESON_TAC[PLOOPAUX_get_vars_length; LENGTH_EQ_NIL]; ALL_TAC] THEN
+  [ASM_SMT_TAC[PLOOPAUX_get_vars_length; LENGTH_EQ_NIL]; ALL_TAC] THEN
   ASM_REWRITE_TAC[BUTLAST; get_vars_def] THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`a':((A)word_loc)list`; `s:(A,FFI)loop_state`]) THEN
   ASM_REWRITE_TAC[] THEN DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[option_CASE]);;
@@ -67,7 +67,7 @@ let get_vars_last = prove
    ASM_REWRITE_TAC[LAST];
    ALL_TAC] THEN
   SUBGOAL_THEN `~(a':((A)word_loc)list = [])` ASSUME_TAC THENL
-  [ASM_MESON_TAC[PLOOPAUX_get_vars_length; LENGTH_EQ_NIL]; ALL_TAC] THEN
+  [ASM_SMT_TAC[PLOOPAUX_get_vars_length; LENGTH_EQ_NIL]; ALL_TAC] THEN
   ASM_REWRITE_TAC[LAST] THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[]);;
 
 let evaluate_ShMem_neq_locals = prove
@@ -227,7 +227,7 @@ let PLOOPAUX_labels_ins = prove
  (`!L (locs:((A)word_loc)spt) v x.
      labels_in L locs /\ lookup v L = NONE ==> labels_in L (insert v x locs)`,
   REWRITE_TAC[labels_in_def; lookup_insert] THEN REPEAT STRIP_TAC THEN
-  COND_CASES_TAC THEN ASM_MESON_TAC[option_DISTINCT]);;
+  COND_CASES_TAC THEN ASM_SMT_TAC[option_DISTINCT]);;
 
 let PLOOPAUX_labels_del = prove
  (`!L (locs:((A)word_loc)spt) v. labels_in L locs ==> labels_in (delete v L) locs`,
@@ -240,7 +240,7 @@ let PLOOPAUX_labels_ins_ins = prove
      labels_in L locs ==> labels_in (insert v y L) (insert v (wl_Loc y 0) locs)`,
   REWRITE_TAC[labels_in_def; lookup_insert] THEN REPEAT STRIP_TAC THEN
   POP_ASSUM MP_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[option_INJ] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let PLOOPAUX_labels_ld_ai = prove
  (`!L (locs:((A)word_loc)spt) vs xs.
@@ -350,11 +350,11 @@ let PLOOPAUX_call_front_eval = prove
          get_vars_last) THEN
   ASM_REWRITE_TAC[option_INJ] THEN REPEAT DISCH_TAC THEN
   SUBGOAL_THEN `~(vs:((A)word_loc)list = [])` ASSUME_TAC THENL
-  [ASM_MESON_TAC[PLOOPAUX_get_vars_length; LENGTH_EQ_NIL]; ALL_TAC] THEN
+  [ASM_SMT_TAC[PLOOPAUX_get_vars_length; LENGTH_EQ_NIL]; ALL_TAC] THEN
   REWRITE_TAC[PLOOPAUX_call_clause] THEN ASM_REWRITE_TAC[option_CASE] THEN
   MP_TAC(ISPECL [`vs:((A)word_loc)list`; `n:num`; `loop_state_code (s:(A,FFI)loop_state)`]
          PLOOPAUX_find_code_front) THEN
-  ANTS_TAC THENL [ASM_MESON_TAC[]; DISCH_THEN SUBST1_TAC] THEN REWRITE_TAC[]);;
+  ANTS_TAC THENL [ASM_SMT_TAC[]; DISCH_THEN SUBST1_TAC] THEN REWRITE_TAC[]);;
 
 (* the Call case: comp only resolves the target of a call with no target  *)
 (* whose last argument holds a known label                                *)
@@ -374,7 +374,7 @@ let PLOOPAUX_CC_CALL_TAC : tactic =
   [STRIP_TAC THEN RVEQ_TAC THEN
    FIRST_X_ASSUM(MP_TAC o check (PLOOPAUX_is_eval_eq o concl)) THEN
    REWRITE_TAC[PLOOPAUX_call_clause; get_vars_def; find_code_def; option_CASE; PAIR_EQ] THEN
-   ASM_MESON_TAC[];
+   ASM_SMT_TAC[];
    ALL_TAC] THEN
   DISJ_CASES_THEN2 (fun th -> REWRITE_TAC[th; option_CASE] THEN ASSUME_TAC th)
     (X_CHOOSE_THEN `n:num` (fun th -> REWRITE_TAC[th; option_CASE] THEN ASSUME_TAC th))

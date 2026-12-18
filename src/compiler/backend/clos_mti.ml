@@ -172,7 +172,7 @@ let intro_multi_sing = prove
   MP_TAC (ISPECL [`max_app:num`; `[e:clos_exp]`] intro_multi_length) THEN
   SPEC_TAC (`intro_multi max_app [e]`,`l:clos_exp list`) THEN
   LIST_INDUCT_TAC THEN REWRITE_TAC[LENGTH; NOT_SUC; SUC_INJ; LENGTH_EQ_NIL] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* the cases of the option arguments of the goal (HOL4: Cases_on loc ...) *)
 
@@ -237,7 +237,7 @@ let intro_multi_idem = prove
     MATCH_MP_TAC MAP_EQ THEN REWRITE_TAC[GSYM ALL_MEM; FORALL_PAIR_THM; o_THM] THEN
     MAP_EVERY X_GEN_TAC [`a:num`; `b:clos_exp`] THEN DISCH_TAC THEN
     SUBGOAL_THEN `?n' e''. collect_args max_app a b = (n',e'')`
-      STRIP_ASSUME_TAC THENL [MESON_TAC[PAIR]; ALL_TAC] THEN
+      STRIP_ASSUME_TAC THENL [SMT_TAC[PAIR]; ALL_TAC] THEN
     FIRST_X_ASSUM (MP_TAC o SPECL [`a:num`; `b:clos_exp`; `n':num`;
                                    `e'':clos_exp`]) THEN
     ASM_REWRITE_TAC[] THEN DISCH_THEN (ASSUME_TAC o MATCH_MP IL1AUX_IM_HD) THEN

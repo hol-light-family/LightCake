@@ -31,7 +31,7 @@ let CLOSPROPSAUX_MAP2_comm = prove
   GEN_TAC THEN LIST_INDUCT_TAC THEN GEN_TAC THEN
   STRUCT_CASES_TAC(ISPEC `ys:A list` list_CASES) THEN
   REWRITE_TAC[MAP2_DEF; LENGTH; NOT_SUC; HD; TL; SUC_INJ; MEM; CONS_11] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let CLOSPROPSAUX_MAP2_assoc = prove
  (`!(f:A->A->A) xs ys zs.
@@ -42,12 +42,12 @@ let CLOSPROPSAUX_MAP2_assoc = prove
   STRUCT_CASES_TAC(ISPEC `ys:A list` list_CASES) THEN
   STRUCT_CASES_TAC(ISPEC `zs:A list` list_CASES) THEN
   REWRITE_TAC[MAP2_DEF; LENGTH; NOT_SUC; HD; TL; SUC_INJ; MEM; CONS_11] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let CLOSPROPSAUX_MAP2_idem = prove
  (`!(f:A->A->A) xs. (!x. MEM x xs ==> f x x = x) ==> MAP2 f xs xs = xs`,
   GEN_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[MAP2_DEF; MEM; HD; TL; CONS_11] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4: merge_comm *)
 let merge_comm = prove
@@ -58,9 +58,9 @@ let merge_comm = prove
       ASM_CASES_TAC `LENGTH (xs:val_approx list) = LENGTH (ys:val_approx list)` THEN
       ASM_CASES_TAC `tg1:num = tg2` THEN ASM_REWRITE_TAC[] THEN
       REWRITE_TAC[injectivity "val_approx"] THEN
-      MATCH_MP_TAC CLOSPROPSAUX_MAP2_comm THEN ASM_MESON_TAC[] THEN NO_TAC) THEN
+      MATCH_MP_TAC CLOSPROPSAUX_MAP2_comm THEN ASM_SMT_TAC[] THEN NO_TAC) THEN
   REPEAT COND_CASES_TAC THEN REWRITE_TAC[injectivity "val_approx"] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4: merge_assoc *)
 let merge_assoc = prove
@@ -72,8 +72,8 @@ let merge_assoc = prove
          REWRITE_TAC[merge_def; merge_Other; merge_Impossible; LISTAUX_LENGTH_MAP2;
                      injectivity "val_approx"; distinctness "val_approx"]) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[DE_MORGAN_THM; LISTAUX_LENGTH_MAP2]) THEN
-  TRY(MATCH_MP_TAC CLOSPROPSAUX_MAP2_assoc THEN ASM_MESON_TAC[] THEN NO_TAC) THEN
-  ASM_MESON_TAC[]);;
+  TRY(MATCH_MP_TAC CLOSPROPSAUX_MAP2_assoc THEN ASM_SMT_TAC[] THEN NO_TAC) THEN
+  ASM_SMT_TAC[]);;
 
 (* a local helper: merge a a = a, with the list form for the induction *)
 let CLOSPROPSAUX_merge_idem = prove
@@ -103,21 +103,21 @@ let _ = cake_add_simps [subapprox_refl];;
 
 let subapprox_trans = prove
  (`!a1 a2 a3. subapprox a1 a2 /\ subapprox a2 a3 ==> subapprox a1 a3`,
-  REWRITE_TAC[subapprox_def] THEN MESON_TAC[merge_assoc]);;
+  REWRITE_TAC[subapprox_def] THEN SMT_TAC[merge_assoc]);;
 
 let subapprox_antisym = prove
  (`!a1 a2. subapprox a1 a2 /\ subapprox a2 a1 ==> a1 = a2`,
-  REWRITE_TAC[subapprox_def] THEN MESON_TAC[merge_comm]);;
+  REWRITE_TAC[subapprox_def] THEN SMT_TAC[merge_comm]);;
 
 let subapprox_merge = prove
  (`!a b. subapprox a (merge a b) /\ subapprox a (merge b a)`,
-  REWRITE_TAC[subapprox_def] THEN MESON_TAC[merge_assoc; merge_comm; merge_idem]);;
+  REWRITE_TAC[subapprox_def] THEN SMT_TAC[merge_assoc; merge_comm; merge_idem]);;
 let _ = cake_add_simps [subapprox_merge];;
 
 let subapprox_Other = prove
  (`!a. (subapprox clos_known_Other a <=> a = clos_known_Other) /\
        subapprox a clos_known_Other`,
-  REWRITE_TAC[subapprox_def; merge_Other] THEN MESON_TAC[]);;
+  REWRITE_TAC[subapprox_def; merge_Other] THEN SMT_TAC[]);;
 let _ = cake_add_simps [subapprox_Other];;
 
 let CLOSPROPSAUX_SUBAPPROX_TAC : tactic =
@@ -125,7 +125,7 @@ let CLOSPROPSAUX_SUBAPPROX_TAC : tactic =
   REWRITE_TAC[merge_def; injectivity "val_approx"; distinctness "val_approx"] THEN
   REPEAT(COND_CASES_TAC THEN
          ASM_REWRITE_TAC[injectivity "val_approx"; distinctness "val_approx"]) THEN
-  ASM_MESON_TAC[];;
+  ASM_SMT_TAC[];;
 
 let subapprox_Int = prove
  (`!a i. (subapprox a (clos_known_Int i) <=> a = clos_known_Int i \/ a = Impossible) /\
@@ -160,7 +160,7 @@ let CLOSPROPSAUX_MAP2_eq_snd = prove
   GEN_TAC THEN LIST_INDUCT_TAC THEN GEN_TAC THEN
   STRUCT_CASES_TAC(ISPEC `ys:B list` list_CASES) THEN
   REWRITE_TAC[MAP2_DEF; LENGTH; NOT_SUC; HD; TL; SUC_INJ; ALL2; CONS_11] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let subapprox_Tuple = prove
  (`!tg1 as1 tg2 as2.
@@ -172,7 +172,7 @@ let subapprox_Tuple = prove
   ASM_REWRITE_TAC[injectivity "val_approx"; distinctness "val_approx"] THENL
    [ASM_SIMP_TAC[CLOSPROPSAUX_MAP2_eq_snd] THEN AP_THM_TAC THEN AP_THM_TAC THEN
     AP_TERM_TAC THEN REWRITE_TAC[FUN_EQ_THM; subapprox_def];
-    ASM_MESON_TAC[LIST_REL_LENGTH]]);;
+    ASM_SMT_TAC[LIST_REL_LENGTH]]);;
 let _ = cake_add_simps [subapprox_Tuple];;
 
 let better_definedg_def = cake_def
@@ -187,7 +187,7 @@ let _ = cake_add_simps [better_definedg_refl];;
 
 let better_definedg_trans = prove
  (`!g1 g2 g3. better_definedg g1 g2 /\ better_definedg g2 g3 ==> better_definedg g1 g3`,
-  REWRITE_TAC[better_definedg_def] THEN MESON_TAC[subapprox_trans]);;
+  REWRITE_TAC[better_definedg_def] THEN SMT_TAC[subapprox_trans]);;
 
 (* HOL4: known_op_better_definedg *)
 let known_op_better_definedg = prove
@@ -202,7 +202,7 @@ let known_op_better_definedg = prove
   FIRST_X_ASSUM(STRIP_ASSUME_TAC o check (is_exists o concl)) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[distinctness "option"; injectivity "option"]) THEN
   RVEQ_TAC THEN ASM_REWRITE_TAC[THE_DEF; subapprox_merge] THEN
-  ASM_MESON_TAC[distinctness "option"; injectivity "option"]);;
+  ASM_SMT_TAC[distinctness "option"; injectivity "option"]);;
 
 (* a local tactic for known_better_definedg: unfold known once, split the   *)
 (* pairs and cases, resolve the induction hypotheses, chain the relations   *)

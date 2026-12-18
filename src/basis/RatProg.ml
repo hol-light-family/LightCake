@@ -124,7 +124,7 @@ let Eval_RAT_INT = add_user_proved_v_thm (MATCH_MP (prove
     REPEAT STRIP_TAC THEN MAP_EVERY EXISTS_TAC [`x:int`; `1`] THEN
     ASM_REWRITE_TAC[GSYM rational_of_int_def; RAT_DIV_1; ARITH_EQ] THEN NUMBER_TAC)) THEN
   REWRITE_TAC[ml_Arrow_def; ml_AppReturns_def; RAT_TYPE_def] THEN
-  CONV_TAC (DEPTH_CONV BETA_CONV) THEN MESON_TAC[])) rational_of_int_v_thm);;
+  CONV_TAC (DEPTH_CONV BETA_CONV) THEN SMT_TAC[])) rational_of_int_v_thm);;
 
 let Eval_RAT_NUM = add_user_proved_v_thm (prove
  (`(ml_NUM --> RAT_TYPE) rat_of_num rational_of_int_v`,
@@ -196,8 +196,8 @@ let BAS1AUX_RAT_ARROW_TAC =
                      r = rat_div (rat_of_int n) (rat_of_num d) /\ ~(d = 0)` transfer in
   fun (thl:thm list) ->
     DISCH_TAC THEN MATCH_MP_TAC rep THEN CONV_TAC (DEPTH_CONV BETA_CONV) THEN CONJ_TAC THENL
-     [REWRITE_TAC[RAT_TYPE_def] THEN CONV_TAC (DEPTH_CONV BETA_CONV) THEN MESON_TAC[];
-      REPEAT STRIP_TAC THEN ASM_MESON_TAC thl];;
+     [REWRITE_TAC[RAT_TYPE_def] THEN CONV_TAC (DEPTH_CONV BETA_CONV) THEN SMT_TAC[];
+      REPEAT STRIP_TAC THEN ASM_SMT_TAC thl];;
 
 let RatProg_pair_le_def = cake_def
   `RatProg_pair_le (RatPair n1 d1) (RatPair n2 d2) <=> (n1 * &d2 <= n2 * &d1:int)`;;
@@ -563,7 +563,7 @@ let Eval_RAT_INV = add_user_proved_v_thm (MATCH_MP (UNDISCH (prove
   MAP_EVERY EXISTS_TAC [`env1:v sem_env`; `exp1:exp`; `refs1:(v store_v)list`; `u1:v`] THEN
   ASM_REWRITE_TAC[] THEN
   MATCH_MP_TAC BAS1AUX_RAT_INV THEN
-  MAP_EVERY EXISTS_TAC [`n1:int`; `d1:num`] THEN ASM_MESON_TAC[]))) pair_inv_v_thm);;
+  MAP_EVERY EXISTS_TAC [`n1:int`; `d1:num`] THEN ASM_SMT_TAC[]))) pair_inv_v_thm);;
 
 let Eval_REAL_INV = add_user_proved_v_thm (UNDISCH_ALL (SPEC `r:real` (MATCH_MP (prove
  (`(!r. (ml_PRECONDITION (~(r = rat_of_num 0)) ==> (ml_Eq RAT_TYPE r --> RAT_TYPE) rat_minv v)) ==>
@@ -595,7 +595,7 @@ let rat_div_side_def = update_precondition (tr_fetch "rat_div_side_def");;
 
 let real_of_rat_eq_0 = prove
  (`~(real_of_rat r = &0) ==> ~(r = rat_of_num 0)`,
-  MESON_TAC[real_of_rat_int]);;
+  SMT_TAC[real_of_rat_int]);;
 
 
 let Eval_REAL_DIV_lemma = prove
@@ -789,7 +789,7 @@ let Eval_RAT_FLOOR = add_user_proved_v_thm (MATCH_MP (prove
   X_GEN_TAC `refs:(v store_v)list` THEN
   FIRST_X_ASSUM (MP_TAC o SPEC `RatPair n d`) THEN
   REWRITE_TAC[tr_fetch "pair_floor_side_def"; injectivity "rational"; INT_OF_NUM_EQ] THEN
-  ANTS_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  ANTS_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   DISCH_THEN (MP_TAC o SPECL [`RatPair n d`; `w:v`]) THEN ASM_REWRITE_TAC[] THEN
   DISCH_THEN (MP_TAC o SPEC `refs:(v store_v)list`) THEN
   ASM_SIMP_TAC[RatProg_pair_floor_def; RAT_INT_FLOOR_compute; gcd_RATND; LT_NZ]))
@@ -849,7 +849,7 @@ let RAT_is_int_compute = prove
     REWRITE_TAC[RAT_INT_FLOOR_def; real_of_rat_def] THEN
     ASM_REWRITE_TAC[REAL_DIV_1; INT_FLOOR_real_of_int] THEN
     MP_TAC (SPEC `x:rat` RATN_DIV_RATD) THEN ASM_REWRITE_TAC[RAT_DIV_1] THEN
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 let Eval_RAT_is_int = add_user_proved_v_thm (MATCH_MP (prove
  (`!v. (RATIONAL_TYPE --> ml_BOOL) RatProg_pair_is_int v ==>
@@ -877,7 +877,7 @@ let EqualityType_RAT_TYPE = store_eq_thm (prove
   DISCH_THEN (CONJUNCTS_THEN2 (LABEL_TAC "nc")
     (CONJUNCTS_THEN2 (LABEL_TAC "eq") (LABEL_TAC "tm"))) THEN
   REPEAT CONJ_TAC THENL
-   [USE_THEN "nc" (fun th -> MESON_TAC[th]);
+   [USE_THEN "nc" (fun th -> SMT_TAC[th]);
     REPEAT GEN_TAC THEN
     DISCH_THEN (CONJUNCTS_THEN2
       (X_CHOOSE_THEN `n1:int` (X_CHOOSE_THEN `d1:num` STRIP_ASSUME_TAC))
@@ -888,8 +888,8 @@ let EqualityType_RAT_TYPE = store_eq_thm (prove
     REWRITE_TAC[injectivity "rational"] THEN DISCH_THEN SUBST1_TAC THEN
     EQ_TAC THENL
      [STRIP_TAC THEN ASM_REWRITE_TAC[];
-      DISCH_TAC THEN MATCH_MP_TAC rat_of_int_eq THEN ASM_MESON_TAC[]];
-    USE_THEN "tm" (fun th -> MESON_TAC[th])]));;
+      DISCH_TAC THEN MATCH_MP_TAC rat_of_int_eq THEN ASM_SMT_TAC[]];
+    USE_THEN "tm" (fun th -> SMT_TAC[th])]));;
 
 let EqualityType_REAL_TYPE = store_eq_thm (prove
  (`EqualityType REAL_TYPE`,
@@ -898,7 +898,7 @@ let EqualityType_REAL_TYPE = store_eq_thm (prove
   DISCH_THEN (CONJUNCTS_THEN2 (LABEL_TAC "nc")
     (CONJUNCTS_THEN2 (LABEL_TAC "eq") (LABEL_TAC "tm"))) THEN
   REPEAT CONJ_TAC THENL
-   [USE_THEN "nc" (fun th -> MESON_TAC[th]);
+   [USE_THEN "nc" (fun th -> SMT_TAC[th]);
     REPEAT GEN_TAC THEN
     DISCH_THEN (CONJUNCTS_THEN2 (X_CHOOSE_THEN `q1:rat` STRIP_ASSUME_TAC)
                                 (X_CHOOSE_THEN `q2:rat` STRIP_ASSUME_TAC)) THEN
@@ -906,7 +906,7 @@ let EqualityType_REAL_TYPE = store_eq_thm (prove
       (ASSUME `RAT_TYPE q1 v1`) (ASSUME `RAT_TYPE q2 v2`)))) THEN
     DISCH_THEN SUBST1_TAC THEN
     MAP_EVERY EXPAND_TAC ["x1"; "x2"] THEN REWRITE_TAC[real_of_rat_eq];
-    USE_THEN "tm" (fun th -> MESON_TAC[th])]));;
+    USE_THEN "tm" (fun th -> SMT_TAC[th])]));;
 
 ml_prog_update (ml_prog_close_module None);;
 

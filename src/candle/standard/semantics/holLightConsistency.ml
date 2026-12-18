@@ -420,18 +420,18 @@ let extends_suffix = prove
                   `APPEND t m:update list`] extends_CONS) THEN
    ASM_REWRITE_TAC[GSYM APPEND_ASSOC] THEN STRIP_TAC THEN
    MATCH_MP_TAC extends_CONS_I THEN ASM_REWRITE_TAC[] THEN
-   FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]]);;
+   FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]]);;
 
 let extends_suffix_below = prove
  (`!l base c0. APPEND l base extends c0 /\ (?m. base = APPEND m c0) ==> base extends c0`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[APPEND] THENL
-  [MESON_TAC[];
+  [SMT_TAC[];
    REPEAT GEN_TAC THEN
    DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC (X_CHOOSE_THEN `m:update list` SUBST_ALL_TAC)) THEN
    MP_TAC(ISPECL [`h:update`; `APPEND t (APPEND m c0):update list`; `c0:update list`;
                   `APPEND t m:update list`] extends_CONS) THEN
    ASM_REWRITE_TAC[GSYM APPEND_ASSOC] THEN STRIP_TAC THEN
-   FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]]);;
+   FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]]);;
 
 let extends_updates_at = prove
  (`!l u rest c0.
@@ -440,7 +440,7 @@ let extends_updates_at = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN MATCH_MP_TAC extends_CONS THEN
   EXISTS_TAC `m:update list` THEN ASM_REWRITE_TAC[] THEN
   MATCH_MP_TAC extends_suffix_below THEN EXISTS_TAC `l:update list` THEN
-  CONJ_TAC THENL [ASM_MESON_TAC[]; EXISTS_TAC `CONS (u:update) m` THEN
+  CONJ_TAC THENL [ASM_SMT_TAC[]; EXISTS_TAC `CONS (u:update) m` THEN
                   ASM_REWRITE_TAC[APPEND]]);;
 
 (* ------------------------------------------------------------------------- *)
@@ -476,7 +476,7 @@ let models_axiom_free_segment = prove
   MP_TAC(SPECL [`base:update list`; `APPEND l base:update list`]
            (UNDISCH extends_consistent)) THEN
   ASM_REWRITE_TAC[] THEN DISCH_THEN MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
-  FS[GSYM ALL_MEM; MEM_APPEND] THEN ASM_MESON_TAC[]);;
+  FS[GSYM ALL_MEM; MEM_APPEND] THEN ASM_SMT_TAC[]);;
 (* asserting an axiom leaves the signature alone *)
 
 let models_NewAxiom = prove
@@ -494,7 +494,7 @@ let models_NewAxiom = prove
      satisfies0 mem i
        ((alist_to_fmap (FLAT (MAP types_of_upd ctxt)),
          alist_to_fmap (FLAT (MAP consts_of_upd ctxt))),[],p)`,
-  RW[models0_def; conexts_of_upd_def] THEN MESON_TAC[]);;
+  RW[models0_def; conexts_of_upd_def] THEN SMT_TAC[]);;
 
 (* and a model does not see the names of bound variables *)
 
@@ -503,7 +503,7 @@ let satisfies_ACONV = prove
    ==> !i sig p q.
          ACONV p q /\ welltyped p /\ welltyped q /\ satisfies0 mem i (sig,[],p)
          ==> satisfies0 mem i (sig,[],q)`,
-  RW[satisfies0_def] THEN ASM_MESON_TAC[termsem_aconv]);;
+  RW[satisfies0_def] THEN ASM_SMT_TAC[termsem_aconv]);;
 
 let models_ACONV = prove
  (`is_set_theory (mem:U->U->bool)
@@ -540,10 +540,10 @@ let models_ACONV = prove
                                                      (conexts_of_upd upd)) ctxt2)))`,
   REPEAT STRIP_TAC THEN FS[models0_def] THEN REPEAT STRIP_TAC THEN
   QBY "?q. MEM q (FLAT (MAP (\\upd. APPEND (axexts_of_upd upd) (conexts_of_upd upd)) ctxt1)) /\\
-           ACONV q p" (ASM_MESON_TAC[IN_SET_OF_LIST]) THEN
+           ACONV q p" (ASM_SMT_TAC[IN_SET_OF_LIST]) THEN
   QBY "welltyped p /\\ welltyped q"
-    (FS[theory_ok_def] THEN ASM_MESON_TAC[welltyped_def; IN_SET_OF_LIST]) THEN
-  IRULE (UNDISCH satisfies_ACONV) THEN ASM_MESON_TAC[IN_SET_OF_LIST]);;
+    (FS[theory_ok_def] THEN ASM_SMT_TAC[welltyped_def; IN_SET_OF_LIST]) THEN
+  IRULE (UNDISCH satisfies_ACONV) THEN ASM_SMT_TAC[IN_SET_OF_LIST]);;
 
 (* closing an axiom over a variable keeps it satisfied *)
 
@@ -765,7 +765,7 @@ let CHLAUX_theory_ok_NewAxiom = prove
          ==> hol_term_ok (alist_to_fmap (FLAT (MAP types_of_upd c)),
                           alist_to_fmap (FLAT (MAP consts_of_upd c))) p /\
              typeof p = Tyapp (implode "bool") []`,
-  SIMP[theory_ok_def; IN_SET_OF_LIST] THEN MESON_TAC[WELLTYPED_LEMMA]);;
+  SIMP[theory_ok_def; IN_SET_OF_LIST] THEN SMT_TAC[WELLTYPED_LEMMA]);;
 
 let select_cl_has_model = prove
  (`is_set_theory (mem:U->U->bool)
@@ -1069,7 +1069,7 @@ let infinity_hl_has_model = prove
   MP_TAC(SPECL [`i':(mlstring->U list->U)#(mlstring->U list->U)`; `mk_infinity_ctxt ctxt`;
                 `mk_infinity_ctxt_hl b1 b2 ctxt`] (UNDISCH models_ACONV)) THEN
   ANTS_TAC THENL
-  [ASM_REWRITE_TAC[sigof_mk_infinity_ctxt_hl] THEN ASM_MESON_TAC[axioms_mk_infinity_ctxt_hl];
+  [ASM_REWRITE_TAC[sigof_mk_infinity_ctxt_hl] THEN ASM_SMT_TAC[axioms_mk_infinity_ctxt_hl];
    SIMP_TAC[]]);;
 
 (* ------------------------------------------------------------------------- *)
@@ -1196,7 +1196,7 @@ let bool_ctxt_has_model = prove
   DISCH_THEN(MP_TAC o SPEC `i:(mlstring->U list->U)#(mlstring->U list->U)`) THEN
   ASM_REWRITE_TAC[init_theory_ok] THEN ANTS_TAC THENL
   [REWRITE_TAC[mk_bool_ctxt_def; init_ctxt_def; MEM; distinctness "update"];
-   MESON_TAC[]]);;
+   SMT_TAC[]]);;
 
 let climb_axiom_free = prove
  (`is_set_theory (mem:U->U->bool)
@@ -1220,7 +1220,7 @@ let climb_axiom_free = prove
   MP_TAC(SPECL [`l:update list`; `sfx:update list`;
                 `i:(mlstring->U list->U)#(mlstring->U list->U)`]
            (UNDISCH models_axiom_free_segment)) THEN
-  ASM_REWRITE_TAC[] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[] THEN SMT_TAC[]);;
 
 let bool_ctxt_suffix_init = prove
  (`!mk. ?m. APPEND mk (mk_bool_ctxt init_ctxt) = APPEND m init_ctxt`,
@@ -1267,7 +1267,7 @@ let chain_cut_CONS = prove
      ==> CONS u base extends base /\ base extends init_ctxt`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   MP_TAC(SPECL [`[u:update]`; `base:update list`] chain_cut2) THEN
-  ANTS_TAC THENL [ASM_REWRITE_TAC[APPEND] THEN ASM_MESON_TAC[]; REWRITE_TAC[APPEND]]);;
+  ANTS_TAC THENL [ASM_REWRITE_TAC[APPEND] THEN ASM_SMT_TAC[]; REWRITE_TAC[APPEND]]);;
 
 let cut_eta = prove
  (`!X. mk_eta_ctxt_cl X extends init_ctxt /\ (?m. X = APPEND m (mk_bool_ctxt init_ctxt))
@@ -1284,7 +1284,7 @@ let cut_select = prove
                    (Tyapp (implode \"fun\")
                       [Tyapp (implode \"fun\") [Tyvar (implode \"A\"); Tyapp (implode \"bool\") []];
                        Tyvar (implode \"A\")])) X = APPEND m (mk_bool_ctxt init_ctxt)"
-    (ASM_MESON_TAC[above_bool]) THEN
+    (ASM_SMT_TAC[above_bool]) THEN
   QPAT_X_ASSUM "_ extends init_ctxt" (MP_TAC o REWRITE_RULE[mk_select_ctxt_cl_def]) THEN
   STRIP_TAC THEN
   DRULE_ALL chain_cut_CONS THEN STRIP_TAC THEN
@@ -1385,26 +1385,26 @@ let fhol_light_has_model = prove
   ANTS_TAC THENL
   [CONJ_TAC THENL
    [ASM_REWRITE_TAC[];
-    REWRITE_TAC[mk_select_ctxt_cl_def; mk_eta_ctxt_cl_def] THEN MESON_TAC[above_bool]];
+    REWRITE_TAC[mk_select_ctxt_cl_def; mk_eta_ctxt_cl_def] THEN SMT_TAC[above_bool]];
    STRIP_TAC] THEN
   MP_TAC(SPEC `APPEND l1 (mk_eta_ctxt_cl (APPEND l0 (mk_bool_ctxt init_ctxt)))`
            cut_select) THEN
   ANTS_TAC THENL
   [CONJ_TAC THENL
-   [ASM_REWRITE_TAC[]; REWRITE_TAC[mk_eta_ctxt_cl_def] THEN MESON_TAC[above_bool]];
+   [ASM_REWRITE_TAC[]; REWRITE_TAC[mk_eta_ctxt_cl_def] THEN SMT_TAC[above_bool]];
    STRIP_TAC] THEN
   MP_TAC(SPECL [`l1:update list`;
                 `mk_eta_ctxt_cl (APPEND l0 (mk_bool_ctxt init_ctxt))`] chain_cut2) THEN
   ANTS_TAC THENL
   [CONJ_TAC THENL
-   [ASM_REWRITE_TAC[]; REWRITE_TAC[mk_eta_ctxt_cl_def] THEN MESON_TAC[above_bool]];
+   [ASM_REWRITE_TAC[]; REWRITE_TAC[mk_eta_ctxt_cl_def] THEN SMT_TAC[above_bool]];
    STRIP_TAC] THEN
   MP_TAC(SPEC `APPEND l0 (mk_bool_ctxt init_ctxt)` cut_eta) THEN
   ANTS_TAC THENL
-  [CONJ_TAC THENL [ASM_REWRITE_TAC[]; MESON_TAC[above_bool]]; STRIP_TAC] THEN
+  [CONJ_TAC THENL [ASM_REWRITE_TAC[]; SMT_TAC[above_bool]]; STRIP_TAC] THEN
   MP_TAC(SPECL [`l0:update list`; `mk_bool_ctxt init_ctxt`] chain_cut2) THEN
   ANTS_TAC THENL
-  [CONJ_TAC THENL [ASM_REWRITE_TAC[]; MESON_TAC[above_bool]]; STRIP_TAC] THEN
+  [CONJ_TAC THENL [ASM_REWRITE_TAC[]; SMT_TAC[above_bool]]; STRIP_TAC] THEN
   (* climb, building the model *)
   MP_TAC(UNDISCH bool_ctxt_has_model) THEN
   DISCH_THEN(X_CHOOSE_TAC `j0:(mlstring->U list->U)#(mlstring->U list->U)`) THEN
@@ -1417,7 +1417,7 @@ let fhol_light_has_model = prove
   MP_TAC(SPECL [`APPEND l0 (mk_bool_ctxt init_ctxt)`;
                 `j1:(mlstring->U list->U)#(mlstring->U list->U)`]
            (UNDISCH suffix_facts)) THEN
-  ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN MESON_TAC[above_bool]; STRIP_TAC] THEN
+  ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN SMT_TAC[above_bool]; STRIP_TAC] THEN
   MP_TAC(SPECL [`APPEND l0 (mk_bool_ctxt init_ctxt)`;
                 `j1:(mlstring->U list->U)#(mlstring->U list->U)`]
            (UNDISCH eta_cl_has_model)) THEN
@@ -1432,7 +1432,7 @@ let fhol_light_has_model = prove
                 `j2:(mlstring->U list->U)#(mlstring->U list->U)`]
            (UNDISCH suffix_facts)) THEN
   ANTS_TAC THENL
-  [ASM_REWRITE_TAC[] THEN REWRITE_TAC[mk_eta_ctxt_cl_def] THEN MESON_TAC[above_bool];
+  [ASM_REWRITE_TAC[] THEN REWRITE_TAC[mk_eta_ctxt_cl_def] THEN SMT_TAC[above_bool];
    STRIP_TAC] THEN
   MP_TAC(SPECL [`APPEND l1 (mk_eta_ctxt_cl (APPEND l0 (mk_bool_ctxt init_ctxt)))`;
                 `j2:(mlstring->U list->U)#(mlstring->U list->U)`]
@@ -1446,7 +1446,7 @@ let fhol_light_has_model = prove
                    (APPEND l0 (mk_bool_ctxt init_ctxt))))`;
                 `j3:(mlstring->U list->U)#(mlstring->U list->U)`]
            (UNDISCH climb_axiom_free)) THEN
-  ANTS_TAC THENL [ASM_REWRITE_TAC[]; MESON_TAC[]]
+  ANTS_TAC THENL [ASM_REWRITE_TAC[]; SMT_TAC[]]
 );;
 
 let hol_light_has_model = prove
@@ -1476,7 +1476,7 @@ let hol_light_has_model = prove
   [CONJ_TAC THENL
    [ASM_REWRITE_TAC[];
     REWRITE_TAC[mk_infinity_ctxt_hl_def; mk_select_ctxt_cl_def; mk_eta_ctxt_cl_def] THEN
-    MESON_TAC[above_bool]];
+    SMT_TAC[above_bool]];
    STRIP_TAC] THEN
   MP_TAC(SPECL [`APPEND l2 (mk_select_ctxt_cl (APPEND l1 (mk_eta_ctxt_cl
                    (APPEND l0 (mk_bool_ctxt init_ctxt)))))`;
@@ -1484,7 +1484,7 @@ let hol_light_has_model = prove
   ANTS_TAC THENL
   [CONJ_TAC THENL
    [ASM_REWRITE_TAC[];
-    REWRITE_TAC[mk_select_ctxt_cl_def; mk_eta_ctxt_cl_def] THEN MESON_TAC[above_bool]];
+    REWRITE_TAC[mk_select_ctxt_cl_def; mk_eta_ctxt_cl_def] THEN SMT_TAC[above_bool]];
    STRIP_TAC] THEN
   QPAT_ASSUM "mk_infinity_ctxt_hl _ _ _ extends init_ctxt"
     (MP_TAC o MATCH_MP extends_theory_ok) THEN
@@ -1504,7 +1504,7 @@ let hol_light_has_model = prove
            (UNDISCH suffix_facts)) THEN
   ANTS_TAC THENL
   [ASM_REWRITE_TAC[] THEN REWRITE_TAC[mk_select_ctxt_cl_def; mk_eta_ctxt_cl_def] THEN
-   MESON_TAC[above_bool];
+   SMT_TAC[above_bool];
    STRIP_TAC] THEN
   MP_TAC(SPECL [`APPEND l2 (mk_select_ctxt_cl (APPEND l1 (mk_eta_ctxt_cl
                    (APPEND l0 (mk_bool_ctxt init_ctxt)))))`;
@@ -1521,7 +1521,7 @@ let hol_light_has_model = prove
                       (APPEND l0 (mk_bool_ctxt init_ctxt))))))`;
                 `k1:(mlstring->U list->U)#(mlstring->U list->U)`]
            (UNDISCH climb_axiom_free)) THEN
-  ANTS_TAC THENL [ASM_REWRITE_TAC[]; MESON_TAC[]]
+  ANTS_TAC THENL [ASM_REWRITE_TAC[]; SMT_TAC[]]
 );;
 
 let init_light_consistent = prove
@@ -1534,7 +1534,7 @@ let init_light_consistent = prove
   REPEAT STRIP_TAC THEN
   MP_TAC(ISPEC `V_mem:A V->A V->bool` (GEN `mem:U->U->bool` min_hol_consistent)) THEN
   REWRITE_TAC[is_set_theory_V] THEN DISCH_THEN MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
-  FS[GSYM ALL_MEM] THEN ASM_MESON_TAC[]);;
+  FS[GSYM ALL_MEM] THEN ASM_SMT_TAC[]);;
 
 let fhol_light_consistent = prove
  (`!ctxt. ctxt extends init_ctxt /\ fhol_light_ctxt ctxt
@@ -1562,7 +1562,7 @@ let hol_light_consistent = prove
   MP_TAC(ISPEC `V_mem:A V->A V->bool` (GEN `mem:U->U->bool` proves_consistent)) THEN
   REWRITE_TAC[is_set_theory_V] THEN DISCH_THEN MATCH_MP_TAC THEN
   MP_TAC(ISPEC `V_mem:A V->A V->bool` (GEN `mem:U->U->bool` hol_light_has_model)) THEN
-  REWRITE_TAC[is_set_theory_V] THEN ANTS_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  REWRITE_TAC[is_set_theory_V] THEN ANTS_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   DISCH_THEN(MP_TAC o SPEC `ctxt:update list`) THEN ASM_REWRITE_TAC[] THEN MESON_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
@@ -1770,7 +1770,7 @@ let ONE_ONE_def_updates = prove
   FS[is_bool_sig_def; is_std_sig_def; is_forall_sig_def; is_implies_sig_def] THEN
   CONJ_TAC THENL
   [EXISTS_TAC `[(Tyvar (implode "B"),Tyvar (implode "A"))]` THEN REWRITE_TAC[REV_ASSOCD];
-   MESON_TAC[]]);;
+   SMT_TAC[]]);;
 
 let ONTO_def_updates = prove
  (`!b ctxt.
@@ -1858,7 +1858,7 @@ let ONTO_def_updates = prove
   FS[is_bool_sig_def; is_std_sig_def; is_forall_sig_def; is_exists_sig_def] THEN
   CONJ_TAC THENL
   [EXISTS_TAC `[(Tyvar (implode "B"),Tyvar (implode "A"))]` THEN REWRITE_TAC[REV_ASSOCD];
-   MESON_TAC[]]);;
+   SMT_TAC[]]);;
 
 (* INFINITY_AX is well formed as soon as ind and the two constants are
    there, whatever the definitions bound them with *)
@@ -1958,7 +1958,7 @@ let CHLAUX_bool_updates_step = prove
   SUBGOAL_THEN `CONS (u:update) c extends ctxt` ASSUME_TAC THENL
   [MATCH_MP_TAC extends_CONS_I THEN ASM_REWRITE_TAC[]; ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
-  [ASM_MESON_TAC[updates_theory_ok]; ASM_MESON_TAC[is_bool_sig_extends]]);;
+  [ASM_SMT_TAC[updates_theory_ok]; ASM_SMT_TAC[is_bool_sig_extends]]);;
 
 let infinity_hl_extends = prove
  (`!b1 b2 ctxt.
@@ -2045,21 +2045,21 @@ let fhol_light_base_extends = prove
     (MP_TAC init_theory_ok THEN SIMP[theory_ok_def]) THEN
   QBY "is_bool_sig (alist_to_fmap (FLAT (MAP types_of_upd (mk_bool_ctxt init_ctxt))),
                      alist_to_fmap (FLAT (MAP consts_of_upd (mk_bool_ctxt init_ctxt))))"
-    (ASM_MESON_TAC[bool_has_bool_sig]) THEN
+    (ASM_SMT_TAC[bool_has_bool_sig]) THEN
   QBY "mk_eta_ctxt_cl (mk_bool_ctxt init_ctxt) extends mk_bool_ctxt init_ctxt"
-    (ASM_MESON_TAC[eta_cl_extends]) THEN
+    (ASM_SMT_TAC[eta_cl_extends]) THEN
   QBY "is_bool_sig
          (alist_to_fmap (FLAT (MAP types_of_upd (mk_eta_ctxt_cl (mk_bool_ctxt init_ctxt)))),
           alist_to_fmap (FLAT (MAP consts_of_upd (mk_eta_ctxt_cl (mk_bool_ctxt init_ctxt)))))"
-    (ASM_MESON_TAC[is_bool_sig_extends]) THEN
+    (ASM_SMT_TAC[is_bool_sig_extends]) THEN
   QBY "~(implode \"@\" IN
          FDOM (alist_to_fmap (FLAT (MAP consts_of_upd
                  (mk_eta_ctxt_cl (mk_bool_ctxt init_ctxt))))))"
     CHLAUX_STR_TAC THEN
   QBY "mk_select_ctxt_cl (mk_eta_ctxt_cl (mk_bool_ctxt init_ctxt)) extends
-       mk_eta_ctxt_cl (mk_bool_ctxt init_ctxt)" (ASM_MESON_TAC[select_cl_extends]) THEN
+       mk_eta_ctxt_cl (mk_bool_ctxt init_ctxt)" (ASM_SMT_TAC[select_cl_extends]) THEN
   CONJ_TAC THENL [ASM_MESON_TAC[extends_trans; bool_extends_init]; ALL_TAC] THEN
-  ASM_MESON_TAC[is_bool_sig_extends; bool_extends_init; extends_trans]);;
+  ASM_SMT_TAC[is_bool_sig_extends; bool_extends_init; extends_trans]);;
 
 let fhol_light_nonempty = prove
  (`?ctxt. ctxt extends init_ctxt /\ fhol_light_ctxt ctxt`,
@@ -2080,7 +2080,7 @@ let hol_light_nonempty = prove
              (mk_select_ctxt_cl (mk_eta_ctxt_cl (mk_bool_ctxt init_ctxt)))))),
           set_of_list (FLAT (MAP (\\upd. APPEND (axexts_of_upd upd) (conexts_of_upd upd))
             (mk_select_ctxt_cl (mk_eta_ctxt_cl (mk_bool_ctxt init_ctxt))))))"
-    (ASM_MESON_TAC[extends_theory_ok; init_theory_ok]) THEN
+    (ASM_SMT_TAC[extends_theory_ok; init_theory_ok]) THEN
   QBY "DISJOINT (FDOM (alist_to_fmap (FLAT (MAP consts_of_upd
                   (mk_select_ctxt_cl (mk_eta_ctxt_cl (mk_bool_ctxt init_ctxt)))))))
                 {implode \"ONE_ONE\", implode \"ONTO\"}"

@@ -1095,8 +1095,8 @@ let TYSYS2AUX_add_constraints_fail = prove
   REPEAT GEN_TAC THEN
   REWRITE_TAC[st_ex_bind_failure; st_ex_return_def; PAIR_EQ; distinctness "exc"] THEN
   STRIP_TAC THENL
-   [ASM_MESON_TAC[TYSYS2AUX_add_constraint_fail];
-    ASM_MESON_TAC[]]);;
+   [ASM_SMT_TAC[TYSYS2AUX_add_constraint_fail];
+    ASM_SMT_TAC[]]);;
 
 let TYSYS2AUX_add_constraints_fail' = prove
  (`!ts1 ts2 (l:loc_err_info) s l' msg s'.

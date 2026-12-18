@@ -93,14 +93,14 @@ let CLOSP2AUX_known_op_g = prove
      g = g0 \/ ?n x. op = GlobOp (SetGlobal n) /\ g = insert n x g0`,
   REPEAT GEN_TAC THEN REWRITE_TAC[known_op_pmatch] THEN
   REPEAT (TOP_CASE_TAC ORELSE COND_CASES_TAC) THEN
-  REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[]);;
 
 let CLOSP2AUX_chg_split = prove
  (`!(g0:val_approx spt) g1 g2 i.
      i IN domain g2 /\ (i IN domain g0 ==> ~(lookup i g2 = lookup i g0)) ==>
      (i IN domain g1 /\ (i IN domain g0 ==> ~(lookup i g1 = lookup i g0))) \/
      (i IN domain g2 /\ (i IN domain g1 ==> ~(lookup i g2 = lookup i g1)))`,
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* simple properties of constants from clos_known: i.e., merge and known    *)
@@ -115,10 +115,10 @@ let known_op_changed_globals = prove
   REPEAT GEN_TAC THEN
   DISCH_THEN(DISJ_CASES_THEN STRIP_ASSUME_TAC o MATCH_MP CLOSP2AUX_known_op_g) THEN
   ASM_REWRITE_TAC[] THEN GEN_TAC THENL
-   [MESON_TAC[];
+   [SMT_TAC[];
     REWRITE_TAC[clos_op_gbag_def; SET_OF_BAG_INSERT; IN_INSERT; domain_insert;
                 lookup_insert] THEN
-    ASM_CASES_TAC `i:num = n` THEN ASM_REWRITE_TAC[] THEN MESON_TAC[]]);;
+    ASM_CASES_TAC `i:num = n` THEN ASM_REWRITE_TAC[] THEN SMT_TAC[]]);;
 
 (* HOL4: known_changed_globals *)
 let known_changed_globals = prove
@@ -151,7 +151,7 @@ let known_unchanged_globals = prove
   RULE_ASSUM_TAC(REWRITE_RULE CLOSP2AUX_kn_gl_thms) THEN
   REWRITE_TAC CLOSP2AUX_kn_gl_thms THEN
   TRY(FIRST_X_ASSUM(MP_TAC o MATCH_MP (REWRITE_RULE[IMP_CONJ] CLOSP2AUX_known_op_unchanged))) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4: known_op_changed_globals_alt *)
 let known_op_changed_globals_alt = prove
@@ -172,7 +172,7 @@ let known_op_changed_globals_alt_set = prove
      domain g SUBSET (domain g0 UNION SET_OF_BAG (clos_op_gbag opn))`,
   REPEAT GEN_TAC THEN
   DISCH_THEN(ASSUME_TAC o MATCH_MP known_op_changed_globals) THEN
-  REWRITE_TAC[SUBSET; IN_UNION] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[SUBSET; IN_UNION] THEN ASM_SMT_TAC[]);;
 
 (* HOL4: known_changed_globals_alt *)
 let known_changed_globals_alt = prove
@@ -193,7 +193,7 @@ let known_changed_globals_alt_set = prove
      domain g SUBSET (domain g0 UNION SET_OF_BAG (clos_elist_globals xs))`,
   REPEAT GEN_TAC THEN
   DISCH_THEN(ASSUME_TAC o MATCH_MP known_changed_globals) THEN
-  REWRITE_TAC[SUBSET; IN_UNION] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[SUBSET; IN_UNION] THEN ASM_SMT_TAC[]);;
 
 (* HOL4: first_n_exps_def *)
 let first_n_exps_def = cake_def
@@ -210,7 +210,7 @@ let first_n_exps_shift_seq = prove
 (* HOL4: MEM_first_n_exps *)
 let MEM_first_n_exps = prove
  (`!k n. k < n ==> !co:num -> A # B # C. MEM (FST (SND (co k))) (first_n_exps co n)`,
-  REWRITE_TAC[first_n_exps_def; MEM_GENLIST; o_THM] THEN MESON_TAC[]);;
+  REWRITE_TAC[first_n_exps_def; MEM_GENLIST; o_THM] THEN SMT_TAC[]);;
 
 (* HOL4: unique_set_globals_def *)
 let unique_set_globals_def = cake_def
@@ -225,7 +225,7 @@ let unique_set_globals_shift_seq = prove
   FIRST_X_ASSUM(MP_TAC o SPEC `n + k:num`) THEN
   REWRITE_TAC[first_n_exps_shift_seq; FLAT_APPEND; clos_elist_globals_append;
               BAG_ALL_DISTINCT; BAG_UNION] THEN
-  MESON_TAC[ARITH_RULE `a + b + c <= 1 ==> a + c <= 1`]);;
+  SMT_TAC[ARITH_RULE `a + b + c <= 1 ==> a + c <= 1`]);;
 
 (* HOL4: unique_set_globals_evaluate *)
 let unique_set_globals_evaluate = prove
@@ -272,7 +272,7 @@ let unique_set_globals_IMP_es_distinct_elist_globals = prove
      unique_set_globals es co ==> BAG_ALL_DISTINCT (clos_elist_globals es)`,
   REWRITE_TAC[unique_set_globals_def; clos_elist_globals_append;
               BAG_ALL_DISTINCT_BAG_UNION] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4: set_globals_empty_unique_set_globals *)
 let set_globals_empty_unique_set_globals = prove
@@ -288,7 +288,7 @@ let nil_unique_set_globals = prove
      unique_set_globals es co ==> unique_set_globals [] co`,
   REWRITE_TAC[unique_set_globals_def; clos_elist_globals_append; APPEND;
               clos_set_globals_def; BAG_UNION_EMPTY; BAG_ALL_DISTINCT_BAG_UNION] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Value approximation is sgc free                                           *)
@@ -296,7 +296,7 @@ let nil_unique_set_globals = prove
 
 let CLOSP2AUX_kn_va_size_lemma = prove
  (`!v vl. MEM (v:val_approx) vl ==> val_approx_size v < list_size val_approx_size vl`,
-  MESON_TAC[MEM_LIST_SIZE]);;
+  SMT_TAC[MEM_LIST_SIZE]);;
 
 (* HOL4: val_approx_sgc_free_def [simp] (HOL4 line 257 rebinds it with     *)
 (* SIMP_RULE ETA_ss: the same statement here)                              *)
@@ -323,7 +323,7 @@ let CLOSP2AUX_ALL_MAP2 = prove
      ALL P (MAP2 f xs ys)`,
   GEN_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN
   REWRITE_TAC[MAP2_DEF; ALL; LENGTH; NOT_SUC; GSYM NOT_SUC; SUC_INJ; MEM; HD; TL] THEN
-  REPEAT STRIP_TAC THEN ASM_MESON_TAC[]);;
+  REPEAT STRIP_TAC THEN ASM_SMT_TAC[]);;
 
 (* HOL4: val_approx_sgc_free_merge *)
 let val_approx_sgc_free_merge = prove
@@ -332,7 +332,7 @@ let val_approx_sgc_free_merge = prove
   MATCH_MP_TAC merge_ind THEN REWRITE_TAC[merge_def; val_approx_sgc_free_def] THEN
   REPEAT STRIP_TAC THEN TRY COND_CASES_TAC THEN
   ASM_REWRITE_TAC[val_approx_sgc_free_def] THEN
-  MATCH_MP_TAC CLOSP2AUX_ALL_MAP2 THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC CLOSP2AUX_ALL_MAP2 THEN ASM_SMT_TAC[]);;
 
 (* HOL4: globals_approx_sgc_free_def *)
 let globals_approx_sgc_free_def = cake_def
@@ -373,7 +373,7 @@ let val_approx_val_simps = prove
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN
   GEN_REWRITE_TAC LAND_CONV [val_approx_val_cases] THEN
   REWRITE_TAC[distinctness "val_approx"; injectivity "val_approx"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 let _ = cake_add_simps [val_approx_val_simps];;
 
 let CLOSP2AUX_ALL2_MAP2_merge = prove
@@ -383,13 +383,13 @@ let CLOSP2AUX_ALL2_MAP2_merge = prove
      ALL2 val_approx_val (MAP2 merge vas ys) vs`,
   LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN
   REWRITE_TAC[MAP2_DEF; ALL2; LENGTH; NOT_SUC; GSYM NOT_SUC; SUC_INJ; HD; TL] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let CLOSP2AUX_ALL2_merge_Impossible = prove
  (`!vas vs. ALL2 (\a1 v. !a2. val_approx_val (merge a1 a2) v) vas vs ==>
             ALL2 val_approx_val vas vs`,
   REPEAT GEN_TAC THEN MATCH_MP_TAC MONO_ALL2 THEN BETA_TAC THEN
-  MESON_TAC[merge_Impossible]);;
+  SMT_TAC[merge_Impossible]);;
 
 (* HOL4: val_approx_val_merge_I_lemma *)
 let val_approx_val_merge_I_lemma = prove
@@ -404,20 +404,20 @@ let val_approx_val_merge_I_lemma = prove
                               else NO_TAC)) THEN
   TRY(MATCH_MP_TAC CLOSP2AUX_ALL2_MAP2_merge THEN ASM_REWRITE_TAC[] THEN NO_TAC) THEN
   TRY(FIRST_X_ASSUM(MP_TAC o MATCH_MP CLOSP2AUX_ALL2_merge_Impossible) THEN
-      MESON_TAC[]) THEN
-  ASM_MESON_TAC[CLOSP2AUX_ALL2_MAP2_merge]);;
+      SMT_TAC[]) THEN
+  ASM_SMT_TAC[CLOSP2AUX_ALL2_MAP2_merge]);;
 
 (* HOL4: val_approx_val_merge_I *)
 let val_approx_val_merge_I = prove
  (`!a1 v a2. val_approx_val a1 v \/ val_approx_val a2 v ==> val_approx_val (merge a1 a2) v`,
-  MESON_TAC[val_approx_val_merge_I_lemma; merge_comm]);;
+  SMT_TAC[val_approx_val_merge_I_lemma; merge_comm]);;
 
 (* HOL4: evaluate_IMP_shift_seq *)
 let evaluate_IMP_shift_seq = prove
  (`!es env (s0:(C,FFI)clos_state) res s.
      clos_evaluate (es,env,s0) = (res,s) ==>
      ?k. clos_state_compile_oracle s = shift_seq k (clos_state_compile_oracle s0)`,
-  MESON_TAC[clos_evaluate_code]);;
+  SMT_TAC[clos_evaluate_code]);;
 
 (* HOL4: shift_seq_zero [simp] *)
 let shift_seq_zero = prove
@@ -439,14 +439,14 @@ let do_install_IMP_shift_seq = prove
      ?k. clos_state_compile_oracle s = shift_seq k (clos_state_compile_oracle s0)`,
   REPEAT GEN_TAC THEN
   DISCH_THEN(MP_TAC o MATCH_MP CLOSPROPSAUX_do_install_code) THEN
-  REWRITE_TAC[CLOSPROPSAUX_code_inv_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[CLOSPROPSAUX_code_inv_def] THEN SMT_TAC[]);;
 
 (* HOL4: evaluate_app_IMP_shift_seq *)
 let evaluate_app_IMP_shift_seq = prove
  (`!lopt f args (s0:(C,FFI)clos_state) res s.
      evaluate_app lopt f args s0 = (res,s) ==>
      ?k. clos_state_compile_oracle s = shift_seq k (clos_state_compile_oracle s0)`,
-  MESON_TAC[evaluate_app_code]);;
+  SMT_TAC[evaluate_app_code]);;
 
 (* HOL4: state_globals_approx_def *)
 let state_globals_approx_def = cake_def
@@ -514,7 +514,7 @@ let mglobals_extend_def = cake_def
 (* HOL4: mglobals_extend_refl [simp] *)
 let mglobals_extend_refl = prove
  (`!(s:(A option) list) gs. mglobals_extend s gs s`,
-  REWRITE_TAC[mglobals_extend_def; SUBSET_UNION] THEN MESON_TAC[]);;
+  REWRITE_TAC[mglobals_extend_def; SUBSET_UNION] THEN SMT_TAC[]);;
 let _ = cake_add_simps [mglobals_extend_refl];;
 
 (* HOL4: mglobals_extend_trans *)
@@ -522,13 +522,13 @@ let mglobals_extend_trans = prove
  (`!(s0:(A option) list) s1 s2 g1 g2.
      mglobals_extend s0 g1 s1 /\ mglobals_extend s1 g2 s2 ==>
      mglobals_extend s0 (g1 UNION g2) s2`,
-  REWRITE_TAC[mglobals_extend_def; SUBSET; IN_UNION] THEN MESON_TAC[]);;
+  REWRITE_TAC[mglobals_extend_def; SUBSET; IN_UNION] THEN SMT_TAC[]);;
 
 (* HOL4: mglobals_extend_SUBSET *)
 let mglobals_extend_SUBSET = prove
  (`!(s0:(A option) list) s g1 g2.
      mglobals_extend s0 g1 s /\ g1 SUBSET g2 ==> mglobals_extend s0 g2 s`,
-  REWRITE_TAC[mglobals_extend_def; SUBSET; IN_UNION] THEN MESON_TAC[]);;
+  REWRITE_TAC[mglobals_extend_def; SUBSET; IN_UNION] THEN SMT_TAC[]);;
 
 (* HOL4: subspt_better_definedg *)
 let subspt_better_definedg = prove
@@ -536,12 +536,12 @@ let subspt_better_definedg = prove
      subspt sp1 sp3 /\ better_definedg sp1 sp2 /\ better_definedg sp2 sp3 ==>
      subspt sp1 sp2`,
   REWRITE_TAC[subspt_def; better_definedg_def] THEN REPEAT STRIP_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `?v1 v2. lookup k (sp1:val_approx spt) = SOME v1 /\ lookup k (sp2:val_approx spt) = SOME v2`
-    STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[domain_lookup]; ALL_TAC] THEN
+    STRIP_ASSUME_TAC THENL [ASM_SMT_TAC[domain_lookup]; ALL_TAC] THEN
   ASM_REWRITE_TAC[injectivity "option"] THEN MATCH_MP_TAC subapprox_antisym THEN
   RULE_ASSUM_TAC(REWRITE_RULE[domain_lookup]) THEN
-  ASM_MESON_TAC[THE_DEF; injectivity "option"]);;
+  ASM_SMT_TAC[THE_DEF; injectivity "option"]);;
 
 (* HOL4: subspt_known_elist_globals *)
 let subspt_known_elist_globals = prove
@@ -551,22 +551,22 @@ let subspt_known_elist_globals = prove
      subspt g0 g1 /\ subspt g1 g2`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `better_definedg (g0:val_approx spt) g1 /\ better_definedg g1 g2`
-    STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[known_better_definedg]; ALL_TAC] THEN
+    STRIP_ASSUME_TAC THENL [ASM_SMT_TAC[known_better_definedg]; ALL_TAC] THEN
   SUBGOAL_THEN `subspt (g0:val_approx spt) g1` ASSUME_TAC THENL
-   [ASM_MESON_TAC[subspt_better_definedg]; ASM_REWRITE_TAC[]] THEN
+   [ASM_SMT_TAC[subspt_better_definedg]; ASM_REWRITE_TAC[]] THEN
   REWRITE_TAC[subspt_def] THEN X_GEN_TAC `k:num` THEN DISCH_TAC THEN
   SUBGOAL_THEN `k IN domain (g2:val_approx spt)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[better_definedg_def]; ASM_REWRITE_TAC[]] THEN
+   [ASM_SMT_TAC[better_definedg_def]; ASM_REWRITE_TAC[]] THEN
   MATCH_MP_TAC(TAUT `(~p ==> F) ==> p`) THEN DISCH_TAC THEN
   SUBGOAL_THEN `k IN SET_OF_BAG (clos_elist_globals es2)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[known_changed_globals]; ALL_TAC] THEN
+   [ASM_SMT_TAC[known_changed_globals]; ALL_TAC] THEN
   ASM_CASES_TAC `k IN domain (g0:val_approx spt)` THENL
-   [ASM_MESON_TAC[subspt_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[subspt_def]; ALL_TAC] THEN
   SUBGOAL_THEN `k IN SET_OF_BAG (clos_elist_globals es1)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[known_changed_globals]; ALL_TAC] THEN
+   [ASM_SMT_TAC[known_changed_globals]; ALL_TAC] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[BAG_DISJOINT; DISJOINT; EXTENSION; IN_INTER;
                               NOT_IN_EMPTY]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4: subspt_known_op_elist_globals *)
 let subspt_known_op_elist_globals = prove
@@ -577,22 +577,22 @@ let subspt_known_op_elist_globals = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `better_definedg (g0:val_approx spt) g1 /\ better_definedg g1 g2`
     STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[known_better_definedg; known_op_better_definedg]; ALL_TAC] THEN
+   [ASM_SMT_TAC[known_better_definedg; known_op_better_definedg]; ALL_TAC] THEN
   SUBGOAL_THEN `subspt (g0:val_approx spt) g1` ASSUME_TAC THENL
-   [ASM_MESON_TAC[subspt_better_definedg]; ASM_REWRITE_TAC[]] THEN
+   [ASM_SMT_TAC[subspt_better_definedg]; ASM_REWRITE_TAC[]] THEN
   REWRITE_TAC[subspt_def] THEN X_GEN_TAC `k:num` THEN DISCH_TAC THEN
   SUBGOAL_THEN `k IN domain (g2:val_approx spt)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[better_definedg_def]; ASM_REWRITE_TAC[]] THEN
+   [ASM_SMT_TAC[better_definedg_def]; ASM_REWRITE_TAC[]] THEN
   MATCH_MP_TAC(TAUT `(~p ==> F) ==> p`) THEN DISCH_TAC THEN
   SUBGOAL_THEN `k IN SET_OF_BAG (clos_op_gbag opn)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[known_op_changed_globals]; ALL_TAC] THEN
+   [ASM_SMT_TAC[known_op_changed_globals]; ALL_TAC] THEN
   ASM_CASES_TAC `k IN domain (g0:val_approx spt)` THENL
-   [ASM_MESON_TAC[subspt_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[subspt_def]; ALL_TAC] THEN
   SUBGOAL_THEN `k IN SET_OF_BAG (clos_elist_globals es)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[known_changed_globals]; ALL_TAC] THEN
+   [ASM_SMT_TAC[known_changed_globals]; ALL_TAC] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[BAG_DISJOINT; DISJOINT; EXTENSION; IN_INTER;
                               NOT_IN_EMPTY]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* fv_max                                                                    *)
@@ -605,7 +605,7 @@ let fv_max_def = cake_def
 (* HOL4: fv_max_SmartOp *)
 let fv_max_SmartOp = prove
  (`!n t op xs. fv_max n [clos_Op t op xs] ==> fv_max n [clos_op_SmartOp t op xs]`,
-  REWRITE_TAC[fv_max_def; fv1_intro] THEN MESON_TAC[fv1_SmartOp]);;
+  REWRITE_TAC[fv_max_def; fv1_intro] THEN SMT_TAC[fv1_SmartOp]);;
 
 (* HOL4: fv_alt *)
 let fv_alt = prove
@@ -617,7 +617,7 @@ let fv_alt = prove
               has_var_def; has_var_mk_Union; has_var_list_mk_Union] THEN
   ASM_REWRITE_TAC[ADD_ASSOC] THEN
   REWRITE_TAC[MAP_MAP_o; o_DEF; SND; has_var_def; EX_MAP; ADD_ASSOC; GSYM EX_MEM] THEN
-  REWRITE_TAC[EXISTS_PAIR_THM; FST; SND] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[EXISTS_PAIR_THM; FST; SND] THEN ASM_SMT_TAC[]);;
 
 (* HOL4: fv1_alt *)
 let fv1_alt = prove
@@ -672,18 +672,18 @@ let _ = cake_add_simps [fv_max_mk_Ticks];;
 (* HOL4: fv_max_cons *)
 let fv_max_cons = prove
  (`!n h t. fv_max n (CONS h t) <=> fv_max n [h] /\ fv_max n t`,
-  REWRITE_TAC[fv_max_def; fv_cons; fv_nil] THEN MESON_TAC[]);;
+  REWRITE_TAC[fv_max_def; fv_cons; fv_nil] THEN SMT_TAC[]);;
 
 (* HOL4: fv_max_append [simp] *)
 let fv_max_append = prove
  (`!xs ys n. fv_max n (APPEND xs ys) <=> fv_max n xs /\ fv_max n ys`,
-  REWRITE_TAC[fv_max_def; fv_append] THEN MESON_TAC[]);;
+  REWRITE_TAC[fv_max_def; fv_append] THEN SMT_TAC[]);;
 let _ = cake_add_simps [fv_max_append];;
 
 (* HOL4: fv_max_less *)
 let fv_max_less = prove
  (`!m n xs. fv_max m xs /\ m <= n ==> fv_max n xs`,
-  REWRITE_TAC[fv_max_def] THEN MESON_TAC[LTE_TRANS]);;
+  REWRITE_TAC[fv_max_def] THEN SMT_TAC[LTE_TRANS]);;
 
 let CLOSP2AUX_get_global_LUPDATE = prove
  (`!k n (x:A) gl. get_global k (LUPDATE x n gl) =
@@ -719,7 +719,7 @@ let CLOSP2AUX_do_app_mglobals = prove
   REWRITE_TAC[mglobals_extend_def; mapped_globals_def; SUBSET; IN_ELIM_THM; IN_UNION;
               clos_op_gbag_def; SET_OF_BAG_INSERT; BAG_OF_EMPTY; IN_INSERT; NOT_IN_EMPTY;
               CLOSP2AUX_get_global_LUPDATE] THEN
-  ASM_MESON_TAC[CLOSP2AUX_get_global_APPEND_NONE]);;
+  ASM_SMT_TAC[CLOSP2AUX_get_global_APPEND_NONE]);;
 
 let CLOSP2AUX_DO_APP_OP_TAC : tactic =
   REPEAT GEN_TAC THEN REWRITE_TAC[clos_do_app_def] THEN CAKE_REWRITE_TAC[] THEN
@@ -755,7 +755,7 @@ let CLOSP2AUX_do_app_Const = prove
   STRUCT_CASES_TAC(ISPEC `vs:clos_v list` list_CASES) THEN
   REWRITE_TAC[clos_do_int_app_def] THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[injectivity "result"; distinctness "result"; PAIR_EQ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let CLOSP2AUX_do_app_El = prove
  (`!tag xs i (s0:(C,FFI)clos_state) v s.
@@ -769,7 +769,7 @@ let CLOSP2AUX_sga_mglobals = prove
      mglobals_extend (clos_state_globals s0) {} (clos_state_globals s) ==>
      state_globals_approx s g`,
   REWRITE_TAC[state_globals_approx_def; mglobals_extend_def; NOT_IN_EMPTY] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let CLOSP2AUX_sga_SetGlobal = prove
  (`!(s0:(C,FFI)clos_state) g n x a.
@@ -784,7 +784,7 @@ let CLOSP2AUX_sga_SetGlobal = prove
   ASM_CASES_TAC `k:num = n` THEN ASM_REWRITE_TAC[] THEN
   TRY COND_CASES_TAC THEN
   ASM_REWRITE_TAC[injectivity "option"; distinctness "option"] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4: known_op_correct_approx *)
 let known_op_correct_approx = prove
@@ -808,10 +808,10 @@ let known_op_correct_approx = prove
       RULE_ASSUM_TAC(REWRITE_RULE[CONS_11; NOT_CONS_NIL; GSYM NOT_CONS_NIL]) THEN
       POP_ASSUM_LIST(MAP_EVERY STRIP_ASSUME_TAC)) THEN
   RVEQ_TAC THEN ASM_REWRITE_TAC[val_approx_val_simps] THEN
-  TRY(MATCH_MP_TAC CLOSP2AUX_sga_mglobals THEN ASM_MESON_TAC[] THEN NO_TAC) THEN
+  TRY(MATCH_MP_TAC CLOSP2AUX_sga_mglobals THEN ASM_SMT_TAC[] THEN NO_TAC) THEN
   TRY(MATCH_MP_TAC CLOSP2AUX_sga_SetGlobal THEN
-      ASM_MESON_TAC[val_approx_val_merge_I] THEN NO_TAC) THEN
-  ASM_MESON_TAC[LIST_REL_EL_EQN; state_globals_approx_def]);;
+      ASM_SMT_TAC[val_approx_val_merge_I] THEN NO_TAC) THEN
+  ASM_SMT_TAC[LIST_REL_EL_EQN; state_globals_approx_def]);;
 
 (* HOL4: ssgc_free_co_shift_seq *)
 let ssgc_free_co_shift_seq = prove
@@ -820,12 +820,12 @@ let ssgc_free_co_shift_seq = prove
      !k. ssgc_free (clos_state_compile_oracle_fupd
                       (combin_K (shift_seq k (clos_state_compile_oracle s))) s)`,
   REWRITE_TAC[ssgc_free_def; clos_state_INFO.ri_accfupds; K_THM; shift_seq_def] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let CLOSP2AUX_elist_empty_MEM = prove
  (`!es e. clos_elist_globals es = EMPTY_BAG /\ MEM e es ==> clos_set_globals e = EMPTY_BAG`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[clos_set_globals_def; MEM; BAG_UNION_EMPTY] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4: ssgc_free_do_install *)
 let ssgc_free_do_install = prove
@@ -840,7 +840,7 @@ let ssgc_free_do_install = prove
     MP_TAC(ISPEC `ALOOKUP (REVERSE (SND (SND (clos_state_compile_oracle (s:(C,FFI)clos_state) 0)))) n`
              (cases "option")) THEN
     DISCH_THEN(DISJ_CASES_THEN2 (fun th -> REWRITE_TAC[th] THEN CAKE_REWRITE_TAC[] THEN
-                                           ASM_MESON_TAC[])
+                                           ASM_SMT_TAC[])
                                 (X_CHOOSE_THEN `p:num#clos_exp` (fun th ->
                                    REWRITE_TAC[th] THEN CAKE_REWRITE_TAC[] THEN
                                    MP_TAC(MATCH_MP ALOOKUP_MEM th)))) THEN
@@ -891,7 +891,7 @@ let do_install_ssgc = prove
     DISCH_THEN(MP_TAC o SPECL
       [`0`; `FST (SND (clos_state_compile_oracle (s0:(C,FFI)clos_state) 0))`;
        `SND (SND (clos_state_compile_oracle (s0:(C,FFI)clos_state) 0))`]) THEN
-    ASM_REWRITE_TAC[PAIR] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[PAIR] THEN SMT_TAC[];
     REWRITE_TAC[first_n_exps_def; num_CONV `1`; list_of_seq; o_THM; APPEND] THEN
     ASM_REWRITE_TAC[]]);;
 
@@ -919,7 +919,7 @@ let CLOSP2AUX_vsgc_v_to_list = prove
   REWRITE_TAC[clos_v_to_list_def] THEN
   REPEAT (TOP_CASE_TAC ORELSE COND_CASES_TAC) THEN
   REWRITE_TAC[injectivity "option"; distinctness "option"; vsgc_free_def; ALL] THEN
-  REPEAT STRIP_TAC THEN RVEQ_TAC THEN ASM_REWRITE_TAC[ALL] THEN ASM_MESON_TAC[]);;
+  REPEAT STRIP_TAC THEN RVEQ_TAC THEN ASM_REWRITE_TAC[ALL] THEN ASM_SMT_TAC[]);;
 
 let CLOSP2AUX_vsgc_do_int_app = prove
  (`!i vs v. clos_do_int_app i vs = SOME v ==> vsgc_free v`,
@@ -943,7 +943,7 @@ let CLOSP2AUX_get_global_MEM = prove
  (`!n gl (v:A). get_global n gl = SOME (SOME v) ==> MEM (SOME v) gl`,
   REWRITE_TAC[get_global_def] THEN REPEAT GEN_TAC THEN COND_CASES_TAC THEN
   REWRITE_TAC[injectivity "option"; distinctness "option"] THEN
-  ASM_MESON_TAC[MEM_EL]);;
+  ASM_SMT_TAC[MEM_EL]);;
 
 let CLOSP2AUX_ssgc_refs_upd = prove
  (`!(s0:(C,FFI)clos_state) p X.
@@ -970,7 +970,7 @@ let CLOSP2AUX_ssgc_globals_upd = prove
  (`!(s0:(C,FFI)clos_state) gl.
      ssgc_free s0 /\ (!v. MEM (SOME v) gl ==> vsgc_free v) ==>
      ssgc_free (clos_state_globals_fupd (combin_K gl) s0)`,
-  REWRITE_TAC[ssgc_free_def; clos_state_INFO.ri_accfupds; K_THM] THEN MESON_TAC[]);;
+  REWRITE_TAC[ssgc_free_def; clos_state_INFO.ri_accfupds; K_THM] THEN SMT_TAC[]);;
 
 let CLOSP2AUX_SGC_STATE_TAC : tactic =
   FIRST [FIRST_ASSUM ACCEPT_TAC;
@@ -1006,11 +1006,11 @@ let CLOSP2AUX_do_app_sgc = prove
     MATCH_MP_TAC CLOSP2AUX_ssgc_refs_upd THEN
       ASM_REWRITE_TAC[distinctness "clos_ref"; injectivity "clos_ref"] THEN
       REPEAT STRIP_TAC THEN RVEQ_TAC THEN MATCH_MP_TAC IMP_EVERY_LUPDATE THEN
-      ASM_MESON_TAC[ssgc_free_def];
+      ASM_SMT_TAC[ssgc_free_def];
     MATCH_MP_TAC CLOSP2AUX_ssgc_globals_upd THEN
       ASM_REWRITE_TAC[MEM_APPEND; MEM_REPLICATE; distinctness "option"] THEN
-      ASM_MESON_TAC[ssgc_free_def; MEM_LUPDATE_E; injectivity "option"];
-    ASM_MESON_TAC[ssgc_free_def; EVERY_EL; CLOSP2AUX_get_global_MEM;
+      ASM_SMT_TAC[ssgc_free_def; MEM_LUPDATE_E; injectivity "option"];
+    ASM_SMT_TAC[ssgc_free_def; EVERY_EL; CLOSP2AUX_get_global_MEM;
                   CLOSP2AUX_vsgc_v_to_list; CLOSP2AUX_vsgc_do_word_app;
                   CLOSP2AUX_vsgc_do_int_app; EVERY_TAKE; EVERY_DROP;
                   BASICAUX_num_of_int_lt]]);;
@@ -1027,13 +1027,13 @@ let do_app_ssgc = prove
      (!v. res = Rerr (Rraise v) ==> vsgc_free v)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN FIRST_X_ASSUM(SUBST_ALL_TAC o SYM) THEN
   REWRITE_TAC[CLOSPROPSAUX_do_app_not_Rraise] THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
-  ASM_MESON_TAC[CLOSP2AUX_do_app_sgc; CLOSP2AUX_do_app_mglobals]);;
+  ASM_SMT_TAC[CLOSP2AUX_do_app_sgc; CLOSP2AUX_do_app_mglobals]);;
 
 let CLOSP2AUX_EL_SND_MEM = prove
  (`!i (fns:(num#clos_exp)list) n e.
      EL i fns = (n,e) /\ i < LENGTH fns ==> MEM e (MAP SND fns)`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[MEM_MAP] THEN EXISTS_TAC `(n:num,e:clos_exp)` THEN
-  REWRITE_TAC[SND] THEN ASM_MESON_TAC[MEM_EL]);;
+  REWRITE_TAC[SND] THEN ASM_SMT_TAC[MEM_EL]);;
 
 (* HOL4: dest_closure_Full_sgc_free *)
 let dest_closure_Full_sgc_free = prove
@@ -1054,7 +1054,7 @@ let dest_closure_Full_sgc_free = prove
   TRY(MATCH_MP_TAC EVERY_TAKE THEN ASM_REWRITE_TAC[EVERY_REVERSE; ALL] THEN NO_TAC) THEN
   TRY(MATCH_MP_TAC EVERY_DROP THEN ASM_REWRITE_TAC[EVERY_REVERSE; ALL] THEN NO_TAC) THEN
   TRY(REWRITE_TAC[EVERY_GENLIST; vsgc_free_def; ALL] THEN ASM_REWRITE_TAC[] THEN NO_TAC) THEN
-  ASM_MESON_TAC[CLOSP2AUX_elist_empty_MEM; CLOSP2AUX_EL_SND_MEM]);;
+  ASM_SMT_TAC[CLOSP2AUX_elist_empty_MEM; CLOSP2AUX_EL_SND_MEM]);;
 
 (* HOL4: update_thunk_ssgc_free [local] *)
 let update_thunk_ssgc_free = prove
@@ -1072,7 +1072,7 @@ let update_thunk_ssgc_free = prove
   MATCH_MP_TAC CLOSP2AUX_ssgc_refs_upd THEN
   RULE_ASSUM_TAC(REWRITE_RULE[ALL]) THEN
   ASM_REWRITE_TAC[distinctness "clos_ref"; injectivity "clos_ref"] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let CLOSP2AUX_shift_seq_add2 = prove
  (`!(co:num->A) k1 k2. shift_seq k2 (shift_seq k1 co) = shift_seq (k2 + k1) co`,
@@ -1207,11 +1207,11 @@ let CLOSP2AUX_CG_NRM_TAC : tactic =
 
 let CLOSP2AUX_ALL_EL = prove
  (`!(P:A->bool) l n. ALL P l /\ n < LENGTH l ==> P (EL n l)`,
-  MESON_TAC[EVERY_EL]);;
+  SMT_TAC[EVERY_EL]);;
 
 let CLOSP2AUX_ALL_LAST = prove
  (`!(P:A->bool) l. ALL P l /\ ~(l = []) ==> P (LAST l)`,
-  MESON_TAC[MEM_LAST_NOT_NIL; ALL_MEM]);;
+  SMT_TAC[MEM_LAST_NOT_NIL; ALL_MEM]);;
 
 let CLOSP2AUX_CG_RSGC_TAC : tactic =
   TRY RVEQ_TAC THEN ASM_REWRITE_TAC[rsgc_free_def] THEN
@@ -1244,7 +1244,7 @@ let CLOSP2AUX_dest_thunk_sgc = prove
   GEN_REWRITE_TAC (LAND_CONV o LAND_CONV o LAND_CONV) [CLOSPROPSAUX_tree "clos_dest_thunk"] THEN
   REPEAT (TOP_CASE_TAC ORELSE COND_CASES_TAC) THEN
   REWRITE_TAC[distinctness "clos_dest_thunk_ret"; injectivity "clos_dest_thunk_ret"] THEN
-  REWRITE_TAC[ssgc_free_def] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[ssgc_free_def] THEN ASM_SMT_TAC[]);;
 
 let CLOSP2AUX_find_code_sgc = prove
  (`!dest (vs:clos_v list) (s:(C,FFI)clos_state) args exp.
@@ -1255,7 +1255,7 @@ let CLOSP2AUX_find_code_sgc = prove
   REWRITE_TAC[injectivity "option"; distinctness "option"; PAIR_EQ] THEN
   STRIP_TAC THEN RVEQ_TAC THEN ASM_REWRITE_TAC[] THEN
   SUBGOAL_THEN `clos_set_globals exp = EMPTY_BAG` ASSUME_TAC THENL
-   [ASM_MESON_TAC[ssgc_free_def]; ASM_SIMP_TAC[set_globals_empty_esgc_free]]);;
+   [ASM_SMT_TAC[ssgc_free_def]; ASM_SIMP_TAC[set_globals_empty_esgc_free]]);;
 
 let CLOSP2AUX_dest_closure_sgc = prove
  (`!max_app loc_opt f arg0 args fbody env rest_args.
@@ -1264,7 +1264,7 @@ let CLOSP2AUX_dest_closure_sgc = prove
      vsgc_free f /\ vsgc_free arg0 /\ ALL vsgc_free args ==>
      clos_esgc_free fbody /\ clos_set_globals fbody = EMPTY_BAG /\
      ALL vsgc_free env /\ ALL vsgc_free rest_args`,
-  MESON_TAC[dest_closure_Full_sgc_free; set_globals_empty_esgc_free]);;
+  SMT_TAC[dest_closure_Full_sgc_free; set_globals_empty_esgc_free]);;
 
 let CLOSP2AUX_AppUnit_esgc = prove
  (`!x. clos_esgc_free (clos_AppUnit x) <=> clos_esgc_free x`,
@@ -1282,13 +1282,13 @@ let CLOSP2AUX_do_install_Rerr = prove
   REWRITE_TAC[PAIR_EQ; injectivity "result"; distinctness "result"] THEN
   STRIP_TAC THEN RVEQ_TAC THEN ASM_REWRITE_TAC[injectivity "error_result"] THEN
   REWRITE_TAC[clos_state_INFO.ri_accfupds; K_THM; mglobals_extend_refl] THEN
-  TRY(CONJ_TAC THENL [ALL_TAC; MESON_TAC[shift_seq_zero]]) THEN
+  TRY(CONJ_TAC THENL [ALL_TAC; SMT_TAC[shift_seq_zero]]) THEN
   TRY(CONJ_TAC THENL [ALL_TAC; MESON_TAC[]]) THEN
   TRY(FIRST_ASSUM ACCEPT_TAC) THEN
   MP_TAC(MATCH_MP ssgc_free_do_install (ASSUME `ssgc_free (s0:(C,FFI)clos_state)`)) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[PAIR_EQ]) THEN
   REWRITE_TAC[ssgc_free_def; clos_state_INFO.ri_accfupds; K_THM] THEN
-  ASM_MESON_TAC[SND]);;
+  ASM_SMT_TAC[SND]);;
 
 let CLOSP2AUX_update_thunk_ssgc = prove
  (`!(s:(C,FFI)clos_state) vs vs2 refs.
@@ -1305,18 +1305,18 @@ let CLOSP2AUX_update_thunk_ssgc = prove
   MATCH_MP_TAC CLOSP2AUX_ssgc_refs_upd THEN
   RULE_ASSUM_TAC(REWRITE_RULE[ALL]) THEN
   ASM_REWRITE_TAC[distinctness "clos_ref"; injectivity "clos_ref"] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let CLOSP2AUX_eval_nonempty = prove
  (`!xs env (s:(C,FFI)clos_state) res s1.
      clos_evaluate (xs,env,s) = (Rval res,s1) /\ ~(xs = []) ==> ~(res = [])`,
-  MESON_TAC[clos_evaluate_IMP_LENGTH; LENGTH_EQ_NIL]);;
+  SMT_TAC[clos_evaluate_IMP_LENGTH; LENGTH_EQ_NIL]);;
 
 let CLOSP2AUX_vsgc_recc = prove
  (`!fns (env:clos_v list) loc n.
      clos_elist_globals (MAP SND fns) = EMPTY_BAG /\ ALL vsgc_free env ==>
      ALL vsgc_free (list_of_seq (clos_Recclosure loc [] env fns) n)`,
-  REWRITE_TAC[EVERY_GENLIST; vsgc_free_def; ALL] THEN MESON_TAC[]);;
+  REWRITE_TAC[EVERY_GENLIST; vsgc_free_def; ALL] THEN SMT_TAC[]);;
 
 let CLOSP2AUX_dest_closure_partial_sgc = prove
  (`!max_app loc_opt f arg0 args v.
@@ -1452,7 +1452,7 @@ let oracle_gapprox_disjoint_def = cake_def
 let oracle_gapprox_disjoint_shift_seq = prove
  (`!(g:val_approx spt) (co:num -> A # clos_exp list # B).
      oracle_gapprox_disjoint g co ==> !k. oracle_gapprox_disjoint g (shift_seq k co)`,
-  REWRITE_TAC[oracle_gapprox_disjoint_def; shift_seq_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[oracle_gapprox_disjoint_def; shift_seq_def] THEN SMT_TAC[]);;
 
 (* HOL4: oracle_gapprox_disjoint_evaluate *)
 let oracle_gapprox_disjoint_evaluate = prove
@@ -1493,7 +1493,7 @@ let CLOSP2AUX_gsgc_insert = prove
      globals_approx_sgc_free (insert n v g)`,
   REWRITE_TAC[globals_approx_sgc_free_def; lookup_insert] THEN
   REPEAT STRIP_TAC THEN POP_ASSUM MP_TAC THEN COND_CASES_TAC THEN
-  REWRITE_TAC[injectivity "option"] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[injectivity "option"] THEN ASM_SMT_TAC[]);;
 
 (* HOL4: known_op_preserves_esgc_free *)
 let known_op_preserves_esgc_free = prove
@@ -1507,16 +1507,16 @@ let known_op_preserves_esgc_free = prove
   RULE_ASSUM_TAC(REWRITE_RULE[ALL; val_approx_sgc_free_def]) THEN
   ASM_REWRITE_TAC[val_approx_sgc_free_def] THEN
   TRY(MATCH_MP_TAC CLOSP2AUX_gsgc_insert THEN
-      ASM_MESON_TAC[val_approx_sgc_free_merge; globals_approx_sgc_free_def] THEN NO_TAC) THEN
+      ASM_SMT_TAC[val_approx_sgc_free_merge; globals_approx_sgc_free_def] THEN NO_TAC) THEN
   TRY(MATCH_MP_TAC CLOSP2AUX_ALL_EL THEN ASM_REWRITE_TAC[] THEN
       MATCH_MP_TAC BASICAUX_num_of_int_lt THEN ASM_REWRITE_TAC[] THEN NO_TAC) THEN
-  ASM_MESON_TAC[globals_approx_sgc_free_def]);;
+  ASM_SMT_TAC[globals_approx_sgc_free_def]);;
 
 (* HOL4: elist_globals_empty *)
 let clos_knownProof_elist_globals_empty = prove
  (`!es. clos_elist_globals es = EMPTY_BAG <=> !e. MEM e es ==> clos_set_globals e = EMPTY_BAG`,
   LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[clos_set_globals_def; MEM; BAG_UNION_EMPTY] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4: clos_gen_noinline_val_approx_sgc_free *)
 let clos_gen_noinline_val_approx_sgc_free = prove
@@ -1539,7 +1539,7 @@ let loptrel_def = cake_def
 let CLOSP2AUX_decide_inline_TAC : tactic =
   REPEAT GEN_TAC THEN CASES_ON `fapx:val_approx` THEN
   REWRITE_TAC[decide_inline_def] THEN CAKE_REWRITE_TAC[] THEN
-  REPEAT COND_CASES_TAC THEN CAKE_REWRITE_TAC[] THEN ASM_MESON_TAC[];;
+  REPEAT COND_CASES_TAC THEN CAKE_REWRITE_TAC[] THEN ASM_SMT_TAC[];;
 
 (* HOL4: decide_inline_LetInline_IMP_Clos *)
 let decide_inline_LetInline_IMP_Clos = prove
@@ -1757,7 +1757,7 @@ let known_preserves_esgc_free = prove
      ALL clos_esgc_free (MAP FST eas1) /\
      ALL val_approx_sgc_free (MAP SND eas1) /\
      globals_approx_sgc_free g`,
-  MESON_TAC[known_preserves_esgc_free_0]);;
+  SMT_TAC[known_preserves_esgc_free_0]);;
 
 (* HOL4: known_elglobals_dont_grow *)
 let known_elglobals_dont_grow = prove
@@ -1765,7 +1765,7 @@ let known_elglobals_dont_grow = prove
      clos_known_known c es aenv g0 = (eas1,g) /\ ALL clos_esgc_free es /\
      ALL val_approx_sgc_free aenv /\ globals_approx_sgc_free g0 ==>
      SUB_BAG (clos_elist_globals (MAP FST eas1)) (clos_elist_globals es)`,
-  MESON_TAC[known_preserves_esgc_free_0]);;
+  SMT_TAC[known_preserves_esgc_free_0]);;
 
 let CLOSP2AUX_kn_pure_thms = [pure_def; ALL; MAP; MAP_APPEND; ALL_APPEND; SmartOp_simp];;
 
@@ -1825,7 +1825,7 @@ let evaluate_mk_Ticks_IMP = prove
      (res = Rerr (Rabort Rtimeout_error) /\ s = clos_state_clock_fupd (combin_K 0) s0) \/
      clos_evaluate ([exp],env,clos_dec_clock n s0) = (res,s)`,
   REPEAT GEN_TAC THEN REWRITE_TAC[evaluate_mk_Ticks_rw] THEN
-  COND_CASES_TAC THEN REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[]);;
+  COND_CASES_TAC THEN REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[]);;
 
 (* HOL4: clos_gen_noinline_eq *)
 let clos_gen_noinline_eq = prove
@@ -1886,7 +1886,7 @@ let CLOSP2AUX_closed_fv_max = prove
             lookup_db_to_set_Shift) THEN
   ASM_REWRITE_TAC[lookup_def] THEN
   SUBGOAL_THEN `v - k + k = v:num` SUBST1_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
-  ASM_MESON_TAC[lookup_db_to_set; distinctness "option"]);;
+  ASM_SMT_TAC[lookup_db_to_set; distinctness "option"]);;
 
 (* HOL4: decide_inline_LetInline_IMP_Clos_fv_max *)
 let decide_inline_LetInline_IMP_Clos_fv_max = prove
@@ -1899,7 +1899,7 @@ let decide_inline_LetInline_IMP_Clos_fv_max = prove
   DISCH_THEN(SUBST_ALL_TAC o SYM) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[GSYM CONJ_ASSOC]) THEN
   POP_ASSUM_LIST(MAP_EVERY STRIP_ASSUME_TAC) THEN RVEQ_TAC THEN
-  ASM_MESON_TAC[CLOSP2AUX_closed_fv_max]);;
+  ASM_SMT_TAC[CLOSP2AUX_closed_fv_max]);;
 
 let CLOSP2AUX_kn_fv_thms = [fv_max_rw; MAP; MAP_APPEND; fv_max_append; fv_max_mk_Ticks;
   SNOC_APPEND; LENGTH_MAP; LENGTH_APPEND; LENGTH];;
@@ -1967,7 +1967,7 @@ let oracle_gapprox_subspt_add = prove
      !n k. subspt (FST (FST (co n))) (FST (FST (co (n + k))))`,
   GEN_TAC THEN REWRITE_TAC[oracle_gapprox_subspt_def] THEN EQ_TAC THENL
    [DISCH_TAC THEN GEN_TAC THEN INDUCT_TAC THEN REWRITE_TAC[ADD_CLAUSES; subspt_refl] THEN
-    ASM_MESON_TAC[subspt_trans];
+    ASM_SMT_TAC[subspt_trans];
     DISCH_TAC THEN GEN_TAC THEN FIRST_X_ASSUM(MP_TAC o SPECL [`n:num`; `1`]) THEN
     REWRITE_TAC[ADD1]]);;
 
@@ -1982,7 +1982,7 @@ let oracle_gapprox_subspt_alt = prove
 let oracle_gapprox_subspt_shift_seq = prove
  (`!co:num -> ((A)spt # B) # C.
      oracle_gapprox_subspt co ==> !k. oracle_gapprox_subspt (shift_seq k co)`,
-  REWRITE_TAC[oracle_gapprox_subspt_def; shift_seq_def; ADD_CLAUSES] THEN MESON_TAC[]);;
+  REWRITE_TAC[oracle_gapprox_subspt_def; shift_seq_def; ADD_CLAUSES] THEN SMT_TAC[]);;
 
 (* HOL4: oracle_gapprox_subspt_evaluate (HOL4 binds s0 twice) *)
 let oracle_gapprox_subspt_evaluate = prove
@@ -2003,7 +2003,7 @@ let oracle_state_sgc_free_def = cake_def
 let oracle_state_sgc_free_shift_seq = prove
  (`!co:num -> (val_approx spt # B) # C.
      oracle_state_sgc_free co ==> !n. oracle_state_sgc_free (shift_seq n co)`,
-  REWRITE_TAC[oracle_state_sgc_free_def; shift_seq_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[oracle_state_sgc_free_def; shift_seq_def] THEN SMT_TAC[]);;
 
 (* HOL4: next_g_def *)
 let next_g_def = cake_def
@@ -2047,7 +2047,7 @@ let known_changed_globals_cases = prove
            lookup k g0 = SOME a \/ k IN SET_OF_BAG (clos_elist_globals xs)`,
   REPEAT GEN_TAC THEN DISCH_THEN(ASSUME_TAC o MATCH_MP known_changed_globals) THEN
   REPEAT STRIP_TAC THEN FIRST_X_ASSUM(MP_TAC o SPEC `k:num`) THEN
-  REWRITE_TAC[domain_lookup] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[domain_lookup] THEN ASM_SMT_TAC[]);;
 
 (* HOL4: known_op_changed_globals_cases *)
 let known_op_changed_globals_cases = prove
@@ -2057,7 +2057,7 @@ let known_op_changed_globals_cases = prove
            lookup k g0 = SOME a \/ k IN SET_OF_BAG (clos_op_gbag opn)`,
   REPEAT GEN_TAC THEN DISCH_THEN(ASSUME_TAC o MATCH_MP known_op_changed_globals) THEN
   REPEAT STRIP_TAC THEN FIRST_X_ASSUM(MP_TAC o SPEC `k:num`) THEN
-  REWRITE_TAC[domain_lookup] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[domain_lookup] THEN ASM_SMT_TAC[]);;
 
 (* HOL4: state_globals_approx_known_mglobals_disjoint *)
 let state_globals_approx_known_mglobals_disjoint = prove
@@ -2069,7 +2069,7 @@ let state_globals_approx_known_mglobals_disjoint = prove
   DISCH_THEN(CONJUNCTS_THEN2 (ASSUME_TAC o MATCH_MP known_changed_globals_cases) MP_TAC) THEN
   REWRITE_TAC[state_globals_approx_def; mglobals_disjoint_def; mapped_globals_def;
               DISJOINT; EXTENSION; IN_INTER; IN_ELIM_THM; NOT_IN_EMPTY] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let CLOSP2AUX_distinct3 = prove
  (`!(a:num->num) b c i.
@@ -2101,9 +2101,9 @@ let mglobals_disjoint_evaluate = prove
     check (fun th -> is_conj (concl th))) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THENL
    [RULE_ASSUM_TAC(REWRITE_RULE[DISJOINT; EXTENSION; IN_INTER; NOT_IN_EMPTY]) THEN
-    ASM_MESON_TAC[];
-    ASM_MESON_TAC[CLOSP2AUX_distinct3];
-    ASM_MESON_TAC[CLOSP2AUX_distinct3]]);;
+    ASM_SMT_TAC[];
+    ASM_SMT_TAC[CLOSP2AUX_distinct3];
+    ASM_SMT_TAC[CLOSP2AUX_distinct3]]);;
 
 (* HOL4: gapprox_extend_def *)
 let gapprox_extend_def = cake_def
@@ -2121,7 +2121,7 @@ let state_globals_approx_disjoint_extends = prove
   REWRITE_TAC[state_globals_approx_def; mglobals_extend_def; gapprox_extend_def;
               mapped_globals_def; DISJOINT; EXTENSION; IN_INTER; NOT_IN_EMPTY;
               IN_ELIM_THM; domain_lookup] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let CLOSP2AUX_distinct3m = prove
  (`!(a:num->num) b c i.
@@ -2155,16 +2155,16 @@ let state_globals_approx_evaluate = prove
     check (fun th -> try fst(dest_const(fst(strip_comb(lhs(lhand(snd(strip_forall
                      (concl th)))))))) = "lookup" with Failure _ -> false)) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THENL
-   [ASM_MESON_TAC[state_globals_approx_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[state_globals_approx_def]; ALL_TAC] THEN
   SUBGOAL_THEN
    `~(k IN SET_OF_BAG (clos_elist_globals xs) \/
       k IN SET_OF_BAG (clos_elist_globals
                          (FLAT (first_n_exps (clos_state_compile_oracle
                                                (s0:(C,FFI)clos_state)) n))))`
-   ASSUME_TAC THENL [ASM_MESON_TAC[CLOSP2AUX_distinct3m]; ALL_TAC] THEN
+   ASSUME_TAC THENL [ASM_SMT_TAC[CLOSP2AUX_distinct3m]; ALL_TAC] THEN
   SUBGOAL_THEN `get_global k (clos_state_globals (s0:(C,FFI)clos_state)) =
                 SOME (SOME (v:clos_v))` ASSUME_TAC THENL
-   [ASM_MESON_TAC[]; ASM_MESON_TAC[]]);;
+   [ASM_SMT_TAC[]; ASM_SMT_TAC[]]);;
 
 (* HOL4: state_globals_approx_known_op_evaluate *)
 let state_globals_approx_known_op_evaluate = prove
@@ -2192,22 +2192,22 @@ let state_globals_approx_known_op_evaluate = prove
     check (fun th -> try fst(dest_const(fst(strip_comb(lhs(lhand(snd(strip_forall
                      (concl th)))))))) = "lookup" with Failure _ -> false)) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THENL
-   [ASM_MESON_TAC[state_globals_approx_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[state_globals_approx_def]; ALL_TAC] THEN
   SUBGOAL_THEN
    `~(k IN SET_OF_BAG (clos_elist_globals xs) \/
       k IN SET_OF_BAG (clos_elist_globals
                          (FLAT (first_n_exps (clos_state_compile_oracle
                                                (s0:(C,FFI)clos_state)) n))))`
-   ASSUME_TAC THENL [ASM_MESON_TAC[CLOSP2AUX_distinct3]; ALL_TAC] THEN
+   ASSUME_TAC THENL [ASM_SMT_TAC[CLOSP2AUX_distinct3]; ALL_TAC] THEN
   SUBGOAL_THEN `get_global k (clos_state_globals (s0:(C,FFI)clos_state)) =
                 SOME (SOME (v:clos_v))` ASSUME_TAC THENL
-   [ASM_MESON_TAC[]; ASM_MESON_TAC[]]);;
+   [ASM_SMT_TAC[]; ASM_SMT_TAC[]]);;
 
 let CLOSP2AUX_BAG_IN_FLAT = prove
  (`!ls l i. MEM l ls /\ BAG_IN i (clos_elist_globals l) ==>
             BAG_IN i (clos_elist_globals (FLAT ls))`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[MEM; FLAT; clos_elist_globals_append; BAG_IN_BAG_UNION] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let CLOSP2AUX_distinct2 = prove
  (`!(a:num->num) b i.
@@ -2220,7 +2220,7 @@ let elist_globals_first_n_exps_lemma = prove
  (`!i k (co:num -> A # clos_exp list # B).
      BAG_IN i (clos_elist_globals (FST (SND (co k)))) ==>
      !n. k < n ==> BAG_IN i (clos_elist_globals (FLAT (first_n_exps co n)))`,
-  MESON_TAC[MEM_first_n_exps; CLOSP2AUX_BAG_IN_FLAT]);;
+  SMT_TAC[MEM_first_n_exps; CLOSP2AUX_BAG_IN_FLAT]);;
 
 (* HOL4: elist_globals_first_n_exps_shift_seq_lemma *)
 let elist_globals_first_n_exps_shift_seq_lemma = prove
@@ -2249,7 +2249,7 @@ let elist_globals_first_n_exps_exists = prove
   REWRITE_TAC[GSYM first_n_exps_def] THEN
   STRIP_TAC THENL
    [FIRST_X_ASSUM(MP_TAC o check (is_imp o concl)) THEN ASM_REWRITE_TAC[] THEN
-    MESON_TAC[ARITH_RULE `k < n ==> k < SUC n`];
+    SMT_TAC[ARITH_RULE `k < n ==> k < SUC n`];
     EXISTS_TAC `n:num` THEN ASM_REWRITE_TAC[LT]]);;
 
 let CLOSP2AUX_first_n_exps_SUC = prove
@@ -2272,7 +2272,7 @@ let CLOSP2AUX_unique_two = prove
        (clos_elist_globals (FLAT (first_n_exps (co:num -> A # clos_exp list # B) n)))`;
     `clos_elist_globals (FST (SND ((co:num -> A # clos_exp list # B) n)))`; `i:num`] THEN
   ASM_REWRITE_TAC[GSYM ASSOC_BAG_UNION; BAG_IN_BAG_UNION] THEN
-  DISJ2_TAC THEN ASM_MESON_TAC[elist_globals_first_n_exps_lemma]);;
+  DISJ2_TAC THEN ASM_SMT_TAC[elist_globals_first_n_exps_lemma]);;
 
 (* HOL4: oracle_gapprox_disjoint_Install *)
 let oracle_gapprox_disjoint_Install = prove
@@ -2291,7 +2291,7 @@ let oracle_gapprox_disjoint_Install = prove
    [RULE_ASSUM_TAC(REWRITE_RULE[oracle_gapprox_disjoint_def; gapprox_disjoint_def; DISJOINT;
                                EXTENSION; IN_INTER; NOT_IN_EMPTY; domain_lookup;
                                IN_SET_OF_BAG]) THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     MATCH_MP_TAC CLOSP2AUX_unique_two THEN
     MAP_EVERY EXISTS_TAC [`co:num -> A # clos_exp list # B`; `[]:clos_exp list`; `i:num`;
                           `0`; `nn + 1`] THEN
@@ -2315,7 +2315,7 @@ let oracle_gapprox_disjoint_shift_seq_unique_set_globals = prove
    [RULE_ASSUM_TAC(REWRITE_RULE[oracle_gapprox_disjoint_def; gapprox_disjoint_def; DISJOINT;
                                EXTENSION; IN_INTER; NOT_IN_EMPTY; domain_lookup;
                                IN_SET_OF_BAG]) THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     FIRST_X_ASSUM(MP_TAC o SPEC `SUC (nn + k)` o REWRITE_RULE[unique_set_globals_def]) THEN
     REWRITE_TAC[CLOSP2AUX_first_n_exps_SUC; FLAT_APPEND; clos_elist_globals_append;
                 FLAT; APPEND_NIL] THEN
@@ -2337,7 +2337,7 @@ let oracle_gapprox_disjoint_lemma = prove
      oracle_gapprox_disjoint g (clos_state_compile_oracle s)`,
   REPEAT STRIP_TAC THEN
   FIRST_X_ASSUM(X_CHOOSE_THEN `k:num` SUBST1_TAC o MATCH_MP evaluate_IMP_shift_seq) THEN
-  ASM_MESON_TAC[oracle_gapprox_disjoint_shift_seq_unique_set_globals]);;
+  ASM_SMT_TAC[oracle_gapprox_disjoint_shift_seq_unique_set_globals]);;
 
 (* ------------------------------------------------------------------------- *)
 (* known_correct_approx: clos_known_known_ind with one lemma per case; each case is      *)
@@ -2579,7 +2579,7 @@ let CLOSP2AUX_kca_var = prove
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP LIST_REL_LENGTH) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[LIST_REL_EL_EQN]) THEN
   SUBGOAL_THEN `v < LENGTH (env:clos_v list)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[]; ASM_SIMP_TAC[EL_APPEND1]]);;
+   [ASM_SMT_TAC[]; ASM_SIMP_TAC[EL_APPEND1]]);;
 
 let CLOSP2AUX_ogd_known = prove
  (`!c xs aenv (g0:val_approx spt) eas g (co:num -> (val_approx spt # C) # clos_prog).
@@ -2616,10 +2616,10 @@ let CLOSP2AUX_sga_eval_disj = prove
   REWRITE_TAC[state_globals_approx_def] THEN REPEAT STRIP_TAC THEN
   RULE_ASSUM_TAC(REWRITE_RULE[mglobals_extend_def; IN_UNION]) THEN
   SUBGOAL_THEN `(k:num) IN domain (g:val_approx spt)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[domain_lookup]; ALL_TAC] THEN
+   [ASM_SMT_TAC[domain_lookup]; ALL_TAC] THEN
   SUBGOAL_THEN `~(k IN SET_OF_BAG (clos_elist_globals es))` ASSUME_TAC THENL
    [RULE_ASSUM_TAC(REWRITE_RULE[DISJOINT; EXTENSION; IN_INTER; NOT_IN_EMPTY]) THEN
-    ASM_MESON_TAC[]; ALL_TAC] THEN
+    ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `~(k IN SET_OF_BAG (clos_elist_globals (FLAT (first_n_exps
                    (clos_state_compile_oracle (s1:(val_approx spt # C,FFI)clos_state)) n))))`
     ASSUME_TAC THENL
@@ -2627,8 +2627,8 @@ let CLOSP2AUX_sga_eval_disj = prove
     DISCH_THEN(X_CHOOSE_THEN `m:num` STRIP_ASSUME_TAC o MATCH_MP elist_globals_first_n_exps_exists) THEN
     RULE_ASSUM_TAC(REWRITE_RULE[oracle_gapprox_disjoint_def; gapprox_disjoint_def; DISJOINT;
                                 EXTENSION; IN_INTER; NOT_IN_EMPTY; IN_SET_OF_BAG]) THEN
-    ASM_MESON_TAC[]; ALL_TAC] THEN
-  ASM_MESON_TAC[state_globals_approx_def]);;
+    ASM_SMT_TAC[]; ALL_TAC] THEN
+  ASM_SMT_TAC[state_globals_approx_def]);;
 
 let CLOSP2AUX_sga_eval_app = prove
  (`!lopt f args (s1:(val_approx spt # C,FFI)clos_state) res s2 g.
@@ -2645,7 +2645,7 @@ let CLOSP2AUX_sga_eval_app = prove
   REWRITE_TAC[state_globals_approx_def] THEN REPEAT STRIP_TAC THEN
   RULE_ASSUM_TAC(REWRITE_RULE[mglobals_extend_def; IN_UNION]) THEN
   SUBGOAL_THEN `(k:num) IN domain (g:val_approx spt)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[domain_lookup]; ALL_TAC] THEN
+   [ASM_SMT_TAC[domain_lookup]; ALL_TAC] THEN
   SUBGOAL_THEN `~(k IN SET_OF_BAG (clos_elist_globals (FLAT (first_n_exps
                    (clos_state_compile_oracle (s1:(val_approx spt # C,FFI)clos_state)) n))))`
     ASSUME_TAC THENL
@@ -2653,14 +2653,14 @@ let CLOSP2AUX_sga_eval_app = prove
     DISCH_THEN(X_CHOOSE_THEN `m:num` STRIP_ASSUME_TAC o MATCH_MP elist_globals_first_n_exps_exists) THEN
     RULE_ASSUM_TAC(REWRITE_RULE[oracle_gapprox_disjoint_def; gapprox_disjoint_def; DISJOINT;
                                 EXTENSION; IN_INTER; NOT_IN_EMPTY; IN_SET_OF_BAG]) THEN
-    ASM_MESON_TAC[]; ALL_TAC] THEN
-  ASM_MESON_TAC[state_globals_approx_def]);;
+    ASM_SMT_TAC[]; ALL_TAC] THEN
+  ASM_SMT_TAC[state_globals_approx_def]);;
 
 let CLOSP2AUX_vav_clos_approx = prove
  (`!m loc n body env.
      val_approx_val (clos_approx m loc n body) (clos_Closure (SOME loc) [] env n body)`,
   REPEAT GEN_TAC THEN REWRITE_TAC[clos_approx_def] THEN TOP_CASE_TAC THEN
-  REWRITE_TAC[val_approx_val_simps] THEN MESON_TAC[]);;
+  REWRITE_TAC[val_approx_val_simps] THEN SMT_TAC[]);;
 
 let CLOSP2AUX_vav_letrec_SOME = prove
  (`!loc env fns.
@@ -2702,7 +2702,7 @@ let CLOSP2AUX_sga_mgext = prove
   REWRITE_TAC[state_globals_approx_def] THEN REPEAT STRIP_TAC THEN
   RULE_ASSUM_TAC(REWRITE_RULE[mglobals_extend_def]) THEN
   SUBGOAL_THEN `(k:num) IN domain (g:val_approx spt)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[domain_lookup]; ALL_TAC] THEN
+   [ASM_SMT_TAC[domain_lookup]; ALL_TAC] THEN
   SUBGOAL_THEN `~(k IN SET_OF_BAG (clos_elist_globals (FLAT (first_n_exps
                    (clos_state_compile_oracle (s1:(val_approx spt # C,FFI)clos_state)) n))))`
     ASSUME_TAC THENL
@@ -2710,8 +2710,8 @@ let CLOSP2AUX_sga_mgext = prove
     DISCH_THEN(X_CHOOSE_THEN `m:num` STRIP_ASSUME_TAC o MATCH_MP elist_globals_first_n_exps_exists) THEN
     RULE_ASSUM_TAC(REWRITE_RULE[oracle_gapprox_disjoint_def; gapprox_disjoint_def; DISJOINT;
                                 EXTENSION; IN_INTER; NOT_IN_EMPTY; IN_SET_OF_BAG]) THEN
-    ASM_MESON_TAC[]; ALL_TAC] THEN
-  ASM_MESON_TAC[state_globals_approx_def]);;
+    ASM_SMT_TAC[]; ALL_TAC] THEN
+  ASM_SMT_TAC[state_globals_approx_def]);;
 
 let CLOSP2AUX_sga_install_Rerr = prove
  (`!vs (s1:(C,FFI)clos_state) e s2 g.
@@ -2719,7 +2719,7 @@ let CLOSP2AUX_sga_install_Rerr = prove
      state_globals_approx s1 g ==> state_globals_approx s2 g`,
   REPEAT STRIP_TAC THEN
   FIRST_X_ASSUM(MP_TAC o MATCH_MP (REWRITE_RULE[IMP_CONJ] CLOSP2AUX_do_install_Rerr)) THEN
-  ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_MESON_TAC[CLOSP2AUX_sga_mglobals]);;
+  ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_SMT_TAC[CLOSP2AUX_sga_mglobals]);;
 
 let CLOSP2AUX_sga_install = prove
  (`!vs (s1:(val_approx spt # C,FFI)clos_state) es s2 res s g.
@@ -2753,7 +2753,7 @@ let CLOSP2AUX_evaluate_app_SING = prove
  (`!loc_opt f args (s:(C,FFI)clos_state) vs s1.
      evaluate_app loc_opt f args s = (Rval vs,s1) ==> ?v. vs = [v]`,
   REPEAT STRIP_TAC THEN FIRST_X_ASSUM(MP_TAC o MATCH_MP evaluate_app_IMP_LENGTH) THEN
-  REWRITE_TAC[LENGTH_EQ_CONS; LENGTH_EQ_NIL; ONE] THEN MESON_TAC[]);;
+  REWRITE_TAC[LENGTH_EQ_CONS; LENGTH_EQ_NIL; ONE] THEN SMT_TAC[]);;
 
 let CLOSP2AUX_letinline_eval = prove
  (`!loc_opt m n body env' args (s:(C,FFI)clos_state) vs s'.
@@ -2766,7 +2766,7 @@ let CLOSP2AUX_letinline_eval = prove
     ASM_ARITH_TAC; ALL_TAC] THEN
   SUBGOAL_THEN `TAKE (LENGTH args) (REVERSE args) = REVERSE (args:clos_v list) /\
                 DROP (LENGTH args) (REVERSE args) = []` STRIP_ASSUME_TAC THENL
-   [MESON_TAC[LENGTH_REVERSE; TAKE_LENGTH_ID; DROP_LENGTH_NIL]; ALL_TAC] THEN
+   [SMT_TAC[LENGTH_REVERSE; TAKE_LENGTH_ID; DROP_LENGTH_NIL]; ALL_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o check (fun th -> is_eq (concl th) &&
      (try fst(dest_const(fst(strip_comb(lhs(concl th))))) = "evaluate_app" with Failure _ -> false))) THEN
   ASM_SIMP_TAC[evaluate_app_rw] THEN
@@ -2888,7 +2888,7 @@ let monotonic_gapprox_disjoint = prove
   RULE_ASSUM_TAC(REWRITE_RULE[o_THM; domain_def; NOT_IN_EMPTY]) THEN
   REWRITE_TAC[oracle_gapprox_disjoint_def; gapprox_disjoint_def; DISJOINT; EXTENSION;
               IN_INTER; NOT_IN_EMPTY] THEN
-  ASM_MESON_TAC[LT_REFL]);;
+  ASM_SMT_TAC[LT_REFL]);;
 
 let CLOSP2AUX_elist_FLAT_FOLDR = prove
  (`!ys. clos_elist_globals (FLAT ys) = ITLIST BAG_UNION (MAP clos_elist_globals ys) EMPTY_BAG`,
@@ -2928,10 +2928,10 @@ let monotonic_unique_set_globals = prove
   REWRITE_TAC[clos_elist_globals_append; BAG_IN_BAG_UNION; DE_MORGAN_THM] THEN
   ASM_CASES_TAC `BAG_IN e (clos_elist_globals (FST (SND ((co:num -> A # clos_exp list # B) n))))` THEN
   ASM_REWRITE_TAC[] THEN CONJ_TAC THEN DISCH_TAC THENL
-   [ASM_MESON_TAC[LT_REFL];
+   [ASM_SMT_TAC[LT_REFL];
     FIRST_X_ASSUM(X_CHOOSE_THEN `m:num` STRIP_ASSUME_TAC o
       MATCH_MP elist_globals_first_n_exps_exists) THEN
-    ASM_MESON_TAC[LT_REFL]]);;
+    ASM_SMT_TAC[LT_REFL]]);;
 
 (* HOL4: pure_co_oracle_props *)
 let pure_co_oracle_props = prove
@@ -3142,7 +3142,7 @@ let v_rel_app_NONE = prove
  (`!c g v1 v2. v_rel_app c g v1 v2 NONE <=> clos_knownProof_v_rel c g v1 v2`,
   REPEAT GEN_TAC THEN CASES_ON `v1:clos_v` THEN
   REWRITE_TAC[v_rel_app_def; clos_knownProof_v_rel_def] THEN CAKE_REWRITE_TAC[] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4: exp_rel_upd_inline_factor *)
 let exp_rel_upd_inline_factor = prove
@@ -3162,7 +3162,7 @@ let CLOSP2AUX_ALL2_MEM_MONO = prove
  (`!(R:A->B->bool) R' l1 l2.
      (!y z. MEM y l1 /\ MEM z l2 /\ R y z ==> R' y z) /\ ALL2 R l1 l2 ==> ALL2 R' l1 l2`,
   GEN_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN
-  REWRITE_TAC[ALL2; MEM] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[ALL2; MEM] THEN ASM_SMT_TAC[]);;
 
 (* ALL2 R' l1 l2 from an assumption ALL2 R l1 l2: the pointwise step by    *)
 (* ASM_MESON_TAC with the given theorems                                    *)
@@ -3176,7 +3176,7 @@ let CLOSP2AUX_ALL2_TRANSFER_TAC (thl:thm list) : tactic = fun (asl,w as gl) ->
                  length a = 3 && el 1 a = l1 && el 2 a = l2) asl in
   FIRST (map (fun (_,th) ->
      MATCH_MP_TAC CLOSP2AUX_ALL2_MEM_MONO THEN EXISTS_TAC (hd (snd (strip_comb (concl th)))) THEN
-     CONJ_TAC THENL [ASM_MESON_TAC thl; ACCEPT_TAC th]) cands) gl;;
+     CONJ_TAC THENL [ASM_SMT_TAC thl; ACCEPT_TAC th]) cands) gl;;
 
 (* the witness of ?x. P is the free variable of the assumptions named as x  *)
 (* without its primes (else x itself)                                        *)
@@ -3208,7 +3208,7 @@ let clos_knownProof_v_rel_Block = prove
                 ?xs. x = clos_Block n xs /\ ALL2 (clos_knownProof_v_rel c g) xs ys`,
   REPEAT GEN_TAC THEN CASES_ON `x:clos_v` THEN
   REWRITE_TAC[clos_knownProof_v_rel_def; distinctness "clos_v"; injectivity "clos_v"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 let _ = cake_add_simps [clos_knownProof_v_rel_Block];;
 
 (* HOL4: v_rel_Boolv [simp] *)
@@ -3216,7 +3216,7 @@ let clos_knownProof_v_rel_Boolv = prove
  (`!c g b v. (clos_knownProof_v_rel c g (clos_Boolv b) v <=> v = clos_Boolv b) /\
              (clos_knownProof_v_rel c g v (clos_Boolv b) <=> v = clos_Boolv b)`,
   REWRITE_TAC[clos_Boolv_def; clos_knownProof_v_rel_def; clos_knownProof_v_rel_Block;
-              LIST_REL_NIL] THEN MESON_TAC[]);;
+              LIST_REL_NIL] THEN SMT_TAC[]);;
 let _ = cake_add_simps [clos_knownProof_v_rel_Boolv];;
 
 (* HOL4: v_rel_Unit [simp] *)
@@ -3224,7 +3224,7 @@ let clos_knownProof_v_rel_Unit = prove
  (`!c g v. (clos_knownProof_v_rel c g clos_Unit v <=> v = clos_Unit) /\
            (clos_knownProof_v_rel c g v clos_Unit <=> v = clos_Unit)`,
   REWRITE_TAC[clos_Unit_def; clos_knownProof_v_rel_def; clos_knownProof_v_rel_Block;
-              LIST_REL_NIL] THEN MESON_TAC[]);;
+              LIST_REL_NIL] THEN SMT_TAC[]);;
 let _ = cake_add_simps [clos_knownProof_v_rel_Unit];;
 
 let CLOSP2AUX_kn_simple_val_rel = prove
@@ -3233,7 +3233,7 @@ let CLOSP2AUX_kn_simple_val_rel = prove
   REWRITE_TAC[clos_knownProof_v_rel_Block] THEN REPEAT CONJ_TAC THEN
   REPEAT GEN_TAC THEN CASES_ON `x:clos_v` THEN
   REWRITE_TAC[clos_knownProof_v_rel_def; distinctness "clos_v"; injectivity "clos_v"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4: v_rel_IMP_v_to_bytes_lemma [local] *)
 let clos_knownProof_v_rel_IMP_v_to_bytes_lemma = prove
@@ -3250,7 +3250,7 @@ let clos_knownProof_v_rel_IMP_v_to_bytes_lemma = prove
 (* HOL4: v_rel_IMP_v_to_bytes [local] *)
 let clos_knownProof_v_rel_IMP_v_to_bytes = prove
  (`!c g x y. clos_knownProof_v_rel c g x y ==> clos_v_to_bytes y = clos_v_to_bytes x`,
-  MESON_TAC[clos_simple_val_rel_v_to_bytes; CLOSP2AUX_kn_simple_val_rel]);;
+  SMT_TAC[clos_simple_val_rel_v_to_bytes; CLOSP2AUX_kn_simple_val_rel]);;
 
 (* HOL4: v_rel_IMP_v_to_words_lemma [local] *)
 let clos_knownProof_v_rel_IMP_v_to_words_lemma = prove
@@ -3271,12 +3271,12 @@ let clos_knownProof_v_rel_IMP_v_to_words_lemma = prove
     ASM_REWRITE_TAC[injectivity "option"] THEN
     FIRST_ASSUM(MP_TAC o MATCH_MP val_rel_to_words_lemma) THEN
     DISCH_THEN(MP_TAC o SPECL [`xs:clos_v list`; `a:clos_v list`]) THEN
-    ASM_REWRITE_TAC[] THEN MESON_TAC[]]);;
+    ASM_REWRITE_TAC[] THEN SMT_TAC[]]);;
 
 (* HOL4: v_rel_IMP_v_to_words [local] *)
 let clos_knownProof_v_rel_IMP_v_to_words = prove
  (`!c g x y. clos_knownProof_v_rel c g x y ==> clos_v_to_words y = clos_v_to_words x`,
-  MESON_TAC[clos_simple_val_rel_v_to_words; CLOSP2AUX_kn_simple_val_rel]);;
+  SMT_TAC[clos_simple_val_rel_v_to_words; CLOSP2AUX_kn_simple_val_rel]);;
 
 (* HOL4: ref_rel *)
 let clos_knownProof_ref_rel_rules,clos_knownProof_ref_rel_ind,
@@ -3299,7 +3299,7 @@ let clos_knownProof_ref_rel_simps = prove
                 ?w. x = clos_Thunk m w /\ clos_knownProof_v_rel c g v w)`,
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN
   GEN_REWRITE_TAC LAND_CONV [clos_knownProof_ref_rel_cases] THEN
-  REWRITE_TAC[distinctness "clos_ref"; injectivity "clos_ref"] THEN MESON_TAC[]);;
+  REWRITE_TAC[distinctness "clos_ref"; injectivity "clos_ref"] THEN SMT_TAC[]);;
 let _ = cake_add_simps [clos_knownProof_ref_rel_simps];;
 
 (* HOL4: ref_rel_upd_inline_factor *)
@@ -3344,14 +3344,14 @@ let CLOSP2AUX_exp_rel_subspt = prove
  (`!c aenv g g' e1 e2.
      clos_knownProof_exp_rel c aenv g e1 e2 /\ subspt g g' ==>
      clos_knownProof_exp_rel c aenv g' e1 e2`,
-  REWRITE_TAC[clos_knownProof_exp_rel_def] THEN MESON_TAC[subspt_trans]);;
+  REWRITE_TAC[clos_knownProof_exp_rel_def] THEN SMT_TAC[subspt_trans]);;
 
 let CLOSP2AUX_f_rel_subspt = prove
  (`!c aenv g g' p1 p2.
      clos_knownProof_f_rel c aenv g p1 p2 /\ subspt g g' ==>
      clos_knownProof_f_rel c aenv g' p1 p2`,
   REWRITE_TAC[FORALL_PAIR_THM; clos_knownProof_f_rel_def] THEN
-  MESON_TAC[CLOSP2AUX_exp_rel_subspt]);;
+  SMT_TAC[CLOSP2AUX_exp_rel_subspt]);;
 
 (* HOL4: v_rel_subspt *)
 let clos_knownProof_v_rel_subspt = prove
@@ -3359,7 +3359,7 @@ let clos_knownProof_v_rel_subspt = prove
                   clos_knownProof_v_rel c g' v1 v2`,
   SUBGOAL_THEN `!c g v1 v2. clos_knownProof_v_rel c g v1 v2 ==>
                             !g'. subspt g g' ==> clos_knownProof_v_rel c g' v1 v2`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC clos_knownProof_v_rel_ind THEN
   REWRITE_TAC[clos_knownProof_v_rel_def] THEN
   REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
@@ -3367,7 +3367,7 @@ let clos_knownProof_v_rel_subspt = prove
   REPEAT CONJ_TAC THEN
   (FIRST_ASSUM ACCEPT_TAC ORELSE
    CLOSP2AUX_ALL2_TRANSFER_TAC [CLOSP2AUX_f_rel_subspt] ORELSE
-   (MATCH_MP_TAC CLOSP2AUX_exp_rel_subspt THEN ASM_MESON_TAC[])));;
+   (MATCH_MP_TAC CLOSP2AUX_exp_rel_subspt THEN ASM_SMT_TAC[])));;
 
 (* HOL4: v_rel_LIST_REL_subspt *)
 let v_rel_LIST_REL_subspt = prove
@@ -3381,7 +3381,7 @@ let ref_rel_subspt = prove
                   clos_knownProof_ref_rel c g' r1 r2`,
   REPEAT GEN_TAC THEN CASES_ON `r1:clos_v clos_ref` THEN
   REWRITE_TAC[clos_knownProof_ref_rel_simps] THEN
-  MESON_TAC[v_rel_LIST_REL_subspt; clos_knownProof_v_rel_subspt]);;
+  SMT_TAC[v_rel_LIST_REL_subspt; clos_knownProof_v_rel_subspt]);;
 
 (* HOL4: state_rel_subspt *)
 let state_rel_subspt = prove
@@ -3394,7 +3394,7 @@ let state_rel_subspt = prove
     UNDISCH_TAC `fmap_rel (clos_knownProof_ref_rel c g)
        (clos_state_refs (s1:(val_approx spt # C,FFI)clos_state))
        (clos_state_refs (s2:(C,FFI)clos_state))` THEN
-    MATCH_MP_TAC fmap_rel_mono THEN ASM_MESON_TAC[ref_rel_subspt]]);;
+    MATCH_MP_TAC fmap_rel_mono THEN ASM_SMT_TAC[ref_rel_subspt]]);;
 
 (* HOL4: co_every_Fn_vs_NONE_def *)
 let co_every_Fn_vs_NONE_def = cake_def
@@ -3406,7 +3406,7 @@ let co_every_Fn_vs_NONE_def = cake_def
 let co_every_Fn_vs_NONE_shift_seq = prove
  (`!co:num -> A # clos_exp list # (B # C # clos_exp) list.
      co_every_Fn_vs_NONE co ==> !n. co_every_Fn_vs_NONE (shift_seq n co)`,
-  REWRITE_TAC[co_every_Fn_vs_NONE_def; shift_seq_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[co_every_Fn_vs_NONE_def; shift_seq_def] THEN SMT_TAC[]);;
 
 (* HOL4: state_rel_co_elist_globals *)
 let state_rel_co_elist_globals = prove
@@ -3430,7 +3430,7 @@ let state_rel_co_elist_globals = prove
           (FST (FST (clos_state_compile_oracle (s:(val_approx spt # C,FFI)clos_state) n))))`] THEN
   REWRITE_TAC[PAIR; ALL] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[ssgc_free_def; oracle_state_sgc_free_def]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4: state_rel_first_n_exps *)
 let state_rel_first_n_exps = prove
@@ -3444,13 +3444,13 @@ let state_rel_first_n_exps = prove
       (clos_elist_globals (FST (SND (clos_state_compile_oracle (t:(C,FFI)clos_state) m))))
       (clos_elist_globals (FST (SND (clos_state_compile_oracle
          (s:(val_approx spt # C,FFI)clos_state) m))))` MP_TAC THENL
-   [ASM_MESON_TAC[state_rel_co_elist_globals]; ALL_TAC] THEN
+   [ASM_SMT_TAC[state_rel_co_elist_globals]; ALL_TAC] THEN
   REWRITE_TAC[SUB_BAG_LEQ] THEN DISCH_TAC THEN
   SPEC_TAC(`n:num`,`n:num`) THEN INDUCT_TAC THEN
   REWRITE_TAC[CLOSP2AUX_first_n_exps_0; CLOSP2AUX_first_n_exps_SUC; FLAT; FLAT_APPEND;
               APPEND_NIL; clos_elist_globals_append; clos_set_globals_def; BAG_UNION;
               LE_REFL] THEN
-  ASM_MESON_TAC[LE_ADD2]);;
+  ASM_SMT_TAC[LE_ADD2]);;
 
 (* HOL4: state_rel_unique_set_globals *)
 let state_rel_unique_set_globals = prove
@@ -3464,12 +3464,12 @@ let state_rel_unique_set_globals = prove
       (clos_elist_globals (FLAT (first_n_exps (clos_state_compile_oracle (t:(C,FFI)clos_state)) n)))
       (clos_elist_globals (FLAT (first_n_exps (clos_state_compile_oracle
          (s:(val_approx spt # C,FFI)clos_state)) n)))` MP_TAC THENL
-   [ASM_MESON_TAC[state_rel_first_n_exps]; ALL_TAC] THEN
+   [ASM_SMT_TAC[state_rel_first_n_exps]; ALL_TAC] THEN
   UNDISCH_TAC `unique_set_globals xs (clos_state_compile_oracle
                  (s:(val_approx spt # C,FFI)clos_state))` THEN
   REWRITE_TAC[unique_set_globals_def; clos_elist_globals_append; BAG_ALL_DISTINCT;
               SUB_BAG_LEQ; BAG_UNION] THEN
-  MESON_TAC[ARITH_RULE `a + b <= 1 /\ c <= b ==> a + c <= 1`]);;
+  SMT_TAC[ARITH_RULE `a + b <= 1 /\ c <= b ==> a + c <= 1`]);;
 
 (* HOL4: state_rel_get_global_IMP *)
 let state_rel_get_global_IMP = prove
@@ -3482,7 +3482,7 @@ let state_rel_get_global_IMP = prove
   POP_ASSUM MP_TAC THEN COND_CASES_TAC THEN REWRITE_TAC[distinctness "option"; injectivity "option"] THEN
   DISCH_TAC THEN
   SUBGOAL_THEN `n < LENGTH (clos_state_globals (t:(C,FFI)clos_state))` ASSUME_TAC THENL
-   [ASM_MESON_TAC[]; ASM_REWRITE_TAC[injectivity "option"]] THEN
+   [ASM_SMT_TAC[]; ASM_REWRITE_TAC[injectivity "option"]] THEN
   FIRST_X_ASSUM(MP_TAC o SPEC `n:num`) THEN ASM_REWRITE_TAC[OPTREL_SOME]);;
 
 let CLOSP2AUX_kn_ref_rel_rsimps = prove
@@ -3493,7 +3493,7 @@ let CLOSP2AUX_kn_ref_rel_rsimps = prove
                 ?v. x = clos_Thunk m v /\ clos_knownProof_v_rel c g v w)`,
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN
   GEN_REWRITE_TAC LAND_CONV [clos_knownProof_ref_rel_cases] THEN
-  REWRITE_TAC[distinctness "clos_ref"; injectivity "clos_ref"] THEN MESON_TAC[]);;
+  REWRITE_TAC[distinctness "clos_ref"; injectivity "clos_ref"] THEN SMT_TAC[]);;
 
 let CLOSP2AUX_kn_simple_state_rel = prove
  (`!c g. clos_simple_state_rel (clos_knownProof_v_rel c g)
@@ -3506,19 +3506,19 @@ let CLOSP2AUX_kn_simple_state_rel = prove
     FIRST_X_ASSUM(MP_TAC o SPEC `ptr:num`) THEN ASM_REWRITE_TAC[OPTREL_NONE];
     RULE_ASSUM_TAC(REWRITE_RULE[fmap_rel_OPTREL_FLOOKUP]) THEN
     FIRST_X_ASSUM(MP_TAC o SPEC `ptr:num`) THEN
-    ASM_REWRITE_TAC[OPTREL_SOME; CLOSP2AUX_kn_ref_rel_rsimps] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[OPTREL_SOME; CLOSP2AUX_kn_ref_rel_rsimps] THEN SMT_TAC[];
     RULE_ASSUM_TAC(REWRITE_RULE[fmap_rel_OPTREL_FLOOKUP]) THEN
     FIRST_X_ASSUM(MP_TAC o SPEC `ptr:num`) THEN
-    ASM_REWRITE_TAC[OPTREL_SOME; CLOSP2AUX_kn_ref_rel_rsimps] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[OPTREL_SOME; CLOSP2AUX_kn_ref_rel_rsimps] THEN SMT_TAC[];
     RULE_ASSUM_TAC(REWRITE_RULE[fmap_rel_OPTREL_FLOOKUP]) THEN
     FIRST_X_ASSUM(MP_TAC o SPEC `ptr:num`) THEN
-    ASM_REWRITE_TAC[OPTREL_SOME; CLOSP2AUX_kn_ref_rel_rsimps] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[OPTREL_SOME; CLOSP2AUX_kn_ref_rel_rsimps] THEN SMT_TAC[];
     RULE_ASSUM_TAC(REWRITE_RULE[fmap_rel_def]) THEN ASM_REWRITE_TAC[];
     MATCH_MP_TAC fmap_rel_FUPDATE_same THEN ASM_REWRITE_TAC[clos_knownProof_ref_rel_simps];
     MATCH_MP_TAC fmap_rel_FUPDATE_same THEN ASM_REWRITE_TAC[clos_knownProof_ref_rel_simps] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     MATCH_MP_TAC fmap_rel_FUPDATE_same THEN ASM_REWRITE_TAC[clos_knownProof_ref_rel_simps] THEN
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 (* HOL4: do_app_lemma [local] *)
 let clos_knownProof_do_app_lemma = prove
@@ -3543,10 +3543,10 @@ let evaluate_app_exact_rw = prove
      else clos_evaluate ([body],APPEND args env,clos_dec_clock num_args s)`,
   REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC SUBST1_TAC) THEN
   SUBGOAL_THEN `0 < LENGTH (args:clos_v list)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[LENGTH_EQ_NIL; LT_NZ]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LENGTH_EQ_NIL; LT_NZ]; ALL_TAC] THEN
   SUBGOAL_THEN `TAKE (LENGTH args) (REVERSE args) = REVERSE (args:clos_v list) /\
                 DROP (LENGTH args) (REVERSE args) = []` STRIP_ASSUME_TAC THENL
-   [MESON_TAC[LENGTH_REVERSE; TAKE_LENGTH_ID; DROP_LENGTH_NIL]; ALL_TAC] THEN
+   [SMT_TAC[LENGTH_REVERSE; TAKE_LENGTH_ID; DROP_LENGTH_NIL]; ALL_TAC] THEN
   ASM_SIMP_TAC[evaluate_app_rw] THEN
   REWRITE_TAC[dest_closure_def] THEN CAKE_REWRITE_TAC[] THEN
   ASM_REWRITE_TAC[check_loc_def; LENGTH; ADD_CLAUSES; LT_REFL; SUB_0; APPEND_NIL;
@@ -3585,7 +3585,7 @@ let loptrel_arg1_NONE = prove
   REPEAT (TOP_CASE_TAC ORELSE COND_CASES_TAC) THEN
   REWRITE_TAC[distinctness "option"; injectivity "option"; distinctness "clos_v";
               injectivity "clos_v"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4: dest_closure_SOME_IMP *)
 let clos_knownProof_dest_closure_SOME_IMP = prove
@@ -3601,14 +3601,14 @@ let clos_knownProof_dest_closure_SOME_IMP = prove
 let state_globals_approx_subspt = prove
  (`!g0 g (s:(C,FFI)clos_state).
      subspt g0 g /\ state_globals_approx s g ==> state_globals_approx s g0`,
-  REWRITE_TAC[state_globals_approx_def; subspt_def; domain_lookup] THEN MESON_TAC[]);;
+  REWRITE_TAC[state_globals_approx_def; subspt_def; domain_lookup] THEN SMT_TAC[]);;
 
 (* HOL4: oracle_gapprox_disjoint_subspt *)
 let oracle_gapprox_disjoint_subspt = prove
  (`!g0 g (co:num -> A # clos_exp list # B).
      subspt g0 g /\ oracle_gapprox_disjoint g co ==> oracle_gapprox_disjoint g0 co`,
   REWRITE_TAC[oracle_gapprox_disjoint_def; gapprox_disjoint_def; DISJOINT; EXTENSION;
-              IN_INTER; NOT_IN_EMPTY; subspt_def] THEN MESON_TAC[]);;
+              IN_INTER; NOT_IN_EMPTY; subspt_def] THEN SMT_TAC[]);;
 
 (* HOL4: decide_inline_inlD_LetInline_sgc_free *)
 let decide_inline_inlD_LetInline_sgc_free = prove
@@ -3617,7 +3617,7 @@ let decide_inline_inlD_LetInline_sgc_free = prove
      clos_set_globals body = EMPTY_BAG`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   FIRST_X_ASSUM(STRIP_ASSUME_TAC o MATCH_MP decide_inline_LetInline_IMP_Clos_fv_max) THEN
-  FIRST_X_ASSUM SUBST_ALL_TAC THEN ASM_MESON_TAC[val_approx_sgc_free_def]);;
+  FIRST_X_ASSUM SUBST_ALL_TAC THEN ASM_SMT_TAC[val_approx_sgc_free_def]);;
 
 (* HOL4: known_op_subspt *)
 let known_op_subspt = prove
@@ -3634,7 +3634,7 @@ let known_op_subspt = prove
                               BAG_IN_BAG_INSERT; NOT_IN_EMPTY_BAG]) THEN
   REWRITE_TAC[subspt_lookup; lookup_insert] THEN
   REPEAT STRIP_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[domain_lookup]);;
+  ASM_SMT_TAC[domain_lookup]);;
 
 (* known_subspt: the subspt part by clos_known_known_ind *)
 let CLOSP2AUX_ksub_P = `\c xs aenv (g0:val_approx spt).
@@ -3685,10 +3685,10 @@ let known_subspt = prove
      SUB_BAG (BAG_OF_SET (domain g)) (BAG_UNION (BAG_OF_SET (domain g0)) (clos_elist_globals xs)) /\
      subspt g0 g`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN CONJ_TAC THENL
-   [ASM_MESON_TAC[known_changed_globals_alt];
+   [ASM_SMT_TAC[known_changed_globals_alt];
     MP_TAC(SPECL [`c:clos_known_config`; `xs:clos_exp list`; `aenv:val_approx list`;
                   `g0:val_approx spt`] CLOSP2AUX_ksub_thm) THEN
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 (* HOL4: state_oracle_mglobals_disjoint_def *)
 let state_oracle_mglobals_disjoint_def = cake_def
@@ -3717,7 +3717,7 @@ let state_oracle_mglobals_disjoint_evaluate_suff = prove
   SUBGOAL_THEN `BAG_ALL_DISTINCT (clos_elist_globals (APPEND xs (FLAT (first_n_exps
                   (clos_state_compile_oracle (s0:(C,FFI)clos_state)) (SUC (n + k))))))`
     MP_TAC THENL
-   [ASM_MESON_TAC[unique_set_globals_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[unique_set_globals_def]; ALL_TAC] THEN
   REWRITE_TAC[CLOSP2AUX_first_n_exps_SUC; first_n_exps_shift_seq; FLAT_APPEND; FLAT;
               APPEND_NIL; clos_elist_globals_append; BAG_ALL_DISTINCT; BAG_UNION] THEN
   DISCH_THEN(MP_TAC o SPEC `x:num`) THEN
@@ -3740,7 +3740,7 @@ let clos_knownProof_state_rel_opt_rel_refs = prove
       ?r2. FLOOKUP (clos_state_refs s2) n = r2 /\ OPTREL (clos_knownProof_ref_rel c g) r1 r2) /\
      (clos_knownProof_state_rel c g s1 s2 /\ FLOOKUP (clos_state_refs s2) n = r2 ==>
       ?r1. FLOOKUP (clos_state_refs s1) n = r1 /\ OPTREL (clos_knownProof_ref_rel c g) r1 r2)`,
-  REWRITE_TAC[clos_knownProof_state_rel_def; fmap_rel_OPTREL_FLOOKUP] THEN MESON_TAC[]);;
+  REWRITE_TAC[clos_knownProof_state_rel_def; fmap_rel_OPTREL_FLOOKUP] THEN SMT_TAC[]);;
 
 let CLOSP2AUX_kn_not_thunk = prove
  (`!c g (s1:(val_approx spt # C,FFI)clos_state) (s2:(C,FFI)clos_state) x y.
@@ -3755,14 +3755,14 @@ let CLOSP2AUX_kn_not_thunk = prove
                  `x:clos_v`; `y:clos_v`; `Evaluated`] CLOSPROPSAUX_bad_thunk_rel) THEN
   ASM_REWRITE_TAC[CLOSP2AUX_kn_simple_val_rel; CLOSP2AUX_kn_simple_state_rel;
                   clos_bad_thunk_update_def] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let CLOSP2AUX_kn_flookup_rel = prove
  (`!c g (s1:(val_approx spt # C,FFI)clos_state) (s2:(C,FFI)clos_state) n.
      clos_knownProof_state_rel c g s1 s2 ==>
      OPTREL (clos_knownProof_ref_rel c g)
             (FLOOKUP (clos_state_refs s1) n) (FLOOKUP (clos_state_refs s2) n)`,
-  REWRITE_TAC[clos_knownProof_state_rel_def; fmap_rel_OPTREL_FLOOKUP] THEN MESON_TAC[]);;
+  REWRITE_TAC[clos_knownProof_state_rel_def; fmap_rel_OPTREL_FLOOKUP] THEN SMT_TAC[]);;
 
 let CLOSP2AUX_kn_state_rel_refs_upd = prove
  (`!c g (s1:(val_approx spt # C,FFI)clos_state) (s2:(C,FFI)clos_state) p a b.
@@ -3789,7 +3789,7 @@ let clos_knownProof_rel_update_thunk = prove
   STRIP_ASSUME_TAC THENL
    [UNDISCH_TAC `ALL2 (clos_knownProof_v_rel c g) vs ys` THEN
     STRUCT_CASES_TAC(ISPEC `vs:clos_v list` list_CASES) THEN
-    REWRITE_TAC[LIST_REL_NIL; LIST_REL_CONS1] THENL [MESON_TAC[]; ALL_TAC] THEN
+    REWRITE_TAC[LIST_REL_NIL; LIST_REL_CONS1] THENL [SMT_TAC[]; ALL_TAC] THEN
     STRUCT_CASES_TAC(ISPEC `t:clos_v list` list_CASES) THEN
     REWRITE_TAC[LIST_REL_NIL; LIST_REL_CONS1] THEN STRIP_TAC THEN
     ASM_REWRITE_TAC[CONS_11; NOT_CONS_NIL; UNWIND_THM1] THEN ASM_MESON_TAC[];
@@ -3805,10 +3805,10 @@ let clos_knownProof_rel_update_thunk = prove
   ASM_CASES_TAC `clos_dest_thunk [x] (clos_state_refs (s1:(val_approx spt # C,FFI)clos_state)) =
                  clos_NotThunk` THENL
    [SUBGOAL_THEN `clos_dest_thunk [y] (clos_state_refs (s2:(C,FFI)clos_state)) =
-                  clos_NotThunk` ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+                  clos_NotThunk` ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[];
     SUBGOAL_THEN `~(clos_dest_thunk [y] (clos_state_refs (s2:(C,FFI)clos_state)) =
-                    clos_NotThunk)` ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+                    clos_NotThunk)` ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     ASM_SIMP_TAC[CLOSSEMAUX_dest_thunk_NONE; distinctness "option"]] THEN
   REWRITE_TAC[store_thunk_def] THEN
   MP_TAC(SPECL [`c:clos_known_config`; `g:val_approx spt`;
@@ -4011,7 +4011,7 @@ let CLOSP2AUX_kc0_srel_basic = prove
      clos_state_max_app t = clos_state_max_app s /\
      clos_state_ffi t = clos_state_ffi s /\
      clos_state_code s = FEMPTY /\ clos_state_code t = FEMPTY`,
-  REWRITE_TAC[clos_knownProof_state_rel_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[clos_knownProof_state_rel_def] THEN SMT_TAC[]);;
 
 let CLOSP2AUX_find_code_empty = prove
  (`!p (args:clos_v list). clos_find_code p args (FEMPTY:(num,num#clos_exp)fmap) = NONE`,
@@ -4022,7 +4022,7 @@ let CLOSP2AUX_kc0_srel_dec_clock = prove
      clos_knownProof_state_rel c g s t ==>
      clos_knownProof_state_rel c g (clos_dec_clock n s) (clos_dec_clock n t)`,
   REWRITE_TAC[clos_knownProof_state_rel_def; clos_dec_clock_def;
-              clos_state_INFO.ri_accfupds; K_THM] THEN MESON_TAC[]);;
+              clos_state_INFO.ri_accfupds; K_THM] THEN SMT_TAC[]);;
 
 let CLOSP2AUX_kc0_srel_clock = prove
  (`!c g (s:(val_approx spt # C,FFI)clos_state) (t:(C,FFI)clos_state) k.
@@ -4030,7 +4030,7 @@ let CLOSP2AUX_kc0_srel_clock = prove
      clos_knownProof_state_rel c g (clos_state_clock_fupd (combin_K k) s)
                                    (clos_state_clock_fupd (combin_K k) t)`,
   REWRITE_TAC[clos_knownProof_state_rel_def; clos_state_INFO.ri_accfupds; K_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let CLOSP2AUX_next_g_upd = prove
  (`!n k (s:(val_approx spt # C,FFI)clos_state).
@@ -4177,21 +4177,21 @@ let CLOSP2AUX_kc0_shift_cofn = prove
      clos_state_compile_oracle s1 = shift_seq k (clos_state_compile_oracle s0) ==>
      co_every_Fn_vs_NONE (clos_state_compile_oracle s0) ==>
      co_every_Fn_vs_NONE (clos_state_compile_oracle s1)`,
-  MESON_TAC[co_every_Fn_vs_NONE_shift_seq]);;
+  SMT_TAC[co_every_Fn_vs_NONE_shift_seq]);;
 
 let CLOSP2AUX_kc0_shift_ossf = prove
  (`!(s0:(val_approx spt # C,FFI)clos_state) (s1:(val_approx spt # C,FFI)clos_state) k.
      clos_state_compile_oracle s1 = shift_seq k (clos_state_compile_oracle s0) ==>
      oracle_state_sgc_free (clos_state_compile_oracle s0) ==>
      oracle_state_sgc_free (clos_state_compile_oracle s1)`,
-  MESON_TAC[oracle_state_sgc_free_shift_seq]);;
+  SMT_TAC[oracle_state_sgc_free_shift_seq]);;
 
 let CLOSP2AUX_kc0_shift_ogs = prove
  (`!(s0:(val_approx spt # C,FFI)clos_state) (s1:(val_approx spt # C,FFI)clos_state) k.
      clos_state_compile_oracle s1 = shift_seq k (clos_state_compile_oracle s0) ==>
      oracle_gapprox_subspt (clos_state_compile_oracle s0) ==>
      oracle_gapprox_subspt (clos_state_compile_oracle s1)`,
-  MESON_TAC[oracle_gapprox_subspt_shift_seq]);;
+  SMT_TAC[oracle_gapprox_subspt_shift_seq]);;
 
 let CLOSP2AUX_kc0_shift_next_g = prove
  (`!(s0:(val_approx spt # C,FFI)clos_state) (s1:(val_approx spt # C,FFI)clos_state) k.
@@ -4312,7 +4312,7 @@ let CLOSP2AUX_kc0_var = prove
   SUBGOAL_THEN `n < LENGTH (env2:clos_v list)` ASSUME_TAC THENL
    [ASM_ARITH_TAC; ALL_TAC] THEN
   ASM_SIMP_TAC[EL_APPEND1] THEN RULE_ASSUM_TAC(REWRITE_RULE[LIST_REL_EL_EQN]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let CLOSP2AUX_kc0_fwd = CLOSP2AUX_kc0_fwd @ [CLOSP2AUX_kc0_var; CLOSP2AUX_kc0_srel_basic];;
 
@@ -4524,7 +4524,7 @@ let KNOWNC1AUX_isGlobal_eq = prove
   REWRITE_TAC[isGlobal_def; distinctness "clos_op"; injectivity "clos_op"] THEN
   CASES_ON `a:glob_op` THEN
   REWRITE_TAC[isGlobal_def; distinctness "glob_op"; injectivity "glob_op"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* known_op of an op whose compiled form is a constant (HOL4: the case      *)
 (* isGlobal opn /\ gO_destApx apx <> gO_None)                                *)
@@ -4539,9 +4539,9 @@ let KNOWNC1AUX_known_op_global = prove
   CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THENL
    [CASES_ON `lookup n (g1:val_approx spt)` THEN CAKE_REWRITE_TAC[] THEN
     REWRITE_TAC[PAIR_EQ] THEN REPEAT STRIP_TAC THEN RVEQ_TAC THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[gO_destApx_def]) THEN ASM_MESON_TAC[];
+    RULE_ASSUM_TAC(REWRITE_RULE[gO_destApx_def]) THEN ASM_SMT_TAC[];
     REPEAT STRIP_TAC THEN RVEQ_TAC THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[gO_destApx_def]) THEN ASM_MESON_TAC[]]);;
+    RULE_ASSUM_TAC(REWRITE_RULE[gO_destApx_def]) THEN ASM_SMT_TAC[]]);;
 
 (* the compiled form of Op when it is not a constant *)
 let KNOWNC1AUX_op_part = prove
@@ -4640,7 +4640,7 @@ let KNOWNC1AUX_op_global = prove
     (X_CHOOSE_THEN `n:num` (CONJUNCTS_THEN2 SUBST_ALL_TAC ASSUME_TAC)))) THEN
   SUBGOAL_THEN `xs:clos_exp list = []` SUBST_ALL_TAC THENL
    [FIRST_ASSUM(MP_TAC o MATCH_MP known_LENGTH_EQ_E) THEN
-    REWRITE_TAC[LENGTH; GSYM LENGTH_EQ_NIL] THEN MESON_TAC[];
+    REWRITE_TAC[LENGTH; GSYM LENGTH_EQ_NIL] THEN SMT_TAC[];
     ALL_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o check (fun th -> is_eq (concl th) &&
     (try fst(dest_const(fst(strip_comb(lhs(concl th))))) = "clos_evaluate"
@@ -4658,7 +4658,7 @@ let KNOWNC1AUX_op_global = prove
            `rr:(clos_v # (val_approx spt # C,FFI)clos_state, clos_v)result`) THEN
   GEN_TAC THEN CASES_ON `rr:(clos_v # (val_approx spt # C,FFI)clos_state, clos_v)result` THEN
   CAKE_REWRITE_TAC[] THENL
-   [ALL_TAC; REWRITE_TAC[PAIR_EQ] THEN ASM_MESON_TAC[]] THEN
+   [ALL_TAC; REWRITE_TAC[PAIR_EQ] THEN ASM_SMT_TAC[]] THEN
   SPEC_TAC(`a:clos_v # (val_approx spt # C,FFI)clos_state`,
            `a:clos_v # (val_approx spt # C,FFI)clos_state`) THEN
   REWRITE_TAC[FORALL_PAIR_THM] THEN CAKE_REWRITE_TAC[] THEN
@@ -4670,7 +4670,7 @@ let KNOWNC1AUX_op_global = prove
     is_var (lhs (concl th)) && fst(dest_var(lhs(concl th))) = "s2")) THEN
   SUBGOAL_THEN `val_approx_val apx (v:clos_v)` MP_TAC THENL
    [RULE_ASSUM_TAC(REWRITE_RULE[state_globals_approx_def; subspt_lookup]) THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     ALL_TAC] THEN
   (* the constant of the compiled program *)
   UNDISCH_TAC `~(gO_destApx apx = gO_None)` THEN
@@ -4692,7 +4692,7 @@ let KNOWNC1AUX_known_op_SetGlobal = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[known_op_def] THEN CAKE_REWRITE_TAC[] THEN
   CASES_ON `lookup n (g1:val_approx spt)` THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN RVEQ_TAC THEN
-  REWRITE_TAC[lookup_insert] THEN MESON_TAC[]);;
+  REWRITE_TAC[lookup_insert] THEN SMT_TAC[]);;
 
 (* the global approximations after a primitive operation (HOL4: the end of  *)
 (* the Op case, with known_op_correct_approx and do_app_ssgc)                *)
@@ -4753,7 +4753,7 @@ let KNOWNC1AUX_sga_do_app = prove
     ASM_CASES_TAC `k:num = n` THENL
      [FIRST_X_ASSUM SUBST_ALL_TAC THEN
       SUBGOAL_THEN `a = b:val_approx` SUBST_ALL_TAC THENL
-       [ASM_MESON_TAC[option_INJ]; ALL_TAC] THEN
+       [ASM_SMT_TAC[option_INJ]; ALL_TAC] THEN
       FIRST_X_ASSUM(MATCH_MP_TAC o check (fun th -> is_forall (concl th) &&
         can (find_term ((=) `g:val_approx spt`)) (concl th) &&
         not (can (find_term ((=) `gg:val_approx spt`)) (concl th)))) THEN
@@ -4762,14 +4762,14 @@ let KNOWNC1AUX_sga_do_app = prove
         can (find_term ((=) `clos_state_globals (s1:(val_approx spt # C,FFI)clos_state)`))
           (concl th) &&
         can (find_term ((=) `gg:val_approx spt`)) (concl th))) THEN
-      EXISTS_TAC `k:num` THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]];
+      EXISTS_TAC `k:num` THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]];
     MATCH_MP_TAC CLOSP2AUX_sga_mglobals THEN
     EXISTS_TAC `s1:(val_approx spt # C,FFI)clos_state` THEN ASM_REWRITE_TAC[] THEN
-    SUBGOAL_THEN `SET_OF_BAG (clos_op_gbag op) = {}` (fun th -> ASM_MESON_TAC[th]) THEN
+    SUBGOAL_THEN `SET_OF_BAG (clos_op_gbag op) = {}` (fun th -> ASM_SMT_TAC[th]) THEN
     UNDISCH_TAC `~(?n. op = GlobOp (SetGlobal n))` THEN
     CASES_ON `op:clos_op` THEN REWRITE_TAC[clos_op_gbag_def; BAG_OF_EMPTY] THEN
     CASES_ON `a:glob_op` THEN REWRITE_TAC[clos_op_gbag_def; BAG_OF_EMPTY] THEN
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 (* the compiled primitive operation of Op (HOL4: the last case, with        *)
 (* SmartOp_thm and do_app_lemma)                                             *)
 let KNOWNC1AUX_op_other = prove
@@ -4971,7 +4971,7 @@ let KNOWNC1AUX_op_force = prove
     MP_TAC(ISPEC `clos_dest_thunk vs (clos_state_refs (s1:(val_approx spt # C,FFI)clos_state))`
                  (cases "clos_dest_thunk_ret")) THEN
     STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
-    REWRITE_TAC[PAIR_EQ] THEN ASM_MESON_TAC[];
+    REWRITE_TAC[PAIR_EQ] THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   FIRST_ASSUM(MP_TAC o REWRITE_RULE[KNOWNC1AUX_dest_thunk_IsThunk]) THEN
   DISCH_THEN(X_CHOOSE_THEN `ptr:num` (CONJUNCTS_THEN2 SUBST_ALL_TAC ASSUME_TAC)) THEN
@@ -4990,7 +4990,7 @@ let KNOWNC1AUX_op_force = prove
   RVEQ_TAC THEN
   SUBGOAL_THEN `clos_dest_thunk [clos_RefPtr F ptr] (clos_state_refs (t1:(C,FFI)clos_state)) =
                 clos_IsThunk m w` ASSUME_TAC THENL
-   [REWRITE_TAC[KNOWNC1AUX_dest_thunk_IsThunk] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [REWRITE_TAC[KNOWNC1AUX_dest_thunk_IsThunk] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o check KNOWNC1AUX_is_res1) THEN
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
   CASES_ON `m:thunk_mode` THEN CAKE_REWRITE_TAC[] THENL
@@ -5025,7 +5025,7 @@ let KNOWNC1AUX_op_force = prove
   ANTS_TAC THENL
    [DISCH_THEN SUBST_ALL_TAC THEN
     FIRST_X_ASSUM(MP_TAC o check KNOWNC1AUX_is_res1) THEN
-    CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN ASM_MESON_TAC[];
+    CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   DISCH_THEN(X_CHOOSE_THEN `rb:(clos_v list,clos_v)result`
     (X_CHOOSE_THEN `tb:(C,FFI)clos_state` STRIP_ASSUME_TAC)) THEN
@@ -5042,7 +5042,7 @@ let KNOWNC1AUX_op_force = prove
     MP_TAC(ISPEC `clos_update_thunk [clos_RefPtr F ptr]
       (clos_state_refs (sa:(val_approx spt # C,FFI)clos_state)) a` (cases "option")) THEN
     STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
-    REWRITE_TAC[PAIR_EQ] THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    REWRITE_TAC[PAIR_EQ] THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     DISCH_THEN(MP_TAC o SPEC `a':(num,(clos_v)clos_ref)fmap`) THEN REWRITE_TAC[] THEN
     DISCH_THEN(X_CHOOSE_THEN `refs2:(num,(clos_v)clos_ref)fmap` STRIP_ASSUME_TAC) THEN
     DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN
@@ -5105,7 +5105,7 @@ let KNOWNC1AUX_do_install_cases = prove
   TRY (FIRST_ASSUM CONTR_TAC) THEN ASM_REWRITE_TAC[] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[shift_seq_def; ADD_CLAUSES]) THEN
   RULE_ASSUM_TAC BETA_RULE THEN RULE_ASSUM_TAC(REWRITE_RULE[ADD_CLAUSES]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 let KNOWNC1AUX_do_install_intro = prove
  (`!v1 v2 bytes data (t:(C,FFI)clos_state).
      clos_v_to_bytes v1 = SOME bytes /\ clos_v_to_words v2 = SOME data /\
@@ -5214,7 +5214,7 @@ let KNOWNC1AUX_install_target = prove
   FIRST_ASSUM(MP_TAC o MATCH_MP known_LENGTH_EQ_E) THEN
   UNDISCH_TAC `~(exps:clos_exp list = [])` THEN
   REWRITE_TAC[GSYM LENGTH_EQ_NIL; LENGTH_MAP] THEN
-  DISCH_TAC THEN DISCH_THEN SUBST1_TAC THEN ASM_REWRITE_TAC[] THEN MESON_TAC[]);;
+  DISCH_TAC THEN DISCH_THEN SUBST1_TAC THEN ASM_REWRITE_TAC[] THEN SMT_TAC[]);;
 let KNOWNC1AUX_compile_inc_aux = prove
  (`!c (g:val_approx spt) (p:clos_exp list # A).
      SND (SND (clos_known_compile_inc c g p)) = SND p`,
@@ -5367,7 +5367,7 @@ let KNOWNC1AUX_op_install = prove
   SUBGOAL_THEN `~(ri = Rerr (Rabort Rtype_error):(clos_exp list,clos_v)result)` ASSUME_TAC THENL
    [DISCH_THEN SUBST_ALL_TAC THEN
     FIRST_X_ASSUM(MP_TAC o check KNOWNC1AUX_is_res1) THEN
-    ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN ASM_MESON_TAC[];
+    ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   MP_TAC(ISPECL [`REVERSE vs:clos_v list`; `s1:(val_approx spt # C,FFI)clos_state`;
     `ri:(clos_exp list,clos_v)result`; `s2:(val_approx spt # C,FFI)clos_state`]
@@ -5401,7 +5401,7 @@ let KNOWNC1AUX_op_install = prove
   ASM_REWRITE_TAC[] THEN DISCH_TAC THEN
   SUBGOAL_THEN `clos_state_clock (t1:(C,FFI)clos_state) =
                 clos_state_clock (s1:(val_approx spt # C,FFI)clos_state)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[clos_knownProof_state_rel_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[clos_knownProof_state_rel_def]; ALL_TAC] THEN
   MP_TAC(ISPECL [`c:clos_known_config`; `s1:(val_approx spt # C,FFI)clos_state`;
     `eas:(clos_exp#val_approx)list`; `s2:(val_approx spt # C,FFI)clos_state`]
     KNOWNC1AUX_install_facts) THEN
@@ -5542,7 +5542,7 @@ let KNOWNC1AUX_op_install = prove
   ANTS_TAC THENL
    [DISCH_THEN SUBST_ALL_TAC THEN
     FIRST_X_ASSUM(MP_TAC o check KNOWNC1AUX_is_res1) THEN
-    CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN ASM_MESON_TAC[];
+    CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   DISCH_THEN(X_CHOOSE_THEN `rb:(clos_v list,clos_v)result`
     (X_CHOOSE_THEN `tb:(C,FFI)clos_state` STRIP_ASSUME_TAC)) THEN
@@ -5565,7 +5565,7 @@ let KNOWNC1AUX_op_install = prove
         check (KNOWNC1AUX_lhs_has "clos_evaluate" `s2:(val_approx spt # C,FFI)clos_state`)) THEN
       UNDISCH_TAC `~(FST (SND (clos_state_compile_oracle
                        (s1:(val_approx spt # C,FFI)clos_state) 0)) = [])` THEN
-      REWRITE_TAC[GSYM LENGTH_EQ_NIL] THEN MESON_TAC[]];
+      REWRITE_TAC[GSYM LENGTH_EQ_NIL] THEN SMT_TAC[]];
     DISCH_THEN(X_CHOOSE_THEN `e2:(clos_v)error_result`
       (CONJUNCTS_THEN2 SUBST_ALL_TAC ASSUME_TAC)) THEN
     DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN
@@ -5584,7 +5584,7 @@ let CLOSP2AUX_MESON_HEADS_TAC (heads:string list) (thl:thm list) : tactic =
   fun (asl,w as g) ->
   let ok th = try mem (fst(dest_const(fst(strip_comb(concl th))))) heads
               with Failure _ -> false in
-  MESON_TAC (thl @ filter ok (map snd asl)) g;;
+  SMT_TAC (thl @ filter ok (map snd asl)) g;;
 
 (* case 7: Op (HOL4 lines 3484-3966) *)
 let CLOSP2AUX_kc0_Op = prove
@@ -5632,7 +5632,7 @@ let CLOSP2AUX_kc0_Op = prove
   SUBGOAL_THEN `~(r = Rerr (Rabort Rtype_error):(clos_v list,clos_v)result)` ASSUME_TAC THENL
    [DISCH_THEN SUBST_ALL_TAC THEN
     FIRST_X_ASSUM(MP_TAC o check KNOWNC1AUX_is_res1) THEN
-    CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN ASM_MESON_TAC[];
+    CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   USE_THEN "ih_xs" (MP_TAC o SPECL
     [`r:(clos_v list,clos_v)result`; `s1:(val_approx spt # C,FFI)clos_state`;
@@ -5808,9 +5808,9 @@ let CLOSP2AUX_kc0_Fn = prove
   ONCE_REWRITE_TAC[clos_evaluate_def] THEN CAKE_REWRITE_TAC[] THEN
   SUBGOAL_THEN `clos_state_max_app (t0:(C,FFI)clos_state) =
                 clos_state_max_app (s:(val_approx spt # C,FFI)clos_state)` SUBST1_TAC THENL
-   [ASM_MESON_TAC[clos_knownProof_state_rel_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[clos_knownProof_state_rel_def]; ALL_TAC] THEN
   COND_CASES_TAC THEN REWRITE_TAC[PAIR_EQ] THENL
-   [ALL_TAC; ASM_MESON_TAC[]] THEN
+   [ALL_TAC; ASM_SMT_TAC[]] THEN
   DISCH_THEN(CONJUNCTS_THEN2 (SUBST_ALL_TAC o SYM) (SUBST_ALL_TAC o SYM)) THEN
   ASM_REWRITE_TAC[PAIR_EQ] THEN
   KNOWNC1AUX_EX_TAC THEN ASM_REWRITE_TAC[result_rel_def; ALL2] THEN
@@ -5961,7 +5961,7 @@ let CLOSP2AUX_kc0_Letrec = prove
   KNOWNC1AUX_ASM_EVAL_TAC THEN
   ONCE_REWRITE_TAC[clos_evaluate_def] THEN REWRITE_TAC[LET_DEF; LET_END_DEF] THEN
   CAKE_REWRITE_TAC[] THEN
-  COND_CASES_TAC THENL [ALL_TAC; REWRITE_TAC[PAIR_EQ] THEN ASM_MESON_TAC[]] THEN
+  COND_CASES_TAC THENL [ALL_TAC; REWRITE_TAC[PAIR_EQ] THEN ASM_SMT_TAC[]] THEN
   DISCH_TAC THEN
   (* the induction hypothesis for the body, with the recursive closures *)
   REMOVE_THEN "ih" (MP_TAC o SPEC
@@ -5991,7 +5991,7 @@ let CLOSP2AUX_kc0_Letrec = prove
   ANTS_TAC THENL
    [MATCH_MP_TAC LIST_REL_APPEND_suff THEN ASM_REWRITE_TAC[] THEN
     MATCH_MP_TAC KNOWNC1AUX_letrec_rcs THEN ASM_REWRITE_TAC[] THEN
-    ASM_MESON_TAC[subspt_trans];
+    ASM_SMT_TAC[subspt_trans];
     ALL_TAC] THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[ALL]; ALL_TAC] THEN
   ANTS_TAC THENL
@@ -6015,7 +6015,7 @@ let CLOSP2AUX_kc0_Letrec = prove
   REWRITE_TAC[LET_DEF; LET_END_DEF] THEN CAKE_REWRITE_TAC[] THEN
   SUBGOAL_THEN `clos_state_max_app (t0:(C,FFI)clos_state) =
                 clos_state_max_app (s:(val_approx spt # C,FFI)clos_state)` SUBST1_TAC THENL
-   [ASM_MESON_TAC[clos_knownProof_state_rel_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[clos_knownProof_state_rel_def]; ALL_TAC] THEN
   COND_CASES_TAC THENL
    [REWRITE_TAC[LENGTH_MAP; GSYM APPEND_ASSOC] THEN
     RULE_ASSUM_TAC(REWRITE_RULE[MAP; FST; GSYM APPEND_ASSOC]) THEN ASM_REWRITE_TAC[];
@@ -6026,7 +6026,7 @@ let CLOSP2AUX_kc0_Letrec = prove
      can (find_term (fun t -> try fst(dest_const(fst(strip_comb t))) = "clos_state_max_app"
                               with Failure _ -> false)) (concl th))) THEN
   REWRITE_TAC[ALL_MAP; o_DEF; GSYM ALL_MEM; FORALL_PAIR_THM] THEN CAKE_REWRITE_TAC[] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* ========================================================================= *)
 (* known_correct0, case 10: App (HOL4 lines 4045-4381).                      *)
@@ -6242,7 +6242,7 @@ let KNOWNC2AUX_ALL2_SING = prove
  (`!(R:A->B->bool) x l. ALL2 R [x] l <=> ?y. l = [y] /\ R x y`,
   GEN_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[ALL2; NOT_CONS_NIL] THEN
   STRUCT_CASES_TAC(ISPEC `t:B list` list_CASES) THEN
-  REWRITE_TAC[ALL2; CONS_11; NOT_CONS_NIL] THEN MESON_TAC[]);;
+  REWRITE_TAC[ALL2; CONS_11; NOT_CONS_NIL] THEN SMT_TAC[]);;
 
 (* the functions related by f_rel have the same arities *)
 let KNOWNC2AUX_frel_FST = prove
@@ -6256,7 +6256,7 @@ let KNOWNC2AUX_frel_FST = prove
   ASM_REWRITE_TAC[] THEN
   SPEC_TAC(`EL j (fs1:(num#clos_exp)list)`,`p1:num#clos_exp`) THEN
   SPEC_TAC(`EL j (fs2:(num#clos_exp)list)`,`p2:num#clos_exp`) THEN
-  REWRITE_TAC[FORALL_PAIR_THM; clos_knownProof_f_rel_def; FST] THEN MESON_TAC[]);;
+  REWRITE_TAC[FORALL_PAIR_THM; clos_knownProof_f_rel_def; FST] THEN SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* App: known and the evaluation of the compiled expressions                 *)
@@ -6306,7 +6306,7 @@ let KNOWNC2AUX_known_App = prove
     STRIP_TAC THEN MAP_EVERY EXISTS_TAC
       [`ea2:(clos_exp#val_approx) list`; `g1:val_approx spt`; `e1:clos_exp`;
        `a1:val_approx`] THEN
-    RVEQ_TAC THEN ASM_REWRITE_TAC[] THEN MESON_TAC[];
+    RVEQ_TAC THEN ASM_REWRITE_TAC[] THEN SMT_TAC[];
     ALL_TAC] THEN
   MP_TAC(ISPECL [`dec_inline_factor c`; `a:clos_exp`;
                  `MAP SND (ea2:(clos_exp#val_approx) list)`; `g2:val_approx spt`]
@@ -6359,7 +6359,7 @@ let KNOWNC2AUX_eval_App = prove
      | r -> r`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN
   SUBGOAL_THEN `LENGTH (es:clos_exp list) > 0` ASSUME_TAC THENL
-   [ASM_MESON_TAC[LENGTH_EQ_NIL; GT; LT_NZ]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LENGTH_EQ_NIL; GT; LT_NZ]; ALL_TAC] THEN
   GEN_REWRITE_TAC LAND_CONV [clos_evaluate_def] THEN ASM_REWRITE_TAC[]);;
 
 let KNOWNC2AUX_eval_Let = prove
@@ -6389,7 +6389,7 @@ let KNOWNC2AUX_loptrel_Annotate = prove
               distinctness "clos_v"; UNWIND_THM1; UNWIND_THM2] THEN
   TRY (MESON_TAC[] THEN NO_TAC) THEN
   FIRST_X_ASSUM(STRIP_ASSUME_TAC o MATCH_MP KNOWNC2AUX_frel_FST) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* inlD_LetInline: the approximation is a Clos of the call's arity, the call *)
 (* has no location and the body has no free variables beyond the arguments   *)
@@ -6436,21 +6436,21 @@ let KNOWNC2AUX_inline_dest_closure = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   FIRST_X_ASSUM SUBST_ALL_TAC THEN
   SUBGOAL_THEN `0 < LENGTH (vs:clos_v list)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[LENGTH_EQ_NIL; LT_NZ]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LENGTH_EQ_NIL; LT_NZ]; ALL_TAC] THEN
   REWRITE_TAC[dest_closure_def] THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[check_loc_def; LENGTH; ADD_CLAUSES; LT_REFL; SUB_0] THEN
   ASM_REWRITE_TAC[] THEN
   SUBGOAL_THEN `DROP (LENGTH vs) (REVERSE vs:clos_v list) = []` SUBST1_TAC THENL
-   [MESON_TAC[LENGTH_REVERSE; DROP_LENGTH_NIL]; ALL_TAC] THEN
+   [SMT_TAC[LENGTH_REVERSE; DROP_LENGTH_NIL]; ALL_TAC] THEN
   COND_CASES_TAC THENL
-   [REWRITE_TAC[injectivity "option"; injectivity "app_kind"; REVERSE] THEN MESON_TAC[];
+   [REWRITE_TAC[injectivity "option"; injectivity "app_kind"; REVERSE] THEN SMT_TAC[];
     ALL_TAC] THEN
   UNDISCH_TAC `evaluate_app NONE (clos_Closure (SOME m) [] envf (LENGTH vs) body) vs
                  (s:(C,FFI)clos_state) = r,s'` THEN
   ASM_SIMP_TAC[evaluate_app_rw] THEN
   REWRITE_TAC[dest_closure_def] THEN CAKE_REWRITE_TAC[] THEN
   ASM_REWRITE_TAC[check_loc_def; LENGTH] THEN CAKE_REWRITE_TAC[] THEN
-  REWRITE_TAC[PAIR_EQ] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[PAIR_EQ] THEN ASM_SMT_TAC[]);;
 
 (* the inlined body evaluated after the ticks is the full application      *)
 let KNOWNC2AUX_inline_target = prove
@@ -6465,7 +6465,7 @@ let KNOWNC2AUX_loptrel_inline = prove
  (`!m fe n ebody k. n = k ==> loptrel (clos_Closure (SOME m) [] fe n ebody) k NONE (SOME m)`,
   REPEAT GEN_TAC THEN DISCH_THEN SUBST1_TAC THEN
   REWRITE_TAC[loptrel_arg1_NONE; injectivity "option"; injectivity "clos_v";
-              distinctness "clos_v"; distinctness "option"] THEN MESON_TAC[]);;
+              distinctness "clos_v"; distinctness "option"] THEN SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* App: the steps of the proof (as HOL4: the arguments, x1, then the three   *)
@@ -6838,13 +6838,13 @@ let KNOWNC2AUX_dc_Closure = prove
     STRUCT_CASES_TAC (ISPEC `loc:num option` (cases "option")) THEN
     STRUCT_CASES_TAC (ISPEC `lopt2:num option` (cases "option")) THEN
     CAKE_REWRITE_TAC[] THEN REWRITE_TAC[injectivity "option"; distinctness "option"] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     ALL_TAC] THEN
   STRIP_TAC THENL
    [FIRST_X_ASSUM SUBST_ALL_TAC THEN ASM_REWRITE_TAC[];
     RVEQ_TAC THEN
     SUBGOAL_THEN `LENGTH (pargs1:clos_v list) = 0` ASSUME_TAC THENL
-     [ASM_MESON_TAC[LENGTH]; ALL_TAC] THEN
+     [ASM_SMT_TAC[LENGTH]; ALL_TAC] THEN
     ASM_REWRITE_TAC[check_loc_def; LENGTH]]);;
 
 let KNOWNC2AUX_dc_Recclosure = prove
@@ -6887,7 +6887,7 @@ let KNOWNC2AUX_dc_Recclosure = prove
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
   RULE_ASSUM_TAC(REWRITE_RULE[DE_MORGAN_THM; NOT_LE]) THEN
   FIRST_X_ASSUM(STRIP_ASSUME_TAC o check (is_conj o concl)) THEN
-  SUBGOAL_THEN `n2:num = n1` SUBST_ALL_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  SUBGOAL_THEN `n2:num = n1` SUBST_ALL_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `(lopt2:num option) = lopt1 \/
                 (lopt1 = NONE /\ ?l. (loc:num option) = SOME l /\ lopt2 = SOME (l + 2 * i) /\
                  n1 = LENGTH (args:clos_v list) /\ pargs2:clos_v list = [])` MP_TAC THENL
@@ -6897,7 +6897,7 @@ let KNOWNC2AUX_dc_Recclosure = prove
     STRUCT_CASES_TAC (ISPEC `loc:num option` (cases "option")) THEN
     STRUCT_CASES_TAC (ISPEC `lopt2:num option` (cases "option")) THEN
     CAKE_REWRITE_TAC[] THEN ASM_REWRITE_TAC[injectivity "option"; distinctness "option"; FST] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `~(LENGTH (fns1:(num#clos_exp)list) <= i)` ASSUME_TAC THENL
    [ASM_ARITH_TAC; ALL_TAC] THEN
@@ -6906,7 +6906,7 @@ let KNOWNC2AUX_dc_Recclosure = prove
    [FIRST_X_ASSUM SUBST_ALL_TAC THEN ASM_REWRITE_TAC[];
     RVEQ_TAC THEN
     SUBGOAL_THEN `LENGTH (pargs1:clos_v list) = 0` ASSUME_TAC THENL
-     [ASM_MESON_TAC[LENGTH]; ALL_TAC] THEN
+     [ASM_SMT_TAC[LENGTH]; ALL_TAC] THEN
     ASM_REWRITE_TAC[check_loc_def; LENGTH; NOT_LE; OPTION_MAP_DEF; injectivity "option";
                     ARITH_RULE `l + 2 * i = 2 * i + l`]]);;
 let KNOWNC2AUX_partial_Closure = prove
@@ -6932,7 +6932,7 @@ let KNOWNC2AUX_partial_Closure = prove
     `args:clos_v list`; `args2:clos_v list`] KNOWNC2AUX_dc_Closure) THEN
   ANTS_TAC THENL
    [ASM_REWRITE_TAC[distinctness "option"] THEN
-    ASM_MESON_TAC[LIST_REL_LENGTH];
+    ASM_SMT_TAC[LIST_REL_LENGTH];
     ALL_TAC] THEN
   ASM_CASES_TAC `LENGTH (args:clos_v list) + LENGTH (pargs1:clos_v list) < n` THEN
   ASM_REWRITE_TAC[injectivity "option"; distinctness "app_kind"; injectivity "app_kind"] THEN
@@ -6969,7 +6969,7 @@ let KNOWNC2AUX_partial_Recclosure = prove
     `args:clos_v list`; `args2:clos_v list`] KNOWNC2AUX_dc_Recclosure) THEN
   ANTS_TAC THENL
    [ASM_REWRITE_TAC[distinctness "option"] THEN
-    ASM_MESON_TAC[LIST_REL_LENGTH];
+    ASM_SMT_TAC[LIST_REL_LENGTH];
     ALL_TAC] THEN
   ASM_CASES_TAC `LENGTH (args:clos_v list) + LENGTH (pargs1:clos_v list) <
                  FST (EL i (fns1:(num#clos_exp)list))` THEN
@@ -7006,7 +7006,7 @@ let KNOWNC2AUX_partial = prove
               MATCH_MP clos_knownProof_dest_closure_SOME_IMP) THEN
   RVEQ_TAC THENL
    [MATCH_MP_TAC KNOWNC2AUX_partial_Closure; MATCH_MP_TAC KNOWNC2AUX_partial_Recclosure] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* the arguments taken by a full application *)
 let KNOWNC2AUX_full_lengths = prove
@@ -7063,7 +7063,7 @@ let KNOWNC2AUX_full_Closure = prove
     `args:clos_v list`; `args2:clos_v list`] KNOWNC2AUX_dc_Closure) THEN
   ANTS_TAC THENL
    [ASM_REWRITE_TAC[distinctness "option"] THEN
-    ASM_MESON_TAC[LIST_REL_LENGTH];
+    ASM_SMT_TAC[LIST_REL_LENGTH];
     ALL_TAC] THEN
   ASM_CASES_TAC `LENGTH (args:clos_v list) + LENGTH (pargs1:clos_v list) < n` THEN
   ASM_REWRITE_TAC[injectivity "option"; distinctness "app_kind"; injectivity "app_kind"] THEN
@@ -7126,7 +7126,7 @@ let KNOWNC2AUX_full_Closure = prove
      [RULE_ASSUM_TAC(REWRITE_RULE[LENGTH; ADD_CLAUSES]) THEN ASM_ARITH_TAC; ALL_TAC] THEN
     SUBGOAL_THEN `TAKE (LENGTH (args:clos_v list)) (REVERSE args) = REVERSE args`
       SUBST1_TAC THENL
-     [MESON_TAC[LENGTH_REVERSE; TAKE_LENGTH_ID]; ALL_TAC] THEN
+     [SMT_TAC[LENGTH_REVERSE; TAKE_LENGTH_ID]; ALL_TAC] THEN
     ASM_REWRITE_TAC[REVERSE_REVERSE];
     REWRITE_TAC[LENGTH_APPEND] THEN
     FIRST_ASSUM(fun th -> if (try rand (concl th) = `n:num` && is_comb (lhand (concl th))
@@ -7135,9 +7135,9 @@ let KNOWNC2AUX_full_Closure = prove
     DISCH_TAC THEN
     FIRST_X_ASSUM(MP_TAC o check (fun th -> try lhand (concl th) = `~((lopt2:num option) = lopt1)`
                                             with Failure _ -> false)) THEN
-    ANTS_TAC THENL [ASM_MESON_TAC[]; STRIP_TAC] THEN
+    ANTS_TAC THENL [ASM_SMT_TAC[]; STRIP_TAC] THEN
     SUBGOAL_THEN `LENGTH (pargs1:clos_v list) = 0` SUBST1_TAC THENL
-     [ASM_MESON_TAC[LENGTH]; ALL_TAC] THEN
+     [ASM_SMT_TAC[LENGTH]; ALL_TAC] THEN
     REWRITE_TAC[SUB_0] THEN CONJ_TAC THEN MATCH_MP_TAC KNOWNC2AUX_DROP_ALL THEN
     ASM_ARITH_TAC]);;
 (* a full application of a recursive closure: the parts of the related target call *)
@@ -7175,7 +7175,7 @@ let KNOWNC2AUX_full_Recclosure = prove
     `args:clos_v list`; `args2:clos_v list`] KNOWNC2AUX_dc_Recclosure) THEN
   ANTS_TAC THENL
    [ASM_REWRITE_TAC[distinctness "option"] THEN
-    ASM_MESON_TAC[LIST_REL_LENGTH];
+    ASM_SMT_TAC[LIST_REL_LENGTH];
     ALL_TAC] THEN
   ASM_CASES_TAC `LENGTH (args:clos_v list) + LENGTH (pargs1:clos_v list) <
                  FST (EL i (fns1:(num#clos_exp)list))` THEN
@@ -7249,7 +7249,7 @@ let KNOWNC2AUX_full_Recclosure = prove
         REPEAT STRIP_TAC THEN DISJ2_TAC THEN
         REWRITE_TAC[injectivity "clos_v"; distinctness "clos_v"] THEN
         ASM_REWRITE_TAC[] THEN
-        ASM_MESON_TAC[ARITH_RULE `!a j. 2 * (j + 0) + a = a + 2 * j`]];
+        ASM_SMT_TAC[ARITH_RULE `!a j. 2 * (j + 0) + a = a + 2 * j`]];
     REWRITE_TAC[GSYM APPEND_ASSOC] THEN FIRST_ASSUM ACCEPT_TAC;
     SUBGOAL_THEN `LENGTH (APPEND (APPEND (APPEND (REVERSE (TAKE (n2 - LENGTH (pargs1:clos_v list))
          (REVERSE (args:clos_v list)))) pargs1)
@@ -7279,9 +7279,9 @@ let KNOWNC2AUX_full_Recclosure = prove
     DISCH_TAC THEN
       FIRST_X_ASSUM(MP_TAC o check (fun th -> try lhand (concl th) = `~((lopt2:num option) = lopt1)`
                                               with Failure _ -> false)) THEN
-      ANTS_TAC THENL [ASM_MESON_TAC[]; STRIP_TAC] THEN
+      ANTS_TAC THENL [ASM_SMT_TAC[]; STRIP_TAC] THEN
       SUBGOAL_THEN `LENGTH (pargs1:clos_v list) = 0` SUBST1_TAC THENL
-       [ASM_MESON_TAC[LENGTH]; ALL_TAC] THEN
+       [ASM_SMT_TAC[LENGTH]; ALL_TAC] THEN
       REWRITE_TAC[SUB_0] THEN CONJ_TAC THEN MATCH_MP_TAC KNOWNC2AUX_DROP_ALL THEN
       ASM_ARITH_TAC]);;
 (* a full application of related functions: the parts of the target call *)
@@ -7307,7 +7307,7 @@ let KNOWNC2AUX_full = prove
               MATCH_MP clos_knownProof_dest_closure_SOME_IMP) THEN
   RVEQ_TAC THENL
    [MATCH_MP_TAC KNOWNC2AUX_full_Closure; MATCH_MP_TAC KNOWNC2AUX_full_Recclosure] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 (* the clock does not matter for the state relation and the oracle facts *)
 let KNOWNC2AUX_state_rel_clock = prove
  (`!c g (s:(val_approx spt # C,FFI)clos_state) (t:(C,FFI)clos_state) n.
@@ -7716,15 +7716,15 @@ let semantics_known = prove
                     FLOOKUP_EMPTY; MEM] THEN
     RULE_ASSUM_TAC(REWRITE_RULE[clos_initial_state_def]) THEN
     REPEAT STRIP_TAC THEN TRY(FIRST_X_ASSUM ACCEPT_TAC) THEN
-    TRY(ASM_MESON_TAC[] THEN NO_TAC) THEN
+    TRY(ASM_SMT_TAC[] THEN NO_TAC) THEN
     SUBGOAL_THEN `aux:(num#num#clos_exp)list = []` SUBST1_TAC THENL
-     [ASM_MESON_TAC[SND]; REWRITE_TAC[MAP; clos_set_globals_def]];
+     [ASM_SMT_TAC[SND]; REWRITE_TAC[MAP; clos_set_globals_def]];
     ALL_TAC] THEN
   DISCH_THEN(X_CHOOSE_THEN `r2:(clos_v list,clos_v)result`
     (X_CHOOSE_THEN `t2:(C,FFI)clos_state` STRIP_ASSUME_TAC)) THEN
   MAP_EVERY EXISTS_TAC [`0`; `r2:(clos_v list,clos_v)result`; `t2:(C,FFI)clos_state`] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[APPEND_NIL]) THEN ASM_REWRITE_TAC[ADD_CLAUSES] THEN
-  CONJ_TAC THENL [ASM_MESON_TAC[CLOSP2AUX_letop_result_shape]; ALL_TAC] THEN
+  CONJ_TAC THENL [ASM_SMT_TAC[CLOSP2AUX_letop_result_shape]; ALL_TAC] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[clos_knownProof_state_rel_def]) THEN ASM_REWRITE_TAC[]);;
 
 (* HOL4: known_correct0 [local] *)
@@ -7755,7 +7755,7 @@ let code_locs_decide_inline = prove
   DISCH_THEN(SUBST_ALL_TAC o SYM) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[GSYM CONJ_ASSOC]) THEN
   POP_ASSUM_LIST(MAP_EVERY STRIP_ASSUME_TAC) THEN
-  ASM_MESON_TAC[contains_closures_code_locs]);;
+  ASM_SMT_TAC[contains_closures_code_locs]);;
 
 let CLOSP2AUX_kcl_P = `\c xs aenv (g0:val_approx spt).
    !eas g. clos_known_known c xs aenv g0 = (eas,g) ==>
@@ -7795,7 +7795,7 @@ let CLOSP2AUX_kcl_letrec = prove
              (LIST_TO_BAG (code_locs (MAP SND fns)))`,
   GEN_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[MAP; code_locs_def; SUB_BAG_REFL; MEM] THEN
   DISCH_TAC THEN FIRST_X_ASSUM(MP_TAC o check (is_imp o concl)) THEN
-  ANTS_TAC THENL [ASM_MESON_TAC[]; DISCH_TAC] THEN
+  ANTS_TAC THENL [ASM_SMT_TAC[]; DISCH_TAC] THEN
   MP_TAC(ISPEC `h:num#clos_exp` PAIR_SURJECTIVE) THEN
   DISCH_THEN(X_CHOOSE_THEN `n:num` (X_CHOOSE_THEN `x:clos_exp` SUBST_ALL_TAC)) THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`n:num`; `x:clos_exp`]) THEN REWRITE_TAC[] THEN
@@ -7858,7 +7858,7 @@ let compile_code_locs_bag = prove
      SUB_BAG (LIST_TO_BAG (code_locs es')) (LIST_TO_BAG (code_locs es))`,
   REPEAT GEN_TAC THEN CASES_ON `kc:clos_known_config option` THEN
   REWRITE_TAC[clos_known_compile_def; PAIR_EQ] THENL
-   [MESON_TAC[SUB_BAG_REFL]; ALL_TAC] THEN
+   [SMT_TAC[SUB_BAG_REFL]; ALL_TAC] THEN
   REWRITE_TAC[LET_DEF; LET_END_DEF; pair_CASE_def; PAIR_EQ] THEN
   DISCH_THEN(SUBST1_TAC o SYM o CONJUNCT2) THEN
   REWRITE_TAC[code_locs_let_op; code_locs_remove_ticks] THEN
@@ -7873,7 +7873,7 @@ let compile_code_locs_bag = prove
 let clos_knownProof_compile_LENGTH = prove
  (`!kc es kc' es'. clos_known_compile kc es = (kc',es') ==> LENGTH es' = LENGTH es`,
   REPEAT GEN_TAC THEN CASES_ON `kc:clos_known_config option` THEN
-  REWRITE_TAC[clos_known_compile_def; PAIR_EQ] THENL [MESON_TAC[]; ALL_TAC] THEN
+  REWRITE_TAC[clos_known_compile_def; PAIR_EQ] THENL [SMT_TAC[]; ALL_TAC] THEN
   REWRITE_TAC[LET_DEF; LET_END_DEF; pair_CASE_def; PAIR_EQ] THEN
   DISCH_THEN(SUBST1_TAC o SYM o CONJUNCT2) THEN
   REWRITE_TAC[clos_letop_LENGTH_let_op; clos_ticks_LENGTH_remove_ticks; LENGTH_MAP;
@@ -8011,7 +8011,7 @@ let syntax_oracle_ok_state_sgc_free = prove
                        with Failure _ -> false)) THEN
     ASM_REWRITE_TAC[clos_fvs_compile_def; remove_fvs_esgc_free; ALL] THEN
     REWRITE_TAC[globals_approx_sgc_free_def; lookup_rwts; distinctness "option"] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     ASM_REWRITE_TAC[] THEN
     MP_TAC(ISPEC `SND ((co:num->((val_approx)spt#C)#clos_prog) n)` PAIR_SURJECTIVE) THEN
     DISCH_THEN(X_CHOOSE_THEN `es:clos_exp list`
@@ -8048,7 +8048,7 @@ let syntax_oracle_ok_gapprox_subspt = prove
      oracle_gapprox_subspt co`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN DISCH_TAC THEN
   SUBGOAL_THEN `oracle_state_sgc_free (co:num->((val_approx)spt#C)#clos_prog)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[syntax_oracle_ok_state_sgc_free]; ALL_TAC] THEN
+   [ASM_SMT_TAC[syntax_oracle_ok_state_sgc_free]; ALL_TAC] THEN
   UNDISCH_TAC `clos_knownProof_syntax_oracle_ok c xs
                  (co:num->((val_approx)spt#C)#clos_prog) g` THEN
   REWRITE_TAC[clos_knownProof_syntax_oracle_ok_def; clos_knownProof_syntax_ok_def] THEN
@@ -8090,7 +8090,7 @@ let syntax_oracle_ok_gapprox_subspt = prove
       can (find_term (fun t -> try fst(dest_const t) = "BAG_ALL_DISTINCT"
                                with Failure _ -> false)) (concl th))) THEN
     ASM_REWRITE_TAC[] THEN SIMP_TAC[];
-    ASM_MESON_TAC[oracle_state_sgc_free_def];
+    ASM_SMT_TAC[oracle_state_sgc_free_def];
     ALL_TAC] THEN
   (* the domain of the approximation before step n *)
   MP_TAC(ISPECL [`c:clos_known_config`;
@@ -8161,7 +8161,7 @@ let KNOWNC1AUX_sc_conds = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `oracle_gapprox_subspt (co:num->((val_approx)spt#C)#clos_prog) /\
                 oracle_state_sgc_free co` STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[syntax_oracle_ok_gapprox_subspt; syntax_oracle_ok_state_sgc_free];
+   [ASM_SMT_TAC[syntax_oracle_ok_gapprox_subspt; syntax_oracle_ok_state_sgc_free];
     ALL_TAC] THEN
   FIRST_ASSUM(MP_TAC o MATCH_MP KNOWNC1AUX_sc_monotonic o CONJUNCT1 o CONJUNCT2 o
     CONJUNCT2 o CONJUNCT2 o
@@ -8324,7 +8324,7 @@ let val_approx_every_Fn_SOME_merge = prove
   MATCH_MP_TAC merge_ind THEN REWRITE_TAC[merge_def; val_approx_every_Fn_SOME_def] THEN
   REPEAT STRIP_TAC THEN TRY COND_CASES_TAC THEN
   ASM_REWRITE_TAC[val_approx_every_Fn_SOME_def] THEN
-  MATCH_MP_TAC CLOSP2AUX_ALL_MAP2 THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC CLOSP2AUX_ALL_MAP2 THEN ASM_SMT_TAC[]);;
 
 (* HOL4: decide_inline_every_Fn_SOME *)
 let decide_inline_every_Fn_SOME = prove
@@ -8333,7 +8333,7 @@ let decide_inline_every_Fn_SOME = prove
      every_Fn_SOME [e]`,
   REPEAT GEN_TAC THEN CASES_ON `b:val_approx` THEN
   REWRITE_TAC[decide_inline_def; val_approx_every_Fn_SOME_def] THEN CAKE_REWRITE_TAC[] THEN
-  REPEAT COND_CASES_TAC THEN CAKE_REWRITE_TAC[] THEN MESON_TAC[]);;
+  REPEAT COND_CASES_TAC THEN CAKE_REWRITE_TAC[] THEN SMT_TAC[]);;
 
 (* HOL4: globals_approx_every_Fn_SOME_def *)
 let globals_approx_every_Fn_SOME_def = cake_def
@@ -8346,7 +8346,7 @@ let CLOSP2AUX_gFS_insert = prove
      globals_approx_every_Fn_SOME (insert n v g)`,
   REWRITE_TAC[globals_approx_every_Fn_SOME_def; lookup_insert] THEN
   REPEAT STRIP_TAC THEN POP_ASSUM MP_TAC THEN COND_CASES_TAC THEN
-  REWRITE_TAC[injectivity "option"] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[injectivity "option"] THEN ASM_SMT_TAC[]);;
 
 (* HOL4: known_op_every_Fn_SOME *)
 let known_op_every_Fn_SOME = prove
@@ -8362,11 +8362,11 @@ let known_op_every_Fn_SOME = prove
   RULE_ASSUM_TAC(REWRITE_RULE[ALL; val_approx_every_Fn_SOME_def]) THEN
   ASM_REWRITE_TAC[val_approx_every_Fn_SOME_def] THEN
   TRY(MATCH_MP_TAC CLOSP2AUX_gFS_insert THEN
-      ASM_MESON_TAC[val_approx_every_Fn_SOME_merge; globals_approx_every_Fn_SOME_def]
+      ASM_SMT_TAC[val_approx_every_Fn_SOME_merge; globals_approx_every_Fn_SOME_def]
       THEN NO_TAC) THEN
   TRY(MATCH_MP_TAC CLOSP2AUX_ALL_EL THEN ASM_REWRITE_TAC[] THEN
       MATCH_MP_TAC BASICAUX_num_of_int_lt THEN ASM_REWRITE_TAC[] THEN NO_TAC) THEN
-  ASM_MESON_TAC[globals_approx_every_Fn_SOME_def]);;
+  ASM_SMT_TAC[globals_approx_every_Fn_SOME_def]);;
 
 (* HOL4: clos_gen_no_inline_every_Fn_SOME *)
 let clos_gen_no_inline_every_Fn_SOME = prove
@@ -8410,7 +8410,7 @@ let CLOSP2AUX_eFS_letrec = prove
      every_Fn_SOME (MAP SND (MAP f fns))`,
   GEN_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[MAP; every_Fn_SOME_def; MEM] THEN
   DISCH_TAC THEN FIRST_X_ASSUM(MP_TAC o check (is_imp o concl)) THEN
-  ANTS_TAC THENL [ASM_MESON_TAC[]; DISCH_TAC] THEN
+  ANTS_TAC THENL [ASM_SMT_TAC[]; DISCH_TAC] THEN
   ONCE_REWRITE_TAC[every_Fn_SOME_EVERY] THEN REWRITE_TAC[ALL] THEN
   RULE_ASSUM_TAC(ONCE_REWRITE_RULE[every_Fn_SOME_EVERY]) THEN ASM_REWRITE_TAC[] THEN
   MP_TAC(ISPEC `h:num#clos_exp` PAIR_SURJECTIVE) THEN
@@ -8460,7 +8460,7 @@ let CLOSP2AUX_KFS_LETREC_TAC : tactic = fun (asl,w as gl) ->
          with Failure _ -> NO_TAC) THEN REWRITE_TAC[kth; MAP; HD; FST]
        else NO_TAC) THEN
      REWRITE_TAC CLOSP2AUX_kfs_nrm THEN ASM_REWRITE_TAC[] THEN
-     ANTS_TAC THENL [ASM_MESON_TAC[CLOSP2AUX_eFS_MEM]; SIMP_TAC[]]) g in
+     ANTS_TAC THENL [ASM_SMT_TAC[CLOSP2AUX_eFS_MEM]; SIMP_TAC[]]) g in
   (MP_TAC(ISPECL [ff; fns] CLOSP2AUX_eFS_letrec) THEN ANTS_TAC THENL
     [MAP_EVERY X_GEN_TAC [`nn:num`; `xx:clos_exp`] THEN DISCH_TAC THEN
      CONV_TAC(DEPTH_CONV BETA_CONV) THEN CAKE_REWRITE_TAC[SND] THEN ih_tac;
@@ -8520,7 +8520,7 @@ let val_approx_every_Fn_vs_NONE_merge = prove
   MATCH_MP_TAC merge_ind THEN REWRITE_TAC[merge_def; val_approx_every_Fn_vs_NONE_def] THEN
   REPEAT STRIP_TAC THEN TRY COND_CASES_TAC THEN
   ASM_REWRITE_TAC[val_approx_every_Fn_vs_NONE_def] THEN
-  MATCH_MP_TAC CLOSP2AUX_ALL_MAP2 THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC CLOSP2AUX_ALL_MAP2 THEN ASM_SMT_TAC[]);;
 
 (* HOL4: decide_inline_every_Fn_vs_NONE *)
 let decide_inline_every_Fn_vs_NONE = prove
@@ -8529,7 +8529,7 @@ let decide_inline_every_Fn_vs_NONE = prove
      every_Fn_vs_NONE [e]`,
   REPEAT GEN_TAC THEN CASES_ON `b:val_approx` THEN
   REWRITE_TAC[decide_inline_def; val_approx_every_Fn_vs_NONE_def] THEN CAKE_REWRITE_TAC[] THEN
-  REPEAT COND_CASES_TAC THEN CAKE_REWRITE_TAC[] THEN MESON_TAC[]);;
+  REPEAT COND_CASES_TAC THEN CAKE_REWRITE_TAC[] THEN SMT_TAC[]);;
 
 (* HOL4: globals_approx_every_Fn_vs_NONE_def *)
 let globals_approx_every_Fn_vs_NONE_def = cake_def
@@ -8542,7 +8542,7 @@ let CLOSP2AUX_gFV_insert = prove
      globals_approx_every_Fn_vs_NONE (insert n v g)`,
   REWRITE_TAC[globals_approx_every_Fn_vs_NONE_def; lookup_insert] THEN
   REPEAT STRIP_TAC THEN POP_ASSUM MP_TAC THEN COND_CASES_TAC THEN
-  REWRITE_TAC[injectivity "option"] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[injectivity "option"] THEN ASM_SMT_TAC[]);;
 
 (* HOL4: known_op_every_Fn_vs_NONE *)
 let known_op_every_Fn_vs_NONE = prove
@@ -8558,11 +8558,11 @@ let known_op_every_Fn_vs_NONE = prove
   RULE_ASSUM_TAC(REWRITE_RULE[ALL; val_approx_every_Fn_vs_NONE_def]) THEN
   ASM_REWRITE_TAC[val_approx_every_Fn_vs_NONE_def] THEN
   TRY(MATCH_MP_TAC CLOSP2AUX_gFV_insert THEN
-      ASM_MESON_TAC[val_approx_every_Fn_vs_NONE_merge; globals_approx_every_Fn_vs_NONE_def]
+      ASM_SMT_TAC[val_approx_every_Fn_vs_NONE_merge; globals_approx_every_Fn_vs_NONE_def]
       THEN NO_TAC) THEN
   TRY(MATCH_MP_TAC CLOSP2AUX_ALL_EL THEN ASM_REWRITE_TAC[] THEN
       MATCH_MP_TAC BASICAUX_num_of_int_lt THEN ASM_REWRITE_TAC[] THEN NO_TAC) THEN
-  ASM_MESON_TAC[globals_approx_every_Fn_vs_NONE_def]);;
+  ASM_SMT_TAC[globals_approx_every_Fn_vs_NONE_def]);;
 
 (* HOL4: clos_gen_no_inline_every_Fn_vs_NONE *)
 let clos_gen_no_inline_every_Fn_vs_NONE = prove
@@ -8606,7 +8606,7 @@ let CLOSP2AUX_eFV_letrec = prove
      every_Fn_vs_NONE (MAP SND (MAP f fns))`,
   GEN_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[MAP; every_Fn_vs_NONE_def; MEM] THEN
   DISCH_TAC THEN FIRST_X_ASSUM(MP_TAC o check (is_imp o concl)) THEN
-  ANTS_TAC THENL [ASM_MESON_TAC[]; DISCH_TAC] THEN
+  ANTS_TAC THENL [ASM_SMT_TAC[]; DISCH_TAC] THEN
   ONCE_REWRITE_TAC[every_Fn_vs_NONE_EVERY] THEN REWRITE_TAC[ALL] THEN
   RULE_ASSUM_TAC(ONCE_REWRITE_RULE[every_Fn_vs_NONE_EVERY]) THEN ASM_REWRITE_TAC[] THEN
   MP_TAC(ISPEC `h:num#clos_exp` PAIR_SURJECTIVE) THEN
@@ -8657,7 +8657,7 @@ let CLOSP2AUX_KFV_LETREC_TAC : tactic = fun (asl,w as gl) ->
          with Failure _ -> NO_TAC) THEN REWRITE_TAC[kth; MAP; HD; FST]
        else NO_TAC) THEN
      REWRITE_TAC CLOSP2AUX_kfv_nrm THEN ASM_REWRITE_TAC[] THEN
-     ANTS_TAC THENL [ASM_MESON_TAC[CLOSP2AUX_eFV_MEM]; SIMP_TAC[]]) g in
+     ANTS_TAC THENL [ASM_SMT_TAC[CLOSP2AUX_eFV_MEM]; SIMP_TAC[]]) g in
   (MP_TAC(ISPECL [ff; fns] CLOSP2AUX_eFV_letrec) THEN ANTS_TAC THENL
     [MAP_EVERY X_GEN_TAC [`nn:num`; `xx:clos_exp`] THEN DISCH_TAC THEN
      CONV_TAC(DEPTH_CONV BETA_CONV) THEN CAKE_REWRITE_TAC[SND] THEN ih_tac;
@@ -8721,7 +8721,7 @@ let decide_inline_no_Labels = prove
      no_Labels e`,
   REPEAT GEN_TAC THEN CASES_ON `b:val_approx` THEN
   REWRITE_TAC[decide_inline_def; val_approx_no_Labels_def] THEN CAKE_REWRITE_TAC[] THEN
-  REPEAT COND_CASES_TAC THEN CAKE_REWRITE_TAC[] THEN MESON_TAC[]);;
+  REPEAT COND_CASES_TAC THEN CAKE_REWRITE_TAC[] THEN SMT_TAC[]);;
 
 (* HOL4: globals_approx_no_Labels_def *)
 let globals_approx_no_Labels_def = cake_def
@@ -8735,7 +8735,7 @@ let val_approx_no_Labels_merge = prove
   MATCH_MP_TAC merge_ind THEN REWRITE_TAC[merge_def; val_approx_no_Labels_def] THEN
   REPEAT STRIP_TAC THEN TRY COND_CASES_TAC THEN
   ASM_REWRITE_TAC[val_approx_no_Labels_def] THEN
-  MATCH_MP_TAC CLOSP2AUX_ALL_MAP2 THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC CLOSP2AUX_ALL_MAP2 THEN ASM_SMT_TAC[]);;
 
 let CLOSP2AUX_gNL_insert = prove
  (`!(g:val_approx spt) n v.
@@ -8743,7 +8743,7 @@ let CLOSP2AUX_gNL_insert = prove
      globals_approx_no_Labels (insert n v g)`,
   REWRITE_TAC[globals_approx_no_Labels_def; lookup_insert] THEN
   REPEAT STRIP_TAC THEN POP_ASSUM MP_TAC THEN COND_CASES_TAC THEN
-  REWRITE_TAC[injectivity "option"] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[injectivity "option"] THEN ASM_SMT_TAC[]);;
 
 (* HOL4: known_op_no_Labels *)
 let known_op_no_Labels = prove
@@ -8759,11 +8759,11 @@ let known_op_no_Labels = prove
   RULE_ASSUM_TAC(REWRITE_RULE[ALL; val_approx_no_Labels_def]) THEN
   ASM_REWRITE_TAC[val_approx_no_Labels_def] THEN
   TRY(MATCH_MP_TAC CLOSP2AUX_gNL_insert THEN
-      ASM_MESON_TAC[val_approx_no_Labels_merge; globals_approx_no_Labels_def]
+      ASM_SMT_TAC[val_approx_no_Labels_merge; globals_approx_no_Labels_def]
       THEN NO_TAC) THEN
   TRY(MATCH_MP_TAC CLOSP2AUX_ALL_EL THEN ASM_REWRITE_TAC[] THEN
       MATCH_MP_TAC BASICAUX_num_of_int_lt THEN ASM_REWRITE_TAC[] THEN NO_TAC) THEN
-  ASM_MESON_TAC[globals_approx_no_Labels_def]);;
+  ASM_SMT_TAC[globals_approx_no_Labels_def]);;
 
 (* HOL4: no_Labels_mk_Ticks *)
 let no_Labels_mk_Ticks = prove
@@ -8854,7 +8854,7 @@ let CLOSP2AUX_KNL_LETREC_TAC : tactic = fun (asl,w as gl) ->
          with Failure _ -> NO_TAC) THEN REWRITE_TAC[kth; MAP; HD; FST]
        else NO_TAC) THEN
      REWRITE_TAC CLOSP2AUX_knl_nrm THEN ASM_REWRITE_TAC[] THEN
-     ANTS_TAC THENL [ASM_MESON_TAC[CLOSP2AUX_nL_MEM]; SIMP_TAC[]]) g in
+     ANTS_TAC THENL [ASM_SMT_TAC[CLOSP2AUX_nL_MEM]; SIMP_TAC[]]) g in
   (MP_TAC(ISPECL [ff; fns] CLOSP2AUX_nL_letrec) THEN ANTS_TAC THENL
     [MAP_EVERY X_GEN_TAC [`nn:num`; `xx:clos_exp`] THEN DISCH_TAC THEN
      CONV_TAC(DEPTH_CONV BETA_CONV) THEN CAKE_REWRITE_TAC[SND] THEN ih_tac;
@@ -8909,7 +8909,7 @@ let compile_no_Labels = prove
                 `LN:val_approx spt`] known_no_Labels) THEN
   ASM_REWRITE_TAC[remove_fvs_no_Labels; ALL; globals_approx_no_Labels_def; lookup_rwts;
                   distinctness "option"] THEN
-  MESON_TAC[remove_ticks_no_Labels; let_op_no_Labels]);;
+  SMT_TAC[remove_ticks_no_Labels; let_op_no_Labels]);;
 
 (* HOL4: val_approx_obeys_max_app_def (Termination: measure                 *)
 (* (val_approx_size o SND))                                                 *)
@@ -8931,7 +8931,7 @@ let decide_inline_obeys_max_app = prove
      obeys_max_app k e`,
   REPEAT GEN_TAC THEN CASES_ON `b:val_approx` THEN
   REWRITE_TAC[decide_inline_def; val_approx_obeys_max_app_def] THEN CAKE_REWRITE_TAC[] THEN
-  REPEAT COND_CASES_TAC THEN CAKE_REWRITE_TAC[] THEN MESON_TAC[]);;
+  REPEAT COND_CASES_TAC THEN CAKE_REWRITE_TAC[] THEN SMT_TAC[]);;
 
 (* HOL4: globals_approx_obeys_max_app_def *)
 let globals_approx_obeys_max_app_def = cake_def
@@ -8946,7 +8946,7 @@ let val_approx_obeys_max_app_merge = prove
   MATCH_MP_TAC merge_ind THEN REWRITE_TAC[merge_def; val_approx_obeys_max_app_def] THEN
   REPEAT STRIP_TAC THEN TRY COND_CASES_TAC THEN
   ASM_REWRITE_TAC[val_approx_obeys_max_app_def] THEN
-  MATCH_MP_TAC CLOSP2AUX_ALL_MAP2 THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC CLOSP2AUX_ALL_MAP2 THEN ASM_SMT_TAC[]);;
 
 let CLOSP2AUX_gOM_insert = prove
  (`!k (g:val_approx spt) n v.
@@ -8954,7 +8954,7 @@ let CLOSP2AUX_gOM_insert = prove
      globals_approx_obeys_max_app k (insert n v g)`,
   REWRITE_TAC[globals_approx_obeys_max_app_def; lookup_insert] THEN
   REPEAT STRIP_TAC THEN POP_ASSUM MP_TAC THEN COND_CASES_TAC THEN
-  REWRITE_TAC[injectivity "option"] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[injectivity "option"] THEN ASM_SMT_TAC[]);;
 
 (* HOL4: known_op_obeys_max_app *)
 let known_op_obeys_max_app = prove
@@ -8970,11 +8970,11 @@ let known_op_obeys_max_app = prove
   RULE_ASSUM_TAC(REWRITE_RULE[ALL; val_approx_obeys_max_app_def]) THEN
   ASM_REWRITE_TAC[val_approx_obeys_max_app_def] THEN
   TRY(MATCH_MP_TAC CLOSP2AUX_gOM_insert THEN
-      ASM_MESON_TAC[val_approx_obeys_max_app_merge; globals_approx_obeys_max_app_def]
+      ASM_SMT_TAC[val_approx_obeys_max_app_merge; globals_approx_obeys_max_app_def]
       THEN NO_TAC) THEN
   TRY(MATCH_MP_TAC CLOSP2AUX_ALL_EL THEN ASM_REWRITE_TAC[] THEN
       MATCH_MP_TAC BASICAUX_num_of_int_lt THEN ASM_REWRITE_TAC[] THEN NO_TAC) THEN
-  ASM_MESON_TAC[globals_approx_obeys_max_app_def]);;
+  ASM_SMT_TAC[globals_approx_obeys_max_app_def]);;
 
 (* HOL4: obeys_max_app_mk_Ticks *)
 let obeys_max_app_mk_Ticks = prove
@@ -9075,7 +9075,7 @@ let CLOSP2AUX_KOM_LETREC_TAC : tactic = fun (asl,w as gl) ->
          with Failure _ -> NO_TAC) THEN REWRITE_TAC[kth; MAP; HD; FST]
        else NO_TAC) THEN
      REWRITE_TAC CLOSP2AUX_kom_nrm THEN ASM_REWRITE_TAC[] THEN
-     ANTS_TAC THENL [ASM_MESON_TAC[CLOSP2AUX_oM_MEM]; SIMP_TAC[]]) g in
+     ANTS_TAC THENL [ASM_SMT_TAC[CLOSP2AUX_oM_MEM]; SIMP_TAC[]]) g in
   (MP_TAC(ISPECL [kk; ff; fns] CLOSP2AUX_oM_letrec) THEN ANTS_TAC THENL
     [MAP_EVERY X_GEN_TAC [`nn:num`; `xx:clos_exp`] THEN DISCH_TAC THEN
      CONV_TAC(DEPTH_CONV BETA_CONV) THEN CAKE_REWRITE_TAC[SND] THEN ih_tac;
@@ -9130,7 +9130,7 @@ let compile_obeys_max_app = prove
                 `LN:val_approx spt`] known_obeys_max_app) THEN
   ASM_REWRITE_TAC[remove_fvs_obeys_max_app; ALL; globals_approx_obeys_max_app_def;
                   lookup_rwts; distinctness "option"] THEN
-  MESON_TAC[remove_ticks_obeys_max_app; let_op_obeys_max_app]);;
+  SMT_TAC[remove_ticks_obeys_max_app; let_op_obeys_max_app]);;
 
 (* HOL4: known_compile_IS_SOME *)
 let clos_knownProof_known_compile_IS_SOME = prove

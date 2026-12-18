@@ -137,11 +137,11 @@ let mlmap_lookup_insert = prove
   REPEAT STRIP_TAC THEN
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP TotOrder_imp_good_cmp) THEN
   ASM_SIMP_TAC[balanced_map_lookup_insert] THEN
-  ASM_MESON_TAC[TotOrd]);;
+  ASM_SMT_TAC[TotOrd]);;
 
 let PPARSEAUX_TotOrd_EQUAL = prove
  (`!(cmp:K->K->ordering) x y. TotOrd cmp ==> (cmp x y = EQUAL <=> x = y)`,
-  REWRITE_TAC[TotOrd] THEN MESON_TAC[]);;
+  REWRITE_TAC[TotOrd] THEN SMT_TAC[]);;
 
 let mlmap_lookup_delete = prove
  (`!(t:(K,V)map) k1 k2.
@@ -185,7 +185,7 @@ let fmap_FLOOKUP_EQ = prove
 let TotOrd_key_set = prove
  (`!(cmp:K->K->ordering) k. TotOrd cmp ==> key_set cmp k = {k}`,
   REWRITE_TAC[key_set_def; EXTENSION; IN_ELIM_THM; IN_SING] THEN
-  MESON_TAC[TotOrd]);;
+  SMT_TAC[TotOrd]);;
 let _ = cake_add_simps [TotOrd_key_set];;
 
 (* lookups in MAP_KEYS (\x. {x}) m: at a singleton {y} the lookup of y in m, *)
@@ -206,7 +206,7 @@ let PPARSEAUX_FLOOKUP_sing = prove
 let PPARSEAUX_FLOOKUP_not_sing = prove
  (`!(m:(A,B)fmap) k.
      ~(?y. k = {y}) ==> FLOOKUP (MAP_KEYS (\x. {x}) m) k = NONE`,
-  REWRITE_TAC[FLOOKUP_DEF; MAP_KEYS_def; IN_IMAGE] THEN MESON_TAC[]);;
+  REWRITE_TAC[FLOOKUP_DEF; MAP_KEYS_def; IN_IMAGE] THEN SMT_TAC[]);;
 
 let PPARSEAUX_SING_CASES_TAC (thl:thm list) =
   GEN_REWRITE_TAC I [fmap_eq_flookup] THEN GEN_TAC THEN
@@ -219,7 +219,7 @@ let PPARSEAUX_SING_CASES_TAC (thl:thm list) =
         REWRITE_TAC(thl @ [PPARSEAUX_FLOOKUP_sing; PPARSEAUX_SING_EQ]);
         SUBGOAL_THEN (mk_forall(y,mk_neg(mk_eq(mk_setenum([y],ety),k))))
           ASSUME_TAC THENL
-         [ASM_MESON_TAC[];
+         [ASM_SMT_TAC[];
           ASM_SIMP_TAC(thl @ [PPARSEAUX_FLOOKUP_not_sing; case_def "option"])]]);;
 
 let to_fmap_thm = prove
@@ -403,7 +403,7 @@ let FDIFF_MAP_KEYS = prove
       DISCH_THEN(X_CHOOSE_THEN `s:A->bool` STRIP_ASSUME_TAC) THEN
       FIRST_X_ASSUM(MP_TAC o SPEC `s:A->bool`) THEN ASM_REWRITE_TAC[] THEN
       STRIP_TAC THEN UNDISCH_TAC `(y:A) IN s` THEN ASM_REWRITE_TAC[IN_SING] THEN
-      DISCH_THEN SUBST_ALL_TAC THEN ASM_MESON_TAC[]];
+      DISCH_THEN SUBST_ALL_TAC THEN ASM_SMT_TAC[]];
     PPARSEAUX_SING_CASES_TAC[FLOOKUP_FDIFF] THEN ASM_REWRITE_TAC[COND_ID]]);;
 
 (* the set of keys that filterWithKey removes, on singleton keys (for       *)
@@ -417,7 +417,7 @@ let PPARSEAUX_FDIFF_sing = prove
   REPEAT GEN_TAC THEN PPARSEAUX_SING_CASES_TAC[FLOOKUP_FDIFF] THENL
    [AP_THM_TAC THEN AP_THM_TAC THEN AP_TERM_TAC THEN
     REWRITE_TAC[IN_ELIM_THM] THEN
-    MESON_TAC[PPARSEAUX_FLOOKUP_sing; PPARSEAUX_CHOICE_SING];
+    SMT_TAC[PPARSEAUX_FLOOKUP_sing; PPARSEAUX_CHOICE_SING];
     REWRITE_TAC[COND_ID]]);;
 
 let mlmap_filterWithKey_thm = prove
@@ -471,7 +471,7 @@ let filterWithKey_all = prove
   FIRST_ASSUM(STRIP_ASSUME_TAC o SPEC `f:K->V->bool` o
               MATCH_MP (ONCE_REWRITE_RULE[SWAP_FORALL_THM] mlmap_filterWithKey_thm)) THEN
   ASM_SIMP_TAC[mlmap_all_thm; mlmap_lookup_thm; FLOOKUP_FDIFF] THEN
-  REWRITE_TAC[IN_ELIM_THM] THEN MESON_TAC[option_DISTINCT]);;
+  REWRITE_TAC[IN_ELIM_THM] THEN SMT_TAC[option_DISTINCT]);;
 
 let mlmap_MAP_FST_toAscList = prove
  (`!t:(K,V)map.
@@ -491,7 +491,7 @@ let mlmap_MAP_FST_toAscList = prove
     ANTS_TAC THENL
      [REWRITE_TAC[irreflexive_def; transitive_def] THEN
       UNDISCH_TAC `TotOrd (cmp:K->K->ordering)` THEN REWRITE_TAC[TotOrd] THEN
-      MESON_TAC[ordering_distinct];
+      SMT_TAC[ordering_distinct];
       DISCH_THEN MATCH_MP_TAC THEN ASM_REWRITE_TAC[]];
     SUBGOAL_THEN `key_set (cmp:K->K->ordering) = (\x. {x})` ASSUME_TAC THENL
      [REWRITE_TAC[FUN_EQ_THM] THEN ASM_SIMP_TAC[TotOrd_key_set]; ALL_TAC] THEN

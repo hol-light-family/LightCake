@@ -38,12 +38,12 @@ let LFLATTEN_APPEND = prove
   REPEAT GEN_TAC THEN ONCE_REWRITE_TAC[LLIST_STRONG_BISIMULATION] THEN
   EXISTS_TAC `\ll1 ll2. ?h:A llist t. ll1 = LFLATTEN (LCONS h t) /\
                                      ll2 = LAPPEND h (LFLATTEN t)` THEN
-  REWRITE_TAC[] THEN CONJ_TAC THENL [MESON_TAC[]; ALL_TAC] THEN
+  REWRITE_TAC[] THEN CONJ_TAC THENL [SMT_TAC[]; ALL_TAC] THEN
   MAP_EVERY X_GEN_TAC [`l1:A llist`; `l2:A llist`] THEN
   DISCH_THEN(X_CHOOSE_THEN `h1:A llist` (X_CHOOSE_THEN `t1:(A llist)llist`
     STRIP_ASSUME_TAC)) THEN
   ASM_REWRITE_TAC[] THEN LLIST_CASE_TAC `h1:A llist` THEN
-  REWRITE_TAC[LFLATTEN_THM; LAPPEND; LCONS_11] THEN MESON_TAC[]);;
+  REWRITE_TAC[LFLATTEN_THM; LAPPEND; LCONS_11] THEN SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* LGENLIST : (num -> A) -> num option -> A llist                            *)
@@ -137,7 +137,7 @@ let LNTH_LGENLIST = LLIST2AUX_LNTH_LGENLIST;;
 let LLENGTH_LGENLIST = prove
  (`!(f:num->A). LLENGTH (LGENLIST f limopt) = limopt`,
   STRUCT_CASES_TAC(ISPEC `limopt:num option` (cases "option")) THENL
-   [MESON_TAC[NOT_LFINITE_NO_LENGTH; LFINITE_LGENLIST];
+   [SMT_TAC[NOT_LFINITE_NO_LENGTH; LFINITE_LGENLIST];
     SPEC_TAC(`a:num`,`n:num`) THEN INDUCT_TAC THEN
     ASM_REWRITE_TAC[LGENLIST_SOME; LLENGTH_THM; OPTION_MAP_DEF]]);;
 
@@ -149,7 +149,7 @@ let LGENLIST_EQ_CONS = prove
   REWRITE_TAC[LCONS_11] THEN
   SUBGOAL_THEN `(f:num->A) o SUC = f o (+) 1` SUBST1_TAC THENL
    [REWRITE_TAC[FUN_EQ_THM; o_THM; ADD1] THEN REWRITE_TAC[ADD_SYM];
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 (* ------------------------------------------------------------------------- *)
 (* LREPEAT : A list -> A llist                                               *)
@@ -202,7 +202,7 @@ let LREPEAT_EQ_LNIL = prove
  (`((LREPEAT (l:A list) = LNIL) <=> (l = [])) /\
    ((LNIL = LREPEAT l) <=> (l = []))`,
   MATCH_MP_TAC(TAUT `(a <=> c) /\ (b <=> a) ==> (a <=> c) /\ (b <=> c)`) THEN
-  CONJ_TAC THENL [ALL_TAC; MESON_TAC[]] THEN
+  CONJ_TAC THENL [ALL_TAC; SMT_TAC[]] THEN
   ASM_CASES_TAC `l:A list = []` THEN ASM_REWRITE_TAC[LREPEAT_NIL] THEN
   ONCE_REWRITE_TAC[LREPEAT_thm] THEN
   ASM_REWRITE_TAC[LAPPEND_EQ_LNIL; fromList_EQ_LNIL]);;

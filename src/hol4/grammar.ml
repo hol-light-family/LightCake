@@ -42,14 +42,14 @@ let LPARSEAUX_FLAT_MAP_SING = prove
 
 let LPARSEAUX_NIL_EQ_APPEND = prove
  (`!(l:A list) m. [] = APPEND l m <=> l = [] /\ m = []`,
-  MESON_TAC[APPEND_EQ_NIL]);;
+  SMT_TAC[APPEND_EQ_NIL]);;
 
 let LPARSEAUX_APPEND_EQ_CONS = prove
  (`!(l1:A list) l2 h t.
      APPEND l1 l2 = CONS h t <=>
      l1 = [] /\ l2 = CONS h t \/ (?l1'. l1 = CONS h l1' /\ t = APPEND l1' l2)`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[APPEND; NOT_CONS_NIL; CONS_11] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let LPARSEAUX_APPEND_EQ_APPEND = prove
  (`!(l1:A list) l2 m1 m2.
@@ -65,21 +65,21 @@ let LPARSEAUX_APPEND_EQ_APPEND = prove
     ALL_TAC] THEN
   X_GEN_TAC `l2:A list` THEN LIST_INDUCT_TAC THENL
    [REWRITE_TAC[APPEND; GSYM NOT_CONS_NIL; UNWIND_THM1] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     ALL_TAC] THEN
-  GEN_TAC THEN ASM_REWRITE_TAC[APPEND; CONS_11] THEN MESON_TAC[]);;
+  GEN_TAC THEN ASM_REWRITE_TAC[APPEND; CONS_11] THEN SMT_TAC[]);;
 
 let LPARSEAUX_APPEND_EQ_SING = prove
  (`!(l1:A list) l2 x.
      APPEND l1 l2 = [x] <=> l1 = [x] /\ l2 = [] \/ l1 = [] /\ l2 = [x]`,
   REWRITE_TAC[LPARSEAUX_APPEND_EQ_CONS; LPARSEAUX_NIL_EQ_APPEND] THEN
   REWRITE_TAC[CONJ_ASSOC; RIGHT_EXISTS_AND_THM; LEFT_EXISTS_AND_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let LPARSEAUX_SING_EQ_APPEND = prove
  (`!(l1:A list) l2 x.
      [x] = APPEND l1 l2 <=> l1 = [x] /\ l2 = [] \/ l1 = [] /\ l2 = [x]`,
-  MESON_TAC[LPARSEAUX_APPEND_EQ_SING]);;
+  SMT_TAC[LPARSEAUX_APPEND_EQ_SING]);;
 
 let LPARSEAUX_APPEND_SNOC_EQ_SING = prove
  (`!(p:A list) x s y.
@@ -129,7 +129,7 @@ let LPARSEAUX_MAP_EQ_SING = prove
   REWRITE_TAC[LPARSEAUX_MAP_EQ_CONS; MAP_EQ_NIL] THEN
   REWRITE_TAC[RIGHT_EXISTS_AND_THM; LEFT_EXISTS_AND_THM; UNWIND_THM1;
               UNWIND_THM2] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let LPARSEAUX_MAP_EQ_APPEND = prove
  (`!(f:A->B) l l1 l2.
@@ -211,7 +211,7 @@ let LPARSEAUX_FLAT_EQ_MID = prove
 let LPARSEAUX_SING_EQ_APPEND_SNOC = prove
  (`!(p:A list) x s y.
      [y] = APPEND (APPEND p [x]) s <=> p = [] /\ s = [] /\ x = y`,
-  MESON_TAC[LPARSEAUX_APPEND_SNOC_EQ_SING]);;
+  SMT_TAC[LPARSEAUX_APPEND_SNOC_EQ_SING]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Symbols.                                                                  *)
@@ -292,7 +292,7 @@ let ptree_ind = prove
                  `\l:((A,B,C)parsetree)list. !a. MEM a l ==> P a`]
                 parsetree_INDUCT) THEN
   REWRITE_TAC[MEM] THEN ANTS_TAC THENL
-   [ASM_MESON_TAC[]; SIMP_TAC[]]);;
+   [ASM_SMT_TAC[]; SIMP_TAC[]]);;
 
 let ptree_loc_def = cake_def
   `(ptree_loc (grammar_Lf (s:(A,B)symbol, (l:C))) = l) /\
@@ -365,7 +365,7 @@ let MAP_TKI_11 = prove
      MAP ((grammar_TOK:A->(A,B)symbol) ## (I:C->C)) l1 = MAP (grammar_TOK ## I) l2 <=>
      l1 = l2`,
   REPEAT GEN_TAC THEN EQ_TAC THEN SIMP_TAC[] THEN
-  MATCH_MP_TAC(MESON[] `(!l m. MAP (f:A#C->(A,B)symbol#C) l = MAP f m ==> l = m)
+  MATCH_MP_TAC(SMT[] `(!l m. MAP (f:A#C->(A,B)symbol#C) l = MAP f m ==> l = m)
                         ==> MAP f l1 = MAP f l2 ==> l1 = l2`) THEN
   REWRITE_TAC[INJECTIVE_MAP; FORALL_PAIR_THM; PAIR_MAP_THM; I_THM; PAIR_EQ;
               symbol_inject] THEN
@@ -377,7 +377,7 @@ let ptree_fringe_real_fringe = prove
   REWRITE_TAC[FORALL_PAIR_THM; ptree_fringe_def; real_fringe_def; MAP] THEN
   REPEAT STRIP_TAC THEN REWRITE_TAC[LPARSEAUX_MAP_FLAT; MAP_o] THEN
   AP_TERM_TAC THEN REWRITE_TAC[GSYM MAP_o] THEN MATCH_MP_TAC MAP_EQ THEN
-  REWRITE_TAC[GSYM ALL_MEM; o_THM] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[GSYM ALL_MEM; o_THM] THEN ASM_SMT_TAC[]);;
 
 let LENGTH_real_fringe = prove
  (`!pt:(A,B,C)parsetree. LENGTH (real_fringe pt) = LENGTH (ptree_fringe pt)`,
@@ -418,7 +418,7 @@ let valid_lptree_thm = prove
       !pt. MEM pt children ==> valid_lptree G pt)`,
   REWRITE_TAC[valid_lptree_def; valid_locs_def; valid_ptree_def;
               IN_SET_OF_LIST] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Languages and derivations.                                                *)
@@ -460,7 +460,7 @@ let derive_paste_horizontally = prove
   REPEAT STRIP_TAC THEN MATCH_MP_TAC RTC_TRANS THEN
   EXISTS_TAC `APPEND (sf12:((A,B)symbol)list) sf21` THEN
   CONJ_TAC THEN MATCH_MP_TAC RTC_INC THEN
-  ASM_MESON_TAC[derive_common_prefix; derive_common_suffix]);;
+  ASM_SMT_TAC[derive_common_prefix; derive_common_suffix]);;
 
 let derive_1NT = prove
  (`!(G:(A,B)grammar) s l.
@@ -484,7 +484,7 @@ let derives_common_prefix = prove
   SPEC_TAC(`sf2:((A,B)symbol)list`,`sf2:((A,B)symbol)list`) THEN
   SPEC_TAC(`sf1:((A,B)symbol)list`,`sf1:((A,B)symbol)list`) THEN
   MATCH_MP_TAC RTC_INDUCT THEN
-  MESON_TAC[RTC_INC; RTC_REFL; RTC_TRANS; derive_common_prefix]);;
+  SMT_TAC[RTC_INC; RTC_REFL; RTC_TRANS; derive_common_prefix]);;
 
 let derives_common_suffix = prove
  (`!(G:(A,B)grammar) sf1 sf2 s.
@@ -495,7 +495,7 @@ let derives_common_suffix = prove
   SPEC_TAC(`sf2:((A,B)symbol)list`,`sf2:((A,B)symbol)list`) THEN
   SPEC_TAC(`sf1:((A,B)symbol)list`,`sf1:((A,B)symbol)list`) THEN
   MATCH_MP_TAC RTC_INDUCT THEN
-  MESON_TAC[RTC_INC; RTC_REFL; RTC_TRANS; derive_common_suffix]);;
+  SMT_TAC[RTC_INC; RTC_REFL; RTC_TRANS; derive_common_suffix]);;
 
 let derives_paste_horizontally = prove
  (`!(G:(A,B)grammar) sf11 sf12 sf21 sf22.
@@ -514,7 +514,7 @@ let LPARSEAUX_derives_children = prove
   GEN_TAC THEN LIST_INDUCT_TAC THEN
   REWRITE_TAC[MAP; FLAT; RTC_REFL; MEM] THEN STRIP_TAC THEN
   ONCE_REWRITE_TAC[LPARSEAUX_CONS_APPEND] THEN
-  MATCH_MP_TAC derives_paste_horizontally THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC derives_paste_horizontally THEN ASM_SMT_TAC[]);;
 
 let valid_ptree_derive = prove
  (`!(G:(A,B)grammar) (pt:(A,B,C)parsetree).
@@ -525,7 +525,7 @@ let valid_ptree_derive = prove
   REPEAT STRIP_TAC THEN MATCH_MP_TAC RTC_TRANS_R THEN
   EXISTS_TAC `MAP ptree_head (subs:((A,B,C)parsetree)list)` THEN
   ASM_REWRITE_TAC[derive_1NT] THEN MATCH_MP_TAC LPARSEAUX_derives_children THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* List lemmas of this theory (the list layer has them as FLAT_EQ_...).      *)
@@ -534,7 +534,7 @@ let valid_ptree_derive = prove
 let grammar_FLAT_EQ_NIL = prove
  (`!l:(A list)list. FLAT l = [] <=> !e. MEM e l ==> e = []`,
   LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[FLAT; MEM; APPEND_EQ_NIL] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let grammar_FLAT_EQ_SING = prove
  (`!(l:(A list)list) x.
@@ -602,7 +602,7 @@ let grammar_FLAT_EQ_APPEND = prove
 
 let LPARSEAUX_ONE_EQ = prove
  (`!y:1. y = one <=> T`,
-  MESON_TAC[one]);;
+  SMT_TAC[one]);;
 
 let fringe_element = prove
  (`!(pt:(A,B,1)parsetree) p x s.
@@ -620,7 +620,7 @@ let fringe_element = prove
     REWRITE_TAC[ptree_fringe_def; LPARSEAUX_SING_EQ_APPEND_SNOC;
                 parsetree_distinct; parsetree_inject; PAIR_EQ;
                 LPARSEAUX_ONE_EQ] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     ALL_TAC] THEN
   MAP_EVERY (fun t -> STRUCT_CASES_TAC (ISPEC t PAIR_SURJECTIVE))
     [`a0:(B+num)#1`] THEN
@@ -685,7 +685,7 @@ let LPARSEAUX_derive_fringe_Nd = prove
   REWRITE_TAC[MEM_APPEND; MEM] THEN
   DISCH_THEN(MP_TAC o SPEC `APPEND (APPEND ip rhs) is:((A,B)symbol)list`) THEN
   ANTS_TAC THENL
-   [CONJ_TAC THENL [ALL_TAC; ASM_MESON_TAC[]] THEN
+   [CONJ_TAC THENL [ALL_TAC; ASM_SMT_TAC[]] THEN
     ASM_REWRITE_TAC[derive_def] THEN
     MAP_EVERY EXISTS_TAC [`ip:((A,B)symbol)list`; `nt:B+num`;
                           `rhs:((A,B)symbol)list`; `is:((A,B)symbol)list`] THEN
@@ -734,9 +734,9 @@ let ptrees_derive_extensible = prove
                     ==> ?pt':(A,B,1)parsetree.
                           valid_ptree G pt' /\ ptree_head pt' = ptree_head pt /\
                           ptree_fringe pt' = sf2`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC RTC_INDUCT_L THEN CONJ_TAC THENL
-   [MESON_TAC[]; ALL_TAC] THEN
+   [SMT_TAC[]; ALL_TAC] THEN
   MAP_EVERY X_GEN_TAC [`x:((A,B)symbol)list`; `y:((A,B)symbol)list`;
                        `z:((A,B)symbol)list`] THEN
   STRIP_TAC THEN X_GEN_TAC `pt:(A,B,1)parsetree` THEN STRIP_TAC THEN
@@ -790,9 +790,9 @@ let derives_leading_nonNT_E = prove
                        X = CONS (grammar_NT N) rest
                        ==> ?rest'. Y = CONS (grammar_NT N) rest' /\
                                    RTC (derive G) rest rest'`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC RTC_INDUCT_L THEN CONJ_TAC THENL
-   [MESON_TAC[RTC_REFL]; ALL_TAC] THEN
+   [SMT_TAC[RTC_REFL]; ALL_TAC] THEN
   MAP_EVERY X_GEN_TAC [`x:((A,B)symbol)list`; `y:((A,B)symbol)list`;
                        `z:((A,B)symbol)list`] THEN
   STRIP_TAC THEN MAP_EVERY X_GEN_TAC [`N:B+num`; `rest:((A,B)symbol)list`] THEN
@@ -810,7 +810,7 @@ let derives_leading_nonNT_E = prove
   REWRITE_TAC[LPARSEAUX_APPEND_EQ_CONS; NOT_CONS_NIL; CONS_11;
               symbol_inject] THEN
   STRIP_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   EXISTS_TAC `APPEND (APPEND l1'' rhs) s:((A,B)symbol)list` THEN
   ASM_REWRITE_TAC[APPEND] THEN MATCH_MP_TAC RTC_TRANS_L THEN
   EXISTS_TAC `r1:((A,B)symbol)list` THEN ASM_REWRITE_TAC[derive_def] THEN
@@ -824,7 +824,7 @@ let derives_leading_nonNT = prove
      ==> (RTC (derive G) (CONS (grammar_NT N) rest) Y <=>
           ?rest'. Y = CONS (grammar_NT N) rest' /\ RTC (derive G) rest rest')`,
   REPEAT STRIP_TAC THEN EQ_TAC THENL
-   [ASM_MESON_TAC[derives_leading_nonNT_E]; ALL_TAC] THEN
+   [ASM_SMT_TAC[derives_leading_nonNT_E]; ALL_TAC] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   ONCE_REWRITE_TAC[LPARSEAUX_CONS_APPEND] THEN
   MATCH_MP_TAC derives_paste_horizontally THEN ASM_REWRITE_TAC[RTC_REFL]);;
@@ -835,16 +835,16 @@ let derives_split_horizontally = prove
      ?sf1 sf2. sf = APPEND sf1 sf2 /\ RTC (derive G) p sf1 /\
                RTC (derive G) s sf2`,
   REPEAT GEN_TAC THEN EQ_TAC THENL
-   [ALL_TAC; MESON_TAC[derives_paste_horizontally]] THEN
+   [ALL_TAC; SMT_TAC[derives_paste_horizontally]] THEN
   SUBGOAL_THEN
    `!x y. RTC (derive (G:(A,B)grammar)) x y
           ==> !p s. x = APPEND p s
                     ==> ?sf1 sf2. y = APPEND sf1 sf2 /\
                                   RTC (derive G) p sf1 /\
                                   RTC (derive G) s sf2`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC RTC_INDUCT_L THEN CONJ_TAC THENL
-   [MESON_TAC[RTC_REFL]; ALL_TAC] THEN
+   [SMT_TAC[RTC_REFL]; ALL_TAC] THEN
   MAP_EVERY X_GEN_TAC [`x:((A,B)symbol)list`; `y:((A,B)symbol)list`;
                        `z:((A,B)symbol)list`] THEN
   STRIP_TAC THEN MAP_EVERY X_GEN_TAC [`p:((A,B)symbol)list`;

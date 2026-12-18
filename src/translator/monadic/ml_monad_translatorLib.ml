@@ -359,7 +359,7 @@ let mt_prove_raise_spec exn_ri_def exn_ri_tm (raise_fun_def, cons, stamp) =
     GEN_TAC THEN mt_length_cases_tac THEN
     REWRITE_TAC [ZIP; MAP; LIST_CONJ_def; HD; TL] THEN
     CONV_TAC (DEPTH_CONV GEN_BETA_CONV) THEN
-    REWRITE_TAC [exn_ri_def; injectivity "v"; CONS_11] THEN MESON_TAC[] in
+    REWRITE_TAC [exn_ri_def; injectivity "v"; CONS_11] THEN SMT_TAC[] in
   let exn_ri_lemma = prove (exn_ri_assum, tac) in
   let raise_spec = MP raise_spec exn_ri_lemma in
   (* the trivial assumptions *)
@@ -557,7 +557,7 @@ let mt_prove_handle_spec exn_ri_def exn_ri_tm (handle_fun_def0, cons, stamp) =
                           mk_imp (pc, list_mk_exists (e_params_vars @ v_vars,
                                                       mk_conj (e_eq, params_v_eq)))),
                         GEN_TAC THEN CASES_ON e_var THEN beta THEN REWRITE_TAC cthms THEN
-                        REPEAT STRIP_TAC THEN mt_length_subst_tac THEN MESON_TAC[]) in
+                        REPEAT STRIP_TAC THEN mt_length_subst_tac THEN SMT_TAC[]) in
   (* HOL4 rewrites with the equation evalm_assum2 = alt2; the assumption is *)
   (* an antecedent, so alt2 ==> evalm_assum2 is enough (and needs no MESON)  *)
   let imp2 = prove (mk_imp (alt2, evalm_assum2),
@@ -2009,7 +2009,7 @@ let mt_apply_ind thms ind = cake_with_legacy_kit (fun () ->
     DISCH_THEN (fun th -> MAP_EVERY ASSUME_TAC (CONJUNCTS th)) THEN
     MATCH_MP_TAC ind_thm THEN REPEAT STRIP_TAC THEN
     FIRST (map MATCH_MP_TAC ths) THEN REPEAT STRIP_TAC THEN
-    hide_hs (RFS [ADD1; TRUE_def; FALSE_def; UNCURRY_SIMP; ARITH_ss] THEN ASM_MESON_TAC []) in
+    hide_hs (RFS [ADD1; TRUE_def; FALSE_def; UNCURRY_SIMP; ARITH_ss] THEN ASM_SMT_TAC []) in
   let lemma =
     try prove (goal, tac0) with Failure _ ->
     try prove (goal, tac1) with Failure _ ->

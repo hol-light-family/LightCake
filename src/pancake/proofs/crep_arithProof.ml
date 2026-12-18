@@ -63,7 +63,7 @@ let dest_2exp_bound = prove
 let dest_2exp_bound' = prove
  (`!(n:B) (w:A word) m. dest_2exp 0 w = SOME m ==> m < dimindex(:A)`,
   REPEAT GEN_TAC THEN DISCH_THEN(MP_TAC o MATCH_MP PCREPAUX_dest_2exp_val) THEN
-  REWRITE_TAC[SUB_0] THEN MESON_TAC[]);;
+  REWRITE_TAC[SUB_0] THEN SMT_TAC[]);;
 
 let dest_const_thm = prove
  (`dest_const exp = SOME v ==> exp = crep_Const (v:A word)`,
@@ -94,7 +94,7 @@ let eval_mul_const = prove
     ALL_TAC] THEN
   SIMP[crep_eval_def; OPTION_MAP_DEF; word_sh_def; GE; NOT_LE] THEN
   CONJ_TAC THENL
-   [ASM_MESON_TAC[NOT_LE]; REWRITE_TAC[WORD_MUL_LSL] THEN CONV_TAC WORD_RULE]);;
+   [ASM_SMT_TAC[NOT_LE]; REWRITE_TAC[WORD_MUL_LSL] THEN CONV_TAC WORD_RULE]);;
 
 (* HOL4: [local] *)
 
@@ -106,7 +106,7 @@ let OPT_MMAP_EQ_SOME_MONO = prove
   SUBGOAL_THEN `OPT_MMAP (g:A->B option) xs = OPT_MMAP f xs`
     (fun th -> ASM_REWRITE_TAC[th]) THEN
   MATCH_MP_TAC OPT_MMAP_CONG THEN REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN
-  IMP_RES_TAC opt_mmap_mem_func THEN ASM_MESON_TAC[]);;
+  IMP_RES_TAC opt_mmap_mem_func THEN ASM_SMT_TAC[]);;
 
 (* the code of the state does not matter to crep_eval *)
 
@@ -116,7 +116,7 @@ let PCREPAUX_eval_code_upd = prove
   MATCH_MP_TAC crep_eval_ind THEN REPEAT STRIP_TAC THEN
   ONCE_REWRITE_TAC[crep_eval_def] THEN SIMP[crep_mem_load_def] THEN
   AP_THM_TAC THEN AP_THM_TAC THEN AP_TERM_TAC THEN MATCH_MP_TAC OPT_MMAP_CONG THEN
-  REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 let PCREPAUX_opt_mmap_simp_exp = prove
  (`!(s:(A,FFI)crep_state) es ws.
@@ -125,7 +125,7 @@ let PCREPAUX_opt_mmap_simp_exp = prove
      ==> OPT_MMAP (crep_eval s) (MAP simp_exp es) = SOME ws`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[OPT_MMAP_MAP_o] THEN
   FIRST_ASSUM(fun th -> MATCH_MP_TAC (GEN_ALL (MATCH_MP OPT_MMAP_EQ_SOME_MONO th))) THEN
-  REWRITE_TAC[o_THM] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[o_THM] THEN ASM_SMT_TAC[]);;
 
 (* a Crepop that evaluates multiplies two words *)
 
@@ -183,7 +183,7 @@ let PCREPAUX_simp_exp_some = prove
   and crepop_tac =
     REPEAT STRIP_TAC THEN
     FIRST_X_ASSUM(STRIP_ASSUME_TAC o MATCH_MP PCREPAUX_eval_crepop) THEN RVEQ_TAC THEN
-    MATCH_MP_TAC PCREPAUX_simp_crepop THEN ASM_MESON_TAC[MEM] in
+    MATCH_MP_TAC PCREPAUX_simp_crepop THEN ASM_SMT_TAC[MEM] in
   MATCH_MP_TAC crep_eval_ind THEN REPEAT CONJ_TAC THENL
    [gen_tac; gen_tac; gen_tac; gen_tac; gen_tac; gen_tac; gen_tac; crepop_tac;
     gen_tac; gen_tac; gen_tac; gen_tac]);;
@@ -199,7 +199,7 @@ let simp_exp_correct1 = prove
      crep_eval s exp`,
   REWRITE_TAC[PCREPAUX_eval_code_upd] THEN REPEAT STRIP_TAC THEN
   MP_TAC(ISPECL [`s:(A,FFI)crep_state`; `exp:(A)crep_exp`] PCREPAUX_simp_exp_some) THEN
-  QCASES_ON "crep_eval s exp" THEN ASM_MESON_TAC[]);;
+  QCASES_ON "crep_eval s exp" THEN ASM_SMT_TAC[]);;
 
 let simp_exp_correct = prove
  (`crep_eval (s:(A,FFI)crep_state) exp = SOME v ==>

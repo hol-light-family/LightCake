@@ -21,14 +21,14 @@ needs "hol4/llist.ml";;
 let LLISTAUX_isPREFIX_APPEND = prove
  (`!xs ys:A list. isPREFIX xs ys <=> ?zs. ys = APPEND xs zs`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[isPREFIX; APPEND] THENL
-   [MESON_TAC[]; ALL_TAC] THEN
+   [SMT_TAC[]; ALL_TAC] THEN
   GEN_TAC THEN STRUCT_CASES_TAC(ISPEC `ys:A list` list_CASES) THEN
-  ASM_REWRITE_TAC[list_CASE; NOT_CONS_NIL; CONS_11] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[list_CASE; NOT_CONS_NIL; CONS_11] THEN SMT_TAC[]);;
 
 let IS_PREFIX_FILTER = prove
  (`!l1 l2:A list. IS_PREFIX l1 l2 ==> IS_PREFIX (FILTER P l1) (FILTER P l2)`,
   REWRITE_TAC[IS_PREFIX_DEF; LLISTAUX_isPREFIX_APPEND] THEN
-  REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[FILTER_APPEND] THEN MESON_TAC[]);;
+  REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[FILTER_APPEND] THEN SMT_TAC[]);;
 
 let less_opt_def = new_recursive_definition option_RECURSION
   `(less_opt n NONE <=> T) /\ (less_opt n (SOME m) <=> n < m)`;;
@@ -43,7 +43,7 @@ let less_opt_LLENGTH_LNTH_SOME = prove
   MP_TAC(ISPEC `LLENGTH (l:A llist)` (cases "option")) THEN STRIP_TAC THEN
   ASM_REWRITE_TAC[less_opt_def; LLISTAUX_IS_SOME_NONE] THENL
    [FIRST_X_ASSUM(MP_TAC o REWRITE_RULE[LLISTAUX_LLENGTH_NONE_LNTH]) THEN
-    MESON_TAC[option_DISTINCT];
+    SMT_TAC[option_DISTINCT];
     FIRST_X_ASSUM(MP_TAC o REWRITE_RULE[LLISTAUX_LLENGTH_SOME_LNTH]) THEN
     DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN ARITH_TAC]);;
 
@@ -65,9 +65,9 @@ let lprefix_lub_LPREFIX_NTH = prove
   REWRITE_TAC[LPREFIX_NTH; less_opt_LLENGTH_LNTH_SOME] THEN
   REPEAT GEN_TAC THEN EQ_TAC THEN DISCH_TAC THEN X_GEN_TAC `n:num` THENL
    [MP_TAC(ISPEC `LNTH n (ll1:A llist)` (cases "option")) THEN STRIP_TAC THEN
-    ASM_REWRITE_TAC[IS_SOME_DEF] THEN ASM_MESON_TAC[];
+    ASM_REWRITE_TAC[IS_SOME_DEF] THEN ASM_SMT_TAC[];
     GEN_TAC THEN DISCH_TAC THEN FIRST_X_ASSUM(MP_TAC o SPEC `n:num`) THEN
-    ASM_REWRITE_TAC[IS_SOME_DEF] THEN ASM_MESON_TAC[]]);;
+    ASM_REWRITE_TAC[IS_SOME_DEF] THEN ASM_SMT_TAC[]]);;
 
 let lnth_some_length = prove
  (`!(ll:A llist) n x. LNTH n ll = SOME x ==> less_opt n (LLENGTH ll)`,
@@ -93,16 +93,16 @@ let llist_shorter_lnth = prove
   REPEAT(FIRST_X_ASSUM(MP_TAC o REWRITE_RULE[LLISTAUX_LLENGTH_NONE_LNTH;
                                              LLISTAUX_LLENGTH_SOME_LNTH])) THEN
   REPEAT DISCH_TAC THENL
-   [ASM_MESON_TAC[];
-    ASM_MESON_TAC[option_DISTINCT; LE_REFL];
-    ASM_MESON_TAC[];
+   [ASM_SMT_TAC[];
+    ASM_SMT_TAC[option_DISTINCT; LE_REFL];
+    ASM_SMT_TAC[];
     EQ_TAC THENL
      [REPEAT STRIP_TAC THEN
       MP_TAC(ISPEC `LNTH n (ll2:B llist)` (cases "option")) THEN
-      ASM_MESON_TAC[option_DISTINCT; LE_TRANS];
+      ASM_SMT_TAC[option_DISTINCT; LE_TRANS];
       DISCH_TAC THEN REWRITE_TAC[GSYM NOT_LT] THEN DISCH_TAC THEN
       MP_TAC(ISPEC `LNTH m2 (ll1:A llist)` (cases "option")) THEN
-      ASM_MESON_TAC[option_DISTINCT; NOT_LT; LE_REFL; LT_IMP_LE]]]);;
+      ASM_SMT_TAC[option_DISTINCT; NOT_LT; LE_REFL; LT_IMP_LE]]]);;
 
 let llist_shorter_fromList = prove
  (`!l1:A list l2:B list.
@@ -115,7 +115,7 @@ let lprefix_chain_def = new_definition
 
 let lprefix_chain_subset = prove
  (`lprefix_chain (ls:(A llist)->bool) /\ y SUBSET ls ==> lprefix_chain y`,
-  REWRITE_TAC[lprefix_chain_def; SUBSET] THEN MESON_TAC[]);;
+  REWRITE_TAC[lprefix_chain_def; SUBSET] THEN SMT_TAC[]);;
 
 let lprefix_chain_LNTHs_agree = prove
  (`lprefix_chain (ls:(A llist)->bool) /\
@@ -123,7 +123,7 @@ let lprefix_chain_LNTHs_agree = prove
    LNTH n l1 = SOME x1 /\ LNTH n l2 = SOME x2
    ==> x1 = x2`,
   REWRITE_TAC[lprefix_chain_def; LPREFIX_NTH] THEN
-  MESON_TAC[option_INJ]);;
+  SMT_TAC[option_INJ]);;
 
 let lprefix_chain_nth_def = new_definition
   `lprefix_chain_nth n (ls:(A llist)->bool) =
@@ -136,7 +136,7 @@ let LLISTAUX_chain_nth_NONE = prove
      lprefix_chain_nth n ls = NONE <=> !l. l IN ls ==> LNTH n l = NONE`,
   REWRITE_TAC[lprefix_chain_nth_def; some_DEF] THEN REPEAT GEN_TAC THEN
   COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT] THEN
-  POP_ASSUM MP_TAC THEN MESON_TAC[cases "option"; option_DISTINCT]);;
+  POP_ASSUM MP_TAC THEN SMT_TAC[cases "option"; option_DISTINCT]);;
 
 let LLISTAUX_chain_nth_SOME = prove
  (`!n (ls:(A llist)->bool) x.
@@ -155,9 +155,9 @@ let exists_lprefix_chain_nth = prove
   MP_TAC(ISPECL [`n:num`; `ls:(A llist)->bool`] LLISTAUX_chain_nth_NONE) THEN
   MP_TAC(ISPEC `lprefix_chain_nth n (ls:(A llist)->bool)` (cases "option")) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[option_INJ] THENL
-   [ASM_MESON_TAC[option_DISTINCT]; DISCH_TAC] THEN
+   [ASM_SMT_TAC[option_DISTINCT]; DISCH_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o MATCH_MP LLISTAUX_chain_nth_SOME) THEN
-  ASM_MESON_TAC[lprefix_chain_LNTHs_agree]);;
+  ASM_SMT_TAC[lprefix_chain_LNTHs_agree]);;
 
 let not_exists_lprefix_chain_nth = prove
  (`!ls:(A llist)->bool n.
@@ -169,7 +169,7 @@ let lprefix_chain_nth_none_mono = prove
  (`!m n ls:(A llist)->bool.
      lprefix_chain ls /\ m <= n /\ lprefix_chain_nth m ls = NONE ==>
      lprefix_chain_nth n ls = NONE`,
-  REWRITE_TAC[LLISTAUX_chain_nth_NONE] THEN MESON_TAC[LNTH_NONE_MONO]);;
+  REWRITE_TAC[LLISTAUX_chain_nth_NONE] THEN SMT_TAC[LNTH_NONE_MONO]);;
 
 let equiv_lprefix_chain_def = new_definition
   `equiv_lprefix_chain (ls1:(A llist)->bool) ls2 <=>
@@ -185,12 +185,12 @@ let equiv_lprefix_chain_thm = prove
                  ?ll1. ll1 IN ls1 /\ LNTH n ll1 = SOME x))`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[equiv_lprefix_chain_def] THEN EQ_TAC THENL
    [REPEAT STRIP_TAC THEN MATCH_MP_TAC LLISTAUX_chain_nth_SOME THEN
-    ASM_MESON_TAC[exists_lprefix_chain_nth];
+    ASM_SMT_TAC[exists_lprefix_chain_nth];
     STRIP_TAC THEN X_GEN_TAC `n:num` THEN
     MP_TAC(ISPEC `lprefix_chain_nth n (ls1:(A llist)->bool)` (cases "option")) THEN
     MP_TAC(ISPEC `lprefix_chain_nth n (ls2:(A llist)->bool)` (cases "option")) THEN
     REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[option_DISTINCT; option_INJ] THEN
-    ASM_MESON_TAC[LLISTAUX_chain_nth_SOME; exists_lprefix_chain_nth;
+    ASM_SMT_TAC[LLISTAUX_chain_nth_SOME; exists_lprefix_chain_nth;
                   option_DISTINCT; option_INJ]]);;
 
 let LLISTAUX_shorter_last = prove
@@ -202,12 +202,12 @@ let LLISTAUX_shorter_last = prove
   EQ_TAC THENL
    [DISCH_THEN MATCH_MP_TAC THEN
     MP_TAC(ISPEC `LNTH k (ll2:A llist)` (cases "option")) THEN
-    ASM_MESON_TAC[ARITH_RULE `~(SUC k <= k)`];
+    ASM_SMT_TAC[ARITH_RULE `~(SUC k <= k)`];
     STRIP_TAC THEN MAP_EVERY X_GEN_TAC [`n:num`; `x:A`] THEN DISCH_TAC THEN
     MATCH_MP_TAC lnth_some_down_closed THEN
     MAP_EVERY EXISTS_TAC [`y:B`; `k:num`] THEN ASM_REWRITE_TAC[] THEN
     SUBGOAL_THEN `~(SUC k <= n)` MP_TAC THENL
-     [ASM_MESON_TAC[option_DISTINCT]; ARITH_TAC]]);;
+     [ASM_SMT_TAC[option_DISTINCT]; ARITH_TAC]]);;
 
 let LLISTAUX_chain_agree = prove
  (`!ls l1 l2 n (x1:A) x2.
@@ -244,7 +244,7 @@ let equiv_lprefix_chain_thm2 = prove
     FIRST_ASSUM(fun th -> REWRITE_TAC[MATCH_MP LLISTAUX_shorter_last th]) THEN
     FIRST_ASSUM(X_CHOOSE_TAC `a:A` o MATCH_MP LLISTAUX_LLENGTH_SUC_LNTH) THEN
     FIRST_X_ASSUM(MP_TAC o SPECL [`ll2:A llist`; `m - 1`; `a:A`]) THEN
-    ASM_REWRITE_TAC[] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[] THEN SMT_TAC[];
     MAP_EVERY X_GEN_TAC [`ll2:A llist`; `n:num`; `x:A`] THEN STRIP_TAC THEN
     FIRST_X_ASSUM(MP_TAC o SPEC `ll2:A llist`) THEN
     ANTS_TAC THENL
@@ -273,7 +273,7 @@ let lprefix_lub_def = new_definition
 let lprefix_lub_is_chain = prove
  (`!ls (ll:A llist). lprefix_lub ls ll ==> lprefix_chain ls`,
   REWRITE_TAC[lprefix_lub_def; lprefix_chain_def] THEN
-  MESON_TAC[prefixes_lprefix_total]);;
+  SMT_TAC[prefixes_lprefix_total]);;
 
 let lprefix_lub_nth = prove
  (`!ls (lub:A llist).
@@ -286,21 +286,21 @@ let lprefix_lub_nth = prove
      [FIRST_X_ASSUM(X_CHOOSE_THEN `l:A llist` (X_CHOOSE_THEN `x:A`
         STRIP_ASSUME_TAC)) THEN
       SUBGOAL_THEN `lprefix_chain_nth n (ls:(A llist)->bool) = SOME x`
-        SUBST1_TAC THENL [ASM_MESON_TAC[exists_lprefix_chain_nth]; ALL_TAC] THEN
+        SUBST1_TAC THENL [ASM_SMT_TAC[exists_lprefix_chain_nth]; ALL_TAC] THEN
       REMOVE_THEN "up" (MP_TAC o SPEC `l:A llist`) THEN
       ASM_REWRITE_TAC[LPREFIX_NTH] THEN DISCH_THEN MATCH_MP_TAC THEN
       ASM_REWRITE_TAC[];
       ALL_TAC] THEN
     SUBGOAL_THEN `!l:A llist. l IN ls ==> LNTH n l = NONE` ASSUME_TAC THENL
-     [ASM_MESON_TAC[cases "option"]; ALL_TAC] THEN
+     [ASM_SMT_TAC[cases "option"]; ALL_TAC] THEN
     ASM_SIMP_TAC[not_exists_lprefix_chain_nth] THEN
     MP_TAC(ISPEC `LNTH n (lub:A llist)` (cases "option")) THEN
     DISCH_THEN(DISJ_CASES_THEN2 ACCEPT_TAC (X_CHOOSE_TAC `y:A`)) THEN
     SUBGOAL_THEN `?p:A list. LTAKE n lub = SOME p` STRIP_ASSUME_TAC THENL
-     [MATCH_MP_TAC(MESON[cases "option"]
+     [MATCH_MP_TAC(SMT[cases "option"]
         `~((x:(A list)option) = NONE) ==> ?y. x = SOME y`) THEN
       REWRITE_TAC[LLISTAUX_LTAKE_NONE] THEN
-      ASM_MESON_TAC[LNTH_NONE_MONO; LT_IMP_LE; option_DISTINCT];
+      ASM_SMT_TAC[LNTH_NONE_MONO; LT_IMP_LE; option_DISTINCT];
       ALL_TAC] THEN
     FIRST_ASSUM(ASSUME_TAC o SYM o MATCH_MP LTAKE_LENGTH) THEN
     REMOVE_THEN "least" (MP_TAC o SPEC `llist_fromList (p:A list)`) THEN
@@ -309,24 +309,24 @@ let lprefix_lub_nth = prove
       REWRITE_TAC[LPREFIX_NTH; LNTH_fromList] THEN
       MAP_EVERY X_GEN_TAC [`i:num`; `v:A`] THEN DISCH_TAC THEN
       SUBGOAL_THEN `i < n` ASSUME_TAC THENL
-       [ASM_MESON_TAC[LNTH_NONE_MONO; NOT_LT; option_DISTINCT]; ALL_TAC] THEN
+       [ASM_SMT_TAC[LNTH_NONE_MONO; NOT_LT; option_DISTINCT]; ALL_TAC] THEN
       ASM_REWRITE_TAC[] THEN
       SUBGOAL_THEN `LNTH i (lub:A llist) = SOME v` MP_TAC THENL
-       [ASM_MESON_TAC[LPREFIX_NTH]; ALL_TAC] THEN
-      ASM_MESON_TAC[LTAKE_LNTH_EL];
+       [ASM_SMT_TAC[LPREFIX_NTH]; ALL_TAC] THEN
+      ASM_SMT_TAC[LTAKE_LNTH_EL];
       ALL_TAC] THEN
     REWRITE_TAC[LPREFIX_NTH] THEN DISCH_THEN(MP_TAC o SPECL [`n:num`; `y:A`]) THEN
     ASM_REWRITE_TAC[LNTH_fromList; LT_REFL; option_DISTINCT];
     DISCH_THEN(LABEL_TAC "eq") THEN REWRITE_TAC[LPREFIX_NTH] THEN
     USE_THEN "eq" (fun th -> REWRITE_TAC[th]) THEN CONJ_TAC THENL
-     [ASM_MESON_TAC[exists_lprefix_chain_nth];
+     [ASM_SMT_TAC[exists_lprefix_chain_nth];
       REPEAT STRIP_TAC THEN
       FIRST_X_ASSUM(MP_TAC o MATCH_MP LLISTAUX_chain_nth_SOME) THEN
-      ASM_MESON_TAC[]]]);;
+      ASM_SMT_TAC[]]]);;
 
 let unique_lprefix_lub = prove
  (`!f (ll1:A llist) ll2. lprefix_lub f ll1 /\ lprefix_lub f ll2 ==> ll1 = ll2`,
-  REWRITE_TAC[lprefix_lub_def] THEN MESON_TAC[LPREFIX_ANTISYM]);;
+  REWRITE_TAC[lprefix_lub_def] THEN SMT_TAC[LPREFIX_ANTISYM]);;
 
 let build_lprefix_lub_f_def = new_definition
   `build_lprefix_lub_f (ls:(A llist)->bool) n =
@@ -365,7 +365,7 @@ let lprefix_lub_equiv_chain2 = prove
      (ll1 = ll2 <=> equiv_lprefix_chain ls1 ls2)`,
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `lprefix_chain (ls1:(A llist)->bool) /\ lprefix_chain (ls2:(A llist)->bool)`
-    STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[lprefix_lub_is_chain]; ALL_TAC] THEN
+    STRIP_ASSUME_TAC THENL [ASM_SMT_TAC[lprefix_lub_is_chain]; ALL_TAC] THEN
   MP_TAC(ISPECL [`ls1:(A llist)->bool`; `ll1:A llist`] lprefix_lub_nth) THEN
   MP_TAC(ISPECL [`ls2:(A llist)->bool`; `ll2:A llist`] lprefix_lub_nth) THEN
   ASM_REWRITE_TAC[equiv_lprefix_chain_def; LNTH_EQ] THEN
@@ -375,7 +375,7 @@ let lprefix_lub_new_chain = prove
  (`!ls1 ls2 (ll:A llist).
      lprefix_chain ls2 /\ equiv_lprefix_chain ls1 ls2 /\ lprefix_lub ls1 ll ==>
      lprefix_lub ls2 ll`,
-  MESON_TAC[lprefix_lub_equiv_chain; lprefix_lub_is_chain]);;
+  SMT_TAC[lprefix_lub_equiv_chain; lprefix_lub_is_chain]);;
 
 let prefix_chain_def = new_definition
   `prefix_chain (ls:(A list)->bool) <=>
@@ -389,12 +389,12 @@ let prefix_chain_lprefix_chain = prove
 let prefix_chain_FILTER = prove
  (`prefix_chain (ls:(A list)->bool) ==> prefix_chain (IMAGE (FILTER P) ls)`,
   REWRITE_TAC[prefix_chain_def; FORALL_IN_IMAGE_2] THEN
-  MESON_TAC[IS_PREFIX_FILTER; IS_PREFIX_DEF]);;
+  SMT_TAC[IS_PREFIX_FILTER; IS_PREFIX_DEF]);;
 
 let build_prefix_lub_intro = prove
  (`lprefix_chain (ls:(A llist)->bool) ==>
    (lprefix_lub ls lub <=> lub = build_lprefix_lub ls)`,
-  MESON_TAC[build_lprefix_lub_thm; unique_lprefix_lub]);;
+  SMT_TAC[build_lprefix_lub_thm; unique_lprefix_lub]);;
 
 let lprefix_rel_def = new_definition
   `lprefix_rel (s1:(A llist)->bool) s2 <=>
@@ -404,7 +404,7 @@ let lprefix_rel_lnth = prove
  (`lprefix_rel (ls1:(A llist)->bool) ls2 ==>
    (!ll1 n x. ll1 IN ls1 /\ LNTH n ll1 = SOME x ==>
               ?ll2. ll2 IN ls2 /\ LNTH n ll2 = SOME x)`,
-  REWRITE_TAC[lprefix_rel_def; LPREFIX_NTH] THEN MESON_TAC[]);;
+  REWRITE_TAC[lprefix_rel_def; LPREFIX_NTH] THEN SMT_TAC[]);;
 
 let IMP_equiv_lprefix_chain = prove
  (`lprefix_chain (ls1:(A llist)->bool) /\ lprefix_chain ls2 /\
@@ -436,7 +436,7 @@ let LAPPEND_fromList_LUB = prove
   STRIP_TAC THEN
   SUBGOAL_THEN
    `lprefix_chain (IMAGE (\x. LAPPEND (llist_fromList l) x) (X:(A llist)->bool))`
-   ASSUME_TAC THENL [ASM_MESON_TAC[lprefix_chain_LAPPEND]; ALL_TAC] THEN
+   ASSUME_TAC THENL [ASM_SMT_TAC[lprefix_chain_LAPPEND]; ALL_TAC] THEN
   FIRST_ASSUM(fun th -> REWRITE_TAC[GSYM(MATCH_MP build_prefix_lub_intro th)]) THEN
   MP_TAC(ISPEC `X:(A llist)->bool` build_lprefix_lub_thm) THEN
   ASM_REWRITE_TAC[lprefix_lub_def; FORALL_IN_IMAGE] THEN
@@ -446,7 +446,7 @@ let LAPPEND_fromList_LUB = prove
   FIRST_X_ASSUM(X_CHOOSE_TAC `x0:A llist` o REWRITE_RULE[GSYM MEMBER_NOT_EMPTY]) THEN
   SUBGOAL_THEN `?u:A llist. ub = LAPPEND (llist_fromList l) u` STRIP_ASSUME_TAC THENL
    [FIRST_X_ASSUM(MP_TAC o SPEC `x0:A llist`) THEN
-    ASM_REWRITE_TAC[LPREFIX_APPEND; LAPPEND_ASSOC] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[LPREFIX_APPEND; LAPPEND_ASSOC] THEN SMT_TAC[];
     ALL_TAC] THEN
   FIRST_X_ASSUM SUBST_ALL_TAC THEN
   RULE_ASSUM_TAC(REWRITE_RULE[LPREFIX_LAPPEND_fromList]) THEN

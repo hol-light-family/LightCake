@@ -146,7 +146,7 @@ let LSORTAUX_LIST_CASES3 = prove
   REWRITE_TAC[NOT_CONS_NIL; CONS_11; GSYM CONJ_ASSOC; UNWIND_THM1;
               RIGHT_EXISTS_AND_THM; EXISTS_REFL] THEN
   REPEAT_TCL STRIP_THM_THEN SUBST1_TAC (ISPEC `t':A list` list_CASES) THEN
-  REWRITE_TAC[NOT_CONS_NIL; CONS_11] THEN MESON_TAC[]);;
+  REWRITE_TAC[NOT_CONS_NIL; CONS_11] THEN SMT_TAC[]);;
 
 let mergesortN_def =
   let th = prove
@@ -358,17 +358,17 @@ let mergesortN_perm = prove
 let mergesort_perm = prove
  (`!R (l:A list). PERM l (mergesort R l)`,
   REWRITE_TAC[mergesort_def] THEN
-  MESON_TAC[mergesortN_perm; TAKE_LENGTH_ID]);;
+  SMT_TAC[mergesortN_perm; TAKE_LENGTH_ID]);;
 
 let sort2_sorted = prove
  (`!R (x:A) y. total R ==> SORTED R (sort2 R x y)`,
   REWRITE_TAC[sort2_def; total_DEF] THEN REPEAT STRIP_TAC THEN
-  COND_CASES_TAC THEN ASM_REWRITE_TAC[SORTED_DEF] THEN ASM_MESON_TAC[]);;
+  COND_CASES_TAC THEN ASM_REWRITE_TAC[SORTED_DEF] THEN ASM_SMT_TAC[]);;
 
 let sort3_sorted = prove
  (`!R (x:A) y z. total R ==> SORTED R (sort3 R x y z)`,
   REWRITE_TAC[sort3_def; total_DEF] THEN REPEAT STRIP_TAC THEN
-  REPEAT COND_CASES_TAC THEN ASM_REWRITE_TAC[SORTED_DEF] THEN ASM_MESON_TAC[]);;
+  REPEAT COND_CASES_TAC THEN ASM_REWRITE_TAC[SORTED_DEF] THEN ASM_SMT_TAC[]);;
 
 let merge_sorted = prove
  (`!R (l1:A list) l2.
@@ -380,17 +380,17 @@ let merge_sorted = prove
   DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "ih2") (LABEL_TAC "ih1")) THEN STRIP_TAC THEN
   SUBGOAL_THEN `!z:A. MEM z (mergesort_merge R l1 (CONS y l2)) <=>
                       MEM z (APPEND l1 (CONS y l2))` ASSUME_TAC THENL
-   [MESON_TAC[merge_perm; PERM_MEM_EQ]; ALL_TAC] THEN
+   [SMT_TAC[merge_perm; PERM_MEM_EQ]; ALL_TAC] THEN
   SUBGOAL_THEN `!z:A. MEM z (mergesort_merge R (CONS x l1) l2) <=>
                       MEM z (APPEND (CONS x l1) l2)` ASSUME_TAC THENL
-   [MESON_TAC[merge_perm; PERM_MEM_EQ]; ALL_TAC] THEN
+   [SMT_TAC[merge_perm; PERM_MEM_EQ]; ALL_TAC] THEN
   SUBGOAL_THEN `SORTED R (l1:A list) /\ (!z. MEM z l1 ==> R x z) /\
                 SORTED R (l2:A list) /\ (!z. MEM z l2 ==> R y z)`
-    STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[SORTED_EQ]; ALL_TAC] THEN
+    STRIP_ASSUME_TAC THENL [ASM_SMT_TAC[SORTED_EQ]; ALL_TAC] THEN
   SUBGOAL_THEN `(!a b c:A. R a b /\ R b c ==> R a c) /\ (!a b:A. R a b \/ R b a)`
-    STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[transitive_DEF; total_DEF]; ALL_TAC] THEN
+    STRIP_ASSUME_TAC THENL [ASM_SMT_TAC[transitive_DEF; total_DEF]; ALL_TAC] THEN
   COND_CASES_TAC THEN ASM_SIMP_TAC[SORTED_EQ] THEN
-  REWRITE_TAC[MEM_APPEND; MEM] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[MEM_APPEND; MEM] THEN ASM_SMT_TAC[]);;
 
 let mergesortN_sorted = prove
  (`!R n (l:A list). total R /\ transitive R ==> SORTED R (mergesortN R n l)`,
@@ -403,11 +403,11 @@ let mergesortN_sorted = prove
 
 let mergesort_sorted = prove
  (`!R (l:A list). transitive R /\ total R ==> SORTED R (mergesort R l)`,
-  MESON_TAC[mergesort_def; mergesortN_sorted]);;
+  SMT_TAC[mergesort_def; mergesortN_sorted]);;
 
 let mergesort_mem = prove
  (`!R (L:A list) x. MEM x (mergesort R L) <=> MEM x L`,
-  MESON_TAC[mergesort_perm; PERM_MEM_EQ]);;
+  SMT_TAC[mergesort_perm; PERM_MEM_EQ]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Stability.                                                                *)
@@ -422,7 +422,7 @@ let stable_cong = prove
 
 let stable_trans = prove
  (`!R (l1:A list) l2 l3. stable R l1 l2 /\ stable R l2 l3 ==> stable R l1 l3`,
-  REWRITE_TAC[stable_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[stable_def] THEN SMT_TAC[]);;
 
 let LSORTAUX_stable_refl = prove
  (`!R (l:A list). stable R l l`,
@@ -433,7 +433,7 @@ let sort2_stable = prove
   REWRITE_TAC[stable_def; sort2_def] THEN REPEAT STRIP_TAC THEN
   COND_CASES_TAC THEN REWRITE_TAC[FILTER] THEN
   MAP_EVERY ASM_CASES_TAC [`(p:A->bool) x`; `(p:A->bool) y`] THEN
-  ASM_REWRITE_TAC[CONS_11] THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[CONS_11] THEN ASM_SMT_TAC[]);;
 
 let sort3_stable = prove
  (`!R (x:A) y z.
@@ -441,12 +441,12 @@ let sort3_stable = prove
   REWRITE_TAC[stable_def; sort3_def; total_DEF; transitive_DEF] THEN
   REPEAT STRIP_TAC THEN REPEAT COND_CASES_TAC THEN REWRITE_TAC[FILTER] THEN
   MAP_EVERY ASM_CASES_TAC [`(p:A->bool) x`; `(p:A->bool) y`; `(p:A->bool) z`] THEN
-  ASM_REWRITE_TAC[CONS_11] THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[CONS_11] THEN ASM_SMT_TAC[]);;
 
 let LSORTAUX_FILTER_NIL = prove
  (`!P (l:A list). (!z. MEM z l ==> ~P z) ==> FILTER P l = []`,
   GEN_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[FILTER; MEM] THEN
-  STRIP_TAC THEN COND_CASES_TAC THEN ASM_MESON_TAC[]);;
+  STRIP_TAC THEN COND_CASES_TAC THEN ASM_SMT_TAC[]);;
 
 let filter_merge = prove
  (`!P R (l1:A list) l2.
@@ -456,13 +456,13 @@ let filter_merge = prove
   REWRITE_TAC[mergesort_merge_def; APPEND; APPEND_NIL] THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `SORTED R (l1:A list) /\ (!z. MEM z l1 ==> R x z)`
-    STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[SORTED_EQ]; ALL_TAC] THEN
+    STRIP_ASSUME_TAC THENL [ASM_SMT_TAC[SORTED_EQ]; ALL_TAC] THEN
   COND_CASES_TAC THEN ASM_SIMP_TAC[FILTER; FILTER_APPEND] THEN
   ASM_CASES_TAC `(P:A->bool) y` THEN ASM_REWRITE_TAC[] THEN
-  ASM_CASES_TAC `(P:A->bool) x` THENL [ASM_MESON_TAC[]; ASM_REWRITE_TAC[]] THEN
+  ASM_CASES_TAC `(P:A->bool) x` THENL [ASM_SMT_TAC[]; ASM_REWRITE_TAC[]] THEN
   SUBGOAL_THEN `FILTER (P:A->bool) l1 = []` (fun th -> REWRITE_TAC[th; APPEND]) THEN
   MATCH_MP_TAC LSORTAUX_FILTER_NIL THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[transitive_DEF]) THEN ASM_MESON_TAC[]);;
+  RULE_ASSUM_TAC(REWRITE_RULE[transitive_DEF]) THEN ASM_SMT_TAC[]);;
 
 let merge_stable = prove
  (`!R (l1:A list) l2.
@@ -493,7 +493,7 @@ let mergesortN_stable = prove
 
 let mergesort_stable = prove
  (`!R (l:A list). transitive R /\ total R ==> stable R l (mergesort R l)`,
-  MESON_TAC[mergesortN_stable; mergesort_def; TAKE_LENGTH_ID]);;
+  SMT_TAC[mergesortN_stable; mergesort_def; TAKE_LENGTH_ID]);;
 
 (* ------------------------------------------------------------------------- *)
 (* The tail-recursive version.                                               *)
@@ -563,7 +563,7 @@ let LSORTAUX_merge_last_lem1 = prove
     ASM_SIMP_TAC[LSORTAUX_merge_sing_left] THEN REWRITE_TAC[mergesort_merge_def];
     STRIP_TAC THEN DISCH_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[APPEND]) THEN
     REWRITE_TAC[APPEND; mergesort_merge_def] THEN COND_CASES_TAC THEN
-    ASM_REWRITE_TAC[APPEND; CONS_11] THEN ASM_MESON_TAC[MEM]]);;
+    ASM_REWRITE_TAC[APPEND; CONS_11] THEN ASM_SMT_TAC[MEM]]);;
 
 let LSORTAUX_merge_last_lem2 = prove
  (`!y:A R (l1:A list) l2.
@@ -578,7 +578,7 @@ let LSORTAUX_merge_last_lem2 = prove
     REWRITE_TAC[APPEND; mergesort_merge_def; merge_empty];
     STRIP_TAC THEN DISCH_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[APPEND]) THEN
     REWRITE_TAC[APPEND; mergesort_merge_def] THEN COND_CASES_TAC THEN
-    ASM_REWRITE_TAC[APPEND; CONS_11] THEN ASM_MESON_TAC[MEM]]);;
+    ASM_REWRITE_TAC[APPEND; CONS_11] THEN ASM_SMT_TAC[MEM]]);;
 
 let merge_tail_correct2 = prove
  (`!neg R (l1:A list) l2 acc.
@@ -595,13 +595,13 @@ let merge_tail_correct2 = prove
   REWRITE_TAC[merge_tail_def; REVERSE] THEN STRIP_TAC THEN
   RULE_ASSUM_TAC(REWRITE_RULE[REVERSE]) THEN
   SUBGOAL_THEN `(!a b c:A. R a b /\ R b c ==> R a c)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[transitive_DEF]; ALL_TAC] THEN
+   [ASM_SMT_TAC[transitive_DEF]; ALL_TAC] THEN
   SUBGOAL_THEN `SORTED R (REVERSE (l1:A list)) /\ (!z. MEM z l1 ==> R z (x:A)) /\
                 SORTED R (REVERSE (l2:A list)) /\ (!z. MEM z l2 ==> R z (y:A))`
     STRIP_ASSUME_TAC THENL
    [MP_TAC(ISPECL [`R:A->A->bool`; `REVERSE (l1:A list)`; `[x:A]`] SORTED_APPEND) THEN
     MP_TAC(ISPECL [`R:A->A->bool`; `REVERSE (l2:A list)`; `[y:A]`] SORTED_APPEND) THEN
-    ASM_REWRITE_TAC[MEM; MEM_REVERSE] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[MEM; MEM_REVERSE] THEN SMT_TAC[];
     ALL_TAC] THEN
   COND_CASES_TAC THEN ASM_SIMP_TAC[] THENL
    [MP_TAC(ISPECL [`x:A`; `R:A->A->bool`; `REVERSE (l1:A list)`;
@@ -609,7 +609,7 @@ let merge_tail_correct2 = prove
     MP_TAC(ISPECL [`y:A`; `R:A->A->bool`; `APPEND (REVERSE l1) [x:A]`;
                    `REVERSE (l2:A list)`] LSORTAUX_merge_last_lem2)] THEN
   REWRITE_TAC[MEM_APPEND; MEM; MEM_REVERSE] THEN
-  (ANTS_TAC THENL [ASM_MESON_TAC[]; DISCH_THEN SUBST1_TAC]) THEN
+  (ANTS_TAC THENL [ASM_SMT_TAC[]; DISCH_THEN SUBST1_TAC]) THEN
   REWRITE_TAC[GSYM APPEND_ASSOC; APPEND]);;
 
 let mergesortN_correct = prove

@@ -19,7 +19,7 @@ type_invention_error := true;;
 
 let CSETAUX_SELECT_ELIM_THM = prove
  (`!P (Q:A->bool). (?x. P x) /\ (!x. P x ==> Q x) ==> Q ((@) P)`,
-  MESON_TAC[SELECT_AX]);;
+  SMT_TAC[SELECT_AX]);;
 
 let CSETAUX_SELECT_ELIM_TAC : tactic = fun (asl,w as gl) ->
   let t = find_term (fun t -> is_select t && subset (frees t) (frees w)) w in
@@ -107,22 +107,22 @@ let is_extensional = prove
 let is_separation_sub = prove
  (`is_set_theory (mem:U->U->bool) ==> is_separation mem (setSpec_sub mem)`,
   RW[setSpec_sub_def] THEN CSETAUX_SELECT_ELIM_TAC THEN FS[is_set_theory_def] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let is_power_power = prove
  (`is_set_theory (mem:U->U->bool) ==> is_power mem (power mem)`,
   RW[power_def] THEN CSETAUX_SELECT_ELIM_TAC THEN FS[is_set_theory_def] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let is_union_union = prove
  (`is_set_theory (mem:U->U->bool) ==> is_union mem (setSpec_union mem)`,
   RW[setSpec_union_def] THEN CSETAUX_SELECT_ELIM_TAC THEN FS[is_set_theory_def] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let is_upair_upair = prove
  (`is_set_theory (mem:U->U->bool) ==> is_upair mem (upair mem)`,
   RW[upair_def] THEN CSETAUX_SELECT_ELIM_TAC THEN FS[is_set_theory_def] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let mem_sub = prove
  (`is_set_theory (mem:U->U->bool) ==>
@@ -165,7 +165,7 @@ let mem_unit = prove
 
 let unit_inj = prove
  (`is_set_theory (mem:U->U->bool) ==> !x y. unit mem x = unit mem y <=> x = y`,
-  MESON_TAC[mem_unit]);;
+  SMT_TAC[mem_unit]);;
 
 let setSpec_one_def = cake_def
   `setSpec_one (mem:U->U->bool) = unit mem (setSpec_empty mem)`;;
@@ -194,7 +194,7 @@ let upair_inj = prove
   STRIP_TAC THEN IMP_RES_TAC is_extensional THEN REPEAT GEN_TAC THEN
   FIRST_X_ASSUM(fun th ->
     GEN_REWRITE_TAC LAND_CONV [REWRITE_RULE[extensional_def] th]) THEN
-  ASM_SIMP_TAC[mem_upair] THEN MESON_TAC[]);;
+  ASM_SIMP_TAC[mem_upair] THEN SMT_TAC[]);;
 
 let unit_eq_upair = prove
  (`is_set_theory (mem:U->U->bool) ==>
@@ -202,14 +202,14 @@ let unit_eq_upair = prove
   STRIP_TAC THEN IMP_RES_TAC is_extensional THEN REPEAT GEN_TAC THEN
   FIRST_X_ASSUM(fun th ->
     GEN_REWRITE_TAC LAND_CONV [REWRITE_RULE[extensional_def] th]) THEN
-  ASM_SIMP_TAC[mem_unit; mem_upair] THEN MESON_TAC[]);;
+  ASM_SIMP_TAC[mem_unit; mem_upair] THEN SMT_TAC[]);;
 
 let pair_inj = prove
  (`is_set_theory (mem:U->U->bool) ==>
    !a b c d. setSpec_pair mem a b = setSpec_pair mem c d <=> a = c /\ b = d`,
   STRIP_TAC THEN
   ASM_SIMP_TAC[setSpec_pair_def; upair_inj; unit_inj; unit_eq_upair] THEN
-  ASM_MESON_TAC[unit_eq_upair]);;
+  ASM_SMT_TAC[unit_eq_upair]);;
 
 let binary_union_def = cake_def
   `binary_union (mem:U->U->bool) x y = setSpec_union mem (upair mem x y)`;;
@@ -217,7 +217,7 @@ let binary_union_def = cake_def
 let mem_binary_union = prove
  (`is_set_theory (mem:U->U->bool) ==>
    !a x y. mem a (binary_union mem x y) <=> mem a x \/ mem a y`,
-  STRIP_TAC THEN FS[binary_union_def; mem_union; mem_upair] THEN MESON_TAC[]);;
+  STRIP_TAC THEN FS[binary_union_def; mem_union; mem_upair] THEN SMT_TAC[]);;
 
 let setSpec_product_def = cake_def
   `setSpec_product (mem:U->U->bool) x y =
@@ -230,8 +230,8 @@ let mem_product = prove
            ?b c. a = setSpec_pair mem b c /\ mem b x /\ mem c y`,
   STRIP_TAC THEN
   ASM_SIMP_TAC[setSpec_product_def; mem_sub; mem_power; mem_binary_union] THEN
-  REPEAT GEN_TAC THEN EQ_TAC THENL [MESON_TAC[]; STRIP_TAC] THEN
-  CONJ_TAC THENL [ALL_TAC; ASM_MESON_TAC[]] THEN
+  REPEAT GEN_TAC THEN EQ_TAC THENL [SMT_TAC[]; STRIP_TAC] THEN
+  CONJ_TAC THENL [ALL_TAC; ASM_SMT_TAC[]] THEN
   ASM_SIMP_TAC[setSpec_pair_def; mem_upair; mem_unit; FORALL_AND_THM;
                TAUT `(p \/ q ==> r) <=> (p ==> r) /\ (q ==> r)`;
                FORALL_UNWIND_THM2] THEN
@@ -243,7 +243,7 @@ let CSETAUX_mem_pair_product = prove
  (`is_set_theory (mem:U->U->bool) ==>
    !a b x y. mem (setSpec_pair mem a b) (setSpec_product mem x y) <=>
              mem a x /\ mem b y`,
-  STRIP_TAC THEN ASM_SIMP_TAC[mem_product; pair_inj] THEN MESON_TAC[]);;
+  STRIP_TAC THEN ASM_SIMP_TAC[mem_product; pair_inj] THEN SMT_TAC[]);;
 
 let relspace_def = cake_def
   `relspace (mem:U->U->bool) x y = power mem (setSpec_product mem x y)`;;
@@ -265,7 +265,7 @@ let setSpec_false_def = cake_def
 let true_neq_false = prove
  (`is_set_theory (mem:U->U->bool) ==> ~(setSpec_true mem = setSpec_false mem)`,
   REWRITE_TAC[setSpec_true_def; setSpec_false_def] THEN
-  MESON_TAC[mem_one; mem_empty]);;
+  SMT_TAC[mem_one; mem_empty]);;
 
 let mem_boolset = prove
  (`is_set_theory (mem:U->U->bool) ==>
@@ -283,7 +283,7 @@ let boolean_in_boolset = prove
 
 let boolean_eq_true = prove
  (`is_set_theory (mem:U->U->bool) ==> !b. boolean mem b = setSpec_true mem <=> b`,
-  STRIP_TAC THEN RW[boolean_def] THEN ASM_MESON_TAC[true_neq_false]);;
+  STRIP_TAC THEN RW[boolean_def] THEN ASM_SMT_TAC[true_neq_false]);;
 
 let setSpec_holds_def = cake_def
   `setSpec_holds (mem:U->U->bool) s x <=> setSpec_apply mem s x = setSpec_true mem`;;
@@ -297,12 +297,12 @@ let apply_abstract = prove
  (`is_set_theory (mem:U->U->bool) ==>
    !f x s t. mem x s /\ mem (f x) t ==> setSpec_apply mem (abstract mem s t f) x = f x`,
   STRIP_TAC THEN RW[setSpec_apply_def; abstract_def] THEN CSETAUX_SELECT_ELIM_TAC THEN
-  ASM_SIMP_TAC[mem_sub; mem_product; pair_inj] THEN ASM_MESON_TAC[]);;
+  ASM_SIMP_TAC[mem_sub; mem_product; pair_inj] THEN ASM_SMT_TAC[]);;
 
 let apply_abstract_matchable = prove
  (`!f x s t u. mem x s /\ mem (f x) t /\ is_set_theory (mem:U->U->bool) /\
                f x = u ==> setSpec_apply mem (abstract mem s t f) x = u`,
-  MESON_TAC[apply_abstract]);;
+  SMT_TAC[apply_abstract]);;
 
 let apply_in_rng = prove
  (`is_set_theory (mem:U->U->bool) ==>
@@ -311,7 +311,7 @@ let apply_in_rng = prove
   ASM_SIMP_TAC[setSpec_funspace_def; mem_sub; relspace_def; mem_power; setSpec_apply_def;
                mem_product; EXISTS_UNIQUE_THM] THEN
   REPEAT STRIP_TAC THEN CSETAUX_SELECT_ELIM_TAC THEN
-  FIRST_ASSUM(ASSUME_TAC o MATCH_MP pair_inj) THEN ASM_MESON_TAC[]);;
+  FIRST_ASSUM(ASSUME_TAC o MATCH_MP pair_inj) THEN ASM_SMT_TAC[]);;
 
 let abstract_in_funspace = prove
  (`is_set_theory (mem:U->U->bool) ==>
@@ -320,13 +320,13 @@ let abstract_in_funspace = prove
   STRIP_TAC THEN
   ASM_SIMP_TAC[setSpec_funspace_def; relspace_def; abstract_def; mem_power;
                mem_product; mem_sub] THEN
-  ASM_SIMP_TAC[EXISTS_UNIQUE_THM; pair_inj] THEN MESON_TAC[]);;
+  ASM_SIMP_TAC[EXISTS_UNIQUE_THM; pair_inj] THEN SMT_TAC[]);;
 
 let abstract_in_funspace_matchable = prove
  (`is_set_theory (mem:U->U->bool) ==>
    !f s t fs. (!x. mem x s ==> mem (f x) t) /\ fs = setSpec_funspace mem s t ==>
               mem (abstract mem s t f) fs`,
-  MESON_TAC[abstract_in_funspace]);;
+  SMT_TAC[abstract_in_funspace]);;
 
 let abstract_eq = prove
  (`is_set_theory (mem:U->U->bool) ==>
@@ -336,7 +336,7 @@ let abstract_eq = prove
   RW[] THEN IMP_RES_TAC is_extensional THEN
   FIRST_X_ASSUM(fun th -> GEN_REWRITE_TAC I [REWRITE_RULE[extensional_def] th]) THEN
   ASM_SIMP_TAC[abstract_def; mem_sub; mem_product] THEN
-  GEN_TAC THEN EQ_TAC THEN STRIP_TAC THEN GVS[pair_inj] THEN ASM_MESON_TAC[]);;
+  GEN_TAC THEN EQ_TAC THEN STRIP_TAC THEN GVS[pair_inj] THEN ASM_SMT_TAC[]);;
 
 let in_funspace_abstract = prove
  (`is_set_theory (mem:U->U->bool) ==>
@@ -346,23 +346,23 @@ let in_funspace_abstract = prove
   QEXISTS_TAC "\\x. @y. mem (setSpec_pair mem x y) z" THEN
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP CSETAUX_mem_pair_product) THEN
   QBY "!x y. mem (setSpec_pair mem x y) z ==> mem x s /\\ mem y t"
-    (ASM_MESON_TAC[]) THEN
+    (ASM_SMT_TAC[]) THEN
   QBY "!x. mem x s ==>
            mem (setSpec_pair mem x (@y. mem (setSpec_pair mem x y) z)) z"
     (REPEAT STRIP_TAC THEN CSETAUX_SELECT_ELIM_TAC THEN RFS[EXISTS_UNIQUE_THM]) THEN
   QBY "!x y. mem (setSpec_pair mem x y) z ==>
              y = @y. mem (setSpec_pair mem x y) z"
     (REPEAT STRIP_TAC THEN RES_TAC_SINGLE THEN RFS[EXISTS_UNIQUE_THM]) THEN
-  CONJ_TAC THENL [ALL_TAC; BETA_TAC THEN ASM_MESON_TAC[]] THEN
+  CONJ_TAC THENL [ALL_TAC; BETA_TAC THEN ASM_SMT_TAC[]] THEN
   IMP_RES_TAC is_extensional THEN
   FIRST_X_ASSUM(fun th -> GEN_REWRITE_TAC I [REWRITE_RULE[extensional_def] th]) THEN
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP mem_product) THEN
   ASM_SIMP_TAC[abstract_def; mem_sub] THEN GEN_TAC THEN EQ_TAC THENL
    [DISCH_TAC THEN
-    QBY "?b c. a = setSpec_pair mem b c /\\ mem b s /\\ mem c t" (ASM_MESON_TAC[]) THEN
+    QBY "?b c. a = setSpec_pair mem b c /\\ mem b s /\\ mem c t" (ASM_SMT_TAC[]) THEN
     FIRST_X_ASSUM SUBST_ALL_TAC THEN ASM_MESON_TAC[];
     STRIP_TAC THEN FIRST_X_ASSUM SUBST_ALL_TAC THEN
-    FIRST_ASSUM(ASSUME_TAC o MATCH_MP pair_inj) THEN ASM_MESON_TAC[]]);;
+    FIRST_ASSUM(ASSUME_TAC o MATCH_MP pair_inj) THEN ASM_SMT_TAC[]]);;
 
 let axiom_of_choice = UNDISCH(prove
  (`is_set_theory (mem:U->U->bool) ==>
@@ -373,12 +373,12 @@ let axiom_of_choice = UNDISCH(prove
   RW[] THEN
   QSUFF_TAC "setSpec_apply mem (abstract mem x (setSpec_union mem x) (\\a. @b. mem b a)) a =
              (@b. mem b a)" THENL
-   [DISCH_THEN SUBST1_TAC THEN CSETAUX_SELECT_ELIM_TAC THEN ASM_MESON_TAC[];
+   [DISCH_THEN SUBST1_TAC THEN CSETAUX_SELECT_ELIM_TAC THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   MATCH_MP_TAC apply_abstract_matchable THEN
   ASM_SIMP_TAC[mem_union] THEN
   EXISTS_TAC `a:U` THEN ASM_REWRITE_TAC[] THEN
-  CSETAUX_SELECT_ELIM_TAC THEN ASM_MESON_TAC[]));;
+  CSETAUX_SELECT_ELIM_TAC THEN ASM_SMT_TAC[]));;
 
 let is_choice_def = cake_def
   `is_choice (mem:U->U->bool) ch <=> !x. (?a. mem a x) ==> mem (ch x) x`;;
@@ -397,14 +397,14 @@ let is_model_is_set_theory = prove
 let indset_inhabited = prove
  (`is_infinite (mem:U->U->bool) indset ==> ?i. mem i indset`,
   RW[is_infinite_def] THEN IMP_RES_TAC INFINITE_NONEMPTY THEN
-  FS[GSYM MEMBER_NOT_EMPTY; IN_ELIM_THM] THEN ASM_MESON_TAC[]);;
+  FS[GSYM MEMBER_NOT_EMPTY; IN_ELIM_THM] THEN ASM_SMT_TAC[]);;
 
 let funspace_inhabited = prove
  (`is_set_theory (mem:U->U->bool) ==>
    !s t. (?x. mem x s) /\ (?x. mem x t) ==> ?f. mem f (setSpec_funspace mem s t)`,
   RW[] THEN QEXISTS_TAC "abstract mem s t (\\x. @x. mem x t)" THEN
   FIRST_ASSUM(MATCH_MP_TAC o MATCH_MP abstract_in_funspace) THEN
-  REPEAT STRIP_TAC THEN CSETAUX_SELECT_ELIM_TAC THEN ASM_MESON_TAC[]);;
+  REPEAT STRIP_TAC THEN CSETAUX_SELECT_ELIM_TAC THEN ASM_SMT_TAC[]);;
 
 let tuple0_def = cake_def
   `(tuple0 (mem:U->U->bool) [] = setSpec_empty mem) /\
@@ -415,7 +415,7 @@ let pair_not_empty = prove
    ~(setSpec_pair mem x y = setSpec_empty mem)`,
   STRIP_TAC THEN IMP_RES_TAC is_extensional THEN
   FIRST_X_ASSUM(fun th -> GEN_REWRITE_TAC RAND_CONV [REWRITE_RULE[extensional_def] th]) THEN
-  ASM_SIMP_TAC[mem_empty; setSpec_pair_def; mem_upair] THEN MESON_TAC[]);;
+  ASM_SIMP_TAC[mem_empty; setSpec_pair_def; mem_upair] THEN SMT_TAC[]);;
 
 let tuple_empty = prove
  (`is_set_theory (mem:U->U->bool) ==>
@@ -427,7 +427,7 @@ let tuple_inj = prove
  (`is_set_theory (mem:U->U->bool) ==>
    !l1 l2. tuple0 mem l1 = tuple0 mem l2 <=> l1 = l2`,
   STRIP_TAC THEN LIST_INDUCT_TAC THEN SIMP[tuple0_def] THENL
-   [ASM_MESON_TAC[tuple_empty]; ALL_TAC] THEN
+   [ASM_SMT_TAC[tuple_empty]; ALL_TAC] THEN
   LIST_INDUCT_TAC THEN ASM_SIMP_TAC[tuple0_def; pair_not_empty; NOT_CONS_NIL] THEN
   ASM_SIMP_TAC[pair_inj; CONS_11]);;
 

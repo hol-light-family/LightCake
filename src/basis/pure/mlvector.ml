@@ -123,7 +123,7 @@ let less_than_length_thm = prove
   CASES_ON `DROP n (xs:A list)` THENL
    [FIRST_X_ASSUM(MP_TAC o AP_TERM `LENGTH:A list->num`) THEN
     REWRITE_TAC[LENGTH_DROP; LENGTH] THEN ASM_ARITH_TAC;
-    REWRITE_TAC[HD; TL] THEN ASM_MESON_TAC[TAKE_DROP]]);;
+    REWRITE_TAC[HD; TL] THEN ASM_SMT_TAC[TAKE_DROP]]);;
 
 let mlvector_foldli_aux_def = cake_def
   `(mlvector_foldli_aux (f:num->A->B->B) e (vec:A vector) n 0 = e) /\
@@ -304,7 +304,7 @@ let exists_aux_thm = prove
     SUBGOAL_THEN `n < LENGTH (mlvector_toList (vec:A vector)) /\
                   (n + 1) + len = LENGTH (mlvector_toList vec)`
      STRIP_ASSUME_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
-    ASM_SIMP_TAC[DROP_EL_CONS; EX] THEN MESON_TAC[]]);;
+    ASM_SIMP_TAC[DROP_EL_CONS; EX] THEN SMT_TAC[]]);;
 
 (* HOL4: exists_thm *)
 
@@ -338,7 +338,7 @@ let all_aux_thm = prove
     SUBGOAL_THEN `n < LENGTH (mlvector_toList (vec:A vector)) /\
                   (n + 1) + len = LENGTH (mlvector_toList vec)`
      STRIP_ASSUME_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
-    ASM_SIMP_TAC[DROP_EL_CONS; ALL] THEN MESON_TAC[]]);;
+    ASM_SIMP_TAC[DROP_EL_CONS; ALL] THEN SMT_TAC[]]);;
 
 let all_thm = prove
  (`!(f:A->bool) (vec:A vector).

@@ -149,7 +149,7 @@ let read_string_thm = prove
    `!s' t l l' x1 x2. read_string s' t l = (x1,l',x2)
                       ==> LENGTH s' < LENGTH (s:string)
                       ==> LENGTH x2 <= LENGTH s' + LENGTH t`
-   MP_TAC THENL [ASM_MESON_TAC[]; POP_ASSUM(K ALL_TAC) THEN DISCH_TAC] THEN
+   MP_TAC THENL [ASM_SMT_TAC[]; POP_ASSUM(K ALL_TAC) THEN DISCH_TAC] THEN
   REPEAT GEN_TAC THEN ONCE_REWRITE_TAC[read_string_def] THEN
   CASES_ON `s:string` THEN REWRITE_TAC[NOT_CONS_NIL; HD; TL] THEN
   REPEAT TOP_CASE_TAC THEN
@@ -179,7 +179,7 @@ let skip_comment_thm = prove
    `!xs' d l l' str. skip_comment xs' d l = SOME (str,l')
                      ==> LENGTH xs' < LENGTH (xs:string)
                      ==> LENGTH str <= LENGTH xs'`
-   MP_TAC THENL [ASM_MESON_TAC[]; POP_ASSUM(K ALL_TAC) THEN DISCH_TAC] THEN
+   MP_TAC THENL [ASM_SMT_TAC[]; POP_ASSUM(K ALL_TAC) THEN DISCH_TAC] THEN
   REPEAT GEN_TAC THEN
   CASES_ON `xs:string` THEN REWRITE_TAC[skip_comment_def; option_DISTINCT] THEN
   CASES_ON `a1:string` THEN REWRITE_TAC[skip_comment_def; option_DISTINCT] THEN
@@ -351,7 +351,7 @@ let read_Ident_LESS = prove
      read_Ident xs l acc = (s,loc,rest)
      ==> if xs = [] then rest = [] else LENGTH rest < LENGTH xs`,
   MATCH_MP_TAC read_Ident_ind THEN CONJ_TAC THEN REPEAT GEN_TAC THENL
-   [REWRITE_TAC[read_Ident_def; PAIR_EQ] THEN MESON_TAC[]; ALL_TAC] THEN
+   [REWRITE_TAC[read_Ident_def; PAIR_EQ] THEN SMT_TAC[]; ALL_TAC] THEN
   DISCH_TAC THEN REPEAT GEN_TAC THEN ONCE_REWRITE_TAC[read_Ident_def] THEN
   REWRITE_TAC[NOT_CONS_NIL; LET_DEF; LET_END_DEF; read_Ident_ret_def] THEN
   REPEAT TOP_CASE_TAC THEN
@@ -475,7 +475,7 @@ let next_token_LESS = prove
  (`!s l l' rest input. next_token input l = SOME (s,l',rest)
                        ==> LENGTH rest < LENGTH input`,
   REPEAT GEN_TAC THEN REWRITE_TAC[next_token_def] THEN REPEAT TOP_CASE_TAC THEN
-  FS[] THEN STRIP_TAC THEN RVEQ_TAC THEN ASM_MESON_TAC[next_sym_LESS]);;
+  FS[] THEN STRIP_TAC THEN RVEQ_TAC THEN ASM_SMT_TAC[next_sym_LESS]);;
 
 (* top-level lexer specification *)
 

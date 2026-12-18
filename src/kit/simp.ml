@@ -946,16 +946,16 @@ let cake_arith_rewrites =
    ARITH_RULE `!x. x >= 0`; ARITH_RULE `!x. SUC x > 0`;
    ARITH_RULE `!x. (SUC x = 1 <=> x = 0) /\ (1 = SUC x <=> x = 0)`;
    ARITH_RULE `!x. (SUC x = 2 <=> x = 1) /\ (2 = SUC x <=> x = 1)`;
-   LENGTH_EQ_NIL; MESON[LENGTH_EQ_NIL] `!l:A list. 0 = LENGTH l <=> l = []`];;
+   LENGTH_EQ_NIL; SMT[LENGTH_EQ_NIL] `!l:A list. 0 = LENGTH l <=> l = []`];;
 
 let cake_basic_rewrites =
   [K_THM; I_THM; o_THM; FST; SND; PAIR; LET_DEF; LET_END_DEF;
    HD; TL; LENGTH; APPEND; APPEND_NIL; MAP; NULL; REVERSE; MEM;
    ALL; EX; NOT_CONS_NIL; CONS_11; option_INJ; option_DISTINCT;
    PAIR_EQ; COND_ID; EXISTS_REFL; UNWIND_THM1; UNWIND_THM2;
-   MESON[] `!a:A. ?x. a = x`;
-   MESON[] `!a:A P. (!x. x = a ==> P x) <=> P a`;
-   MESON[] `!a:A P. (!x. a = x ==> P x) <=> P a`] @
+   SMT[] `!a:A. ?x. a = x`;
+   SMT[] `!a:A P. (!x. x = a ==> P x) <=> P a`;
+   SMT[] `!a:A P. (!x. a = x ==> P x) <=> P a`] @
   cake_arith_rewrites;;
 
 (* ------------------------------------------------------------------------- *)
@@ -980,7 +980,7 @@ let kit_hol4_arith_rewrites =
     REPEAT STRIP_TAC THEN EQ_TAC THENL
      [DISCH_THEN(SUBST1_TAC o SYM) THEN ASM_SIMP_TAC[DIV_MULT; MOD_MULT];
       STRIP_TAC THEN FIRST_ASSUM(MP_TAC o SPEC `z:num` o MATCH_MP DIVISION) THEN
-      ASM_REWRITE_TAC[ADD_CLAUSES] THEN MESON_TAC[MULT_SYM]]) in
+      ASM_REWRITE_TAC[ADD_CLAUSES] THEN SMT_TAC[MULT_SYM]]) in
   [MULT_EQ_1; SUC_SUB1; SUB_EQ_0; SUB_SUC;
    ar `!n m. n - m <= n <=> T`;
    ar `!m n p. m - n > p <=> m > n + p`;
@@ -988,7 +988,7 @@ let kit_hol4_arith_rewrites =
    ar `!m n p. m - n >= p <=> m >= n + p \/ 0 >= p`;
    ar `!m n p. m - n <= p <=> m <= n + p`;
    prove(`!b1 b2 x. b1 EXP x = b2 EXP x <=> x = 0 \/ b1 = b2`,
-         REWRITE_TAC[EXP_MONO_EQ] THEN MESON_TAC[]);
+         REWRITE_TAC[EXP_MONO_EQ] THEN SMT_TAC[]);
    prove(`!b. 1 < b ==> !n m. b EXP n = b EXP m <=> n = m`,
          REPEAT STRIP_TAC THEN FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP ne0) THEN
          ASM_REWRITE_TAC[EQ_EXP]);
@@ -1007,7 +1007,7 @@ let kit_hol4_arith_rewrites =
          REWRITE_TAC[EQ_MULT_RCANCEL; EXP_EQ_0; NOT_SUC]);
    LE_MULT_LCANCEL;
    prove(`!m n p. m * n <= p * n <=> n = 0 \/ m <= p`,
-         REWRITE_TAC[LE_MULT_RCANCEL] THEN MESON_TAC[]);
+         REWRITE_TAC[LE_MULT_RCANCEL] THEN SMT_TAC[]);
    prove(`!m n p. m * n < m * p <=> 0 < m /\ n < p`,
          REWRITE_TAC[LT_MULT_LCANCEL] THEN ARITH_TAC);
    prove(`!m n p. m * n < p * n <=> 0 < n /\ m < p`,
@@ -1097,7 +1097,7 @@ let kit_hol4_pset_rewrites =
     REWRITE_TAC[FORALL_PAIR_THM; IN_CROSS; FST; SND])
   and in_bigunion = prove
    (`!(x:A) sos. x IN UNIONS sos <=> ?s. x IN s /\ s IN sos`,
-    REWRITE_TAC[IN_UNIONS] THEN MESON_TAC[])
+    REWRITE_TAC[IN_UNIONS] THEN SMT_TAC[])
   and in_biginter = prove
    (`!(x:A) B. x IN INTERS B <=> !P. P IN B ==> x IN P`,
     REWRITE_TAC[IN_INTERS])
@@ -1108,7 +1108,7 @@ let kit_hol4_pset_rewrites =
    (`!(s:A->bool) t u.
        (DISJOINT (s UNION t) u <=> DISJOINT s u /\ DISJOINT t u) /\
        (DISJOINT u (s UNION t) <=> DISJOINT s u /\ DISJOINT t u)`,
-    MESON_TAC[DISJOINT_UNION; DISJOINT_SYM]) in
+    SMT_TAC[DISJOINT_UNION; DISJOINT_SYM]) in
   let ins = [IN_INSERT; IN_UNION; IN_INTER; IN_DIFF; IN_DELETE; IN_SING; IN_IMAGE;
              in_cross; in_bigunion; in_biginter] in
   ins @
@@ -1226,7 +1226,7 @@ let kit_hol4_unwind_forall_conv : conv =
         Hashtbl.replace skel_cache goal th; th in
     INST (map (fun (a,p) -> (a,p)) !atoms) sth in
   let onepoint = map (fun t -> GEN_REWRITE_CONV I [t])
-    [MESON[] `(!x:A. x = a ==> q x) <=> q a`; MESON[] `(!x:A. a = x ==> q x) <=> q a`;
+    [SMT[] `(!x:A. x = a ==> q x) <=> q a`; SMT[] `(!x:A. a = x ==> q x) <=> q a`;
      prove(`(!x. x ==> q x) <=> q T`, REWRITE_TAC[FORALL_BOOL_THM]);
      prove(`(!x. ~x ==> q x) <=> q F`, REWRITE_TAC[FORALL_BOOL_THM])] in
   fun tm ->
@@ -2238,7 +2238,7 @@ let KIT_APPEND_11_LENGTH = prove
   EQ_TAC THENL
    [DISCH_THEN(MP_TAC o AP_TERM `LENGTH:A list->num`) THEN
     REWRITE_TAC[LENGTH_APPEND] THEN ASM_ARITH_TAC;
-    STRIP_TAC THEN ASM_MESON_TAC[]]);;
+    STRIP_TAC THEN ASM_SMT_TAC[]]);;
 
 let LIST_EQ_SIMP_CONV : conv =
   let is_append t = try fst(dest_const(fst(strip_comb t))) = "APPEND" &&

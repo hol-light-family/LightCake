@@ -85,7 +85,7 @@ let RuntimeProof_Runtime_exit_spec = prove
   QEXISTS_TAC "set_sep_emp" THEN SIMP[ARITH_ss; app_ffi_def] THEN
   SIMP[ARITH_ss; GSYM PULL_EXISTS] THEN
   CONJ_TAC THENL
-   [RFS[ARITH_ss; STAR_def; set_sep_emp_def; SPLIT_emp2] THEN ASM_MESON_TAC[];
+   [RFS[ARITH_ss; STAR_def; set_sep_emp_def; SPLIT_emp2] THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   QEXISTS_TAC "POSTf n. (\\c b. RUNTIME STAR
                  set_sep_cond (n = implode \"exit\" /\\ c = [] /\\ b = [iword i]) STAR

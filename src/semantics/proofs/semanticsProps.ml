@@ -44,7 +44,7 @@ let evaluate_prog_events_determ = prove
   DISJ_CASES_TAC(SPECL [`k:num`; `k':num`] LE_CASES) THEN
   FIRST_ASSUM(MP_TAC o SPECL [`st:(FFI)state`; `env:v sem_env`; `p:dec list`] o
     MATCH_MP evaluate_decs_ffi_mono_clock) THEN
-  REWRITE_TAC[io_events_mono_def] THEN MESON_TAC[IS_PREFIX_LENGTH_ANTI]);;
+  REWRITE_TAC[io_events_mono_def] THEN SMT_TAC[IS_PREFIX_LENGTH_ANTI]);;
 
 let evaluate_prog_io_events_chain = prove
  (`lprefix_chain
@@ -107,7 +107,7 @@ let semantics_prog_total = prove
     DISCH_THEN(X_CHOOSE_THEN `ffi:(FFI)ffi_state`
       (X_CHOOSE_THEN `r:(v sem_env,v)result` ASSUME_TAC)) THEN
     EXISTS_TAC `ffi:(FFI)ffi_state` THEN ASM_REWRITE_TAC[PAIR_EQ] THEN
-    ASM_MESON_TAC[SND];
+    ASM_SMT_TAC[SND];
     MATCH_MP_TAC build_lprefix_lub_thm THEN
     REWRITE_TAC[evaluate_prog_io_events_chain]]);;
 
@@ -193,7 +193,7 @@ let SEMPROPSAUX_Diverge_determ = prove
      ==> b = Diverge l`,
   REPEAT GEN_TAC THEN CASES_ON `b:behaviour` THENL
    [REWRITE_TAC[semantics_prog_def; injectivity "behaviour"] THEN
-    MESON_TAC[unique_lprefix_lub];
+    SMT_TAC[unique_lprefix_lub];
     DISCH_THEN(CONJUNCTS_THEN2 MP_TAC (MP_TAC o MATCH_MP SEMPROPSAUX_Terminate_thm)) THEN
     REWRITE_TAC[semantics_prog_def] THEN STRIP_TAC THEN
     DISCH_THEN(MP_TAC o SPEC `k:num` o CONJUNCT1) THEN
@@ -223,24 +223,24 @@ let semantics_prog_deterministic = prove
  (`!(s:(FFI)state) e p b b'.
      semantics_prog s e p b /\ semantics_prog s e p b' ==> b = b'`,
   REPEAT GEN_TAC THEN CASES_ON `b:behaviour` THEN CASES_ON `b':behaviour` THEN
-  ASM_MESON_TAC[SEMPROPSAUX_Fail_determ; SEMPROPSAUX_Diverge_determ;
+  ASM_SMT_TAC[SEMPROPSAUX_Fail_determ; SEMPROPSAUX_Diverge_determ;
                 SEMPROPSAUX_Terminate_determ]);;
 
 let semantics_prog_Terminate_not_Fail = prove
  (`semantics_prog (s:(FFI)state) e p (Terminate x y) ==>
    ~semantics_prog s e p Fail /\ semantics_prog s e p = {Terminate x y}`,
   REPEAT STRIP_TAC THENL
-   [ASM_MESON_TAC[semantics_prog_deterministic; distinctness "behaviour"];
+   [ASM_SMT_TAC[semantics_prog_deterministic; distinctness "behaviour"];
     REWRITE_TAC[EXTENSION; IN_SING] THEN REWRITE_TAC[IN] THEN
-    ASM_MESON_TAC[semantics_prog_deterministic]]);;
+    ASM_SMT_TAC[semantics_prog_deterministic]]);;
 
 let semantics_prog_Diverge_not_Fail = prove
  (`semantics_prog (s:(FFI)state) e p (Diverge y) ==>
    ~semantics_prog s e p Fail /\ semantics_prog s e p = {Diverge y}`,
   REPEAT STRIP_TAC THENL
-   [ASM_MESON_TAC[semantics_prog_deterministic; distinctness "behaviour"];
+   [ASM_SMT_TAC[semantics_prog_deterministic; distinctness "behaviour"];
     REWRITE_TAC[EXTENSION; IN_SING] THEN REWRITE_TAC[IN] THEN
-    ASM_MESON_TAC[semantics_prog_deterministic]]);;
+    ASM_SMT_TAC[semantics_prog_deterministic]]);;
 
 let state_invariant_def = cake_def
   `state_invariant (st:(FFI)semantics_state) <=>
@@ -275,7 +275,7 @@ let semantics_deterministic = prove
             `APPEND prelude (a:dec list)`] semantics_prog_total) THEN
   EXISTS_TAC `b:behaviour` THEN CONJ_TAC THENL
    [REWRITE_TAC[EXTENSION; IN_SING] THEN REWRITE_TAC[IN] THEN
-    ASM_MESON_TAC[semantics_prog_deterministic];
+    ASM_SMT_TAC[semantics_prog_deterministic];
     ALL_TAC] THEN
   MP_TAC(ISPECL [`semantics_state_sem_st (st:(FFI)semantics_state)`;
                  `semantics_state_sem_env (st:(FFI)semantics_state)`;
@@ -317,24 +317,24 @@ let implements'_def = cake_def
 let extend_with_resource_limit_not_fail = prove
  (`x IN extend_with_resource_limit y /\ ~(Fail IN y) ==> ~(x = Fail)`,
   REWRITE_TAC[extend_with_resource_limit_def; IN_UNION; IN_ELIM_THM] THEN
-  MESON_TAC[distinctness "behaviour"]);;
+  SMT_TAC[distinctness "behaviour"]);;
 
 let implements_intro = prove
  (`(b /\ ~(x = Fail) ==> y = x) ==> b ==> implements {y} {x}`,
   REWRITE_TAC[implements_def; extend_with_resource_limit_def; SING_SUBSET;
               IN_UNION; IN_SING] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let implements_trivial_intro = prove
  (`(y = x) ==> implements {y} {x}`,
   REWRITE_TAC[implements_def; extend_with_resource_limit_def; SING_SUBSET;
               IN_UNION; IN_SING] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let implements_intro_ext = prove
  (`(b /\ ~(x = Fail) ==> y IN extend_with_resource_limit {x}) ==>
    b ==> implements {y} {x}`,
-  REWRITE_TAC[implements_def; SING_SUBSET; IN_SING] THEN MESON_TAC[]);;
+  REWRITE_TAC[implements_def; SING_SUBSET; IN_SING] THEN SMT_TAC[]);;
 
 (* HOL4 [local] *)
 let isPREFIX_IMP_LPREFIX = prove
@@ -347,7 +347,7 @@ let isPREFIX_IMP_LPREFIX = prove
 let SEMPROPSAUX_extend_mono = prove
  (`!x y. x SUBSET y ==> extend_with_resource_limit x SUBSET extend_with_resource_limit y`,
   REWRITE_TAC[extend_with_resource_limit_def; SUBSET; IN_UNION; IN_ELIM_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let SEMPROPSAUX_extend_extend = prove
  (`!z. extend_with_resource_limit (extend_with_resource_limit z) SUBSET
@@ -364,8 +364,8 @@ let implements_trans = prove
  (`implements y z ==> implements x y ==> implements x z`,
   REWRITE_TAC[implements_def] THEN REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `~(Fail IN y)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[SUBSET; extend_with_resource_limit_not_fail]; ALL_TAC] THEN
-  ASM_MESON_TAC[SUBSET_TRANS; SEMPROPSAUX_extend_mono; SEMPROPSAUX_extend_extend]);;
+   [ASM_SMT_TAC[SUBSET; extend_with_resource_limit_not_fail]; ALL_TAC] THEN
+  ASM_SMT_TAC[SUBSET_TRANS; SEMPROPSAUX_extend_mono; SEMPROPSAUX_extend_extend]);;
 
 let implements'_F = prove
  (`implements' F = implements`,
@@ -376,24 +376,24 @@ let implements'_trans = prove
  (`!x y z b. implements' b y z /\ implements' b x y ==> implements' b x z`,
   REPEAT GEN_TAC THEN BOOL_CASES_TAC `b:bool` THEN REWRITE_TAC[implements'_F] THENL
    [REWRITE_TAC[implements'_def; extend_with_resource_limit'_def; SUBSET] THEN
-    MESON_TAC[];
-    MESON_TAC[implements_trans]]);;
+    SMT_TAC[];
+    SMT_TAC[implements_trans]]);;
 
 let implements'_strengthen = prove
  (`!b b' x y. (b' ==> b) /\ implements' b x y ==> implements' b' x y`,
   REPEAT GEN_TAC THEN BOOL_CASES_TAC `b:bool` THEN BOOL_CASES_TAC `b':bool` THEN
   REWRITE_TAC[implements'_def; extend_with_resource_limit'_def] THEN
-  REWRITE_TAC[extend_with_resource_limit_def; SUBSET; IN_UNION] THEN MESON_TAC[]);;
+  REWRITE_TAC[extend_with_resource_limit_def; SUBSET; IN_UNION] THEN SMT_TAC[]);;
 
 let implements'_IMP_implements = prove
  (`implements' b x y ==> implements x y`,
   BOOL_CASES_TAC `b:bool` THEN REWRITE_TAC[implements'_F] THEN
   REWRITE_TAC[implements'_def; implements_def; extend_with_resource_limit'_def;
               extend_with_resource_limit_def; SUBSET; IN_UNION] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let extend_with_resource_limit'_SUBSET = prove
  (`extend_with_resource_limit' b s SUBSET extend_with_resource_limit s`,
   BOOL_CASES_TAC `b:bool` THEN
   REWRITE_TAC[extend_with_resource_limit'_def; SUBSET_REFL] THEN
-  REWRITE_TAC[extend_with_resource_limit_def; SUBSET; IN_UNION] THEN MESON_TAC[]);;
+  REWRITE_TAC[extend_with_resource_limit_def; SUBSET; IN_UNION] THEN SMT_TAC[]);;

@@ -78,17 +78,17 @@ let distinct_lists_append = prove
 
 let distinct_lists_commutes = prove
  (`distinct_lists (xs:A list) ys = distinct_lists ys xs`,
-  EQ_TAC THEN RW[] THEN FS[distinct_lists_def; EVERY_MEM] THEN ASM_MESON_TAC[]);;
+  EQ_TAC THEN RW[] THEN FS[distinct_lists_def; EVERY_MEM] THEN ASM_SMT_TAC[]);;
 
 let distinct_lists_cons = prove
  (`distinct_lists (APPEND (ns:A list) xs) (APPEND ys zs) ==> distinct_lists xs zs`,
   RW[] THEN FS[ALL_DISTINCT_APPEND; distinct_lists_def; EVERY_MEM; MEM_APPEND] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let distinct_lists_simp_cons = prove
  (`distinct_lists (xs:A list) (CONS y ys) ==> distinct_lists xs ys`,
   RW[] THEN FS[ALL_DISTINCT_APPEND; distinct_lists_def; EVERY_MEM; MEM] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let distinct_lists_append_intro = prove
  (`distinct_lists (xs:A list) ys /\ distinct_lists xs zs
@@ -99,13 +99,13 @@ let distinct_lists_append_intro = prove
 let distinct_lists_append_right_elim = prove
  (`distinct_lists (xs:A list) (APPEND ys zs)
    ==> distinct_lists xs ys /\ distinct_lists xs zs`,
-  FS[distinct_lists_def; EVERY_MEM; MEM_APPEND] THEN MESON_TAC[]);;
+  FS[distinct_lists_def; EVERY_MEM; MEM_APPEND] THEN SMT_TAC[]);;
 
 let opt_mmap_flookup_update = prove
  (`OPT_MMAP (FLOOKUP (fm:(A,B)fmap)) xs = SOME ys /\ ~MEM x xs
    ==> OPT_MMAP (FLOOKUP (fm |+ (x,y))) xs = SOME ys`,
   RW[] THEN FS[opt_mmap_eq_some; MAP_EQ_EVERY2; LIST_REL_EL_EQN] THEN
-  RW[] THEN FS[FLOOKUP_UPDATE; list_MEM_EL] THEN ASM_MESON_TAC[]);;
+  RW[] THEN FS[FLOOKUP_UPDATE; list_MEM_EL] THEN ASM_SMT_TAC[]);;
 
 let opt_mmap_some_eq_zip_flookup = prove
  (`!xs (f:(A,B)fmap) ys.
@@ -126,7 +126,7 @@ let opt_mmap_disj_zip_flookup = prove
    [FS[FUPDATE_LIST_THM; ZIP]; ALL_TAC] THEN
   NAMED_CASES_ON "zs" ["";"h' t'"] THEN FS[] THEN FS[FUPDATE_LIST_THM; ZIP; HD; TL] THEN
   MATCH_MP_TAC IMP_OPT_MMAP_EQ THEN MATCH_MP_TAC MAP_CONG THEN FS[] THEN RW[] THEN
-  FS[FLOOKUP_UPDATE] THEN ASM_MESON_TAC[]);;
+  FS[FLOOKUP_UPDATE] THEN ASM_SMT_TAC[]);;
 
 let genlist_distinct_max = prove
  (`!n ys m. (!y. MEM y ys ==> y <= m)
@@ -184,7 +184,7 @@ let flookup_fupdate_zip_not_mem = prove
      ==> FLOOKUP (f |++ ZIP xs ys) n = FLOOKUP f n`,
   LIST_INDUCT_TAC THEN RW[FUPDATE_LIST_THM; ZIP] THEN
   NAMED_CASES_ON "ys" ["";"h' t'"] THEN FS[FUPDATE_LIST_THM; ZIP; HD; TL] THEN
-  ASM_MESON_TAC[FLOOKUP_UPDATE]);;
+  ASM_SMT_TAC[FLOOKUP_UPDATE]);;
 
 (* HOL4 quantifies an unused n (of a free type) and leaves zs free *)
 
@@ -194,7 +194,7 @@ let map_flookup_fupdate_zip_not_mem = prove
      ==> MAP (FLOOKUP (f |++ ZIP xs zs)) ys = MAP (FLOOKUP f) ys`,
   RW[] THEN FS[MAP_EQ_EVERY2] THEN MATCH_MP_TAC EVERY2_refl THEN RW[] THEN
   FS[distinct_lists_def; EVERY_MEM] THEN
-  MATCH_MP_TAC flookup_fupdate_zip_not_mem THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC flookup_fupdate_zip_not_mem THEN ASM_SMT_TAC[]);;
 
 let domsub_commutes_fupdate = prove
  (`!xs ys (fm:(A,B)fmap) x.
@@ -202,7 +202,7 @@ let domsub_commutes_fupdate = prove
      ==> (fm |++ ZIP xs ys) \\ x = (fm \\ x) |++ ZIP xs ys`,
   LIST_INDUCT_TAC THEN RW[] THENL [FS[FUPDATE_LIST_THM; ZIP]; ALL_TAC] THEN
   NAMED_CASES_ON "ys" ["";"h' t'"] THEN FS[] THEN FS[FUPDATE_LIST_THM; ZIP; HD; TL] THEN
-  ASM_MESON_TAC[DOMSUB_FUPDATE_NEQ]);;
+  ASM_SMT_TAC[DOMSUB_FUPDATE_NEQ]);;
 
 let map_the_some_cancel = prove
  (`!xs:A list. MAP (THE o SOME) xs = xs`,
@@ -213,7 +213,7 @@ let map_the_some_cancel = prove
 let FUPDATE_LIST_APPLY_NOT_MEM_ZIP = prove
  (`!l1 l2 (f:(A,B)fmap) k.
      LENGTH l1 = LENGTH l2 /\ ~MEM k l1 ==> FAPPLY (f |++ ZIP l1 l2) k = FAPPLY f k`,
-  MESON_TAC[FUPDATE_LIST_APPLY_NOT_MEM; MAP_ZIP]);;
+  SMT_TAC[FUPDATE_LIST_APPLY_NOT_MEM; MAP_ZIP]);;
 
 let fm_multi_update = prove
  (`!xs ys a b c d (fm:(A,B)fmap).
@@ -251,7 +251,7 @@ let zero_not_mem_genlist_offset = prove
 let all_distinct_take = prove
  (`!ns n. ALL_DISTINCT (ns:A list) /\ n <= LENGTH ns ==> ALL_DISTINCT (TAKE n ns)`,
   LIST_INDUCT_TAC THEN RW[] THEN FS[] THEN NAMED_CASES_ON "n" ["";"n'"] THEN
-  FS[TAKE; LE_SUC] THEN ASM_MESON_TAC[MEM_TAKE]);;
+  FS[TAKE; LE_SUC] THEN ASM_SMT_TAC[MEM_TAKE]);;
 
 let all_distinct_drop = prove
  (`!ns n. ALL_DISTINCT (ns:A list) /\ n <= LENGTH ns ==> ALL_DISTINCT (DROP n ns)`,
@@ -301,7 +301,7 @@ let fm_empty_zip_flookup = prove
    [MATCH_MP_TAC ALOOKUP_MEM THEN
     FIRST_X_ASSUM(MP_TAC o REWRITE_RULE[flookup_update_list_some]) THEN
     ASM_SIMP_TAC[alookup_distinct_reverse; MAP_ZIP; FLOOKUP_EMPTY; option_DISTINCT];
-    ASM_SIMP_TAC[list_MEM_EL; LENGTH_ZIP] THEN MESON_TAC[]]);;
+    ASM_SIMP_TAC[list_MEM_EL; LENGTH_ZIP] THEN SMT_TAC[]]);;
 
 (* HOL4: by induction on xs; here from update_eq_zip_flookup and EL_ZIP *)
 
@@ -314,12 +314,12 @@ let fm_empty_zip_flookup_el = prove
   MP_TAC(ISPECL [`xs:A list`; `FEMPTY:(A,B#C)fmap`; `ZIP (ys:B list) (zs:C list)`;
                  `n:num`] update_eq_zip_flookup) THEN
   ASM_SIMP_TAC[LENGTH_ZIP] THEN DISCH_THEN SUBST1_TAC THEN
-  AP_TERM_TAC THEN MATCH_MP_TAC EL_ZIP THEN ASM_MESON_TAC[]);;
+  AP_TERM_TAC THEN MATCH_MP_TAC EL_ZIP THEN ASM_SMT_TAC[]);;
 
 let all_distinct_flookup_all_distinct = prove
  (`pan_commonProps_no_overlap (fm:(A,B#(C)list)fmap) /\ FLOOKUP fm x = SOME (y,zs)
    ==> ALL_DISTINCT zs`,
-  RW[] THEN FS[pan_commonProps_no_overlap_def] THEN ASM_MESON_TAC[]);;
+  RW[] THEN FS[pan_commonProps_no_overlap_def] THEN ASM_SMT_TAC[]);;
 
 let no_overlap_flookup_distinct = prove
  (`pan_commonProps_no_overlap (fm:(A,B#(C)list)fmap) /\ ~(x = y) /\
@@ -328,7 +328,7 @@ let no_overlap_flookup_distinct = prove
   RW[] THEN MATCH_MP_TAC distinct_lists_append THEN
   FS[pan_commonProps_no_overlap_def; ALL_DISTINCT_APPEND; DISJOINT_ALT;
      IN_SET_OF_LIST] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let all_distinct_take_frop_disjoint = prove
  (`!ns n. ALL_DISTINCT (ns:A list) /\ n <= LENGTH ns
@@ -416,7 +416,7 @@ let subspt_same_insert_cancel = prove
                 (insert m one (insert n one (q:num_set)))`,
   RW[] THEN FS[subspt_lookup] THEN RW[] THEN FS[lookup_insert] THEN
   POP_ASSUM MP_TAC THEN ONCE_REWRITE_TAC[one] THEN REPEAT COND_CASES_TAC THEN
-  REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 let max_set_count_length = prove
  (`!n. MAX_SET (pred_set_count n) = n - 1`,
@@ -425,13 +425,13 @@ let max_set_count_length = prove
   FS[COUNT_SUC] THEN
   QBY "MAX_SET (n INSERT pred_set_count n) = MAX n (MAX_SET (pred_set_count n))"
     (QBY "FINITE (pred_set_count n)" (REWRITE_TAC[FINITE_COUNT]) THEN
-     ASM_MESON_TAC[MAX_SET_THM]) THEN
+     ASM_SMT_TAC[MAX_SET_THM]) THEN
   FS[MAX_DEF] THEN ARITH_TAC);;
 
 let MAX_LIST_i_genlist = prove
  (`!n. MAX_LIST (list_of_seq I n) = n - 1`,
   RW[] THEN FS[GSYM COUNT_LIST_GENLIST] THEN FS[GSYM max_set_MAX_LIST] THEN
-  FS[COUNT_LIST_COUNT] THEN MESON_TAC[max_set_count_length]);;
+  FS[COUNT_LIST_COUNT] THEN SMT_TAC[max_set_count_length]);;
 
 (* HOL4: by induction on xs; here by EL_MAP *)
 
@@ -455,7 +455,7 @@ let lookup_some_el = prove
  (`!xs n (x:A). lookup n (fromAList xs) = SOME x
                 ==> ?m. m < LENGTH xs /\ EL m xs = (n,x)`,
   RW[lookup_fromAList] THEN IMP_RES_TAC ALOOKUP_MEM THEN GVS[list_MEM_EL] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let max_foldr_lt = prove
  (`!xs x n m. MEM x xs /\ n <= x /\ 0 < m ==> x < ITLIST MAX xs n + m`,

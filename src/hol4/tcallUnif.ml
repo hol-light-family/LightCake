@@ -147,7 +147,7 @@ let tvwalk_correct = prove
   GEN_REWRITE_TAC RAND_CONV [tvwalk_thm] THEN
   CASES_ON `lookup nm (s:(A term_term)spt)` THEN REWRITE_TAC[option_CASE] THEN
   CASES_ON `a:A term_term` THEN REWRITE_TAC[term_term_CASE] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let twalk_def = cake_def
   `twalk (s:(A term_term)spt) t =
@@ -197,13 +197,13 @@ let vwalk_rangevars = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   ASM_CASES_TAC `(v:num) IN FDOM (s:(num,A term_term)fmap)` THENL
    [DISJ2_TAC THEN FIRST_X_ASSUM(SUBST_ALL_TAC o SYM) THEN
-    MATCH_MP_TAC IN_FRANGE_rangevars THEN ASM_MESON_TAC[vwalk_IN_FRANGE];
-    DISJ1_TAC THEN ASM_MESON_TAC[NOT_FDOM_vwalk]]);;
+    MATCH_MP_TAC IN_FRANGE_rangevars THEN ASM_SMT_TAC[vwalk_IN_FRANGE];
+    DISJ1_TAC THEN ASM_SMT_TAC[NOT_FDOM_vwalk]]);;
 
 let walk_rangevars = prove
  (`!(s:(num,A term_term)fmap) t u.
      wfs s /\ walk s t = u ==> term_vars u SUBSET rangevars s UNION term_vars t`,
-  MESON_TAC[LUNIFAUX_walk_rangevars]);;
+  SMT_TAC[LUNIFAUX_walk_rangevars]);;
 
 let substvars_FUPDATE = prove
  (`!(fm:(num,A term_term)fmap) v t.
@@ -211,7 +211,7 @@ let substvars_FUPDATE = prove
   REWRITE_TAC[substvars_def; EXTENSION; IN_UNION; LUNIFAUX_IN_rangevars;
               FDOM_FUPDATE; FDOM_DOMSUB; IN_INSERT; IN_DELETE; IN_SING;
               FAPPLY_FUPDATE_THM; DOMSUB_FAPPLY_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let tcallUnif_option_CASE_MAP = prove
  (`!(f:A->B) x (n:C) sf.
@@ -288,7 +288,7 @@ let WF_ocR = prove
   EXISTS_TAC `inv_image (mlt1 (walkstarR (sp2fm (s:(A term_term)spt))))
                         (SND:(A term_term)spt#(A term_term->num)->(A term_term->num))` THEN
   CONJ_TAC THENL
-   [REWRITE_TAC[FORALL_PAIR_THM; PAIR_REL_THM; inv_image_THM] THEN MESON_TAC[];
+   [REWRITE_TAC[FORALL_PAIR_THM; PAIR_REL_THM; inv_image_THM] THEN SMT_TAC[];
     MATCH_MP_TAC WF_inv_image THEN MATCH_MP_TAC WF_mlt1 THEN
     MATCH_MP_TAC walkstar_thWF THEN ASM_REWRITE_TAC[GSYM swfs_def]]);;
 
@@ -296,14 +296,14 @@ let RTC_ocR_preserves_subst = prove
  (`!(s0:(A term_term)spt) s1 s2 x y. RTC (ocR s0) (s1,x) (s2,y) ==> s1 = s2`,
   GEN_TAC THEN
   SUBGOAL_THEN `!p q. RTC (ocR (s0:(A term_term)spt)) p q ==> FST p = FST q`
-    (fun th -> MESON_TAC[th; FST]) THEN
+    (fun th -> SMT_TAC[th; FST]) THEN
   MATCH_MP_TAC RTC_INDUCT THEN
   REWRITE_TAC[FORALL_PAIR_THM; ocR_def; inv_image_THM; PAIR_REL_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let LUNIFAUX_mlt1_tail = prove
  (`!(R:A->A->bool) h t. mlt1 R (BAG_OF_LIST t) (BAG_OF_LIST (CONS h t))`,
-  REWRITE_TAC[BAG_OF_LIST_THM] THEN MESON_TAC[mlt1_BAG_INSERT; FINITE_BAG_OF_LIST]);;
+  REWRITE_TAC[BAG_OF_LIST_THM] THEN SMT_TAC[mlt1_BAG_INSERT; FINITE_BAG_OF_LIST]);;
 
 let LUNIFAUX_tocwl_EX = prove
  (`!(s:(A term_term)spt) v. swfs s /\ sptree_wf s ==>
@@ -321,7 +321,7 @@ let LUNIFAUX_tocwl_EX = prove
   GEN_REWRITE_TAC LAND_CONV [tocwl_thm] THEN
   CASES_ON `k:(A term_term)list` THEN REWRITE_TAC[list_CASE; EX] THEN
   SUBGOAL_THEN `twalk s (a0:A term_term) = swalk s a0` SUBST1_TAC THENL
-   [ASM_MESON_TAC[twalk_correct]; ALL_TAC] THEN
+   [ASM_SMT_TAC[twalk_correct]; ALL_TAC] THEN
   MP_TAC(SPECL [`s:(A term_term)spt`; `a0:A term_term`; `v:num`] soc_walking) THEN
   ASM_REWRITE_TAC[] THEN DISCH_THEN SUBST1_TAC THEN
   CASES_ON `swalk s (a0:A term_term)` THEN REWRITE_TAC[term_term_CASE] THENL
@@ -342,7 +342,7 @@ let LUNIFAUX_tocwl_EX = prove
         `BAG_OF_LIST (a1:(A term_term)list)`] THEN
       REWRITE_TAC[BAG_UNION_INSERT; BAG_UNION_EMPTY; BAG_IN_BAG_INSERT;
                   NOT_IN_EMPTY_BAG] THEN
-      ASM_MESON_TAC[walkstar_th1; walkstar_th2];
+      ASM_SMT_TAC[walkstar_th1; walkstar_th2];
       DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[EX; DISJ_ASSOC]];
     FIRST_X_ASSUM MATCH_MP_TAC THEN REWRITE_TAC[LUNIFAUX_mlt1_tail]]);;
 

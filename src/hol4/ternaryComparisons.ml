@@ -109,7 +109,7 @@ let compare_equal = prove
                   distinctness "ordering"] THEN
   MP_TAC(ISPEC `(cmp:A->A->ordering) h h'` ordering_nchotomy) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[ordering_case_def; distinctness "ordering"] THEN
-  ASM_MESON_TAC[distinctness "ordering"]);;
+  ASM_SMT_TAC[distinctness "ordering"]);;
 
 (* looks out of place *)
 

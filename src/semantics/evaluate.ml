@@ -83,13 +83,13 @@ let EVALAUX_do_log_Exp = prove
   REPEAT COND_CASES_TAC THEN
   REWRITE_TAC[option_INJ; option_DISTINCT; injectivity "exp_or_val";
               distinctness "exp_or_val"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let EVALAUX_do_if_SOME = prove
  (`!v (e1:exp) e2 e. do_if v e1 e2 = SOME e ==> e = e1 \/ e = e2`,
   REPEAT GEN_TAC THEN REWRITE_TAC[do_if_def] THEN
   REPEAT COND_CASES_TAC THEN REWRITE_TAC[option_INJ; option_DISTINCT] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let EVALAUX_is_num_fact tm =
   let t = if is_neg tm then dest_neg tm else tm in
@@ -516,7 +516,7 @@ let fix_clock_evaluate = prove
      fix_clock s1 (evaluate s1 env e) = evaluate s1 env e /\
      fix_clock s1 (evaluate_decs s1 env ds) = evaluate_decs s1 env ds`,
   REPEAT GEN_TAC THEN CONJ_TAC THEN MATCH_MP_TAC EVALAUX_fix_clock_id THEN
-  MESON_TAC[evaluate_clock; PAIR]);;
+  SMT_TAC[evaluate_clock; PAIR]);;
 
 let full_evaluate_def =
   REWRITE_RULE[fix_clock_evaluate; fix_clock_do_eval_res] EVALAUX_evaluate_fix_def;;

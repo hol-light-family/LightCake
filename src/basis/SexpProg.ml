@@ -84,7 +84,7 @@ let lex_aux_ind = prove
     REPEAT STRIP_TAC THEN
     REPEAT (FIRST_X_ASSUM (SUBST_ALL_TAC o check (fun th -> is_var (lhs (concl th)) &&
               not (is_var (rhs (concl th)))))) THEN
-    ASM_MESON_TAC[NOT_SUC; ARITH_RULE `1 <= SUC n`]]);;
+    ASM_SMT_TAC[NOT_SUC; ARITH_RULE `1 <= SUC n`]]);;
 
 let _ = update_precondition lex_aux_ind;;
 

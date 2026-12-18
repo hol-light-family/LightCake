@@ -14,22 +14,22 @@ type_invention_error := true;;
 (* HOL4 [local] *)
 let IMP_sptree_eq = prove
  (`!(x:A spt) y. sptree_wf x /\ sptree_wf y /\ (!a. lookup a x = lookup a y) ==> x = y`,
-  MESON_TAC[spt_eq_thm]);;
+  SMT_TAC[spt_eq_thm]);;
 
 (* HOL4 [local] mk_wf_inter; renamed: data_to_word_assignProof_p1 binds    *)
 (* mk_wf_inter to the converse equation                                    *)
 let data_spaceProof_mk_wf_inter = prove
  (`!(t1:A spt) (t2:B spt). sptree_inter t1 t2 = mk_wf (sptree_inter t1 t2)`,
-  MESON_TAC[wf_mk_id; wf_inter]);;
+  SMT_TAC[wf_mk_id; wf_inter]);;
 
 let data_spaceProof_get_vars_IMP_LENGTH = prove
  (`!xs (s:A spt) l. data_get_vars xs s = SOME l ==> LENGTH l = LENGTH xs`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[data_get_vars_def] THENL
-   [MESON_TAC[option_INJ; LENGTH]; ALL_TAC] THEN
+   [SMT_TAC[option_INJ; LENGTH]; ALL_TAC] THEN
   REPEAT GEN_TAC THEN
   REPEAT (TOP_CASE_TAC THEN REWRITE_TAC[option_DISTINCT; option_INJ]) THEN
   DISCH_THEN(SUBST1_TAC o SYM) THEN REWRITE_TAC[LENGTH; SUC_INJ] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let do_stack_with_space = prove
  (`!op vs (s:(C,FFI)data_state) z.
@@ -379,7 +379,7 @@ let DATAPAUX_SPACE_cut_inter = prove
     ASM_REWRITE_TAC[domain_lookup] THEN STRIP_TAC THEN
     MP_TAC(ISPECL [`data_state_locals (s:(C,FFI)data_state)`; `l:data_v spt`; `x:num`;
                    `v:data_v`] locals_ok_get_var) THEN
-    ASM_REWRITE_TAC[data_get_var_def] THEN MESON_TAC[domain_lookup]]);;
+    ASM_REWRITE_TAC[data_get_var_def] THEN SMT_TAC[domain_lookup]]);;
 
 let DATAPAUX_SPACE_add_space_locals = prove
  (`!(s:(C,FFI)data_state) k. data_state_locals (add_space s k) = data_state_locals s`,
@@ -401,7 +401,7 @@ let DATAPAUX_SPACE_ms_merge = prove
   MP_TAC(ISPEC `data_cut_env names2 (x1:data_v spt)` (cases "option")) THEN
   DISCH_THEN(DISJ_CASES_THEN2 ASSUME_TAC (X_CHOOSE_THEN `x2:data_v spt` ASSUME_TAC)) THEN
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THENL
-   [REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[]; ALL_TAC] THEN
+   [REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[]; ALL_TAC] THEN
   STRIP_TAC THEN
   MP_TAC(ISPECL [`s:(C,FFI)data_state`; `l:data_v spt`; `names1:num_set`; `names2:num_set`;
                  `x1:data_v spt`; `x2:data_v spt`] DATAPAUX_SPACE_cut_inter) THEN
@@ -450,7 +450,7 @@ let DATAPAUX_SPACE_SEQ_MS_INR = prove
   SUBGOAL_THEN `data_state_locals_fupd (combin_K x1)
                   (add_space (data_state_locals_fupd (combin_K x1) (s:(C,FFI)data_state)) k1) =
                 add_space (data_state_locals_fupd (combin_K x1) s) k1` SUBST1_TAC THENL
-   [MATCH_MP_TAC(MESON[data_with_same_locals]
+   [MATCH_MP_TAC(SMT[data_with_same_locals]
       `data_state_locals (u:(C,FFI)data_state) = x ==> data_state_locals_fupd (combin_K x) u = u`) THEN
     REWRITE_TAC[DATAPAUX_SPACE_add_space_locals; data_state_INFO.ri_accfupds; K_THM];
     ALL_TAC] THEN
@@ -479,7 +479,7 @@ let DATAPAUX_SPACE_cut_move = prove
     (fun th -> REWRITE_TAC[th; option_INJ; UNWIND_THM1]) THENL
    [UNDISCH_TAC `domain (names2:num_set) SUBSET domain (insert dest (x:data_v) l)` THEN
     REWRITE_TAC[SUBSET; domain_insert; domain_delete; IN_INSERT; IN_DELETE] THEN
-    REWRITE_TAC[domain_lookup] THEN ASM_MESON_TAC[];
+    REWRITE_TAC[domain_lookup] THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   FIRST_X_ASSUM(SUBST1_TAC o SYM) THEN
   REWRITE_TAC[lookup_mk_wf; lookup_inter_alt; domain_insert; IN_INSERT; locals_ok_def;
@@ -525,7 +525,7 @@ let DATAPAUX_SPACE_eval_frame = prove
 
 let DATAPAUX_SPACE_locals_ok_trans = prove
  (`!(a:A spt) b c. locals_ok a b /\ locals_ok b c ==> locals_ok a c`,
-  REWRITE_TAC[locals_ok_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[locals_ok_def] THEN SMT_TAC[]);;
 
 let DATAPAUX_SPACE_SEQ_MOVE_INR = prove
  (DATAPAUX_SPACE_SEQ_TM `data_Move dest src`
@@ -562,7 +562,7 @@ let DATAPAUX_SPACE_SEQ_MOVE_INR = prove
    MP_TAC(ISPEC `data_cut_env names2 (insert dest a (l:data_v spt))` (cases "option")) THEN
    DISCH_THEN(DISJ_CASES_THEN2 ASSUME_TAC (X_CHOOSE_THEN `x':data_v spt` ASSUME_TAC)) THEN
    ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THENL
-    [REWRITE_TAC[PAIR_EQ] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+    [REWRITE_TAC[PAIR_EQ] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
    REWRITE_TAC[data_state_INFO.ri_fupdfupds; K_o_THM] THEN DISCH_TAC THEN
    SUBGOAL_THEN `lookup src (l:data_v spt) = SOME a` ASSUME_TAC THENL
     [MP_TAC(ISPECL [`data_state_locals (s:(C,FFI)data_state)`; `l:data_v spt`; `src:num`;
@@ -627,7 +627,7 @@ let DATAPAUX_SPACE_SEQ_MOVE_INR = prove
             (data_state_safe_for_space_fupd (combin_K sf2)
                (data_state_peak_heap_length_fupd (combin_K pk2) s2)))) w3` THEN
    ASM_REWRITE_TAC DATAPAUX_SPACE_FUPD_RWS THEN
-   ASM_MESON_TAC[DATAPAUX_SPACE_locals_ok_trans]));;
+   ASM_SMT_TAC[DATAPAUX_SPACE_locals_ok_trans]));;
 
 let DATAPAUX_SPACE_do_app_frame = prove
  (`!op xs (s:(C,FFI)data_state) v s' l sp sm sf pk.
@@ -693,15 +693,15 @@ let DATAPAUX_SPACE_cut_assign = prove
     (fun th -> REWRITE_TAC[th; option_INJ; UNWIND_THM1]) THENL
    [REWRITE_TAC[SUBSET; domain_list_insert; domain_delete; IN_DELETE] THEN
     X_GEN_TAC `z:num` THEN STRIP_TAC THENL
-     [ASM_MESON_TAC[data_get_vars_IMP_domain];
+     [ASM_SMT_TAC[data_get_vars_IMP_domain];
       UNDISCH_TAC `domain (names2:num_set) SUBSET domain (insert dest (v:data_v) l)` THEN
-      REWRITE_TAC[SUBSET; domain_insert; IN_INSERT] THEN ASM_MESON_TAC[]];
+      REWRITE_TAC[SUBSET; domain_insert; IN_INSERT] THEN ASM_SMT_TAC[]];
     ALL_TAC] THEN
   CONJ_TAC THENL
    [UNDISCH_TAC `data_get_vars args (l:data_v spt) = SOME xs` THEN
-    MATCH_MP_TAC(MESON[] `(a:(data_v list)option) = b ==> a = c ==> b = c`) THEN CONV_TAC SYM_CONV THEN
+    MATCH_MP_TAC(SMT[] `(a:(data_v list)option) = b ==> a = c ==> b = c`) THEN CONV_TAC SYM_CONV THEN
     MATCH_MP_TAC EVERY_get_vars THEN REWRITE_TAC[GSYM ALL_MEM] THEN
-    REWRITE_TAC[lookup_mk_wf; lookup_inter_alt; domain_list_insert] THEN MESON_TAC[];
+    REWRITE_TAC[lookup_mk_wf; lookup_inter_alt; domain_list_insert] THEN SMT_TAC[];
     ALL_TAC] THEN
   FIRST_X_ASSUM(SUBST1_TAC o SYM) THEN
   REWRITE_TAC[lookup_mk_wf; lookup_inter_alt; domain_list_insert; locals_ok_def;
@@ -738,7 +738,7 @@ let DATAPAUX_SPACE_SEQ_ASSIGN_INR = prove
     [ALL_TAC;
      DATAPAUX_SPACE_RES_TAC THEN
      FIRST_ASSUM(DISJ_CASES_TAC o MATCH_MP data_do_app_err) THEN FS[] THEN
-     RULE_ASSUM_TAC(REWRITE_RULE[op_requires_names_def]) THEN ASM_MESON_TAC[]]) THEN
+     RULE_ASSUM_TAC(REWRITE_RULE[op_requires_names_def]) THEN ASM_SMT_TAC[]]) THEN
   (MP_TAC(ISPEC `vy:data_v#(C,FFI)data_state` PAIR_SURJECTIVE) THEN
    DISCH_THEN(X_CHOOSE_THEN `v:data_v` (X_CHOOSE_THEN `s':(C,FFI)data_state`
      SUBST_ALL_TAC)) THEN
@@ -768,7 +768,7 @@ let DATAPAUX_SPACE_SEQ_ASSIGN_INR = prove
    MP_TAC(ISPEC `data_cut_env names2 (insert dest v (l:data_v spt))` (cases "option")) THEN
    DISCH_THEN(DISJ_CASES_THEN2 ASSUME_TAC (X_CHOOSE_THEN `y:data_v spt` ASSUME_TAC)) THEN
    ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THENL
-    [REWRITE_TAC[PAIR_EQ] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+    [REWRITE_TAC[PAIR_EQ] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
    REWRITE_TAC[data_state_INFO.ri_fupdfupds; K_o_THM] THEN DISCH_TAC THEN
    SUBGOAL_THEN `data_get_vars args (l:data_v spt) = SOME xs` ASSUME_TAC THENL
     [MATCH_MP_TAC locals_ok_get_vars THEN
@@ -786,7 +786,7 @@ let DATAPAUX_SPACE_SEQ_ASSIGN_INR = prove
    CAKE_REWRITE_TAC[]) THEN
   (ABBREV_TAC `req = op_space_req op (LENGTH (args:num list))` THEN
    SUBGOAL_THEN `LENGTH (args:num list) = LENGTH (xs:data_v list)` ASSUME_TAC THENL
-    [ASM_MESON_TAC[data_spaceProof_get_vars_IMP_LENGTH]; ALL_TAC] THEN
+    [ASM_SMT_TAC[data_spaceProof_get_vars_IMP_LENGTH]; ALL_TAC] THEN
    ABBREV_TAC `T1 = add_space (data_state_locals_fupd (combin_K e1) (s:(C,FFI)data_state)) (req + k2)` THEN
    SUBGOAL_THEN
      `T1 = data_state_locals_fupd (combin_K e1)
@@ -809,9 +809,9 @@ let DATAPAUX_SPACE_SEQ_ASSIGN_INR = prove
     [REPEAT CONJ_TAC THENL
       [ASM_REWRITE_TAC[];
        UNDISCH_TAC `~op_requires_names op` THEN REWRITE_TAC[op_requires_names_def] THEN
-       MESON_TAC[];
+       SMT_TAC[];
        UNDISCH_TAC `~op_requires_names op` THEN REWRITE_TAC[op_requires_names_def] THEN
-       MESON_TAC[];
+       SMT_TAC[];
        EXPAND_TAC "req" THEN
        UNDISCH_TAC `LENGTH (args:num list) = LENGTH (xs:data_v list)` THEN
        DISCH_THEN SUBST1_TAC THEN ARITH_TAC];
@@ -877,7 +877,7 @@ let DATAPAUX_SPACE_SEQ_ASSIGN_INR = prove
             (data_state_safe_for_space_fupd (combin_K sf2)
                (data_state_peak_heap_length_fupd (combin_K pk2) s2)))) w3` THEN
    ASM_REWRITE_TAC DATAPAUX_SPACE_FUPD_RWS THEN
-   ASM_MESON_TAC[DATAPAUX_SPACE_locals_ok_trans]));;
+   ASM_SMT_TAC[DATAPAUX_SPACE_locals_ok_trans]));;
 
 let DATAPAUX_SPACE_SEQ_TERM w =
   find_term (fun t -> try fst(dest_const(rator t)) = "data_space_compile" &&
@@ -1101,7 +1101,7 @@ let data_spaceProof_compile_correct = prove
                  `res:((data_v list,data_v)result)option`; `s2:(C,FFI)data_state`;
                  `one`; `data_state_locals (s:(C,FFI)data_state)`]
                 data_spaceProof_evaluate_compile) THEN
-  ASM_REWRITE_TAC[locals_ok_refl; data_with_same_locals] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[locals_ok_refl; data_with_same_locals] THEN SMT_TAC[]);;
 
 let DATAPAUX_SPACE_labels_pMakeSpace = prove
  (`!c. (!y. space c = INL y ==> data_get_code_labels y = data_get_code_labels c) /\
@@ -1112,14 +1112,14 @@ let DATAPAUX_SPACE_labels_pMakeSpace = prove
   MP_TAC(ISPEC `space c` (cases "sum")) THEN
   DISCH_THEN(DISJ_CASES_THEN2 (X_CHOOSE_THEN `y:data_prog` SUBST1_TAC)
     (X_CHOOSE_THEN `kc:num#num_set#data_prog` SUBST1_TAC)) THEN
-  REWRITE_TAC[pMakeSpace_def] THENL [MESON_TAC[]; ALL_TAC] THEN
+  REWRITE_TAC[pMakeSpace_def] THENL [SMT_TAC[]; ALL_TAC] THEN
   MP_TAC(ISPEC `kc:num#num_set#data_prog` PAIR_SURJECTIVE) THEN
   DISCH_THEN(X_CHOOSE_THEN `k:num` (X_CHOOSE_THEN `kc2:num_set#data_prog` SUBST1_TAC)) THEN
   MP_TAC(ISPEC `kc2:num_set#data_prog` PAIR_SURJECTIVE) THEN
   DISCH_THEN(X_CHOOSE_THEN `n:num_set` (X_CHOOSE_THEN `y:data_prog` SUBST1_TAC)) THEN
   REWRITE_TAC[pMakeSpace_def; data_get_code_labels_def; UNION_EMPTY;
               distinctness "sum"; injectivity "sum"; PAIR_EQ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let DATAPAUX_SPACE_LABELS_SIMPLE_TAC : tactic =
   REPEAT STRIP_TAC THEN RVEQ_TAC THEN REWRITE_TAC[data_get_code_labels_def];;
@@ -1139,13 +1139,13 @@ let DATAPAUX_SPACE_LABELS_SEQ_TAC : tactic =
   DISCH_THEN(DISJ_CASES_THEN2 (X_CHOOSE_THEN `c4:data_prog` ASSUME_TAC)
     (X_CHOOSE_THEN `kc:num#num_set#data_prog` ASSUME_TAC)) THENL
    [SUBGOAL_THEN `data_get_code_labels c4 = data_get_code_labels c2` ASSUME_TAC THENL
-     [USE_THEN "ih2" (fun th -> ASM_MESON_TAC[th]); ALL_TAC];
+     [USE_THEN "ih2" (fun th -> ASM_SMT_TAC[th]); ALL_TAC];
     MP_TAC(ISPEC `kc:num#num_set#data_prog` PAIR_SURJECTIVE) THEN
     DISCH_THEN(X_CHOOSE_THEN `k2:num` (X_CHOOSE_THEN `kc2:num_set#data_prog` SUBST_ALL_TAC)) THEN
     MP_TAC(ISPEC `kc2:num_set#data_prog` PAIR_SURJECTIVE) THEN
     DISCH_THEN(X_CHOOSE_THEN `names2:num_set` (X_CHOOSE_THEN `c4:data_prog` SUBST_ALL_TAC)) THEN
     SUBGOAL_THEN `data_get_code_labels c4 = data_get_code_labels c2` ASSUME_TAC THENL
-     [USE_THEN "ih2" (fun th -> ASM_MESON_TAC[th]); ALL_TAC]] THEN
+     [USE_THEN "ih2" (fun th -> ASM_SMT_TAC[th]); ALL_TAC]] THEN
   REMOVE_THEN "ih1" (K ALL_TAC) THEN REMOVE_THEN "ih2" (K ALL_TAC) THEN
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
   CASES_ON `c1:data_prog` THEN CAKE_REWRITE_TAC[] THEN

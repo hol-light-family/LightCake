@@ -26,7 +26,7 @@ let fmap_ISO_DEF =
 
 let fmap_REP_ABS = prove
  (`!r:A->B option. FINITE {x | ~(r x = NONE)} ==> fmap_REP (fmap_ABS r) = r`,
-  MESON_TAC[fmap_ISO_DEF]);;
+  SMT_TAC[fmap_ISO_DEF]);;
 
 let fmap_REP_ABS_SUBSET = prove
  (`!(r:A->B option) s.
@@ -121,7 +121,7 @@ let FLOOKUP_UPDATE = prove
  (`!(fm:(A,B)fmap) k1 v k2.
      FLOOKUP (fm |+ (k1,v)) k2 = if k1 = k2 then SOME v else FLOOKUP fm k2`,
   REWRITE_TAC[FLOOKUP_REP; fmap_REP_FUPDATE] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let flookup_thm = prove
  (`!(f:(A,B)fmap) x v.
@@ -145,11 +145,11 @@ let NOT_EQ_FAPPLY = prove
 let FUPDATE_COMMUTES = prove
  (`!(f:(A,B)fmap) a b c d.
      ~(a = c) ==> (f |+ (a,b) |+ (c,d) = f |+ (c,d) |+ (a,b))`,
-  REWRITE_TAC[fmap_eq_flookup; FLOOKUP_UPDATE] THEN MESON_TAC[]);;
+  REWRITE_TAC[fmap_eq_flookup; FLOOKUP_UPDATE] THEN SMT_TAC[]);;
 
 let FUPDATE_EQ = prove
  (`!(f:(A,B)fmap) a b c. f |+ (a,b) |+ (a,c) = f |+ (a,c)`,
-  REWRITE_TAC[fmap_eq_flookup; FLOOKUP_UPDATE] THEN MESON_TAC[]);;
+  REWRITE_TAC[fmap_eq_flookup; FLOOKUP_UPDATE] THEN SMT_TAC[]);;
 
 let FDOM_FEMPTY = prove
  (`FDOM (FEMPTY:(A,B)fmap) = {}`,
@@ -171,7 +171,7 @@ let FAPPLY_FUPDATE_THM = prove
 let NOT_EQ_FEMPTY_FUPDATE = prove
  (`!(f:(A,B)fmap) a b. ~(FEMPTY = f |+ (a,b))`,
   REWRITE_TAC[fmap_eq_flookup; FLOOKUP_UPDATE; FLOOKUP_EMPTY] THEN
-  MESON_TAC[option_DISTINCT]);;
+  SMT_TAC[option_DISTINCT]);;
 
 let FDOM_EQ_FDOM_FUPDATE = prove
  (`!(f:(A,B)fmap) x. x IN FDOM f ==> !y. FDOM (f |+ (x,y)) = FDOM f`,
@@ -188,7 +188,7 @@ let FDOM_EQ_EMPTY = prove
 
 let FDOM_EQ_EMPTY_SYM = prove
  (`!f:(A,B)fmap. ({} = FDOM f) <=> (f = FEMPTY)`,
-  MESON_TAC[FDOM_EQ_EMPTY]);;
+  SMT_TAC[FDOM_EQ_EMPTY]);;
 
 let FDOM_F_FEMPTY1 = prove
  (`!f:(A,B)fmap. (!a. ~(a IN FDOM f)) <=> (f = FEMPTY)`,
@@ -221,9 +221,9 @@ let fmap_INDUCT = prove
        ==> !f:(A,B)fmap. P f`,
   GEN_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `!s. FINITE s ==> !f:(A,B)fmap. FDOM f = s ==> P f`
-   (fun th -> MESON_TAC[th; FDOM_FINITE]) THEN
+   (fun th -> SMT_TAC[th; FDOM_FINITE]) THEN
   MATCH_MP_TAC FINITE_INDUCT_STRONG THEN CONJ_TAC THENL
-   [ASM_MESON_TAC[FDOM_EQ_EMPTY]; ALL_TAC] THEN
+   [ASM_SMT_TAC[FDOM_EQ_EMPTY]; ALL_TAC] THEN
   MAP_EVERY X_GEN_TAC [`x:A`; `s:A->bool`] THEN STRIP_TAC THEN
   X_GEN_TAC `f:(A,B)fmap` THEN DISCH_TAC THEN
   X_CHOOSE_TAC `g:(A,B)fmap` (ISPECL [`f:(A,B)fmap`; `x:A`] fmap_DELETE_EXISTS) THEN
@@ -231,19 +231,19 @@ let fmap_INDUCT = prove
    [UNDISCH_TAC `FDOM (f:(A,B)fmap) = x INSERT s` THEN
     ASM_REWRITE_TAC[EXTENSION; FDOM_FLOOKUP; IN_INSERT] THEN
     DISCH_TAC THEN X_GEN_TAC `a:A` THEN
-    ASM_CASES_TAC `a:A = x` THEN ASM_MESON_TAC[];
+    ASM_CASES_TAC `a:A = x` THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `f:(A,B)fmap = g |+ (x, FAPPLY f x)` SUBST1_TAC THENL
    [REWRITE_TAC[fmap_eq_flookup; FLOOKUP_UPDATE] THEN X_GEN_TAC `a:A` THEN
     ASM_CASES_TAC `x:A = a` THEN ASM_REWRITE_TAC[] THEN
-    ASM_MESON_TAC[flookup_thm; IN_INSERT];
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[flookup_thm; IN_INSERT];
+    ASM_SMT_TAC[]]);;
 
 let fmap_SIMPLE_INDUCT = prove
  (`!P:(A,B)fmap->bool.
      P FEMPTY /\ (!f. P f ==> !x y. P (f |+ (x,y))) ==> !f. P f`,
   GEN_TAC THEN STRIP_TAC THEN MATCH_MP_TAC fmap_INDUCT THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Cardinality: the cardinality of the domain of the map.                   *)
@@ -275,7 +275,7 @@ let FM_PULL_APART = prove
   MAP_EVERY EXISTS_TAC [`g:(A,B)fmap`; `FAPPLY (fm:(A,B)fmap) k`] THEN
   ASM_REWRITE_TAC[fmap_eq_flookup; FLOOKUP_UPDATE; FDOM_FLOOKUP] THEN
   X_GEN_TAC `a:A` THEN ASM_CASES_TAC `k:A = a` THEN ASM_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[flookup_thm]);;
+  ASM_SMT_TAC[flookup_thm]);;
 
 let FCARD_SUC = prove
  (`!(f:(A,B)fmap) n.
@@ -284,7 +284,7 @@ let FCARD_SUC = prove
   REPEAT GEN_TAC THEN EQ_TAC THENL
    [DISCH_TAC THEN
     SUBGOAL_THEN `?x:A. x IN FDOM (f:(A,B)fmap)` STRIP_ASSUME_TAC THENL
-     [ASM_MESON_TAC[MEMBER_NOT_EMPTY; FCARD_0_FEMPTY; FDOM_EQ_EMPTY; NOT_SUC];
+     [ASM_SMT_TAC[MEMBER_NOT_EMPTY; FCARD_0_FEMPTY; FDOM_EQ_EMPTY; NOT_SUC];
       ALL_TAC] THEN
     FIRST_ASSUM(MP_TAC o MATCH_MP FM_PULL_APART) THEN
     REWRITE_TAC[LEFT_IMP_EXISTS_THM] THEN
@@ -314,7 +314,7 @@ let fmap_EQ_THM = prove
      (f = g)`,
   REPEAT GEN_TAC THEN EQ_TAC THEN SIMP_TAC[] THEN STRIP_TAC THEN
   REWRITE_TAC[fmap_eq_flookup; FLOOKUP_DEF] THEN X_GEN_TAC `x:A` THEN
-  ASM_CASES_TAC `x IN FDOM (g:(A,B)fmap)` THEN ASM_MESON_TAC[]);;
+  ASM_CASES_TAC `x IN FDOM (g:(A,B)fmap)` THEN ASM_SMT_TAC[]);;
 
 (* it is more useful still if the main equality is the other way round *)
 
@@ -345,32 +345,32 @@ let SUBMAP_REFL = prove
 let SUBMAP_ANTISYM = prove
  (`!(f:(A,B)fmap) g. (f SUBMAP g /\ g SUBMAP f) <=> (f = g)`,
   REPEAT GEN_TAC THEN EQ_TAC THENL
-   [REWRITE_TAC[SUBMAP_DEF; GSYM fmap_EQ_THM; EXTENSION] THEN MESON_TAC[];
+   [REWRITE_TAC[SUBMAP_DEF; GSYM fmap_EQ_THM; EXTENSION] THEN SMT_TAC[];
     DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[SUBMAP_REFL]]);;
 
 let SUBMAP_TRANS = prove
  (`!f g (h:(A,B)fmap). f SUBMAP g /\ g SUBMAP h ==> f SUBMAP h`,
-  REWRITE_TAC[SUBMAP_DEF] THEN MESON_TAC[]);;
+  REWRITE_TAC[SUBMAP_DEF] THEN SMT_TAC[]);;
 
 let SUBMAP_FUPDATE_EXTENDED = prove
  (`!(f:(A,B)fmap) k v. ~(k IN FDOM f) ==> f SUBMAP f |+ (k,v)`,
   REWRITE_TAC[SUBMAP_DEF; FDOM_FUPDATE; IN_INSERT; FAPPLY_FUPDATE_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let EQ_FDOM_SUBMAP = prove
  (`!(f:(A,B)fmap) g. (f = g) <=> f SUBMAP g /\ (FDOM f = FDOM g)`,
-  REWRITE_TAC[fmap_EXT; SUBMAP_DEF] THEN MESON_TAC[]);;
+  REWRITE_TAC[fmap_EXT; SUBMAP_DEF] THEN SMT_TAC[]);;
 
 let SUBMAP_FUPDATE_EQN = prove
  (`!(f:(A,B)fmap) x y.
      f SUBMAP f |+ (x,y) <=>
      ~(x IN FDOM f) \/ (FAPPLY f x = y) /\ x IN FDOM f`,
   REWRITE_TAC[SUBMAP_DEF; FDOM_FUPDATE; IN_INSERT; FAPPLY_FUPDATE_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let SUBMAP_FDOM_SUBSET = prove
  (`!f1 f2:(A,B)fmap. f1 SUBMAP f2 ==> FDOM f1 SUBSET FDOM f2`,
-  REWRITE_TAC[SUBMAP_DEF; SUBSET] THEN MESON_TAC[]);;
+  REWRITE_TAC[SUBMAP_DEF; SUBSET] THEN SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Maps given by their lookup function (used to introduce the constants      *)
@@ -410,7 +410,7 @@ let DRESTRICT_DEF = new_specification ["DRESTRICT"]
      `FLOOKUP (fmap_ABS (\x. if x IN r then FLOOKUP (f:(A,B)fmap) x else NONE)) =
       (\x. if x IN r then FLOOKUP f x else NONE)` ASSUME_TAC THENL
      [MATCH_MP_TAC FLOOKUP_fmap_ABS THEN EXISTS_TAC `FDOM (f:(A,B)fmap)` THEN
-      REWRITE_TAC[FDOM_FINITE; FDOM_FLOOKUP] THEN MESON_TAC[];
+      REWRITE_TAC[FDOM_FINITE; FDOM_FLOOKUP] THEN SMT_TAC[];
       ALL_TAC] THEN
     ASM_REWRITE_TAC[EXTENSION; FDOM_FLOOKUP; FAPPLY_FLOOKUP; IN_INTER;
                     FLOOKUP_EMPTY] THEN
@@ -422,7 +422,7 @@ let FLOOKUP_DRESTRICT = prove
  (`!(fm:(A,B)fmap) s k.
      FLOOKUP (DRESTRICT fm s) k = if k IN s then FLOOKUP fm k else NONE`,
   REPEAT GEN_TAC THEN REWRITE_TAC[FLOOKUP_DEF; DRESTRICT_DEF; IN_INTER] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let DRESTRICT_FEMPTY = prove
  (`!r. DRESTRICT (FEMPTY:(A,B)fmap) r = FEMPTY`,
@@ -434,19 +434,19 @@ let DRESTRICT_FUPDATE = prove
      if x IN r then DRESTRICT f r |+ (x,y) else DRESTRICT f r`,
   REPEAT GEN_TAC THEN COND_CASES_TAC THEN
   REWRITE_TAC[fmap_eq_flookup; FLOOKUP_DRESTRICT; FLOOKUP_UPDATE] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let DRESTRICT_EQ_FEMPTY = prove
  (`!(m:(A,B)fmap) s. DISJOINT s (FDOM m) <=> DRESTRICT m s = FEMPTY`,
   REWRITE_TAC[fmap_eq_flookup; FLOOKUP_DRESTRICT; FLOOKUP_EMPTY; DISJOINT;
               EXTENSION; IN_INTER; NOT_IN_EMPTY; FDOM_FLOOKUP] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let STRONG_DRESTRICT_FUPDATE = prove
  (`!(f:(A,B)fmap) r x y.
      x IN r ==> (DRESTRICT (f |+ (x,y)) r = DRESTRICT f (r DELETE x) |+ (x,y))`,
   REWRITE_TAC[fmap_eq_flookup; FLOOKUP_DRESTRICT; FLOOKUP_UPDATE; IN_DELETE] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let FDOM_DRESTRICT = prove
  (`!(f:(A,B)fmap) r (x:A). FDOM (DRESTRICT f r) = FDOM f INTER r`,
@@ -456,15 +456,15 @@ let NOT_FDOM_DRESTRICT = prove
  (`!(f:(A,B)fmap) x. ~(x IN FDOM f) ==> (DRESTRICT f (COMPL {x}) = f)`,
   REWRITE_TAC[fmap_eq_flookup; FLOOKUP_DRESTRICT; FMAPAUX_IN_COMPL; IN_SING;
               FDOM_FLOOKUP] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let DRESTRICT_SUBMAP = prove
  (`!(f:(A,B)fmap) r. (DRESTRICT f r) SUBMAP f`,
-  REWRITE_TAC[SUBMAP_DEF; DRESTRICT_DEF; IN_INTER] THEN MESON_TAC[]);;
+  REWRITE_TAC[SUBMAP_DEF; DRESTRICT_DEF; IN_INTER] THEN SMT_TAC[]);;
 
 let DRESTRICT_DRESTRICT = prove
  (`!(f:(A,B)fmap) P Q. DRESTRICT (DRESTRICT f P) Q = DRESTRICT f (P INTER Q)`,
-  REWRITE_TAC[fmap_eq_flookup; FLOOKUP_DRESTRICT; IN_INTER] THEN MESON_TAC[]);;
+  REWRITE_TAC[fmap_eq_flookup; FLOOKUP_DRESTRICT; IN_INTER] THEN SMT_TAC[]);;
 
 let DRESTRICT_IS_FEMPTY = prove
  (`!f:(A,B)fmap. DRESTRICT f {} = FEMPTY`,
@@ -474,7 +474,7 @@ let FUPDATE_DRESTRICT = prove
  (`!(f:(A,B)fmap) x y. f |+ (x,y) = DRESTRICT f (COMPL {x}) |+ (x,y)`,
   REWRITE_TAC[fmap_eq_flookup; FLOOKUP_DRESTRICT; FLOOKUP_UPDATE;
               FMAPAUX_IN_COMPL; IN_SING] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let STRONG_DRESTRICT_FUPDATE_THM = prove
  (`!(f:(A,B)fmap) r x y.
@@ -484,7 +484,7 @@ let STRONG_DRESTRICT_FUPDATE_THM = prove
   REPEAT GEN_TAC THEN COND_CASES_TAC THEN
   REWRITE_TAC[fmap_eq_flookup; FLOOKUP_DRESTRICT; FLOOKUP_UPDATE;
               FMAPAUX_IN_COMPL; IN_SING; IN_INTER] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let DRESTRICT_UNIV = prove
  (`!f:(A,B)fmap. DRESTRICT f UNIV = f`,
@@ -497,7 +497,7 @@ let SUBMAP_DRESTRICT = prove
 let SUBMAP_DRESTRICT_MONOTONE = prove
  (`!(f1:(A,B)fmap) f2 s1 s2.
      f1 SUBMAP f2 /\ s1 SUBSET s2 ==> DRESTRICT f1 s1 SUBMAP DRESTRICT f2 s2`,
-  REWRITE_TAC[SUBMAP_DEF; DRESTRICT_DEF; SUBSET; IN_INTER] THEN MESON_TAC[]);;
+  REWRITE_TAC[SUBMAP_DEF; DRESTRICT_DEF; SUBSET; IN_INTER] THEN SMT_TAC[]);;
 
 let DRESTRICT_EQ_DRESTRICT = prove
  (`!(f1:(A,B)fmap) f2 s1 s2.
@@ -506,7 +506,7 @@ let DRESTRICT_EQ_DRESTRICT = prove
       (s1 INTER FDOM f1 = s2 INTER FDOM f2))`,
   REWRITE_TAC[GSYM fmap_EQ_THM; DRESTRICT_DEF; SUBMAP_DEF; EXTENSION;
               IN_INTER] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Union of finite maps.                                                     *)
@@ -528,7 +528,7 @@ let FUNION_DEF = new_specification ["FUNION"]
      [MATCH_MP_TAC FLOOKUP_fmap_ABS THEN
       EXISTS_TAC `FDOM (f:(A,B)fmap) UNION FDOM (g:(A,B)fmap)` THEN
       REWRITE_TAC[FINITE_UNION; FDOM_FINITE; IN_UNION] THEN
-      REWRITE_TAC[FDOM_FLOOKUP] THEN MESON_TAC[];
+      REWRITE_TAC[FDOM_FLOOKUP] THEN SMT_TAC[];
       ALL_TAC] THEN
     FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP FLOOKUP_EQ_FDOM_FAPPLY) THEN
     ASM_REWRITE_TAC[EXTENSION; IN_ELIM_THM; IN_UNION] THEN
@@ -609,7 +609,7 @@ let FMERGE_DEF = new_specification ["FMERGE"]
      [MATCH_MP_TAC FLOOKUP_fmap_ABS THEN
       EXISTS_TAC `FDOM (f:(A,B)fmap) UNION FDOM (g:(A,B)fmap)` THEN
       REWRITE_TAC[FINITE_UNION; FDOM_FINITE; IN_UNION] THEN
-      REWRITE_TAC[FDOM_FLOOKUP] THEN MESON_TAC[option_DISTINCT];
+      REWRITE_TAC[FDOM_FLOOKUP] THEN SMT_TAC[option_DISTINCT];
       ALL_TAC] THEN
     FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP FLOOKUP_EQ_FDOM_FAPPLY) THEN
     ASM_REWRITE_TAC[EXTENSION; IN_ELIM_THM; IN_UNION] THEN
@@ -650,17 +650,17 @@ let FLOOKUP_UPDATE_DIFF = prove
 let FLOOKUP_SUBMAP = prove
  (`!(f:(A,B)fmap) g k v.
      f SUBMAP g /\ (FLOOKUP f k = SOME v) ==> (FLOOKUP g k = SOME v)`,
-  REWRITE_TAC[SUBMAP_DEF; flookup_thm] THEN MESON_TAC[]);;
+  REWRITE_TAC[SUBMAP_DEF; flookup_thm] THEN SMT_TAC[]);;
 
 let SUBMAP_FLOOKUP_EQN = prove
  (`!(f:(A,B)fmap) g.
      f SUBMAP g <=> !x y. (FLOOKUP f x = SOME y) ==> (FLOOKUP g x = SOME y)`,
-  REWRITE_TAC[SUBMAP_DEF; flookup_thm] THEN MESON_TAC[]);;
+  REWRITE_TAC[SUBMAP_DEF; flookup_thm] THEN SMT_TAC[]);;
 
 let SUBMAP_FUPDATE_FLOOKUP = prove
  (`!(f:(A,B)fmap) x y.
      f SUBMAP (f |+ (x,y)) <=> (FLOOKUP f x = NONE) \/ (FLOOKUP f x = SOME y)`,
-  REWRITE_TAC[SUBMAP_FUPDATE_EQN; flookup_thm] THEN MESON_TAC[]);;
+  REWRITE_TAC[SUBMAP_FUPDATE_EQN; flookup_thm] THEN SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Universal quantifier on finite maps.                                      *)
@@ -679,12 +679,12 @@ let FEVERY_FUPDATE = prove
      FEVERY P (f |+ (x,y)) <=> P (x,y) /\ FEVERY P (DRESTRICT f (COMPL {x}))`,
   REWRITE_TAC[FEVERY_DEF; FDOM_FUPDATE; FAPPLY_FUPDATE_THM; DRESTRICT_DEF;
               IN_INSERT; IN_INTER; FMAPAUX_IN_COMPL; IN_SING] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let FEVERY_FLOOKUP = prove
  (`!(P:A#B->bool) (f:(A,B)fmap) k v.
      FEVERY P f /\ (FLOOKUP f k = SOME v) ==> P (k,v)`,
-  REWRITE_TAC[FEVERY_DEF; flookup_thm] THEN MESON_TAC[]);;
+  REWRITE_TAC[FEVERY_DEF; flookup_thm] THEN SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Composition of finite maps.                                               *)
@@ -704,7 +704,7 @@ let f_o_f_DEF = new_specification ["f_o_f"]
                              then FLOOKUP (f:(B,C)fmap) (FAPPLY g x) else NONE)) =
       (\x. if x IN FDOM g then FLOOKUP f (FAPPLY g x) else NONE)` ASSUME_TAC THENL
      [MATCH_MP_TAC FLOOKUP_fmap_ABS THEN EXISTS_TAC `FDOM (g:(A,B)fmap)` THEN
-      REWRITE_TAC[FDOM_FINITE] THEN MESON_TAC[];
+      REWRITE_TAC[FDOM_FINITE] THEN SMT_TAC[];
       ALL_TAC] THEN
     FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP FLOOKUP_EQ_FDOM_FAPPLY) THEN
     ASM_REWRITE_TAC[EXTENSION; IN_ELIM_THM; IN_INTER] THEN
@@ -741,7 +741,7 @@ let o_f_DEF = new_specification ["o_f"]
                              then SOME ((f:B->C) (FAPPLY g x)) else NONE)) =
       (\x. if x IN FDOM g then SOME (f (FAPPLY g x)) else NONE)` ASSUME_TAC THENL
      [MATCH_MP_TAC FLOOKUP_fmap_ABS THEN EXISTS_TAC `FDOM (g:(A,B)fmap)` THEN
-      REWRITE_TAC[FDOM_FINITE] THEN MESON_TAC[];
+      REWRITE_TAC[FDOM_FINITE] THEN SMT_TAC[];
       ALL_TAC] THEN
     FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP FLOOKUP_EQ_FDOM_FAPPLY) THEN
     ASM_REWRITE_TAC[EXTENSION; IN_ELIM_THM] THEN
@@ -807,22 +807,22 @@ let FRANGE_FUPDATE = prove
   REWRITE_TAC[FRANGE_DEF; FDOM_FUPDATE; DRESTRICT_DEF; EXTENSION; IN_ELIM_THM;
               IN_INSERT; IN_INTER; FMAPAUX_IN_COMPL; IN_SING;
               FAPPLY_FUPDATE_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let SUBMAP_FRANGE = prove
  (`!(f:(A,B)fmap) g. f SUBMAP g ==> FRANGE f SUBSET FRANGE g`,
-  REWRITE_TAC[SUBMAP_DEF; FRANGE_DEF; SUBSET; IN_ELIM_THM] THEN MESON_TAC[]);;
+  REWRITE_TAC[SUBMAP_DEF; FRANGE_DEF; SUBSET; IN_ELIM_THM] THEN SMT_TAC[]);;
 
 let FINITE_FRANGE = prove
  (`!fm:(A,B)fmap. FINITE (FRANGE fm)`,
   GEN_TAC THEN
   SUBGOAL_THEN `FRANGE (fm:(A,B)fmap) = IMAGE (FAPPLY fm) (FDOM fm)` SUBST1_TAC THENL
-   [REWRITE_TAC[FRANGE_DEF; EXTENSION; IN_ELIM_THM; IN_IMAGE] THEN MESON_TAC[];
+   [REWRITE_TAC[FRANGE_DEF; EXTENSION; IN_ELIM_THM; IN_IMAGE] THEN SMT_TAC[];
     SIMP_TAC[FINITE_IMAGE; FDOM_FINITE]]);;
 
 let o_f_FRANGE = prove
  (`!(f:B->C) (g:(A,B)fmap) x. x IN FRANGE g ==> f x IN FRANGE (f o_f g)`,
-  REWRITE_TAC[FRANGE_DEF; IN_ELIM_THM; FDOM_o_f] THEN MESON_TAC[o_f_FAPPLY]);;
+  REWRITE_TAC[FRANGE_DEF; IN_ELIM_THM; FDOM_o_f] THEN SMT_TAC[o_f_FAPPLY]);;
 
 let FRANGE_FLOOKUP = prove
  (`!(f:(A,B)fmap) v. v IN FRANGE f <=> ?k. FLOOKUP f k = SOME v`,
@@ -834,7 +834,7 @@ let FRANGE_FUNION = prove
      (FRANGE (FUNION fm1 fm2) = FRANGE fm1 UNION FRANGE fm2)`,
   REWRITE_TAC[FRANGE_DEF; FUNION_DEF; EXTENSION; IN_ELIM_THM; IN_UNION;
               DISJOINT; IN_INTER; NOT_IN_EMPTY] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let o_f_cong = prove
  (`!(f:B->C) (fm:(A,B)fmap) f' fm'.
@@ -842,7 +842,7 @@ let o_f_cong = prove
      (f o_f fm = f' o_f fm')`,
   REPEAT GEN_TAC THEN REWRITE_TAC[FRANGE_DEF; IN_ELIM_THM] THEN STRIP_TAC THEN
   FIRST_X_ASSUM(SUBST_ALL_TAC o SYM) THEN
-  ASM_SIMP_TAC[fmap_EXT; FDOM_o_f; o_f_FAPPLY] THEN ASM_MESON_TAC[]);;
+  ASM_SIMP_TAC[fmap_EXT; FDOM_o_f; o_f_FAPPLY] THEN ASM_SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Functions as finite maps.                                                 *)
@@ -861,7 +861,7 @@ let FUN_FMAP_DEF = new_specification ["FUN_FMAP"]
      `FLOOKUP (fmap_ABS (\x. if x IN P then SOME ((f:A->B) x) else NONE)) =
       (\x. if x IN P then SOME (f x) else NONE)` ASSUME_TAC THENL
      [MATCH_MP_TAC FLOOKUP_fmap_ABS THEN EXISTS_TAC `P:A->bool` THEN
-      ASM_REWRITE_TAC[] THEN MESON_TAC[];
+      ASM_REWRITE_TAC[] THEN SMT_TAC[];
       ALL_TAC] THEN
     FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP FLOOKUP_EQ_FDOM_FAPPLY) THEN
     ASM_REWRITE_TAC[EXTENSION; IN_ELIM_THM] THEN
@@ -885,7 +885,7 @@ let FRANGE_FMAP = prove
   MP_TAC(ISPECL [`f:A->B`; `P:A->bool`] FUN_FMAP_DEF) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
   ASM_REWRITE_TAC[FRANGE_DEF; EXTENSION; IN_ELIM_THM; IN_IMAGE] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let FDOM_FMAP = prove
  (`!(f:A->B) s. FINITE s ==> (FDOM (FUN_FMAP f s) = s)`,
@@ -897,7 +897,7 @@ let FUN_FMAP_INSERT = prove
      FUN_FMAP f (e INSERT s) = FUN_FMAP f s |+ (e,f e)`,
   SIMP_TAC[fmap_eq_flookup; FLOOKUP_FUN_FMAP; FINITE_INSERT; FLOOKUP_UPDATE;
            IN_INSERT] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Domain subtraction (at a single point): fdomsub fm k, written fm \\ k.    *)
@@ -913,7 +913,7 @@ let DOMSUB_FLOOKUP_THM = prove
  (`!(fm:(A,B)fmap) k1 k2.
      FLOOKUP (fm \\ k1) k2 = if k1 = k2 then NONE else FLOOKUP fm k2`,
   REWRITE_TAC[fmap_domsub; FLOOKUP_DRESTRICT; FMAPAUX_IN_COMPL; IN_SING] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let DOMSUB_FEMPTY = prove
  (`!k:A. (FEMPTY:(A,B)fmap) \\ k = FEMPTY`,
@@ -922,13 +922,13 @@ let DOMSUB_FEMPTY = prove
 let DOMSUB_FUPDATE = prove
  (`!(fm:(A,B)fmap) k v. fm |+ (k,v) \\ k = fm \\ k`,
   REWRITE_TAC[fmap_eq_flookup; DOMSUB_FLOOKUP_THM; FLOOKUP_UPDATE] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let DOMSUB_FUPDATE_NEQ = prove
  (`!(fm:(A,B)fmap) k1 k2 v.
      ~(k1 = k2) ==> (fm |+ (k1,v) \\ k2 = fm \\ k2 |+ (k1,v))`,
   REWRITE_TAC[fmap_eq_flookup; DOMSUB_FLOOKUP_THM; FLOOKUP_UPDATE] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let DOMSUB_FUPDATE_THM = prove
  (`!(fm:(A,B)fmap) k1 k2 v.
@@ -936,12 +936,12 @@ let DOMSUB_FUPDATE_THM = prove
      if k1 = k2 then fm \\ k2 else (fm \\ k2) |+ (k1,v)`,
   REPEAT GEN_TAC THEN COND_CASES_TAC THEN
   REWRITE_TAC[fmap_eq_flookup; DOMSUB_FLOOKUP_THM; FLOOKUP_UPDATE] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let FDOM_DOMSUB = prove
  (`!(fm:(A,B)fmap) k. FDOM (fm \\ k) = FDOM fm DELETE k`,
   REWRITE_TAC[EXTENSION; IN_DELETE; FDOM_FLOOKUP; DOMSUB_FLOOKUP_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let DOMSUB_FAPPLY = prove
  (`!(fm:(A,B)fmap) k. FAPPLY (fm \\ k) k = FAPPLY FEMPTY k`,
@@ -955,7 +955,7 @@ let DOMSUB_FAPPLY_THM = prove
  (`!(fm:(A,B)fmap) k1 k2.
      FAPPLY (fm \\ k1) k2 = if k1 = k2 then FAPPLY FEMPTY k2 else FAPPLY fm k2`,
   REWRITE_TAC[FAPPLY_FLOOKUP; DOMSUB_FLOOKUP_THM; FLOOKUP_EMPTY] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let DOMSUB_FLOOKUP = prove
  (`!(fm:(A,B)fmap) k. FLOOKUP (fm \\ k) k = NONE`,
@@ -976,11 +976,11 @@ let o_f_DOMSUB = prove
 
 let DOMSUB_IDEM = prove
  (`!(fm:(A,B)fmap) k. (fm \\ k) \\ k = fm \\ k`,
-  REWRITE_TAC[fmap_eq_flookup; DOMSUB_FLOOKUP_THM] THEN MESON_TAC[]);;
+  REWRITE_TAC[fmap_eq_flookup; DOMSUB_FLOOKUP_THM] THEN SMT_TAC[]);;
 
 let DOMSUB_COMMUTES = prove
  (`!(fm:(A,B)fmap) k1 k2. fm \\ k1 \\ k2 = fm \\ k2 \\ k1`,
-  REWRITE_TAC[fmap_eq_flookup; DOMSUB_FLOOKUP_THM] THEN MESON_TAC[]);;
+  REWRITE_TAC[fmap_eq_flookup; DOMSUB_FLOOKUP_THM] THEN SMT_TAC[]);;
 
 let o_f_FUPDATE = prove
  (`!(f:B->C) (fm:(A,B)fmap) k v. f o_f (fm |+ (k,v)) = (f o_f fm) |+ (k,f v)`,
@@ -990,11 +990,11 @@ let o_f_FUPDATE = prove
 let DOMSUB_NOT_IN_DOM = prove
  (`!(fm:(A,B)fmap) k. ~(k IN FDOM fm) ==> (fm \\ k = fm)`,
   REWRITE_TAC[fmap_eq_flookup; DOMSUB_FLOOKUP_THM; FDOM_FLOOKUP] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let fmap_CASES = prove
  (`!f:(A,B)fmap. (f = FEMPTY) \/ ?g x y. f = g |+ (x,y)`,
-  MATCH_MP_TAC fmap_SIMPLE_INDUCT THEN MESON_TAC[]);;
+  MATCH_MP_TAC fmap_SIMPLE_INDUCT THEN SMT_TAC[]);;
 
 let SUBMAP_DOMSUB = prove
  (`!(f:(A,B)fmap) k. (f \\ k) SUBMAP f`,
@@ -1020,10 +1020,10 @@ let SUBMAP_FUPDATE = prove
      [FIRST_X_ASSUM(MP_TAC o SPECL [`x:A`; `y:B`]) THEN REWRITE_TAC[];
       MAP_EVERY X_GEN_TAC [`a:A`; `b:B`] THEN
       ASM_CASES_TAC `x:A = a` THEN ASM_REWRITE_TAC[option_DISTINCT] THEN
-      ASM_MESON_TAC[]];
+      ASM_SMT_TAC[]];
     STRIP_TAC THEN MAP_EVERY X_GEN_TAC [`a:A`; `b:B`] THEN
     ASM_CASES_TAC `x:A = a` THEN ASM_REWRITE_TAC[option_INJ] THEN
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Iterated updates: FUPDATE_LIST f l, written f |++ l.                      *)
@@ -1065,7 +1065,7 @@ let FUPDATE_FUPDATE_LIST_COMMUTES = prove
   SPEC_TAC(`h:A#B`,`h:A#B`) THEN REWRITE_TAC[FORALL_PAIR_THM] THEN
   REWRITE_TAC[DE_MORGAN_THM] THEN REPEAT STRIP_TAC THEN
   FIRST_ASSUM(fun th -> REWRITE_TAC[MATCH_MP FUPDATE_COMMUTES th]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let FUPDATE_FUPDATE_LIST_MEM = prove
  (`!(fm:(A,B)fmap) k v kvl.
@@ -1099,7 +1099,7 @@ let FEVERY_FUPDATE_LIST = prove
    `COMPL (set_of_list (MAP FST (t:(A#B)list))) INTER COMPL {a} =
     COMPL (a INSERT set_of_list (MAP FST t))` SUBST1_TAC THENL
    [REWRITE_TAC[EXTENSION; IN_INTER; FMAPAUX_IN_COMPL; IN_INSERT; IN_SING] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     CONV_TAC TAUT]);;
 
 let FOLDL_FUPDATE_LIST = prove
@@ -1128,7 +1128,7 @@ let FUPD11_SAME_NEW_KEY = prove
    [X_GEN_TAC `x:A` THEN FIRST_X_ASSUM(MP_TAC o SPEC `x:A`) THEN
     ASM_CASES_TAC `k:A = x` THEN ASM_REWRITE_TAC[] THEN
     FIRST_X_ASSUM(SUBST_ALL_TAC o SYM) THEN
-    ASM_MESON_TAC[flookup_thm];
+    ASM_SMT_TAC[flookup_thm];
     FIRST_X_ASSUM(MP_TAC o SPEC `k:A`) THEN REWRITE_TAC[option_INJ]]);;
 
 let FDOM_FUPDATE_LIST = prove
@@ -1142,7 +1142,7 @@ let FDOM_FUPDATE_LIST = prove
 let FUPDATE_PURGE' = prove
  (`!(f:(A,B)fmap) x y. (f \\ x) |+ (x,y) = f |+ (x,y)`,
   REWRITE_TAC[fmap_eq_flookup; FLOOKUP_UPDATE; DOMSUB_FLOOKUP_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let FUPDATE_PURGE = prove
  (`!(f:(A,B)fmap) x y. f |+ (x,y) = (f \\ x) |+ (x,y)`,
@@ -1189,12 +1189,12 @@ let FEVERY_STRENGTHEN_THM = prove
      ((FEVERY P f /\ P (x,y)) ==> FEVERY P (f |+ (x,y)))`,
   REWRITE_TAC[FEVERY_DEF; FDOM_FEMPTY; NOT_IN_EMPTY; FAPPLY_FUPDATE_THM;
               FDOM_FUPDATE; IN_INSERT] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let FUPDATE_ELIM = prove
  (`!k v (f:(A,B)fmap). ((k IN FDOM f) /\ (FAPPLY f k = v)) ==> (f |+ (k,v) = f)`,
   REWRITE_TAC[GSYM flookup_thm; fmap_eq_flookup; FLOOKUP_UPDATE] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* More on FUNION and DRESTRICT.                                             *)
@@ -1210,30 +1210,30 @@ let SUBMAP_FUNION = prove
      f1 SUBMAP FUNION f2 f3`,
   REWRITE_TAC[SUBMAP_DEF; FUNION_DEF; IN_UNION; DISJOINT; EXTENSION;
               NOT_IN_EMPTY; IN_INTER] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let SUBMAP_FUNION_ID = prove
  (`(!f1 f2:(A,B)fmap. f1 SUBMAP FUNION f1 f2) /\
    (!f1 f2:(A,B)fmap. DISJOINT (FDOM f1) (FDOM f2) ==> f2 SUBMAP (FUNION f1 f2))`,
-  MESON_TAC[SUBMAP_REFL; SUBMAP_FUNION; DISJOINT_SYM]);;
+  SMT_TAC[SUBMAP_REFL; SUBMAP_FUNION; DISJOINT_SYM]);;
 
 let FUNION_COMM = prove
  (`!f g:(A,B)fmap. DISJOINT (FDOM f) (FDOM g) ==> (FUNION f g = FUNION g f)`,
   REWRITE_TAC[GSYM fmap_EQ_THM; FUNION_DEF; IN_UNION; DISJOINT; EXTENSION;
               NOT_IN_EMPTY; IN_INTER] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let FUNION_ASSOC = prove
  (`!f g h:(A,B)fmap. FUNION f (FUNION g h) = FUNION (FUNION f g) h`,
   REWRITE_TAC[GSYM fmap_EQ_THM; FUNION_DEF; IN_UNION; UNION_ASSOC] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let DRESTRICT_FUNION = prove
  (`!(h:(A,B)fmap) s1 s2.
      FUNION (DRESTRICT h s1) (DRESTRICT h s2) = DRESTRICT h (s1 UNION s2)`,
   REWRITE_TAC[GSYM fmap_EQ_THM; FUNION_DEF; DRESTRICT_DEF; EXTENSION;
               IN_UNION; IN_INTER] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let DRESTRICT_IDEMPOT = prove
  (`!(s:(A,B)fmap) vs. DRESTRICT (DRESTRICT s vs) vs = DRESTRICT s vs`,
@@ -1242,7 +1242,7 @@ let DRESTRICT_IDEMPOT = prove
 let SUBMAP_FUNION_ABSORPTION = prove
  (`!f g:(A,B)fmap. f SUBMAP g <=> (FUNION f g = g)`,
   REWRITE_TAC[SUBMAP_DEF; GSYM fmap_EQ_THM; EXTENSION; FUNION_DEF; IN_UNION] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let o_f_FUNION = prove
  (`!(f:B->C) (f1:(A,B)fmap) f2.
@@ -1276,7 +1276,7 @@ let MAP_KEYS_def = new_specification ["MAP_KEYS"]
      ASSUME_TAC THENL
      [MATCH_MP_TAC FLOOKUP_fmap_ABS THEN
       EXISTS_TAC `IMAGE (f:A->B) (FDOM (fm:(A,C)fmap))` THEN
-      SIMP_TAC[FINITE_IMAGE; FDOM_FINITE] THEN MESON_TAC[];
+      SIMP_TAC[FINITE_IMAGE; FDOM_FINITE] THEN SMT_TAC[];
       ALL_TAC] THEN
     FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP FLOOKUP_EQ_FDOM_FAPPLY) THEN
     ASM_REWRITE_TAC[EXTENSION; IN_ELIM_THM] THEN CONJ_TAC THENL
@@ -1286,8 +1286,8 @@ let MAP_KEYS_def = new_specification ["MAP_KEYS"]
     DISCH_TAC THEN
     SUBGOAL_THEN `(f:A->B) x IN IMAGE f (FDOM (fm:(A,C)fmap))`
      (fun th -> REWRITE_TAC[th; THE_DEF]) THENL
-     [ASM_MESON_TAC[IN_IMAGE]; ALL_TAC] THEN
-    AP_TERM_TAC THEN MATCH_MP_TAC SELECT_UNIQUE THEN ASM_MESON_TAC[]));;
+     [ASM_SMT_TAC[IN_IMAGE]; ALL_TAC] THEN
+    AP_TERM_TAC THEN MATCH_MP_TAC SELECT_UNIQUE THEN ASM_SMT_TAC[]));;
 
 let MAP_KEYS_FEMPTY = prove
  (`!f:A->B. MAP_KEYS f (FEMPTY:(A,C)fmap) = FEMPTY`,
@@ -1300,7 +1300,7 @@ let MAP_KEYS_FUPDATE = prove
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `INJ (f:A->B) (FDOM (fm:(A,C)fmap)) UNIV` ASSUME_TAC THENL
    [UNDISCH_TAC `INJ (f:A->B) (k INSERT FDOM (fm:(A,C)fmap)) UNIV` THEN
-    REWRITE_TAC[INJ; IN_INSERT; IN_UNIV] THEN MESON_TAC[];
+    REWRITE_TAC[INJ; IN_INSERT; IN_UNIV] THEN SMT_TAC[];
     ALL_TAC] THEN
   REWRITE_TAC[fmap_EXT; MAP_KEYS_def; FDOM_FUPDATE; IMAGE_CLAUSES] THEN
   REWRITE_TAC[FORALL_IN_INSERT; FORALL_IN_IMAGE] THEN
@@ -1311,7 +1311,7 @@ let MAP_KEYS_FUPDATE = prove
   UNDISCH_TAC `INJ (f:A->B) (k INSERT FDOM (fm:(A,C)fmap)) UNIV` THEN
   REWRITE_TAC[INJ; IN_INSERT; IN_UNIV] THEN STRIP_TAC THEN
   ASM_SIMP_TAC[IN_INSERT; FAPPLY_FUPDATE_THM] THEN
-  COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 let FLOOKUP_MAP_KEYS = prove
  (`!(f:A->B) (m:(A,C)fmap) k.
@@ -1327,7 +1327,7 @@ let FLOOKUP_MAP_KEYS = prove
 
 let FMAPAUX_INJ_UNIV = prove
  (`!(f:A->B) s. INJ f UNIV UNIV ==> INJ f s UNIV`,
-  REWRITE_TAC[INJ; IN_UNIV] THEN MESON_TAC[]);;
+  REWRITE_TAC[INJ; IN_UNIV] THEN SMT_TAC[]);;
 
 let FLOOKUP_MAP_KEYS_MAPPED = prove
  (`!(f:A->B) (m:(A,C)fmap) k.
@@ -1336,14 +1336,14 @@ let FLOOKUP_MAP_KEYS_MAPPED = prove
   FIRST_ASSUM(ASSUME_TAC o SPEC `FDOM (m:(A,C)fmap)` o MATCH_MP FMAPAUX_INJ_UNIV) THEN
   SUBGOAL_THEN `(f:A->B) k IN IMAGE f (FDOM (m:(A,C)fmap)) <=> k IN FDOM m`
    ASSUME_TAC THENL
-   [REWRITE_TAC[IN_IMAGE] THEN ASM_MESON_TAC[INJ; IN_UNIV]; ALL_TAC] THEN
+   [REWRITE_TAC[IN_IMAGE] THEN ASM_SMT_TAC[INJ; IN_UNIV]; ALL_TAC] THEN
   ASM_REWRITE_TAC[FLOOKUP_DEF; MAP_KEYS_def] THEN
   COND_CASES_TAC THEN ASM_SIMP_TAC[MAP_KEYS_def]);;
 
 let FLOOKUP_MAP_KEYS_NOTIN_IMAGE = prove
  (`!(f:A->B) (m:(A,C)fmap) y.
      ~(?x. y = f x) ==> (FLOOKUP (MAP_KEYS f m) y = NONE)`,
-  REWRITE_TAC[flookup_thm; MAP_KEYS_def; IN_IMAGE] THEN MESON_TAC[]);;
+  REWRITE_TAC[flookup_thm; MAP_KEYS_def; IN_IMAGE] THEN SMT_TAC[]);;
 
 let DRESTRICT_MAP_KEYS_IMAGE = prove
  (`!(f:A->B) (fm:(A,C)fmap) s.
@@ -1354,9 +1354,9 @@ let DRESTRICT_MAP_KEYS_IMAGE = prove
    [FIRST_X_ASSUM(X_CHOOSE_THEN `x:A` SUBST1_TAC) THEN
     ASM_SIMP_TAC[FLOOKUP_MAP_KEYS_MAPPED; FLOOKUP_DRESTRICT] THEN
     SUBGOAL_THEN `(f:A->B) x IN IMAGE f s <=> x IN s` (fun th -> REWRITE_TAC[th]) THEN
-    REWRITE_TAC[IN_IMAGE] THEN ASM_MESON_TAC[INJ; IN_UNIV];
+    REWRITE_TAC[IN_IMAGE] THEN ASM_SMT_TAC[INJ; IN_UNIV];
     ASM_SIMP_TAC[FLOOKUP_MAP_KEYS_NOTIN_IMAGE; IN_IMAGE] THEN
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 let DOMSUB_MAP_KEYS = prove
  (`!(f:A->B) (fm:(A,C)fmap) s.
@@ -1364,10 +1364,10 @@ let DOMSUB_MAP_KEYS = prove
   REWRITE_TAC[BIJ] THEN REPEAT STRIP_TAC THEN
   REWRITE_TAC[fmap_eq_flookup; DOMSUB_FLOOKUP_THM] THEN X_GEN_TAC `y:B` THEN
   SUBGOAL_THEN `?x:A. (y:B) = (f:A->B) x` (X_CHOOSE_THEN `x:A` SUBST1_TAC) THENL
-   [ASM_MESON_TAC[SURJ; IN_UNIV]; ALL_TAC] THEN
+   [ASM_SMT_TAC[SURJ; IN_UNIV]; ALL_TAC] THEN
   ASM_SIMP_TAC[FLOOKUP_MAP_KEYS_MAPPED; DOMSUB_FLOOKUP_THM] THEN
   SUBGOAL_THEN `(f:A->B) s = f x <=> s = x` (fun th -> REWRITE_TAC[th]) THEN
-  ASM_MESON_TAC[INJ; IN_UNIV]);;
+  ASM_SMT_TAC[INJ; IN_UNIV]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Relating the values in two finite maps.                                   *)
@@ -1381,7 +1381,7 @@ let fmap_rel_FUPDATE_same = prove
  (`!(R:B->C->bool) (f1:(A,B)fmap) f2 v1 v2 k.
      fmap_rel R f1 f2 /\ R v1 v2 ==> fmap_rel R (f1 |+ (k,v1)) (f2 |+ (k,v2))`,
   REWRITE_TAC[fmap_rel_def; FDOM_FUPDATE; IN_INSERT; FAPPLY_FUPDATE_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let fmap_rel_FUPDATE_LIST_same = prove
  (`!(R:B->C->bool) (ls1:(A#B)list) (ls2:(A#C)list) f1 f2.
@@ -1393,14 +1393,14 @@ let fmap_rel_FUPDATE_LIST_same = prove
   SPEC_TAC(`h:A#B`,`h:A#B`) THEN SPEC_TAC(`h':A#C`,`h':A#C`) THEN
   REWRITE_TAC[FORALL_PAIR_THM] THEN REPEAT STRIP_TAC THEN
   FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
-  MATCH_MP_TAC fmap_rel_FUPDATE_same THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC fmap_rel_FUPDATE_same THEN ASM_SMT_TAC[]);;
 
 let fmap_rel_FEMPTY = prove
  (`(!(R:A->B->bool) (f2:(C,B)fmap). fmap_rel R FEMPTY f2 <=> f2 = FEMPTY) /\
    (!(R:A->B->bool) (f1:(C,A)fmap). fmap_rel R f1 FEMPTY <=> f1 = FEMPTY)`,
   REWRITE_TAC[fmap_rel_def; FDOM_FEMPTY; NOT_IN_EMPTY] THEN
   REWRITE_TAC[FDOM_EQ_EMPTY; FDOM_EQ_EMPTY_SYM] THEN
-  MESON_TAC[FDOM_FEMPTY; NOT_IN_EMPTY]);;
+  SMT_TAC[FDOM_FEMPTY; NOT_IN_EMPTY]);;
 
 let fmap_rel_refl = prove
  (`!(R:B->B->bool) (x:(A,B)fmap). (!x. R x x) ==> fmap_rel R x x`,
@@ -1410,7 +1410,7 @@ let fmap_rel_FUNION_rels = prove
  (`!(R:B->C->bool) (f1:(A,B)fmap) f2 f3 f4.
      fmap_rel R f1 f2 /\ fmap_rel R f3 f4 ==>
      fmap_rel R (FUNION f1 f3) (FUNION f2 f4)`,
-  REWRITE_TAC[fmap_rel_def; FUNION_DEF; IN_UNION] THEN MESON_TAC[]);;
+  REWRITE_TAC[fmap_rel_def; FUNION_DEF; IN_UNION] THEN SMT_TAC[]);;
 
 let fmap_rel_FUPDATE_I = prove
  (`!(R:B->C->bool) (f1:(A,B)fmap) f2 k v1 v2.
@@ -1418,18 +1418,18 @@ let fmap_rel_FUPDATE_I = prove
      fmap_rel R (f1 |+ (k,v1)) (f2 |+ (k,v2))`,
   REWRITE_TAC[fmap_rel_def; FDOM_DOMSUB; FDOM_FUPDATE; DOMSUB_FAPPLY_THM;
               FAPPLY_FUPDATE_THM; EXTENSION; IN_DELETE; IN_INSERT] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let fmap_rel_mono = prove
  (`!(R1:B->C->bool) R2 (f1:(A,B)fmap) f2.
      (!x y. R1 x y ==> R2 x y) ==> fmap_rel R1 f1 f2 ==> fmap_rel R2 f1 f2`,
-  REWRITE_TAC[fmap_rel_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[fmap_rel_def] THEN SMT_TAC[]);;
 
 let fmap_rel_OPTREL_FLOOKUP = prove
  (`!(R:B->C->bool) (f1:(A,B)fmap) f2.
      fmap_rel R f1 f2 <=> !k. OPTREL R (FLOOKUP f1 k) (FLOOKUP f2 k)`,
   REWRITE_TAC[fmap_rel_def; OPTREL_DEF; flookup_thm; EXTENSION] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let fmap_rel_FLOOKUP_imp = prove
  (`!(R:B->C->bool) (f1:(A,B)fmap) f2.
@@ -1437,19 +1437,19 @@ let fmap_rel_FLOOKUP_imp = prove
      (!k. FLOOKUP f1 k = NONE ==> FLOOKUP f2 k = NONE) /\
      (!k v1. FLOOKUP f1 k = SOME v1 ==> ?v2. FLOOKUP f2 k = SOME v2 /\ R v1 v2)`,
   REWRITE_TAC[fmap_rel_OPTREL_FLOOKUP; OPTREL_DEF] THEN
-  MESON_TAC[option_DISTINCT; option_INJ]);;
+  SMT_TAC[option_DISTINCT; option_INJ]);;
 
 let fmap_rel_trans = prove
  (`!(R:B->B->bool).
      (!x y z. R x y /\ R y z ==> R x z) ==>
      !x y (z:(A,B)fmap). fmap_rel R x y /\ fmap_rel R y z ==> fmap_rel R x z`,
-  REWRITE_TAC[fmap_rel_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[fmap_rel_def] THEN SMT_TAC[]);;
 
 let fmap_rel_sym = prove
  (`!(R:B->B->bool).
      (!x y. R x y ==> R y x) ==>
      !x (y:(A,B)fmap). fmap_rel R x y ==> fmap_rel R y x`,
-  REWRITE_TAC[fmap_rel_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[fmap_rel_def] THEN SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Miscellaneous lemmas (HOL4 order).                                        *)
@@ -1457,11 +1457,11 @@ let fmap_rel_sym = prove
 
 let FEVERY_SUBMAP = prove
  (`!(P:A#B->bool) fm fm0. FEVERY P fm /\ fm0 SUBMAP fm ==> FEVERY P fm0`,
-  REWRITE_TAC[FEVERY_DEF; SUBMAP_DEF] THEN MESON_TAC[]);;
+  REWRITE_TAC[FEVERY_DEF; SUBMAP_DEF] THEN SMT_TAC[]);;
 
 let FEVERY_ALL_FLOOKUP = prove
  (`!(P:A#B->bool) f. FEVERY P f <=> !k v. (FLOOKUP f k = SOME v) ==> P (k,v)`,
-  REWRITE_TAC[FEVERY_DEF; flookup_thm] THEN MESON_TAC[]);;
+  REWRITE_TAC[FEVERY_DEF; flookup_thm] THEN SMT_TAC[]);;
 
 let FUPDATE_LIST_CANCEL = prove
  (`!ls1 (fm:(A,B)fmap) ls2.
@@ -1471,8 +1471,8 @@ let FUPDATE_LIST_CANCEL = prove
   SPEC_TAC(`h:A#B`,`h:A#B`) THEN REWRITE_TAC[FORALL_PAIR_THM] THEN
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `(fm:(A,B)fmap) |+ (p1,p2) |++ t |++ ls2 = fm |+ (p1,p2) |++ ls2`
-   SUBST1_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
-  MATCH_MP_TAC FUPDATE_FUPDATE_LIST_MEM THEN ASM_MESON_TAC[]);;
+   SUBST1_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
+  MATCH_MP_TAC FUPDATE_FUPDATE_LIST_MEM THEN ASM_SMT_TAC[]);;
 
 let FUPDATE_EQ_FUNION = prove
  (`!(fm:(A,B)fmap) kv. fm |+ kv = FUNION (FEMPTY |+ kv) fm`,
@@ -1493,7 +1493,7 @@ let FUPDATE_LIST_APPEND_COMMUTES = prove
 let IMAGE_FRANGE = prove
  (`!(f:B->C) (fm:(A,B)fmap). IMAGE f (FRANGE fm) = FRANGE (f o_f fm)`,
   REWRITE_TAC[EXTENSION; IN_IMAGE; FRANGE_DEF; IN_ELIM_THM; FDOM_o_f] THEN
-  MESON_TAC[o_f_FAPPLY]);;
+  SMT_TAC[o_f_FAPPLY]);;
 
 let SUBMAP_mono_FUPDATE = prove
  (`!(f:(A,B)fmap) g x y. f \\ x SUBMAP g \\ x ==> f |+ (x,y) SUBMAP g |+ (x,y)`,
@@ -1503,30 +1503,30 @@ let SUBMAP_mono_FUPDATE = prove
 let SUBMAP_DOMSUB_gen = prove
  (`!(f:(A,B)fmap) g k. f \\ k SUBMAP g <=> f \\ k SUBMAP g \\ k`,
   REWRITE_TAC[SUBMAP_FLOOKUP_EQN; DOMSUB_FLOOKUP_THM] THEN
-  MESON_TAC[option_DISTINCT]);;
+  SMT_TAC[option_DISTINCT]);;
 
 let DOMSUB_SUBMAP = prove
  (`!(f:(A,B)fmap) g x. f SUBMAP g /\ ~(x IN FDOM f) ==> f SUBMAP g \\ x`,
   REWRITE_TAC[SUBMAP_DEF; FDOM_DOMSUB; IN_DELETE; DOMSUB_FAPPLY_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let DRESTRICT_DOMSUB = prove
  (`!(f:(A,B)fmap) s k. DRESTRICT f s \\ k = DRESTRICT f (s DELETE k)`,
   REWRITE_TAC[fmap_eq_flookup; DOMSUB_FLOOKUP_THM; FLOOKUP_DRESTRICT;
               IN_DELETE] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let FUPDATE_LIST_APPLY_NOT_MEM_matchable = prove
  (`!kvl (f:(A,B)fmap) k v.
      ~MEM k (MAP FST kvl) /\ (v = FAPPLY f k) ==> (FAPPLY (f |++ kvl) k = v)`,
-  MESON_TAC[FUPDATE_LIST_APPLY_NOT_MEM]);;
+  SMT_TAC[FUPDATE_LIST_APPLY_NOT_MEM]);;
 
 let FUPDATE_SAME_APPLY = prove
  (`!(x:A) (kv:A#B) fm1 fm2.
      (x = FST kv) \/ (FAPPLY fm1 x = FAPPLY fm2 x) ==>
      (FAPPLY (fm1 |+ kv) x = FAPPLY (fm2 |+ kv) x)`,
   GEN_TAC THEN REWRITE_TAC[FORALL_PAIR_THM; FAPPLY_FUPDATE_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let FUPDATE_SAME_LIST_APPLY = prove
  (`!kvl (fm1:(A,B)fmap) fm2 x.
@@ -1572,12 +1572,12 @@ let IN_FRANGE_FUPDATE_LIST_suff = prove
      !v. v IN FRANGE (fm |++ ls) ==> P v`,
   REPEAT GEN_TAC THEN
   MP_TAC(ISPECL [`ls:(A#B)list`; `fm:(A,B)fmap`] FRANGE_FUPDATE_LIST_SUBSET) THEN
-  REWRITE_TAC[SUBSET; IN_UNION; IN_SET_OF_LIST] THEN MESON_TAC[]);;
+  REWRITE_TAC[SUBSET; IN_UNION; IN_SET_OF_LIST] THEN SMT_TAC[]);;
 
 let IN_FRANGE_o_f_suff = prove
  (`!(P:C->bool) (f:B->C) (fm:(A,B)fmap).
      (!v. v IN FRANGE fm ==> P (f v)) ==> !v. v IN FRANGE (f o_f fm) ==> P v`,
-  REWRITE_TAC[IN_FRANGE; FDOM_o_f] THEN MESON_TAC[o_f_FAPPLY]);;
+  REWRITE_TAC[IN_FRANGE; FDOM_o_f] THEN SMT_TAC[o_f_FAPPLY]);;
 
 let fupdate_list_map = prove
  (`!l (f:B->C) (x:A) (y:A).
@@ -1589,11 +1589,11 @@ let fupdate_list_map = prove
       x IN FDOM (fm |++ l) ==>
       (FAPPLY ((f o_f fm) |++ MAP (\(a,b). (a, f b)) l) x =
        f (FAPPLY (fm |++ l) x))`
-   (fun th -> MESON_TAC[th; o_f_FEMPTY]) THEN
+   (fun th -> SMT_TAC[th; o_f_FEMPTY]) THEN
   LIST_INDUCT_TAC THEN REWRITE_TAC[MAP; FUPDATE_LIST_THM] THEN
   SIMP_TAC[o_f_FAPPLY] THEN
   SPEC_TAC(`h:A#B`,`h:A#B`) THEN REWRITE_TAC[FORALL_PAIR_THM] THEN
-  REWRITE_TAC[GSYM o_f_FUPDATE] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[GSYM o_f_FUPDATE] THEN ASM_SMT_TAC[]);;
 
 let fdom_fupdate_list2 = prove
  (`!kvl (fm:(A,B)fmap).
@@ -1604,7 +1604,7 @@ let fdom_fupdate_list2 = prove
 let FINITE_MAP_LOOKUP_RANGE = prove
  (`(!(f:(A,B)fmap) x y. FLOOKUP f x = SOME y ==> y IN FRANGE f) /\
    (!(f:(A,B)fmap) x. x IN FDOM f ==> FAPPLY f x IN FRANGE f)`,
-  MESON_TAC[FRANGE_FLOOKUP; flookup_thm]);;
+  SMT_TAC[FRANGE_FLOOKUP; flookup_thm]);;
 
 let FUPDATE_EQ_FUPDATE_LIST = prove
  (`!(fm:(A,B)fmap) kv. fm |+ kv = fm |++ [kv]`,
@@ -1641,11 +1641,11 @@ let disjoint_drestrict = prove
  (`!s (m:(A,B)fmap). DISJOINT s (FDOM m) ==> (DRESTRICT m (COMPL s) = m)`,
   REWRITE_TAC[fmap_eq_flookup; FLOOKUP_DRESTRICT; FMAPAUX_IN_COMPL; DISJOINT;
               EXTENSION; IN_INTER; NOT_IN_EMPTY; FDOM_FLOOKUP] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let fevery_funion = prove
  (`!(P:A#B->bool) m1 m2. FEVERY P m1 /\ FEVERY P m2 ==> FEVERY P (FUNION m1 m2)`,
-  REWRITE_TAC[FEVERY_DEF; FUNION_DEF; IN_UNION] THEN MESON_TAC[]);;
+  REWRITE_TAC[FEVERY_DEF; FUNION_DEF; IN_UNION] THEN SMT_TAC[]);;
 
 let DISJOINT_FEVERY_FUNION = prove
  (`!(P:A#B->bool) m1 m2.
@@ -1653,7 +1653,7 @@ let DISJOINT_FEVERY_FUNION = prove
      (FEVERY P (FUNION m1 m2) <=> FEVERY P m1 /\ FEVERY P m2)`,
   REWRITE_TAC[FEVERY_DEF; FUNION_DEF; IN_UNION; DISJOINT; EXTENSION; IN_INTER;
               NOT_IN_EMPTY] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* FDIFF: removes a whole bunch of keys at once.                             *)
@@ -1675,7 +1675,7 @@ let FRANGE_SUBSET_FDOM_COMP_FDOM_EQUALITY = prove
  (`!(f:(B,C)fmap) (g:(A,B)fmap).
      FRANGE g SUBSET FDOM f ==> FDOM (f f_o_f g) = FDOM g`,
   REWRITE_TAC[f_o_f_DEF; FRANGE_DEF; SUBSET; EXTENSION; IN_INTER; IN_ELIM_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let NUM_NOT_IN_FDOM = prove
  (`!f:(num,A)fmap. ?x. ~(x IN FDOM f)`,
@@ -1687,17 +1687,17 @@ let NUM_NOT_IN_FDOM = prove
 let LEAST_NOTIN_FDOM = prove
  (`!refs:(num,A)fmap. ~((minimal ptr. ~(ptr IN FDOM refs)) IN FDOM refs)`,
   GEN_TAC THEN MP_TAC(ISPEC `refs:(num,A)fmap` NUM_NOT_IN_FDOM) THEN
-  REWRITE_TAC[MINIMAL] THEN MESON_TAC[]);;
+  REWRITE_TAC[MINIMAL] THEN SMT_TAC[]);;
 
 let FLOOKUP_FDIFF = prove
  (`!(fm:(A,B)fmap) s k.
      FLOOKUP (FDIFF fm s) k = if k IN s then NONE else FLOOKUP fm k`,
   REWRITE_TAC[FDIFF_def; FLOOKUP_DRESTRICT; FMAPAUX_IN_COMPL] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let FDIFF_FDIFF = prove
  (`!(fm:(A,B)fmap) s1 s2. FDIFF (FDIFF fm s1) s2 = FDIFF fm (s1 UNION s2)`,
-  REWRITE_TAC[fmap_eq_flookup; FLOOKUP_FDIFF; IN_UNION] THEN MESON_TAC[]);;
+  REWRITE_TAC[fmap_eq_flookup; FLOOKUP_FDIFF; IN_UNION] THEN SMT_TAC[]);;
 
 let FDIFF_FUNION = prove
  (`!(fm1:(A,B)fmap) fm2 s.
@@ -1708,17 +1708,17 @@ let FDIFF_FUNION = prove
 let FDIFF_FDOMSUB = prove
  (`!(f:(A,B)fmap) x p. FDIFF (f \\ x) p = FDIFF f p \\ x`,
   REWRITE_TAC[fmap_eq_flookup; FLOOKUP_FDIFF; DOMSUB_FLOOKUP_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let FDIFF_FDOMSUB_INSERT = prove
  (`!(f:(A,B)fmap) x p. FDIFF (f \\ x) p = FDIFF f (x INSERT p)`,
   REWRITE_TAC[fmap_eq_flookup; FLOOKUP_FDIFF; DOMSUB_FLOOKUP_THM; IN_INSERT] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let FDIFF_BOUND = prove
  (`!(f:(A,B)fmap) p. FDIFF f p = FDIFF f (p INTER FDOM f)`,
   REWRITE_TAC[fmap_eq_flookup; FLOOKUP_FDIFF; IN_INTER; FDOM_FLOOKUP] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let FDIFF_FUPDATE = prove
  (`!(fm:(A,B)fmap) k v s.
@@ -1726,7 +1726,7 @@ let FDIFF_FUPDATE = prove
      if k IN s then FDIFF fm s else (FDIFF fm s) |+ (k,v)`,
   REPEAT GEN_TAC THEN COND_CASES_TAC THEN
   REWRITE_TAC[fmap_eq_flookup; FLOOKUP_FDIFF; FLOOKUP_UPDATE] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let FDIFF_FEMPTY = prove
  (`!s. FDIFF (FEMPTY:(A,B)fmap) s = FEMPTY`,
@@ -1818,14 +1818,14 @@ let FMAPAUX_FUPDATE_FLOOKUP_ELIM = prove
 
 let FMAPAUX_FLOOKUP_SOME_FDOM = prove
  (`!(f:(A,B)fmap) x y. FLOOKUP f x = SOME y ==> x IN FDOM f`,
-  REWRITE_TAC[FLOOKUP_DEF] THEN MESON_TAC[option_DISTINCT]);;
+  REWRITE_TAC[FLOOKUP_DEF] THEN SMT_TAC[option_DISTINCT]);;
 
 let FMAPAUX_IN_FRANGE_FUNION = prove
  (`!(f:(A,B)fmap) g y. y IN FRANGE (FUNION f g) ==> y IN FRANGE f \/ y IN FRANGE g`,
   REWRITE_TAC[IN_FRANGE_FLOOKUP; FLOOKUP_FUNION] THEN REPEAT GEN_TAC THEN
   DISCH_THEN(X_CHOOSE_THEN `k:A` MP_TAC) THEN
   MP_TAC(ISPEC `FLOOKUP (f:(A,B)fmap) k` (cases "option")) THEN STRIP_TAC THEN
-  ASM_REWRITE_TAC[option_CASE] THEN ASM_MESON_TAC[option_INJ]);;
+  ASM_REWRITE_TAC[option_CASE] THEN ASM_SMT_TAC[option_INJ]);;
 
 let FMAPAUX_FUL_CONS = prove
  (`!(f:(A,B)fmap) h t. f |++ CONS h t = FUPDATE f h |++ t`,

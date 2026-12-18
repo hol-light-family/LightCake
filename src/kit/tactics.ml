@@ -3320,7 +3320,7 @@ let GS thl = kit_overflow_guard (kit_with_abbrs (kit_with_ignasm GS) thl);;
 
 let HOL4_SELECT_ELIM_THM = prove
  (`!P (Q:A->bool). (?x. P x) /\ (!x. P x ==> Q x) ==> Q ((@) P)`,
-  MESON_TAC[SELECT_AX]);;
+  SMT_TAC[SELECT_AX]);;
 
 let HOL4_SELECT_ELIM_TAC : tactic = fun (asl,w as g) ->
   let is_sel t = is_comb t && is_const (rator t) && fst(dest_const(rator t)) = "@" in

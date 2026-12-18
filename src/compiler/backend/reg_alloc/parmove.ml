@@ -63,7 +63,7 @@ let path_change_start = prove
   CASES_ON `t:(A#A)list` THEN
   RULE_ASSUM_TAC(REWRITE_RULE[APPEND]) THEN
   REWRITE_TAC[APPEND; PARMOVEAUX_path_cons_cons; parmove_path_def] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let path_tail = prove
  (`!t (h:A#A). parmove_path (CONS h t) ==> parmove_path t`,
@@ -72,7 +72,7 @@ let path_tail = prove
 let path_imp_mem = prove
  (`!(x:A#A) y. parmove_path (CONS x y) ==> ~NULL y ==> MEM (SND x) (MAP FST y)`,
   GEN_TAC THEN LIST_INDUCT_TAC THEN
-  REWRITE_TAC[NULL; PARMOVEAUX_path_cons_cons; MAP; MEM] THEN MESON_TAC[]);;
+  REWRITE_TAC[NULL; PARMOVEAUX_path_cons_cons; MAP; MEM] THEN SMT_TAC[]);;
 
 let path_imp_mem2 = prove
  (`!x:(A#A) list. parmove_path x ==>
@@ -81,7 +81,7 @@ let path_imp_mem2 = prove
   CASES_ON `t:(A#A)list` THEN
   REWRITE_TAC[MAP; MEM; LAST; NOT_CONS_NIL; PARMOVEAUX_path_cons_cons] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[MAP; MEM; LAST; NOT_CONS_NIL]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let NoRead_path = prove
  (`!sigma:(A#A) list.
@@ -94,7 +94,7 @@ let NoRead_path = prove
   CONV_TAC NUM_REDUCE_CONV THEN STRIP_TAC THEN
   FIRST_ASSUM(MP_TAC o MATCH_MP path_tail) THEN
   DISCH_THEN(MP_TAC o SPEC `FST (h:A#A)` o MATCH_MP path_imp_mem2) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4: wf (overloaded as a turnstile); renamed: a common word *)
 let parmove_wf_def = cake_def
@@ -123,12 +123,12 @@ let wf_step = prove
     BUTLAST; NOT_CONS_NIL; APPEND_NIL; parmove_path_def; FST; SND] THEN
   REPEAT COND_CASES_TAC THEN ASM_REWRITE_TAC[MAP; ALL] THEN
   REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[path_tail; REWRITE_RULE[SNOC_APPEND] path_change_start; FST]);;
+  ASM_SMT_TAC[path_tail; REWRITE_RULE[SNOC_APPEND] path_change_start; FST]);;
 
 let wf_steps = prove
  (`!s1 s2:(A option#A option) list#(A option#A option) list#(A option#A option) list.
      parmove_wf s1 /\ RTC parmove_step s1 s2 ==> parmove_wf s2`,
-  MATCH_MP_TAC RTC_lifts_invariants THEN MESON_TAC[wf_step]);;
+  MATCH_MP_TAC RTC_lifts_invariants THEN SMT_TAC[wf_step]);;
 
 (* semantics of moves *)
 
@@ -149,7 +149,7 @@ let PARMOVEAUX_ALOOKUP_parsem_NONE = prove
      ALOOKUP (REVERSE (ZIP (MAP FST mu) (MAP (rho o SND) mu))) x = NONE <=>
      ~MEM x (MAP FST mu)`,
   REWRITE_TAC[ALOOKUP_FAILS; MEM_REVERSE; PARMOVEAUX_ZIP_MAP_MAP; MEM_MAP;
-    EXISTS_PAIR_THM; FORALL_PAIR_THM; PAIR_EQ; o_THM] THEN MESON_TAC[]);;
+    EXISTS_PAIR_THM; FORALL_PAIR_THM; PAIR_EQ; o_THM] THEN SMT_TAC[]);;
 
 let PARMOVEAUX_ALOOKUP_parsem = prove
  (`!(mu:(A#A) list) (rho:A->B) x.
@@ -172,7 +172,7 @@ let independence = prove
  (`!mu1 (s:A) d mu2 mu.
      windmill mu /\ mu = APPEND (APPEND mu1 [(d,s)]) mu2
      ==> parsem mu = (parsem (APPEND (APPEND [(d,s)] mu1) mu2):(A->B)->A->B)`,
-  LIST_INDUCT_TAC THEN REWRITE_TAC[APPEND] THENL [MESON_TAC[]; ALL_TAC] THEN
+  LIST_INDUCT_TAC THEN REWRITE_TAC[APPEND] THENL [SMT_TAC[]; ALL_TAC] THEN
   REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 MP_TAC SUBST1_TAC) THEN
   SPEC_TAC(`h:A#A`,`h:A#A`) THEN REWRITE_TAC[FORALL_PAIR_THM] THEN
   MAP_EVERY X_GEN_TAC [`q:A`; `r:A`] THEN
@@ -184,7 +184,7 @@ let independence = prove
                 ~MEM d (MAP FST (APPEND t mu2:(A#A)list))` STRIP_ASSUME_TAC THENL
    [RULE_ASSUM_TAC(REWRITE_RULE[windmill_def; MAP_APPEND; MEM_APPEND;
       ALL_DISTINCT_APPEND; MAP; MEM; FST; ALL_DISTINCT]) THEN
-    REWRITE_TAC[MAP_APPEND; MEM_APPEND] THEN ASM_MESON_TAC[];
+    REWRITE_TAC[MAP_APPEND; MEM_APPEND] THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   REWRITE_TAC[FUN_EQ_THM] THEN X_GEN_TAC `rho:A->B` THEN
   ASM_SIMP_TAC[parsem_cons; MAP; MEM; UPDATE_COMMUTES]);;
@@ -205,7 +205,7 @@ let PARMOVEAUX_parsem_swap = prove
    [RULE_ASSUM_TAC(REWRITE_RULE[windmill_def; MAP_APPEND; MEM_APPEND;
       ALL_DISTINCT_APPEND; MAP; MEM; FST; ALL_DISTINCT]) THEN
     REWRITE_TAC[windmill_def; MAP_APPEND; MEM_APPEND; ALL_DISTINCT_APPEND] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     ALL_TAC] THEN
   MP_TAC(ISPECL [`x1:(A#A)list`; `r:A`; `q:A`; `APPEND t x3:(A#A)list`;
      `APPEND (APPEND x1 (CONS (q:A,r:A) t)) x3`] independence) THEN
@@ -216,13 +216,13 @@ let PARMOVEAUX_parsem_swap = prove
    [CONJ_TAC THENL [ALL_TAC; REWRITE_TAC[GSYM APPEND_ASSOC; APPEND]] THEN
     UNDISCH_TAC `windmill (APPEND (APPEND x1 (CONS (q:A,r:A) t)) x3)` THEN
     REWRITE_TAC[windmill_def; MAP_APPEND; MAP; ALL_DISTINCT_APPEND; ALL_DISTINCT;
-      MEM_APPEND; MEM] THEN MESON_TAC[];
+      MEM_APPEND; MEM] THEN SMT_TAC[];
     DISCH_THEN SUBST1_TAC] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[GSYM APPEND_ASSOC]) THEN
   REWRITE_TAC[GSYM APPEND_ASSOC; APPEND] THEN
   SUBGOAL_THEN `~MEM (q:A) (MAP FST (APPEND x1 (APPEND x3 t):(A#A)list))` ASSUME_TAC THENL
    [UNDISCH_TAC `~MEM (q:A) (MAP FST (APPEND x1 (APPEND t x3):(A#A)list))` THEN
-    REWRITE_TAC[MAP_APPEND; MEM_APPEND] THEN MESON_TAC[];
+    REWRITE_TAC[MAP_APPEND; MEM_APPEND] THEN SMT_TAC[];
     ALL_TAC] THEN
   REWRITE_TAC[FUN_EQ_THM] THEN X_GEN_TAC `rho:A->B` THEN ASM_SIMP_TAC[parsem_cons]);;
 
@@ -262,7 +262,7 @@ let parsem_change_env = prove
   SPEC_TAC(`ALOOKUP (REVERSE (ZIP (MAP FST mu) (MAP ((rho2:A->B) o SND) mu))) (x:A)`,
            `o1:B option`) THEN
   MATCH_MP_TAC option_INDUCT THEN
-  REWRITE_TAC[option_CASE; option_DISTINCT] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[option_CASE; option_DISTINCT] THEN ASM_SMT_TAC[]);;
 
 let parsem_NoRead = prove
  (`!(x:A) y mu (rho:A->B).
@@ -272,7 +272,7 @@ let parsem_NoRead = prove
   REWRITE_TAC[parsem_def; MAP; ZIP; UPDATE_LIST_THM; FST; SND; o_THM] THEN
   AP_TERM_TAC THEN AP_TERM_TAC THEN REWRITE_TAC[MAP_EQ_f; o_THM; APPLY_UPDATE_THM] THEN
   X_GEN_TAC `e:A#A` THEN DISCH_TAC THEN COND_CASES_TAC THEN REWRITE_TAC[] THEN
-  FIRST_X_ASSUM SUBST_ALL_TAC THEN ASM_MESON_TAC[MEM_MAP]);;
+  FIRST_X_ASSUM SUBST_ALL_TAC THEN ASM_SMT_TAC[MEM_MAP]);;
 
 let parsem_MAP_INJ = prove
  (`!(f:A->B) (r:B->C) ms.
@@ -287,15 +287,15 @@ let parsem_MAP_INJ = prove
     IN_INSERT; IN_UNIV; IN_SET_OF_LIST; MEM_APPEND; MEM] THEN STRIP_TAC THEN
   SUBGOAL_THEN `~MEM ((f:A->B) q) (MAP FST (MAP ((f:A->B) ## f) t))` ASSUME_TAC THENL
    [REWRITE_TAC[MAP_MAP_o; o_PAIR_MAP] THEN REWRITE_TAC[GSYM MAP_MAP_o] THEN
-    ONCE_REWRITE_TAC[MEM_MAP] THEN ASM_MESON_TAC[];
+    ONCE_REWRITE_TAC[MEM_MAP] THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o check (is_imp o concl)) THEN ANTS_TAC THENL
-   [ASM_REWRITE_TAC[INJ; IN_UNIV; IN_SET_OF_LIST; MEM_APPEND] THEN ASM_MESON_TAC[];
+   [ASM_REWRITE_TAC[INJ; IN_UNIV; IN_SET_OF_LIST; MEM_APPEND] THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   DISCH_TAC THEN X_GEN_TAC `x:A` THEN STRIP_TAC THEN
   ASM_SIMP_TAC[parsem_cons; APPLY_UPDATE_THM; o_THM] THEN
   SUBGOAL_THEN `~((f:A->B) q = f x) /\ ~(q:A = x)` (fun th -> ASM_SIMP_TAC[th]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let seqsem_def = cake_def
   `(seqsem [] (rho:A->B) = rho) /\
@@ -312,7 +312,7 @@ let seqsem_append = prove
 let seqsem_move_unchanged = prove
  (`!(k:A) ms (r:A->B). ~MEM k (MAP FST ms) ==> seqsem ms r k = r k`,
   GEN_TAC THEN MATCH_MP_TAC seqsem_ind THEN
-  SIMP_TAC[seqsem_def; APPLY_UPDATE_THM; MAP; MEM; FST] THEN MESON_TAC[]);;
+  SIMP_TAC[seqsem_def; APPLY_UPDATE_THM; MAP; MEM; FST] THEN SMT_TAC[]);;
 
 (* semantics of the state *)
 
@@ -367,7 +367,7 @@ let PARMOVEAUX_step_sem1 = prove
                      (CONS (r,r) (APPEND (APPEND mu1 mu2) sigma))` ASSUME_TAC THENL
    [PARMOVEAUX_PERM_TAC; ALL_TAC] THEN
   SUBGOAL_THEN `windmill (CONS (r:A,r) (APPEND (APPEND mu1 mu2) sigma))` MP_TAC THENL
-   [ASM_MESON_TAC[PARMOVEAUX_windmill_PERM]; ALL_TAC] THEN
+   [ASM_SMT_TAC[PARMOVEAUX_windmill_PERM]; ALL_TAC] THEN
   REWRITE_TAC[windmill_cons; FST] THEN STRIP_TAC THEN
   SUBGOAL_THEN `parsem (APPEND (APPEND (APPEND mu1 [(r:A,r)]) mu2) sigma) =
                 (parsem (CONS (r,r) (APPEND (APPEND mu1 mu2) sigma)):(A->B)->A->B)`
@@ -401,17 +401,17 @@ let PARMOVEAUX_step_sem4 = prove
     (fun th -> REWRITE_TAC[th]) THENL
    [GEN_TAC THEN MATCH_MP_TAC parsem_perm THEN ASM_REWRITE_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `windmill (CONS (d:A option,s) (APPEND mu sigma))` MP_TAC THENL
-   [ASM_MESON_TAC[PARMOVEAUX_windmill_PERM]; ALL_TAC] THEN
+   [ASM_SMT_TAC[PARMOVEAUX_windmill_PERM]; ALL_TAC] THEN
   REWRITE_TAC[windmill_cons; FST] THEN STRIP_TAC THEN
   ASM_SIMP_TAC[parsem_cons; APPLY_UPDATE_THM] THEN
   COND_CASES_TAC THEN REWRITE_TAC[] THEN MATCH_MP_TAC parsem_change_env THEN
   SUBGOAL_THEN `~(r:A option = NONE)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[IS_SOME_DEF]; ALL_TAC] THEN
+   [ASM_SMT_TAC[IS_SOME_DEF]; ALL_TAC] THEN
   ASM_REWRITE_TAC[APPLY_UPDATE_THM; MAP_EQ_f; o_THM] THEN
   X_GEN_TAC `e:A option#A option` THEN REWRITE_TAC[MEM_APPEND] THEN STRIP_TAC THEN
   SUBGOAL_THEN `~(SND (e:A option#A option) = NONE)` (fun th -> REWRITE_TAC[th]) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[GSYM ALL_MEM; MEM_MAP]) THEN
-  ASM_MESON_TAC[IS_SOME_DEF]);;
+  ASM_SMT_TAC[IS_SOME_DEF]);;
 
 let PARMOVEAUX_step_sem5 = prove
  (`!mu (dn:A) sn sigma d0 s0 (rho:A->B).
@@ -426,7 +426,7 @@ let PARMOVEAUX_step_sem5 = prove
                      (CONS (d0,s0) (APPEND mu sigma))` STRIP_ASSUME_TAC THENL
    [CONJ_TAC THEN PARMOVEAUX_PERM_TAC; ALL_TAC] THEN
   SUBGOAL_THEN `windmill (CONS (d0:A,s0) (CONS (dn,sn) (APPEND mu sigma)))` MP_TAC THENL
-   [ASM_MESON_TAC[PARMOVEAUX_windmill_PERM]; ALL_TAC] THEN
+   [ASM_SMT_TAC[PARMOVEAUX_windmill_PERM]; ALL_TAC] THEN
   REWRITE_TAC[windmill_cons; FST; MAP; MEM; DE_MORGAN_THM] THEN DISCH_TAC THEN
   SUBGOAL_THEN `~MEM (d0:A) (MAP FST (CONS (dn,sn) (APPEND mu sigma:(A#A)list))) /\
                 ~MEM (d0:A) (MAP FST (APPEND mu sigma:(A#A)list))` STRIP_ASSUME_TAC THENL
@@ -434,7 +434,7 @@ let PARMOVEAUX_step_sem5 = prove
   SUBGOAL_THEN `windmill (APPEND mu (APPEND sigma [(d0:A,s0:A)]))` ASSUME_TAC THENL
    [UNDISCH_TAC `windmill (APPEND mu (APPEND (APPEND [(dn:A,sn:A)] sigma) [(d0,s0)]))` THEN
     REWRITE_TAC[windmill_def; MAP_APPEND; MAP; ALL_DISTINCT_APPEND; ALL_DISTINCT;
-      MEM_APPEND; MEM; APPEND] THEN MESON_TAC[];
+      MEM_APPEND; MEM; APPEND] THEN SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `parsem (APPEND mu (APPEND (APPEND [(dn:A,sn:A)] sigma) [(d0,s0)])) =
                 (parsem (CONS (d0,s0) (CONS (dn,sn) (APPEND mu sigma))):(A->B)->A->B) /\
@@ -484,11 +484,11 @@ let step_sem = prove
     ANTS_TAC THENL
      [REPEAT CONJ_TAC THENL
        [ASM_REWRITE_TAC[];
-        ASM_MESON_TAC[PARMOVEAUX_windmill_APPEND];
+        ASM_SMT_TAC[PARMOVEAUX_windmill_APPEND];
         REWRITE_TAC[LENGTH_APPEND; LENGTH] THEN ARITH_TAC;
         ASM_REWRITE_TAC[APPEND; HD; LAST_APPEND; NOT_CONS_NIL; LAST]];
       REWRITE_TAC[APPEND; HD; TL; FST; MAP_APPEND; MEM_APPEND; DE_MORGAN_THM] THEN
-      MESON_TAC[]];
+      SMT_TAC[]];
     STRIP_TAC THEN STRIP_TAC THEN REPEAT GEN_TAC THEN DISCH_TAC THEN AP_THM_TAC THEN
     MATCH_MP_TAC PARMOVEAUX_step_sem6 THEN ASM_REWRITE_TAC[]]);;
 
@@ -498,7 +498,7 @@ let steps_sem = prove
      ==> !rho:A option->B. eqenv (parmove_sem s1 rho) (parmove_sem s2 rho)`,
   REWRITE_TAC[GSYM IMP_IMP] THEN MATCH_MP_TAC RTC_INDUCT_R THEN
   REWRITE_TAC[eqenv_def] THEN
-  MESON_TAC[wf_step; REWRITE_RULE[eqenv_def] step_sem]);;
+  SMT_TAC[wf_step; REWRITE_RULE[eqenv_def] step_sem]);;
 
 let steps_correct = prove
  (`!mu tau:(A option#A option) list.
@@ -564,7 +564,7 @@ let dstep_step = prove
        [UNDISCH_TAC `parmove_wf (mu,APPEND (APPEND [(r:A option,s:A option)] sigma)
                                 [(d,r)],tau:(A option#A option) list)` THEN
         REWRITE_TAC[parmove_wf_def; MAP_APPEND; MAP; ALL_APPEND; ALL; APPEND] THEN
-        MESON_TAC[IS_SOME_DEF];
+        SMT_TAC[IS_SOME_DEF];
         ALL_TAC] THEN
       MP_TAC(ISPECL [`mu:(A option#A option) list`; `r:A option`; `s:A option`;
                      `sigma:(A option#A option) list`; `d:A option`;
@@ -580,7 +580,7 @@ let dsteps_steps = prove
  (`!s1 s2:(A option#A option) list#(A option#A option) list#(A option#A option) list.
      RTC dstep s1 s2 ==> parmove_wf s1 ==> RTC parmove_step s1 s2`,
   MATCH_MP_TAC RTC_INDUCT_R THEN
-  MESON_TAC[dstep_step; wf_steps; RTC_REFL; RTC_TRANS]);;
+  SMT_TAC[dstep_step; wf_steps; RTC_REFL; RTC_TRANS]);;
 
 (* functional algorithm *)
 
@@ -627,7 +627,7 @@ let PARMOVEAUX_OLEAST_SND = prove
  (`!(l:(A#B) list) d.
      (OLEAST i. i < LENGTH l /\ SND (EL i l) = d) = NONE <=> ~MEM d (MAP SND l)`,
   REWRITE_TAC[OLEAST_DEF] THEN REPEAT GEN_TAC THEN COND_CASES_TAC THEN
-  ASM_REWRITE_TAC[option_DISTINCT; MEM_MAP; MEM_EXISTS_EL] THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[option_DISTINCT; MEM_MAP; MEM_EXISTS_EL] THEN ASM_SMT_TAC[]);;
 
 let fstep_dstep = prove
  (`!s:(A option#A option) list#(A option#A option) list#(A option#A option) list.
@@ -638,7 +638,7 @@ let fstep_dstep = prove
                        `tau:(A option#A option) list`] THEN
   STRUCT_CASES_TAC (ISPEC `sigma:(A option#A option) list` list_CASES) THENL
    [STRUCT_CASES_TAC (ISPEC `mu:(A option#A option) list` list_CASES) THEN
-    REWRITE_TAC[NOT_CONS_NIL] THENL [MESON_TAC[]; ALL_TAC] THEN
+    REWRITE_TAC[NOT_CONS_NIL] THENL [SMT_TAC[]; ALL_TAC] THEN
     SPEC_TAC (`h:A option#A option`, `h:A option#A option`) THEN
     REWRITE_TAC[FORALL_PAIR_THM] THEN
     MAP_EVERY X_GEN_TAC [`d:A option`; `s:A option`] THEN
@@ -681,7 +681,7 @@ let fstep_dstep = prove
     RULE_ASSUM_TAC BETA_RULE THEN
     ASM_SIMP_TAC[option_CASE; DROP_CONS_EL; list_CASE] THEN
     SUBGOAL_THEN `(FST (EL a mu), d) = EL a (mu:(A option#A option) list)` ASSUME_TAC THENL
-     [ASM_MESON_TAC[PAIR]; ALL_TAC] THEN
+     [ASM_SMT_TAC[PAIR]; ALL_TAC] THEN
     SUBGOAL_THEN `APPEND (APPEND (TAKE a mu) [EL a mu]) (DROP (SUC a) mu) =
                   mu:(A option#A option) list` ASSUME_TAC THENL
      [ASM_SIMP_TAC[GSYM APPEND_ASSOC; APPEND; GSYM DROP_CONS_EL; TAKE_DROP]; ALL_TAC] THEN
@@ -726,8 +726,8 @@ let PARMOVEAUX_pmov_thm = prove
   STRUCT_CASES_TAC (ISPEC `mu:(A option#A option) list` list_CASES) THEN
   STRUCT_CASES_TAC (ISPEC `sigma:(A option#A option) list` list_CASES) THEN
   REWRITE_TAC[pair_CASE; list_CASE; PAIR_EQ; NOT_CONS_NIL;
-              MESON[] `!a:A option#A option. ?x. a = x`;
-              MESON[] `!a:(A option#A option) list. ?x. a = x`]);;
+              SMT[] `!a:A option#A option. ?x. a = x`;
+              SMT[] `!a:(A option#A option) list. ?x. a = x`]);;
 
 let PARMOVEAUX_state_cases = prove
  (`!s:(A#B) list#(C#D) list#E.
@@ -737,7 +737,7 @@ let PARMOVEAUX_state_cases = prove
   MAP_EVERY X_GEN_TAC [`mu:(A#B) list`; `sigma:(C#D) list`; `tau:E`] THEN
   STRUCT_CASES_TAC (ISPEC `mu:(A#B) list` list_CASES) THEN
   STRUCT_CASES_TAC (ISPEC `sigma:(C#D) list` list_CASES) THEN
-  REWRITE_TAC[NOT_CONS_NIL; CONS_11] THEN MESON_TAC[PAIR_SURJECTIVE]);;
+  REWRITE_TAC[NOT_CONS_NIL; CONS_11] THEN SMT_TAC[PAIR_SURJECTIVE]);;
 
 let pmov_dsteps = prove
  (`!s:(A option#A option) list#(A option#A option) list#(A option#A option) list.
@@ -750,8 +750,8 @@ let pmov_dsteps = prove
   EXISTS_TAC `fstep (s:(A option#A option) list#(A option#A option) list#
                        (A option#A option) list)` THEN
   CONJ_TAC THENL
-   [MATCH_MP_TAC fstep_dstep THEN ASM_MESON_TAC[];
-    ASM_MESON_TAC[PARMOVEAUX_state_cases]]);;
+   [MATCH_MP_TAC fstep_dstep THEN ASM_SMT_TAC[];
+    ASM_SMT_TAC[PARMOVEAUX_state_cases]]);;
 
 let pmov_final = prove
  (`!s:(A option#A option) list#(A option#A option) list#(A option#A option) list.
@@ -759,7 +759,7 @@ let pmov_final = prove
   MATCH_MP_TAC pmov_ind THEN
   X_GEN_TAC `s:(A option#A option) list#(A option#A option) list#(A option#A option) list` THEN
   STRIP_TAC THEN ONCE_REWRITE_TAC[PARMOVEAUX_pmov_thm] THEN
-  COND_CASES_TAC THEN ASM_MESON_TAC[PARMOVEAUX_state_cases]);;
+  COND_CASES_TAC THEN ASM_SMT_TAC[PARMOVEAUX_state_cases]);;
 
 (* The top-level parallel move compiler *)
 
@@ -788,7 +788,7 @@ let PARMOVEAUX_wf_parmove = prove
                      []:(A option#A option) list)`,
   GEN_TAC THEN DISCH_TAC THEN
   MATCH_MP_TAC(TAUT `(a /\ b /\ c) /\ (a /\ b /\ c ==> d) ==> a /\ b /\ c /\ d`) THEN
-  CONJ_TAC THENL [ALL_TAC; MESON_TAC[wf_init]] THEN
+  CONJ_TAC THENL [ALL_TAC; SMT_TAC[wf_init]] THEN
   REWRITE_TAC[windmill_def; PARMOVEAUX_MAP_SOME] THEN
   REWRITE_TAC[ALL_MAP; o_DEF; IS_SOME_DEF; ALL_T] THEN
   MATCH_MP_TAC ALL_DISTINCT_MAP_INJ THEN
@@ -827,7 +827,7 @@ let PARMOVEAUX_dstep_MEM = prove
                     (MAP SND (APPEND (APPEND (FST s1) (FST (SND s1))) (SND (SND s1)))))`,
   MATCH_MP_TAC dstep_ind THEN
   REWRITE_TAC[MAP_APPEND; MEM_APPEND; MAP; MEM; FST; SND; distinctness "option"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let PARMOVEAUX_dsteps_MEM = prove
  (`!s1 s2:(A option#A option) list#(A option#A option) list#(A option#A option) list.
@@ -838,7 +838,7 @@ let PARMOVEAUX_dsteps_MEM = prove
              (MEM (SOME x) (MAP SND (APPEND (APPEND (FST s2) (FST (SND s2))) (SND (SND s2))))
               ==> MEM (SOME x)
                     (MAP SND (APPEND (APPEND (FST s1) (FST (SND s1))) (SND (SND s1)))))`,
-  MATCH_MP_TAC RTC_INDUCT_R THEN MESON_TAC[PARMOVEAUX_dstep_MEM]);;
+  MATCH_MP_TAC RTC_INDUCT_R THEN SMT_TAC[PARMOVEAUX_dstep_MEM]);;
 
 let MEM_MAP_FST_SND_SND_pmov = prove
  (`!p:(A option#A option) list#(A option#A option) list#(A option#A option) list.
@@ -856,7 +856,7 @@ let MEM_MAP_FST_parmove = prove
   DISCH_THEN(MP_TAC o MATCH_MP MEM_MAP_FST_SND_SND_pmov) THEN
   REWRITE_TAC[FST; SND; APPEND_NIL; PARMOVEAUX_MAP_SOME] THEN
   REWRITE_TAC[MEM_MAP; option_INJ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let MEM_MAP_SND_SND_SND_pmov = prove
  (`!p:(A option#A option) list#(A option#A option) list#(A option#A option) list.
@@ -874,7 +874,7 @@ let MEM_MAP_SND_parmove = prove
   DISCH_THEN(MP_TAC o MATCH_MP MEM_MAP_SND_SND_SND_pmov) THEN
   REWRITE_TAC[FST; SND; APPEND_NIL; PARMOVEAUX_MAP_SOME] THEN
   REWRITE_TAC[MEM_MAP; option_INJ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* the compiler does not use uninitialised temporaries *)
 
@@ -923,7 +923,7 @@ let not_use_temp_before_assign_thm = prove
     MATCH_MP_TAC option_INDUCT THEN
     REWRITE_TAC[OPTION_MAP_DEF; option_DISTINCT; option_INJ; FORALL_UNWIND_THM1;
                 UNWIND_THM1] THEN
-    (ARITH_TAC ORELSE MESON_TAC[])]);;
+    (ARITH_TAC ORELSE SMT_TAC[])]);;
 
 let PARMOVEAUX_nutba_cons_snoc = prove
  (`!(x:A option#B option) l a b.
@@ -945,11 +945,11 @@ let step_not_use_temp_before_assign = prove
               not_use_temp_before_assign_append; MAP_APPEND; ALL_APPEND; MAP; ALL;
               rich_list_MAP_REVERSE; EVERY_REVERSE] THEN
   REPEAT CONJ_TAC THENL
-   [MESON_TAC[];
+   [SMT_TAC[];
     REPEAT GEN_TAC THEN REWRITE_TAC[IS_SOME_EXISTS] THEN STRIP_TAC THEN
     ASM_REWRITE_TAC[not_use_temp_before_assign_def];
     REPEAT GEN_TAC THEN REWRITE_TAC[IS_SOME_EXISTS] THEN STRIP_TAC THEN
-    ASM_REWRITE_TAC[not_use_temp_before_assign_def] THEN ASM_MESON_TAC[];
+    ASM_REWRITE_TAC[not_use_temp_before_assign_def] THEN ASM_SMT_TAC[];
     REPEAT GEN_TAC THEN REWRITE_TAC[IS_SOME_DEF] THEN
     STRUCT_CASES_TAC (ISPEC `s:A option` option_CASES) THEN
     REWRITE_TAC[IS_SOME_EXISTS] THEN STRIP_TAC THEN RVEQ_TAC THEN
@@ -961,8 +961,8 @@ let step_not_use_temp_before_assign = prove
                 APPEND_NIL; MAP; ALL] THEN
     REWRITE_TAC[IS_SOME_EXISTS] THEN STRIP_TAC THEN STRIP_TAC THEN RVEQ_TAC THEN
     RULE_ASSUM_TAC(REWRITE_RULE[PARMOVEAUX_nutba_cons_snoc]) THEN
-    ASM_REWRITE_TAC[not_use_temp_before_assign_def] THEN ASM_MESON_TAC[];
-    MESON_TAC[]]);;
+    ASM_REWRITE_TAC[not_use_temp_before_assign_def] THEN ASM_SMT_TAC[];
+    SMT_TAC[]]);;
 
 let steps_not_use_temp_before_assign = prove
  (`!s1 s2:(A option#A option) list#(A option#A option) list#(A option#A option) list.
@@ -973,7 +973,7 @@ let steps_not_use_temp_before_assign = prove
                not_use_temp_before_assign (REVERSE (APPEND (FST (SND s1)) (SND (SND s1)))))
          s2`,
   MATCH_MP_TAC RTC_lifts_invariants THEN REWRITE_TAC[] THEN
-  MESON_TAC[wf_step; step_not_use_temp_before_assign]);;
+  SMT_TAC[wf_step; step_not_use_temp_before_assign]);;
 
 let pmov_not_use_temp_before_assign = prove
  (`!(p:(A option#A option) list#(A option#A option) list#(A option#A option) list)
@@ -1016,7 +1016,7 @@ let parmove_not_use_temp_before_assign = prove
     MATCH_MP_TAC option_INDUCT THEN
     REWRITE_TAC[option_CASE; option_DISTINCT; option_INJ; FORALL_UNWIND_THM1;
                 UNWIND_THM1] THEN
-    (ARITH_TAC ORELSE MESON_TAC[])]);;
+    (ARITH_TAC ORELSE SMT_TAC[])]);;
 
 (* the compiler preserves all-distinct variables *)
 
@@ -1032,7 +1032,7 @@ let ALL_DISTINCT_step = prove
               APPEND_NIL] THEN
   REPEAT COND_CASES_TAC THEN
   REWRITE_TAC[ALL_DISTINCT_APPEND; ALL_DISTINCT; MEM_APPEND; MEM; APPEND; APPEND_NIL] THEN
-  REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 let ALL_DISTINCT_steps = prove
  (`!s1 s2:(A option#A option) list#(A option#A option) list#(A option#A option) list.
@@ -1042,7 +1042,7 @@ let ALL_DISTINCT_steps = prove
      ==> (\s1. ALL_DISTINCT (FILTER IS_SOME
              (MAP FST (APPEND (APPEND (FST s1) (FST (SND s1))) (SND (SND s1)))))) s2`,
   MATCH_MP_TAC RTC_lifts_invariants THEN REWRITE_TAC[] THEN
-  MESON_TAC[ALL_DISTINCT_step]);;
+  SMT_TAC[ALL_DISTINCT_step]);;
 
 let ALL_DISTINCT_pmov = prove
  (`!p:(A option#A option) list#(A option#A option) list#(A option#A option) list.
@@ -1095,7 +1095,7 @@ let step_preserves_moves = prove
              ==> (?y. MEM (x,y) (state_to_list s2) /\ ~(x = y))`,
   MATCH_MP_TAC parmove_step_ind THEN REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN
   REWRITE_TAC[state_to_list_def; FST; SND; MEM_APPEND; MEM; PAIR_EQ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let steps_preserves_moves = prove
  (`!(x:A option) s1 s2:(A option#A option) list#(A option#A option) list#
@@ -1103,7 +1103,7 @@ let steps_preserves_moves = prove
      (\s1. ?y. MEM (x,y) (state_to_list s1) /\ ~(x = y)) s1 /\ RTC parmove_step s1 s2
      ==> (\s1. ?y. MEM (x,y) (state_to_list s1) /\ ~(x = y)) s2`,
   GEN_TAC THEN MATCH_MP_TAC RTC_lifts_invariants THEN REWRITE_TAC[] THEN
-  MESON_TAC[step_preserves_moves]);;
+  SMT_TAC[step_preserves_moves]);;
 
 let pmov_preserves_moves = prove
  (`!(p:(A option#A option) list#(A option#A option) list#(A option#A option) list)
@@ -1118,8 +1118,8 @@ let pmov_preserves_moves = prove
                         (A option#A option) list)`] steps_preserves_moves) THEN
   REWRITE_TAC[] THEN
   ANTS_TAC THENL
-   [ASM_SIMP_TAC[REWRITE_RULE[IMP_IMP] dsteps_steps; pmov_dsteps] THEN ASM_MESON_TAC[];
-    REWRITE_TAC[MEM_MAP; EXISTS_PAIR_THM] THEN MESON_TAC[FST]]);;
+   [ASM_SIMP_TAC[REWRITE_RULE[IMP_IMP] dsteps_steps; pmov_dsteps] THEN ASM_SMT_TAC[];
+    REWRITE_TAC[MEM_MAP; EXISTS_PAIR_THM] THEN SMT_TAC[FST]]);;
 
 let parmove_preserves_moves = prove
  (`!moves (x:A) y.
@@ -1173,7 +1173,7 @@ let PARMOVEAUX_inj_on_state_mono = prove
               ==> MEM x (APPEND (MAP FST (state_to_list s1)) (MAP SND (state_to_list s1))) \/
                   x = NONE)
      ==> inj_on_state f s2`,
-  REWRITE_TAC[PARMOVEAUX_inj_on_state] THEN MESON_TAC[]);;
+  REWRITE_TAC[PARMOVEAUX_inj_on_state] THEN SMT_TAC[]);;
 
 let step_inj_on_state = prove
  (`!(f:A option->B option)
@@ -1183,13 +1183,13 @@ let step_inj_on_state = prove
   REPEAT DISCH_TAC THEN
   FIRST_X_ASSUM(MATCH_MP_TAC o MATCH_MP PARMOVEAUX_inj_on_state_mono) THEN
   REWRITE_TAC[state_to_list_def; MAP_APPEND; MEM_APPEND; MAP; MEM; FST; SND] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let steps_inj_on_state = prove
  (`!(f:A option->B option)
     s1 s2:(A option#A option) list#(A option#A option) list#(A option#A option) list.
      inj_on_state f s1 /\ RTC parmove_step s1 s2 ==> inj_on_state f s2`,
-  GEN_TAC THEN MATCH_MP_TAC RTC_lifts_invariants THEN MESON_TAC[step_inj_on_state]);;
+  GEN_TAC THEN MATCH_MP_TAC RTC_lifts_invariants THEN SMT_TAC[step_inj_on_state]);;
 
 let step_MAP_INJ = prove
  (`!(f:A option->B option)
@@ -1206,10 +1206,10 @@ let step_MAP_INJ = prove
      [INJ_UNFOLD_TAC THEN ASM_REWRITE_TAC[]; REWRITE_TAC[parmove_step_rules]];
     STRIP_TAC THEN DISCH_TAC THEN MATCH_MP_TAC (srule 5) THEN
     REWRITE_TAC[MAP_MAP_o; o_PAIR_MAP] THEN REWRITE_TAC[GSYM MAP_MAP_o] THEN
-    ONCE_REWRITE_TAC[MEM_MAP] THEN INJ_UNFOLD_TAC THEN ASM_MESON_TAC[];
+    ONCE_REWRITE_TAC[MEM_MAP] THEN INJ_UNFOLD_TAC THEN ASM_SMT_TAC[];
     REPEAT DISCH_TAC THEN MATCH_MP_TAC (srule 6) THEN
     REWRITE_TAC[MAP_MAP_o; o_PAIR_MAP] THEN REWRITE_TAC[GSYM MAP_MAP_o] THEN
-    ONCE_REWRITE_TAC[MEM_MAP] THEN INJ_UNFOLD_TAC THEN ASM_MESON_TAC[]]);;
+    ONCE_REWRITE_TAC[MEM_MAP] THEN INJ_UNFOLD_TAC THEN ASM_SMT_TAC[]]);;
 
 let steps_MAP_INJ = prove
  (`!(f:A option->B option)
@@ -1217,7 +1217,7 @@ let steps_MAP_INJ = prove
      RTC parmove_step s1 s2
      ==> inj_on_state f s1 ==> RTC parmove_step (map_state f s1) (map_state f s2)`,
   GEN_TAC THEN MATCH_MP_TAC RTC_INDUCT_R THEN
-  MESON_TAC[RTC_REFL; RTC_TRANS_R; step_MAP_INJ; step_inj_on_state]);;
+  SMT_TAC[RTC_REFL; RTC_TRANS_R; step_MAP_INJ; step_inj_on_state]);;
 
 let fstep_MAP_INJ = prove
  (`!(f:A option->B option)
@@ -1239,7 +1239,7 @@ let fstep_MAP_INJ = prove
     MAP_EVERY X_GEN_TAC [`d:A option`; `s:A option`] THEN
     REWRITE_TAC[PARMOVEAUX_fstep_thm] THEN DISCH_TAC THEN
     SUBGOAL_THEN `(f:A option->B option) s = f d <=> s = d` SUBST1_TAC THENL
-     [ASM_MESON_TAC[]; ALL_TAC] THEN
+     [ASM_SMT_TAC[]; ALL_TAC] THEN
     COND_CASES_TAC THEN REWRITE_TAC[PARMOVEAUX_map_state; MAP; PAIR_MAP_THM];
     ALL_TAC] THEN
   SPEC_TAC (`h:A option#A option`, `h:A option#A option`) THEN
@@ -1285,7 +1285,7 @@ let PARMOVEAUX_map_state_final = prove
  (`!(f:A->B) p:(A#A) list#(A#A) list#(A#A) list.
      (?tau. map_state f p = ([],[],tau)) <=> (?tau. p = ([],[],tau))`,
   GEN_TAC THEN REWRITE_TAC[FORALL_PAIR_THM; PARMOVEAUX_map_state; PAIR_EQ; MAP_EQ_NIL] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let pmov_MAP_INJ = prove
  (`!(f:A option->B option)
@@ -1301,14 +1301,14 @@ let pmov_MAP_INJ = prove
   SUBGOAL_THEN `RTC parmove_step p (fstep p:(A option#A option) list#(A option#A option) list#
                                      (A option#A option) list)` ASSUME_TAC THENL
    [MATCH_MP_TAC(REWRITE_RULE[IMP_IMP] dsteps_steps) THEN ASM_REWRITE_TAC[] THEN
-    MATCH_MP_TAC RTC_INC THEN MATCH_MP_TAC fstep_dstep THEN ASM_MESON_TAC[];
+    MATCH_MP_TAC RTC_INC THEN MATCH_MP_TAC fstep_dstep THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   ASM_SIMP_TAC[fstep_MAP_INJ] THEN
   SUBGOAL_THEN `parmove_wf (fstep p:(A option#A option) list#(A option#A option) list#
                                     (A option#A option) list) /\
                 inj_on_state (f:A option->B option) (fstep p)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[wf_steps; steps_inj_on_state]; ALL_TAC] THEN
-  ASM_MESON_TAC[PARMOVEAUX_state_cases]);;
+   [ASM_SMT_TAC[wf_steps; steps_inj_on_state]; ALL_TAC] THEN
+  ASM_SMT_TAC[PARMOVEAUX_state_cases]);;
 
 let parmove_MAP_INJ = prove
  (`!ls (f:A->B).
@@ -1339,7 +1339,7 @@ let parmove_MAP_INJ = prove
     CONJ_TAC THENL
      [REWRITE_TAC[GSYM MAP_APPEND; MEM_MAP] THEN REPEAT STRIP_TAC THEN RVEQ_TAC THEN
       RULE_ASSUM_TAC(REWRITE_RULE[OPTION_MAP_DEF; option_INJ]) THEN
-      REWRITE_TAC[option_INJ] THEN ASM_MESON_TAC[];
+      REWRITE_TAC[option_INJ] THEN ASM_SMT_TAC[];
       MATCH_MP_TAC option_INDUCT THEN REWRITE_TAC[OPTION_MAP_DEF; option_DISTINCT]];
     DISCH_THEN SUBST1_TAC] THEN
   MP_TAC(ISPEC `(MAP (\xy:A#A. pair_CASE xy (\x y. (SOME x,SOME y))) ls,[],[]):

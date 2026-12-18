@@ -25,14 +25,14 @@ let right_unique_def = new_definition
 
 let right_unique_EQ = prove
  (`right_unique ((=):A->A->bool)`,
-  REWRITE_TAC[right_unique_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[right_unique_def] THEN SMT_TAC[]);;
 
 let left_unique_def = new_definition
   `left_unique (R:A->B->bool) <=> !a1 a2 b. R a1 b /\ R a2 b ==> a1 = a2`;;
 
 let left_unique_EQ = prove
  (`left_unique ((=):A->A->bool)`,
-  REWRITE_TAC[left_unique_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[left_unique_def] THEN SMT_TAC[]);;
 
 let bi_unique_def = new_definition
   `bi_unique (R:A->B->bool) <=> left_unique R /\ right_unique R`;;
@@ -60,11 +60,11 @@ let bitotal_implied = prove
 
 let total_EQ = prove
  (`transfer_total ((=):A->A->bool)`,
-  REWRITE_TAC[transfer_total_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[transfer_total_def] THEN SMT_TAC[]);;
 
 let surj_EQ = prove
  (`surj ((=):A->A->bool)`,
-  REWRITE_TAC[surj_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[surj_def] THEN SMT_TAC[]);;
 
 let bitotal_EQ = prove
  (`bitotal ((=):A->A->bool)`,
@@ -95,40 +95,40 @@ override_interface("|==>",`FUN_REL:(A->B->bool)->(C->D->bool)->(A->C)->(B->D)->b
 let FUN_REL_COMB = prove
  (`!(AB:A->B->bool) (CD:C->D->bool) f g a b.
      (AB |==> CD) f g /\ AB a b ==> CD (f a) (g b)`,
-  REWRITE_TAC[FUN_REL_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[FUN_REL_def] THEN SMT_TAC[]);;
 
 let FUN_REL_COMB_EQ = prove
  (`!(AB1:A->B->bool) AB2 (CD:C->D->bool) f g a b.
      (AB1 |==> CD) f g /\ AB2 a b ==> AB1 = AB2 ==> CD (f a) (g b)`,
-  REWRITE_TAC[FUN_REL_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[FUN_REL_def] THEN SMT_TAC[]);;
 
 let FUN_REL_IFF_IMP = prove
  (`!(AB:A->B->bool) P Q.
      (AB |==> (=)) P Q ==> (AB |==> (==>)) P Q /\ (AB |==> flip (==>)) P Q`,
-  REWRITE_TAC[FUN_REL_def; flip_DEF] THEN MESON_TAC[]);;
+  REWRITE_TAC[FUN_REL_def; flip_DEF] THEN SMT_TAC[]);;
 
 let equalityp_FUN_REL = prove
  (`!(AB:A->A->bool) (CD:B->B->bool).
      equalityp AB /\ equalityp CD ==> equalityp (AB |==> CD)`,
-  SIMP_TAC[equalityp_def; FUN_REL_def; FUN_EQ_THM] THEN MESON_TAC[]);;
+  SIMP_TAC[equalityp_def; FUN_REL_def; FUN_EQ_THM] THEN SMT_TAC[]);;
 
 let EQ_bi_unique = prove
  (`!AB:A->B->bool. bi_unique AB ==> (AB |==> AB |==> (=)) (=) (=)`,
   REWRITE_TAC[FUN_REL_def; bi_unique_def; left_unique_def; right_unique_def] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let surj_eqeq = prove
  (`surj (((=):A->A->bool) |==> ((=):B->B->bool))`,
   REWRITE_TAC[surj_def; FUN_REL_def] THEN GEN_TAC THEN
-  EXISTS_TAC `y:A->B` THEN MESON_TAC[]);;
+  EXISTS_TAC `y:A->B` THEN SMT_TAC[]);;
 
 let FUN_REL_iff_imp_strengthen = prove
  (`!(AB:A->B->bool) P Q. (AB |==> (=)) P Q ==> (AB |==> (==>)) P Q`,
-  REWRITE_TAC[FUN_REL_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[FUN_REL_def] THEN SMT_TAC[]);;
 
 let FUN_REL_iff_cimp_strengthen = prove
  (`!(AB:A->B->bool) P Q. (AB |==> (=)) P Q ==> (AB |==> flip (==>)) P Q`,
-  REWRITE_TAC[FUN_REL_def; flip_DEF] THEN MESON_TAC[]);;
+  REWRITE_TAC[FUN_REL_def; flip_DEF] THEN SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* OPTREL (option relation lifting, vocab.ml).                               *)

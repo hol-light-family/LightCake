@@ -46,7 +46,7 @@ type_invention_error := true;;
 let CAN2DAUX_env_ok_mono = prove
  (`(!v. candle_v_ok ctxt v ==> candle_v_ok ctxt' v) /\ candle_env_ok ctxt env ==>
    candle_env_ok ctxt' env`,
-  REWRITE_TAC[candle_env_ok_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[candle_env_ok_def] THEN SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* pmatch_v_ok                                                                *)
@@ -77,9 +77,9 @@ let pmatch_v_ok = prove
   MATCH_MP_TAC pmatch_ind THEN RW[] THEN
   GVS[pmatch_def; COND_CASE_EQ; option_case_eq; pair_case_eq; case_eq "match_result";
       case_eq "store_v"] THEN
-  REPEAT STRIP_TAC THEN TRY (ASM_MESON_TAC[]) THEN
+  REPEAT STRIP_TAC THEN TRY (ASM_SMT_TAC[]) THEN
   FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
-  TRY (ASM_MESON_TAC[v_ok_Conv_alt; v_ok_Conv_NONE]) THEN
+  TRY (ASM_SMT_TAC[v_ok_Conv_alt; v_ok_Conv_NONE]) THEN
   RULE_ASSUM_TAC (REWRITE_RULE[candle_v_ok_def; store_lookup_def; GSYM oEL_THM]) THEN
   FIRST_X_ASSUM (MP_TAC o SPECL [`lnum:num`; `Refv (a:v)`]) THEN
   ASM_REWRITE_TAC[candle_ref_ok_def]);;
@@ -106,7 +106,7 @@ let CAN2DAUX_env_ok_nsOptBind = prove
   REWRITE_TAC[candle_env_ok_def] THEN STRIP_TAC THEN SIMP[] THEN
   QCASES_ON "xo" THEN REWRITE_TAC[nsOptBind_def; option_CASE] THEN
   TRY (FIRST_ASSUM ACCEPT_TAC) THEN GEN_TAC THEN QCASES_ON "n" THEN
-  REWRITE_TAC[nsLookup_nsBind_compute] THEN RW[] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[nsLookup_nsBind_compute] THEN RW[] THEN ASM_SMT_TAC[]);;
 
 let CAN2DAUX_env_ok_build_rec_env = prove
  (`candle_env_ok ctxt env /\ candle_env_ok ctxt cle /\
@@ -123,7 +123,7 @@ let CAN2DAUX_env_ok_build_rec_env = prove
   REPEAT STRIP_TAC THENL
    [FIRST_X_ASSUM (MP_TAC o MATCH_MP ALOOKUP_MEM) THEN
     REWRITE_TAC[MEM_MAP; EXISTS_PROD] THEN STRIP_TAC THEN GVS[];
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 let CAN2DAUX_env_ok_nsAppend_alist = prove
  (`candle_env_ok ctxt env /\ ALL (candle_v_ok ctxt) (MAP SND l) ==>
@@ -135,8 +135,8 @@ let CAN2DAUX_env_ok_nsAppend_alist = prove
    [FIRST_X_ASSUM (MP_TAC o MATCH_MP ALOOKUP_MEM) THEN
     UNDISCH_TAC `ALL (candle_v_ok ctxt) (MAP SND (l:(varN#v)list))` THEN
     REWRITE_TAC[ALL_MAP; GSYM ALL_MEM; o_DEF] THEN
-    MESON_TAC[SND];
-    ASM_MESON_TAC[]]);;
+    SMT_TAC[SND];
+    ASM_SMT_TAC[]]);;
 
 let CAN2DAUX_env_ok_alist_to_ns = prove
  (`ALL (candle_v_ok ctxt) (MAP SND l) ==>
@@ -145,7 +145,7 @@ let CAN2DAUX_env_ok_alist_to_ns = prove
   REWRITE_TAC[nsLookup_alist_to_ns_some] THEN REPEAT STRIP_TAC THEN
   FIRST_X_ASSUM (MP_TAC o MATCH_MP ALOOKUP_MEM) THEN
   UNDISCH_TAC `ALL (candle_v_ok ctxt) (MAP SND (l:(varN#v)list))` THEN
-  REWRITE_TAC[ALL_MAP; GSYM ALL_MEM; o_DEF] THEN MESON_TAC[SND]);;
+  REWRITE_TAC[ALL_MAP; GSYM ALL_MEM; o_DEF] THEN SMT_TAC[SND]);;
 
 (* ------------------------------------------------------------------------- *)
 (* evaluate_v_ok: the invariants are preserved by evaluate, evaluate_match   *)
@@ -222,8 +222,8 @@ let CAN2DAUX_IH_TAC (name:string) : tactic =
 
 (* the second induction hypothesis after the first one gave ctxt1 *)
 let CAN2DAUX_CHAIN_TAC : tactic =
-  QBY "candle_env_ok ctxt1 env" (ASM_MESON_TAC[CAN2DAUX_env_ok_mono]) THEN
-  CAN2DAUX_IH_TAC "ctxt2" THEN QEXISTS_TAC "ctxt2" THEN ASM_MESON_TAC[];;
+  QBY "candle_env_ok ctxt1 env" (ASM_SMT_TAC[CAN2DAUX_env_ok_mono]) THEN
+  CAN2DAUX_IH_TAC "ctxt2" THEN QEXISTS_TAC "ctxt2" THEN ASM_SMT_TAC[];;
 
 let CAN2DAUX_evaluate_v_ok_Nil = prove
  (can2daux_case 0,
@@ -258,13 +258,13 @@ let CAN2DAUX_evaluate_v_ok_Handle = prove
   RW[evaluate_def] THEN GVS(all_case_eqs() @ [ALL_MAP]) THEN
   CAN2DAUX_IH_TAC "ctxt1" THENL
    [CAN2DAUX_CHAIN_TAC;
-    QEXISTS_TAC "ctxt1" THEN ASM_MESON_TAC[candle_state_ok_def]]);;
+    QEXISTS_TAC "ctxt1" THEN ASM_SMT_TAC[candle_state_ok_def]]);;
 
 let CAN2DAUX_evaluate_v_ok_Con = prove
  (can2daux_case 5,
   RW[evaluate_def] THEN GVS(all_case_eqs() @ [ALL_MAP]) THENL
    [CAN2DAUX_IH_TAC "ctxt1" THEN
-    QEXISTS_TAC "ctxt1" THEN ASM_MESON_TAC[candle_state_ok_def];
+    QEXISTS_TAC "ctxt1" THEN ASM_SMT_TAC[candle_state_ok_def];
     CAN2DAUX_IH_TAC "ctxt1" THEN QEXISTS_TAC "ctxt1" THEN ASM_REWRITE_TAC[] THEN
     QPAT_X_ASSUM "build_conv _ _ _ = SOME _" MP_TAC THEN
     REWRITE_TAC[build_conv_def] THEN QCASES_ON "cn" THEN
@@ -272,15 +272,15 @@ let CAN2DAUX_evaluate_v_ok_Con = prove
     MATCH_MP_TAC candle_v_ok_Conv THEN
     ASM_REWRITE_TAC[EVERY_REVERSE; option_DISTINCT; option_INJ] THEN
     REPEAT STRIP_TAC THEN GVS[] THEN
-    RULE_ASSUM_TAC (REWRITE_RULE[candle_env_ok_def]) THEN ASM_MESON_TAC[];
-    QEXISTS_TAC "ctxt" THEN ASM_MESON_TAC[candle_state_ok_def]]);;
+    RULE_ASSUM_TAC (REWRITE_RULE[candle_env_ok_def]) THEN ASM_SMT_TAC[];
+    QEXISTS_TAC "ctxt" THEN ASM_SMT_TAC[candle_state_ok_def]]);;
 
 let CAN2DAUX_evaluate_v_ok_Var = prove
  (can2daux_case 6,
   RW[evaluate_def] THEN GVS[option_case_eq] THEN QEXISTS_TAC "ctxt" THEN
   ASM_REWRITE_TAC[ALL] THEN
   RULE_ASSUM_TAC (REWRITE_RULE[candle_env_ok_def; candle_state_ok_def]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let CAN2DAUX_evaluate_v_ok_Fun = prove
  (can2daux_case 7,
@@ -292,7 +292,7 @@ let CAN2DAUX_evaluate_v_ok_Log = prove
   RW[evaluate_def] THEN GVS(all_case_eqs() @ [do_log_def]) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP evaluate_sing) THEN GVS[] THEN
   CAN2DAUX_IH_TAC "ctxt1" THENL
-   [QEXISTS_TAC "ctxt1" THEN ASM_MESON_TAC[candle_state_ok_def];
+   [QEXISTS_TAC "ctxt1" THEN ASM_SMT_TAC[candle_state_ok_def];
     CAN2DAUX_CHAIN_TAC; CAN2DAUX_CHAIN_TAC]);;
 
 let CAN2DAUX_evaluate_v_ok_If = prove
@@ -300,7 +300,7 @@ let CAN2DAUX_evaluate_v_ok_If = prove
   RW[evaluate_def] THEN GVS(all_case_eqs() @ [do_if_def]) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP evaluate_sing) THEN GVS[] THEN
   CAN2DAUX_IH_TAC "ctxt1" THENL
-   [QEXISTS_TAC "ctxt1" THEN ASM_MESON_TAC[candle_state_ok_def];
+   [QEXISTS_TAC "ctxt1" THEN ASM_SMT_TAC[candle_state_ok_def];
     CAN2DAUX_CHAIN_TAC; CAN2DAUX_CHAIN_TAC]);;
 
 let CAN2DAUX_evaluate_v_ok_Mat = prove
@@ -309,25 +309,25 @@ let CAN2DAUX_evaluate_v_ok_Mat = prove
   FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP evaluate_sing) THEN GVS[] THEN
   CAN2DAUX_IH_TAC "ctxt1" THENL
    [CAN2DAUX_CHAIN_TAC;
-    QEXISTS_TAC "ctxt1" THEN ASM_MESON_TAC[candle_state_ok_def]]);;
+    QEXISTS_TAC "ctxt1" THEN ASM_SMT_TAC[candle_state_ok_def]]);;
 
 let CAN2DAUX_evaluate_v_ok_Let = prove
  (can2daux_case 12,
   RW[evaluate_def] THEN GVS(all_case_eqs()) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP evaluate_sing) THEN GVS[] THEN
   CAN2DAUX_IH_TAC "ctxt1" THEN
-  QBY "candle_env_ok ctxt1 env" (ASM_MESON_TAC[CAN2DAUX_env_ok_mono]) THEN
+  QBY "candle_env_ok ctxt1 env" (ASM_SMT_TAC[CAN2DAUX_env_ok_mono]) THEN
   FIRST_X_ASSUM (MP_TAC o SPEC `ctxt1:update list`) THEN
   ASM_SIMP_TAC[CAN2DAUX_env_ok_nsOptBind] THEN
   DISCH_THEN (X_CHOOSE_THEN `ctxt2:update list` STRIP_ASSUME_TAC) THEN
-  QEXISTS_TAC "ctxt2" THEN ASM_MESON_TAC[]);;
+  QEXISTS_TAC "ctxt2" THEN ASM_SMT_TAC[]);;
 
 let CAN2DAUX_evaluate_v_ok_Letrec = prove
  (can2daux_case 13,
   RW[evaluate_def] THEN GVS(all_case_eqs()) THENL
    [FIRST_X_ASSUM (MP_TAC o SPEC `ctxt:update list`) THEN
     ASM_SIMP_TAC[CAN2DAUX_env_ok_build_rec_env];
-    QEXISTS_TAC "ctxt" THEN ASM_MESON_TAC[candle_state_ok_def]]);;
+    QEXISTS_TAC "ctxt" THEN ASM_SMT_TAC[candle_state_ok_def]]);;
 
 let CAN2DAUX_evaluate_v_ok_Tannot = prove
  (can2daux_case 14,
@@ -344,11 +344,11 @@ let CAN2DAUX_evaluate_v_ok_pmatch_Nil = prove
 let CAN2DAUX_evaluate_v_ok_pmatch_Cons = prove
  (can2daux_case 17,
   RW[evaluate_def] THEN GVS(all_case_eqs()) THENL
-   [QEXISTS_TAC "ctxt" THEN ASM_MESON_TAC[candle_state_ok_def];
+   [QEXISTS_TAC "ctxt" THEN ASM_SMT_TAC[candle_state_ok_def];
     DRULE_ALL CAN2DAUX_pmatch_env_ok THEN DISCH_TAC THEN
     FIRST_X_ASSUM (MP_TAC o SPEC `ctxt:update list`) THEN
     ASM_SIMP_TAC[CAN2DAUX_env_ok_nsAppend_alist];
-    QEXISTS_TAC "ctxt" THEN ASM_MESON_TAC[candle_state_ok_def]]);;
+    QEXISTS_TAC "ctxt" THEN ASM_SMT_TAC[candle_state_ok_def]]);;
 
 let CAN2DAUX_evaluate_v_ok_decs_Nil = prove
  (can2daux_case 18,
@@ -361,7 +361,7 @@ let CAN2DAUX_evaluate_v_ok_decs_Cons = prove
   CAN2DAUX_IH_TAC "ctxt1" THEN CAN2DAUX_IH_TAC "ctxt2" THEN
   MATCH_GOALSUB_RENAME_TAC "combine_dec_result _ r" THEN QCASES_ON "r" THEN
   FS[combine_dec_result_def; extend_dec_env_def] THEN
-  QEXISTS_TAC "ctxt2" THEN ASM_MESON_TAC[]);;
+  QEXISTS_TAC "ctxt2" THEN ASM_SMT_TAC[]);;
 
 let CAN2DAUX_evaluate_v_ok_decs_Dlet = prove
  (can2daux_case 20,
@@ -369,12 +369,12 @@ let CAN2DAUX_evaluate_v_ok_decs_Dlet = prove
   TRY (FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP evaluate_sing)) THEN GVS[] THENL
    [CAN2DAUX_IH_TAC "ctxt1" THEN QEXISTS_TAC "ctxt1" THEN ASM_REWRITE_TAC[];
     CAN2DAUX_IH_TAC "ctxt1" THEN QEXISTS_TAC "ctxt1" THEN
-    ASM_MESON_TAC[candle_state_ok_def];
+    ASM_SMT_TAC[candle_state_ok_def];
     CAN2DAUX_IH_TAC "ctxt1" THEN QEXISTS_TAC "ctxt1" THEN ASM_REWRITE_TAC[] THEN
-    QBY "candle_env_ok ctxt1 env" (ASM_MESON_TAC[CAN2DAUX_env_ok_mono]) THEN
+    QBY "candle_env_ok ctxt1 env" (ASM_SMT_TAC[CAN2DAUX_env_ok_mono]) THEN
     DRULE_ALL CAN2DAUX_pmatch_env_ok THEN DISCH_TAC THEN
     MATCH_MP_TAC env_ok_extend_dec_env THEN ASM_SIMP_TAC[CAN2DAUX_env_ok_alist_to_ns];
-    QEXISTS_TAC "ctxt" THEN ASM_MESON_TAC[candle_state_ok_def]]);;
+    QEXISTS_TAC "ctxt" THEN ASM_SMT_TAC[candle_state_ok_def]]);;
 
 (* HOL4 proves this inside decs_Dtype (m <= k) and candle_basis_evaluate's  *)
 (* decs_Dtype (m <= k /\ k < m + LENGTH tds), by build_tdefs_ind            *)
@@ -411,7 +411,7 @@ let CAN2DAUX_env_ok_nsSing = prove
 let CAN2DAUX_env_ok_extend_dec_env_IMP = prove
  (`candle_env_ok ctxt (extend_dec_env env1 env2) ==> candle_env_ok ctxt env1`,
   REWRITE_TAC[candle_env_ok_def; extend_dec_env_def; sem_env_INFO.ri_accessors;
-              nsLookup_nsAppend_some] THEN MESON_TAC[]);;
+              nsLookup_nsAppend_some] THEN SMT_TAC[]);;
 
 let CAN2DAUX_env_ok_nsLift = prove
  (`candle_env_ok ctxt env1 ==>
@@ -419,12 +419,12 @@ let CAN2DAUX_env_ok_nsLift = prove
      (sem_env_REC (nsLift mn (sem_env_v env1)) (nsLift mn (sem_env_c env1)))`,
   REWRITE_TAC[candle_env_ok_def; sem_env_INFO.ri_accessors] THEN STRIP_TAC THEN
   CONJ_TAC THEN REPEAT GEN_TAC THEN REWRITE_TAC[nsLookup_nsLift] THEN
-  TOP_CASE_TAC THEN RW[option_DISTINCT; id_to_n_def] THEN ASM_MESON_TAC[]);;
+  TOP_CASE_TAC THEN RW[option_DISTINCT; id_to_n_def] THEN ASM_SMT_TAC[]);;
 
 let CAN2DAUX_state_ok_eval_state = prove
  (`candle_state_ok ctxt (s:(FFI)state) /\ candle_eval_state_ok es ==>
    candle_state_ok ctxt (state_eval_state_fupd (combin_K es) s)`,
-  REWRITE_TAC[candle_state_ok_def; state_INFO.ri_accfupds; K_THM] THEN MESON_TAC[]);;
+  REWRITE_TAC[candle_state_ok_def; state_INFO.ri_accfupds; K_THM] THEN SMT_TAC[]);;
 
 (* HOL4: gvs [declare_env_def, CaseEqs ["option", "eval_state", "prod"]] \\ *)
 (* fs [eval_state_ok_def, SF SFY_ss], in decs_Denv (and App_Eval)           *)
@@ -444,23 +444,23 @@ let CAN2DAUX_evaluate_v_ok_decs_Dletrec = prove
   RW[evaluate_decs_def] THEN GVS(all_case_eqs()) THEN
   QEXISTS_TAC "ctxt" THEN
   ASM_SIMP_TAC[env_ok_extend_dec_env; CAN2DAUX_env_ok_build_rec_env_nsEmpty] THEN
-  ASM_MESON_TAC[candle_state_ok_def]);;
+  ASM_SMT_TAC[candle_state_ok_def]);;
 
 let CAN2DAUX_evaluate_v_ok_decs_Dtype = prove
  (can2daux_case 22,
   RW[evaluate_decs_def] THEN GVS(all_case_eqs()) THEN QEXISTS_TAC "ctxt" THENL
-   [ALL_TAC; ASM_MESON_TAC[candle_state_ok_def]] THEN
+   [ALL_TAC; ASM_SMT_TAC[candle_state_ok_def]] THEN
   REWRITE_TAC[] THEN CONJ_TAC THENL
    [UNDISCH_TAC `candle_state_ok ctxt (st:(FFI)state)` THEN
     REWRITE_TAC[candle_state_ok_def; state_INFO.ri_accfupds; K_THM] THEN
-    MESON_TAC[ARITH_RULE `n < a ==> n < a + b:num`];
+    SMT_TAC[ARITH_RULE `n < a ==> n < a + b:num`];
     MATCH_MP_TAC env_ok_extend_dec_env THEN ASM_REWRITE_TAC[] THEN
     REWRITE_TAC[candle_env_ok_def; sem_env_INFO.ri_accessors; nsLookup_nsEmpty;
                 option_DISTINCT] THEN
     REPEAT STRIP_TAC THEN
     FIRST_X_ASSUM (STRIP_ASSUME_TAC o MATCH_MP CAN2DAUX_build_tdefs_stamp) THEN
     RULE_ASSUM_TAC (REWRITE_RULE[candle_state_ok_def]) THEN
-    ASM_MESON_TAC[NOT_LESS]]);;
+    ASM_SMT_TAC[NOT_LESS]]);;
 
 let CAN2DAUX_evaluate_v_ok_decs_Dtabbrev = prove
  (can2daux_case 23,
@@ -470,10 +470,10 @@ let CAN2DAUX_evaluate_v_ok_decs_Dtabbrev = prove
 let CAN2DAUX_evaluate_v_ok_decs_Denv = prove
  (can2daux_case 24,
   RW[evaluate_decs_def] THEN GVS(all_case_eqs()) THENL
-   [QEXISTS_TAC "ctxt" THEN ASM_MESON_TAC[candle_state_ok_def];
+   [QEXISTS_TAC "ctxt" THEN ASM_SMT_TAC[candle_state_ok_def];
     QEXISTS_TAC "ctxt" THEN REWRITE_TAC[] THEN
     QBY "candle_eval_state_ok (state_eval_state st)"
-      (ASM_MESON_TAC[candle_state_ok_def]) THEN
+      (ASM_SMT_TAC[candle_state_ok_def]) THEN
     DRULE_ALL CAN2DAUX_declare_env_ok THEN STRIP_TAC THEN
     ASM_SIMP_TAC[CAN2DAUX_state_ok_eval_state; env_ok_extend_dec_env;
                  CAN2DAUX_env_ok_nsSing]]);;
@@ -496,17 +496,17 @@ let CAN2DAUX_evaluate_v_ok_decs_Dmod = prove
   RW[evaluate_decs_def] THEN GVS(all_case_eqs()) THEN
   CAN2DAUX_IH_TAC "ctxt1" THEN QEXISTS_TAC "ctxt1" THEN ASM_REWRITE_TAC[] THEN
   MATCH_MP_TAC env_ok_extend_dec_env THEN
-  ASM_MESON_TAC[CAN2DAUX_env_ok_nsLift; CAN2DAUX_env_ok_extend_dec_env_IMP;
+  ASM_SMT_TAC[CAN2DAUX_env_ok_nsLift; CAN2DAUX_env_ok_extend_dec_env_IMP;
                 CAN2DAUX_env_ok_mono]);;
 
 let CAN2DAUX_evaluate_v_ok_decs_Dlocal = prove
  (can2daux_case 27,
   RW[evaluate_decs_def] THEN GVS(all_case_eqs()) THEN
   CAN2DAUX_IH_TAC "ctxt1" THEN CAN2DAUX_IH_TAC "ctxt2" THEN
-  QEXISTS_TAC "ctxt2" THEN CONJ_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  QEXISTS_TAC "ctxt2" THEN CONJ_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   QCASES_ON "res" THEN FS[] THEN
   MATCH_MP_TAC env_ok_extend_dec_env THEN
-  ASM_MESON_TAC[CAN2DAUX_env_ok_extend_dec_env_IMP; CAN2DAUX_env_ok_mono]);;
+  ASM_SMT_TAC[CAN2DAUX_env_ok_extend_dec_env_IMP; CAN2DAUX_env_ok_mono]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Primitive operations: v_ok_v_to_list, do_app_ok, state_ok_dest_thunk,     *)
@@ -518,14 +518,14 @@ let v_ok_v_to_list = prove
   MATCH_MP_TAC v_to_list_ind THEN RW[v_to_list_def] THEN
   GVS[option_case_eq; COND_CASE_EQ] THEN
   FIRST_X_ASSUM (MP_TAC o MATCH_MP v_ok_Conv_alt) THEN REWRITE_TAC[ALL] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* the clauses of v_ok_def for Vectorv, Litv, Loc and Env *)
 let can2daux_v_ok_basic = map (fun i -> el i (CONJUNCTS candle_v_ok_def)) [3;4;5;6];;
 
 let CAN2DAUX_v_ok_Boolv = prove
  (`candle_v_ok ctxt (Boolv b)`,
-  MESON_TAC[BOOL_v_ok; ml_BOOL_def]);;
+  SMT_TAC[BOOL_v_ok; ml_BOOL_def]);;
 
 let CAN2DAUX_v_ok_list_to_v = prove
  (`!xs. ALL (candle_v_ok ctxt) xs ==> candle_v_ok ctxt (list_to_v xs)`,
@@ -559,7 +559,7 @@ let CAN2DAUX_refs_ok_LUPDATE = prove
    !loc r. ~(loc IN kernel_locs) /\ oEL loc (LUPDATE x n refs) = SOME r ==>
            candle_ref_ok ctxt r`,
   REWRITE_TAC[oEL_LUPDATE] THEN REPEAT STRIP_TAC THEN POP_ASSUM MP_TAC THEN
-  RW[option_INJ; option_DISTINCT] THEN ASM_MESON_TAC[]);;
+  RW[option_INJ; option_DISTINCT] THEN ASM_SMT_TAC[]);;
 
 let CAN2DAUX_refs_ok_APPEND = prove
  (`(!loc r. ~(loc IN kernel_locs) /\ oEL loc refs = SOME r ==> candle_ref_ok ctxt r) /\
@@ -568,15 +568,15 @@ let CAN2DAUX_refs_ok_APPEND = prove
            candle_ref_ok ctxt r`,
   REWRITE_TAC[oEL_EQ_EL; LENGTH_APPEND; LENGTH; EL_APPEND_EQN] THEN
   REPEAT STRIP_TAC THEN POP_ASSUM MP_TAC THEN COND_CASES_TAC THENL
-   [ASM_MESON_TAC[];
+   [ASM_SMT_TAC[];
     SUBGOAL_THEN `loc - LENGTH (refs:(v store_v)list) = 0` SUBST1_TAC THENL
-     [ASM_ARITH_TAC; REWRITE_TAC[EL; HD] THEN ASM_MESON_TAC[]]]);;
+     [ASM_ARITH_TAC; REWRITE_TAC[EL; HD] THEN ASM_SMT_TAC[]]]);;
 
 let CAN2DAUX_refs_EL = prove
  (`EL n refs = x /\ n < LENGTH refs /\ ~(n IN kernel_locs) /\
    (!loc r. ~(loc IN kernel_locs) /\ oEL loc refs = SOME r ==> candle_ref_ok ctxt r) ==>
    candle_ref_ok ctxt x`,
-  MESON_TAC[oEL_EQ_EL]);;
+  SMT_TAC[oEL_EQ_EL]);;
 
 let CAN2DAUX_kernel_loc_ok_APPEND = prove
  (`candle_kernel_loc_ok st loc refs ==> candle_kernel_loc_ok st loc (APPEND refs xs)`,
@@ -589,18 +589,18 @@ let CAN2DAUX_kernel_loc_ok_APPEND = prove
 let CAN2DAUX_kernel_locs_APPEND = prove
  (`(!loc. loc IN kernel_locs ==> candle_kernel_loc_ok st loc refs) ==>
    !loc. loc IN kernel_locs ==> candle_kernel_loc_ok st loc (APPEND refs xs)`,
-  MESON_TAC[CAN2DAUX_kernel_loc_ok_APPEND]);;
+  SMT_TAC[CAN2DAUX_kernel_loc_ok_APPEND]);;
 
 let CAN2DAUX_kernel_locs_LUPDATE = prove
  (`(!loc. loc IN kernel_locs ==> candle_kernel_loc_ok st loc refs) /\
    ~(n IN kernel_locs) ==>
    !loc. loc IN kernel_locs ==> candle_kernel_loc_ok st loc (LUPDATE x n refs)`,
-  MESON_TAC[kernel_loc_ok_LUPDATE1]);;
+  SMT_TAC[kernel_loc_ok_LUPDATE1]);;
 
 let CAN2DAUX_kernel_locs_LENGTH = prove
  (`(!loc. loc IN kernel_locs ==> candle_kernel_loc_ok st loc refs) ==>
    ~(LENGTH refs IN kernel_locs)`,
-  MESON_TAC[kernel_loc_ok_LENGTH; LT_REFL]);;
+  SMT_TAC[kernel_loc_ok_LENGTH; LT_REFL]);;
 
 (* candle_ref_ok ctxt x for every assumption EL n refs = x with n a          *)
 (* location of the store other than the kernel's                             *)
@@ -625,7 +625,7 @@ let CAN2DAUX_DO_APP_FIN_TAC : tactic = fun (asl,w as g) ->
             MATCH_MP_TAC CAN2DAUX_refs_ok_LUPDATE THEN
             ASM_SIMP_TAC[candle_ref_ok_def; IMP_EVERY_LUPDATE] THEN NO_TAC]
    else if can2daux_has "kernel_locs" w then
-     ASM_MESON_TAC[CAN2DAUX_kernel_locs_LENGTH]
+     ASM_SMT_TAC[CAN2DAUX_kernel_locs_LENGTH]
    else if can2daux_has "ok_event" w then
      FIRST [FIRST_ASSUM MATCH_ACCEPT_TAC;
             ASM_REWRITE_TAC[ok_event_def; injectivity "ffiname"] THEN NO_TAC]
@@ -634,8 +634,8 @@ let CAN2DAUX_DO_APP_FIN_TAC : tactic = fun (asl,w as g) ->
      FIRST [FIRST_ASSUM MATCH_ACCEPT_TAC;
             ASM_SIMP_TAC[CAN2DAUX_v_ok_list_to_v; ALL_APPEND] THEN NO_TAC;
             MATCH_MP_TAC CAN2DAUX_v_ok_list_to_v THEN REWRITE_TAC[GSYM ALL_MEM; MEM_MAP] THEN
-            MESON_TAC[candle_v_ok_Lit];
-            ASM_MESON_TAC[EVERY_EL]]) g;;
+            SMT_TAC[candle_v_ok_Lit];
+            ASM_SMT_TAC[EVERY_EL]]) g;;
 
 (* HOL4 do_app_ok, case by case on op (61 cases of do_app_cases); in every   *)
 (* case the kernel state st is unchanged (st1 = st, as HOL4's                *)
@@ -759,7 +759,7 @@ let CAN2DAUX_do_eval_ok = prove
   RULE_ASSUM_TAC (REWRITE_RULE (ALL :: can2daux_v_ok_basic)) THEN
   ASM_REWRITE_TAC[candle_eval_state_ok_def; CAN2DAUX_decode_decs_add_decs_generation;
                   eval_decs_state_INFO.ri_accfupds] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* the case splits of the App cases name new variables apart (the kit's     *)
 (* default can give a v and a state the same name)                           *)
@@ -773,7 +773,7 @@ let CAN2DAUX_evaluate_v_ok_App_Eval = prove
   RW[evaluate_def; PERMSAUX_getOpClass] THEN
   GVS(all_case_eqs() @ [do_eval_res_def]) THEN
   CAN2DAUX_IH_TAC "ctxt1" THEN
-  TRY (QEXISTS_TAC "ctxt1" THEN ASM_MESON_TAC[CAN2DAUX_state_ok_ok_event] THEN NO_TAC) THEN
+  TRY (QEXISTS_TAC "ctxt1" THEN ASM_SMT_TAC[CAN2DAUX_state_ok_ok_event] THEN NO_TAC) THEN
   CAN2DAUX_EVAL_STATE_OK_TAC THEN
   DRULE_ALL CAN2DAUX_do_eval_ok THEN STRIP_TAC THEN
   FIRST_X_ASSUM (MP_TAC o SPEC `ctxt1:update list`) THEN
@@ -782,14 +782,14 @@ let CAN2DAUX_evaluate_v_ok_App_Eval = prove
   QEXISTS_TAC "ctxt2" THEN CAN2DAUX_EVAL_STATE_OK_TAC THEN
   TRY (DRULE_ALL CAN2DAUX_declare_env_ok THEN STRIP_TAC) THEN
   ASM_SIMP_TAC[CAN2DAUX_state_ok_eval_state; CAN2DAUX_eval_state_ok_reset] THEN
-  ASM_MESON_TAC[CAN2DAUX_state_ok_ok_event]);;
+  ASM_SMT_TAC[CAN2DAUX_state_ok_ok_event]);;
 
 let CAN2DAUX_env_ok_nsBind = prove
  (`candle_env_ok ctxt (sem_env_v_fupd (combin_K e) env) /\ candle_v_ok ctxt v ==>
    candle_env_ok ctxt (sem_env_v_fupd (combin_K (nsBind n v e)) env)`,
   REWRITE_TAC[candle_env_ok_def; sem_env_INFO.ri_accfupds; K_THM] THEN STRIP_TAC THEN
   ASM_REWRITE_TAC[] THEN GEN_TAC THEN QCASES_ON "n'" THEN
-  REWRITE_TAC[nsLookup_nsBind_compute] THEN RW[] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[nsLookup_nsBind_compute] THEN RW[] THEN ASM_SMT_TAC[]);;
 
 let CAN2DAUX_env_ok_self = prove
  (`candle_env_ok ctxt (sem_env_v_fupd (combin_K (sem_env_v env)) env) <=> candle_env_ok ctxt env`,
@@ -808,12 +808,12 @@ let CAN2DAUX_do_opapp_ok = prove
       FIRST_X_ASSUM (MP_TAC o MATCH_MP ALOOKUP_MEM o REWRITE_RULE[find_recfun_ALOOKUP]) THEN
       UNDISCH_TAC `ALL safe_exp (MAP (SND o SND) (funs:(varN#varN#exp)list))` THEN
       REWRITE_TAC[GSYM ALL_MEM; MEM_MAP; o_DEF; EXISTS_PROD] THEN
-      MESON_TAC[FST; SND]]]);;
+      SMT_TAC[FST; SND]]]);;
 
 let CAN2DAUX_do_opapp_SOME = prove
  (`do_opapp vs = SOME x ==> ?f v. vs = [f; v]`,
   MP_TAC (ISPEC `x:v sem_env#exp` PAIR_SURJECTIVE) THEN STRIP_TAC THEN
-  ASM_REWRITE_TAC[do_opapp_cases] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[do_opapp_cases] THEN SMT_TAC[]);;
 
 let CAN2DAUX_ALL_REVERSE_2 = prove
  (`REVERSE vs = [f; w] ==> !P. ALL P vs <=> P f /\ P (w:A)`,
@@ -827,24 +827,24 @@ let CAN2DAUX_evaluate_v_ok_App_Opapp = prove
   RW[evaluate_def; PERMSAUX_getOpClass] THEN
   GVS(all_case_eqs()) THEN
   CAN2DAUX_IH_TAC "ctxt1" THEN
-  TRY (QEXISTS_TAC "ctxt1" THEN ASM_MESON_TAC[CAN2DAUX_state_ok_ok_event] THEN NO_TAC) THEN
+  TRY (QEXISTS_TAC "ctxt1" THEN ASM_SMT_TAC[CAN2DAUX_state_ok_ok_event] THEN NO_TAC) THEN
   CAN2DAUX_DEC_CLOCK_TAC THEN
   FIRST_ASSUM (X_CHOOSE_THEN `f:v` (X_CHOOSE_THEN `w:v`
     (fun th -> RULE_ASSUM_TAC (REWRITE_RULE[th]) THEN ASSUME_TAC th)) o
     MATCH_MP CAN2DAUX_do_opapp_SOME) THEN
-  QBY "candle_v_ok ctxt1 f /\\ candle_v_ok ctxt1 w" (ASM_MESON_TAC[CAN2DAUX_ALL_REVERSE_2]) THEN
+  QBY "candle_v_ok ctxt1 f /\\ candle_v_ok ctxt1 w" (ASM_SMT_TAC[CAN2DAUX_ALL_REVERSE_2]) THEN
   ASM_CASES_TAC `candle_kernel_vals ctxt1 f` THENL
    [FIRST_ASSUM (MP_TAC o MATCH_MP kernel_vals_ok) THEN
     DISCH_THEN (fun th -> DRULE_ALL th) THEN STRIP_TAC THENL
      [QEXISTS_TAC "ctxt1" THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
       REWRITE_TAC[dec_clock_def; state_INFO.ri_accfupds] THEN
-      ASM_MESON_TAC[CAN2DAUX_state_ok_ok_event];
-      QEXISTS_TAC "ctxt'" THEN CONJ_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+      ASM_SMT_TAC[CAN2DAUX_state_ok_ok_event];
+      QEXISTS_TAC "ctxt'" THEN CONJ_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
       QCASES_ON "res" THEN CAKE_REWRITE_TAC[] THENL
-       [ASM_MESON_TAC[];
-        TOP_CASE_TAC THEN ASM_MESON_TAC[CAN2DAUX_state_ok_ok_event]]];
+       [ASM_SMT_TAC[];
+        TOP_CASE_TAC THEN ASM_SMT_TAC[CAN2DAUX_state_ok_ok_event]]];
     DRULE_ALL CAN2DAUX_do_opapp_ok THEN STRIP_TAC THEN
-    CAN2DAUX_IH_TAC "ctxt2" THEN QEXISTS_TAC "ctxt2" THEN ASM_MESON_TAC[]]);;
+    CAN2DAUX_IH_TAC "ctxt2" THEN QEXISTS_TAC "ctxt2" THEN ASM_SMT_TAC[]]);;
 
 let CAN2DAUX_v_ok_unit = prove
  (`candle_v_ok ctxt (Conv NONE [])`,
@@ -853,7 +853,7 @@ let CAN2DAUX_v_ok_unit = prove
 let CAN2DAUX_ALL_v_ok_mono = prove
  (`(!v. candle_v_ok c1 v ==> candle_v_ok c2 v) /\ ALL (candle_v_ok c1) l ==>
    ALL (candle_v_ok c2) l`,
-  MESON_TAC[MONO_ALL]);;
+  SMT_TAC[MONO_ALL]);;
 
 (* case split on whether the thunk value f of an assumption dest_thunk .. = *)
 (* IsThunk NotEvaluated f is a kernel value of ctxt1                         *)
@@ -869,17 +869,17 @@ let CAN2DAUX_FORCE_FIN_TAC : tactic =
   TRY (DRULE_ALL CAN2DAUX_ALL_v_ok_mono THEN DISCH_TAC) THEN
   TRY (DRULE_ALL state_ok_update_thunk THEN DISCH_TAC) THEN
   REPEAT TOP_CASE_TAC THEN
-  ASM_MESON_TAC[CAN2DAUX_state_ok_ok_event];;
+  ASM_SMT_TAC[CAN2DAUX_state_ok_ok_event];;
 
 (* a Force case after kernel_vals_ok: its abort result (no ctxt') or its    *)
 (* new context ctxt'                                                         *)
 let CAN2DAUX_KERNEL_FIN_TAC : tactic = fun (asl,w as g) ->
   if exists (fun (_,th) -> mem "ctxt'" (map (fst o dest_var) (frees (concl th)))) asl
   then (QEXISTS_TAC "ctxt'" THEN CONJ_TAC THENL
-          [ASM_MESON_TAC[]; CAN2DAUX_FORCE_FIN_TAC]) g
+          [ASM_SMT_TAC[]; CAN2DAUX_FORCE_FIN_TAC]) g
   else (QEXISTS_TAC "ctxt1" THEN REWRITE_TAC[dec_clock_def; state_INFO.ri_accfupds] THEN
         ASM_REWRITE_TAC[dec_clock_def; state_INFO.ri_accfupds] THEN
-        ASM_MESON_TAC[CAN2DAUX_state_ok_ok_event]) g;;
+        ASM_SMT_TAC[CAN2DAUX_state_ok_ok_event]) g;;
 
 (* do_app_ok for the state invariant *)
 let CAN2DAUX_state_ok_do_app = prove
@@ -913,7 +913,7 @@ let CAN2DAUX_evaluate_v_ok_App_Op = prove
     FIRST_X_ASSUM SUBST_ALL_TAC THEN REWRITE_TAC[PERMSAUX_getOpClass; distinctness "op"] THEN
     RW[evaluate_def; PERMSAUX_getOpClass] THEN GVS(all_case_eqs()) THEN
     CAN2DAUX_IH_TAC "ctxt1" THEN
-    TRY (QEXISTS_TAC "ctxt1" THEN ASM_MESON_TAC[CAN2DAUX_state_ok_ok_event] THEN NO_TAC) THEN
+    TRY (QEXISTS_TAC "ctxt1" THEN ASM_SMT_TAC[CAN2DAUX_state_ok_ok_event] THEN NO_TAC) THEN
     TRY (QEXISTS_TAC "ctxt1" THEN ASM_REWRITE_TAC[] THEN
          DRULE_ALL state_ok_dest_thunk THEN REWRITE_TAC[] THEN NO_TAC) THEN
     DRULE_ALL state_ok_dest_thunk THEN DISCH_TAC THEN
@@ -925,7 +925,7 @@ let CAN2DAUX_evaluate_v_ok_App_Op = prove
       CAN2DAUX_KERNEL_FIN_TAC;
       DRULE_ALL CAN2DAUX_do_opapp_ok THEN STRIP_TAC THEN
       CAN2DAUX_IH_TAC "ctxt2" THEN QEXISTS_TAC "ctxt2" THEN
-      CONJ_TAC THENL [ASM_MESON_TAC[]; CAN2DAUX_FORCE_FIN_TAC]]);
+      CONJ_TAC THENL [ASM_SMT_TAC[]; CAN2DAUX_FORCE_FIN_TAC]]);
     (* HOL4: Simple *)
     SUBGOAL_THEN `getOpClass op = Simple` ASSUME_TAC THENL
      [ASM_REWRITE_TAC[PERMSAUX_getOpClass]; ALL_TAC] THEN
@@ -937,7 +937,7 @@ let CAN2DAUX_evaluate_v_ok_App_Op = prove
     RULE_ASSUM_TAC (REWRITE_RULE[ALL; safe_exp_simps]) THEN
     GVS[pair_case_eq; case_eq "result"; option_case_eq] THEN
     CAN2DAUX_IH_TAC "ctxt1" THEN QEXISTS_TAC "ctxt1" THEN ASM_REWRITE_TAC[] THEN
-    TRY (ASM_MESON_TAC[CAN2DAUX_state_ok_ok_event] THEN NO_TAC) THEN
+    TRY (ASM_SMT_TAC[CAN2DAUX_state_ok_ok_event] THEN NO_TAC) THEN
     DRULE_ALL CAN2DAUX_state_ok_do_app_rev THEN STRIP_TAC THEN
     REPEAT TOP_CASE_TAC THEN ASM_REWRITE_TAC[]]);;
 

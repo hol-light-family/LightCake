@@ -87,7 +87,7 @@ let LPREFIX_LNTH = prove
   FIRST_X_ASSUM (X_CHOOSE_THEN `l1:A list` STRIP_ASSUME_TAC) THEN
   ASM_REWRITE_TAC[llist_fromList_def; LCONS_11] THEN
   EXISTS_TAC `llist_fromList (l1:A list)` THEN REWRITE_TAC[] THEN
-  FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]);;
+  FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* - The basis program:                                                      *)
@@ -145,7 +145,7 @@ let CAN3AUX_safe_exp_eval = prove
   REWRITE_TAC[safe_exp_def] THEN AP_TERM_TAC THEN REWRITE_TAC[FUN_EQ_THM] THEN
   X_GEN_TAC `x:exp` THEN QCASES_ON "x" THEN CAKE_REWRITE_TAC[] THENL
    [QCASES_ON "a0" THEN CAKE_REWRITE_TAC[] THEN
-    REWRITE_TAC[option_DISTINCT; option_INJ] THEN MESON_TAC[];
+    REWRITE_TAC[option_DISTINCT; option_INJ] THEN SMT_TAC[];
     QCASES_ON "a0" THEN CAKE_REWRITE_TAC[] THEN
     REWRITE_TAC[distinctness "op"; injectivity "op"]]);;
 
@@ -196,7 +196,7 @@ let CAN3AUX_env_ok_extend_dec_env_left = prove
  (`candle_env_ok ctxt (extend_dec_env env1 env2) ==> candle_env_ok ctxt env1`,
   REWRITE_TAC[candle_env_ok_def; extend_dec_env_def; sem_env_INFO.ri_accessors;
               nsLookup_nsAppend_some] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let env_ok_basis_env = prove
  (can3aux_basis `candle_env_ok (ctxt:update list) basis_env`,
@@ -207,7 +207,7 @@ let env_ok_basis_env = prove
     (REWRITE_RULE[GSYM AND_IMP_INTRO] evaluate_basis_v_ok_decs)) THEN
   REWRITE_TAC[post_state_ok_with_clock; post_state_ok_basis_state; basis_decs_ok;
               env_ok_init_env; CAN3AUX_init_env_not_kernel_types] THEN
-  CAKE_REWRITE_TAC[] THEN MESON_TAC[CAN3AUX_env_ok_extend_dec_env_left]);;
+  CAKE_REWRITE_TAC[] THEN SMT_TAC[CAN3AUX_env_ok_extend_dec_env_left]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Show that the candle_init_state is state_ok.                              *)
@@ -324,7 +324,7 @@ let candle_init_state_state_ok = prove
 let can3aux_v_ok_kernel_fun =
   let th = prove
    (`!ctxt (f:v). f IN kernel_funs ==> candle_v_ok ctxt f`,
-    MESON_TAC[candle_v_ok_KernelVals; candle_v_ok_Inferred; candle_inferred_KernelFuns]) in
+    SMT_TAC[candle_v_ok_KernelVals; candle_v_ok_Inferred; candle_inferred_KernelFuns]) in
   fun v -> MP (SPECL [`ctxt:update list`; v] th)
               (EQT_ELIM (REWRITE_CONV[kernel_funs_def; IN_INSERT]
                            (mk_comb (mk_comb (`(IN):v->(v->bool)->bool`, v), `kernel_funs`))));;
@@ -500,7 +500,7 @@ let CAN3AUX_candle_Prog = prove
     (MATCH_MP ml_Decls_set_eval_state (CONJ candle_prog_thm
        (ASSUME `state_eval_state (ml_init_state (ffi:(FFI)ffi_state)) = NONE`)))) THEN
   DISCH_THEN (MP_TAC o MATCH_MP Decls_IMP_Prog) THEN ASM_REWRITE_TAC[ml_Prog_def] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* two states that differ at most in their clocks *)
 let CAN3AUX_clock_fupd_eq = prove
@@ -516,7 +516,7 @@ let CAN3AUX_clock_determ_Rval = prove
    r1 = Rval x \/ (r1 = Rerr (Rabort Rtimeout_error) /\ k1 < k2)`,
   DISCH_THEN (MP_TAC o MATCH_MP evaluate_decs_clock_determ) THEN
   QCASES_ON "r1" THEN CAKE_REWRITE_TAC[] THENL
-   [MESON_TAC[];
+   [SMT_TAC[];
     QCASES_ON "a" THEN CAKE_REWRITE_TAC[] THEN
     QCASES_ON "a'" THEN CAKE_REWRITE_TAC[]]);;
 
@@ -598,7 +598,7 @@ let CAN3AUX_prog_events = prove
 let CAN3AUX_state_ok_with = prove
  (`candle_state_ok ctxt (s:(FFI)state) /\ candle_eval_state_ok es ==>
    candle_state_ok ctxt (state_clock_fupd (combin_K c) (state_eval_state_fupd (combin_K es) s))`,
-  REWRITE_TAC[candle_state_ok_def; state_INFO.ri_accfupds; K_THM] THEN MESON_TAC[]);;
+  REWRITE_TAC[candle_state_ok_def; state_INFO.ri_accfupds; K_THM] THEN SMT_TAC[]);;
 
 (* every event of a run of candle_code followed by a safe program is ok,   *)
 (* for any clock (HOL4 argues this in each case of semantics_thm)            *)
@@ -658,17 +658,17 @@ let CAN3AUX_lprefix_lub_LNTH = prove
     MP_TAC (ISPEC `LNTH n (p:A llist)` (cases "option")) THEN
     STRIP_TAC THEN ASM_REWRITE_TAC[option_DISTINCT] THEN
     SUBGOAL_THEN `LPREFIX (p:A llist) ub` MP_TAC THENL
-     [ASM_MESON_TAC[lprefix_lub_def]; ALL_TAC] THEN
+     [ASM_SMT_TAC[lprefix_lub_def]; ALL_TAC] THEN
     REWRITE_TAC[LPREFIX_NTH] THEN DISCH_THEN (MP_TAC o SPECL [`n:num`; `a:A`]) THEN
-    ASM_MESON_TAC[option_INJ];
+    ASM_SMT_TAC[option_INJ];
     SUBGOAL_THEN `lprefix_chain_nth n (ls:(A llist)->bool) = NONE` MP_TAC THENL
      [MATCH_MP_TAC not_exists_lprefix_chain_nth THEN
-      ASM_MESON_TAC[lprefix_lub_is_chain];
+      ASM_SMT_TAC[lprefix_lub_is_chain];
       ALL_TAC] THEN
     FIRST_ASSUM (MP_TAC o MATCH_MP lprefix_lub_is_chain) THEN
     DISCH_THEN (fun th -> FIRST_ASSUM (MP_TAC o SPEC `n:num` o
                   REWRITE_RULE[MATCH_MP lprefix_lub_nth th])) THEN
-    ASM_REWRITE_TAC[] THEN MESON_TAC[option_DISTINCT]]);;
+    ASM_REWRITE_TAC[] THEN SMT_TAC[option_DISTINCT]]);;
 
 let semantics_thm = prove
  (candle_prover_semantics_statement,
@@ -725,7 +725,7 @@ let events_of_semantics = prove
   QCASES_ON "res" THEN REWRITE_TAC[events_of_def; distinctness "behaviour";
                                     injectivity "behaviour"] THEN
   REWRITE_TAC[every_LNTH; GSYM ALL_MEM; IN_SET_OF_LIST; LSET_def; IN] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let events_of_semantics_with_eval_state = prove
  (`semantics_prog (state_eval_state_fupd (combin_K ev) (ml_init_state ffi)) ml_init_env
@@ -740,7 +740,7 @@ let events_of_semantics_with_eval_state = prove
   QCASES_ON "res" THEN REWRITE_TAC[events_of_def; distinctness "behaviour";
                                     injectivity "behaviour"] THEN
   REWRITE_TAC[every_LNTH; GSYM ALL_MEM; IN_SET_OF_LIST; LSET_def; IN] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Decision D8 (not in HOL4): the hypothesis prog_syntax_ok candle_code of    *)

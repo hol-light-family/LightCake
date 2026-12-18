@@ -103,7 +103,7 @@ let is_const_row_lemma = prove
   STRIP_TAC THEN QCASES_ON "p_1" THEN GVS[is_const_row_def; NULL_EQ] THEN
   QCASES_ON "v" THEN REPEAT IL1AUX_SPLIT_TAC THEN
   FS[pattern_semantics_pmatch_def; COND_CASE_EQ] THEN
-  ASM_MESON_TAC[pmatch_list_nil; list_CASES]);;
+  ASM_SMT_TAC[pmatch_list_nil; list_CASES]);;
 
 let not_is_const_row = prove
  (`~is_const_row (p,x:A) /\ ~is_Or_row (p,x) /\ ~is_Any p ==>
@@ -185,7 +185,7 @@ let match_move_const_up = prove
 let pattern_comp_pmatch_list_LENGTH = prove
  (`!ps vs. ~(pattern_semantics_pmatch_list refs ps vs = PTypeFailure) ==>
            LENGTH vs = LENGTH ps`,
-  MESON_TAC[pattern_exh_pmatch_list_LENGTH]);;
+  SMT_TAC[pattern_exh_pmatch_list_LENGTH]);;
 
 (* replace last pattern with Any (used if rows are exhaustive) *)
 

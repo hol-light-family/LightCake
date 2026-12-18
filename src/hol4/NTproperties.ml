@@ -38,7 +38,7 @@ let LPARSEAUX_CONS_EQ_APPEND_SNOC = prove
      ==> (l = [] /\ x = y /\ s0 = s) \/
          (?l'. l = CONS x l' /\ s0 = APPEND (APPEND l' [y]) s)`,
   GEN_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN
-  REWRITE_TAC[APPEND; CONS_11; NOT_CONS_NIL] THEN MESON_TAC[]);;
+  REWRITE_TAC[APPEND; CONS_11; NOT_CONS_NIL] THEN SMT_TAC[]);;
 
 let derives_TOK = prove
  (`!(G:(A,B)grammar) p s t sf.
@@ -52,9 +52,9 @@ let derives_TOK = prove
                          ==> ?ps ss. sf = APPEND (APPEND ps [grammar_TOK t]) ss /\
                                      RTC (derive G) p ps /\
                                      RTC (derive G) s ss`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC RTC_INDUCT_R THEN CONJ_TAC THENL
-   [MESON_TAC[RTC_REFL]; ALL_TAC] THEN
+   [SMT_TAC[RTC_REFL]; ALL_TAC] THEN
   MAP_EVERY X_GEN_TAC [`x:((A,B)symbol)list`; `y:((A,B)symbol)list`;
                        `z:((A,B)symbol)list`] THEN
   DISCH_THEN(CONJUNCTS_THEN2 MP_TAC (LABEL_TAC "ih")) THEN
@@ -68,7 +68,7 @@ let derives_TOK = prove
   SUBGOAL_THEN
    `APPEND (APPEND p [grammar_TOK t:(A,B)symbol]) s =
     APPEND p0 (APPEND [grammar_NT N] s0)` MP_TAC THENL
-   [ASM_MESON_TAC[APPEND_ASSOC]; ALL_TAC] THEN
+   [ASM_SMT_TAC[APPEND_ASSOC]; ALL_TAC] THEN
   REWRITE_TAC[LPARSEAUX_APPEND_EQ_APPEND_MID] THEN STRIP_TAC THENL
    [(* the NT is to the right of the token *)
     REMOVE_THEN "ih" (MP_TAC o SPECL
@@ -132,7 +132,7 @@ let nullable_CONS_NT = prove
     REPEAT GEN_TAC THEN STRIP_TAC THEN RVEQ_TAC THEN ASM_REWRITE_TAC[] THEN
     UNDISCH_TAC `RTC (derive (G:(A,B)grammar)) [grammar_NT n] []` THEN
     DISCH_THEN(MP_TAC o ONCE_REWRITE_RULE[RTC_CASES_R]) THEN
-    REWRITE_TAC[NOT_CONS_NIL; derive_1NT] THEN MESON_TAC[];
+    REWRITE_TAC[NOT_CONS_NIL; derive_1NT] THEN SMT_TAC[];
     STRIP_TAC THEN MATCH_MP_TAC RTC_TRANS_R THEN
     EXISTS_TAC `APPEND (r:((A,B)symbol)list) rest` THEN CONJ_TAC THENL
      [REWRITE_TAC[derive_def] THEN
@@ -191,7 +191,7 @@ let nullableML_nullable = prove
                  {r | nullableML G (n INSERT seen) r} = {})` THEN
   REWRITE_TAC[EXTENSION; IN_INTER; IN_ELIM_THM; NOT_IN_EMPTY;
               NOT_FORALL_THM] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let ptree_NTs_def = new_specification ["ptree_NTs"]
  (prove
@@ -224,7 +224,7 @@ let ptree_rptfree_def = new_specification ["ptree_rptfree"]
     LPARSEAUX_parsetree_MAP_RECURSION) THEN
    MATCH_MP_TAC MONO_EXISTS THEN GEN_TAC THEN
    REWRITE_TAC[ALL_MAP; o_DEF] THEN REWRITE_TAC[GSYM ALL_MEM] THEN
-   SIMP_TAC[] THEN MESON_TAC[]));;
+   SIMP_TAC[] THEN SMT_TAC[]));;
 
 let LPARSEAUX_DISJ_IMP = TAUT `!p q r. (p \/ q ==> r) <=> (p ==> r) /\ (q ==> r)`;;
 
@@ -245,12 +245,12 @@ let nullable_by_singletons = prove
               nullable_NIL] THEN
   STRUCT_CASES_TAC(ISPEC `h:(A,B)symbol` symbol_nchotomy) THEN
   ASM_REWRITE_TAC[nullable_CONS_TOK; nullable_CONS_NT; nullable_NIL] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let LPARSEAUX_FLAT_MAP_EQ_NIL = prove
  (`!(f:A->B list) l. FLAT (MAP f l) = [] <=> !x. MEM x l ==> f x = []`,
   GEN_TAC THEN LIST_INDUCT_TAC THEN
-  ASM_REWRITE_TAC[MAP; FLAT; MEM; APPEND_EQ_NIL] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[MAP; FLAT; MEM; APPEND_EQ_NIL] THEN SMT_TAC[]);;
 
 let ptree_nullableML = prove
  (`!(G:(A,B)grammar) (pt:(A,B,C)parsetree) sn.
@@ -282,7 +282,7 @@ let ptree_nullableML = prove
                          (concl th))) THEN
   ASM_REWRITE_TAC[] THEN DISCH_THEN MATCH_MP_TAC THEN ASM_SIMP_TAC[] THEN
   SUBGOAL_THEN `(x:(A,B,C)parsetree) IN set_of_list subs /\ ~(N IN ptree_NTs x)`
-    MP_TAC THENL [ASM_MESON_TAC[IN_SET_OF_LIST]; ALL_TAC] THEN
+    MP_TAC THENL [ASM_SMT_TAC[IN_SET_OF_LIST]; ALL_TAC] THEN
   UNDISCH_TAC `DISJOINT (N INSERT UNIONS (IMAGE ptree_NTs
                  (set_of_list (subs:((A,B,C)parsetree)list)))) sn` THEN
   SET_TAC[]);;
@@ -317,7 +317,7 @@ let rptfree_subtree = prove
   RULE_ASSUM_TAC(REWRITE_RULE[ptree_rptfree_def; ptree_fringe_def;
                               valid_ptree_def; IN_SET_OF_LIST;
                               LPARSEAUX_FLAT_MAP_EQ_NIL]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let LPARSEAUX_choose_children = prove
  (`!(P:(A,B,C)parsetree->bool) (subs:((A,B,C)parsetree)list).
@@ -330,12 +330,12 @@ let LPARSEAUX_choose_children = prove
     ALL_TAC] THEN
   REWRITE_TAC[MEM] THEN DISCH_THEN(LABEL_TAC "hyp") THEN
   FIRST_X_ASSUM(MP_TAC o check (is_imp o concl)) THEN ANTS_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   DISCH_THEN(X_CHOOSE_THEN `t':((A,B,C)parsetree)list` STRIP_ASSUME_TAC) THEN
   REMOVE_THEN "hyp" (MP_TAC o SPEC `h:(A,B,C)parsetree`) THEN REWRITE_TAC[] THEN
   DISCH_THEN(X_CHOOSE_THEN `h':(A,B,C)parsetree` STRIP_ASSUME_TAC) THEN
   EXISTS_TAC `CONS (h':(A,B,C)parsetree) t'` THEN
-  ASM_REWRITE_TAC[MAP; MEM] THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[MAP; MEM] THEN ASM_SMT_TAC[]);;
 
 let rptfree_nullable_ptrees_possible = prove
  (`!(G:(A,B)grammar) (pt:(A,B,C)parsetree).
@@ -361,20 +361,20 @@ let rptfree_nullable_ptrees_possible = prove
       check (fun th -> is_forall(concl th) &&
                can (find_term (fun t -> try fst(dest_const t) = "ptree_rptfree"
                                         with Failure _ -> false)) (concl th))) THEN
-    ASM_SIMP_TAC[] THEN MESON_TAC[];
+    ASM_SIMP_TAC[] THEN SMT_TAC[];
     ALL_TAC] THEN
   DISCH_THEN(X_CHOOSE_THEN `subs':((A,B,C)parsetree)list` STRIP_ASSUME_TAC) THEN
   ASM_CASES_TAC `?pt:(A,B,C)parsetree. MEM pt subs' /\ N IN ptree_NTs pt` THENL
    [FIRST_X_ASSUM(X_CHOOSE_THEN `pt:(A,B,C)parsetree` STRIP_ASSUME_TAC) THEN
     MP_TAC(ISPECL [`G:(A,B)grammar`; `N:B+num`; `pt:(A,B,C)parsetree`]
                   rptfree_subtree) THEN
-    ANTS_TAC THENL [ASM_MESON_TAC[]; MESON_TAC[]];
+    ANTS_TAC THENL [ASM_SMT_TAC[]; SMT_TAC[]];
     ALL_TAC] THEN
   EXISTS_TAC `grammar_Nd (N,l) subs':(A,B,C)parsetree` THEN
   ASM_REWRITE_TAC[valid_ptree_def; ptree_fringe_def; IN_SET_OF_LIST;
                   LPARSEAUX_FLAT_MAP_EQ_NIL; ptree_head_def;
                   ptree_rptfree_def] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let nullable_nullableML = prove
  (`!(G:(A,B)grammar) sf. nullable G sf ==> nullableML G {} sf`,
@@ -383,7 +383,7 @@ let nullable_nullableML = prove
   ONCE_REWRITE_TAC[nullableML_by_singletons] THEN
   DISCH_TAC THEN X_GEN_TAC `a:(A,B)symbol` THEN DISCH_TAC THEN
   SUBGOAL_THEN `RTC (derive (G:(A,B)grammar)) [a] []` MP_TAC THENL
-   [ASM_MESON_TAC[nullable_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[nullable_def]; ALL_TAC] THEN
   DISCH_THEN(MP_TAC o MATCH_MP singleton_derives_ptree) THEN
   DISCH_THEN(X_CHOOSE_THEN `pt:(A,B,1)parsetree` STRIP_ASSUME_TAC) THEN
   MP_TAC(ISPECL [`G:(A,B)grammar`; `pt:(A,B,1)parsetree`]
@@ -396,7 +396,7 @@ let nullable_nullableML = prove
 
 let nullableML_EQN = prove
  (`!(G:(A,B)grammar) sf. nullable G sf <=> nullableML G {} sf`,
-  MESON_TAC[nullable_nullableML; nullableML_nullable]);;
+  SMT_TAC[nullable_nullableML; nullableML_nullable]);;
 
 (* ------------------------------------------------------------------------- *)
 (* First sets.                                                               *)
@@ -411,7 +411,7 @@ let firstSet_nonempty_fringe = prove
      ptree_fringe pt = CONS (grammar_TOK t) rest /\ valid_ptree G pt
      ==> t IN firstSet G [ptree_head pt]`,
   REWRITE_TAC[firstSet_def; IN_ELIM_THM] THEN
-  MESON_TAC[valid_ptree_derive]);;
+  SMT_TAC[valid_ptree_derive]);;
 
 let IN_firstSet = prove
  (`!(G:(A,B)grammar) t sym.
@@ -424,7 +424,7 @@ let IN_firstSet = prove
                  `CONS (grammar_TOK t) rest:((A,B)symbol)list`]
                 ptrees_derive_extensible) THEN
   ASM_REWRITE_TAC[valid_ptree_def; ptree_fringe_def; ptree_head_def] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let LPARSEAUX_MAP_TOK_NEQ_NT = prove
  (`!(syms:A list) p (N:B+num) l.
@@ -446,9 +446,9 @@ let derives_preserves_leading_toks = prove
           ==> !syms rest. x = APPEND (MAP grammar_TOK syms) rest
                           ==> ?rest'. RTC (derive G) rest rest' /\
                                       y = APPEND (MAP grammar_TOK syms) rest'`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC RTC_INDUCT_L THEN CONJ_TAC THENL
-   [MESON_TAC[RTC_REFL]; ALL_TAC] THEN
+   [SMT_TAC[RTC_REFL]; ALL_TAC] THEN
   MAP_EVERY X_GEN_TAC [`x:((A,B)symbol)list`; `y:((A,B)symbol)list`;
                        `z:((A,B)symbol)list`] THEN
   DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "ih") MP_TAC) THEN
@@ -489,8 +489,8 @@ let firstSet_TOK = prove
                   derives_preserves_leading_toks) THEN
     REWRITE_TAC[MAP; APPEND] THEN
     DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN
-    REWRITE_TAC[CONS_11; symbol_inject] THEN MESON_TAC[];
-    DISCH_THEN SUBST1_TAC THEN MESON_TAC[RTC_REFL]]);;
+    REWRITE_TAC[CONS_11; symbol_inject] THEN SMT_TAC[];
+    DISCH_THEN SUBST1_TAC THEN SMT_TAC[RTC_REFL]]);;
 
 let LPARSEAUX_firstSet_NT_imp = prove
  (`!(G:(A,B)grammar) N rest t rest'.
@@ -506,12 +506,12 @@ let LPARSEAUX_firstSet_NT_imp = prove
   UNDISCH_TAC `APPEND [grammar_TOK t:(A,B)symbol] rest' = APPEND z1 z2` THEN
   REWRITE_TAC[APPEND] THEN DISCH_THEN(MP_TAC o SYM) THEN
   REWRITE_TAC[LPARSEAUX_APPEND_EQ_CONS] THEN STRIP_TAC THEN RVEQ_TAC THENL
-   [DISJ2_TAC THEN ASM_REWRITE_TAC[nullable_def] THEN ASM_MESON_TAC[];
+   [DISJ2_TAC THEN ASM_REWRITE_TAC[nullable_def] THEN ASM_SMT_TAC[];
     DISJ1_TAC THEN
     UNDISCH_TAC `RTC (derive (G:(A,B)grammar)) [grammar_NT N] (CONS (grammar_TOK t) l1')` THEN
     DISCH_THEN(MP_TAC o ONCE_REWRITE_RULE[RTC_CASES_R]) THEN
     REWRITE_TAC[CONS_11; symbol_distinct; derive_1NT] THEN
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 let LPARSEAUX_firstSet_NT_rhs = prove
  (`!(G:(A,B)grammar) N x t r0 rest.
@@ -552,7 +552,7 @@ let firstSet_NT = prove
                  NOT_IN_EMPTY; CONS_11; symbol_distinct]] THEN
   GEN_REWRITE_TAC I [EXTENSION] THEN X_GEN_TAC `t:A` THEN
   REWRITE_TAC[IN_UNION; IN_UNIONS; IN_IMAGE] THEN
-  REWRITE_TAC[MESON[]
+  REWRITE_TAC[SMT[]
    `(?s. (?x:((A,B)symbol)list. s = (f:((A,B)symbol)list->A->bool) x /\
                                 P x) /\ (t:A) IN s) <=>
     (?x. P x /\ t IN f x)`] THEN
@@ -684,7 +684,7 @@ let LPARSEAUX_nts_derive_CONS = prove
  (`!(G:(A,B)grammar) h l tk.
      nts_derive G (CONS h l) tk /\ ~(l = []) ==> nts_derive G l tk`,
   GEN_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN
-  REWRITE_TAC[nts_derive_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[nts_derive_def] THEN SMT_TAC[]);;
 
 let nts_derive_APPEND_E = prove
  (`!(G:(A,B)grammar) n1 n2 tk.
@@ -702,8 +702,8 @@ let firstSetML_nullable_prefix = prove
   REWRITE_TAC[nullable_CONS_TOK; nullable_CONS_NT] THEN REPEAT STRIP_TAC THEN
   ASM_REWRITE_TAC[firstSetML_def; IN_UNION] THEN DISJ2_TAC THEN
   SUBGOAL_THEN `nullable (G:(A,B)grammar) [grammar_NT a]` (fun th -> REWRITE_TAC[th]) THENL
-   [REWRITE_TAC[nullable_CONS_NT; nullable_NIL] THEN ASM_MESON_TAC[];
-    ASM_MESON_TAC[]]);;
+   [REWRITE_TAC[nullable_CONS_NT; nullable_NIL] THEN ASM_SMT_TAC[];
+    ASM_SMT_TAC[]]);;
 
 let firstSetML_CONS_I = prove
  (`!(G:(A,B)grammar) sn h t tk.
@@ -712,7 +712,7 @@ let firstSetML_CONS_I = prove
   STRUCT_CASES_TAC(ISPEC `h:(A,B)symbol` symbol_nchotomy) THEN
   REWRITE_TAC[firstSetML_def] THEN
   REPEAT(COND_CASES_TAC THEN ASM_REWRITE_TAC[]) THEN
-  REWRITE_TAC[IN_UNION; NOT_IN_EMPTY] THEN MESON_TAC[]);;
+  REWRITE_TAC[IN_UNION; NOT_IN_EMPTY] THEN SMT_TAC[]);;
 
 let firstSet_CONS_I = prove
  (`!(G:(A,B)grammar) h t tk.
@@ -721,7 +721,7 @@ let firstSet_CONS_I = prove
   STRUCT_CASES_TAC(ISPEC `h:(A,B)symbol` symbol_nchotomy) THEN
   REWRITE_TAC[firstSet_NT; firstSet_TOK; firstSet_NIL] THEN
   REPEAT(COND_CASES_TAC THEN ASM_REWRITE_TAC[]) THEN
-  REWRITE_TAC[IN_UNION; NOT_IN_EMPTY] THEN MESON_TAC[]);;
+  REWRITE_TAC[IN_UNION; NOT_IN_EMPTY] THEN SMT_TAC[]);;
 
 let LPARSEAUX_distinct_nts_derive = prove
  (`!(G:(A,B)grammar) ns h tk sn.
@@ -740,7 +740,7 @@ let LPARSEAUX_distinct_nts_derive = prove
     DISJ1_TAC THEN
     EXISTS_TAC `firstSetML (G:(A,B)grammar) (h INSERT sn)
                   (APPEND (APPEND p [grammar_TOK tk]) s)` THEN
-    CONJ_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    CONJ_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     REWRITE_TAC[GSYM APPEND_ASSOC; APPEND] THEN
     MATCH_MP_TAC firstSetML_nullable_prefix THEN
     ASM_REWRITE_TAC[firstSetML_def; IN_SING];
@@ -756,7 +756,7 @@ let LPARSEAUX_distinct_nts_derive = prove
   DISJ1_TAC THEN
   EXISTS_TAC `firstSetML (G:(A,B)grammar) (h0 INSERT sn)
                 (APPEND (APPEND p [grammar_NT h]) s)` THEN
-  CONJ_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  CONJ_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   REWRITE_TAC[GSYM APPEND_ASSOC; APPEND] THEN
   MATCH_MP_TAC firstSetML_nullable_prefix THEN ASM_REWRITE_TAC[] THEN
   MATCH_MP_TAC firstSetML_CONS_I THEN
@@ -772,7 +772,7 @@ let distinct_nts_derive_firstSetML = prove
      nts_derive G ns tk /\ ALL_DISTINCT ns /\ set_of_list ns INTER sn = {}
      ==> tk IN firstSetML G sn [grammar_NT (HD ns)]`,
   GEN_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[nts_derive_def; HD] THEN
-  MESON_TAC[LPARSEAUX_distinct_nts_derive]);;
+  SMT_TAC[LPARSEAUX_distinct_nts_derive]);;
 
 (* HOL4: heads_give_first (local) *)
 
@@ -805,7 +805,7 @@ let nullable_alltrees = prove
                  valid_ptree G pt /\ ptree_head pt = sym /\ ptree_fringe pt = []`,
   REPEAT GEN_TAC THEN GEN_REWRITE_TAC LAND_CONV [nullable_by_singletons] THEN
   REWRITE_TAC[nullable_def] THEN
-  MESON_TAC[singleton_derives_ptree; valid_ptree_derive]);;
+  SMT_TAC[singleton_derives_ptree; valid_ptree_derive]);;
 
 (* HOL4: MEM_last_strip (local) *)
 
@@ -827,7 +827,7 @@ let LPARSEAUX_ALL_DISTINCT_APPEND = prove
      ALL_DISTINCT (APPEND l1 l2) <=>
      ALL_DISTINCT l1 /\ ALL_DISTINCT l2 /\ !e. MEM e l1 ==> ~MEM e l2`,
   LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[APPEND; ALL_DISTINCT; MEM; MEM_APPEND] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let LPARSEAUX_ptree_nts_derive = prove
  (`!(G:(A,B)grammar) tk (pt:(A,B,1)parsetree) N rest.
@@ -836,7 +836,7 @@ let LPARSEAUX_ptree_nts_derive = prove
      ==> ?Ns. ALL_DISTINCT Ns /\ nts_derive G Ns tk /\ HD Ns = N`,
   GEN_TAC THEN GEN_TAC THEN MATCH_MP_TAC ptree_ind THEN CONJ_TAC THENL
    [REWRITE_TAC[FORALL_PAIR_THM; ptree_head_def; ptree_fringe_def; CONS_11] THEN
-    MESON_TAC[symbol_distinct];
+    SMT_TAC[symbol_distinct];
     ALL_TAC] THEN
   X_GEN_TAC `subs:((A,B,1)parsetree)list` THEN DISCH_THEN(LABEL_TAC "ih") THEN
   REWRITE_TAC[FORALL_PAIR_THM] THEN
@@ -854,7 +854,7 @@ let LPARSEAUX_ptree_nts_derive = prove
     `sym:(A,B,1)parsetree` (X_CHOOSE_THEN `s:((A,B,1)parsetree)list`
     (X_CHOOSE_THEN `r0:((A,B)symbol)list` STRIP_ASSUME_TAC)))) THEN
   SUBGOAL_THEN `!x:(A,B,1)parsetree. MEM x subs ==> valid_ptree G x`
-    (LABEL_TAC "vs") THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    (LABEL_TAC "vs") THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `nullable (G:(A,B)grammar)
                   (MAP ptree_head (p:((A,B,1)parsetree)list))` ASSUME_TAC THENL
    [REWRITE_TAC[nullable_alltrees; MEM_MAP] THEN REPEAT STRIP_TAC THEN
@@ -866,7 +866,7 @@ let LPARSEAUX_ptree_nts_derive = prove
         fst(dest_var(rhs(concl th))) = "subs")) THEN
       ASM_REWRITE_TAC[MEM_APPEND];
       UNDISCH_TAC `FLAT (MAP ptree_fringe (p:((A,B,1)parsetree)list)) = []` THEN
-      REWRITE_TAC[LPARSEAUX_FLAT_MAP_EQ_NIL] THEN ASM_MESON_TAC[]];
+      REWRITE_TAC[LPARSEAUX_FLAT_MAP_EQ_NIL] THEN ASM_SMT_TAC[]];
     ALL_TAC] THEN
   SUBGOAL_THEN
    `APPEND (APPEND (MAP ptree_head (p:((A,B,1)parsetree)list))
@@ -924,7 +924,7 @@ let LPARSEAUX_ptree_nts_derive = prove
      [UNDISCH_TAC `ALL_DISTINCT (Ns:(B+num)list)` THEN
       ASM_REWRITE_TAC[GSYM APPEND_ASSOC; APPEND;
                       LPARSEAUX_ALL_DISTINCT_APPEND; ALL_DISTINCT] THEN
-      MESON_TAC[];
+      SMT_TAC[];
       MATCH_MP_TAC nts_derive_APPEND_E THEN
       EXISTS_TAC `Ns0:(B+num)list` THEN
       REWRITE_TAC[NOT_CONS_NIL; APPEND] THEN
@@ -946,7 +946,7 @@ let firstSet_nts_derive = prove
      tk IN firstSet G [grammar_NT N]
      ==> ?Ns. ALL_DISTINCT Ns /\ nts_derive G Ns tk /\ HD Ns = N`,
   REPEAT STRIP_TAC THEN FIRST_X_ASSUM(MP_TAC o MATCH_MP IN_firstSet) THEN
-  MESON_TAC[LPARSEAUX_ptree_nts_derive]);;
+  SMT_TAC[LPARSEAUX_ptree_nts_derive]);;
 
 let LPARSEAUX_firstSet_singleton_back = prove
  (`!(G:(A,B)grammar) p e s tk.
@@ -1024,7 +1024,7 @@ let firstSetML_eqn = prove
  (`!(G:(A,B)grammar) sf. firstSet G sf = firstSetML G {} sf`,
   REPEAT GEN_TAC THEN MATCH_MP_TAC SUBSET_ANTISYM THEN
   REWRITE_TAC[firstSetML_firstSet] THEN
-  REWRITE_TAC[SUBSET] THEN MESON_TAC[firstSet_firstSetML]);;
+  REWRITE_TAC[SUBSET] THEN SMT_TAC[firstSet_firstSetML]);;
 
 (* ------------------------------------------------------------------------- *)
 (* The HOL4 [simp] theorems of this theory, for the project simpset.         *)

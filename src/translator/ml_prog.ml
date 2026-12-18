@@ -492,7 +492,7 @@ let Decls_CONS = prove
       ASM_REWRITE_TAC[] THEN SIMP[RECORD_SELFID_ss];
       MAP_EVERY EXISTS_TAC [`state_clock (sa:(FFI)state)`; `ck2:num`] THEN
       SIMP[RECORD_SELFID_ss] THEN ASM_REWRITE_TAC[];
-      REWRITE_TAC[merge_env_def] THEN ASM_MESON_TAC[]];
+      REWRITE_TAC[merge_env_def] THEN ASM_SMT_TAC[]];
     STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
     MP_TAC (ISPECL [`state_clock_fupd (combin_K ck1) (s1:(FFI)state)`; `env1:v sem_env`;
                     `[d:dec]`; `state_clock_fupd (combin_K ck2) (s2:(FFI)state)`;
@@ -927,7 +927,7 @@ let nsLookup_write = prove
    (mod_defined (sem_env_v (ml_write n v env)) x = mod_defined (sem_env_v env) x) /\
    (mod_defined (sem_env_c (ml_write n v env)) y = mod_defined (sem_env_c env) y)`,
   REWRITE_TAC[write_simp] THEN SIMP[ml_write_def] THEN
-  REWRITE_TAC[mod_defined_def] THEN MESON_TAC[nsLookupMod_nsBind]);;
+  REWRITE_TAC[mod_defined_def] THEN SMT_TAC[nsLookupMod_nsBind]);;
 
 let nsLookup_write_cons = prove
  (`(nsLookup (sem_env_v (ml_write_cons n v env)) a = nsLookup (sem_env_v env) a) /\
@@ -940,7 +940,7 @@ let nsLookup_write_cons = prove
   REWRITE_TAC[write_cons_simp] THEN SIMP[ml_write_cons_def; nsAppend_nsSing] THEN
   CONJ_TAC THENL
    [AP_THM_TAC THEN AP_THM_TAC THEN AP_TERM_TAC THEN MATCH_ACCEPT_TAC EQ_SYM_EQ;
-    REWRITE_TAC[mod_defined_def] THEN MESON_TAC[nsLookupMod_nsBind]]);;
+    REWRITE_TAC[mod_defined_def] THEN SMT_TAC[nsLookupMod_nsBind]]);;
 
 let nsLookup_empty = prove
  (`(nsLookup (sem_env_v (empty_env:v sem_env)) a = NONE) /\
@@ -1089,7 +1089,7 @@ let prog_syntax_ok_def = cake_def
 let prog_syntax_ok_isPREFIX = prove
  (`!p1 p2. prog_syntax_ok p1 /\ isPREFIX p2 p1 ==> prog_syntax_ok p2`,
   REWRITE_TAC[prog_syntax_ok_def; IS_SOME_EXISTS] THEN
-  MESON_TAC[check_cons_dec_list_isPREFIX]);;
+  SMT_TAC[check_cons_dec_list_isPREFIX]);;
 
 let Decls_IMP_Prog = prove
  (`Decls ml_init_env (s1:(FFI)state) ds env2 s2 ==>

@@ -192,7 +192,7 @@ let crep_eval_ind = prove
   ANTS_TAC THENL
    [CONV_TAC(DEPTH_CONV BETA_CONV) THEN REWRITE_TAC[MEM] THEN
     REPEAT CONJ_TAC THEN TRY(ASM_MESON_TAC[]) THEN MESON_TAC[];
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 let () = cake_ind_store := ("crep_eval",crep_eval_ind) :: !cake_ind_store;;
 

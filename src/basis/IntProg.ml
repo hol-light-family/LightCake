@@ -60,7 +60,7 @@ let num_to_chars_side = prove
   REWRITE_TAC[NOT_SUC; GSYM NOT_SUC; SUC_INJ; SUC_SUB1; ARITH_RULE `1 <= SUC x`; ARITH_EQ] THEN
   REPEAT STRIP_TAC THEN
   TRY (FIRST_X_ASSUM (SUBST_ALL_TAC o SYM o check (fun th -> is_var (rhs (concl th))))) THEN
-  ASM_MESON_TAC[tochar_side_dec; MOD_LT_EQ; ARITH_RULE `~(10 = 0)`]);;
+  ASM_SMT_TAC[tochar_side_dec; MOD_LT_EQ; ARITH_RULE `~(10 = 0)`]);;
 let _ = update_precondition num_to_chars_side;;
 
 ml_prog_update ml_prog_open_local_in_block;;
@@ -74,7 +74,7 @@ let Eval_NUM_toString = add_user_proved_v_thm (MATCH_MP (prove
  (`!v. (ml_INT --> STRING_TYPE) toString v ==>
        (ml_NUM --> STRING_TYPE) num_to_str v`,
   REWRITE_TAC[ml_Arrow_def; ml_AppReturns_def; num_to_str_def; ml_NUM_def] THEN
-  CONV_TAC (DEPTH_CONV BETA_CONV) THEN MESON_TAC[])) toString_v_thm);;
+  CONV_TAC (DEPTH_CONV BETA_CONV) THEN SMT_TAC[])) toString_v_thm);;
 
 ml_prog_update ml_prog_close_local_blocks;;
 
@@ -139,7 +139,7 @@ let fromChar_thm = prove
        SOME (vc - 48) else NONE`,
   SUBGOAL_THEN `!c n. n < 256 ==> (c = CHR n <=> ORD c = n)`
    (fun th -> SIMP_TAC[th; fromChar_def; ARITH; LET_DEF; LET_END_DEF]) THENL
-   [MESON_TAC[ORD_11; ORD_CHR_RWT]; ALL_TAC] THEN
+   [SMT_TAC[ORD_11; ORD_CHR_RWT]; ALL_TAC] THEN
   SPEC_TAC (`ORD char`,`n:num`) THEN GEN_TAC THEN
   ASM_CASES_TAC `48 <= n /\ n <= 57` THEN ASM_REWRITE_TAC[] THENL
    [FIRST_X_ASSUM (DISJ_CASES_THEN2 SUBST1_TAC (DISJ_CASES_THEN2 SUBST1_TAC

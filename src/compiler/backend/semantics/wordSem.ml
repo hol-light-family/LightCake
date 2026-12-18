@@ -420,7 +420,7 @@ let wl_word_exp_ind = prove
                  `\l:((A)wl_exp)list. !a. MEM a l ==> P (v:(A,C,FFI)wl_state) a`]
                 wl_exp_INDUCT) THEN
   REWRITE_TAC[MEM] THEN ANTS_TAC THENL
-   [REPEAT CONJ_TAC THEN ASM_MESON_TAC[]; SIMP_TAC[]]);;
+   [REPEAT CONJ_TAC THEN ASM_SMT_TAC[]; SIMP_TAC[]]);;
 
 (* Flushes the locals and (optionally) the store *)
 
@@ -1618,7 +1618,7 @@ let IL2AUX_CLOCK_IF_TAC : tactic =
   REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN ASSUME_TAC) THEN
   REPEAT GEN_TAC THEN ONCE_REWRITE_TAC[IL2AUX_evaluate_fix_def] THEN
   REWRITE_TAC[option_case_eq; COND_CASE_EQ; PAIR_EQ] THEN
-  REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[LE_REFL] THEN ASM_MESON_TAC[];;
+  REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[LE_REFL] THEN ASM_SMT_TAC[];;
 
 let IL2AUX_evaluate_clock = prove
  (`!p vs (s2:(A,C,FFI)wl_state).
@@ -1652,7 +1652,7 @@ let wl_fix_clock_evaluate = prove
   MATCH_MP_TAC IL2AUX_fix_clock_id THEN
   MP_TAC(ISPEC `wl_evaluate (c1:(A)wl_prog,s:(A,C,FFI)wl_state)` PAIR_SURJECTIVE) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[SND] THEN
-  MATCH_MP_TAC wl_evaluate_clock THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC wl_evaluate_clock THEN ASM_SMT_TAC[]);;
 
 (* We store the theorems without fix_clock *)
 

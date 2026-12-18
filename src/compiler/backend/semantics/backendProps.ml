@@ -104,13 +104,13 @@ let oracle_monotonic_init = prove
 let oracle_monotonic_step2 = prove
  (`oracle_monotonic (f:A->B->bool) R St orac ==>
    !i j x y. x IN f (orac i) /\ y IN f (orac j) /\ i < j ==> R x y`,
-  MESON_TAC[oracle_monotonic_step]);;
+  SMT_TAC[oracle_monotonic_step]);;
 
 let oracle_monotonic_subset = prove
  (`(St' SUBSET St /\
     (!n. (f':C->B->bool) ((co':num->C) n) SUBSET (f:A->B->bool) ((co:num->A) n)))
    ==> oracle_monotonic f R St co ==> oracle_monotonic f' R St' co'`,
-  REWRITE_TAC[oracle_monotonic_def; SUBSET] THEN MESON_TAC[]);;
+  REWRITE_TAC[oracle_monotonic_def; SUBSET] THEN SMT_TAC[]);;
 
 let oracle_monotonic_shift_subset = prove
  (`(St' SUBSET (IMAGE ((+) (i:num)) St UNION pred_set_count i) /\
@@ -121,15 +121,15 @@ let oracle_monotonic_shift_subset = prove
               IN_ELIM_THM] THEN
   REPEAT STRIP_TAC THENL
    [SUBGOAL_THEN `?x0. x = i + x0 /\ x0 IN (f:A->num->bool) ((co:num->A) i')`
-    STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    STRIP_ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     SUBGOAL_THEN `?y0. y = i + y0 /\ y0 IN (f:A->num->bool) ((co:num->A) j)`
-    STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
-    ASM_REWRITE_TAC[LT_ADD_LCANCEL] THEN ASM_MESON_TAC[];
+    STRIP_ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
+    ASM_REWRITE_TAC[LT_ADD_LCANCEL] THEN ASM_SMT_TAC[];
     SUBGOAL_THEN `?y0. y = i + y0 /\ y0 IN (f:A->num->bool) ((co:num->A) i')`
-    STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    STRIP_ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     SUBGOAL_THEN `(?x0. x = i + x0 /\ x0 IN St) \/ x < i` STRIP_ASSUME_TAC THENL
-     [ASM_MESON_TAC[];
-      ASM_REWRITE_TAC[LT_ADD_LCANCEL] THEN ASM_MESON_TAC[];
+     [ASM_SMT_TAC[];
+      ASM_REWRITE_TAC[LT_ADD_LCANCEL] THEN ASM_SMT_TAC[];
       ASM_ARITH_TAC]]);;
 
 let oracle_monotonic_shift_seq = prove
@@ -144,17 +144,17 @@ let oracle_monotonic_shift_seq = prove
     ASM_REWRITE_TAC[LT_ADD_RCANCEL];
     SUBGOAL_THEN `(x:B) IN f ((co:num->A) (i - 1)) \/ x IN St` STRIP_ASSUME_TAC
     THENL
-     [ASM_MESON_TAC[];
+     [ASM_SMT_TAC[];
       FIRST_X_ASSUM(MP_TAC o SPECL [`i - 1`; `i' + i:num`; `x:B`; `y:B`] o
         check (fun th -> is_forall(concl th) &&
                          length(fst(strip_forall(concl th))) = 4)) THEN
       ASM_REWRITE_TAC[] THEN DISCH_THEN MATCH_MP_TAC THEN ASM_ARITH_TAC;
-      ASM_MESON_TAC[]]]);;
+      ASM_SMT_TAC[]]]);;
 
 let oracle_monotonic_DISJOINT_init = prove
  (`!i. oracle_monotonic (f:A->B->bool) R St co /\ irreflexive R
        ==> DISJOINT St (f (co i))`,
-  MESON_TAC[oracle_monotonic_init; irreflexive_DEF; IN_DISJOINT]);;
+  SMT_TAC[oracle_monotonic_init; irreflexive_DEF; IN_DISJOINT]);;
 
 (* check that an oracle with config values lists the config values that   *)
 (* would be produced by the incremental compiler.                          *)
@@ -300,7 +300,7 @@ let backendProps_oracle_monotonic_state_with_inv = prove
    `!i. FST (FST ((orac:num->(S#C)#Q) (SUC i))) =
         FST ((f_inc:S->Q->S#R) (FST (FST (orac i))) (SND (orac i)))`
   (LABEL_TAC "SUC") THENL
-   [ASM_MESON_TAC[is_state_oracle_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[is_state_oracle_def]; ALL_TAC] THEN
   SUBGOAL_THEN
    `!i. P (FST (FST ((orac:num->(S#C)#Q) i))) /\
         (!j. j <= i ==>
@@ -314,7 +314,7 @@ let backendProps_oracle_monotonic_state_with_inv = prove
                                     `SND ((orac:num->(S#C)#Q) i)`]) THEN
       ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_REWRITE_TAC[LE] THEN
       REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[LE_REFL] THEN
-      ASM_MESON_TAC[LE_TRANS]];
+      ASM_SMT_TAC[LE_TRANS]];
     ALL_TAC] THEN
   SUBGOAL_THEN
    `!i cfg x.
@@ -327,7 +327,7 @@ let backendProps_oracle_monotonic_state_with_inv = prove
     USE_THEN "C" (MP_TAC o CONJUNCT1 o SPEC `i:num`) THEN
     DISCH_THEN(fun th -> USE_THEN "H" (MP_TAC o C MATCH_MP th o
       SPECL [`FST (FST ((orac:num->(S#C)#Q) i))`; `SND ((orac:num->(S#C)#Q) i)`])) THEN
-    MESON_TAC[];
+    SMT_TAC[];
     ALL_TAC] THEN
   REWRITE_TAC[oracle_monotonic_def] THEN
   SUBGOAL_THEN
@@ -363,7 +363,7 @@ let oracle_monotonic_state_with_inv_init = prove
   FIRST_ASSUM(MP_TAC o SPECL [`st0:S`; `prog0:Q`; `st:S`; `prog:R`] o
     check (is_forall o concl)) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[]; STRIP_TAC] THEN
-  ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[SUBSET]);;
+  ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[SUBSET]);;
 
 (* HOL4 computes the next two theorems from the two above with P = \x. T *)
 
@@ -402,33 +402,33 @@ let restrict_nonzero_def = cake_def
 
 let restrict_nonzero_SUBSET = prove
  (`restrict_nonzero l SUBSET l`,
-  REWRITE_TAC[restrict_nonzero_def; SUBSET; IN_ELIM_THM] THEN MESON_TAC[]);;
+  REWRITE_TAC[restrict_nonzero_def; SUBSET; IN_ELIM_THM] THEN SMT_TAC[]);;
 
 let restrict_nonzero_SUBSET_left = prove
  (`s SUBSET t ==> restrict_nonzero s SUBSET t`,
-  MESON_TAC[restrict_nonzero_SUBSET; SUBSET_TRANS]);;
+  SMT_TAC[restrict_nonzero_SUBSET; SUBSET_TRANS]);;
 
 let restrict_nonzero_left_union = prove
  (`restrict_nonzero s SUBSET a UNION b
    ==> restrict_nonzero s SUBSET restrict_nonzero a UNION b`,
   REWRITE_TAC[restrict_nonzero_def; SUBSET; IN_UNION; IN_ELIM_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let restrict_nonzero_right_union = prove
  (`restrict_nonzero s SUBSET a UNION b
    ==> restrict_nonzero s SUBSET a UNION restrict_nonzero b`,
   REWRITE_TAC[restrict_nonzero_def; SUBSET; IN_UNION; IN_ELIM_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let restrict_nonzero_mono = prove
  (`s SUBSET t ==> restrict_nonzero s SUBSET restrict_nonzero t`,
-  REWRITE_TAC[restrict_nonzero_def; SUBSET; IN_ELIM_THM] THEN MESON_TAC[]);;
+  REWRITE_TAC[restrict_nonzero_def; SUBSET; IN_ELIM_THM] THEN SMT_TAC[]);;
 
 let restrict_nonzero_BIGUNION = prove
  (`restrict_nonzero (UNIONS ss) = UNIONS (IMAGE restrict_nonzero ss)`,
   REWRITE_TAC[restrict_nonzero_def; EXTENSION; IN_UNIONS; EXISTS_IN_IMAGE;
               IN_ELIM_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let option_le_def = cake_def
   `(option_le (_:num option) NONE <=> T) /\

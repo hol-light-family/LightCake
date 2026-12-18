@@ -1050,7 +1050,7 @@ let clos_evaluate_clock = prove
    (!loc_opt f args (s1:(C,FFI)clos_state) vs s2.
       evaluate_app loc_opt f args s1 = (vs,s2) ==>
       clos_state_clock s2 <= clos_state_clock s1)`,
-  MESON_TAC[evaluate_clock_help; SND]);;
+  SMT_TAC[evaluate_clock_help; SND]);;
 
 let clos_fix_clock_evaluate = prove
  (`!(s:(C,FFI)clos_state) xs env.
@@ -1118,7 +1118,7 @@ let CLOSSEMAUX_dest_thunk_NotThunk = prove
   REWRITE_TAC[clos_dest_thunk_def; CONS_11] THEN
   CASES_ON `h:clos_v` THEN REWRITE_TAC[clos_dest_thunk_def; injectivity "clos_v";
                                       distinctness "clos_v"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let CLOSSEMAUX_dest_thunk_NONE = prove
  (CASE_TERM `!d (x:A option).

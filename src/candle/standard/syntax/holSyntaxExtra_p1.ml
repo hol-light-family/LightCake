@@ -116,7 +116,7 @@ let TYPE_SUBST_tyvars = prove
   MATCH_MP_TAC type_ind THEN
   REWRITE_TAC[hol_tyvars_def; TYPE_SUBST_def; injectivity "hol_type"; MEM; MAP_EQ_f;
               MEM_FOLDR_LIST_UNION; GSYM ALL_MEM] THEN
-  CONJ_TAC THENL [MESON_TAC[]; REPEAT STRIP_TAC THEN ASM_SIMP_TAC[] THEN MESON_TAC[]]);;
+  CONJ_TAC THENL [SMT_TAC[]; REPEAT STRIP_TAC THEN ASM_SIMP_TAC[] THEN SMT_TAC[]]);;
 
 (* Welltyped terms *)
 
@@ -126,7 +126,7 @@ let WELLTYPED_LEMMA = prove
 
 let WELLTYPED = prove
  (`!tm. welltyped tm <=> tm has_type (typeof tm)`,
-  SIMP[welltyped_def] THEN MESON_TAC[WELLTYPED_LEMMA]);;
+  SIMP[welltyped_def] THEN SMT_TAC[WELLTYPED_LEMMA]);;
 
 let WELLTYPED_CLAUSES = prove
  (`(!n ty. welltyped (hol_Var n ty)) /\
@@ -136,7 +136,7 @@ let WELLTYPED_CLAUSES = prove
           ?rty. typeof s = Tyapp (implode "fun") [typeof t; rty]) /\
    (!v t. welltyped (hol_Abs v t) <=> ?n ty. v = hol_Var n ty /\ welltyped t)`,
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN REWRITE_TAC[welltyped_def] THEN
-  SIMP[ONCE has_type_cases] THEN MESON_TAC[WELLTYPED; WELLTYPED_LEMMA; welltyped_def]);;
+  SIMP[ONCE has_type_cases] THEN SMT_TAC[WELLTYPED; WELLTYPED_LEMMA; welltyped_def]);;
 let _ = cake_add_simps [WELLTYPED_CLAUSES];;
 
 (* Alpha-equivalence *)
@@ -161,7 +161,7 @@ let RACONV = prove
    (RACONV env (hol_Abs v1 t1,hol_Comb l2 r2) <=> F) /\
    (RACONV env (hol_Abs v1 t1,hol_Abs v2 t2) <=>
       typeof v1 = typeof v2 /\ RACONV (CONS (v1,v2) env) (t1,t2))`,
-  REPEAT CONJ_TAC THEN SIMP[ONCE RACONV_cases] THEN MESON_TAC[]);;
+  REPEAT CONJ_TAC THEN SIMP[ONCE RACONV_cases] THEN SMT_TAC[]);;
 
 let RACONV_REFL = prove
  (`!t env. ALL (UNCURRY (=)) env ==> RACONV env (t,t)`,
@@ -188,7 +188,7 @@ let CSYNAUX_P1_RACONV_TRANS_VAR = prove
   REWRITE_TAC[RACONV; ALPHAVARS_def; PAIR_EQ; FST; SND] THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`t':hol_term list`; `x1:mlstring`; `ty1:hol_type`;
      `x2:mlstring`; `ty2:hol_type`; `hol_Var a0 a1`]) THEN
-  REWRITE_TAC[RACONV] THEN MESON_TAC[]);;
+  REWRITE_TAC[RACONV] THEN SMT_TAC[]);;
 
 let RACONV_TRANS = prove
  (`!env tp. RACONV env tp
@@ -196,11 +196,11 @@ let RACONV_TRANS = prove
                        RACONV (ZIP (MAP SND env) vs) (SND tp,t)
                        ==> RACONV (ZIP (MAP FST env) vs) (FST tp,t)`,
   MATCH_MP_TAC RACONV_ind THEN REWRITE_TAC[FST; SND] THEN REPEAT CONJ_TAC THENL
-   [MESON_TAC[CSYNAUX_P1_RACONV_TRANS_VAR];
+   [SMT_TAC[CSYNAUX_P1_RACONV_TRANS_VAR];
     REPEAT GEN_TAC THEN CASES_ON `t:hol_term` THEN REWRITE_TAC[RACONV] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     REPEAT GEN_TAC THEN STRIP_TAC THEN REPEAT GEN_TAC THEN CASES_ON `t:hol_term` THEN
-    REWRITE_TAC[RACONV] THEN ASM_MESON_TAC[];
+    REWRITE_TAC[RACONV] THEN ASM_SMT_TAC[];
     REPEAT GEN_TAC THEN STRIP_TAC THEN REPEAT GEN_TAC THEN CASES_ON `t:hol_term` THEN
     REWRITE_TAC[RACONV] THEN STRIP_TAC THEN
     FIRST_X_ASSUM(MP_TAC o SPECL [`CONS (a0:hol_term) vs`; `a1:hol_term`]) THEN
@@ -218,7 +218,7 @@ let ACONV_TRANS = prove
 let CSYNAUX_P1_ALPHAVARS_SYM = prove
  (`!env (s:A) t. ALPHAVARS env (s,t) ==> ALPHAVARS (MAP (\(x,y). (y,x)) env) (t,s)`,
   MATCH_MP_TAC list_INDUCT THEN
-  SIMP[FORALL_PAIR_THM; ALPHAVARS_def; MAP; PAIR_EQ] THEN MESON_TAC[]);;
+  SIMP[FORALL_PAIR_THM; ALPHAVARS_def; MAP; PAIR_EQ] THEN SMT_TAC[]);;
 
 let RACONV_SYM = prove
  (`!env tp. RACONV env tp
@@ -237,7 +237,7 @@ let ALPHAVARS_TYPE = prove
      welltyped s /\ welltyped t
      ==> typeof s = typeof t`,
   MATCH_MP_TAC list_INDUCT THEN
-  SIMP[FORALL_PAIR_THM; ALPHAVARS_def; ALL; PAIR_EQ] THEN MESON_TAC[]);;
+  SIMP[FORALL_PAIR_THM; ALPHAVARS_def; ALL; PAIR_EQ] THEN SMT_TAC[]);;
 
 let RACONV_TYPE = prove
  (`!env p. RACONV env p
@@ -276,7 +276,7 @@ let subtype_type_ok = prove
  (`!tysig ty1 ty2. type_ok tysig ty2 /\ RTC subtype1 ty1 ty2 ==> type_ok tysig ty1`,
   GEN_TAC THEN ONCE_REWRITE_TAC[CONJ_SYM] THEN REWRITE_TAC[IMP_CONJ] THEN
   MATCH_MP_TAC RTC_INDUCT THEN REWRITE_TAC[subtype1_cases] THEN
-  REPEAT STRIP_TAC THEN ASM_MESON_TAC[type_ok_def; GSYM ALL_MEM]);;
+  REPEAT STRIP_TAC THEN ASM_SMT_TAC[type_ok_def; GSYM ALL_MEM]);;
 
 (* subterms *)
 
@@ -301,20 +301,20 @@ let _ = cake_add_simps [subterm_Const];;
 let subterm_Comb = prove
  (`RTC subterm1 tm (hol_Comb t1 t2) <=>
    tm = hol_Comb t1 t2 \/ RTC subterm1 tm t1 \/ RTC subterm1 tm t2`,
-  SIMP[ONCE RTC_CASES_L; subterm1_cases] THEN MESON_TAC[]);;
+  SIMP[ONCE RTC_CASES_L; subterm1_cases] THEN SMT_TAC[]);;
 
 let subterm_Abs = prove
  (`RTC subterm1 tm (hol_Abs v t) <=>
    tm = hol_Abs v t \/ RTC subterm1 tm t \/ RTC subterm1 tm v`,
-  SIMP[ONCE RTC_CASES_L; subterm1_cases] THEN MESON_TAC[]);;
+  SIMP[ONCE RTC_CASES_L; subterm1_cases] THEN SMT_TAC[]);;
 
 let subterm_welltyped_helper = prove
  (`!tm ty. tm has_type ty ==> !t. RTC subterm1 t tm ==> welltyped t`,
   MATCH_MP_TAC has_type_strongind THEN
   SIMP[subterm_Comb; subterm_Abs; subterm_Var; subterm_Const; WELLTYPED_CLAUSES] THEN
   REPEAT STRIP_TAC THEN ASM_SIMP_TAC[WELLTYPED_CLAUSES] THEN
-  ASM_MESON_TAC[RTC_REFL; WELLTYPED_LEMMA]);;
+  ASM_SMT_TAC[RTC_REFL; WELLTYPED_LEMMA]);;
 
 let subterm_welltyped = prove
  (`!t tm. welltyped tm /\ RTC subterm1 t tm ==> welltyped t`,
-  MESON_TAC[subterm_welltyped_helper; welltyped_def]);;
+  SMT_TAC[subterm_welltyped_helper; welltyped_def]);;

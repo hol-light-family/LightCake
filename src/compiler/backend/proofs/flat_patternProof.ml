@@ -77,7 +77,7 @@ let dec_enc = prove
 
 let enc_num_to_name_inj = prove
  (`!i j. enc_num_to_name i = enc_num_to_name j <=> i = j`,
-  MESON_TAC[dec_enc]);;
+  SMT_TAC[dec_enc]);;
 
 (* lists and lookups *)
 
@@ -89,7 +89,7 @@ let LIST_REL_ALOOKUP_OPTREL = prove
   LIST_INDUCT_TAC THEN GEN_TAC THEN CASES_ON `ys:(A#C)list` THEN SIMP[ALL2] THEN
   CASES_ON `h:A#B` THEN CASES_ON `a0:A#C` THEN SIMP[ALOOKUP_DEF] THEN REPEAT STRIP_TAC THEN
   FIRST_X_ASSUM(MP_TAC o SPEC `a1:(A#C)list`) THEN
-  ANTS_TAC THENL [ASM_MESON_TAC[]; DISCH_TAC] THEN
+  ANTS_TAC THENL [ASM_SMT_TAC[]; DISCH_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`(x:A,y:B)`; `(x':A,y':C)`]) THEN RW[] THEN FS[]);;
 
 let LIST_REL_ALOOKUP = prove
@@ -98,7 +98,7 @@ let LIST_REL_ALOOKUP = prove
      ==> ALOOKUP xs v = ALOOKUP ys v`,
   REPEAT STRIP_TAC THEN ONCE_REWRITE_TAC[GSYM OPTREL_eq] THEN
   MATCH_MP_TAC LIST_REL_ALOOKUP_OPTREL THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let LIST_REL_FILTER_MONO = prove
  (`!xs ys. ALL2 (R:A->B->bool) (FILTER P1 xs) (FILTER P2 ys) /\
@@ -107,15 +107,15 @@ let LIST_REL_FILTER_MONO = prove
      (!x y. MEM x xs /\ MEM y ys /\ R x y ==> (P3 x <=> P4 y))
      ==> ALL2 R (FILTER P3 xs) (FILTER P4 ys)`,
   LIST_INDUCT_TAC THENL
-   [SIMP[FILTER; ALL2; FILTER_EQ_NIL; GSYM ALL_MEM; LIST_REL_NIL] THEN MESON_TAC[];
+   [SIMP[FILTER; ALL2; FILTER_EQ_NIL; GSYM ALL_MEM; LIST_REL_NIL] THEN SMT_TAC[];
     ALL_TAC] THEN
   GEN_TAC THEN SIMP[FILTER] THEN COND_CASES_TAC THENL
-   [ALL_TAC; COND_CASES_TAC THEN RW[] THEN ASM_MESON_TAC[]] THEN
+   [ALL_TAC; COND_CASES_TAC THEN RW[] THEN ASM_SMT_TAC[]] THEN
   REPEAT STRIP_TAC THEN FS[FILTER_EQ_CONS; LIST_REL_CONS1] THEN RVEQ_TAC THEN
   SUBGOAL_THEN `FILTER (P4:B->bool) l1 = []` ASSUME_TAC THENL
-   [FS[FILTER_EQ_NIL; GSYM ALL_MEM; MEM_APPEND] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [FS[FILTER_EQ_NIL; GSYM ALL_MEM; MEM_APPEND] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   FIRST_X_ASSUM(DRULE_THEN MP_TAC) THEN SIMP[FILTER_APPEND; FILTER; MEM_APPEND] THEN
-  DISCH_TAC THEN RW[] THEN ASM_MESON_TAC[MEM_APPEND; MEM]);;
+  DISCH_TAC THEN RW[] THEN ASM_SMT_TAC[MEM_APPEND; MEM]);;
 
 let COND_false = prove
  (`!P (x:A) y. ~P ==> (if P then x else y) = y`,
@@ -140,7 +140,7 @@ let FILTER_EQ_ALOOKUP_EQ = prove
 
 let ALOOKUP_FILTER_EQ = prove
  (`!xs. (!z. P ((x:A),(z:B))) ==> ALOOKUP (FILTER P xs) x = ALOOKUP xs x`,
-  MESON_TAC[FILTER_EQ_ALOOKUP_EQ]);;
+  SMT_TAC[FILTER_EQ_ALOOKUP_EQ]);;
 
 let MEM_enumerate_EL = prove
  (`!xs i (x:num#A). MEM x (enumerate i xs) <=>
@@ -170,7 +170,7 @@ let pmatch_list_Match_IMP_LENGTH = prove
  (`!xs ys env env' (s:(C,FFI)flat_state).
      flat_pmatch_list s xs ys env = Match env' ==> LENGTH xs = LENGTH ys`,
   LIST_INDUCT_TAC THEN GEN_TAC THEN CASES_ON `ys:flat_v list` THEN
-  SIMP[flat_pmatch_def; case_eq "match_result"] THEN ASM_MESON_TAC[]);;
+  SIMP[flat_pmatch_def; case_eq "match_result"] THEN ASM_SMT_TAC[]);;
 
 (* HOL4: APPEND_LENGTH_EQ (list.ml binds that name to a weaker statement) *)
 let flat_patternProof_APPEND_LENGTH_EQ = prove
@@ -178,7 +178,7 @@ let flat_patternProof_APPEND_LENGTH_EQ = prove
        ==> (APPEND xs ys = APPEND xs' ys' <=> xs = xs' /\ ys = ys')`,
   LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN
   REWRITE_TAC[LENGTH; APPEND; NOT_SUC; SUC_INJ; CONS_11] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let pmatch_list_append_Match_exists = prove
  (`!(s:(C,FFI)flat_state) xs ys vs pre_bindings bindings.
@@ -193,7 +193,7 @@ let pmatch_list_append_Match_exists = prove
     EQ_TAC THEN RW[] THEN IMP_RES_TAC pmatch_list_Match_IMP_LENGTH THEN RFS[LENGTH_APPEND]] THEN
   FS[LENGTH_EQ_SUM] THEN SIMP[flat_pmatch_list_append; case_eq "match_result"] THEN
   EQ_TAC THEN RW[] THEN IMP_RES_TAC pmatch_list_Match_IMP_LENGTH THEN
-  RFS[] THEN FS[flat_patternProof_APPEND_LENGTH_EQ] THEN ASM_MESON_TAC[]);;
+  RFS[] THEN FS[flat_patternProof_APPEND_LENGTH_EQ] THEN ASM_SMT_TAC[]);;
 
 let ALOOKUP_rel_def = cake_def
   `ALOOKUP_rel (P:A->bool) (R:B->C->bool) env1 env2 <=>
@@ -208,14 +208,14 @@ let ALOOKUP_rel_cons_false = prove
               ALOOKUP_rel P R env1 env2)) /\
    (~P x ==> (ALOOKUP_rel (P:A->bool) (R:B->C->bool) env1 (CONS (x,z) env2) <=>
               ALOOKUP_rel P R env1 env2))`,
-  SIMP[ALOOKUP_rel_def; ALOOKUP_DEF] THEN MESON_TAC[]);;
+  SIMP[ALOOKUP_rel_def; ALOOKUP_DEF] THEN SMT_TAC[]);;
 
 let ALOOKUP_rel_APPEND_L_false = prove
  (`ALL ((~) o (P:A->bool) o FST) (xs:(A#B)list)
    ==> (ALOOKUP_rel P (R:B->C->bool) (APPEND xs ys) zs <=> ALOOKUP_rel P R ys zs)`,
   RW[ALOOKUP_rel_def; ALOOKUP_APPEND] THEN EQ_TAC THEN RW[] THEN
   FIRST_X_ASSUM(DRULE_THEN MP_TAC) THEN CASE_TAC THEN SIMP[] THEN
-  DRULE ALOOKUP_MEM THEN FS[GSYM ALL_MEM; FORALL_PAIR_THM] THEN ASM_MESON_TAC[]);;
+  DRULE ALOOKUP_MEM THEN FS[GSYM ALL_MEM; FORALL_PAIR_THM] THEN ASM_SMT_TAC[]);;
 
 let ALOOKUP_rel_refl = prove
  (`(!x y. P x /\ MEM (x,y) xs ==> (R:B->B->bool) y y)
@@ -233,12 +233,12 @@ let ALOOKUP_rel_mono = prove
    (!x (y:B) (z:C). P' x ==> P x) /\
    (!x y z. P' x /\ R y z ==> R' y z)
    ==> ALOOKUP_rel P' R' xs ys`,
-  REWRITE_TAC[ALOOKUP_rel_def; OPTREL_DEF] THEN MESON_TAC[]);;
+  REWRITE_TAC[ALOOKUP_rel_def; OPTREL_DEF] THEN SMT_TAC[]);;
 
 let ALOOKUP_rel_mono_rel = prove
  (`(!y z. (R:B->C->bool) y z ==> R' y z)
    ==> ALOOKUP_rel (P:A->bool) R xs ys ==> ALOOKUP_rel P R' xs ys`,
-  REWRITE_TAC[ALOOKUP_rel_def; OPTREL_DEF] THEN MESON_TAC[]);;
+  REWRITE_TAC[ALOOKUP_rel_def; OPTREL_DEF] THEN SMT_TAC[]);;
 
 let ALOOKUP_rel_append_suff = prove
  (`ALOOKUP_rel (P:A->bool) (R:B->C->bool) xs1 xs3 /\ ALOOKUP_rel P R xs2 xs4
@@ -248,7 +248,7 @@ let ALOOKUP_rel_append_suff = prove
 let ALOOKUP_rel_EQ_ALOOKUP = prove
  (`ALOOKUP_rel (P:A->bool) (=) (xs:(A#B)list) ys /\ P x
    ==> ALOOKUP xs x = ALOOKUP ys x`,
-  REWRITE_TAC[ALOOKUP_rel_def; OPTREL_eq] THEN MESON_TAC[]);;
+  REWRITE_TAC[ALOOKUP_rel_def; OPTREL_eq] THEN SMT_TAC[]);;
 
 let ALOOKUP_rel_eq_fst = prove
  (`!xs ys. ALL2 (\x y. FST x = FST y /\ ((P:A->bool) (FST x) ==> (R:B->C->bool) (SND x) (SND y)))
@@ -312,7 +312,7 @@ let FLATPAUX_PAIRED_ABS_CONV : conv = fun tm ->
 let FLATPAUX_ALOOKUP_unique = prove
  (`!(l:(A#B)list) x v. MEM (x,v) l /\ (!w. MEM (x,w) l ==> w = v) ==> ALOOKUP l x = SOME v`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[MEM] THEN CASES_ON `h:A#B` THEN
-  REWRITE_TAC[ALOOKUP_THM; PAIR_EQ] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[ALOOKUP_THM; PAIR_EQ] THEN ASM_SMT_TAC[]);;
 
 (* the clauses of flat_do_app_def for the operations of the compiled patterns *)
 (* (simplifying with the whole definition is slow)                            *)
@@ -356,7 +356,7 @@ let FLATPAUX_FOLDR_El = prove
       (ISPEC `\y:(num#mlstring)#flat_pat#num#flat_exp. EL (FST (FST y)) (con_vs:flat_v list)`
          pat_bindings_evaluate_FOLDR_lemma)) (lhs w)))) THEN
   SIMP[ALOOKUP_rel_refl; IN_ELIM_THM; SUBSET; FORALL_IN_IMAGE; IN_SET_OF_LIST] THEN
-  ANTS_TAC THENL [ALL_TAC; SIMP[]] THEN CONJ_TAC THENL [ASM_MESON_TAC[NOT_LT]; ALL_TAC] THEN
+  ANTS_TAC THENL [ALL_TAC; SIMP[]] THEN CONJ_TAC THENL [ASM_SMT_TAC[NOT_LT]; ALL_TAC] THEN
   RW[] THEN RES_TAC THEN FS[flat_evaluate_def; FLATPAUX_do_app_simps]);;
 
 (* HOL4: the free variables j and base_vs are left free, as in HOL4; the  *)
@@ -405,9 +405,9 @@ let compile_pat_bindings_simulation = prove
               LIST_REL_CONS1; PAIR_EQ; LEFT_IMP_EXISTS_THM] THEN
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THENL
    [(* [] *)
-    open_tac THEN ASM_MESON_TAC[];
+    open_tac THEN ASM_SMT_TAC[];
     (* Pany *)
-    DISCH_THEN(fun ih -> open_tac THEN ASM_MESON_TAC[ih]);
+    DISCH_THEN(fun ih -> open_tac THEN ASM_SMT_TAC[ih]);
     (* Pvar *)
     DISCH_THEN(fun ih -> open_tac THEN PAIRARG_TAC THEN FS[] THEN RVEQ_TAC THEN
       FIRST_X_ASSUM(MP_TAC o SPEC `env:(flat_v)flat_environment`) THEN
@@ -423,7 +423,7 @@ let compile_pat_bindings_simulation = prove
     DISCH_THEN(fun ih -> open_tac THEN
       QPAT_X_ASSUM "_ = Match _" MP_TAC THEN CASES_ON `h':flat_v` THEN
       SIMP[flat_pmatch_def; case_eq "match_result"; COND_CASE_EQ] THEN RW[] THEN
-      ASM_MESON_TAC[ih]);
+      ASM_SMT_TAC[ih]);
     (* Pcon (here and in Pas, Pref: MATCH_MP_TAC, not HOL4's irule, keeps the *)
     (* antecedents of the IH under one existential, in the order used below) *)
     DISCH_THEN(fun ih -> open_tac THEN
@@ -648,7 +648,7 @@ let env_rel_ALOOKUP = prove
  (`flat_patternProof_env_rel N env1 env2 /\ dec_name_to_num n < N
    ==> OPTREL flat_patternProof_v_rel (ALOOKUP (flat_environment_v env1) n)
          (ALOOKUP (flat_environment_v env2) n)`,
-  REWRITE_TAC[FLATPAUX_env_rel_def; ALOOKUP_rel_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[FLATPAUX_env_rel_def; ALOOKUP_rel_def] THEN SMT_TAC[]);;
 let flat_patternProof_ALOOKUP_MAP_3 = prove
  (`(!x. MEM x xs ==> FST ((f:A#B->A#C) x) = FST x)
    ==> ALOOKUP (MAP f xs) x = OPTION_MAP (\y. SND (f (x,y))) (ALOOKUP xs x)`,
@@ -680,7 +680,7 @@ let do_opapp_thm = prove
      [SIMP[FLATPAUX_env_rel_def; build_rec_env_eq_MAP] THEN
       IRULE ALOOKUP_rel_cons THEN SIMP[] THEN IRULE ALOOKUP_rel_append_suff THEN CONJ_TAC THENL
        [REWRITE_TAC[GSYM MAP_o] THEN IRULE ALOOKUP_rel_MAP_same THEN
-        SIMP[FORALL_PAIR_THM; o_THM; v_rel_l_cases] THEN ASM_MESON_TAC[];
+        SIMP[FORALL_PAIR_THM; o_THM; v_rel_l_cases] THEN ASM_SMT_TAC[];
         FS[GSYM FLATPAUX_env_rel_def] THEN IMP_RES_TAC ALOOKUP_MEM THEN
         FS[GSYM ALL_MEM; FORALL_PAIR_THM] THEN RES_TAC THEN
         IRULE flat_patternProof_env_rel_mono THEN ASM_EXISTS_SEARCH_TAC THEN DECIDE_TAC];
@@ -747,7 +747,7 @@ let simple_val_rel_step_isClosure = prove
 let flat_patternProof_simple_val_rel = prove
  (`flat_simple_val_rel flat_patternProof_v_rel`,
   REWRITE_TAC[flat_simple_val_rel_def] THEN ONCE_REWRITE_TAC[CONJUNCT1 flat_patternProof_v_rel_cases] THEN
-  RW[] THEN EQ_TAC THEN RW[] THEN FS[] THEN ASM_MESON_TAC[simple_val_rel_step_isClosure]);;
+  RW[] THEN EQ_TAC THEN RW[] THEN FS[] THEN ASM_SMT_TAC[simple_val_rel_step_isClosure]);;
 
 (* HOL4: do_app_thm = MATCH_MP simple_do_app_thm (CONJ simple_val_rel      *)
 (* simple_state_rel)                                                         *)
@@ -891,7 +891,7 @@ let decode_guard_simulation = prove
   DRULE decode_pos_simulation THEN SIMP[pure_eval_to_def] THEN
   DISCH_THEN(DRULE_THEN STRIP_ASSUME_TAC) THEN RVEQ_TAC THEN
   DRULE decode_test_simulation THEN SIMP[pure_eval_to_def] THEN
-  DISCH_THEN(IRULE o REWRITE_RULE[IMP_IMP]) THEN ASM_MESON_TAC[]);;
+  DISCH_THEN(IRULE o REWRITE_RULE[IMP_IMP]) THEN ASM_SMT_TAC[]);;
 (* the induction hypotheses are used by IMP_RES_TAC and kept out of the    *)
 (* assumptions: simplified with simp_guard x = True they would become      *)
 (* rewrites with a bare variable on the left (!b. P b ==> b), which make   *)
@@ -1011,7 +1011,7 @@ let naive_pattern_match_correct = prove
       FS[FLATPAUX_do_app_simps; flat_do_eq_def] THEN RW[] THEN FS[lit_same_type_sym; do_if_Boolv] THEN
       EVERY_CASE_TAC THEN FS[] THEN SIMP[flat_evaluate_def; flat_Bool_def; fold_Boolv] THEN
       TRY (IRULE (REWRITE_RULE[pure_eval_to_def] ih) THEN ASM_REWRITE_TAC[] THEN NO_TAC) THEN
-      ASM_MESON_TAC[lit_same_type_sym]);
+      ASM_SMT_TAC[lit_same_type_sym]);
     (* Pcon NONE *)
     DISCH_THEN(fun ih -> open_tac THEN
       CASES_ON `y:flat_v` THEN FS[flat_pmatch_def] THEN RW[] THEN FS[pmatch_stamps_ok_cases] THEN
@@ -1169,7 +1169,7 @@ let evaluate_compile_pat_rhs = prove
     ALL_TAC] THEN
   RW[] THEN ASM_EXISTS_TAC THEN FS[FLATPAUX_env_rel_def; ALOOKUP_rel_def; ALOOKUP_APPEND] THEN
   X_GEN_TAC `nm:varN` THEN DISCH_TAC THEN REPEAT (FIRST_X_ASSUM (MP_TAC o SPEC `nm:varN`)) THEN
-  SIMP[ARITH_ss; OPTREL_def; case_eq "option"] THEN RW[] THEN FS[] THEN ASM_MESON_TAC[]);;
+  SIMP[ARITH_ss; OPTREL_def; case_eq "option"] THEN RW[] THEN FS[] THEN ASM_SMT_TAC[]);;
 
 let flat_patternProof_state_rel_dec_clock = prove
  (`flat_patternProof_state_rel cfg (s1:(C,FFI)flat_state) s2
@@ -1253,7 +1253,7 @@ let FLATPAUX_compile_exps_sing_eq = prove
  (`!cfg e i sg ys. flat_pattern_compile_exps cfg [e] = (i,sg,ys) <=>
      ?y. flat_pattern_compile_exp cfg e = (i,sg,y) /\ ys = [y]`,
   REPEAT GEN_TAC THEN SIMP[flat_pattern_compile_exp_def] THEN PAIRARG_TAC THEN
-  PAIRARG_TAC THEN SIMP[ARITH_ss] THEN MESON_TAC[]);;
+  PAIRARG_TAC THEN SIMP[ARITH_ss] THEN SMT_TAC[]);;
 
 (* flat_evaluate_def without its clause for evaluate_dec (which applies to   *)
 (* every declaration), and that clause                                        *)
@@ -1308,7 +1308,7 @@ let FLATPAUX_letrec_compile = prove
   CONV_TAC(DEPTH_CONV FLATPAUX_PAIRED_ABS_CONV) THEN REWRITE_TAC[FST; SND; ETA_AX]);;
 
 let FLATPAUX_EL_PAIR_SYM = prove
- (`!(a:A) (b:B) i l. (a,b) = EL i l <=> EL i l = (a,b)`, MESON_TAC[]);;
+ (`!(a:A) (b:B) i l. (a,b) = EL i l <=> EL i l = (a,b)`, SMT_TAC[]);;
 
 (* the compiled patterns of a Mat or Handle (the common part of HOL4's two   *)
 (* cases): the scrutinee value v1 (w1 compiled) is bound to k in env3 by f    *)
@@ -1551,7 +1551,7 @@ let compile_decs_semantics = prove
        flat_semantics ic2 ffi (MAP (compile_dec cfg1) prog)`,
   RW[] THEN IRULE (REWRITE_RULE[IMP_IMP] flat_IMP_semantics_eq) THEN ASM_REWRITE_TAC[] THEN
   QEXISTS_TAC "\\decs decs'. MAP (compile_dec cfg1) decs = decs'" THEN
-  SIMP[] THEN IRULE compile_decs_eval_sim THEN ASM_MESON_TAC[]);;
+  SIMP[] THEN IRULE compile_decs_eval_sim THEN ASM_SMT_TAC[]);;
 
 (* set_globals and esgc properties *)
 
@@ -1592,7 +1592,7 @@ let set_globals_decode_dtree_empty = prove
    ==> flat_set_globals (decode_dtree t br_spt x dflt dtree) = EMPTY_BAG`,
   INDUCT_ON `dtree:dTree` THEN SIMP[decode_dtree_def; SmartIf_thm] THEN REPEAT STRIP_TAC THEN REPEAT COND_CASES_TAC THEN
   ASM_SIMP_TAC[set_globals_decode_guard; flat_set_globals_def; BAG_UNION_EMPTY] THEN CASE_TAC THEN
-  FS[GSYM ALL_MEM; FORALL_PAIR_THM; MEM_toList] THEN ASM_MESON_TAC[]);;
+  FS[GSYM ALL_MEM; FORALL_PAIR_THM; MEM_toList] THEN ASM_SMT_TAC[]);;
 
 let inv_on_FOLDR = prove
  (`!f:B->C. (!x v. MEM (x:A) xs ==> f (g x v) = f v) ==> f (ITLIST g xs v) = f v`,
@@ -1633,7 +1633,7 @@ let set_globals_naive_pattern_matches = prove
 let set_toList_fromList = prove
  (`set_of_list (toList (fromList (xs:A list))) = set_of_list xs`,
   SIMP[EXTENSION; IN_SET_OF_LIST; MEM_toList; lookup_fromList; MEM_EXISTS_EL; COND_CASE_EQ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let FLATPAUX_MEM_toList_fromList = REWRITE_RULE[EXTENSION; IN_SET_OF_LIST] set_toList_fromList;;
 
@@ -1651,12 +1651,12 @@ let set_globals_compile_pats = prove
     IMP_REWRITE_TAC[set_globals_decode_dtree_empty] THEN
     FS[GSYM ALL_MEM; FLATPAUX_MEM_toList_fromList; elist_globals_eq_empty; MEM_MAP;
        LEFT_IMP_EXISTS_THM; FORALL_PAIR_THM] THEN
-    SIMP[compile_pat_rhs_def; set_globals_compile_pat_bindings] THEN ASM_MESON_TAC[]]);;
+    SIMP[compile_pat_rhs_def; set_globals_compile_pat_bindings] THEN ASM_SMT_TAC[]]);;
 
 let SUB_BAG_2 = prove
  (`SUB_BAG x (y:A->num) /\ SUB_BAG x' y'
    ==> SUB_BAG (BAG_UNION x x') (BAG_UNION y y')`,
-  REWRITE_TAC[SUB_BAG_LEQ; BAG_UNION] THEN MESON_TAC[LE_ADD2]);;
+  REWRITE_TAC[SUB_BAG_LEQ; BAG_UNION] THEN SMT_TAC[LE_ADD2]);;
 
 let FLATPAUX_letrec_bag = prove
  (`!fs:(varN#varN#flat_exp)list.
@@ -1667,7 +1667,7 @@ let FLATPAUX_letrec_bag = prove
                     (MAP (\(n,m,e). (n,m,SND (SND (flat_pattern_compile_exp cfg e)))) fs)))
                  (flat_elist_globals (MAP (SND o SND) fs))`,
   LIST_INDUCT_TAC THEN TRY (QCASES_ON "h" THEN QCASES_ON "y") THEN SIMP[MEM; SUB_BAG_REFL] THEN
-  RW[] THEN IRULE SUB_BAG_2 THEN ASM_MESON_TAC[]);;
+  RW[] THEN IRULE SUB_BAG_2 THEN ASM_SMT_TAC[]);;
 
 (* HOL4: ho_match_mp_tac compile_exp_ind, the first steps of the three      *)
 (* compile_exp theorems below                                                *)
@@ -1722,7 +1722,7 @@ let esgc_free_decode_dtree = prove
    ALL (\y. flat_esgc_free y) (toList br_spt)
    ==> flat_esgc_free (decode_dtree t br_spt v_exp dflt dtree)`,
   INDUCT_ON `dtree:dTree` THEN SIMP[decode_dtree_def; SmartIf_thm] THEN REPEAT STRIP_TAC THEN REPEAT COND_CASES_TAC THEN
-  ASM_SIMP_TAC[esgc_free_decode_guard; flat_esgc_free_def] THEN CASE_TAC THEN FS[GSYM ALL_MEM; MEM_toList] THEN ASM_MESON_TAC[]);;
+  ASM_SIMP_TAC[esgc_free_decode_guard; flat_esgc_free_def] THEN CASE_TAC THEN FS[GSYM ALL_MEM; MEM_toList] THEN ASM_SMT_TAC[]);;
 
 let esgc_free_compile_pat_bindings = prove
  (`!t i n_bindings exp.
@@ -1749,7 +1749,7 @@ let esgc_free_compile_pats = prove
   RW[compile_pats_def] THEN IMP_REWRITE_TAC[esgc_free_decode_dtree; esgc_free_naive_pattern_matches] THEN
   SIMP[MAP_ZIP; LENGTH_MAP] THEN
   FS[GSYM ALL_MEM; FLATPAUX_MEM_toList_fromList; MEM_MAP; LEFT_IMP_EXISTS_THM; FORALL_PAIR_THM] THEN
-  RW[compile_pat_rhs_def] THEN IRULE esgc_free_compile_pat_bindings THEN SIMP[] THEN ASM_MESON_TAC[]);;
+  RW[compile_pat_rhs_def] THEN IRULE esgc_free_compile_pat_bindings THEN SIMP[] THEN ASM_SMT_TAC[]);;
 
 let flat_patternProof_compile_exp_esgc_free = prove
  (`(!cfg exp N sg exp'. flat_pattern_compile_exp cfg exp = (N,sg,exp') /\
@@ -1812,7 +1812,7 @@ let decode_dtree_no_Mat = prove
    ==> no_Mat (decode_dtree t br_spt v_exp dflt dtree)`,
   INDUCT_ON `dtree:dTree` THEN SIMP[decode_dtree_def; SmartIf_thm; no_Mat_def] THEN REPEAT STRIP_TAC THEN REPEAT COND_CASES_TAC THEN
   ASM_SIMP_TAC[decode_guard_no_Mat; no_Mat_def] THEN CASE_TAC THEN FS[GSYM ALL_MEM; MEM_toList] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let compile_pats_no_Mat = prove
  (`no_Mat dflt /\ no_Mat x /\ ALL no_Mat (MAP SND ps)
@@ -1820,7 +1820,7 @@ let compile_pats_no_Mat = prove
   RW[compile_pats_def] THEN IMP_REWRITE_TAC[naive_pattern_matches_no_Mat; decode_dtree_no_Mat] THEN
   SIMP[MAP_ZIP; LENGTH_MAP] THEN
   FS[GSYM ALL_MEM; FLATPAUX_MEM_toList_fromList; MEM_MAP; LEFT_IMP_EXISTS_THM; FORALL_PAIR_THM] THEN
-  RW[compile_pat_rhs_def] THEN IRULE compile_pat_bindings_no_Mat THEN SIMP[] THEN ASM_MESON_TAC[]);;
+  RW[compile_pat_rhs_def] THEN IRULE compile_pat_bindings_no_Mat THEN SIMP[] THEN ASM_SMT_TAC[]);;
 
 let compile_exp_no_Mat = prove
  (`(!cfg exp N sg exp'. flat_pattern_compile_exp cfg exp = (N,sg,exp')
@@ -1832,7 +1832,7 @@ let compile_exp_no_Mat = prove
   FLATPAUX_CE_IND_TAC [] THEN TRY (RW[SmartIf_thm] THEN FS[no_Mat_def] THEN NO_TAC) THEN
   TRY (IRULE compile_pats_no_Mat THEN SIMP[no_Mat_def] THEN NO_TAC) THEN
   SIMP[FLATPAUX_letrec_compile; GSYM ALL_MEM; MEM_MAP; EXISTS_PAIR_THM; LEFT_IMP_EXISTS_THM] THEN
-  RW[] THEN RES_TAC THEN FIRST_X_ASSUM IRULE THEN ASM_MESON_TAC[]);;
+  RW[] THEN RES_TAC THEN FIRST_X_ASSUM IRULE THEN ASM_SMT_TAC[]);;
 
 let compile_decs_no_Mat = prove
  (`!decs. no_Mat_decs (MAP (compile_dec cfg) decs)`,

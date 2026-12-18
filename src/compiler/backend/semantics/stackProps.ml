@@ -612,7 +612,7 @@ let STACKPROPSAUX_CB_TAC : tactic =
     EXISTS_TAC `1` THEN
     SIMP[LISTAUX_list_of_seq_1; MAP; FOLDL; FLAT; APPEND_NIL; o_THM] THEN
     NO_TAC;
-    MESON_TAC[STACKPROPSAUX_code_bitmaps_trans]];;
+    SMT_TAC[STACKPROPSAUX_code_bitmaps_trans]];;
 
 let evaluate_code_bitmaps = prove
  (`!c (s:(A,C,FFI)stack_state) r s1.
@@ -660,7 +660,7 @@ let STACKPROPSAUX_IO_TAC : tactic =
   STACKPROPSAUX_IO_FACTS_TAC THEN STACKPROPSAUX_CONST_FACTS_TAC THEN
   RULE_ASSUM_TAC(CAKE_SIMP_RULE[]) THEN
   ASM_REWRITE_TAC[] THEN SIMP[stack_unset_var_def; I_THM; IS_PREFIX_REFL] THEN
-  ASM_MESON_TAC[isPREFIX_TRANS; IS_PREFIX_REFL];;
+  ASM_SMT_TAC[isPREFIX_TRANS; IS_PREFIX_REFL];;
 
 let stack_evaluate_io_events_mono = prove
  (`!exps (s1:(A,C,FFI)stack_state) res s2.
@@ -681,7 +681,7 @@ let bad_fun_return_IMP = prove
   REWRITE_TAC[stack_bad_fun_return_def] THEN
   CASES_ON `a:(A)stack_result` THEN
   REWRITE_TAC[stack_bad_fun_return_def; option_INJ; injectivity "stack_result";
-              distinctness "stack_result"] THEN MESON_TAC[]);;
+              distinctness "stack_result"] THEN SMT_TAC[]);;
 
 let cont_loop_IMP = prove
  (`!res:((A)stack_result)option.
@@ -690,7 +690,7 @@ let cont_loop_IMP = prove
   REWRITE_TAC[stack_cont_loop_def] THEN
   CASES_ON `a:(A)stack_result` THEN
   REWRITE_TAC[stack_cont_loop_def; option_INJ; injectivity "stack_result";
-              distinctness "stack_result"] THEN MESON_TAC[]);;
+              distinctness "stack_result"] THEN SMT_TAC[]);;
 
 (* the clock of a run with extra clock: the normal form used below *)
 
@@ -820,7 +820,7 @@ let STACKPROPSAUX_TIMEOUT_IO_TAC : tactic =
   STACKPROPSAUX_IO_FACTS_TAC THEN STACKPROPSAUX_CONST_FACTS_TAC THEN
   RULE_ASSUM_TAC(CAKE_SIMP_RULE[]) THEN
   SIMP[stack_unset_var_def; I_THM; IS_PREFIX_REFL] THEN
-  ASM_MESON_TAC[isPREFIX_TRANS; IS_PREFIX_REFL];;
+  ASM_SMT_TAC[isPREFIX_TRANS; IS_PREFIX_REFL];;
 
 let STACKPROPSAUX_timeout_io = prove
  (`!e (s:(A,C,FFI)stack_state) t.
@@ -850,7 +850,7 @@ let stack_evaluate_add_clock_io_events_mono = prove
   MAP_EVERY X_GEN_TAC [`q':((A)stack_result)option`; `r':(A,C,FFI)stack_state`] THEN
   DISCH_TAC THEN ASM_REWRITE_TAC[SND] THEN
   ASM_CASES_TAC `q = SOME (stack_TimeOut:(A)stack_result)` THENL
-   [FIRST_X_ASSUM SUBST_ALL_TAC THEN ASM_MESON_TAC[STACKPROPSAUX_timeout_io];
+   [FIRST_X_ASSUM SUBST_ALL_TAC THEN ASM_SMT_TAC[STACKPROPSAUX_timeout_io];
     MP_TAC(ISPECL [`e:(A)stack_prog`; `s:(A,C,FFI)stack_state`;
                    `q:((A)stack_result)option`; `r:(A,C,FFI)stack_state`]
              stack_evaluate_add_clock) THEN
@@ -1041,7 +1041,7 @@ let semantics_Diverge_IMP_LPREFIX = prove
     lprefix_chain (IMAGE llist_fromList (IMAGE (f:num->io_event list) (:num)))`
    MP_TAC THENL
    [ALL_TAC;
-    MESON_TAC[build_lprefix_lub_thm; lprefix_lub_def]] THEN
+    SMT_TAC[build_lprefix_lub_thm; lprefix_lub_def]] THEN
   CONJ_TAC THENL
    [REWRITE_TAC[IN_IMAGE; IN_UNIV] THEN
     EXISTS_TAC `ffi_state_io_events (stack_state_ffi (s1:(A,C,FFI)stack_state))` THEN
@@ -1053,7 +1053,7 @@ let semantics_Diverge_IMP_LPREFIX = prove
   REWRITE_TAC[prefix_chain_def; IMP_CONJ; RIGHT_FORALL_IMP_THM; FORALL_IN_IMAGE;
               IN_UNIV] THEN
   SUBGOAL_THEN `!k1 k2. k1 <= k2 ==> isPREFIX ((f:num->io_event list) k1) (f k2)`
-    (fun th -> MESON_TAC[th; LE_CASES]) THEN
+    (fun th -> SMT_TAC[th; LE_CASES]) THEN
   EXPAND_TAC "f" THEN REWRITE_TAC[LE_EXISTS] THEN REPEAT STRIP_TAC THEN
   ASM_REWRITE_TAC[] THEN
   MP_TAC(ISPECL [`stack_Call NONE (INL start) NONE:(A)stack_prog`;
@@ -1122,7 +1122,7 @@ let find_code_IMP_get_labels = prove
   CASES_ON `d:num+num` THEN REWRITE_TAC[stack_find_code_def] THEN
   EVERY_CASE_TAC THEN REWRITE_TAC[option_DISTINCT] THEN REPEAT STRIP_TAC THEN
   REWRITE_TAC[IN] THEN REWRITE_TAC[loc_check_def] THEN DISJ2_TAC THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4 addr_offset_ok c, hw_offset_ok c, byte_offset_ok c are written out   *)
 (* (asm.ml: asm_offset_ok 0 (asm_config_addr_offset c), ...)                *)
@@ -1602,4 +1602,4 @@ let STACKPROPSAUX_io_chain = prove
   REWRITE_TAC[SET_RULE `IMAGE (\k. (g:B->C) ((f:A->B) k)) s = IMAGE g (IMAGE f s)`] THEN
   MATCH_MP_TAC prefix_chain_lprefix_chain THEN
   REWRITE_TAC[prefix_chain_def; IMP_CONJ; RIGHT_FORALL_IMP_THM; FORALL_IN_IMAGE; IN_UNIV] THEN
-  MESON_TAC[STACKPROPSAUX_io_mono; LE_CASES]);;
+  SMT_TAC[STACKPROPSAUX_io_mono; LE_CASES]);;

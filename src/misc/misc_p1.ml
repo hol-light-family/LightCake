@@ -34,12 +34,12 @@ let opt_bind_def = cake_def
 (* theorem behind impl_tac *)
 let misc_IMP_IMP = prove
  (`(P /\ (Q ==> R)) ==> ((P ==> Q) ==> R)`,
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* used elsewhere in cakeml *)
 let SUBSET_IMP = prove
  (`s SUBSET t ==> ((x:A) IN s ==> x IN t)`,
-  REWRITE_TAC[SUBSET] THEN MESON_TAC[]);;
+  REWRITE_TAC[SUBSET] THEN SMT_TAC[]);;
 
 let DROP_NIL = prove
  (`!n (xs:A list). DROP n xs = [] <=> LENGTH xs <= n`,
@@ -105,7 +105,7 @@ let shift_seq_def = cake_def
 (* TODO: Used once in all of CakeML: could probably be pushed back to use-site*)
 let SUM_SET_IN_LT = prove
  (`!s x y. FINITE s /\ x IN s /\ y < x ==> y < SUM_SET s`,
-  MESON_TAC[SUM_SET_IN_LE; LTE_TRANS]);;
+  SMT_TAC[SUM_SET_IN_LE; LTE_TRANS]);;
 
 (* only used in proof of tlookup_bij_iff *)
 let CARD_IMAGE_ID_BIJ = prove
@@ -114,17 +114,17 @@ let CARD_IMAGE_ID_BIJ = prove
        BIJ f s s`,
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `SURJ (f:A->A) s s`
-    (fun th -> ASM_MESON_TAC[th; FINITE_SURJ_BIJ]) THEN
+    (fun th -> ASM_SMT_TAC[th; FINITE_SURJ_BIJ]) THEN
   REWRITE_TAC[IMAGE_SURJ] THEN
   SUBGOAL_THEN `IMAGE (f:A->A) s SUBSET s` ASSUME_TAC THENL
-   [ASM SET_TAC[]; ASM_MESON_TAC[SUBSET_EQ_CARD; FINITE_IMAGE]]);;
+   [ASM SET_TAC[]; ASM_SMT_TAC[SUBSET_EQ_CARD; FINITE_IMAGE]]);;
 
 (* never used *)
 let CARD_IMAGE_EQ_BIJ = prove
  (`!s. FINITE s ==> CARD (IMAGE (f:A->B) s) = CARD s ==> BIJ f s (IMAGE f s)`,
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `SURJ (f:A->B) s (IMAGE f s)`
-    (fun th -> ASM_MESON_TAC[th; FINITE_SURJ_BIJ]) THEN
+    (fun th -> ASM_SMT_TAC[th; FINITE_SURJ_BIJ]) THEN
   REWRITE_TAC[IMAGE_SURJ]);;
 
 (* used only in clos_callProof -
@@ -134,12 +134,12 @@ let CARD_IMAGE_EQ_BIJ = prove
 *)
 let DISJOINT_IMAGE_SUC = prove
  (`DISJOINT (IMAGE SUC x) (IMAGE SUC y) <=> DISJOINT x y`,
-  REWRITE_TAC[IN_DISJOINT; IN_IMAGE] THEN MESON_TAC[SUC_INJ]);;
+  REWRITE_TAC[IN_DISJOINT; IN_IMAGE] THEN SMT_TAC[SUC_INJ]);;
 
 (* disgusting and used only in clos_callProof *)
 let IMAGE_SUC_SUBSET_UNION = prove
  (`IMAGE SUC x SUBSET IMAGE SUC y UNION IMAGE SUC z <=> x SUBSET y UNION z`,
-  REWRITE_TAC[SUBSET; IN_UNION; IN_IMAGE] THEN MESON_TAC[SUC_INJ]);;
+  REWRITE_TAC[SUBSET; IN_UNION; IN_IMAGE] THEN SMT_TAC[SUC_INJ]);;
 
 (* HOL4: Overload LLOOKUP = \l n. oEL n l.  The port writes oEL n l for     *)
 (* LLOOKUP l n, so these theorems are the oEL theorems of list.ml.         *)
@@ -252,7 +252,7 @@ let LENGTH_TAKE_EQ_MIN = prove
 let LIST_REL_MEM = prove
  (`!(xs:A list) (ys:B list) P. ALL2 P xs ys <=>
      ALL2 (\x y. MEM x xs /\ MEM y ys ==> P x y) xs ys`,
-  REWRITE_TAC[LIST_REL_EL_EQN] THEN MESON_TAC[MEM_EL]);;
+  REWRITE_TAC[LIST_REL_EL_EQN] THEN SMT_TAC[MEM_EL]);;
 
 (* only used in theorem immediately below *)
 let LIST_REL_GENLIST_I = prove
@@ -271,7 +271,7 @@ let LIST_REL_lookup_fromList_MAP = prove
  (`ALL2 (\v x. ?z. lookup v (fromList args) = SOME (z:A) /\ x = (f:A->B) z)
      (list_of_seq I (LENGTH args)) (MAP f args)`,
   REWRITE_TAC[LIST_REL_MAP2; LIST_REL_GENLIST_I; lookup_fromList] THEN
-  SIMP_TAC[option_INJ] THEN MESON_TAC[]);;
+  SIMP_TAC[option_INJ] THEN SMT_TAC[]);;
 
 (* only used in examples/stackProg; oriented badly *)
 let LIST_REL_FRONT_LAST = prove
@@ -312,13 +312,13 @@ let EVEN_fromList2_lemma = prove
      EVEN n /\ (!x. x IN domain t ==> EVEN x) ==>
      !x. x IN domain (SND (FOLDL (\(i,t) a. (i + 2,insert i a t)) (n,t) l))
          ==> EVEN x`,
-  LIST_INDUCT_TAC THENL [REWRITE_TAC[FOLDL; SND] THEN MESON_TAC[]; ALL_TAC] THEN
+  LIST_INDUCT_TAC THENL [REWRITE_TAC[FOLDL; SND] THEN SMT_TAC[]; ALL_TAC] THEN
   REWRITE_TAC[FOLDL] THEN
   MAP_EVERY X_GEN_TAC [`n:num`; `tr:A spt`] THEN STRIP_TAC THEN
   X_GEN_TAC `x:num` THEN DISCH_TAC THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`n + 2`; `insert n (h:A) tr`]) THEN
   ASM_REWRITE_TAC[domain_insert; IN_INSERT; EVEN_ADD; ARITH] THEN
-  ANTS_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  ANTS_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   DISCH_THEN MATCH_MP_TAC THEN ASM_REWRITE_TAC[]);;
 
 let EVEN_fromList2 = prove
@@ -343,7 +343,7 @@ let SUBMAP_mono_FUPDATE_LIST = prove
   REWRITE_TAC[SUBMAP_FLOOKUP_EQN; FLOOKUP_DRESTRICT; FLOOKUP_UPDATE; MAP;
               set_of_list; IN_COMPL; IN_INSERT] THEN
   DISCH_TAC THEN REPEAT GEN_TAC THEN
-  REPEAT COND_CASES_TAC THEN ASM_MESON_TAC[]);;
+  REPEAT COND_CASES_TAC THEN ASM_SMT_TAC[]);;
 
 let INJ_FAPPLY_FUPDATE = prove
  (`INJ (FAPPLY (f:(A,B)fmap)) (FDOM f) (FRANGE f) /\
@@ -354,7 +354,7 @@ let INJ_FAPPLY_FUPDATE = prove
   REWRITE_TAC[INJ; FAPPLY_FUPDATE_THM; IN_INSERT] THEN
   REPEAT STRIP_TAC THEN REPEAT(POP_ASSUM MP_TAC) THEN
   REWRITE_TAC[INJ; IN_FRANGE] THEN
-  REPEAT COND_CASES_TAC THEN ASM_MESON_TAC[]);;
+  REPEAT COND_CASES_TAC THEN ASM_SMT_TAC[]);;
 
 (* used in only one place: stack_to_labProof *)
 let BIJ_FLOOKUP_MAP_KEYS = prove
@@ -362,16 +362,16 @@ let BIJ_FLOOKUP_MAP_KEYS = prove
    FLOOKUP (MAP_KEYS (LINV bij UNIV) (f:(B,C)fmap)) n = FLOOKUP f (bij n)`,
   STRIP_TAC THEN
   SUBGOAL_THEN `!x:A. LINV (bij:A->B) UNIV (bij x) = x` ASSUME_TAC THENL
-   [ASM_MESON_TAC[LINV_DEF; BIJ; IN_UNIV]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LINV_DEF; BIJ; IN_UNIV]; ALL_TAC] THEN
   SUBGOAL_THEN `!y:B. bij (LINV (bij:A->B) UNIV y) = y` ASSUME_TAC THENL
-   [ASM_MESON_TAC[BIJ_LINV_INV; IN_UNIV]; ALL_TAC] THEN
+   [ASM_SMT_TAC[BIJ_LINV_INV; IN_UNIV]; ALL_TAC] THEN
   SUBGOAL_THEN `INJ (LINV (bij:A->B) UNIV) (FDOM (f:(B,C)fmap)) UNIV`
     ASSUME_TAC THENL
-   [REWRITE_TAC[INJ; IN_UNIV] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [REWRITE_TAC[INJ; IN_UNIV] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   REWRITE_TAC[FLOOKUP_DEF; MAP_KEYS_def] THEN
   SUBGOAL_THEN `(n:A) IN IMAGE (LINV (bij:A->B) UNIV) (FDOM (f:(B,C)fmap)) <=>
                 bij n IN FDOM f` SUBST1_TAC THENL
-   [REWRITE_TAC[IN_IMAGE] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [REWRITE_TAC[IN_IMAGE] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   COND_CASES_TAC THEN REWRITE_TAC[option_INJ] THEN
   MP_TAC(ISPECL [`LINV (bij:A->B) UNIV`; `f:(B,C)fmap`] MAP_KEYS_def) THEN
   ASM_REWRITE_TAC[] THEN
@@ -403,7 +403,7 @@ let every_zip_split = prove
      LENGTH l1 = LENGTH l2 ==>
      (ALL (\(x,y). P x /\ Q y) (ZIP l1 l2) <=> ALL P l1 /\ ALL Q l2)`,
   LIST_INDUCT_TAC THEN SIMP[] THEN LIST_INDUCT_TAC THEN
-  SIMP[ZIP_def; LENGTH; NOT_SUC] THEN RW[] THEN METIS_TAC[]);;
+  SIMP[ZIP_def; LENGTH; NOT_SUC] THEN RW[] THEN SMT_TAC[]);;
 
 let every_shim = prove
  (`!(l:(A#B) list) P. ALL (\(x,y). P y) l <=> ALL P (MAP SND l)`,
@@ -415,7 +415,7 @@ let every_shim2 = prove
      (ALL (\x. P (FST x)) l /\ ALL (\x. Q (SND x)) l)`,
   LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[ALL; MAP] THEN REPEAT GEN_TAC THEN
   SUBST1_TAC(ISPEC `h:A#B` (GSYM PAIR)) THEN REWRITE_TAC[FST; SND] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4 ZIP truncates the longer list; HOL Light's ZIP l1 l2 has the       *)
 (* length of l1 (HD and TL of l2), so the port assumes                    *)
@@ -446,7 +446,7 @@ let EVERY_FST_SND = prove
  (`ALL (\(a,b). P a /\ Q b) (ls:(A#B) list) <=>
    ALL P (MAP FST ls) /\ ALL Q (MAP SND ls)`,
   REWRITE_TAC[GSYM ALL_MEM; MEM_MAP; FORALL_PAIR_THM; EXISTS_PAIR_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let zlookup_def = cake_def
   `zlookup (m:num spt) k = match lookup k m with NONE -> 0 | SOME k -> k`;;
@@ -458,7 +458,7 @@ let tlookup_id = prove
  (`~(x IN domain names) ==> tlookup names x = x`,
   REWRITE_TAC[tlookup_def; domain_lookup] THEN
   CASES_ON `lookup x (names:num spt)` THEN
-  REWRITE_TAC[option_CASE; option_INJ] THEN MESON_TAC[]);;
+  REWRITE_TAC[option_CASE; option_INJ] THEN SMT_TAC[]);;
 
 let tlookup_bij_suff = prove
  (`set_of_list (toList names) = domain names ==>
@@ -472,14 +472,14 @@ let tlookup_bij_suff = prove
                 domain_lookup; tlookup_def] THEN
     X_GEN_TAC `y:num` THEN EQ_TAC THENL
      [DISCH_THEN(X_CHOOSE_TAC `k:num`) THEN EXISTS_TAC `k:num` THEN
-      ASM_REWRITE_TAC[option_CASE] THEN ASM_MESON_TAC[];
+      ASM_REWRITE_TAC[option_CASE] THEN ASM_SMT_TAC[];
       DISCH_THEN(X_CHOOSE_THEN `k:num` (CONJUNCTS_THEN2 MP_TAC
         (X_CHOOSE_TAC `v:num`))) THEN
-      ASM_REWRITE_TAC[option_CASE] THEN ASM_MESON_TAC[]];
+      ASM_REWRITE_TAC[option_CASE] THEN ASM_SMT_TAC[]];
     ALL_TAC] THEN
   MATCH_MP_TAC(REWRITE_RULE[IMP_IMP] CARD_IMAGE_ID_BIJ) THEN
   REWRITE_TAC[FINITE_domain] THEN
-  CONJ_TAC THENL [ASM SET_TAC[]; ASM_MESON_TAC[]]);;
+  CONJ_TAC THENL [ASM SET_TAC[]; ASM_SMT_TAC[]]);;
 
 let tlookup_bij_iff = prove
  (`BIJ (tlookup names) UNIV UNIV <=>
@@ -489,25 +489,25 @@ let tlookup_bij_iff = prove
   REWRITE_TAC[EXTENSION; IN_SET_OF_LIST; MEM_toList; domain_lookup] THEN
   X_GEN_TAC `x:num` THEN EQ_TAC THENL
    [DISCH_THEN(X_CHOOSE_TAC `k:num`) THEN
-    ASM_CASES_TAC `k:num = x` THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    ASM_CASES_TAC `k:num = x` THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     MATCH_MP_TAC(TAUT `(~p ==> F) ==> p`) THEN DISCH_TAC THEN
     SUBGOAL_THEN `tlookup names x = x` ASSUME_TAC THENL
      [MATCH_MP_TAC tlookup_id THEN ASM_REWRITE_TAC[domain_lookup];
       ALL_TAC] THEN
     SUBGOAL_THEN `tlookup names k = x` ASSUME_TAC THENL
      [ASM_REWRITE_TAC[tlookup_def; option_CASE]; ALL_TAC] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     DISCH_THEN(X_CHOOSE_TAC `v:num`) THEN
-    ASM_CASES_TAC `x:num = v` THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    ASM_CASES_TAC `x:num = v` THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     MATCH_MP_TAC(TAUT `(~p ==> F) ==> p`) THEN DISCH_TAC THEN
     SUBGOAL_THEN `tlookup names x = v` ASSUME_TAC THENL
      [ASM_REWRITE_TAC[tlookup_def; option_CASE]; ALL_TAC] THEN
     SUBGOAL_THEN `!k. ~(tlookup names k = x)` ASSUME_TAC THENL
      [X_GEN_TAC `k:num` THEN REWRITE_TAC[tlookup_def] THEN
       CASES_ON `lookup k (names:num spt)` THEN REWRITE_TAC[option_CASE] THEN
-      ASM_MESON_TAC[option_DISTINCT];
+      ASM_SMT_TAC[option_DISTINCT];
       ALL_TAC] THEN
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 (* should be composition of oEL and as-yet-undefined "THE default" *)
 let any_el_def = cake_def
@@ -586,7 +586,7 @@ let MEM_ALOOKUP = prove
  (`!(xs:(K#V) list) x v.
      ALL_DISTINCT (MAP FST xs) ==>
      (MEM (x,v) xs <=> ALOOKUP xs x = SOME v)`,
-  MESON_TAC[ALOOKUP_MEM; ALOOKUP_ALL_DISTINCT_MEM]);;
+  SMT_TAC[ALOOKUP_MEM; ALOOKUP_ALL_DISTINCT_MEM]);;
 
 (* TODO - candidate for move to HOL, but in simpler form without accumulator *)
 (* only used in inferProg *)
@@ -619,7 +619,7 @@ let ALOOKUP_anub = prove
    (fun th -> COND_CASES_TAC THEN ASM_SIMP_TAC[th]) THEN
   MATCH_MP_TAC anub_ind THEN REWRITE_TAC[anub_def; ALOOKUP_DEF] THEN
   REPEAT STRIP_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[ALOOKUP_DEF] THEN
-  COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[MEM]);;
+  COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[MEM]);;
 
 (* HOL4: EVERY (combin$C MEM y) (MAP FST x) *)
 let anub_eq_nil = prove
@@ -642,13 +642,13 @@ let EVERY_anub_suff = prove
       FIRST_X_ASSUM(MATCH_MP_TAC o C MP (ASSUME `~MEM (k:K) acc`))]] THEN
   X_GEN_TAC `x:K` THEN REWRITE_TAC[MEM; DE_MORGAN_THM] THEN STRIP_TAC THEN
   FIRST_X_ASSUM(MP_TAC o SPEC `x:K`) THEN ASM_REWRITE_TAC[] THEN
-  COND_CASES_TAC THEN ASM_MESON_TAC[]);;
+  COND_CASES_TAC THEN ASM_SMT_TAC[]);;
 
 let anub_notin_acc = prove
  (`!(ls:(K#V) list) acc. MEM x acc ==> ~MEM x (MAP FST (anub ls acc))`,
   MATCH_MP_TAC anub_ind THEN REWRITE_TAC[anub_def; MAP; MEM] THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN DISCH_TAC THEN
-  COND_CASES_TAC THEN ASM_SIMP_TAC[MAP; MEM] THEN ASM_MESON_TAC[MEM]);;
+  COND_CASES_TAC THEN ASM_SIMP_TAC[MAP; MEM] THEN ASM_SMT_TAC[MEM]);;
 
 let anub_tl_anub = prove
  (`!(x:(K#V) list) y h t. anub x y = CONS h t ==>
@@ -678,7 +678,7 @@ let anub_all_distinct_keys = prove
   COND_CASES_TAC THEN ASM_SIMP_TAC[MAP; APPEND] THEN
   FIRST_X_ASSUM(MP_TAC o C MP (ASSUME `~MEM (k:K) acc`)) THEN
   ASM_REWRITE_TAC[ALL_DISTINCT; ALL_DISTINCT_APPEND; MEM_APPEND; MEM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let MEM_anub_ALOOKUP = prove
  (`MEM ((k:K),(v:V)) (anub ls []) ==>
@@ -688,7 +688,7 @@ let MEM_anub_ALOOKUP = prove
   REWRITE_TAC[ALL_DISTINCT; APPEND_NIL] THEN DISCH_TAC THEN
   ONCE_REWRITE_TAC[GSYM(REWRITE_RULE[MEM]
     (INST [`[]:K list`,`acc:K list`] ALOOKUP_anub))] THEN
-  ASM_MESON_TAC[ALOOKUP_ALL_DISTINCT_MEM]);;
+  ASM_SMT_TAC[ALOOKUP_ALL_DISTINCT_MEM]);;
 
 (* HOL4: Type num_set = :unit spt and Type num_map = :'a spt; sptree.ml has *)
 (* the abbreviation num_set (:1 spt), num_map is written :A spt.          *)
@@ -696,7 +696,7 @@ let MEM_anub_ALOOKUP = prove
 let toAList_domain = prove
  (`!x. MEM x (MAP FST (toAList (t:A spt))) <=> x IN domain t`,
   REWRITE_TAC[MEM_MAP; EXISTS_PAIR_THM; MEM_toAList; domain_lookup; FST] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let domain_nat_set_from_list = prove
  (`!ls (ns:1 spt). domain (FOLDL (\s n. insert n one s) ns ls) =
@@ -716,7 +716,7 @@ let BIT_11 = prove
   REPEAT GEN_TAC THEN EQ_TAC THEN SIMP_TAC[] THEN
   DISCH_THEN(MP_TAC o C AP_THM `2 EXP n`) THEN
   REWRITE_TAC[numbit; GSYM IN_BITS_OF_NUM; BITS_OF_NUM_POW2; IN_SING] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let BIT_11_2 = prove
  (`!n m. (!z. (z < 2 EXP (MAX n m)) ==> (numbit n z <=> numbit m z)) <=>
@@ -786,11 +786,11 @@ let least_from_thm = prove
  (`least_from P n = if P n then n else least_from P (n + 1)`,
   ASM_CASES_TAC `(P:num->bool) n` THEN ASM_REWRITE_TAC[least_from_def] THENL
    [SUBGOAL_THEN `?x. P x /\ n <= x` (fun th -> REWRITE_TAC[th]) THENL
-     [ASM_MESON_TAC[LE_REFL]; ALL_TAC] THEN
+     [ASM_SMT_TAC[LE_REFL]; ALL_TAC] THEN
     MP_TAC(ISPEC `\x. P x /\ n <= x` MINIMAL) THEN
     REWRITE_TAC[] THEN
     MATCH_MP_TAC(TAUT `a /\ (b ==> c) ==> (a <=> b) ==> c`) THEN
-    CONJ_TAC THENL [ASM_MESON_TAC[LE_REFL]; ALL_TAC] THEN
+    CONJ_TAC THENL [ASM_SMT_TAC[LE_REFL]; ALL_TAC] THEN
     ABBREV_TAC `m = minimal x. P x /\ n <= x` THEN
     DISCH_THEN(CONJUNCTS_THEN2 STRIP_ASSUME_TAC (MP_TAC o SPEC `n:num`)) THEN
     ASM_REWRITE_TAC[LE_REFL] THEN ASM_ARITH_TAC;
@@ -823,7 +823,7 @@ let OPTREL_trans = prove
               ==> R a c) /\
      OPTREL R x y /\ OPTREL R y z ==> OPTREL R x z`,
   REWRITE_TAC[OPTREL_DEF] THEN REPEAT STRIP_TAC THEN
-  ASM_REWRITE_TAC[] THEN FS[] THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[] THEN FS[] THEN ASM_SMT_TAC[]);;
 
 let UPDATE_LIST_def = cake_def
   `UPDATE_LIST = FOLDL (flip (UNCURRY ((=+):A->B->(A->B)->A->B)))`;;
@@ -861,7 +861,7 @@ let INDEX_FIND_CONS_EQ_SOME = prove
    (f x /\ (y = (n,x))) \/
    (~f x /\ (INDEX_FIND (n + 1) f xs = SOME y))`,
   REWRITE_TAC[INDEX_FIND_DEF; ADD1] THEN COND_CASES_TAC THEN
-  ASM_REWRITE_TAC[option_INJ] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[option_INJ] THEN SMT_TAC[]);;
 
 let find_index_INDEX_FIND = prove
  (`!(y:A) xs n. find_index y xs n = OPTION_MAP FST (INDEX_FIND n ((=) y) xs)`,
@@ -880,7 +880,7 @@ let find_index_NOT_MEM = prove
  (`!ls (x:A) n. ~MEM x ls <=> (find_index x ls n = NONE)`,
   LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[find_index_def; MEM] THEN
   REPEAT GEN_TAC THEN COND_CASES_TAC THEN
-  ASM_REWRITE_TAC[option_DISTINCT] THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[option_DISTINCT] THEN ASM_SMT_TAC[]);;
 
 let find_index_MEM = prove
  (`!ls (x:A) n. MEM x ls ==>
@@ -888,7 +888,7 @@ let find_index_MEM = prove
   LIST_INDUCT_TAC THEN REWRITE_TAC[MEM; find_index_def; LENGTH] THEN
   REPEAT GEN_TAC THEN DISCH_TAC THEN COND_CASES_TAC THENL
    [EXISTS_TAC `0` THEN ASM_REWRITE_TAC[EL; HD; ADD_CLAUSES; LT_0];
-    SUBGOAL_THEN `MEM (x:A) t` ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    SUBGOAL_THEN `MEM (x:A) t` ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     FIRST_X_ASSUM(MP_TAC o SPECL [`x:A`; `n + 1`]) THEN ASM_REWRITE_TAC[] THEN
     STRIP_TAC THEN EXISTS_TAC `SUC i` THEN
     ASM_REWRITE_TAC[EL; TL; LT_SUC; option_INJ] THEN ARITH_TAC]);;
@@ -903,18 +903,18 @@ let find_index_LEAST_EL = prove
     ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN
   SUBGOAL_THEN `(x:A = h \/ MEM x t) <=> MEM x t` SUBST1_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   COND_CASES_TAC THEN REWRITE_TAC[option_INJ] THEN
   SUBGOAL_THEN `(minimal m. (x:A) = EL m (CONS h t)) =
                 SUC (minimal m. x = EL m t)` SUBST1_TAC THENL
    [MATCH_MP_TAC MINIMAL_UNIQUE THEN
     MP_TAC(ISPEC `\m. (x:A) = EL m t` MINIMAL) THEN REWRITE_TAC[] THEN
     MATCH_MP_TAC(TAUT `a /\ (b ==> c) ==> (a <=> b) ==> c`) THEN
-    CONJ_TAC THENL [ASM_MESON_TAC[MEM_EXISTS_EL]; ALL_TAC] THEN
+    CONJ_TAC THENL [ASM_SMT_TAC[MEM_EXISTS_EL]; ALL_TAC] THEN
     STRIP_TAC THEN REWRITE_TAC[EL; TL] THEN
     CONJ_TAC THENL [FIRST_ASSUM ACCEPT_TAC; ALL_TAC] THEN
     INDUCT_TAC THEN REWRITE_TAC[EL; HD; TL; LT_SUC] THENL
-     [ASM_MESON_TAC[]; ASM_REWRITE_TAC[]];
+     [ASM_SMT_TAC[]; ASM_REWRITE_TAC[]];
     ARITH_TAC]);;
 
 let find_index_LESS_LENGTH = prove
@@ -928,7 +928,7 @@ let find_index_LESS_LENGTH = prove
 
 let ALOOKUP_find_index_NONE = prove
  (`(ALOOKUP (env:(K#V) list) k = NONE) ==> (find_index k (MAP FST env) m = NONE)`,
-  REWRITE_TAC[ALOOKUP_NONE] THEN MESON_TAC[find_index_NOT_MEM]);;
+  REWRITE_TAC[ALOOKUP_NONE] THEN SMT_TAC[find_index_NOT_MEM]);;
 
 let ALOOKUP_find_index_SOME = prove
  (`(ALOOKUP (env:(K#V) list) k = SOME v) ==>
@@ -968,7 +968,7 @@ let find_index_ALL_DISTINCT_EL = prove
   REWRITE_TAC[ALL_DISTINCT; EL; HD; TL; find_index_def; ADD_CLAUSES; LT_SUC;
               NOT_SUC] THEN
   REPEAT STRIP_TAC THEN COND_CASES_TAC THENL
-   [ASM_MESON_TAC[MEM_EL]; ALL_TAC] THEN
+   [ASM_SMT_TAC[MEM_EL]; ALL_TAC] THEN
   ASM_SIMP_TAC[] THEN REWRITE_TAC[option_INJ] THEN ARITH_TAC);;
 let _ = cake_add_simps [find_index_ALL_DISTINCT_EL];;
 
@@ -978,12 +978,12 @@ let find_index_ALL_DISTINCT_EL_eq = prove
   REPEAT STRIP_TAC THEN EQ_TAC THENL
    [DISCH_TAC THEN
     SUBGOAL_THEN `MEM (x:A) ls` ASSUME_TAC THENL
-     [ASM_MESON_TAC[find_index_NOT_MEM; option_DISTINCT]; ALL_TAC] THEN
+     [ASM_SMT_TAC[find_index_NOT_MEM; option_DISTINCT]; ALL_TAC] THEN
     FIRST_X_ASSUM(MP_TAC o SPEC `m:num` o MATCH_MP find_index_MEM) THEN
     DISCH_THEN(X_CHOOSE_THEN `j:num` STRIP_ASSUME_TAC) THEN
     EXISTS_TAC `j:num` THEN ASM_REWRITE_TAC[] THEN
     UNDISCH_TAC `find_index (x:A) ls m = SOME i` THEN
-    ASM_REWRITE_TAC[option_INJ] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[option_INJ] THEN SMT_TAC[];
     STRIP_TAC THEN ASM_SIMP_TAC[find_index_ALL_DISTINCT_EL]]);;
 
 let find_index_APPEND_same = prove
@@ -1034,7 +1034,7 @@ let find_index_APPEND2 = prove
  (`!l1 (n:A) l2 m i. (find_index n (APPEND l1 l2) m = SOME i) /\
      (m + LENGTH l1 <= i) ==> (find_index n l2 (m + LENGTH l1) = SOME i)`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[find_index_def; APPEND; LENGTH; ADD_CLAUSES] THENL
-   [MESON_TAC[]; ALL_TAC] THEN
+   [SMT_TAC[]; ALL_TAC] THEN
   REPEAT GEN_TAC THEN COND_CASES_TAC THEN REWRITE_TAC[option_INJ] THENL
    [ARITH_TAC; ALL_TAC] THEN
   STRIP_TAC THEN
@@ -1045,7 +1045,7 @@ let find_index_APPEND2 = prove
 
 let find_index_is_MEM = prove
  (`!(x:A) ls n j. (find_index x ls n = SOME j) ==> MEM x ls`,
-  MESON_TAC[find_index_NOT_MEM; option_DISTINCT]);;
+  SMT_TAC[find_index_NOT_MEM; option_DISTINCT]);;
 
 let find_index_MAP_inj = prove
  (`!ls (x:A) n (f:A->B). (!y. MEM y ls ==> (f x = f y) ==> x = y) ==>
@@ -1053,9 +1053,9 @@ let find_index_MAP_inj = prove
   LIST_INDUCT_TAC THEN REWRITE_TAC[find_index_def; MAP; MEM] THEN
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `((f:A->B) h = f x) <=> (h = x)` SUBST1_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   COND_CASES_TAC THEN REWRITE_TAC[] THEN
-  FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]);;
+  FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]);;
 
 let find_index_shift_0 = prove
  (`!ls (x:A) k. find_index x ls k = OPTION_MAP (\x. x + k) (find_index x ls 0)`,
@@ -1126,7 +1126,7 @@ let find_index_in_FILTER_ZIP_EQ = prove
     DISCH_THEN(CONJUNCTS_THEN (fun th -> ONCE_REWRITE_TAC[th])) THEN
     REWRITE_TAC[EL; TL; LENGTH; LT_SUC] THEN
     REWRITE_TAC[ARITH_RULE `SUC n - 1 = n`];
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     RULE_ASSUM_TAC(REWRITE_RULE[ASSUME `~(h:A = x)`]) THEN
     MP_TAC(ISPECL [`t:A list`; `x:A`; `n1 + 1`; `n1 + j1`]
       find_index_LESS_LENGTH) THEN
@@ -1150,13 +1150,13 @@ let ALL_DISTINCT_PERM_ALOOKUP_ZIP = prove
   ASM_SIMP_TAC[MEM_ZIP; LENGTH_MAP] THEN
   MAP_EVERY X_GEN_TAC [`x:K`; `y:V`] THEN
   SUBGOAL_THEN `!z:K. MEM z l2 <=> MEM z (MAP FST (l1:(K#V) list))`
-    ASSUME_TAC THENL [ASM_MESON_TAC[MEM_PERM]; ALL_TAC] THEN
+    ASSUME_TAC THENL [ASM_SMT_TAC[MEM_PERM]; ALL_TAC] THEN
   SUBGOAL_THEN `!z:K. MEM z (MAP FST (l1:(K#V) list)) ==>
                   ALOOKUP (APPEND l1 l3) z = ALOOKUP l1 z`
     ASSUME_TAC THENL
    [REWRITE_TAC[ALOOKUP_APPEND] THEN REPEAT STRIP_TAC THEN
     CASES_ON `ALOOKUP (l1:(K#V) list) z` THEN REWRITE_TAC[option_CASE] THEN
-    ASM_MESON_TAC[ALOOKUP_NONE];
+    ASM_SMT_TAC[ALOOKUP_NONE];
     ALL_TAC] THEN
   EQ_TAC THENL
    [DISCH_TAC THEN
@@ -1211,14 +1211,14 @@ let RTC_invariant = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   MATCH_MP_TAC RTC_INDUCT_R THEN REWRITE_TAC[RTC_REFL] THEN
   REPEAT STRIP_TAC THEN ONCE_REWRITE_TAC[RTC_CASES_R] THEN DISJ2_TAC THEN
-  EXISTS_TAC `y:A` THEN REWRITE_TAC[RINTER] THEN ASM_MESON_TAC[]);;
+  EXISTS_TAC `y:A` THEN REWRITE_TAC[RINTER] THEN ASM_SMT_TAC[]);;
 
 (* never used *)
 let RTC_RSUBSET = prove
  (`!(R1:A->A->bool) R2. RSUBSET R1 R2 ==> RSUBSET (RTC R1) (RTC R2)`,
   REWRITE_TAC[RSUBSET_DEF] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   MATCH_MP_TAC RTC_INDUCT_R THEN REWRITE_TAC[RTC_REFL] THEN
-  ASM_MESON_TAC[RTC_CASES_R]);;
+  ASM_SMT_TAC[RTC_CASES_R]);;
 
 let PERM_PART = prove
  (`!P (L:A list) l1 l2 p q. ((p,q) = PART P L l1 l2) ==>
@@ -1234,18 +1234,18 @@ let PERM_PART = prove
   ASM_REWRITE_TAC[] THEN MATCH_MP_TAC(REWRITE_RULE[IMP_CONJ] PERM_TRANS) THEN
   REWRITE_TAC[APPEND] THEN
   REWRITE_TAC[GSYM APPEND_ASSOC; APPEND] THEN
-  MESON_TAC[CONS_PERM; PERM_REFL; PERM_SYM; APPEND_ASSOC]);;
+  SMT_TAC[CONS_PERM; PERM_REFL; PERM_SYM; APPEND_ASSOC]);;
 
 let misc_PERM_PARTITION = prove
  (`!P (L:A list) A B. ((A,B) = PARTITION P L) ==> PERM L (APPEND A B)`,
-  MESON_TAC[PERM_PART; PARTITION_DEF; APPEND_NIL]);;
+  SMT_TAC[PERM_PART; PARTITION_DEF; APPEND_NIL]);;
 
 let option_case_NONE_F = prove
  (CASE_TERM `(match (X:A option) with NONE -> F | SOME x -> P x) <=>
              (?x. (X = SOME x) /\ P x)`,
   CASES_ON `X:A option` THEN REWRITE_TAC[option_CASE; option_DISTINCT;
                                          option_INJ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let IS_PREFIX_THM = prove
  (`!(l2:A list) l1. IS_PREFIX l1 l2 <=>

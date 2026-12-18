@@ -38,7 +38,7 @@ let dest_Let_NONE = prove
   STRUCT_CASES_TAC (ISPEC `z:exp` (nchotomy_of_type `:exp`)) THEN
   REWRITE_TAC[dest_Let_def; injectivity "option"; distinctness "option";
               injectivity "exp"; distinctness "exp"; PAIR_EQ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let dest_Letrec_def = sem1aux_def
   `(dest_Letrec (Letrec funs x) = SOME (funs, x)) /\
@@ -57,7 +57,7 @@ let dest_Letrec_NONE = prove
   STRUCT_CASES_TAC (ISPEC `z:exp` (nchotomy_of_type `:exp`)) THEN
   REWRITE_TAC[dest_Letrec_def; injectivity "option"; distinctness "option";
               injectivity "exp"; distinctness "exp"; PAIR_EQ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let lift_let_def = sem1aux_def
   `(lift_let (Dlet l p x) =

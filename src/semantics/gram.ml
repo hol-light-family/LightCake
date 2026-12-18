@@ -64,7 +64,7 @@ let validPrefixSym_def = cake_def
 
 let disjneq = prove
  (`!(x:A) y P. ~(x = y) \/ P <=> (x = y ==> P)`,
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* character facts for the proof below (HOL4 splits on the characters with   *)
 (* Cases_on): PARSE1AUX_CHR_CONV turns CHR of a numeral into the character   *)

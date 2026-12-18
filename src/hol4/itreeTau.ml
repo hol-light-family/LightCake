@@ -89,17 +89,17 @@ let ITREEAUX_itree_repabs = CONJUNCT2 itree_absrep;;
 
 let itree_rep_ok_itree_rep = prove
  (`!t:(A,E,R)itree. itree_rep_ok (itree_rep t)`,
-  MESON_TAC[itree_absrep]);;
+  SMT_TAC[itree_absrep]);;
 
 let itree_abs_11 = prove
  (`!r1 r2:(A option)list->(E,R)itree_el.
      itree_rep_ok r1 /\ itree_rep_ok r2 ==>
      (itree_abs r1 = itree_abs r2 <=> r1 = r2)`,
-  MESON_TAC[itree_absrep]);;
+  SMT_TAC[itree_absrep]);;
 
 let itree_rep_11 = prove
  (`!t1 t2:(A,E,R)itree. itree_rep t1 = itree_rep t2 <=> t1 = t2`,
-  MESON_TAC[itree_absrep]);;
+  SMT_TAC[itree_absrep]);;
 
 (* ------------------------------------------------------------------------- *)
 (* The constructors.                                                         *)
@@ -187,11 +187,11 @@ let itree_rep_ok_Vis = prove
 
 let ITREEAUX_itree_rep_Ret = prove
  (`!x:R. itree_rep (itree_Ret x:(A,E,R)itree) = Ret_rep x`,
-  MESON_TAC[itree_Ret_def; ITREEAUX_itree_repabs; itree_rep_ok_Ret]);;
+  SMT_TAC[itree_Ret_def; ITREEAUX_itree_repabs; itree_rep_ok_Ret]);;
 
 let ITREEAUX_itree_rep_Tau = prove
  (`!t:(A,E,R)itree. itree_rep (Tau t) = Tau_rep (itree_rep t)`,
-  MESON_TAC[itree_Tau_def; ITREEAUX_itree_repabs; itree_rep_ok_Tau;
+  SMT_TAC[itree_Tau_def; ITREEAUX_itree_repabs; itree_rep_ok_Tau;
             itree_rep_ok_itree_rep]);;
 
 let ITREEAUX_itree_rep_Vis = prove
@@ -274,7 +274,7 @@ let rep_exists = prove
   GEN_TAC THEN REWRITE_TAC[itree_rep_ok_def] THEN DISCH_TAC THEN
   SUBGOAL_THEN `!h t. ~path_ok (CONS h t) (f:(A option)list->(E,R)itree_el)
                       ==> f (CONS h t) = Silence` MP_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   REWRITE_TAC[ITREEAUX_path_ok_CONS] THEN DISCH_TAC THEN
   QCASES_ON "(f:(A option)list->(E,R)itree_el) []" THEN
   RULE_ASSUM_TAC(CAKE_REWRITE_RULE[IS_SOME_DEF]) THENL
@@ -308,14 +308,14 @@ let itree_cases = prove
     DISJ2_TAC THEN DISJ1_TAC THEN
     EXISTS_TAC `itree_abs (u:(A option)list->(E,R)itree_el)` THEN
     REWRITE_TAC[GSYM itree_rep_11; ITREEAUX_itree_rep_Tau] THEN
-    ASM_MESON_TAC[ITREEAUX_itree_repabs];
+    ASM_SMT_TAC[ITREEAUX_itree_repabs];
     DISJ2_TAC THEN DISJ2_TAC THEN
     MAP_EVERY EXISTS_TAC
      [`a:E`; `itree_abs o (g:A->(A option)list->(E,R)itree_el)`] THEN
     REWRITE_TAC[GSYM itree_rep_11; ITREEAUX_itree_rep_Vis] THEN
     ASM_REWRITE_TAC[itree_Vis_rep_11] THEN
     REWRITE_TAC[FUN_EQ_THM; o_THM] THEN
-    ASM_MESON_TAC[ITREEAUX_itree_repabs]]);;
+    ASM_SMT_TAC[ITREEAUX_itree_repabs]]);;
 
 (* itree_CASE constant (HOL4's definition is rebound to the theorem         *)
 (* itree_CASE below; the definition itself is ITREEAUX_itree_CASE_def)       *)
@@ -347,7 +347,7 @@ let itree_CASE_eq = prove
      (?u. t = Tau u /\ tau u = v) \/
      (?a g. t = Vis a g /\ vis a g = v)`,
   GEN_TAC THEN STRUCT_CASES_TAC(ISPEC `t:(A,E,R)itree` itree_cases) THEN
-  REWRITE_TAC[itree_CASE; itree_11; itree_distinct] THEN MESON_TAC[]);;
+  REWRITE_TAC[itree_CASE; itree_11; itree_distinct] THEN SMT_TAC[]);;
 
 let itree_CASE_elim = prove
  (`!f t:(A,E,R)itree (ret:R->Z) tau vis.
@@ -357,7 +357,7 @@ let itree_CASE_elim = prove
      (?a g. t = Vis a g /\ f (vis a g))`,
   GEN_TAC THEN GEN_TAC THEN
   STRUCT_CASES_TAC(ISPEC `t:(A,E,R)itree` itree_cases) THEN
-  REWRITE_TAC[itree_CASE; itree_11; itree_distinct] THEN MESON_TAC[]);;
+  REWRITE_TAC[itree_CASE; itree_11; itree_distinct] THEN SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* itree as a case type (HOL4: TypeBase.export below), registered by hand    *)
@@ -487,7 +487,7 @@ let itree_bisimulation = prove
   STRUCT_CASES_TAC(ISPEC `t1:(A,E,R)itree` itree_cases) THEN
   GEN_TAC THEN DISCH_TAC THEN RES_TAC THEN ASM_REWRITE_TAC[itree_el_thm] THEN
   TRY(NAMED_CASES_ON "h" [""; "x"]) THEN ASM_REWRITE_TAC[itree_el_thm] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let itree_strong_bisimulation = prove
  (`!t1 t2:(A,E,R)itree.
@@ -499,10 +499,10 @@ let itree_strong_bisimulation = prove
                                         !s. R (f s) (g s) \/ f s = g s)`,
   REPEAT GEN_TAC THEN EQ_TAC THENL
    [DISCH_THEN SUBST1_TAC THEN
-    EXISTS_TAC `(=):(A,E,R)itree->(A,E,R)itree->bool` THEN MESON_TAC[];
+    EXISTS_TAC `(=):(A,E,R)itree->(A,E,R)itree->bool` THEN SMT_TAC[];
     STRIP_TAC THEN ONCE_REWRITE_TAC[itree_bisimulation] THEN
     EXISTS_TAC `\x y:(A,E,R)itree. R x y \/ x = y` THEN
-    REWRITE_TAC[] THEN ASM_MESON_TAC[]]);;
+    REWRITE_TAC[] THEN ASM_SMT_TAC[]]);;
 
 (* register with TypeBase (HOL4): done above, after itree_CASE_elim *)
 
@@ -549,7 +549,7 @@ let ITREEAUX_unfold_INR = prove
   REWRITE_TAC[] THEN REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN
   QCASES_ON "t" THEN
   GEN_REWRITE_TAC (LAND_CONV o RAND_CONV) [itree_unfold] THEN
-  SIMP[o_THM; FUN_EQ_THM] THEN MESON_TAC[]);;
+  SIMP[o_THM; FUN_EQ_THM] THEN SMT_TAC[]);;
 
 let itree_unfold_bind_INR = prove(CASE_TERM
  `!(k:R->(A,E,B)itree) u.
@@ -594,10 +594,10 @@ let itree_bind_assoc = prove
   QEXISTS_TAC "\\x y. (?t. x = itree_bind (itree_bind t k) k' /\\
                          y = itree_bind t (\\x. itree_bind (k x) k')) \\/
                     x = y" THEN
-  REWRITE_TAC[] THEN CONJ_TAC THENL [MESON_TAC[]; ALL_TAC] THEN
+  REWRITE_TAC[] THEN CONJ_TAC THENL [SMT_TAC[]; ALL_TAC] THEN
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   TRY(RENAME1 "itree_bind (itree_bind t0 _) _" THEN QCASES_ON "t0") THEN
-  GVS[] THEN ASM_MESON_TAC[]);;
+  GVS[] THEN ASM_SMT_TAC[]);;
 
 let itree_iter_def = cake_def
  `itree_iter (body:S->(A,E,S+R)itree) seed =
@@ -637,11 +637,11 @@ let ITREEAUX_unfold_iter = prove
   GEN_TAC THEN ONCE_REWRITE_TAC[itree_bisimulation] THEN
   QEXISTS_TAC "\\x y. (?t0. x = itree_unfold hn t0 /\\ y = itree_bind t0 kn) \\/
                      x = y" THEN
-  REWRITE_TAC[] THEN CONJ_TAC THENL [MESON_TAC[]; ALL_TAC] THEN
+  REWRITE_TAC[] THEN CONJ_TAC THENL [SMT_TAC[]; ALL_TAC] THEN
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   TRY(NAMED_CASES_ON "t0" ["r0"; "u0"; "e0 k0"] THEN
       TRY(NAMED_CASES_ON "r0" ["s1"; "v1"])) THEN
-  GVS[o_THM] THEN ASM_MESON_TAC[]);;
+  GVS[o_THM] THEN ASM_SMT_TAC[]);;
 
 let itree_iter_thm = prove(CASE_TERM
  `!(body:S->(A,E,S+R)itree) seed.
@@ -678,7 +678,7 @@ let strip_tau_simps = prove
    (!t t':(A,E,R)itree. strip_tau (Tau t) t' <=> strip_tau t t')`,
   CONJ_TAC THENL
    [SUBGOAL_THEN `!t t':(A,E,R)itree. strip_tau t t' ==> !t''. ~(t' = Tau t'')`
-      (fun th -> MESON_TAC[th]) THEN
+      (fun th -> SMT_TAC[th]) THEN
     MATCH_MP_TAC strip_tau_ind THEN SIMP[itree_distinct];
     REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN
     GEN_REWRITE_TAC LAND_CONV [strip_tau_cases] THEN
@@ -688,14 +688,14 @@ let _ = cake_add_simps [strip_tau_simps];;
 let strip_tau_simps2 = prove
  (`!v v':R. strip_tau (itree_Ret v:(A,E,R)itree) (itree_Ret v') <=> v = v'`,
   REPEAT GEN_TAC THEN GEN_REWRITE_TAC LAND_CONV [strip_tau_cases] THEN
-  SIMP[itree_distinct; itree_11] THEN MESON_TAC[]);;
+  SIMP[itree_distinct; itree_11] THEN SMT_TAC[]);;
 let _ = cake_add_simps [strip_tau_simps2];;
 
 let strip_tau_simps3 = prove
  (`!(e:E) (k:A->(A,E,R)itree) e' k'.
      strip_tau (Vis e k) (Vis e' k') <=> e = e' /\ k = k'`,
   REPEAT GEN_TAC THEN GEN_REWRITE_TAC LAND_CONV [strip_tau_cases] THEN
-  SIMP[itree_distinct; itree_11] THEN MESON_TAC[]);;
+  SIMP[itree_distinct; itree_11] THEN SMT_TAC[]);;
 let _ = cake_add_simps [strip_tau_simps3];;
 
 let strip_tau_inj = prove
@@ -741,11 +741,11 @@ let ITREEAUX_gfp_greatest_fixedpoint = prove
   ASSUME_TAC THENL
    [GEN_REWRITE_TAC LAND_CONV [ITREEAUX_gfp_def] THEN
     REWRITE_TAC[UNIONS_SUBSET; IN_ELIM_THM] THEN
-    ASM_MESON_TAC[SUBSET_TRANS];
+    ASM_SMT_TAC[SUBSET_TRANS];
     ALL_TAC] THEN
   CONJ_TAC THENL
-   [MATCH_MP_TAC SUBSET_ANTISYM THEN ASM_MESON_TAC[];
-    ASM_MESON_TAC[SUBSET_REFL]]);;
+   [MATCH_MP_TAC SUBSET_ANTISYM THEN ASM_SMT_TAC[];
+    ASM_SMT_TAC[SUBSET_REFL]]);;
 
 let ITREEAUX_gfp_coinduction = prove
  (`!f:(A->bool)->(A->bool).
@@ -770,13 +770,13 @@ let wbisim_functional_mono = prove
                         (A,E,R)itree#(A,E,R)itree->bool)`,
   REWRITE_TAC[ITREEAUX_monotone_def; wbisim_functional_def; SUBSET; IN_UNION;
               IN_ELIM_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 let _ = cake_add_simps [wbisim_functional_mono];;
 
 let wbisim_functional_cancel = prove
  (`!X Y:(A,E,R)itree#(A,E,R)itree->bool.
      X SUBSET Y ==> wbisim_functional X SUBSET wbisim_functional Y`,
-  MESON_TAC[wbisim_functional_mono; ITREEAUX_monotone_def]);;
+  SMT_TAC[wbisim_functional_mono; ITREEAUX_monotone_def]);;
 
 (* HOL4's in_rel_to_reln *)
 
@@ -797,19 +797,19 @@ let wbisim_functional_gfp = prove
     MATCH_MP_TAC itree_wbisim_coind THEN REPEAT GEN_TAC THEN
     FIRST_ASSUM(fun th -> GEN_REWRITE_TAC (LAND_CONV o RAND_CONV) [GSYM th]) THEN
     REWRITE_TAC[wbisim_functional_def; IN_UNION; IN_ELIM_THM; PAIR_EQ] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     MATCH_MP_TAC(MP (ISPEC `wbisim_functional:((A,E,R)itree#(A,E,R)itree->bool)->
                                              (A,E,R)itree#(A,E,R)itree->bool`
                            ITREEAUX_gfp_coinduction) wbisim_functional_mono) THEN
     REWRITE_TAC[SUBSET; FORALL_PAIR_THM; ITREEAUX_IN_UNCURRY;
                 wbisim_functional_def; IN_UNION; IN_ELIM_THM; PAIR_EQ] THEN
     REPEAT GEN_TAC THEN GEN_REWRITE_TAC LAND_CONV [itree_wbisim_cases] THEN
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 let itree_wbisim_refl = prove
  (`!t:(A,E,R)itree. itree_wbisim t t`,
   SUBGOAL_THEN `!t t':(A,E,R)itree. t = t' ==> itree_wbisim t t'`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC itree_wbisim_coind THEN GEN_TAC THEN QCASES_ON "t" THEN
   SIMP[] THEN MESON_TAC[strip_tau_rules]);;
 
@@ -817,12 +817,12 @@ let itree_wbisim_sym = prove
  (`!t t':(A,E,R)itree. itree_wbisim t t' ==> itree_wbisim t' t`,
   ONCE_REWRITE_TAC[SWAP_FORALL_THM] THEN MATCH_MP_TAC itree_wbisim_coind THEN
   REPEAT GEN_TAC THEN GEN_REWRITE_TAC LAND_CONV [itree_wbisim_cases] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let itree_wbisim_tau_eq = prove
  (`!t:(A,E,R)itree. itree_wbisim (Tau t) t`,
   SUBGOAL_THEN `!t t':(A,E,R)itree. t = Tau t' \/ t = t' ==> itree_wbisim t t'`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC itree_wbisim_coind THEN REPEAT GEN_TAC THEN
   QCASES_ON "t'" THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   SIMP[] THEN MESON_TAC[strip_tau_rules]);;
@@ -840,12 +840,12 @@ let itree_wbisim_strong_coind = prove
   GEN_TAC THEN DISCH_TAC THEN
   SUBGOAL_THEN
    `!t t':(A,E,R)itree. R t t' \/ itree_wbisim t t' ==> itree_wbisim t t'`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC itree_wbisim_coind THEN REPEAT GEN_TAC THEN STRIP_TAC THENL
    [FIRST_X_ASSUM(MP_TAC o SPECL [`t:(A,E,R)itree`; `t':(A,E,R)itree`]) THEN
     ASM_REWRITE_TAC[] THEN MESON_TAC[];
     FIRST_X_ASSUM(MP_TAC o GEN_REWRITE_RULE I [itree_wbisim_cases]) THEN
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 let itree_wbisim_coind_upto_equiv = prove
  (`!R t t':(A,E,R)itree.
@@ -856,7 +856,7 @@ let itree_wbisim_coind_upto_equiv = prove
         !r. R (k r) (k' r) \/ itree_wbisim (k r) (k' r)) \/
      ?r. strip_tau t (itree_Ret r) /\ strip_tau t' (itree_Ret r)`,
   REPEAT GEN_TAC THEN GEN_REWRITE_TAC LAND_CONV [itree_wbisim_cases] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let itree_wbisim_coind_upto = prove
  (`!R. (!t t':(A,E,R)itree.
@@ -874,7 +874,7 @@ let itree_wbisim_coind_upto = prove
     [`t:(A,E,R)itree`; `t':(A,E,R)itree`]) THEN ASM_REWRITE_TAC[] THEN
   MP_TAC(ISPECL [`R:(A,E,R)itree->(A,E,R)itree->bool`; `t:(A,E,R)itree`;
                  `t':(A,E,R)itree`] itree_wbisim_coind_upto_equiv) THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4's companion theory (an ancestor of itreeTau, not in the port): the *)
 (* companion of a monotone set function, after D. Pous, with the facts     *)
@@ -901,7 +901,7 @@ let ITREEAUX_set_gfp_sub_companion = prove
   EXISTS_TAC `\X:A->bool. ITREEAUX_gfp (b:(A->bool)->(A->bool))` THEN
   ASM_REWRITE_TAC[ITREEAUX_set_compatible_def; ITREEAUX_monotone_def;
                   SUBSET_REFL] THEN
-  ASM_MESON_TAC[ITREEAUX_gfp_greatest_fixedpoint; SUBSET_REFL]);;
+  ASM_SMT_TAC[ITREEAUX_gfp_greatest_fixedpoint; SUBSET_REFL]);;
 
 let ITREEAUX_set_companion_compatible = prove
  (`!b:(A->bool)->(A->bool).
@@ -932,7 +932,7 @@ let ITREEAUX_set_companion_coinduct = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[o_THM] THEN STRIP_TAC THEN
   SUBGOAL_THEN `!X Y:A->bool. X SUBSET Y ==> (b:(A->bool)->(A->bool)) X SUBSET b Y`
   ASSUME_TAC THENL
-   [ASM_MESON_TAC[ITREEAUX_monotone_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[ITREEAUX_monotone_def]; ALL_TAC] THEN
   FIRST_ASSUM(MP_TAC o MATCH_MP ITREEAUX_set_companion_compatible) THEN
   REWRITE_TAC[ITREEAUX_set_compatible_def; ITREEAUX_monotone_def] THEN
   STRIP_TAC THEN
@@ -1003,7 +1003,7 @@ let itree_wbisim_vis_vis = prove
   REPEAT GEN_TAC THEN EQ_TAC THENL
    [GEN_REWRITE_TAC LAND_CONV [itree_wbisim_cases] THEN
     SIMP[itree_distinct] THEN MESON_TAC[];
-    MESON_TAC[itree_wbisim_vis]]);;
+    SMT_TAC[itree_wbisim_vis]]);;
 
 let itree_wbisim_tau = prove
  (`!t t':(A,E,R)itree. itree_wbisim (Tau t) t' ==> itree_wbisim t t'`,
@@ -1012,9 +1012,9 @@ let itree_wbisim_tau = prove
   SIMP[itree_11; itree_distinct] THEN STRIP_TAC THENL
    [FIRST_X_ASSUM(MP_TAC o GEN_REWRITE_RULE I [itree_wbisim_cases]) THEN
     STRIP_TAC THEN ASM_REWRITE_TAC[] THEN SIMP[] THEN
-    ASM_MESON_TAC[itree_wbisim_rules];
-    ASM_MESON_TAC[];
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[itree_wbisim_rules];
+    ASM_SMT_TAC[];
+    ASM_SMT_TAC[]]);;
 
 let itree_wbisim_tau_eqn0 = prove
  (`!t t':(A,E,R)itree.
@@ -1023,7 +1023,7 @@ let itree_wbisim_tau_eqn0 = prove
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   FIRST_X_ASSUM(MP_TAC o GEN_REWRITE_RULE I [itree_wbisim_cases]) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN SIMP[itree_11] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let itree_wbisim_tau_eqn = prove
  (`(!t1 t2:(A,E,R)itree. itree_wbisim (Tau t1) t2 <=> itree_wbisim t1 t2) /\
@@ -1036,13 +1036,13 @@ let itree_wbisim_strip_tau = prove
      itree_wbisim t t' /\ strip_tau t t'' ==> itree_wbisim t'' t'`,
   SUBGOAL_THEN `!t t'':(A,E,R)itree.
                   strip_tau t t'' ==> !t'. itree_wbisim t t' ==> itree_wbisim t'' t'`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC strip_tau_ind THEN SIMP[]);;
 
 let itree_wbisim_strip_tau_sym = prove
  (`!t t' t'':(A,E,R)itree.
      itree_wbisim t t' /\ strip_tau t' t'' ==> itree_wbisim t t''`,
-  MESON_TAC[itree_wbisim_sym; itree_wbisim_strip_tau]);;
+  SMT_TAC[itree_wbisim_sym; itree_wbisim_strip_tau]);;
 
 let itree_wbisim_strip_tau_Ret = prove
  (`!t t':(A,E,R)itree v.
@@ -1050,7 +1050,7 @@ let itree_wbisim_strip_tau_Ret = prove
   SUBGOAL_THEN `!t x:(A,E,R)itree. strip_tau t x ==>
                   !t' v. x = itree_Ret v /\ itree_wbisim t t' ==>
                          strip_tau t' (itree_Ret v)`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC strip_tau_ind THEN SIMP[itree_distinct; itree_11] THEN
   REPEAT GEN_TAC THEN GEN_REWRITE_TAC LAND_CONV [itree_wbisim_cases] THEN
   SIMP[itree_distinct] THEN MESON_TAC[]);;
@@ -1063,7 +1063,7 @@ let itree_wbisim_strip_tau_Vis = prove
                   !t' e k. x = Vis e k /\ itree_wbisim t t' ==>
                            ?k'. strip_tau t' (Vis e k') /\
                                 !r. itree_wbisim (k r) (k' r)`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC strip_tau_ind THEN SIMP[itree_distinct; itree_11] THEN
   REPEAT GEN_TAC THEN GEN_REWRITE_TAC LAND_CONV [itree_wbisim_cases] THEN
   SIMP[itree_distinct] THEN MESON_TAC[]);;
@@ -1074,7 +1074,7 @@ let itree_wbisim_trans = prove
   SUBGOAL_THEN `!t t'':(A,E,R)itree.
                   (?t'. itree_wbisim t t' /\ itree_wbisim t' t'') ==>
                   itree_wbisim t t''`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC itree_wbisim_coind THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   QCASES_ON "t" THENL
    [SIMP[itree_distinct; itree_11] THEN
@@ -1088,9 +1088,9 @@ let itree_wbisim_trans = prove
     REWRITE_TAC[itree_wbisim_tau_eqn] THEN DISCH_TAC THEN
     SIMP[itree_distinct; itree_11] THEN QCASES_ON "t''" THENL
      [SIMP[itree_distinct; itree_11] THEN
-      ASM_MESON_TAC[itree_wbisim_strip_tau_Ret; itree_wbisim_sym;
+      ASM_SMT_TAC[itree_wbisim_strip_tau_Ret; itree_wbisim_sym;
                     strip_tau_rules];
-      FS[itree_distinct; itree_11] THEN ASM_MESON_TAC[];
+      FS[itree_distinct; itree_11] THEN ASM_SMT_TAC[];
       SIMP[itree_distinct; itree_11] THEN
       MP_TAC(ISPECL [`Vis a g:(A,E,R)itree`; `t':(A,E,R)itree`; `a:E`;
                      `g:A->(A,E,R)itree`] itree_wbisim_strip_tau_Vis) THEN
@@ -1100,7 +1100,7 @@ let itree_wbisim_trans = prove
                      `k1:A->(A,E,R)itree`] itree_wbisim_strip_tau_Vis) THEN
       ASM_SIMP_TAC[itree_wbisim_sym] THEN
       DISCH_THEN(X_CHOOSE_THEN `k2:A->(A,E,R)itree` STRIP_ASSUME_TAC) THEN
-      EXISTS_TAC `k2:A->(A,E,R)itree` THEN ASM_MESON_TAC[itree_wbisim_sym]];
+      EXISTS_TAC `k2:A->(A,E,R)itree` THEN ASM_SMT_TAC[itree_wbisim_sym]];
     SIMP[itree_distinct; itree_11] THEN
     MP_TAC(ISPECL [`Vis a g:(A,E,R)itree`; `t':(A,E,R)itree`; `a:E`;
                    `g:A->(A,E,R)itree`] itree_wbisim_strip_tau_Vis) THEN
@@ -1110,7 +1110,7 @@ let itree_wbisim_trans = prove
                    `k1:A->(A,E,R)itree`] itree_wbisim_strip_tau_Vis) THEN
     ASM_SIMP_TAC[] THEN
     DISCH_THEN(X_CHOOSE_THEN `k2:A->(A,E,R)itree` STRIP_ASSUME_TAC) THEN
-    EXISTS_TAC `k2:A->(A,E,R)itree` THEN ASM_MESON_TAC[]]);;
+    EXISTS_TAC `k2:A->(A,E,R)itree` THEN ASM_SMT_TAC[]]);;
 
 (* common bind base case *)
 
@@ -1134,7 +1134,7 @@ let itree_bind_vis_strip_tau = prove
   SUBGOAL_THEN `!u x:(A,E,R)itree. strip_tau u x ==>
                   !(k:R->(A,E,B)itree) k' e. x = Vis e k' ==>
                   strip_tau (itree_bind u k) (Vis e (\x. itree_bind (k' x) k))`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC strip_tau_ind THEN
   SIMP[itree_bind_thm; itree_distinct; itree_11]);;
 
@@ -1150,7 +1150,7 @@ let itree_bind_vis_tau_wbisim = prove
   REPEAT GEN_TAC THEN GEN_REWRITE_TAC LAND_CONV [itree_wbisim_cases] THEN
   SIMP[itree_distinct; itree_bind_thm] THEN STRIP_TAC THEN
   EXISTS_TAC `\x. itree_bind ((k':A->(A,E,R)itree) x) (k:R->(A,E,B)itree)` THEN
-  ASM_SIMP_TAC[itree_bind_vis_strip_tau] THEN ASM_MESON_TAC[]);;
+  ASM_SIMP_TAC[itree_bind_vis_strip_tau] THEN ASM_SMT_TAC[]);;
 
 let itree_bind_resp_t_wbisim = prove
  (`!a b (k:R->(A,E,B)itree).
@@ -1160,17 +1160,17 @@ let itree_bind_resp_t_wbisim = prove
   MP_TAC(ISPEC `\a b. ?s1 s2:(A,E,R)itree. itree_wbisim s1 s2 /\
                         a = itree_bind s1 (k:R->(A,E,B)itree) /\
                         b = itree_bind s2 k` itree_wbisim_coind_upto) THEN
-  REWRITE_TAC[] THEN ANTS_TAC THENL [ALL_TAC; ASM_MESON_TAC[]] THEN
+  REWRITE_TAC[] THEN ANTS_TAC THENL [ALL_TAC; ASM_SMT_TAC[]] THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   FIRST_X_ASSUM(MP_TAC o GEN_REWRITE_RULE I [itree_wbisim_cases]) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_REWRITE_TAC[itree_bind_thm] THENL
-   [DISJ1_TAC THEN SIMP[itree_11] THEN ASM_MESON_TAC[];
+   [DISJ1_TAC THEN SIMP[itree_11] THEN ASM_SMT_TAC[];
     DISJ2_TAC THEN DISJ1_TAC THEN
     MAP_EVERY EXISTS_TAC
      [`e:E`;
       `\x. itree_bind ((k':A->(A,E,R)itree) x) (k:R->(A,E,B)itree)`;
       `\x. itree_bind ((k'':A->(A,E,R)itree) x) (k:R->(A,E,B)itree)`] THEN
-    ASM_SIMP_TAC[itree_bind_vis_strip_tau] THEN ASM_MESON_TAC[];
+    ASM_SIMP_TAC[itree_bind_vis_strip_tau] THEN ASM_SMT_TAC[];
     DISJ2_TAC THEN DISJ2_TAC THEN DISJ2_TAC THEN
     ASM_MESON_TAC[itree_bind_strip_tau_wbisim; itree_wbisim_trans;
                   itree_wbisim_sym]]);;
@@ -1183,16 +1183,16 @@ let itree_bind_resp_k_wbisim = prove
   MP_TAC(ISPEC `\a b. ?s:(A,E,R)itree. a = itree_bind s (k1:R->(A,E,B)itree) /\
                                      b = itree_bind s (k2:R->(A,E,B)itree)`
                itree_wbisim_coind_upto) THEN
-  REWRITE_TAC[] THEN ANTS_TAC THENL [ALL_TAC; ASM_MESON_TAC[]] THEN
+  REWRITE_TAC[] THEN ANTS_TAC THENL [ALL_TAC; ASM_SMT_TAC[]] THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   QCASES_ON "s" THEN REWRITE_TAC[itree_bind_thm] THEN SIMP[itree_11] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let itree_bind_resp_wbisim = prove
  (`!a b (k1:R->(A,E,B)itree) k2.
      itree_wbisim (a:(A,E,R)itree) b /\ (!r. itree_wbisim (k1 r) (k2 r)) ==>
      itree_wbisim (itree_bind a k1) (itree_bind b k2)`,
-  MESON_TAC[itree_bind_resp_t_wbisim; itree_bind_resp_k_wbisim;
+  SMT_TAC[itree_bind_resp_t_wbisim; itree_bind_resp_k_wbisim;
             itree_wbisim_trans]);;
 
 (* binds of trees that strip to a return (helpers) *)
@@ -1204,7 +1204,7 @@ let ITREEAUX_bind_strip_tau_Ret = prove
   SUBGOAL_THEN `!u y:(A,E,R)itree. strip_tau u y ==>
                   !v (k:R->(A,E,B)itree) z. y = itree_Ret v /\ strip_tau (k v) z
                      ==> strip_tau (itree_bind u k) z`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC strip_tau_ind THEN
   SIMP[itree_bind_thm; itree_distinct; itree_11] THEN MESON_TAC[]);;
 
@@ -1215,14 +1215,14 @@ let ITREEAUX_bind_strip_tau_Ret_eq = prove
   SUBGOAL_THEN `!u y:(A,E,R)itree. strip_tau u y ==>
                   !v (k:R->(A,E,B)itree) s. y = itree_Ret v /\ k v = itree_bind s k
                      ==> ?s'. itree_wbisim s s' /\ itree_bind u k = itree_bind s' k`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC strip_tau_ind THEN
   SIMP[itree_bind_thm; itree_distinct; itree_11] THEN CONJ_TAC THENL
    [REPEAT STRIP_TAC THEN
     FIRST_X_ASSUM(MP_TAC o SPECL [`v:R`; `k:R->(A,E,B)itree`; `s:(A,E,R)itree`]) THEN
     ASM_REWRITE_TAC[] THEN STRIP_TAC THEN EXISTS_TAC `Tau s':(A,E,R)itree` THEN
     ASM_REWRITE_TAC[itree_wbisim_tau_eqn; itree_bind_thm];
-    MESON_TAC[itree_wbisim_refl]]);;
+    SMT_TAC[itree_wbisim_refl]]);;
 
 let itree_iter_ret_tau_wbisim = prove(CASE_TERM
  `!itcb1 itcb2 (k1:S->(A,E,S+R)itree) k2 x u.
@@ -1275,7 +1275,7 @@ let itree_iter_ret_tau_wbisim = prove(CASE_TERM
     REWRITE_TAC[] THEN DISJ1_TAC THEN
     MAP_EVERY EXISTS_TAC [`(k1:S->(A,E,S+R)itree) a`; `s':(A,E,S+R)itree`] THEN
     ASM_REWRITE_TAC[] THEN
-    ASM_MESON_TAC[itree_wbisim_trans; itree_wbisim_tau_eqn];
+    ASM_SMT_TAC[itree_wbisim_trans; itree_wbisim_tau_eqn];
     DISJ2_TAC THEN DISJ2_TAC THEN EXISTS_TAC `b:R` THEN
     REWRITE_TAC[strip_tau_simps2; strip_tau_simps] THEN
     MATCH_MP_TAC ITREEAUX_bind_strip_tau_Ret THEN EXISTS_TAC `INR b:S+R` THEN
@@ -1303,7 +1303,7 @@ let itree_iter_resp_wbisim = prove
                          ia = itree_bind sa (itcb1:S+R->(A,E,R)itree) /\
                          ib = itree_bind sb (itcb2:S+R->(A,E,R)itree)`
                itree_wbisim_strong_coind) THEN
-  REWRITE_TAC[] THEN ANTS_TAC THENL [ALL_TAC; ASM_MESON_TAC[]] THEN
+  REWRITE_TAC[] THEN ANTS_TAC THENL [ALL_TAC; ASM_SMT_TAC[]] THEN
   MAP_EVERY X_GEN_TAC [`ia:(A,E,R)itree`; `ib:(A,E,R)itree`] THEN
   DISCH_THEN(X_CHOOSE_THEN `sa:(A,E,S+R)itree`
     (X_CHOOSE_THEN `sb:(A,E,S+R)itree` STRIP_ASSUME_TAC)) THEN
@@ -1318,7 +1318,7 @@ let itree_iter_resp_wbisim = prove
       ALL_TAC] THEN
     NAMED_CASES_ON "x2" ["a"; "b"] THEN
     ASM_REWRITE_TAC[itree_bind_thm; itree_11; strip_tau_simps2] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     (* Ret, Tau *)
     MP_TAC(ISPECL [`itcb1:S+R->(A,E,R)itree`; `itcb2:S+R->(A,E,R)itree`;
                    `k1:S->(A,E,S+R)itree`; `k2:S->(A,E,S+R)itree`;
@@ -1333,17 +1333,17 @@ let itree_iter_resp_wbisim = prove
                    `k2:S->(A,E,S+R)itree`; `k1:S->(A,E,S+R)itree`;
                    `x2:S+R`; `u1:(A,E,S+R)itree`] itree_iter_ret_tau_wbisim) THEN
     ASM_REWRITE_TAC[] THEN ANTS_TAC THENL
-     [ASM_MESON_TAC[itree_wbisim_sym]; MESON_TAC[itree_wbisim_sym]];
+     [ASM_SMT_TAC[itree_wbisim_sym]; SMT_TAC[itree_wbisim_sym]];
     (* Tau, Tau *)
     RULE_ASSUM_TAC(REWRITE_RULE[itree_wbisim_tau_eqn]) THEN
-    REWRITE_TAC[itree_bind_thm; itree_11] THEN ASM_MESON_TAC[];
+    REWRITE_TAC[itree_bind_thm; itree_11] THEN ASM_SMT_TAC[];
     (* Tau, Vis *)
     SUBGOAL_THEN `?k'. strip_tau (u1:(A,E,S+R)itree) (Vis e2 k') /\
                        !r. itree_wbisim ((g2:A->(A,E,S+R)itree) r) (k' r)`
     STRIP_ASSUME_TAC THENL
      [MATCH_MP_TAC itree_wbisim_strip_tau_Vis THEN
       EXISTS_TAC `Vis e2 g2:(A,E,S+R)itree` THEN REWRITE_TAC[strip_tau_simps3] THEN
-      ASM_MESON_TAC[itree_wbisim_sym; itree_wbisim_tau_eqn];
+      ASM_SMT_TAC[itree_wbisim_sym; itree_wbisim_tau_eqn];
       ALL_TAC] THEN
     DISJ2_TAC THEN DISJ1_TAC THEN
     MAP_EVERY EXISTS_TAC
@@ -1352,7 +1352,7 @@ let itree_iter_resp_wbisim = prove
       `\x. itree_bind ((g2:A->(A,E,S+R)itree) x) (itcb2:S+R->(A,E,R)itree)`] THEN
     ASM_SIMP_TAC[itree_bind_thm; strip_tau_simps; strip_tau_simps3;
                  itree_bind_vis_strip_tau] THEN
-    ASM_MESON_TAC[itree_wbisim_sym];
+    ASM_SMT_TAC[itree_wbisim_sym];
     (* Vis, Ret *)
     QPAT_X_ASSUM "itree_wbisim (Vis _ _) _"
       (MP_TAC o ONCE_REWRITE_RULE[itree_wbisim_cases]) THEN
@@ -1363,7 +1363,7 @@ let itree_iter_resp_wbisim = prove
     STRIP_ASSUME_TAC THENL
      [MATCH_MP_TAC itree_wbisim_strip_tau_Vis THEN
       EXISTS_TAC `Vis e1 g1:(A,E,S+R)itree` THEN REWRITE_TAC[strip_tau_simps3] THEN
-      ASM_MESON_TAC[itree_wbisim_tau_eqn];
+      ASM_SMT_TAC[itree_wbisim_tau_eqn];
       ALL_TAC] THEN
     DISJ2_TAC THEN DISJ1_TAC THEN
     MAP_EVERY EXISTS_TAC
@@ -1372,7 +1372,7 @@ let itree_iter_resp_wbisim = prove
       `\x. itree_bind ((k':A->(A,E,S+R)itree) x) (itcb2:S+R->(A,E,R)itree)`] THEN
     ASM_SIMP_TAC[itree_bind_thm; strip_tau_simps; strip_tau_simps3;
                  itree_bind_vis_strip_tau] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     (* Vis, Vis *)
     RULE_ASSUM_TAC(REWRITE_RULE[itree_wbisim_vis_vis]) THEN
     FIRST_X_ASSUM(STRIP_ASSUME_TAC o check (is_conj o concl)) THEN
@@ -1381,7 +1381,7 @@ let itree_iter_resp_wbisim = prove
      [`e1:E`;
       `\x. itree_bind ((g1:A->(A,E,S+R)itree) x) (itcb1:S+R->(A,E,R)itree)`;
       `\x. itree_bind ((g2:A->(A,E,S+R)itree) x) (itcb2:S+R->(A,E,R)itree)`] THEN
-    ASM_SIMP_TAC[itree_bind_thm; strip_tau_simps3] THEN ASM_MESON_TAC[]]);;
+    ASM_SIMP_TAC[itree_bind_thm; strip_tau_simps3] THEN ASM_SMT_TAC[]]);;
 
 let itree_iter_seed_wbisim = prove
  (`!(body:(B,C,D)itree->(A,E,(B,C,D)itree+R)itree) seed seed'.
@@ -1447,7 +1447,7 @@ let ITREEAUX_after_taus_mono = prove
      (!x y. R x y ==> R' x y) ==>
      !x y. after_taus R x y ==> after_taus R' x y`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN MATCH_MP_TAC after_taus_ind THEN
-  ASM_MESON_TAC[after_taus_rules]);;
+  ASM_SMT_TAC[after_taus_rules]);;
 
 let upto_taus_compatible = prove
  (`ITREEAUX_set_compatible
@@ -1460,14 +1460,14 @@ let upto_taus_compatible = prove
     REWRITE_TAC[upto_taus_func_def; SUBSET; IN_UNION; FORALL_PAIR_THM;
                 ITREEAUX_IN_UNCURRY] THEN
     REPEAT STRIP_TAC THENL
-     [ASM_MESON_TAC[SUBSET];
+     [ASM_SMT_TAC[SUBSET];
       DISJ2_TAC THEN
       MP_TAC(ISPECL [`CURRY (X:(A,E,R)itree#(A,E,R)itree->bool)`;
                      `CURRY (Y:(A,E,R)itree#(A,E,R)itree->bool)`]
                     ITREEAUX_after_taus_mono) THEN
       ANTS_TAC THENL
-       [REWRITE_TAC[ITREEAUX_CURRY_IN] THEN ASM_MESON_TAC[SUBSET];
-        ASM_MESON_TAC[]]];
+       [REWRITE_TAC[ITREEAUX_CURRY_IN] THEN ASM_SMT_TAC[SUBSET];
+        ASM_SMT_TAC[]]];
     ALL_TAC] THEN
   GEN_TAC THEN GEN_REWRITE_TAC LAND_CONV [upto_taus_func_def] THEN
   REWRITE_TAC[UNION_SUBSET] THEN CONJ_TAC THENL
@@ -1482,11 +1482,11 @@ let upto_taus_compatible = prove
                   wbisim_functional_cancel) THEN
     ANTS_TAC THENL
      [REWRITE_TAC[upto_taus_func_def] THEN SET_TAC[];
-      REWRITE_TAC[SUBSET] THEN MESON_TAC[]];
+      REWRITE_TAC[SUBSET] THEN SMT_TAC[]];
     ALL_TAC; ALL_TAC] THEN
   REWRITE_TAC[upto_taus_func_def; wbisim_functional_def; IN_UNION; IN_ELIM_THM;
               PAIR_EQ; ITREEAUX_IN_UNCURRY; strip_tau_simps; itree_11] THEN
-  SIMP[] THEN MESON_TAC[after_taus_rules; ITREEAUX_CURRY_IN]);;
+  SIMP[] THEN SMT_TAC[after_taus_rules; ITREEAUX_CURRY_IN]);;
 
 (* example: compatibility can be used like so *)
 
@@ -1529,16 +1529,16 @@ let strip_tau_spin = prove
   QEXISTS_TAC "\\t t'. (!t''. ~strip_tau t t'') /\\ t' = itree_spin" THEN
   ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN
   STRIP_TAC THENL
-   [ASM_MESON_TAC[strip_tau_simps2];
-    EXISTS_TAC `itree_spin:(A,E,R)itree` THEN ASM_MESON_TAC[spin; strip_tau_simps];
-    ASM_MESON_TAC[strip_tau_simps3]]);;
+   [ASM_SMT_TAC[strip_tau_simps2];
+    EXISTS_TAC `itree_spin:(A,E,R)itree` THEN ASM_SMT_TAC[spin; strip_tau_simps];
+    ASM_SMT_TAC[strip_tau_simps3]]);;
 
 let spin_strip_tau = prove
  (`!t:(A,E,R)itree. strip_tau itree_spin t ==> F`,
   SUBGOAL_THEN `!x t:(A,E,R)itree. strip_tau x t ==> x = itree_spin ==> F`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC strip_tau_ind THEN GEN_REWRITE_TAC ONCE_DEPTH_CONV [spin] THEN
-  REWRITE_TAC[itree_11; itree_distinct] THEN MESON_TAC[spin]);;
+  REWRITE_TAC[itree_11; itree_distinct] THEN SMT_TAC[spin]);;
 
 (* ------------------------------------------------------------------------- *)
 (* FUNPOW (HOL4 FUNPOW Tau n t is ITER n Tau t)                              *)
@@ -1573,7 +1573,7 @@ let FUNPOW_Tau_wbisim = prove
 let FUNPOW_Tau_wbisim_intro = prove
  (`!x y:(A,E,R)itree n n'.
      itree_wbisim x y ==> itree_wbisim (ITER n Tau x) (ITER n' Tau y)`,
-  MESON_TAC[FUNPOW_Tau_wbisim; itree_wbisim_trans; itree_wbisim_sym]);;
+  SMT_TAC[FUNPOW_Tau_wbisim; itree_wbisim_trans; itree_wbisim_sym]);;
 
 let strip_tau_vis_wbisim = prove
  (`!t t':(A,E,R)itree e k k'.
@@ -1588,25 +1588,25 @@ let itree_wbisim_Ret_FUNPOW = prove
  (`!t:(A,E,R)itree x.
      itree_wbisim t (itree_Ret x) ==> ?n. t = ITER n Tau (itree_Ret x)`,
   REPEAT GEN_TAC THEN GEN_REWRITE_TAC LAND_CONV [itree_wbisim_cases] THEN
-  SIMP[itree_distinct] THEN MESON_TAC[strip_tau_FUNPOW]);;
+  SIMP[itree_distinct] THEN SMT_TAC[strip_tau_FUNPOW]);;
 
 let FUNPOW_Tau_imp_wbisim = prove
  (`!t n t':(A,E,R)itree. t = ITER n Tau t' ==> itree_wbisim t t'`,
-  MESON_TAC[FUNPOW_Tau_wbisim]);;
+  SMT_TAC[FUNPOW_Tau_wbisim]);;
 
 let itree_wbisim_Vis_FUNPOW = prove
  (`!t:(A,E,R)itree a g.
      itree_wbisim t (Vis a g) ==>
      ?n k. t = ITER n Tau (Vis a k) /\ (!r. itree_wbisim (k r) (g r))`,
   REPEAT GEN_TAC THEN GEN_REWRITE_TAC LAND_CONV [itree_wbisim_cases] THEN
-  SIMP[itree_distinct] THEN MESON_TAC[strip_tau_FUNPOW]);;
+  SIMP[itree_distinct] THEN SMT_TAC[strip_tau_FUNPOW]);;
 
 let wbisim_FUNPOW_Tau = prove
  (`(!t n ht:(A,E,R)itree.
       itree_wbisim t (ITER n Tau ht) <=> itree_wbisim t ht) /\
    (!n ht t:(A,E,R)itree.
       itree_wbisim (ITER n Tau ht) t <=> itree_wbisim ht t)`,
-  MESON_TAC[FUNPOW_Tau_wbisim; itree_wbisim_trans; itree_wbisim_sym]);;
+  SMT_TAC[FUNPOW_Tau_wbisim; itree_wbisim_trans; itree_wbisim_sym]);;
 
 let FUNPOW_Tau_bind = prove
  (`!n t (g:R->(A,E,B)itree).
@@ -1622,14 +1622,14 @@ let FUNPOW_Tau_Vis_eq = prove
  (`!n (a:E) (g:A->(A,E,R)itree) m e k.
      ITER n Tau (Vis a g) = ITER m Tau (Vis e k) ==> n = m /\ a = e /\ g = k`,
   INDUCT_TAC THEN REPEAT GEN_TAC THEN QCASES_ON "m" THEN
-  SIMP[ITER; NOT_SUC; SUC_INJ] THEN ASM_MESON_TAC[]);;
+  SIMP[ITER; NOT_SUC; SUC_INJ] THEN ASM_SMT_TAC[]);;
 
 let FUNPOW_Tau_Ret_eq = prove
  (`!n (x:R) m y.
      ITER n Tau (itree_Ret x:(A,E,R)itree) = ITER m Tau (itree_Ret y) ==>
      n = m /\ x = y`,
   INDUCT_TAC THEN REPEAT GEN_TAC THEN QCASES_ON "m" THEN
-  SIMP[ITER; NOT_SUC; SUC_INJ] THEN ASM_MESON_TAC[]);;
+  SIMP[ITER; NOT_SUC; SUC_INJ] THEN ASM_SMT_TAC[]);;
 
 (* more on spin *)
 
@@ -1641,7 +1641,7 @@ let spin_bind = prove
   GEN_REWRITE_TAC (LAND_CONV o LAND_CONV o RAND_CONV o LAND_CONV) [spin] THEN
   REWRITE_TAC[itree_bind_thm; itree_distinct; itree_11] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN EXISTS_TAC `itree_spin:(A,E,B)itree` THEN
-  ASM_MESON_TAC[spin]);;
+  ASM_SMT_TAC[spin]);;
 
 let spin_FUNPOW_Tau = prove
  (`!n. itree_spin:(A,E,R)itree = ITER n Tau itree_spin`,
@@ -1658,7 +1658,7 @@ let wbisim_spin_eq = prove
      [GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [itree_wbisim_cases] THEN
       SIMP[itree_distinct; REWRITE_RULE[IMP_CLAUSES] spin_strip_tau];
       STRIP_TAC THEN EXISTS_TAC `itree_spin:(A,E,R)itree` THEN
-      ASM_MESON_TAC[spin; itree_wbisim_tau_eqn];
+      ASM_SMT_TAC[spin; itree_wbisim_tau_eqn];
       GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [itree_wbisim_cases] THEN
       SIMP[itree_distinct; REWRITE_RULE[IMP_CLAUSES] spin_strip_tau]];
     DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[itree_wbisim_refl]]);;
@@ -1672,13 +1672,13 @@ let FUNPOW_Ret_spin_F = prove
  (`!n (x:R). ITER n Tau (itree_Ret x) = itree_spin:(A,E,R)itree ==> F`,
   INDUCT_TAC THEN GEN_TAC THEN
   GEN_REWRITE_TAC (LAND_CONV o RAND_CONV) [spin] THEN
-  ASM_REWRITE_TAC[ITER; itree_11; itree_distinct] THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[ITER; itree_11; itree_distinct] THEN ASM_SMT_TAC[]);;
 
 let FUNPOW_Vis_spin_F = prove
  (`!n (e:E) (k:A->(A,E,R)itree). ITER n Tau (Vis e k) = itree_spin ==> F`,
   INDUCT_TAC THEN REPEAT GEN_TAC THEN
   GEN_REWRITE_TAC (LAND_CONV o RAND_CONV) [spin] THEN
-  ASM_REWRITE_TAC[ITER; itree_11; itree_distinct] THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[ITER; itree_11; itree_distinct] THEN ASM_SMT_TAC[]);;
 
 let FUNPOW_Tau_SUC_cyclic_spin = prove
  (`!t:(A,E,R)itree n. t = ITER (SUC n) Tau t <=> t = itree_spin`,
@@ -1689,14 +1689,14 @@ let FUNPOW_Tau_SUC_cyclic_spin = prove
       FIRST_ASSUM(X_CHOOSE_TAC `m:num` o MATCH_MP strip_tau_FUNPOW) THEN
       SUBGOAL_THEN `?x. t':(A,E,R)itree = itree_Ret x \/ ?e k. t' = Vis e k`
         STRIP_ASSUME_TAC THENL
-       [QCASES_ON "t'" THEN ASM_MESON_TAC[strip_tau_simps];
+       [QCASES_ON "t'" THEN ASM_SMT_TAC[strip_tau_simps];
         ALL_TAC; ALL_TAC] THEN
       FIRST_X_ASSUM SUBST_ALL_TAC THEN FIRST_X_ASSUM SUBST_ALL_TAC THEN
       FIRST_X_ASSUM(MP_TAC o check (is_eq o concl)) THEN
       REWRITE_TAC[ITER_ADD] THEN
-      MESON_TAC[FUNPOW_Tau_Ret_eq; FUNPOW_Tau_Vis_eq;
+      SMT_TAC[FUNPOW_Tau_Ret_eq; FUNPOW_Tau_Vis_eq;
                 ARITH_RULE `~(m = SUC n + m)`];
-      ASM_MESON_TAC[strip_tau_spin]];
+      ASM_SMT_TAC[strip_tau_spin]];
     DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[GSYM spin_FUNPOW_Tau]]);;
 
 (* HOL4's variable abs is ab (abs is a HOL Light constant) *)
@@ -1719,7 +1719,7 @@ let FUNPOW_Tau_abs_cyclic_spin = prove
       ALL_TAC] THEN
     GEN_REWRITE_TAC (BINDER_CONV o BINDER_CONV o RAND_CONV o LAND_CONV o
                      LAND_CONV) [spin] THEN
-    REWRITE_TAC[itree_11] THEN MESON_TAC[];
+    REWRITE_TAC[itree_11] THEN SMT_TAC[];
     DISCH_TAC THEN GEN_TAC THEN MAP_EVERY EXISTS_TAC [`0`; `r:B`] THEN
     ASM_REWRITE_TAC[GSYM spin_FUNPOW_Tau]]);;
 
@@ -1734,19 +1734,19 @@ let itree_wbisim_strip_tau_cases = prove
    [DISCH_TAC THEN ASM_CASES_TAC `?t'':(A,E,R)itree. strip_tau t t''` THENL
      [FIRST_X_ASSUM(X_CHOOSE_TAC `t'':(A,E,R)itree`) THEN
       QCASES_ON "t''" THENL
-       [ASM_MESON_TAC[itree_wbisim_strip_tau_Ret];
-        ASM_MESON_TAC[strip_tau_simps];
-        ASM_MESON_TAC[itree_wbisim_strip_tau_Vis]];
+       [ASM_SMT_TAC[itree_wbisim_strip_tau_Ret];
+        ASM_SMT_TAC[strip_tau_simps];
+        ASM_SMT_TAC[itree_wbisim_strip_tau_Vis]];
       DISJ1_TAC THEN
       SUBGOAL_THEN `t:(A,E,R)itree = itree_spin` SUBST_ALL_TAC THENL
-       [ASM_MESON_TAC[strip_tau_spin]; ALL_TAC] THEN
-      ASM_MESON_TAC[wbisim_spin_eq; itree_wbisim_sym]];
+       [ASM_SMT_TAC[strip_tau_spin]; ALL_TAC] THEN
+      ASM_SMT_TAC[wbisim_spin_eq; itree_wbisim_sym]];
     STRIP_TAC THEN ASM_REWRITE_TAC[itree_wbisim_refl] THEN
-    ASM_MESON_TAC[itree_wbisim_rules]]);;
+    ASM_SMT_TAC[itree_wbisim_rules]]);;
 
 let after_taus_itree_strong_bisim_spin_spin = prove
  (`!t t':(A,E,R)itree. after_taus (=) t t' ==> t' = itree_spin ==> t = itree_spin`,
-  MATCH_MP_TAC after_taus_ind THEN MESON_TAC[spin; itree_11]);;
+  MATCH_MP_TAC after_taus_ind THEN SMT_TAC[spin; itree_11]);;
 
 let after_taus_itree_strong_bisim_strip_tau = prove
  (`!t t':(A,E,R)itree.
@@ -1756,9 +1756,9 @@ let after_taus_itree_strong_bisim_strip_tau = prove
    [SPEC_TAC(`t':(A,E,R)itree`,`t':(A,E,R)itree`) THEN
     SPEC_TAC(`t:(A,E,R)itree`,`t:(A,E,R)itree`) THEN
     MATCH_MP_TAC after_taus_ind THEN REPEAT CONJ_TAC THEN REPEAT GEN_TAC THENL
-     [DISCH_THEN SUBST1_TAC THEN MESON_TAC[strip_tau_spin];
-      REWRITE_TAC[strip_tau_simps] THEN MESON_TAC[spin];
-      REWRITE_TAC[strip_tau_simps] THEN MESON_TAC[spin]];
+     [DISCH_THEN SUBST1_TAC THEN SMT_TAC[strip_tau_spin];
+      REWRITE_TAC[strip_tau_simps] THEN SMT_TAC[spin];
+      REWRITE_TAC[strip_tau_simps] THEN SMT_TAC[spin]];
     STRIP_TAC THENL
      [REPEAT(FIRST_X_ASSUM(CHOOSE_THEN SUBST1_TAC o MATCH_MP strip_tau_FUNPOW)) THEN
       MATCH_MP_TAC after_taus_FUNPOW_TauL THEN
@@ -1768,7 +1768,7 @@ let after_taus_itree_strong_bisim_strip_tau = prove
 
 let after_taus_itree_wbisim_spin_spin = prove
  (`!t t':(A,E,R)itree. after_taus itree_wbisim t t' ==> t' = itree_spin ==> t = itree_spin`,
-  MATCH_MP_TAC after_taus_ind THEN MESON_TAC[spin; itree_11; wbisim_spin_eq]);;
+  MATCH_MP_TAC after_taus_ind THEN SMT_TAC[spin; itree_11; wbisim_spin_eq]);;
 
 let after_taus_itree_wbisim_itree_wbisim = prove
  (`!t t':(A,E,R)itree. after_taus itree_wbisim t t' <=> itree_wbisim t t'`,
@@ -1776,7 +1776,7 @@ let after_taus_itree_wbisim_itree_wbisim = prove
    [SPEC_TAC(`t':(A,E,R)itree`,`t':(A,E,R)itree`) THEN
     SPEC_TAC(`t:(A,E,R)itree`,`t:(A,E,R)itree`) THEN
     MATCH_MP_TAC after_taus_ind THEN SIMP[];
-    MESON_TAC[after_taus_rel]]);;
+    SMT_TAC[after_taus_rel]]);;
 
 (* strong bisimulation from an instance up to full tree of an abstraction.  *)
 (* HOL4's variables abs, abs' are ab, ab' (abs is a HOL Light constant)      *)
@@ -1810,7 +1810,7 @@ let strong_bisim_upfrom_abs_FUNPOW_Tau_SUC_abs = prove
                                       (ITER (SUC n) Tau (ab' r))`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ITER_ALT] THEN
   MATCH_MP_TAC strong_bisim_upfrom_abs_FUNPOW_Tau THEN
-  MESON_TAC[strong_bisim_upfrom_abs_rules]);;
+  SMT_TAC[strong_bisim_upfrom_abs_rules]);;
 
 let strong_bisim_upfrom_abs_strong = prove
  (`!(ab:B->(A,E,R)itree) t t'.
@@ -1821,16 +1821,16 @@ let strong_bisim_upfrom_abs_strong = prove
                   strong_bisim_upfrom_abs (ab:B->(A,E,R)itree,ab) t t'` THEN
     ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN
     GEN_REWRITE_TAC LAND_CONV [strong_bisim_upfrom_abs_cases] THEN
-    REWRITE_TAC[PAIR_EQ; itree_distinct; itree_11] THEN MESON_TAC[];
+    REWRITE_TAC[PAIR_EQ; itree_distinct; itree_11] THEN SMT_TAC[];
     DISCH_THEN SUBST1_TAC THEN
     SUBGOAL_THEN `!ap t t':(A,E,R)itree.
                     ap = (ab:B->(A,E,R)itree,ab) /\ t = t' ==>
                     strong_bisim_upfrom_abs ap t t'`
-      (fun th -> MESON_TAC[th]) THEN
+      (fun th -> SMT_TAC[th]) THEN
     MATCH_MP_TAC strong_bisim_upfrom_abs_coind THEN REPEAT GEN_TAC THEN
     DISCH_THEN(CONJUNCTS_THEN2 SUBST1_TAC SUBST1_TAC) THEN
     QCASES_ON "t'" THEN REWRITE_TAC[PAIR_EQ; itree_distinct; itree_11] THEN
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 let cyclic_strong_bisim_upfrom_abs = prove
  (`!(ab:B->(A,E,R)itree) ab'.
@@ -1856,7 +1856,7 @@ let strong_bisim_upfrom_abs_strong_bind = prove
       ((?t0:(A,E,C)itree. x0 = itree_bind t0 k /\ y0 = itree_bind t0 k') \/
        strong_bisim_upfrom_abs (ab,ab') x0 y0)
       ==> strong_bisim_upfrom_abs ap x0 y0`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC strong_bisim_upfrom_abs_coind THEN REPEAT GEN_TAC THEN
   DISCH_THEN(CONJUNCTS_THEN2 SUBST1_TAC STRIP_ASSUME_TAC) THEN
   ASM_REWRITE_TAC[PAIR_EQ] THENL
@@ -1865,8 +1865,8 @@ let strong_bisim_upfrom_abs_strong_bind = prove
      [FIRST_X_ASSUM(MP_TAC o GEN_REWRITE_RULE I [strong_bisim_upfrom_abs_cases] o
                     SPEC `r0:C`) THEN
       REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[];
-      MESON_TAC[];
-      MESON_TAC[]];
+      SMT_TAC[];
+      SMT_TAC[]];
     FIRST_X_ASSUM(MP_TAC o GEN_REWRITE_RULE I [strong_bisim_upfrom_abs_cases]) THEN
     REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[]]);;
 
@@ -1876,7 +1876,7 @@ let cyclic_strong_bisim_upfrom_abs_strong_upfrom = prove
      strong_bisim_upfrom_abs (ab,ab') t t' ==> t = t'`,
   REPEAT GEN_TAC THEN REWRITE_TAC[cyclic_strong_bisim_upfrom_abs] THEN
   STRIP_TAC THEN FIRST_X_ASSUM SUBST_ALL_TAC THEN
-  ASM_MESON_TAC[strong_bisim_upfrom_abs_strong]);;
+  ASM_SMT_TAC[strong_bisim_upfrom_abs_strong]);;
 
 let itree_strong_bisim_upfrom_abs = prove
  (`!(ab:B->(A,E,R)itree) ab' t. strong_bisim_upfrom_abs (ab,ab') t t`,
@@ -1884,11 +1884,11 @@ let itree_strong_bisim_upfrom_abs = prove
   SUBGOAL_THEN `!ap t t':(A,E,R)itree.
                   ap = (ab:B->(A,E,R)itree,ab') /\ t = t' ==>
                   strong_bisim_upfrom_abs ap t t'`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC strong_bisim_upfrom_abs_coind THEN REPEAT GEN_TAC THEN
   DISCH_THEN(CONJUNCTS_THEN2 SUBST1_TAC SUBST1_TAC) THEN
   QCASES_ON "t'" THEN REWRITE_TAC[PAIR_EQ; itree_distinct; itree_11] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* weak bisimulation from an instance up to full tree of an abstraction     *)
 (* (HOL4's comment says strong)                                              *)
@@ -1917,7 +1917,7 @@ let weak_bisim_upfrom_abs_spin = prove
   SUBGOAL_THEN `!ap t t':(A,E,R)itree.
                   ap = (ab:B->(A,E,R)itree,ab') /\ t = itree_spin /\ t' = itree_spin ==>
                   weak_bisim_upfrom_abs ap t t'`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC weak_bisim_upfrom_abs_coind THEN REPEAT GEN_TAC THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[PAIR_EQ] THEN
   DISJ2_TAC THEN DISJ2_TAC THEN DISJ2_TAC THEN
@@ -1933,7 +1933,7 @@ let weak_bisim_upfrom_abs_tauL = prove
   DISCH_THEN(MP_TAC o GEN_REWRITE_RULE I [weak_bisim_upfrom_abs_cases]) THEN
   REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   REWRITE_TAC[GSYM(CONJUNCT2 ITER)] THEN
-  ASM_MESON_TAC[weak_bisim_upfrom_abs_rules; strip_tau_simps]);;
+  ASM_SMT_TAC[weak_bisim_upfrom_abs_rules; strip_tau_simps]);;
 
 let weak_bisim_upfrom_abs_tauR = prove
  (`!(ab:B->(A,E,R)itree) ab' t'' t'''.
@@ -1943,7 +1943,7 @@ let weak_bisim_upfrom_abs_tauR = prove
   DISCH_THEN(MP_TAC o GEN_REWRITE_RULE I [weak_bisim_upfrom_abs_cases]) THEN
   REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   REWRITE_TAC[GSYM(CONJUNCT2 ITER)] THEN
-  ASM_MESON_TAC[weak_bisim_upfrom_abs_rules; strip_tau_simps]);;
+  ASM_SMT_TAC[weak_bisim_upfrom_abs_rules; strip_tau_simps]);;
 
 let weak_bisim_upfrom_cyclic_abs_FUNPOW_Tau = prove
  (`!(ab:B->(A,E,R)itree) ab' t'' t''' n n'.
@@ -1967,7 +1967,7 @@ let weak_bisim_upfrom_abs_wbisim_bind = prove
                             itree_wbisim u u') \/
        weak_bisim_upfrom_abs (ab,ab') x0 y0)
       ==> weak_bisim_upfrom_abs ap x0 y0`
-    (fun th -> ASM_MESON_TAC[th]) THEN
+    (fun th -> ASM_SMT_TAC[th]) THEN
   MATCH_MP_TAC weak_bisim_upfrom_abs_coind THEN REPEAT GEN_TAC THEN
   DISCH_THEN(CONJUNCTS_THEN2 SUBST1_TAC STRIP_ASSUME_TAC) THEN
   ASM_REWRITE_TAC[PAIR_EQ] THENL
@@ -1987,15 +1987,15 @@ let weak_bisim_upfrom_abs_wbisim_bind = prove
         MATCH_MP_TAC weak_bisim_upfrom_cyclic_abs_FUNPOW_Tau THEN
         ASM_REWRITE_TAC[];
         GEN_REWRITE_TAC LAND_CONV [weak_bisim_upfrom_abs_cases] THEN
-        REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[]];
+        REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[]];
       DISJ2_TAC THEN DISJ1_TAC THEN
       MAP_EVERY EXISTS_TAC
        [`ab:B->(A,E,R)itree`; `ab':B->(A,E,R)itree`; `e:E`;
         `\x. itree_bind ((k'':A->(A,E,C)itree) x) (k:C->(A,E,R)itree)`;
         `\x. itree_bind ((k''':A->(A,E,C)itree) x) (k':C->(A,E,R)itree)`] THEN
-      ASM_SIMP_TAC[itree_bind_vis_strip_tau] THEN ASM_MESON_TAC[]];
+      ASM_SIMP_TAC[itree_bind_vis_strip_tau] THEN ASM_SMT_TAC[]];
     FIRST_X_ASSUM(MP_TAC o GEN_REWRITE_RULE I [weak_bisim_upfrom_abs_cases]) THEN
-    REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[]]);;
+    REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[]]);;
 
 let itree_wbisim_weak_upfrom_abs = prove
  (`!(ab:B->(A,E,R)itree) t' t''.
@@ -2004,7 +2004,7 @@ let itree_wbisim_weak_upfrom_abs = prove
   SUBGOAL_THEN `!ap t t':(A,E,R)itree.
                   ap = (ab:B->(A,E,R)itree,ab) /\ itree_wbisim t t' ==>
                   weak_bisim_upfrom_abs ap t t'`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC weak_bisim_upfrom_abs_coind THEN REPEAT GEN_TAC THEN
   DISCH_THEN(CONJUNCTS_THEN2 SUBST1_TAC MP_TAC) THEN
   GEN_REWRITE_TAC LAND_CONV [itree_wbisim_strip_tau_cases] THEN
@@ -2013,8 +2013,8 @@ let itree_wbisim_weak_upfrom_abs = prove
     MAP_EVERY EXISTS_TAC [`ab:B->(A,E,R)itree`; `ab:B->(A,E,R)itree`;
                           `itree_spin:(A,E,R)itree`; `itree_spin:(A,E,R)itree`; `0`; `0`] THEN
     REWRITE_TAC[ITER; GSYM spin; itree_wbisim_refl];
-    ASM_MESON_TAC[];
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[];
+    ASM_SMT_TAC[]]);;
 
 let weak_bisim_upfrom_weak_abs = prove
  (`!(ab:B->(A,E,R)itree) t' t''.
@@ -2026,7 +2026,7 @@ let weak_bisim_upfrom_weak_abs = prove
   MATCH_MP_TAC itree_wbisim_strong_coind THEN REPEAT GEN_TAC THEN
   GEN_REWRITE_TAC LAND_CONV [weak_bisim_upfrom_abs_cases] THEN
   REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN ASM_REWRITE_TAC[ITER; itree_11] THEN
-  ASM_MESON_TAC[FUNPOW_Tau_wbisim_intro; itree_wbisim_refl;
+  ASM_SMT_TAC[FUNPOW_Tau_wbisim_intro; itree_wbisim_refl;
                 weak_bisim_upfrom_cyclic_abs_FUNPOW_Tau]);;
 
 (* the last three theorems of HOL4's script are proved in the order          *)
@@ -2041,7 +2041,7 @@ let itree_wbisim_weak_bisim_upfrom_abs = prove
   SUBGOAL_THEN `!ap t t':(A,E,R)itree.
                   ap = (ab:B->(A,E,R)itree,ab') /\ itree_wbisim t t' ==>
                   weak_bisim_upfrom_abs ap t t'`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC weak_bisim_upfrom_abs_coind THEN REPEAT GEN_TAC THEN
   DISCH_THEN(CONJUNCTS_THEN2 SUBST1_TAC MP_TAC) THEN
   GEN_REWRITE_TAC LAND_CONV [itree_wbisim_strip_tau_cases] THEN
@@ -2050,8 +2050,8 @@ let itree_wbisim_weak_bisim_upfrom_abs = prove
     MAP_EVERY EXISTS_TAC [`ab:B->(A,E,R)itree`; `ab':B->(A,E,R)itree`;
                           `itree_spin:(A,E,R)itree`; `itree_spin:(A,E,R)itree`; `0`; `0`] THEN
     REWRITE_TAC[ITER; GSYM spin; itree_wbisim_refl];
-    ASM_MESON_TAC[];
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[];
+    ASM_SMT_TAC[]]);;
 
 let cyclic_weak_bisim_upfrom_abs_weak_upfrom = prove
  (`!(ab:B->(A,E,R)itree) ab' t t'.
@@ -2063,11 +2063,11 @@ let cyclic_weak_bisim_upfrom_abs_weak_upfrom = prove
   MATCH_MP_TAC itree_wbisim_strong_coind THEN REPEAT GEN_TAC THEN
   GEN_REWRITE_TAC LAND_CONV [weak_bisim_upfrom_abs_cases] THEN
   REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN ASM_REWRITE_TAC[ITER; itree_11] THEN
-  ASM_MESON_TAC[weak_bisim_upfrom_cyclic_abs_FUNPOW_Tau]);;
+  ASM_SMT_TAC[weak_bisim_upfrom_cyclic_abs_FUNPOW_Tau]);;
 
 let cyclic_weak_bisim_upfrom_abs = prove
  (`!(ab:B->(A,E,R)itree) ab'.
      (!r. weak_bisim_upfrom_abs (ab,ab') (ab r) (ab' r)) <=>
      (!r. itree_wbisim (ab r) (ab' r))`,
-  MESON_TAC[cyclic_weak_bisim_upfrom_abs_weak_upfrom;
+  SMT_TAC[cyclic_weak_bisim_upfrom_abs_weak_upfrom;
             itree_wbisim_weak_bisim_upfrom_abs]);;

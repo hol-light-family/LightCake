@@ -330,7 +330,7 @@ let word_remove_correct = prove
                (res, compile_state 0 c rst)`,
   let simple_tac =
     GVS[wl_case_eq_thms; domain_map; WPROOF1AUX_share_inst_compile_state] THEN
-    ASM_MESON_TAC[] in
+    ASM_SMT_TAC[] in
   IL2AUX_EVAL_IND_TAC wl_evaluate_ind THEN REPEAT CONJ_TAC THEN
   RW[wl_evaluate_def; remove_must_terminate_def] THENL
   (replicate simple_tac 12 @   (* Skip .. Store, Tick (two goals) *)

@@ -34,7 +34,7 @@ let ALPHAVARS_REFL = prove
 let ALPHAVARS_MEM = prove
  (`!env (tp:A#A). ALPHAVARS env tp ==> MEM tp env \/ FST tp = SND tp`,
   LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[ALPHAVARS_def; MEM] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let REV_ASSOCD_def = cake_def
   `(REV_ASSOCD (a:B) [] (d:A) = d) /\
@@ -157,7 +157,7 @@ let MEM_FOLDR_LIST_UNION = prove
   LIST_INDUCT_TAC THEN
   ASM_REWRITE_TAC[ITLIST; MEM;
     REWRITE_RULE[EXTENSION; IN_UNION; IN_SET_OF_LIST] MEM_LIST_UNION] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let LIST_UNION_NIL = prove
  (`!l2:A list. LIST_UNION [] l2 = l2`,
@@ -194,14 +194,14 @@ let LENGTH_INORDER_INSERT = prove
   REPEAT STRIP_TAC THEN
   MATCH_MP_TAC(ARITH_RULE `n = a + b ==> a + SUC 0 + b = SUC n`) THEN
   MATCH_MP_TAC LENGTH_EQ_FILTER_FILTER THEN REWRITE_TAC[GSYM ALL_MEM] THEN
-  ASM_MESON_TAC[string_lt_cases; string_lt_antisym]);;
+  ASM_SMT_TAC[string_lt_cases; string_lt_antisym]);;
 
 let ALL_DISTINCT_INORDER_INSERT = prove
  (`!xs h. ALL_DISTINCT xs ==> ALL_DISTINCT (INORDER_INSERT h xs)`,
   REWRITE_TAC[INORDER_INSERT_def; ALL_DISTINCT_APPEND; APPEND; ALL_DISTINCT;
               MEM_FILTER; MEM] THEN
   SIMP_TAC[FILTER_ALL_DISTINCT] THEN
-  MESON_TAC[string_lt_nonrefl; string_lt_antisym]);;
+  SMT_TAC[string_lt_nonrefl; string_lt_antisym]);;
 
 let ALL_DISTINCT_FOLDR_INORDER_INSERT = prove
  (`!xs. ALL_DISTINCT (ITLIST INORDER_INSERT xs [])`,
@@ -212,7 +212,7 @@ let MEM_FOLDR_INORDER_INSERT = prove
  (`!xs x. MEM x (ITLIST INORDER_INSERT xs []) <=> MEM x xs`,
   LIST_INDUCT_TAC THEN
   ASM_REWRITE_TAC[ITLIST; INORDER_INSERT_def; MEM; MEM_APPEND; MEM_FILTER] THEN
-  MESON_TAC[string_lt_cases]);;
+  SMT_TAC[string_lt_cases]);;
 let _ = cake_add_simps [MEM_FOLDR_INORDER_INSERT];;
 
 let STRING_SORT_def = cake_def
@@ -230,11 +230,11 @@ let PERM_STRING_SORT = prove
   ASM_SIMP_TAC[ALL_DISTINCT_APPEND; FILTER_ALL_DISTINCT;
                ALL_DISTINCT_FOLDR_INORDER_INSERT; MEM_APPEND; MEM_FILTER;
                MEM_FOLDR_INORDER_INSERT] THEN
-  ASM_MESON_TAC[string_lt_antisym; string_lt_cases]);;
+  ASM_SMT_TAC[string_lt_antisym; string_lt_cases]);;
 
 let LENGTH_STRING_SORT = prove
  (`!ls. ALL_DISTINCT ls ==> LENGTH (STRING_SORT ls) = LENGTH ls`,
-  MESON_TAC[PERM_STRING_SORT; PERM_LENGTH]);;
+  SMT_TAC[PERM_STRING_SORT; PERM_LENGTH]);;
 let _ = cake_add_simps [LENGTH_STRING_SORT];;
 
 let MEM_STRING_SORT = prove
@@ -251,12 +251,12 @@ let _ = cake_add_simps [ALL_DISTINCT_STRING_SORT];;
 let STRING_SORT_SORTED = prove
  (`!ls. SORTED string_lt (STRING_SORT ls)`,
   SUBGOAL_THEN `transitive string_lt` ASSUME_TAC THENL
-   [REWRITE_TAC[transitive_def] THEN MESON_TAC[string_lt_trans]; ALL_TAC] THEN
+   [REWRITE_TAC[transitive_def] THEN SMT_TAC[string_lt_trans]; ALL_TAC] THEN
   LIST_INDUCT_TAC THEN REWRITE_TAC[STRING_SORT_def; ITLIST; SORTED_DEF] THEN
   FIRST_X_ASSUM(MP_TAC o REWRITE_RULE[STRING_SORT_def]) THEN
   ASM_SIMP_TAC[INORDER_INSERT_def; SORTED_APPEND; SORTED_FILTER; SORTED_DEF;
                MEM_FILTER; MEM_APPEND; MEM] THEN
-  ASM_MESON_TAC[string_lt_trans]);;
+  ASM_SMT_TAC[string_lt_trans]);;
 
 let STRING_SORT_EQ = prove
  (`!l1 l2. ALL_DISTINCT l1 /\ ALL_DISTINCT l2
@@ -265,13 +265,13 @@ let STRING_SORT_EQ = prove
   SUBGOAL_THEN `transitive string_lt /\ antisymmetric string_lt`
     (ASSUME_TAC o MATCH_MP SORTED_PERM_EQ) THENL
    [REWRITE_TAC[transitive_def; antisymmetric_def] THEN
-    MESON_TAC[string_lt_trans; string_lt_antisym]; ALL_TAC] THEN
+    SMT_TAC[string_lt_trans; string_lt_antisym]; ALL_TAC] THEN
   MP_TAC(SPEC `l1:string list` PERM_STRING_SORT) THEN
   MP_TAC(SPEC `l2:string list` PERM_STRING_SORT) THEN
   ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN EQ_TAC THENL
-   [ASM_MESON_TAC[PERM_SYM; PERM_TRANS];
+   [ASM_SMT_TAC[PERM_SYM; PERM_TRANS];
     DISCH_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
-    REWRITE_TAC[STRING_SORT_SORTED] THEN ASM_MESON_TAC[PERM_SYM; PERM_TRANS]]);;
+    REWRITE_TAC[STRING_SORT_SORTED] THEN ASM_SMT_TAC[PERM_SYM; PERM_TRANS]]);;
 
 let ALL_DISTINCT_LIST_UNION = prove
  (`!l1 (l2:A list). ALL_DISTINCT l2 ==> ALL_DISTINCT (LIST_UNION l1 l2)`,
@@ -284,7 +284,7 @@ let set_MAP_implode_STRING_SORT_MAP_explode = prove
    set_of_list (ls:mlstring list)`,
   REWRITE_TAC[EXTENSION; IN_SET_OF_LIST; MEM_MAP; STRING_SORT_def;
               MEM_FOLDR_INORDER_INSERT] THEN
-  MESON_TAC[implode_explode]);;
+  SMT_TAC[implode_explode]);;
 
 let mlstring_sort_def = cake_def
   `mlstring_sort ls = MAP implode (STRING_SORT (MAP explode ls))`;;
@@ -297,7 +297,7 @@ let mlstring_sort_eq = prove
   MP_TAC(SPECL [`MAP explode l1`; `MAP explode l2`] STRING_SORT_EQ) THEN
   ASM_REWRITE_TAC[ALL_DISTINCT_MAP_explode] THEN
   DISCH_THEN(SUBST1_TAC o SYM) THEN MATCH_MP_TAC INJ_MAP_EQ_IFF THEN
-  MP_TAC implode_BIJ THEN REWRITE_TAC[BIJ; INJ; IN_UNIV] THEN MESON_TAC[]);;
+  MP_TAC implode_BIJ THEN REWRITE_TAC[BIJ; INJ; IN_UNIV] THEN SMT_TAC[]);;
 
 let mlstring_sort_nil = prove
  (`!l. mlstring_sort l = [] ==> l = []`,

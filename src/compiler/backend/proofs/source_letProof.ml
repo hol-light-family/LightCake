@@ -66,7 +66,7 @@ let SLETPAUX_CORE_TAC : tactic =
 let SLETPAUX_CLOSE_TAC : tactic =
   SLETPAUX_CORE_TAC THEN SLETPAUX_CORE_TAC THEN SLETPAUX_CORE_TAC THEN
   TRY(FIRST_ASSUM(CONTR_TAC o check (fun th -> concl th = `F`))) THEN
-  TRY(ASM_MESON_TAC[] THEN NO_TAC);;
+  TRY(ASM_SMT_TAC[] THEN NO_TAC);;
 
 (* the declaration is Dlet of a Let *)
 let SLETPAUX_LET_TAC : tactic =
@@ -122,7 +122,7 @@ let lift_lets_is_prefix = prove
     FIRST_X_ASSUM(MP_TAC o SPECL [`ds1:dec list`; `ds2:dec`] o
                   C MP (REFL `SOME (d1:dec,d2:dec)`) o SPECL [`d1:dec`; `d2:dec`]) THEN
     ASM_REWRITE_TAC[REVERSE] THEN
-    MESON_TAC[isPREFIX_TRANS; IS_PREFIX_APPEND]]);;
+    SMT_TAC[isPREFIX_TRANS; IS_PREFIX_APPEND]]);;
 
 let evaluate_lift_lets = prove
  (`!ds d s env s1 env1 s2 res ds1 ds2.
@@ -274,7 +274,7 @@ let source_letProof_compile_decs_correct = prove
                              can (find_term ((=) `d2:dec`)) (concl th))) THEN
       ASM_REWRITE_TAC[] THEN DISCH_THEN(MP_TAC o SPECL [`s2:(FFI)state`; `r2:(v sem_env,v)result`]) THEN
       ASM_REWRITE_TAC[] THEN ANTS_TAC THENL
-       [ASM_MESON_TAC[SEVPAUX_combine_tyerr]; DISCH_THEN SUBST1_TAC] THEN
+       [ASM_SMT_TAC[SEVPAUX_combine_tyerr]; DISCH_THEN SUBST1_TAC] THEN
       CAKE_REWRITE_TAC[] THEN ASM_REWRITE_TAC[];
       REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN RVEQ_TAC THEN
       FIRST_X_ASSUM(MP_TAC o SPECL [`s':(FFI)state`; `Rerr e1:(v sem_env,v)result`] o
@@ -292,7 +292,7 @@ let source_letProof_compile_decs_correct = prove
      DISCH_THEN(X_CHOOSE_THEN `s1:(FFI)state` (X_CHOOSE_THEN `r1:(v sem_env,v)result` ASSUME_TAC)) THEN
      ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN STRIP_TAC) THEN
     SUBGOAL_THEN `~(r1 = Rerr (Rabort Rtype_error):(v sem_env,v)result)` ASSUME_TAC THENL
-     [DISCH_THEN SUBST_ALL_TAC THEN RULE_ASSUM_TAC(CAKE_REWRITE_RULE[]) THEN ASM_MESON_TAC[];
+     [DISCH_THEN SUBST_ALL_TAC THEN RULE_ASSUM_TAC(CAKE_REWRITE_RULE[]) THEN ASM_SMT_TAC[];
       ALL_TAC] THEN
     FIRST_X_ASSUM(MP_TAC o SPECL [`s1:(FFI)state`; `r1:(v sem_env,v)result`] o
                   check (is_forall o concl)) THEN

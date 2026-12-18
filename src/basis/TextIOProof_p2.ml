@@ -358,7 +358,7 @@ let CFT3AUX_RAW_INPUT_EOF_TAC : tactic =
   RFS[ARITH_LIN_ss; wfFS_fsupdate; liveFS_fsupdate; MIN_DEF; MEM_MAP; insert_atI_NIL;
       validFD_ALOOKUP; fsFFI_bumpFD_def; fsFFI_fsupdate_def; LDROP_1; AFUPDKEY_unchanged; wfFS_def;
       liveFS_def; live_numchars_def] THENL
-   [RFS[ARITH_LIN_ss; consistentFS_def] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [RFS[ARITH_LIN_ss; consistentFS_def] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   QCASES_ON "IO_fs_numchars fs'" THEN
   RFS[ARITH_LIN_ss; LDROP_1; NOT_LFINITE_DROP_LFINITE] THEN
   QCASES_ON "IO_fs_numchars fs'" THEN RFS[ARITH_LIN_ss; LDROP_1] THEN
@@ -610,7 +610,7 @@ let raw_input_spec = prove
     (RFS[ARITH_LIN_ss; STD_streams_def] THEN RFS[ARITH_LIN_ss; fsFFI_get_file_content_def] THEN
      PAIRARG_TAC THEN PAIRARG_TAC THEN RFS[ARITH_LIN_ss] THEN
      REPEAT (FIRST_X_ASSUM (QSPEC_THEN "fd" MP_TAC)) THEN RW[ARITH_LIN_ss] THEN
-     RFS[ARITH_LIN_ss] THEN ASM_MESON_TAC[SOME_11]) THEN
+     RFS[ARITH_LIN_ss] THEN ASM_SMT_TAC[SOME_11]) THEN
   QBY "pos = LENGTH content ==> MIN (len + pos) (MAX pos (LENGTH content)) = LENGTH content"
     (SIMP[ARITH_LIN_ss; MAX_DEF; MIN_DEF]) THEN
   SIMP[ARITH_LIN_ss; STD_streams_fsupdate] THEN
@@ -1227,7 +1227,7 @@ let input1_IOFS_spec = prove
       MAP_EVERY QEXISTS_TAC ["w'"; "r'"] THEN xsimpl THEN
       REPEAT STRIP_TAC THEN MAP_EVERY QEXISTS_TAC ["x"; "x'"; "x''"] THEN
       SIMP[ARITH_LIN_ss; GSYM take_fromI_def] THEN SIMP[ARITH_LIN_ss; GSYM explode_fromI_def] THEN
-      xsimpl THEN ASM_MESON_TAC[NOT_LT];
+      xsimpl THEN ASM_SMT_TAC[NOT_LT];
       (* simp[INSTREAM_BUFFERED_BL_FD_def, REF_NUM_def, instream_buffered_inv_def] \\ xpull \\    *)
       (* xapp \\ xsimpl \\ simp[Once INSTREAM_BUFFERED_BL_FD_RW_def, REF_NUM_def] \\ xsimpl \\    *)
       (* fs[PULL_EXISTS] \\ CONV_TAC (RESORT_EXISTS_CONV List.rev) \\ asm_exists_tac \\           *)
@@ -1393,7 +1393,7 @@ let peekChar_IOFS_spec = prove
       MAP_EVERY QEXISTS_TAC ["w"; "r"] THEN xsimpl THEN RFS[ARITH_LIN_ss] THEN
       REPEAT STRIP_TAC THEN MAP_EVERY QEXISTS_TAC ["x"; "x'"; "x''"] THEN
       SIMP[ARITH_LIN_ss; GSYM take_fromI_def] THEN SIMP[ARITH_LIN_ss; GSYM explode_fromI_def] THEN
-      xsimpl THEN ASM_MESON_TAC[NOT_LT];
+      xsimpl THEN ASM_SMT_TAC[NOT_LT];
       (* simp[INSTREAM_BUFFERED_BL_FD_def, REF_NUM_def, instream_buffered_inv_def] \\ xpull \\    *)
       (* xapp \\ xsimpl \\ simp[Once INSTREAM_BUFFERED_BL_FD_RW_def, REF_NUM_def] \\ xsimpl \\    *)
       (* fs[PULL_EXISTS] \\ CONV_TAC (RESORT_EXISTS_CONV List.rev) \\ asm_exists_tac \\           *)
@@ -1530,7 +1530,7 @@ let input1_spec = prove
     (RFS[ARITH_LIN_ss; STD_streams_def] THEN RFS[ARITH_LIN_ss; fsFFI_get_file_content_def] THEN
      PAIRARG_TAC THEN PAIRARG_TAC THEN RFS[ARITH_LIN_ss] THEN
      REPEAT (FIRST_X_ASSUM (QSPEC_THEN "fd" MP_TAC)) THEN RW[ARITH_LIN_ss] THEN
-     RFS[ARITH_LIN_ss] THEN ASM_MESON_TAC[SOME_11]) THEN
+     RFS[ARITH_LIN_ss] THEN ASM_SMT_TAC[SOME_11]) THEN
   QBY "pos = LENGTH content ==> MIN (len + pos) (MAX pos (LENGTH content)) = LENGTH content"
     (SIMP[ARITH_LIN_ss; MAX_DEF; MIN_DEF]) THEN
   SIMP[ARITH_LIN_ss; STD_streams_bumpFD; STD_streams_forwardFD] THEN
@@ -1600,7 +1600,7 @@ let peekChar_spec = prove
     (RFS[ARITH_LIN_ss; STD_streams_def] THEN RFS[ARITH_LIN_ss; fsFFI_get_file_content_def] THEN
      PAIRARG_TAC THEN PAIRARG_TAC THEN RFS[ARITH_LIN_ss] THEN
      REPEAT (FIRST_X_ASSUM (QSPEC_THEN "fd" MP_TAC)) THEN RW[ARITH_LIN_ss] THEN
-     RFS[ARITH_LIN_ss] THEN ASM_MESON_TAC[SOME_11]) THEN
+     RFS[ARITH_LIN_ss] THEN ASM_SMT_TAC[SOME_11]) THEN
   QBY "pos = LENGTH content ==> MIN (len + pos) (MAX pos (LENGTH content)) = LENGTH content"
     (SIMP[ARITH_LIN_ss; MAX_DEF; MIN_DEF]) THEN
   SIMP[ARITH_LIN_ss; STD_streams_bumpFD; STD_streams_forwardFD] THEN

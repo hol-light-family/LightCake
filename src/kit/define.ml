@@ -577,7 +577,7 @@ let tidy_ctx ctx =
     (* once a type with many constructors is defined                          *)
     let exists_meson ths = W(fun (_,w) -> if is_exists w &&
                                              not (cake_existential_refutable w)
-                                          then MESON_TAC ths else NO_TAC) in
+                                          then SMT_TAC ths else NO_TAC) in
     let implied others c =
       others <> [] &&
       can (fun () -> prove(mk_imp(list_mk_conj others,c),

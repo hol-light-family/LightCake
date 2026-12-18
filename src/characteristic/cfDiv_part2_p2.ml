@@ -465,7 +465,7 @@ let make_single_app_SOME_evaluate = prove
         CASE_TAC THEN RFS[] THEN
         CASE_TAC THEN RFS[] THEN
         CASE_TAC THEN RFS[] THEN
-        ASM_METIS_TAC[PAIR];
+        ASM_SMT_TAC[PAIR];
         ALL_TAC] THEN
       RFS[part_evaluates_to_def] THEN
       RFS[evaluate_def; mk_tyerr_res_def] THEN
@@ -923,7 +923,7 @@ let make_repeat_closure_sound_basic = prove
                                [build_rec_env_def; evaluate_ck_def])
                     evaluate_repeat_diverge_lemma) THEN
     ASM_EXISTS_TAC THEN SIMP[] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     ALL_TAC] THEN
   MATCH_ASMSUB_ABBREV_TAC "lprefix_lub (IMAGE f _)" THEN
   QBY "!i. LPREFIX(f i) (f (i + 1))"
@@ -933,7 +933,7 @@ let make_repeat_closure_sound_basic = prove
           state_clock_fupd (combin_K (state_clock (state_clock_fupd (combin_K i) st) + 1))
             (state_clock_fupd (combin_K i) st)"
        (SIMP[state_component_equality]) THEN
-     ASM_MESON_TAC[io_events_mono_def; evaluate_add_to_clock_io_events_mono]) THEN
+     ASM_SMT_TAC[io_events_mono_def; evaluate_add_to_clock_io_events_mono]) THEN
   DRULE(GEN_ALL lprefix_lub_unskip) THEN
   SIMP[SIMPR `(==>)`; lprefix_lub_def] THEN
   STRIP_TAC THEN
@@ -1001,7 +1001,7 @@ let make_repeat_closure_sound = prove
      /\ cfApp_app (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list)) fv [x] H
           ((POSTd) Q)
      ==> cfApp_app p (Recclosure env [(fname,farg,fbody)] fname) [x] H ((POSTd) Q)`,
-  ASM_METIS_TAC[make_repeat_closure_sound_basic; cfApp_app_def]);;
+  ASM_SMT_TAC[make_repeat_closure_sound_basic; cfApp_app_def]);;
 
 let some_repeat_clos_def = cake_def (cfDiv_repeat_subst
   `some_repeat_clos env = Recclosure env repeat_clos (implode "repeat")`);;
@@ -1073,7 +1073,7 @@ let repeat_POSTd0 = prove
      QEXISTS_TAC "h1" THEN RFS[] THEN
      QEXISTS_TAC "h2 UNION h3" THEN RFS[] THEN
      RFS[SPLIT3_def; SPLIT_def; IN_DISJOINT; UNION_ACI] THEN
-     ASM_MESON_TAC[]) THEN
+     ASM_SMT_TAC[]) THEN
   QBY "!x. ?ck st1. let (i,st0) = x in
           assert_Hs i st0 ==>
           ?env exp.
@@ -1143,7 +1143,7 @@ let repeat_POSTd0 = prove
       QUNABBREV_TAC "assert_Hs" THEN RFS[] THEN
       LAST_X_ASSUM (QSPEC_THEN "i" MP_TAC) THEN
       RW[] THEN RFS[] THEN RFS[STAR_def; set_sep_one_def; SPLIT_def; EXTENSION] THEN
-      MATCH_MP_TAC FFI_full_IN_st2heap_IMP THEN ASM_MESON_TAC[];
+      MATCH_MP_TAC FFI_full_IN_st2heap_IMP THEN ASM_SMT_TAC[];
       ALL_TAC] THEN
     SIMP[ONCE evaluate_def; ABBR "body"; evaluate_ck_def] THEN
     SIMP[ONCE evaluate_def; ABBR "nth_env"] THEN
@@ -1204,7 +1204,7 @@ let repeat_POSTd0 = prove
     MATCH_MP_TAC SUM_GENLIST_LESS_EQ THEN RFS[ARITH_ss];
     ALL_TAC] THEN
   QPAT_X_ASSUM "lprefix_lub _ io" MP_TAC THEN
-  MATCH_MP_TAC (MESON[] `!(x:num->(io_event)llist) y u io.
+  MATCH_MP_TAC (SMT[] `!(x:num->(io_event)llist) y u io.
      x = y ==> lprefix_lub (IMAGE x u) io ==> lprefix_lub (IMAGE y u) io`) THEN
   RFS[FUN_EQ_THM] THEN RW[] THEN
   (* HOL4's qspec_then `ck`: the variable here is x (from FUN_EQ_THM) *)
@@ -1410,7 +1410,7 @@ let repeat_POSTd_one_FFI_part = prove
       RW[] THEN RFS[] THEN RFS[STAR_def; set_sep_one_def; SPLIT_def; EXTENSION] THEN
       IRULE limited_FFI_part_IN_st2heap_IMP THEN
       MAP_EVERY QEXISTS_TAC ["ns"; "p"; "ss i"; "u"] THEN
-      ASM_MESON_TAC[];
+      ASM_SMT_TAC[];
       ALL_TAC] THEN
     SIMP[ONCE evaluate_def; ABBR "body"; evaluate_ck_def] THEN
     SIMP[ONCE evaluate_def; ABBR "nth_env"] THEN
@@ -1472,7 +1472,7 @@ let repeat_POSTd_one_FFI_part = prove
      MATCH_MP_TAC SUM_GENLIST_LESS_EQ THEN RFS[ARITH_ss];
      ALL_TAC] THEN
    QPAT_X_ASSUM "lprefix_lub _ io" MP_TAC THEN
-   MATCH_MP_TAC (MESON[] `!(x:num->(io_event)llist) y u io.
+   MATCH_MP_TAC (SMT[] `!(x:num->(io_event)llist) y u io.
       x = y ==> lprefix_lub (IMAGE x u) io ==> lprefix_lub (IMAGE y u) io`) THEN
    RFS[FUN_EQ_THM] THEN RW[] THEN
    (* HOL4's qspec_then `ck`: the variable here is x (from FUN_EQ_THM) *)
@@ -1516,7 +1516,7 @@ let IMP_app_POSTd_one_FFI_part = prove
 (* HOL4 [local] *)
 let evaluate_IMP_io_events_mono = prove
  (`evaluate (s:(FFI)state) e exp = (t,res) ==> io_events_mono (state_ffi s) (state_ffi t)`,
-  ASM_METIS_TAC[evaluate_io_events_mono; FST]);;
+  ASM_SMT_TAC[evaluate_io_events_mono; FST]);;
 
 (* Local steps as in repeat_POSTd0 *)
 let repeat_POSTd = prove
@@ -1572,7 +1572,7 @@ let repeat_POSTd = prove
      QEXISTS_TAC "h1" THEN RFS[] THEN
      QEXISTS_TAC "h2 UNION h3" THEN RFS[] THEN
      RFS[SPLIT3_def; SPLIT_def; IN_DISJOINT; UNION_ACI] THEN
-     ASM_MESON_TAC[]) THEN
+     ASM_SMT_TAC[]) THEN
   QBY "!x. ?ck st1. let (i,st0) = x in
           assert_Hs i st0 ==>
           ?env exp.
@@ -1641,7 +1641,7 @@ let repeat_POSTd = prove
       QUNABBREV_TAC "assert_Hs" THEN RFS[] THEN
       LAST_X_ASSUM (QSPEC_THEN "i" MP_TAC) THEN
       RW[] THEN RFS[] THEN RFS[STAR_def; set_sep_one_def; SPLIT_def; EXTENSION] THEN
-      MATCH_MP_TAC FFI_full_IN_st2heap_IMP THEN ASM_MESON_TAC[];
+      MATCH_MP_TAC FFI_full_IN_st2heap_IMP THEN ASM_SMT_TAC[];
       ALL_TAC] THEN
     SIMP[ONCE evaluate_def; ABBR "body"; evaluate_ck_def] THEN
     SIMP[ONCE evaluate_def; ABBR "nth_env"] THEN
@@ -1699,7 +1699,7 @@ let repeat_POSTd = prove
     MATCH_MP_TAC SUM_GENLIST_LESS_EQ THEN RFS[ARITH_ss];
     ALL_TAC] THEN
   QPAT_X_ASSUM "lprefix_lub _ io" MP_TAC THEN
-  MATCH_MP_TAC (MESON[] `!(x:num->(io_event)llist) y u io.
+  MATCH_MP_TAC (SMT[] `!(x:num->(io_event)llist) y u io.
      x = y ==> lprefix_lub (IMAGE x u) io ==> lprefix_lub (IMAGE y u) io`) THEN
   RFS[FUN_EQ_THM] THEN RW[] THEN
   (* HOL4's qspec_then `ck`: the variable here is x (from FUN_EQ_THM) *)
@@ -1783,7 +1783,7 @@ let LLIST_BISIM_UPTO = prove
   REPEAT CONJ_TAC THENL
    [RW[llist_upto_rules];
     FIRST_X_ASSUM ACCEPT_TAC;
-    RW[] THEN DISJ2_TAC THEN ASM_METIS_TAC[llist_upto_rules];
+    RW[] THEN DISJ2_TAC THEN ASM_SMT_TAC[llist_upto_rules];
     RW[llist_upto_rules] THEN
     ASM_CASES_TAC `x:A llist = LNIL` THENL
      [FIRST_X_ASSUM SUBST_ALL_TAC THEN QCASES_ON "y" THEN RFS[llist_upto_rules];
@@ -1796,7 +1796,7 @@ let LLIST_BISIM_UPTO = prove
       PURE_ONCE_REWRITE_CONV [GSYM(CONJUNCT1 LAPPEND)]))))) THEN
     PURE_ONCE_REWRITE_TAC[GSYM(CONJUNCT2 LAPPEND)] THEN
     SIMP[GSYM LAPPEND_ASSOC] THEN
-    ASM_METIS_TAC[llist_upto_rules]]);;
+    ASM_SMT_TAC[llist_upto_rules]]);;
 
 let LFLATTEN_fromList = prove
  (`!l:(A list)list.
@@ -1806,7 +1806,7 @@ let LFLATTEN_fromList = prove
 let parts_ok_remove_events = prove
  (`parts_ok (state_ffi (st:(FFI)state)) (q,r)
    ==> parts_ok (ffi_state_io_events_fupd (combin_K []) (state_ffi st)) (q,r)`,
-  RW[parts_ok_def] THEN ASM_METIS_TAC[]);;
+  RW[parts_ok_def] THEN ASM_SMT_TAC[]);;
 
 let evaluate_ck_history_irrelevance = prove
  (`(!(st:(FFI)state) env ck exp st' res l.
@@ -1848,7 +1848,7 @@ let parts_ok_swap_events = prove
    ALL (ffi_has_index_in (FLAT (MAP FST (SND p)))) es ==>
    parts_ok (ffi_state_io_events_fupd (combin_K es) (state_ffi st))
      (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list))`,
-  QCASES_ON "p" THEN RW[parts_ok_def] THEN ASM_METIS_TAC[]);;
+  QCASES_ON "p" THEN RW[parts_ok_def] THEN ASM_SMT_TAC[]);;
 
 let FFI_part_has_index_in = prove
  (`cf_FFI_part s u ns es IN
@@ -1858,7 +1858,7 @@ let FFI_part_has_index_in = prove
   QCASES_ON "p" THEN
   RW[st2heap_def; ffi2heap_def; cfApp_FFI_part_NOT_IN_store2heap] THEN
   RFS[parts_ok_def] THEN
-  ASM_METIS_TAC[EVERY_FILTER_IMP]);;
+  ASM_SMT_TAC[EVERY_FILTER_IMP]);;
 
 (* Local step: EXTENSION for HOL4's FUN_EQ_THM, as in remove_events_IMAGE   *)
 let remove_events_IMAGE2 = prove
@@ -1884,7 +1884,7 @@ let remove_events_IMAGE2 = prove
 (* cf_every_LNTH (doc/names.tsv: hol4/llist.ml has every_LNTH)               *)
 let cf_every_LNTH = prove
  (`!(P:A->bool) ll. llist_every P ll <=> !n e. LNTH n ll = SOME e ==> P e`,
-  FS[llist_every_def; exists_LNTH] THEN ASM_METIS_TAC[]);;
+  FS[llist_every_def; exists_LNTH] THEN ASM_SMT_TAC[]);;
 
 let LNTH_LUNFOLD_SOME = prove
  (`!n (f:A->A) (g:A->B) x.
@@ -1916,7 +1916,7 @@ let LAPPEND_fromList_EQ = prove
 let LFLATTEN_NOT_NIL_IMP = prove
  (`~(LFLATTEN ll = (LNIL:A llist))
    ==> ?n ll2. LNTH n ll = SOME ll2 /\ ~(ll2 = LNIL)`,
-  RW[LFLATTEN_EQ_NIL; cf_every_LNTH] THEN ASM_METIS_TAC[]);;
+  RW[LFLATTEN_EQ_NIL; cf_every_LNTH] THEN ASM_SMT_TAC[]);;
 
 (* HOL4's Cases (on the leading !n) is QCASES_ON "n"; qid_spec_tac is        *)
 (* SPEC_TAC; HOL Light's GEN_ALL quantifies f first; HOL4's simp has         *)
@@ -2046,7 +2046,7 @@ let limited_parts_unique_part = prove
    [RFS[] THEN HOL4_RVEQ_TAC THEN RFS[] THEN QCASES_ON "FLAT (MAP FST r)" THEN
     RFS[DISJ_IMP_THM; FORALL_AND_THM];
     ALL_TAC] THEN
-  ASM_MESON_TAC[MEM_FLAT_MAP_FST_SING]);;
+  ASM_SMT_TAC[MEM_FLAT_MAP_FST_SING]);;
 
 (* HOL4's Cases on the leading !x: QCASES_ON "x"; HOL4's rw has NOT_ss (kit  *)
 (* opt-in)                                                                   *)
@@ -2121,7 +2121,7 @@ let repeat_POSTd_one_FFI_part_FLATTEN = prove
   QEXISTS_TAC "ss" THEN
   QEXISTS_TAC "u" THEN
   QEXISTS_TAC "LFLATTEN (LGENLIST (llist_fromList o events) NONE)" THEN
-  CONJ_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  CONJ_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   CONJ_TAC THENL
    [RW[] THEN FIRST_X_ASSUM DRULE THEN
     RFS[cfApp_app_def; cfApp_app_basic_def; evaluate_to_heap_def] THEN
@@ -2145,9 +2145,9 @@ let repeat_POSTd_one_FFI_part_FLATTEN = prove
       RFS[] THEN
       REVERSE_TAC CONJ_TAC THENL
        [CCONTR_TAC THEN RFS[] THEN
-        QBY "cf_FFI_part (ss i) u ns [] IN st2heap p st" (ASM_MESON_TAC[IN_UNION]) THEN
+        QBY "cf_FFI_part (ss i) u ns [] IN st2heap p st" (ASM_SMT_TAC[IN_UNION]) THEN
         QBY "cf_FFI_part (ss i) u ns (FLAT (list_of_seq events (SUC i))) IN st2heap p st"
-          (ASM_MESON_TAC[IN_UNION; IN_INSERT]) THEN
+          (ASM_SMT_TAC[IN_UNION; IN_INSERT]) THEN
         IMP_RES_TAC limited_parts_unique_part THEN RFS[];
         ALL_TAC] THEN
       MATCH_GOALSUB_ABBREV_TAC "(_ INSERT a1) UNION a2 = (_ INSERT a3) UNION a4" THEN
@@ -2189,9 +2189,9 @@ let repeat_POSTd_one_FFI_part_FLATTEN = prove
          RFS[cfApp_FFI_part_NOT_IN_store2heap] THEN RFS[FORALL_AND_THM]) THEN
       DRULE(GEN_ALL remove_events_IMAGE2) THEN
       QBY "cf_FFI_part (ss (SUC i)) u ns (events (SUC i)) IN st2heap p st'"
-        (ASM_MESON_TAC[IN_UNION; IN_INSERT; SPLIT_def; SPLIT3_def]) THEN
+        (ASM_SMT_TAC[IN_UNION; IN_INSERT; SPLIT_def; SPLIT3_def]) THEN
       QBY "cf_FFI_part (ss i) u ns (FLAT (list_of_seq events (SUC i))) IN st2heap p st"
-        (ASM_MESON_TAC[IN_UNION; IN_INSERT; SPLIT_def; SPLIT3_def]) THEN
+        (ASM_SMT_TAC[IN_UNION; IN_INSERT; SPLIT_def; SPLIT3_def]) THEN
       QBY "parts_ok (state_ffi st2) p"
         (SIMP[ABBR "st2"] THEN
          MATCH_MP_TAC parts_ok_swap_events THEN
@@ -2221,7 +2221,7 @@ let repeat_POSTd_one_FFI_part_FLATTEN = prove
         "((_ INSERT a1) UNION a2) UNION a3 = ((a4 UNION _) UNION a5) UNION a6" THEN
       QSUFFICES_BY "a4 = a1 /\\ a5 = a2 /\\ a6 = a3"
         (SIMP[IN_DEF; UNION_DEF; INSERT_DEF; FUN_EQ_THM] THEN HOL4_RVEQ_TAC THEN
-         ASM_METIS_TAC[]) THEN
+         ASM_SMT_TAC[]) THEN
       UNABBREV_ALL_TAC THEN REPEAT CONJ_TAC THEN MATCH_MP_TAC IMAGE_purge_parts_no_parts2 THEN
       RW[] THEN SPOSE_NOT_THEN STRIP_ASSUME_TAC THEN
       QBY "cf_FFI_part s u' ns' es IN st2heap p st'" (RFS[]) THEN
@@ -2243,9 +2243,9 @@ let repeat_POSTd_one_FFI_part_FLATTEN = prove
     DRULE(GEN_ALL evaluate_ck_history_irrelevance) THEN
     STRIP_TAC THEN ASM_EXISTS_TAC THEN SIMP[] THEN
     QBY "cf_FFI_part (ss (SUC i)) u ns (events (SUC i)) IN st2heap p st'"
-      (ASM_MESON_TAC[IN_UNION; IN_INSERT; SPLIT_def; SPLIT3_def]) THEN
+      (ASM_SMT_TAC[IN_UNION; IN_INSERT; SPLIT_def; SPLIT3_def]) THEN
     QBY "cf_FFI_part (ss i) u ns (FLAT (list_of_seq events (SUC i))) IN st2heap p st"
-      (ASM_MESON_TAC[IN_UNION; IN_INSERT; SPLIT_def; SPLIT3_def]) THEN
+      (ASM_SMT_TAC[IN_UNION; IN_INSERT; SPLIT_def; SPLIT3_def]) THEN
     SIMP[ONCE GENLIST; SNOC_APPEND] THEN
     IMP_RES_TAC limited_FFI_part_IN_st2heap_IMP THEN SIMP[];
     ALL_TAC] THEN
@@ -2255,7 +2255,7 @@ let repeat_POSTd_one_FFI_part_FLATTEN = prove
     QSPECL_THEN ["llist_fromList o events"; "SUC x"] MP_TAC (GEN_ALL LGENLIST_CHUNK_GENLIST) THEN
     DISCH_THEN (fun th -> SIMP[th]) THEN
     SIMP[LFLATTEN_LAPPEND_fromList; GSYM MAP_GENLIST; LFLATTEN_fromList] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     ALL_TAC] THEN
   RFS[PULL_EXISTS] THEN
   MATCH_GOALSUB_ABBREV_TAC "LPREFIX ll1 ll2" THEN
@@ -2277,7 +2277,7 @@ let repeat_POSTd_one_FFI_part_FLATTEN = prove
     (!x. LPREFIX(llist_fromList(FLAT (list_of_seq (events o (+) n) (SUC x)))) ll2)" THEN
   CONJ_TAC THENL
    [RW[] THEN QEXISTS_TAC "0" THEN RW[o_DEF] THEN
-    REWRITE_TAC[ETA_AX] THEN ASM_MESON_TAC[];
+    REWRITE_TAC[ETA_AX] THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   REPEAT(POP_ASSUM (K ALL_TAC)) THEN RW[] THEN
   QCASES_ON "llist_every ((=) LNIL) (LGENLIST (llist_fromList o events o (+) n) NONE)" THENL
@@ -2329,7 +2329,7 @@ let repeat_POSTd_one_FFI_part_FLATTEN = prove
   RFS[ADD1] THEN
   PURE_ONCE_REWRITE_TAC[prove(`(+) n = \x. n + x:num`, RW[FUN_EQ_THM])] THEN
   SIMP[ARITH_ss] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4's Cases_on on the boolean term l = [] is QCASES_ON of it          *)
 let LFLATTEN_LGENLIST_REPEAT = prove

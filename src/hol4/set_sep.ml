@@ -87,12 +87,12 @@ let SPLIT_EQ = prove
 
 let LSORTAUX_STAR_THM = prove
  (`!p q (s:A->bool). (p STAR q) s <=> ?u. u SUBSET s /\ p u /\ q (s DIFF u)`,
-  REWRITE_TAC[STAR_def; SPLIT_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[STAR_def; SPLIT_EQ] THEN SMT_TAC[]);;
 
 let STAR_COMM = prove
  (`!p q:(A->bool)->bool. p STAR q = q STAR p`,
   REWRITE_TAC[FUN_EQ_THM; STAR_def; SPLIT_def] THEN
-  MESON_TAC[UNION_COMM; DISJOINT_SYM]);;
+  SMT_TAC[UNION_COMM; DISJOINT_SYM]);;
 
 let STAR_ASSOC = prove
  (`!p q r:(A->bool)->bool. p STAR (q STAR r) = (p STAR q) STAR r`,
@@ -145,20 +145,20 @@ let SEP_CLAUSES = prove
                REWRITE_TAC[SEP_EXISTS; LSORTAUX_STAR_THM; SEP_DISJ_def;
                            set_sep_cond_def; SEP_F_def; set_sep_emp_def] in
   REPEAT GEN_TAC THEN REPEAT CONJ_TAC THENL
-   [RW_TAC THEN MESON_TAC[]; RW_TAC THEN MESON_TAC[];
-    RW_TAC THEN MESON_TAC[]; RW_TAC THEN MESON_TAC[];
+   [RW_TAC THEN SMT_TAC[]; RW_TAC THEN SMT_TAC[];
+    RW_TAC THEN SMT_TAC[]; RW_TAC THEN SMT_TAC[];
     RW_TAC;
     RW_TAC THEN X_GEN_TAC `s:A->bool` THEN EQ_TAC THENL
      [DISCH_THEN(X_CHOOSE_THEN `y:B` (X_CHOOSE_THEN `u:A->bool`
         STRIP_ASSUME_TAC)) THEN
       SUBGOAL_THEN `u:A->bool = s` SUBST_ALL_TAC THENL
-       [ASM_MESON_TAC[LSORTAUX_DIFF_EMPTY_EQ];
+       [ASM_SMT_TAC[LSORTAUX_DIFF_EMPTY_EQ];
         FIRST_X_ASSUM(SUBST_ALL_TAC o SYM) THEN ASM_REWRITE_TAC[]];
       DISCH_TAC THEN EXISTS_TAC `x:B` THEN EXISTS_TAC `s:A->bool` THEN
       ASM_REWRITE_TAC[SUBSET_REFL; DIFF_EQ_EMPTY]];
     RW_TAC; RW_TAC; RW_TAC; RW_TAC; RW_TAC;
-    RW_TAC THEN MESON_TAC[]; RW_TAC THEN MESON_TAC[];
-    RW_TAC THEN MESON_TAC[];
+    RW_TAC THEN SMT_TAC[]; RW_TAC THEN SMT_TAC[];
+    RW_TAC THEN SMT_TAC[];
     RW_TAC THEN X_GEN_TAC `s:A->bool` THEN EQ_TAC THENL
      [DISCH_THEN(X_CHOOSE_THEN `u:A->bool` STRIP_ASSUME_TAC) THEN
       UNDISCH_TAC `s DIFF u = {}:A->bool` THEN
@@ -175,7 +175,7 @@ let SEP_CLAUSES = prove
     RW_TAC THEN X_GEN_TAC `s:A->bool` THEN EQ_TAC THENL
      [DISCH_THEN(X_CHOOSE_THEN `u:A->bool` STRIP_ASSUME_TAC) THEN
       SUBGOAL_THEN `u:A->bool = s` SUBST_ALL_TAC THENL
-       [ASM_MESON_TAC[LSORTAUX_DIFF_EMPTY_EQ]; ASM_REWRITE_TAC[]];
+       [ASM_SMT_TAC[LSORTAUX_DIFF_EMPTY_EQ]; ASM_REWRITE_TAC[]];
       DISCH_TAC THEN EXISTS_TAC `s:A->bool` THEN
       ASM_REWRITE_TAC[SUBSET_REFL; DIFF_EQ_EMPTY]]]);;
 
@@ -202,13 +202,13 @@ let one_STAR = prove
     UNDISCH_TAC `(p:(A->bool)->bool) (s DIFF u)` THEN
     UNDISCH_TAC `u SUBSET (s:A->bool)` THEN
     ASM_REWRITE_TAC[SING_SUBSET; SET_RULE `s DIFF {x:A} = s DELETE x`] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     STRIP_TAC THEN EXISTS_TAC `{x:A}` THEN
     ASM_REWRITE_TAC[SING_SUBSET; SET_RULE `s DIFF {x:A} = s DELETE x`]]);;
 
 let EQ_STAR = prove
  (`!p s (t:A->bool). (SEP_EQ t STAR p) s <=> p (s DIFF t) /\ t SUBSET s`,
-  REWRITE_TAC[LSORTAUX_STAR_THM; SEP_EQ_def; UNWIND_THM2] THEN MESON_TAC[]);;
+  REWRITE_TAC[LSORTAUX_STAR_THM; SEP_EQ_def; UNWIND_THM2] THEN SMT_TAC[]);;
 
 let SEP_IMP_REFL = prove
  (`!p:(A->bool)->bool. SEP_IMP p p`,
@@ -216,11 +216,11 @@ let SEP_IMP_REFL = prove
 
 let SEP_IMP_TRANS = prove
  (`!p q r:(A->bool)->bool. SEP_IMP p q /\ SEP_IMP q r ==> SEP_IMP p r`,
-  REWRITE_TAC[SEP_IMP_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[SEP_IMP_def] THEN SMT_TAC[]);;
 
 let SEP_IMP_FRAME = prove
  (`!p q:(A->bool)->bool. SEP_IMP p q ==> !r. SEP_IMP (p STAR r) (q STAR r)`,
-  REWRITE_TAC[SEP_IMP_def; STAR_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[SEP_IMP_def; STAR_def] THEN SMT_TAC[]);;
 
 let SEP_IMP_MOVE_COND = prove
  (`!c p q:(A->bool)->bool. SEP_IMP (p STAR set_sep_cond c) q <=> c ==> SEP_IMP p q`,
@@ -229,53 +229,53 @@ let SEP_IMP_MOVE_COND = prove
 
 let SEP_IMP_emp = prove
  (`!p:(A->bool)->bool. SEP_IMP set_sep_emp p <=> p {}`,
-  REWRITE_TAC[SEP_IMP_def; set_sep_emp_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[SEP_IMP_def; set_sep_emp_def] THEN SMT_TAC[]);;
 
 let SEP_IMP_cond = prove
  (`!g h. SEP_IMP (set_sep_cond g:(A->bool)->bool) (set_sep_cond h) <=> g ==> h`,
-  REWRITE_TAC[SEP_IMP_def; set_sep_cond_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[SEP_IMP_def; set_sep_cond_def] THEN SMT_TAC[]);;
 
 let SEP_IMP_STAR = prove
  (`!p p' q q':(A->bool)->bool.
      SEP_IMP p p' /\ SEP_IMP q q' ==> SEP_IMP (p STAR q) (p' STAR q')`,
-  REWRITE_TAC[SEP_IMP_def; STAR_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[SEP_IMP_def; STAR_def] THEN SMT_TAC[]);;
 
 let SEP_IMP_DISJ = prove
  (`!p p' q q':(A->bool)->bool.
      SEP_IMP p p' /\ SEP_IMP q q' ==> SEP_IMP (SEP_DISJ p q) (SEP_DISJ p' q')`,
-  REWRITE_TAC[SEP_IMP_def; SEP_DISJ_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[SEP_IMP_def; SEP_DISJ_def] THEN SMT_TAC[]);;
 
 let SEP_IMP_EQ = prove
  (`!p q:(A->bool)->bool. p = q <=> SEP_IMP p q /\ SEP_IMP q p`,
-  REWRITE_TAC[SEP_IMP_def; FUN_EQ_THM] THEN MESON_TAC[]);;
+  REWRITE_TAC[SEP_IMP_def; FUN_EQ_THM] THEN SMT_TAC[]);;
 
 let SEP_IMP_EXISTS_EXISTS = prove
  (`!(p:B->(A->bool)->bool) q.
      (!x. SEP_IMP (p x) (q x)) ==> SEP_IMP ((SEP_EXISTS) p) ((SEP_EXISTS) q)`,
-  REWRITE_TAC[SEP_IMP_def; SEP_EXISTS] THEN MESON_TAC[]);;
+  REWRITE_TAC[SEP_IMP_def; SEP_EXISTS] THEN SMT_TAC[]);;
 
 let SEP_IMP_SEP_HIDE = prove
  (`!(p:B->(A->bool)->bool) x. SEP_IMP (p x) (SEP_HIDE p)`,
-  REWRITE_TAC[SEP_IMP_def; SEP_HIDE_def; SEP_EXISTS_THM] THEN MESON_TAC[]);;
+  REWRITE_TAC[SEP_IMP_def; SEP_HIDE_def; SEP_EXISTS_THM] THEN SMT_TAC[]);;
 
 let SEP_IMP_PRE_DISJ = prove
  (`!p1 p2 q:(A->bool)->bool.
      SEP_IMP (SEP_DISJ p1 p2) q <=> SEP_IMP p1 q /\ SEP_IMP p2 q`,
-  REWRITE_TAC[SEP_IMP_def; SEP_DISJ_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[SEP_IMP_def; SEP_DISJ_def] THEN SMT_TAC[]);;
 
 let SEP_IMP_PRE_EXISTS = prove
  (`!(p:B->(A->bool)->bool) q.
      SEP_IMP (SEP_EXISTS x. p x) q <=> !x. SEP_IMP (p x) q`,
-  REWRITE_TAC[SEP_IMP_def; SEP_EXISTS_THM] THEN MESON_TAC[]);;
+  REWRITE_TAC[SEP_IMP_def; SEP_EXISTS_THM] THEN SMT_TAC[]);;
 
 let SEP_DISJ_COMM = prove
  (`!p q:(A->bool)->bool. SEP_DISJ p q = SEP_DISJ q p`,
-  REWRITE_TAC[SEP_DISJ_def; FUN_EQ_THM] THEN MESON_TAC[]);;
+  REWRITE_TAC[SEP_DISJ_def; FUN_EQ_THM] THEN SMT_TAC[]);;
 
 let SEP_DISJ_ASSOC = prove
  (`!p q r:(A->bool)->bool.
      SEP_DISJ (SEP_DISJ p q) r = SEP_DISJ p (SEP_DISJ q r)`,
-  REWRITE_TAC[SEP_DISJ_def; FUN_EQ_THM] THEN MESON_TAC[]);;
+  REWRITE_TAC[SEP_DISJ_def; FUN_EQ_THM] THEN SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* fun2set: a function and a domain as a set of address-value pairs.        *)
@@ -283,7 +283,7 @@ let SEP_DISJ_ASSOC = prove
 
 let IN_fun2set = prove
  (`!(a:B) (y:A) h dh. (a,y) IN fun2set (h,dh) <=> h a = y /\ a IN dh`,
-  REWRITE_TAC[fun2set_def; IN_ELIM_THM; PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[fun2set_def; IN_ELIM_THM; PAIR_EQ] THEN SMT_TAC[]);;
 
 let fun2set_thm = prove
  (`!(f:B->A) d a x. fun2set (f,d) (a,x) <=> f a = x /\ a IN d`,
@@ -296,7 +296,7 @@ let LSORTAUX_FUN2SET_EXTENSION = prove
 let fun2set_DELETE = prove
  (`!(a:B) (h:B->A) dh. fun2set (h,dh) DELETE (a,h a) = fun2set (h,dh DELETE a)`,
   REWRITE_TAC[LSORTAUX_FUN2SET_EXTENSION; IN_DELETE; IN_fun2set; PAIR_EQ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let read_fun2set = prove
  (`!(a:B) (x:A) p f d.
@@ -315,11 +315,11 @@ let write_fun2set = prove
    (fun th -> ASM_REWRITE_TAC[th]) THEN
   REWRITE_TAC[LSORTAUX_FUN2SET_EXTENSION; IN_DELETE; IN_fun2set; PAIR_EQ;
               APPLY_UPDATE_THM] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let fun2set_eq = prove
  (`!(f:B->A) g d. fun2set (f,d) = fun2set (g,d) <=> !a. a IN d ==> f a = g a`,
-  REWRITE_TAC[LSORTAUX_FUN2SET_EXTENSION; IN_fun2set] THEN MESON_TAC[]);;
+  REWRITE_TAC[LSORTAUX_FUN2SET_EXTENSION; IN_fun2set] THEN SMT_TAC[]);;
 
 let one_fun2set = prove
  (`!(a:B) (x:A) p f d.
@@ -334,24 +334,24 @@ let fun2set_NEQ = prove
      (set_sep_one (a,x) STAR set_sep_one (b,y) STAR p) (fun2set (f,g))
      ==> ~(a = b)`,
   REWRITE_TAC[GSYM STAR_ASSOC; one_STAR; IN_DELETE; PAIR_EQ; IN_fun2set] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let fun2set_DIFF = prove
  (`!(f:B->A) x y. fun2set (f,x) DIFF fun2set (f,y) = fun2set (f,x DIFF y)`,
   REWRITE_TAC[LSORTAUX_FUN2SET_EXTENSION; IN_DIFF; IN_fun2set] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let SUBSET_fun2set = prove
  (`!v df (f:A->B). v SUBSET fun2set (f,df) ==> ?z. v = fun2set (f,z)`,
   REPEAT STRIP_TAC THEN EXISTS_TAC `{x:A | (x,(f:A->B) x) IN v}` THEN
   REWRITE_TAC[LSORTAUX_FUN2SET_EXTENSION; IN_fun2set; IN_ELIM_THM] THEN
   FIRST_X_ASSUM(MP_TAC o REWRITE_RULE[SUBSET; FORALL_PAIR_THM; IN_fun2set]) THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let fun2set_EMPTY = prove
  (`!(f:B->A) df. fun2set (f,df) = {} <=> df = {}`,
   REWRITE_TAC[EXTENSION; FORALL_PAIR_THM; IN_fun2set; NOT_IN_EMPTY] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let LSORTAUX_SPLIT_fun2set_IMP = prove
  (`!(f:B->A) df u v.
@@ -360,11 +360,11 @@ let LSORTAUX_SPLIT_fun2set_IMP = prove
   REWRITE_TAC[SPLIT_def; DISJOINT; LSORTAUX_FUN2SET_EXTENSION; EXTENSION;
               IN_UNION; IN_INTER; NOT_IN_EMPTY; FORALL_PAIR_THM; IN_fun2set;
               IN_DIFF; IN_ELIM_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let LSORTAUX_SPLIT_SYM_IMP = prove
  (`!x u v:A->bool. SPLIT x (u,v) ==> SPLIT x (v,u)`,
-  REWRITE_TAC[SPLIT_def] THEN MESON_TAC[UNION_COMM; DISJOINT_SYM]);;
+  REWRITE_TAC[SPLIT_def] THEN SMT_TAC[UNION_COMM; DISJOINT_SYM]);;
 
 let fun2set_STAR_IMP = prove
  (`!p q (f:B->A) df.
@@ -373,7 +373,7 @@ let fun2set_STAR_IMP = prove
   REWRITE_TAC[STAR_def] THEN REPEAT STRIP_TAC THEN
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP LSORTAUX_SPLIT_SYM_IMP) THEN
   REPEAT(FIRST_X_ASSUM(ASSUME_TAC o MATCH_MP LSORTAUX_SPLIT_fun2set_IMP)) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let one_fun2set_IMP = prove
  (`!(a:B) (x:A) f df.
@@ -388,7 +388,7 @@ let set_sep_DIFF_UNION = prove
 let SEP_REWRITE_THM = prove
  (`!(q:(A->bool)->bool) (p:B->(A->bool)->bool) x y.
      (!s. q s ==> x = y) ==> q STAR p x = q STAR p y /\ p x STAR q = p y STAR q`,
-  REWRITE_TAC[FUN_EQ_THM; STAR_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[FUN_EQ_THM; STAR_def] THEN SMT_TAC[]);;
 
 let cond_CONJ = prove
  (`!c d. set_sep_cond (c /\ d) = (set_sep_cond c STAR set_sep_cond d:(A->bool)->bool)`,
@@ -396,7 +396,7 @@ let cond_CONJ = prove
 
 let set_sep_IMP_IMP = prove
  (`!b c d. b /\ (c ==> d) ==> (b ==> c) ==> d`,
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let cond_ELIM = prove
  (`!c c' (P:(A->bool)->bool).
@@ -419,7 +419,7 @@ let cond_T = prove
 
 let SEP_IMP_EXISTS = prove
  (`!(p:B->(A->bool)->bool) x. SEP_IMP (p x) (SEP_EXISTS x. p x)`,
-  REWRITE_TAC[SEP_IMP_def; SEP_EXISTS_THM] THEN MESON_TAC[]);;
+  REWRITE_TAC[SEP_IMP_def; SEP_EXISTS_THM] THEN SMT_TAC[]);;
 
 let cond_STAR1_I = prove
  (`!c p (s:A->bool). (set_sep_cond c STAR p) s <=> I c /\ p s`,
@@ -433,4 +433,4 @@ let LSORTAUX_STAR_AC = prove
  (`(!p q:(A->bool)->bool. p STAR q = q STAR p) /\
    (!p q r:(A->bool)->bool. (p STAR q) STAR r = p STAR (q STAR r)) /\
    (!p q r:(A->bool)->bool. p STAR (q STAR r) = q STAR (p STAR r))`,
-  MESON_TAC[STAR_COMM; STAR_ASSOC]);;
+  SMT_TAC[STAR_COMM; STAR_ASSOC]);;

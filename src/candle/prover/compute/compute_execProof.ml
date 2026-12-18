@@ -104,7 +104,7 @@ let LESS_LENGTH_env_lookup = prove
  (`!xs n. n < LENGTH xs ==> env_lookup n xs = EL n xs`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[LENGTH; CONJUNCT1 LT] THEN
   INDUCT_TAC THEN REWRITE_TAC[env_lookup_def; EL; HD; TL; LT_SUC; NOT_SUC; SUC_SUB1] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let compute_eval_from_cv = prove
  (`!x (s:hol_refs) ck eqs.
@@ -120,7 +120,7 @@ let compile_eval_list_length = prove
   REWRITE_TAC[ml_monadBase_st_ex_bind_success; ml_monadBase_st_ex_return_success;
               injectivity "exc"] THEN
   REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[LENGTH; SUC_INJ] THEN
-  FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]);;
+  FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]);;
 
 let cexp_value_from_cv = prove
  (`!y. cexp_value (from_cv y)`,
@@ -189,7 +189,7 @@ let env_lookup_lemma = prove
   REPEAT STRIP_TAC THENL
    [EXISTS_TAC `p2:cv` THEN ASM_REWRITE_TAC[];
     SUBGOAL_THEN `~(p1:mlstring = s)` (fun th -> REWRITE_TAC[th]) THENL
-     [ASM_MESON_TAC[]; ALL_TAC] THEN
+     [ASM_SMT_TAC[]; ALL_TAC] THEN
     FIRST_X_ASSUM MATCH_MP_TAC THEN EXISTS_TAC `v2:mlstring list` THEN
     ASM_REWRITE_TAC[]]);;
 
@@ -257,7 +257,7 @@ let CMPEXPAUX_ALL_SND_from_cv = prove
      ALL (\x. ?v. SND x = from_cv v) (MAP (\(x,y). (x,from_cv y)) env)`,
   LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[MAP; ALL] THEN
   SPEC_TAC(`h:mlstring#cv`,`h:mlstring#cv`) THEN REWRITE_TAC[FORALL_PAIR_THM; SND] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let subst_cons_lemma = prove
  (`!s a (env:(mlstring#cv)list) e2.
@@ -325,14 +325,14 @@ let CMPEXPAUX_code_rel_inv = prove
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN
   GEN_REWRITE_TAC LAND_CONV [compute_code_rel_cases] THEN
   REWRITE_TAC[injectivity "compute_exp"; distinctness "compute_exp"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let CMPEXPAUX_from_res_eq = prove
  (`(!(f:A->B) (r:(A,E)exc) y. from_res f r = M_success y <=> ?x. r = M_success x /\ f x = y) /\
    (!(f:A->B) (r:(A,E)exc) e. from_res f r = M_failure e <=> r = M_failure e)`,
   CONJ_TAC THEN REPEAT GEN_TAC THEN
   STRUCT_CASES_TAC (ISPEC `r:(A,E)exc` (cases "exc")) THEN
-  REWRITE_TAC[from_res_def; injectivity "exc"; distinctness "exc"] THEN MESON_TAC[]);;
+  REWRITE_TAC[from_res_def; injectivity "exc"; distinctness "exc"] THEN SMT_TAC[]);;
 
 let CMPEXPAUX_MAP_ZIP_from_cv = prove
  (`!(a:mlstring list) (b:cv list). LENGTH a = LENGTH b ==>
@@ -348,7 +348,7 @@ let CMPEXPAUX_subst_ZIP = prove
      compute_subst (MAP (\(x,y). (x,from_cv y)) (ZIP (REVERSE l) vs)) body`,
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `LENGTH (REVERSE (l:mlstring list)) = LENGTH (vs:cv list)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[LENGTH_REVERSE; LENGTH_MAP]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LENGTH_REVERSE; LENGTH_MAP]; ALL_TAC] THEN
   ASM_SIMP_TAC[CMPEXPAUX_MAP_ZIP_from_cv] THEN
   FIRST_X_ASSUM(SUBST1_TAC o SYM o check (fun th ->
     try fst (dest_const (rator (lhs (concl th)))) = "REVERSE" with Failure _ -> false)) THEN
@@ -504,7 +504,7 @@ let CMPEXPAUX_exec_eqn = prove
        UNDISCH_TAC `UNIONS (set_of_list (MAP cexp_vars cs)) SUBSET
                     set_of_list (MAP FST (env:(mlstring#cv)list))` THEN
        REWRITE_TAC[UNIONS_SUBSET; IN_SET_OF_LIST; MEM_MAP; GSYM ALL_MEM] THEN
-       MESON_TAC[]) THEN
+       SMT_TAC[]) THEN
     CMPEXPAUX_CASES_TAC "exec_list" 6 THEN CMPEXPAUX_CASES_TAC "compute_eval_list" 4 THEN
     CMPEXPAUX_SIMP_TAC THEN REWRITE_TAC[MAP; APPEND_NIL] THEN
     REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
@@ -654,7 +654,7 @@ let CMPEXPAUX_findi_eqs = prove
     FIRST_X_ASSUM(MP_TAC o SPECL [`f:mlstring`; `args:mlstring list`; `body:compute_exp`]) THEN
     ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
     REWRITE_TAC[ARITH_RULE `1 + n = SUC n`; LT_SUC; EL; TL] THEN ASM_REWRITE_TAC[] THEN
-    INDUCT_TAC THEN REWRITE_TAC[EL; HD; TL; FST; LT_SUC] THEN ASM_MESON_TAC[]]);;
+    INDUCT_TAC THEN REWRITE_TAC[EL; HD; TL; FST; LT_SUC] THEN ASM_SMT_TAC[]]);;
 
 (* the witnesses x1 of goals ?x1 .. . (.. t = x1 ..) /\ .. *)
 let CMPEXPAUX_WITNESS_TAC : tactic = fun (asl,w as g) ->
@@ -700,7 +700,7 @@ let code_rel_to_ce = prove
      [UNDISCH_TAC `MEM (s,LENGTH (cs:compute_exp list))
                      (MAP (\(f,n,x). (f,LENGTH n))
                           (eqs:(mlstring#mlstring list#compute_exp)list))` THEN
-      REWRITE_TAC[MEM_MAP; EXISTS_PAIR_THM; PAIR_EQ] THEN MESON_TAC[];
+      REWRITE_TAC[MEM_MAP; EXISTS_PAIR_THM; PAIR_EQ] THEN SMT_TAC[];
       ALL_TAC] THEN
     MP_TAC (SPECL [`eqs:(mlstring#mlstring list#compute_exp)list`; `s:mlstring`;
                    `args:mlstring list`; `body:compute_exp`] CMPEXPAUX_findi_eqs) THEN
@@ -714,9 +714,9 @@ let code_rel_to_ce = prove
     FIRST_X_ASSUM(MP_TAC o SPEC `y:compute_exp`) THEN ASM_REWRITE_TAC[] THEN
     DISCH_THEN MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
      [UNDISCH_TAC `UNIONS (set_of_list (MAP cexp_vars cs)) SUBSET set_of_list vars` THEN
-      REWRITE_TAC[UNIONS_SUBSET; IN_SET_OF_LIST; MEM_MAP] THEN ASM_MESON_TAC[];
+      REWRITE_TAC[UNIONS_SUBSET; IN_SET_OF_LIST; MEM_MAP] THEN ASM_SMT_TAC[];
       UNDISCH_TAC `ALL (cexp_consts_ok (eqs:(mlstring#mlstring list#compute_exp)list)) cs` THEN
-      REWRITE_TAC[GSYM ALL_MEM] THEN ASM_MESON_TAC[]]]);;
+      REWRITE_TAC[GSYM ALL_MEM] THEN ASM_SMT_TAC[]]]);;
 
 let compute_eval_eq_exec = prove
  (`!e (eqs:(mlstring#mlstring list#compute_exp)list) ck (s:hol_refs).
@@ -744,7 +744,7 @@ let compute_eval_eq_exec = prove
     CONJ_TAC THENL
      [UNDISCH_TAC `cexp_vars body SUBSET set_of_list (args:mlstring list)` THEN
       REWRITE_TAC[SUBSET; IN_SET_OF_LIST; MEM_REVERSE];
-      ASM_MESON_TAC[]];
+      ASM_SMT_TAC[]];
     ALL_TAC] THEN
   MP_TAC (SPECL [`ck:num`; `eqs:(mlstring#mlstring list#compute_exp)list`; `e:compute_exp`;
                  `[]:(mlstring#cv)list`; `to_ce eqs [] e`; `s:hol_refs`]
@@ -752,7 +752,7 @@ let compute_eval_eq_exec = prove
   REWRITE_TAC[MAP; subst_empty; set_of_list] THEN ANTS_TAC THENL
    [ASM_REWRITE_TAC[SUBSET_REFL] THEN MATCH_MP_TAC code_rel_to_ce THEN
     ASM_REWRITE_TAC[set_of_list; SUBSET_REFL; GSYM ALL_MEM; FORALL_PAIR_THM] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     DISCH_THEN SUBST1_TAC] THEN
   MP_TAC (ISPEC `exec (build_funs eqs) [] ck (to_ce eqs [] e) (s:hol_refs)`
                 PAIR_SURJECTIVE) THEN

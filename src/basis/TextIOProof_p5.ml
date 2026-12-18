@@ -195,11 +195,11 @@ let splitlines_at_next = prove
     DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC (X_CHOOSE_THEN `c:char`
       (CONJUNCTS_THEN2 ASSUME_TAC (SUBST_ALL_TAC o SYM)))) THEN
     SUBGOAL_THEN `~(t:(char list)list = [])` ASSUME_TAC THENL
-     [ASM_MESON_TAC[FIELDS_NEQ_NIL]; ALL_TAC] THEN
+     [ASM_SMT_TAC[FIELDS_NEQ_NIL]; ALL_TAC] THEN
     ASM_REWRITE_TAC[LAST; BUTLAST] THEN
     COND_CASES_TAC THEN REWRITE_TAC[CONS_11] THEN
     DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN
-    ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[IS_PREFIX_APPEND1];
+    ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[IS_PREFIX_APPEND1];
     MP_TAC(ISPECL [`(=) (c0:char)`; `ls:char list`; `h:char list`;
                    `t:(char list)list`] FIELDS_full) THEN
     ASM_REWRITE_TAC[] THEN ANTS_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
@@ -229,13 +229,13 @@ let splitlines_at_eq_nil = prove
   ASM_CASES_TAC `t:(char list)list = []` THEN ASM_REWRITE_TAC[] THEN
   COND_CASES_TAC THEN REWRITE_TAC[NOT_CONS_NIL] THEN
   SUBGOAL_THEN `FIELDS ((=) c0) ls = [[]]` MP_TAC THENL
-   [ASM_REWRITE_TAC[CONS_11] THEN ASM_MESON_TAC[NULL_EQ]; ALL_TAC] THEN
+   [ASM_REWRITE_TAC[CONS_11] THEN ASM_SMT_TAC[NULL_EQ]; ALL_TAC] THEN
   POP_ASSUM_LIST(K ALL_TAC) THEN DISCH_TAC THEN
   MP_TAC(INST [`(=) (c0:char)`,`P:char->bool`] (SPEC `ls:char list` LENGTH_FIELDS)) THEN
   MP_TAC(INST [`(=) (c0:char)`,`P:char->bool`] (SPEC `ls:char list` CONCAT_FIELDS)) THEN
   ASM_REWRITE_TAC[FLAT; APPEND; LENGTH; ARITH_RULE `SUC 0 = n + 1 <=> n = 0`;
                   LENGTH_EQ_NIL] THEN
-  REWRITE_TAC[IMP_IMP] THEN DISCH_THEN(MP_TAC o MATCH_MP (MESON[]
+  REWRITE_TAC[IMP_IMP] THEN DISCH_THEN(MP_TAC o MATCH_MP (SMT[]
    `[] = FILTER (P:char->bool) l /\ FILTER (Q:char->bool) l = []
     ==> FILTER P l = [] /\ FILTER Q l = []`)) THEN
   REWRITE_TAC[FILTER_EQ_NIL] THEN
@@ -246,7 +246,7 @@ let _ = cake_add_simps [splitlines_at_eq_nil];;
 let lines_of_gen_nil = prove
  (`lines_of_gen c0 s = [] <=> s = implode ""`,
   SIMP[lines_of_gen_def; MAP_EQ_NIL; splitlines_at_eq_nil] THEN
-  MESON_TAC[explode_implode; implode_explode]);;
+  SMT_TAC[explode_implode; implode_explode]);;
 let _ = cake_add_simps [lines_of_gen_nil];;
 
 let splitlines_at_CONS_FST_SPLITP = prove
@@ -257,7 +257,7 @@ let splitlines_at_CONS_FST_SPLITP = prove
   ONCE_REWRITE_TAC[BAS6PAUX_FIELDS_EX] THEN
   ASM_CASES_TAC `EX ((=) (c0:char)) ls` THEN ASM_REWRITE_TAC[LAST; BUTLAST; FIELDS_NEQ_NIL] THEN
   COND_CASES_TAC THEN SIMP[CONS_11; NOT_CONS_NIL] THEN
-  ASM_MESON_TAC[takeUntil_not_exists]);;
+  ASM_SMT_TAC[takeUntil_not_exists]);;
 
 let splitlines_at_not_exists2 = prove
  (`!l. ~EX ((=) c0) l ==> splitlines_at c0 l = if l = [] then [] else [l]`,
@@ -318,7 +318,7 @@ let splitlines_at_takeUntil_exists2 = prove
   POP_ASSUM SUBST1_TAC THEN
   SUBGOAL_THEN `LENGTH (takeUntil ((=) (c0:char)) l) < LENGTH l`
     (fun th -> REWRITE_TAC[MATCH_MP BAS6PAUX_TL_DROP th]) THEN
-  ASM_MESON_TAC[LENGTH_takeUntil_exists]);;
+  ASM_SMT_TAC[LENGTH_takeUntil_exists]);;
 
 (* END TODO COPIED (HOL4 comment) *)
 
@@ -474,7 +474,7 @@ let peekChar_spec_lines = prove
   QEXISTS_TAC "x" THEN QEXISTS_TAC "rest" THEN xsimpl THEN RFS[ARITH_LIN_ss; lines_of_gen_def] THEN
   (* pop_assum mp_tac \\ match_mp_tac (METIS_PROVE [] ``x = y ==> f x z ==> f y z``) *)
   POP_ASSUM MP_TAC THEN
-  MATCH_MP_TAC (MESON[] `!(x:A) y (f:A->B->bool) z. x = y ==> f x z ==> f y z`) THEN
+  MATCH_MP_TAC (SMT[] `!(x:A) y (f:A->B->bool) z. x = y ==> f x z ==> f y z`) THEN
   (* Cases_on `~EXISTS ($= c0) rest` >- (drule splitlines_at_not_exists2 \\ fs [] \\ *)
   (* Cases_on `rest` \\ fs [])                                                        *)
   QCASES_ON "~EX ((=) c0) rest" THENL
@@ -694,7 +694,7 @@ let openIn_spec_lines = prove
   QCASES_ON "consistentFS fs" THENL
    [ALL_TAC;
     RFS[ARITH_LIN_ss; STDIO_def; IOFS_def; wfFS_def] THEN RW[ARITH_LIN_ss] THEN xpull THEN
-    RFS[ARITH_LIN_ss; consistentFS_def] THEN ASM_MESON_TAC[]] THEN
+    RFS[ARITH_LIN_ss; consistentFS_def] THEN ASM_SMT_TAC[]] THEN
   (* rw [INSTREAM_LINES_def,SEP_CLAUSES] \\ match_mp_tac (MP_CANON app_wgframe) \\     *)
   (* mp_tac (GEN_ALL openIn_spec_str) \\ rpt (disch_then drule) \\ fs [] \\             *)
   (* rpt (disch_then drule) \\ fs [all_lines_file_gen_def,file_content_def]            *)
@@ -875,14 +875,14 @@ let find_surplus = prove
   (* >- (xapp \\ simp [W8ARRAY_def] \\ xsimpl \\ metis_tac [])                       *)
   QBY "i < LENGTH (wl:byte list)" (GVS[ARITH_LIN_ss]) THEN
   xlet "POSTv retv. a ~~>> W8array wl STAR set_sep_cond (ml_WORD (EL i wl) retv)" THENL
-   [xapp THEN SIMP[ARITH_LIN_ss; cf_W8ARRAY_def] THEN xsimpl THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [xapp THEN SIMP[ARITH_LIN_ss; cf_W8ARRAY_def] THEN xsimpl THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   (* xlet_auto >- xsimpl \\ xlet_auto >- xsimpl *)
   REPLICATE_TAC 2 (xlet_auto THENL [xsimpl; ALL_TAC]) THEN
   (* `word8_to_char (EL i wl) = c <=> ORD c = w2n (EL i wl)` by (gvs [] \\           *)
   (* Cases_on `EL i wl` \\ gvs [] \\ Cases_on `c` \\ gvs []) \\ gvs []               *)
   QBY "CHR (val (EL i wl)) = c <=> ORD c = val (EL i (wl:byte list))"
    (MP_TAC (ISPEC `EL i (wl:byte list)` VAL_BOUND) THEN REWRITE_TAC[DIMINDEX_8] THEN
-    CONV_TAC NUM_REDUCE_CONV THEN MESON_TAC[ORD_CHR_RWT; CHR_ORD]) THEN
+    CONV_TAC NUM_REDUCE_CONV THEN SMT_TAC[ORD_CHR_RWT; CHR_ORD]) THEN
   GVS[ARITH_LIN_ss] THEN
   (* IF_CASES_TAC \\ gvs [] \\ xif \\ first_x_assum $ irule_at $ Pos hd \\ simp [] *)
   (* >- (xcon \\ gvs [std_preludeTheory.OPTION_TYPE_def] \\ xsimpl)                 *)
@@ -924,7 +924,7 @@ let ind_surplus_fun_eq_SOME = prove
   MATCH_MP_TAC find_surplus_fun_ind THEN RW[] THEN
   ONCE_REWRITE_TAC[find_surplus_fun_def] THEN
   QCASES_ON "i = j" THENL [GVS[ARITH_ss]; ALL_TAC] THEN
-  QBY "~(ORD c = val (EL i wl))" (ASM_MESON_TAC[LE_REFL; LE_LT]) THEN
+  QBY "~(ORD c = val (EL i wl))" (ASM_SMT_TAC[LE_REFL; LE_LT]) THEN
   RW[ARITH_ss] THEN FIRST_X_ASSUM MATCH_MP_TAC THEN RW[ARITH_ss] THEN
   ASM_MESON_TAC[ARITH_RULE `i + 1 <= i' ==> i <= i'`]);;
 
@@ -1028,7 +1028,7 @@ let inputUntil_1_found = prove
     GVS[ARITH_LIN_ss; LIST_EQ_REWRITE; ADD1; EL_TAKE; EVERY_EL] THEN
     REPEAT STRIP_TAC THENL
      [FIRST_X_ASSUM (QSPEC_THEN "d" MP_TAC) THEN GVS[ARITH_LIN_ss; EL_APPEND1] THEN
-      ASM_MESON_TAC[];
+      ASM_SMT_TAC[];
       ALL_TAC] THEN
     FIRST_X_ASSUM (QSPEC_THEN "LENGTH (bs1:byte list)" MP_TAC) THEN
     REWRITE_TAC[APPEND; GSYM APPEND_ASSOC] THEN RFS[ARITH_LIN_ss; EL_APPEND2] THEN
@@ -1255,14 +1255,14 @@ let gen_inputLine_lem1 = prove
     SUBGOAL_THEN `~EX ((=) c) (bs1:char list)` ASSUME_TAC THENL
      [UNDISCH_TAC `ALL (\v. ~(v = c)) (bs1:char list)` THEN
       REWRITE_TAC[GSYM NOT_EX] THEN MATCH_MP_TAC(TAUT `(b <=> a) ==> (~a ==> ~b)`) THEN
-      AP_THM_TAC THEN AP_TERM_TAC THEN REWRITE_TAC[FUN_EQ_THM] THEN MESON_TAC[];
+      AP_THM_TAC THEN AP_TERM_TAC THEN REWRITE_TAC[FUN_EQ_THM] THEN SMT_TAC[];
       ALL_TAC] THEN
     ASM_REWRITE_TAC[] THEN COND_CASES_TAC THEN
     REWRITE_TAC[GSYM implode_STRCAT; GSYM APPEND_ASSOC] THEN
     AP_TERM_TAC THEN MATCH_MP_TAC takeUnitlIncl_append THEN
     UNDISCH_TAC `ALL (\v. ~(v = c)) (bs1:char list)` THEN
     MATCH_MP_TAC(TAUT `(a <=> b) ==> a ==> b`) THEN AP_THM_TAC THEN AP_TERM_TAC THEN
-    REWRITE_TAC[FUN_EQ_THM] THEN MESON_TAC[];
+    REWRITE_TAC[FUN_EQ_THM] THEN SMT_TAC[];
     POP_ASSUM MP_TAC THEN SPEC_TAC(`bs1:char list`,`bs1:char list`) THEN
     LIST_INDUCT_TAC THEN SIMP[dropUntilIncl_def; dropUntil_def; APPEND; ALL] THEN
     FS[dropUntilIncl_def]]);;
@@ -1274,7 +1274,7 @@ let gen_inputLine_lem2 = prove
   (* HOL4: Cases_on bs1 using SNOC_CASES; here bs1 = APPEND f [x] *)
   STRIP_TAC THEN
   SUBGOAL_THEN `?f (x:char). bs1 = APPEND f [x]` STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[APPEND_BUTLAST_LAST]; ALL_TAC] THEN
+   [ASM_SMT_TAC[APPEND_BUTLAST_LAST]; ALL_TAC] THEN
   FIRST_X_ASSUM SUBST_ALL_TAC THEN
   RULE_ASSUM_TAC(REWRITE_RULE[BUTLAST_APPEND; LAST_APPEND; LAST; BUTLAST; NOT_CONS_NIL;
                               APPEND_NIL]) THEN
@@ -1556,7 +1556,7 @@ let dropUntilIncl_empty = prove
   SPEC_TAC(`ls:char list`,`ls:char list`) THEN LIST_INDUCT_TAC THEN
   REWRITE_TAC[ALL; dropUntilIncl_def; dropUntil_def; DROP_DEF] THEN
   STRIP_TAC THEN SUBGOAL_THEN `~(c0:char = h)` (fun th -> REWRITE_TAC[th]) THENL
-   [UNDISCH_TAC `~(h:char = c0)` THEN MESON_TAC[]; ALL_TAC] THEN
+   [UNDISCH_TAC `~(h:char = c0)` THEN SMT_TAC[]; ALL_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o REWRITE_RULE[dropUntilIncl_def] o check (is_imp o concl)) THEN
   ASM_REWRITE_TAC[]);;
 
@@ -1581,7 +1581,7 @@ let gen_inputLine_cons = prove
   REWRITE_TAC[gen_inputLine_def; EX; takeUntilIncl_def] THEN
   ASM_CASES_TAC `x:char = c` THEN ASM_REWRITE_TAC[chr_to_str_def] THEN
   SUBGOAL_THEN `~(c:char = x)` (fun th -> REWRITE_TAC[th]) THENL
-   [UNDISCH_TAC `~(x:char = c)` THEN MESON_TAC[]; ALL_TAC] THEN
+   [UNDISCH_TAC `~(x:char = c)` THEN SMT_TAC[]; ALL_TAC] THEN
   COND_CASES_TAC THEN REWRITE_TAC[APPEND; GSYM implode_STRCAT]);;
 
 (* inputLineWith_spec_STR (HOL4 lines 6849-6900); HOL4 [local] *)

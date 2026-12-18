@@ -128,7 +128,7 @@ let copying_gc_IN_FRANGE = prove
   CASES_ON `h:(A,B)heap_element` THEN
   REWRITE_TAC[heap_map_def; FRANGE_FUPDATE] THEN
   SIMP_TAC[DRESTRICT_heap_map; ARITH_RULE `n < n + l + 1`] THEN
-  SIMP_NOASM[IN_INSERT] THEN ASM_MESON_TAC[]);;
+  SIMP_NOASM[IN_INSERT] THEN ASM_SMT_TAC[]);;
 
 let heap_addresses_SNOC = prove
  (`!xs n (x:(A,B)heap_element).
@@ -174,7 +174,7 @@ let GC1AUX_BIJ_forward = prove
  (`!(ff:(num,num)fmap) k a s.
      BIJ (\x. FAPPLY ff x) (FDOM ff) s /\ ~(k IN FDOM ff) /\ ~(a IN s)
      ==> BIJ (\x. FAPPLY (ff |+ (k,a)) x) (k INSERT FDOM ff) (a INSERT s)`,
-  REWRITE_TAC[BIJ; INJ; SURJ; FAPPLY_FUPDATE_THM; IN_INSERT] THEN MESON_TAC[]);;
+  REWRITE_TAC[BIJ; INJ; SURJ; FAPPLY_FUPDATE_THM; IN_INSERT] THEN SMT_TAC[]);;
 
 (* the invariant after the data element at heap_length ha is copied to the *)
 (* end of h2 and a forward pointer to its new address a is left behind      *)
@@ -249,7 +249,7 @@ let copying_gc_gc_move_thm = prove
   SIMP[gc_forward_ptr_thm; heap_map1_def; FAPPLY_FUPDATE_THM;
        FDOM_FUPDATE; IN_INSERT; SUBMAP_FUPDATE_EQN; NOT_IN_heap_map;
        GC1AUX_gc_inv_forward] THEN
-  MESON_TAC[REWRITE_RULE[GSYM APPEND_ASSOC; APPEND] gc_shared_isSomeDataOrForward_lemma]);;
+  SMT_TAC[REWRITE_RULE[GSYM APPEND_ASSOC; APPEND] gc_shared_isSomeDataOrForward_lemma]);;
 
 let copying_gc_gc_move_list_thm = prove
  (`!xs h2 a n (heap:((A,B)heap_element)list) c h1 limit heap0 roots0.
@@ -269,8 +269,8 @@ let copying_gc_gc_move_list_thm = prove
   SIMP_NOASM[copying_gc_gc_move_list_def; ADDR_MAP_def; MEM; SUBMAP_REFL] THEN
   POP_ASSUM(fun ih -> REPEAT STRIP_TAC THEN
     MP_TAC(INST [`h:A heap_address`,`x:A heap_address`] (SPEC_ALL copying_gc_gc_move_thm)) THEN
-    ANTS_TAC THENL [ASM_MESON_TAC[]; STRIP_TAC] THEN
-    DRULE ih THEN ANTS_TAC THENL [ASM_MESON_TAC[]; STRIP_TAC]) THEN
+    ANTS_TAC THENL [ASM_SMT_TAC[]; STRIP_TAC] THEN
+    DRULE ih THEN ANTS_TAC THENL [ASM_SMT_TAC[]; STRIP_TAC]) THEN
   SIMP[] THEN IMP_RES_TAC SUBMAP_TRANS THEN CASES_ON `h:A heap_address` THEN
   FS[ADDR_MAP_def; ADDR_APPLY_def; heap_map1_def; SUBMAP_DEF] THEN
   REPEAT STRIP_TAC THEN RES_TAC THEN ASM_REWRITE_TAC[]);;
@@ -329,7 +329,7 @@ let copying_gc_gc_move_list_APPEND_lemma = prove
   MP_TAC(ISPEC `copying_gc_gc_move_list (ys:(A heap_address)list,
                   []:((A,B)heap_element)list,a,n,heap,c,limit)` GC1AUX_PAIR6) THEN
   REWRITE_TAC[LEFT_IMP_EXISTS_THM] THEN REPEAT GEN_TAC THEN DISCH_THEN SUBST1_TAC THEN
-  REWRITE_TAC[pair_CASE; PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[pair_CASE; PAIR_EQ] THEN SMT_TAC[]);;
 
 (* gc_move_loop_thm: the scanned element points to data or forward pointers *)
 (* that are reachable, and the invariant moves on past the scanned element  *)
@@ -350,8 +350,8 @@ let GC1AUX_gc_inv_scan_ok = prove
   RES_TAC THEN RFS[heap_lookup_PREFIX] THEN
   IMP_RES_TAC heap_lookup_MEM THEN RULE_ASSUM_TAC(REWRITE_RULE[heap_ok_def]) THEN
   REWRITE_TAC[reachable_addresses_def] THEN CONJ_TAC THENL
-   [MATCH_MP_TAC heap_similar_Data_IMP_DataOrForward THEN ASM_MESON_TAC[];
-    ASM_MESON_TAC[reachable_addresses_def; RTC_TRANS; RTC_INC; gc_edge_def]]);;
+   [MATCH_MP_TAC heap_similar_Data_IMP_DataOrForward THEN ASM_SMT_TAC[];
+    ASM_SMT_TAC[reachable_addresses_def; RTC_TRANS; RTC_INC; gc_edge_def]]);;
 
 let GC1AUX_gc_inv_shift = prove
  (`!h1 (ys:(A heap_address)list) l (d:B) r a n heap c limit heap0 roots0.
@@ -438,7 +438,7 @@ let copying_gc_full_gc_thm = prove
     copying_gc_gc_move_list_thm) THEN
   ASM_REWRITE_TAC[copying_gc_gc_inv_init] THEN ANTS_TAC THENL
    [RULE_ASSUM_TAC(REWRITE_RULE[roots_ok_def]) THEN
-    ASM_SIMP_TAC[isSomeDataOrForward_def; reachable_addresses_def] THEN MESON_TAC[RTC_REFL];
+    ASM_SIMP_TAC[isSomeDataOrForward_def; reachable_addresses_def] THEN SMT_TAC[RTC_REFL];
     STRIP_TAC] THEN
   DRULE copying_gc_gc_move_loop_thm THEN STRIP_TAC THEN SIMP[full_gc_def] THEN
   QEXISTS_TAC "heap3'" THEN RULE_ASSUM_TAC(REWRITE_RULE[heap_ok_def; SUBMAP_DEF]) THEN
@@ -463,7 +463,7 @@ let full_gc_LENGTH = prove
   REPEAT STRIP_TAC THEN
   MP_TAC(ISPECL [`roots:(A heap_address)list`; `heap:((A,B)heap_element)list`;
                  `limit:num`] copying_gc_full_gc_thm) THEN
-  ASM_REWRITE_TAC[copying_gc_gc_inv_def; APPEND_NIL] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[copying_gc_gc_inv_def; APPEND_NIL] THEN SMT_TAC[]);;
 
 (* the final state: the moved heap elements and their new addresses *)
 
@@ -526,7 +526,7 @@ let full_gc_ok = prove
                  (APPEND (heap2:((A,B)heap_element)list) ys))`
     ASSUME_TAC THENL
    [REPEAT STRIP_TAC THEN MATCH_MP_TAC isSome_heap_looukp_IMP_APPEND THEN RES_TAC THEN
-    ASM_REWRITE_TAC[isSomeDataElement_def] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[isSomeDataElement_def] THEN SMT_TAC[];
     ALL_TAC] THEN
   REWRITE_TAC[roots_ok_def; heap_ok_def; heap_length_APPEND; gc_shared_heap_length_heap_expand;
               FILTER_APPEND; MEM_APPEND; GC1AUX_NOT_MEM_heap_expand] THEN
@@ -573,26 +573,26 @@ let full_gc_related = prove
      [MATCH_MP_TAC RTC_INDUCT THEN SIMP_NOASM[gc_edge_def] THEN REPEAT STRIP_TAC THEN
       USE_THEN "final" DRULE THEN ASM_REWRITE_TAC[option_INJ; heap_element_11] THEN
       SIMP_NOASM[] THEN STRIP_TAC THEN RES_TAC THEN ASM_REWRITE_TAC[];
-      REWRITE_TAC[reachable_addresses_def] THEN ASM_MESON_TAC[]];
+      REWRITE_TAC[reachable_addresses_def] THEN ASM_SMT_TAC[]];
     (* the new addresses are those of heap2 *)
     X_GEN_TAC `x:num` THEN EQ_TAC THENL
      [STRIP_TAC THEN FIRST_X_ASSUM(SUBST1_TAC o SYM) THEN USE_THEN "final" DRULE THEN
-      REWRITE_TAC[isSomeDataElement_def] THEN MESON_TAC[];
+      REWRITE_TAC[isSomeDataElement_def] THEN SMT_TAC[];
       REWRITE_TAC[isSomeDataElement_def] THEN STRIP_TAC THEN
       IMP_RES_TAC GC1AUX_heap_lookup_IMP_heap_addresses THEN RES_TAC THEN ASM_EXISTS_SEARCH_TAC];
     GEN_REWRITE_TAC LAND_CONV [GSYM heap_length_heap_filter] THEN
     MATCH_MP_TAC heap_length_heap_filter_eq THEN
     QEXISTS_TAC "heap_map1 heap3" THEN
     ASM_REWRITE_TAC[FDOM_FINITE; FINITE_heap_addresses] THEN
-    REPEAT STRIP_TAC THEN USE_THEN "final" DRULE THEN MESON_TAC[];
+    REPEAT STRIP_TAC THEN USE_THEN "final" DRULE THEN SMT_TAC[];
     REWRITE_TAC[gc_related_def; GC1AUX_FAPPLY_heap_map; INJ; IN_ELIM_THM] THEN
     REPEAT CONJ_TAC THENL
      [REPEAT STRIP_TAC THEN MATCH_MP_TAC isSome_heap_looukp_IMP_APPEND THEN
-      USE_THEN "final" DRULE THEN REWRITE_TAC[isSomeDataElement_def] THEN MESON_TAC[];
+      USE_THEN "final" DRULE THEN REWRITE_TAC[isSomeDataElement_def] THEN SMT_TAC[];
       FIRST_ASSUM(MP_TAC o CONJUNCT1 o REWRITE_RULE[BIJ]) THEN REWRITE_TAC[INJ] THEN
-      MESON_TAC[];
+      SMT_TAC[];
       REPEAT STRIP_TAC THEN USE_THEN "final" DRULE THEN
-      REWRITE_TAC[isSomeDataElement_def] THEN MESON_TAC[];
+      REWRITE_TAC[isSomeDataElement_def] THEN SMT_TAC[];
       REPEAT GEN_TAC THEN STRIP_TAC THEN USE_THEN "final" DRULE THEN
       ASM_REWRITE_TAC[option_INJ; heap_element_11] THEN SIMP_NOASM[] THEN STRIP_TAC THEN
       ASM_SIMP_TAC[gc_shared_heap_lookup_EXTEND]]]);;
@@ -622,7 +622,7 @@ let copying_gc_gc_move_list_ok = prove
   LIST_INDUCT_TAC THEN SIMP_NOASM[copying_gc_gc_move_list_def] THEN
   POP_ASSUM(fun ih -> REPEAT GEN_TAC THEN REPEAT PAIRARG_TAC THEN RW[] THEN RFS[] THEN
     IMP_RES_TAC ih THEN RFS[] THEN IMP_RES_TAC copying_gc_gc_move_ok THEN
-    ASM_MESON_TAC[]));;
+    ASM_SMT_TAC[]));;
 
 let copying_gc_gc_move_loop_ok = prove
  (`!h1 h2 a n (heap:((A,B)heap_element)list) c limit h1' a' n' heap'.

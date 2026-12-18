@@ -29,11 +29,11 @@ let evaluate_invariant_oracle = prove
  (`!p (t:(A,B)pan_state) res st.
      pan_evaluate (p,t) = (res,st)
      ==> ffi_state_oracle (pan_state_ffi st) = ffi_state_oracle (pan_state_ffi t)`,
-  MESON_TAC[evaluate_invariants]);;
+  SMT_TAC[evaluate_invariants]);;
 
 let explode_eq_implode = prove
  (`!x y. explode x = y <=> x = implode y`,
-  MESON_TAC[explode_implode; implode_explode]);;
+  SMT_TAC[explode_implode; implode_explode]);;
 
 let PITRAUX_ltree_bind_Ret = prove
  (`!(fs:(ffiname->B->byte list->byte list->(B)oracle_result)#B)
@@ -47,8 +47,8 @@ let PITRAUX_ltree_bind_Ret = prove
          LAPPEND (trace_prefix fs X) (trace_prefix (FST fs,SND (comp_ffi fs X)) (k r))`,
   REPEAT STRIP_TAC THENL
    [ASM_REWRITE_TAC[ltree_bind; FUNPOW_Tau_bind; itree_bind_thm; o_THM];
-    MATCH_MP_TAC comp_ffi_bind THEN ASM_MESON_TAC[];
-    MATCH_MP_TAC trace_prefix_bind_append THEN ASM_MESON_TAC[]]);;
+    MATCH_MP_TAC comp_ffi_bind THEN ASM_SMT_TAC[];
+    MATCH_MP_TAC trace_prefix_bind_append THEN ASM_SMT_TAC[]]);;
 let PITRAUX_Tau_ITER = prove
  (`!n (x:(A,E,R)itree). Tau (ITER n Tau x) = ITER (SUC n) Tau x`,
   REWRITE_TAC[ITER]);;
@@ -132,7 +132,7 @@ let nondiv_evaluate' = prove
                        (mrec h_prog (h_prog (p,pan_itreeSem_bst s))))`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN MATCH_MP_TAC nondiv_evaluate THEN
   MAP_EVERY EXISTS_TAC [`n:num`; `k:num`] THEN
-  ASM_MESON_TAC[PAIR]);;
+  ASM_SMT_TAC[PAIR]);;
 
 let evaluate_imp_nondiv = prove
  (`!p (s:(A,B)pan_state) res t.
@@ -140,7 +140,7 @@ let evaluate_imp_nondiv = prove
      ==> ?n. ltree (ffi_state_oracle (pan_state_ffi s),ffi_state_ffi_state (pan_state_ffi s))
                    (mrec h_prog (h_prog (p,pan_itreeSem_bst s))) =
              ITER n Tau (itree_Ret (INR (res,pan_itreeSem_bst t)))`,
-  MESON_TAC[PITRAUX_evaluate_ltree]);;
+  SMT_TAC[PITRAUX_evaluate_ltree]);;
 
 (* the remaining goals of an induction on n: the induction hypothesis      *)
 (* !m. m <= b ==> .. at the count k of the assumption ltree _ _ = ITER k   *)
@@ -156,7 +156,7 @@ let PITRAUX_IH_AT_TAC (pat:term) : tactic = fun (asl,w as g) ->
   (FIRST_X_ASSUM(fun ih -> let c = concl ih in
      if is_forall c && type_of(fst(dest_forall c)) = `:num`
      then MP_TAC(SPEC k ih) else failwith "PITRAUX_IH_AT_TAC") THEN
-   ANTS_TAC THENL [ARITH_TAC; ASM_MESON_TAC[]]) g;;
+   ANTS_TAC THENL [ARITH_TAC; ASM_SMT_TAC[]]) g;;
 
 (* HOL4 proves nondiv_not_timeout by induction on n and on the program;    *)
 (* here by induction on n with the rules of nondiv_INR (pan_itreeProps)    *)
@@ -194,7 +194,7 @@ let PITRAUX_evaluate_any_clock = prove
                  `r:((A)pan_result)option`;
                  `pan_state_clock_fupd (combin_K 0) (t:(A,B)pan_state)`; `k:num`]
                 pan_evaluate_add_clock_eq) THEN
-  ASM_REWRITE_TAC[] THEN SIMP[] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[] THEN SIMP[] THEN SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* From a terminating oracle run back to a run of evaluate.                  *)
@@ -205,7 +205,7 @@ let PITRAUX_evaluate_any_clock = prove
 let PITRAUX_nondiv_not_INL = prove
  (`!(fs:(ffiname->B->byte list->byte list->(B)oracle_result)#B) p (s:(A)bstate) n x.
      ~(ltree fs (mrec h_prog (h_prog (p,s))) = ITER n Tau (itree_Ret (INL x)))`,
-  MESON_TAC[nondiv_INR; distinctness "sum"]);;
+  SMT_TAC[nondiv_INR; distinctness "sum"]);;
 
 let PITRAUX_IMP_RULES () =
   PITRAUX_nondiv_not_INL :: kvar_defs2 :: empty_locals_defs :: explode_eq_implode ::
@@ -274,7 +274,7 @@ let PITRAUX_LEAF_IMP_TAC : tactic =
     FIRST_ASSUM(fun eq -> if is_eq(concl eq) && (try fst(dest_const(fst(strip_comb(lhs(concl eq))))) =
                                "pan_evaluate" with Failure _ -> false)
                           then MP_TAC(MATCH_MP evaluate_invariant_oracle eq) else failwith "")) THEN
-  SIMP[] THEN REPEAT STRIP_TAC THEN TRY(QEXISTS_TAC "t0") THEN ASM_MESON_TAC[];;
+  SIMP[] THEN REPEAT STRIP_TAC THEN TRY(QEXISTS_TAC "t0") THEN ASM_SMT_TAC[];;
 
 (* the itree assumption ltree _ (mrec h_prog (h_prog (C,pan_itreeSem_bst s))) = _ back *)
 (* into the goal (for PITRAUX_LEAF_IMP_TAC after splits)                  *)
@@ -488,7 +488,7 @@ let nondiv_imp_evaluate = prove
            (mrec h_prog (h_prog (p,pan_itreeSem_bst s))) = ITER n Tau (itree_Ret (INR (res,t)))
      ==> ?k t'. pan_evaluate (p,pan_state_clock_fupd (combin_K k) s) = (res,t') /\
                 pan_itreeSem_bst t' = t /\ ~(res = SOME pan_TimeOut)`,
-  MESON_TAC[PITRAUX_ltree_imp_evaluate]);;
+  SMT_TAC[PITRAUX_ltree_imp_evaluate]);;
 
 let nondiv_imp_evaluate' = prove
  (`!(fs:(ffiname->B->byte list->byte list->(B)oracle_result)#B) (s:(A,B)pan_state)
@@ -499,7 +499,7 @@ let nondiv_imp_evaluate' = prove
      ==> ?k t'. pan_evaluate (p,pan_state_clock_fupd (combin_K k) s) = (res,t') /\
                 pan_itreeSem_bst t' = t /\ ~(res = SOME pan_TimeOut)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN MATCH_MP_TAC nondiv_imp_evaluate THEN
-  QEXISTS_TAC "n" THEN ASM_MESON_TAC[PAIR]);;
+  QEXISTS_TAC "n" THEN ASM_SMT_TAC[PAIR]);;
 
 let div_imp_timeout = prove
  (`!(fs:(ffiname->B->byte list->byte list->(B)oracle_result)#B) (s:(A,B)pan_state) p.
@@ -512,15 +512,15 @@ let div_imp_timeout = prove
                PAIR_SURJECTIVE) THEN
   DISCH_THEN(X_CHOOSE_THEN `r:((A)pan_result)option` (X_CHOOSE_TAC `t:(A,B)pan_state`)) THEN
   ASM_REWRITE_TAC[PAIR_EQ] THEN ASM_CASES_TAC `r = SOME (pan_TimeOut:(A)pan_result)` THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `fs = (ffi_state_oracle (pan_state_ffi (s:(A,B)pan_state)),
                       ffi_state_ffi_state (pan_state_ffi s))` SUBST_ALL_TAC THENL
-   [ASM_MESON_TAC[PAIR]; ALL_TAC] THEN
+   [ASM_SMT_TAC[PAIR]; ALL_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o GEN_REWRITE_RULE I [pan_itreeSem_div_def]) THEN
   MP_TAC(MATCH_MP evaluate_imp_nondiv (CONJ
     (ASSUME `pan_evaluate (p,pan_state_clock_fupd (combin_K k) (s:(A,B)pan_state)) = r,t`)
     (ASSUME `~(r = SOME (pan_TimeOut:(A)pan_result))`))) THEN
-  SIMP[] THEN MESON_TAC[]);;
+  SIMP[] THEN SMT_TAC[]);;
 
 let evaluate_nondiv_trace_eq = prove
  (`!p (s:(A,B)pan_state) r t.
@@ -530,7 +530,7 @@ let evaluate_nondiv_trace_eq = prove
            (trace_prefix (ffi_state_oracle (pan_state_ffi s),
                           ffi_state_ffi_state (pan_state_ffi s))
               (mrec h_prog (h_prog (p,pan_itreeSem_bst s))))`,
-  MESON_TAC[PITRAUX_evaluate_ltree]);;
+  SMT_TAC[PITRAUX_evaluate_ltree]);;
 
 let nondiv_timeout_add_clock = prove
  (`!(fs:(ffiname->B->byte list->byte list->(B)oracle_result)#B) (s:(A,B)pan_state)
@@ -555,13 +555,13 @@ let nondiv_timeout_add_clock = prove
   DISCH_THEN(X_CHOOSE_THEN `k:num` (X_CHOOSE_THEN `t':(A,B)pan_state` STRIP_ASSUME_TAC)) THEN
   ASM_CASES_TAC `pan_state_clock (s:(A,B)pan_state) < k` THENL
    [FIRST_X_ASSUM(X_CHOOSE_THEN `d:num` SUBST_ALL_TAC o
-      MATCH_MP (MESON[LE_EXISTS; LT_IMP_LE] `!c k. c < k ==> ?d. k = c + d`)) THEN
+      MATCH_MP (SMT[LE_EXISTS; LT_IMP_LE] `!c k. c < k ==> ?d. k = c + d`)) THEN
     MAP_EVERY QEXISTS_TAC ["d"; "q"; "t'"] THEN ASM_REWRITE_TAC[] THEN
     MP_TAC(ISPECL [`p:(A)panLang_prog`; `s:(A,B)pan_state`; `d:num`]
                   pan_evaluate_add_clock_io_events_mono) THEN
     ASM_REWRITE_TAC[IS_PREFIX_APPEND];
     FIRST_X_ASSUM(X_CHOOSE_THEN `d:num` MP_TAC o
-      MATCH_MP (MESON[LE_EXISTS; NOT_LT] `!c k. ~(c < k) ==> ?d. c = k + d`)) THEN
+      MATCH_MP (SMT[LE_EXISTS; NOT_LT] `!c k. ~(c < k) ==> ?d. c = k + d`)) THEN
     DISCH_TAC THEN
     MP_TAC(ISPECL [`p:(A)panLang_prog`; `pan_state_clock_fupd (combin_K k) (s:(A,B)pan_state)`;
                    `q:((A)pan_result)option`; `t':(A,B)pan_state`; `d:num`]
@@ -593,8 +593,8 @@ let PITRAUX_trace_bind_LPREFIX = prove
          (ffi_outcome+byte list)+((A)pan_result)option#(A)bstate)itree`;
      `r:(ffi_outcome+byte list)+((A)pan_result)option#(A)bstate`]
      trace_prefix_bind_append) THEN
-  ANTS_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
-  DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[LPREFIX_APPEND] THEN MESON_TAC[]);;
+  ANTS_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
+  DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[LPREFIX_APPEND] THEN SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Runs that time out: their I/O is a prefix of the trace.                   *)
@@ -602,11 +602,11 @@ let PITRAUX_trace_bind_LPREFIX = prove
 
 let PITRAUX_LPREFIX_SELF = prove
  (`!(l:A list) x. LPREFIX (llist_fromList l) (LAPPEND (llist_fromList l) x)`,
-  REWRITE_TAC[LPREFIX_APPEND] THEN MESON_TAC[]);;
+  REWRITE_TAC[LPREFIX_APPEND] THEN SMT_TAC[]);;
 
 let PITRAUX_LPREFIX_LAPPEND_MONO = prove
  (`!l (l1:A llist) l2. LPREFIX l1 l2 ==> LPREFIX (LAPPEND l l1) (LAPPEND l l2)`,
-  REWRITE_TAC[LPREFIX_APPEND] THEN MESON_TAC[LAPPEND_ASSOC]);;
+  REWRITE_TAC[LPREFIX_APPEND] THEN SMT_TAC[LAPPEND_ASSOC]);;
 
 (* the facts of PITRAUX_evaluate_ltree for every run pan_evaluate (q,x) = *)
 (* (r,y) of the assumptions that does not time out                       *)
@@ -697,7 +697,7 @@ let timeout_div_LPREFIX = prove
               (trace_prefix (ffi_state_oracle (pan_state_ffi s),
                              ffi_state_ffi_state (pan_state_ffi s))
                  (mrec h_prog (h_prog (p,pan_itreeSem_bst s)))))`,
-  MESON_TAC[PITRAUX_evaluate_LPREFIX]);;
+  SMT_TAC[PITRAUX_evaluate_LPREFIX]);;
 
 (* a monotone function on num that is bounded is eventually constant *)
 
@@ -708,7 +708,7 @@ let PITRAUX_MONO_BOUNDED_CONST = prove
   REPEAT STRIP_TAC THEN
   MP_TAC(fst(EQ_IMP_RULE(SPEC `\x:num. ?k:num. x = (f:num->num) k` num_MAX))) THEN
   REWRITE_TAC[] THEN ANTS_TAC THENL
-   [CONJ_TAC THENL [MESON_TAC[]; ALL_TAC] THEN EXISTS_TAC `n:num` THEN
+   [CONJ_TAC THENL [SMT_TAC[]; ALL_TAC] THEN EXISTS_TAC `n:num` THEN
     REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[];
     ALL_TAC] THEN
   DISCH_THEN(X_CHOOSE_THEN `m:num` (CONJUNCTS_THEN2
@@ -716,7 +716,7 @@ let PITRAUX_MONO_BOUNDED_CONST = prove
   EXISTS_TAC `k0:num` THEN X_GEN_TAC `k:num` THEN DISCH_TAC THEN
   REWRITE_TAC[GSYM LE_ANTISYM] THEN CONJ_TAC THENL
    [FIRST_X_ASSUM(MP_TAC o SPEC `(f:num->num) k`) THEN ASM_REWRITE_TAC[] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     FIRST_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[]]);;
 
 let not_less_opt_lemma = prove
@@ -915,7 +915,7 @@ let PITRAUX_mrec_FUNPOW_Ret_evaluate = prove
                 (!fe. ~(res = SOME (pan_FinalFFI fe)))`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN
   SUBGOAL_THEN `!fe. ~(res = SOME (pan_FinalFFI fe:(A)pan_result))` ASSUME_TAC THENL
-   [ASM_MESON_TAC[PITRAUX_mrec_Ret_not_FinalFFI]; ALL_TAC] THEN
+   [ASM_SMT_TAC[PITRAUX_mrec_Ret_not_FinalFFI]; ALL_TAC] THEN
   MP_TAC(ISPECL [`n:num`; `p:(A)panLang_prog`; `pan_itreeSem_ext (s:(A)bstate) 0 (ARB:(B)ffi_state)`;
                  `res:((A)pan_result)option`; `t:(A)bstate`] PITRAUX_ltree_imp_evaluate) THEN
   ASM_REWRITE_TAC[bst_ext_id; PITRAUX_ltree_FUNPOW_Ret] THEN
@@ -944,14 +944,14 @@ let mrec_Ret_evaluate = prove
   REPEAT GEN_TAC THEN DISCH_TAC THEN
   MP_TAC(ISPECL [`0`; `p:(A)panLang_prog`; `s:(A)bstate`; `res:((A)pan_result)option`;
                  `t:(A)bstate`] PITRAUX_mrec_FUNPOW_Ret_evaluate) THEN
-  ASM_REWRITE_TAC[ITER] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[ITER] THEN SMT_TAC[]);;
 
 (* HOL4: move to HOL - llistTheory *)
 
 let LFINITE_LAPPEND_EQ_NIL = prove
  (`!(ll:A llist) l1. LFINITE ll ==> (LAPPEND ll l1 = ll <=> l1 = LNIL)`,
   REPEAT STRIP_TAC THEN EQ_TAC THENL
-   [ASM_MESON_TAC[LFINITE_LAPPEND_IMP_NIL]; SIMP_TAC[LAPPEND_NIL_2ND]]);;
+   [ASM_SMT_TAC[LFINITE_LAPPEND_IMP_NIL]; SIMP_TAC[LAPPEND_NIL_2ND]]);;
 
 let mrec_FUNPOW_Ret_evaluate = prove
  (`!n p (s:(A)bstate) res t.
@@ -1041,7 +1041,7 @@ let PITRAUX_itree_cases3 = prove
   GEN_TAC THEN
   MP_TAC(ISPECL [`t:(A,E,R)itree`; `itree_Ret:R->(A,E,R)itree`; `t:(A,E,R)itree`]
                 itree_bind_cases) THEN
-  REWRITE_TAC[itree_bind_right_identity] THEN MESON_TAC[]);;
+  REWRITE_TAC[itree_bind_right_identity] THEN SMT_TAC[]);;
 
 (* the instance at the outcome x of the assumption !outcome. .. about     *)
 (* k (INL (INL outcome)), x from the term k (INL (INL x)) of the ltree     *)
@@ -1158,7 +1158,7 @@ let PITRAUX_ttrace_LPREFIX = prove
   QCASES_ON "t" THEN TRY(RENAME1 "Vis e0 g0" THEN PAIR_CASES_ON `e0:ev`) THEN
   SIMP[llist_fromList_def; LPREFIX_LNIL] THEN
   REPEAT(CASE_TAC THEN SIMP[llist_fromList_def; LPREFIX_LNIL]) THEN
-  REWRITE_TAC[LPREFIX_LCONS] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[LPREFIX_LCONS] THEN ASM_SMT_TAC[]);;
 
 (* one step of the oracle run at a Vis: the next oracle state fs1, the   *)
 (* answer x1 and the I/O l1 of the step                                   *)
@@ -1473,7 +1473,7 @@ let PITRAUX_ttrace_bind_ret = prove
   FIRST_X_ASSUM(X_CHOOSE_TAC `x:(ffi_outcome+byte list)+((A)pan_result)option#(A)bstate` o
     SPEC `r:(ffi_outcome+byte list)+((A)pan_result)option#(A)bstate`) THEN
   ASM_REWRITE_TAC[REWRITE_RULE[ITER] (ISPEC `0` PITRAUX_ttrace_FUNPOW_Ret); APPEND_NIL] THEN
-  FIRST_X_ASSUM(MP_TAC o MATCH_MP PITRAUX_ttrace_Ret) THEN ASM_MESON_TAC[]);;
+  FIRST_X_ASSUM(MP_TAC o MATCH_MP PITRAUX_ttrace_Ret) THEN ASM_SMT_TAC[]);;
 
 let PITRAUX_EXISTS_PAIR_SND = prove
  (`!(E:A#B) (Q:B->bool). (?r t. E = (r,t) /\ Q t) <=> Q (SND E)`,
@@ -1487,7 +1487,7 @@ let PITRAUX_io_mono_SND2 = prove
      ffi_state_io_events (pan_state_ffi y) = ffi_state_io_events (pan_state_ffi x)
      ==> ffi_state_io_events (pan_state_ffi y) <<=
          ffi_state_io_events (pan_state_ffi (SND (pan_evaluate (q,x))))`,
-  MESON_TAC[PSEMAUX_io_events_mono_SND]);;
+  SMT_TAC[PSEMAUX_io_events_mono_SND]);;
 
 (* the case split of PITRAUX_ttrace_bind for the n-step I/O of a bind in *)
 (* the goal                                                               *)
@@ -1797,7 +1797,7 @@ let mrec_Vis_no_trace_lemma = prove
   SUBGOAL_THEN `(fs:(ffiname->B->byte list->byte list->(B)oracle_result)#B) =
                 (ffi_state_oracle (pan_state_ffi (s:(A,B)pan_state)),
                  ffi_state_ffi_state (pan_state_ffi s))` SUBST_ALL_TAC THENL
-   [ASM_MESON_TAC[PAIR]; ALL_TAC] THEN
+   [ASM_SMT_TAC[PAIR]; ALL_TAC] THEN
   MP_TAC(ISPECL [`p:(A)panLang_prog`; `s:(A,B)pan_state`] PITRAUX_no_io_ttrace_nil) THEN
   ASM_REWRITE_TAC[] THEN DISCH_THEN(MP_TAC o SPEC `n + 1`) THEN
   PAIR_CASES_ON `a:ev` THEN REWRITE_TAC[FST; SND; PITRAUX_ttrace_FUNPOW_Tau; ONE;
@@ -1877,7 +1877,7 @@ let mrec_Vis_nondiv_lemma = prove
   ASM_REWRITE_TAC[nondiv_eq_Ret; ltree_FUNPOW_Tau] THEN
   PAIR_CASES_ON `a:ev` THEN REWRITE_TAC[FST; SND; ltree_simps] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN SIMP[] THEN PITRAUX_FAIL_INST_GOAL_TAC THEN
-  ASM_REWRITE_TAC[PITRAUX_ltree_FUNPOW_Ret; PITRAUX_Tau_ITER; ITER_ADD] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[PITRAUX_ltree_FUNPOW_Ret; PITRAUX_Tau_ITER; ITER_ADD] THEN SMT_TAC[]);;
 
 (* HOL4 proves div_no_trace_LNIL with mrec_Vis_nondiv_lemma; here the     *)
 (* n-step I/O is empty for every n (PITRAUX_no_io_ttrace_nil)             *)
@@ -1896,7 +1896,7 @@ let div_no_trace_LNIL = prove
   SUBGOAL_THEN `(fs:(ffiname->B->byte list->byte list->(B)oracle_result)#B) =
                 (ffi_state_oracle (pan_state_ffi (s:(A,B)pan_state)),
                  ffi_state_ffi_state (pan_state_ffi s))` SUBST_ALL_TAC THENL
-   [ASM_MESON_TAC[PAIR]; ALL_TAC] THEN
+   [ASM_SMT_TAC[PAIR]; ALL_TAC] THEN
   MATCH_MP_TAC PITRAUX_ttrace_nil THEN MATCH_MP_TAC PITRAUX_no_io_ttrace_nil THEN
   ASM_REWRITE_TAC[]);;
 
@@ -2045,7 +2045,7 @@ let itree_behaviour_def = cake_def
 
 let PITRAUX_some_none = prove
  (`!P:A->bool. (!x. ~P x) ==> (some) P = NONE`,
-  REWRITE_TAC[some_DEF] THEN MESON_TAC[]);;
+  REWRITE_TAC[some_DEF] THEN SMT_TAC[]);;
 
 (* the forward simulation for a run with any clock *)
 
@@ -2072,7 +2072,7 @@ let PITRAUX_LPREFIX_LNTH = prove
   REWRITE_TAC[LPREFIX_NTH] THEN REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `LNTH i (llist_fromList (l:A list)) = SOME (EL i l)` ASSUME_TAC THENL
    [ASM_SIMP_TAC[LNTH_fromList]; ALL_TAC] THEN
-  ASM_MESON_TAC[option_INJ]);;
+  ASM_SMT_TAC[option_INJ]);;
 
 (* a run that always times out: the least upper bound of its I/O is the  *)
 (* I/O before followed by the trace (the last part of HOL4's proof of    *)
@@ -2235,18 +2235,18 @@ let evaluate_to_itree = prove
      [REPEAT(FIRST_X_ASSUM(MP_TAC o check (fun th -> is_eq (concl th) &&
         (try fst(dest_const(fst(strip_comb(lhs(concl th))))) = "ltree" with Failure _ -> false)))) THEN
       DISCH_THEN SUBST1_TAC THEN
-      REWRITE_TAC[FUNPOW_Tau_Ret_eq_simp; injectivity "sum"; PAIR_EQ] THEN MESON_TAC[];
+      REWRITE_TAC[FUNPOW_Tau_Ret_eq_simp; injectivity "sum"; PAIR_EQ] THEN SMT_TAC[];
       ONCE_REWRITE_TAC[GSYM fromList_11] THEN ASM_REWRITE_TAC[]];
     ALL_TAC] THEN
   PITRAUX_SOME_SUBGOAL_TAC `SOME (r:((A)pan_result)option)`
     (fun t -> type_of t = `:(((A)pan_result)option)option`) THENL
    [MATCH_MP_TAC BASICAUX_some_unique THEN BETA_TAC THEN CONJ_TAC THENL
-     [ASM_MESON_TAC[];
+     [ASM_SMT_TAC[];
       REPEAT STRIP_TAC THEN
       UNDISCH_TAC `ltree (ffi_state_oracle (pan_state_ffi (s:(A,B)pan_state)),ffi_state_ffi_state (pan_state_ffi s))
                     (mrec h_prog (h_prog (prog,pan_itreeSem_bst s))) =
                   ITER n Tau (itree_Ret (INR (r,pan_itreeSem_bst (t:(A,B)pan_state))))` THEN
-      ASM_REWRITE_TAC[FUNPOW_Tau_Ret_eq_simp; injectivity "sum"; PAIR_EQ] THEN MESON_TAC[]];
+      ASM_REWRITE_TAC[FUNPOW_Tau_Ret_eq_simp; injectivity "sum"; PAIR_EQ] THEN SMT_TAC[]];
     ALL_TAC] THEN
   FIRST_ASSUM(MP_TAC o MATCH_MP PITRAUX_toList_LAPPEND o check (fun th ->
     try fst(dest_const(fst(strip_comb(rhs(concl th))))) = "LAPPEND" with Failure _ -> false)) THEN

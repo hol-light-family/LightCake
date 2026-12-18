@@ -43,7 +43,7 @@ let FINITE_rangevars = prove
 
 let IN_FRANGE_rangevars = prove
  (`!t (s:(B,A term_term)fmap). t IN FRANGE s ==> term_vars t SUBSET rangevars s`,
-  REWRITE_TAC[rangevars_def; SUBSET; IN_UNIONS; IN_IMAGE] THEN MESON_TAC[]);;
+  REWRITE_TAC[rangevars_def; SUBSET; IN_UNIONS; IN_IMAGE] THEN SMT_TAC[]);;
 
 let rangevars_FUPDATE = prove
  (`!(s:(B,A term_term)fmap) v t.
@@ -51,7 +51,7 @@ let rangevars_FUPDATE = prove
   REPEAT STRIP_TAC THEN REWRITE_TAC[rangevars_def; EXTENSION; IN_UNIONS;
     IN_IMAGE; IN_UNION; IN_FRANGE; FDOM_FUPDATE; IN_INSERT;
     FAPPLY_FUPDATE_THM] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let substvars_def = new_definition
   `substvars (s:(num,A term_term)fmap) = FDOM s UNION rangevars s`;;
@@ -88,7 +88,7 @@ let wfs_SUBMAP = prove
   REWRITE_TAC[option_CASE] THEN
   SUBGOAL_THEN `FLOOKUP (sx:(num,A term_term)fmap) v = SOME a`
     (fun th -> REWRITE_TAC[th; option_CASE]) THEN
-  ASM_MESON_TAC[FLOOKUP_SUBMAP]);;
+  ASM_SMT_TAC[FLOOKUP_SUBMAP]);;
 
 let wfs_no_cycles = prove
  (`!s:(num,A term_term)fmap. wfs s <=> !v. ~TC (subst_vR s) v v`,
@@ -99,12 +99,12 @@ let wfs_no_cycles = prove
   DISCH_TAC THEN REWRITE_TAC[WF_DCHAIN; NOT_EXISTS_THM] THEN
   X_GEN_TAC `f:num->num` THEN DISCH_TAC THEN
   SUBGOAL_THEN `!n. (f:num->num) n IN FDOM (s:(num,A term_term)fmap)`
-    ASSUME_TAC THENL [ASM_MESON_TAC[LUNIFAUX_vR_FDOM]; ALL_TAC] THEN
+    ASSUME_TAC THENL [ASM_SMT_TAC[LUNIFAUX_vR_FDOM]; ALL_TAC] THEN
   SUBGOAL_THEN
     `!m n. m < n ==> TC (subst_vR (s:(num,A term_term)fmap)) ((f:num->num) n) (f m)`
     ASSUME_TAC THENL
    [GEN_TAC THEN INDUCT_TAC THEN REWRITE_TAC[LT] THEN STRIP_TAC THENL
-     [ASM_MESON_TAC[TC_INC]; ASM_MESON_TAC[TC_TRANS_R]];
+     [ASM_SMT_TAC[TC_INC]; ASM_SMT_TAC[TC_TRANS_R]];
     ALL_TAC] THEN
   SUBGOAL_THEN `~(!x y. (f:num->num) x = f y ==> x = y)` MP_TAC THENL
    [DISCH_THEN(MP_TAC o SPEC `(:num)` o MATCH_MP INFINITE_IMAGE_INJ) THEN
@@ -112,12 +112,12 @@ let wfs_no_cycles = prove
     MATCH_MP_TAC FINITE_SUBSET THEN
     EXISTS_TAC `FDOM (s:(num,A term_term)fmap)` THEN
     REWRITE_TAC[FDOM_FINITE; SUBSET; FORALL_IN_IMAGE; IN_UNIV] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     DISCH_THEN(MP_TAC o REWRITE_RULE[NOT_FORALL_THM; NOT_IMP]) THEN
     DISCH_THEN(X_CHOOSE_THEN `m:num` (X_CHOOSE_THEN `n:num` STRIP_ASSUME_TAC)) THEN
     DISJ_CASES_TAC(SPECL [`m:num`; `n:num`] LT_CASES) THENL
-     [ASM_MESON_TAC[]; ALL_TAC] THEN
-    POP_ASSUM DISJ_CASES_TAC THEN ASM_MESON_TAC[]]);;
+     [ASM_SMT_TAC[]; ALL_TAC] THEN
+    POP_ASSUM DISJ_CASES_TAC THEN ASM_SMT_TAC[]]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Applying a substitution directly.                                         *)
@@ -145,8 +145,8 @@ let subst_APPLY_id = prove
   ASM_REWRITE_TAC[subst_APPLY_def; term_vars_def; IN_SING; NOT_IN_EMPTY;
                   IN_UNION; term_term_11] THENL
    [REWRITE_TAC[FLOOKUP_DEF] THEN COND_CASES_TAC THEN
-    ASM_REWRITE_TAC[option_CASE] THEN ASM_MESON_TAC[];
-    MESON_TAC[]]);;
+    ASM_REWRITE_TAC[option_CASE] THEN ASM_SMT_TAC[];
+    SMT_TAC[]]);;
 
 let idempotent_def = new_definition
   `idempotent (s:(num,A term_term)fmap) <=>
@@ -161,7 +161,7 @@ let wfs_noids = prove
 
 let LUNIFAUX_EXISTS_EQ_R = prove
  (`!(P:B->bool) a. (?x. P x /\ x = a) <=> P a`,
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let IN_vars_APPLY = prove
  (`!(s:(num,A term_term)fmap) t v.
@@ -171,8 +171,8 @@ let IN_vars_APPLY = prove
   ASM_REWRITE_TAC[subst_APPLY_def; term_vars_def; IN_SING; NOT_IN_EMPTY;
                   IN_UNION; LUNIFAUX_EXISTS_EQ_R] THENL
    [REWRITE_TAC[subst_vR_def; FLOOKUP_DEF] THEN COND_CASES_TAC THEN
-    ASM_REWRITE_TAC[option_CASE; term_vars_def; IN_SING] THEN ASM_MESON_TAC[];
-    MESON_TAC[]]);;
+    ASM_REWRITE_TAC[option_CASE; term_vars_def; IN_SING] THEN ASM_SMT_TAC[];
+    SMT_TAC[]]);;
 
 let LUNIFAUX_vR_ALT = prove
  (`!(s:(B,A term_term)fmap) y x.
@@ -184,7 +184,7 @@ let LUNIFAUX_IN_rangevars = prove
  (`!(s:(B,A term_term)fmap) v.
      v IN rangevars s <=> ?x. x IN FDOM s /\ v IN term_vars (FAPPLY s x)`,
   REWRITE_TAC[rangevars_def; IN_UNIONS; IN_IMAGE; IN_FRANGE] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let idempotent_rangevars = prove
  (`!s:(num,A term_term)fmap.
@@ -203,7 +203,7 @@ let idempotent_rangevars = prove
     DISCH_TAC THEN REWRITE_TAC[idempotent_def; noids_def] THEN CONJ_TAC THENL
      [GEN_TAC THEN REWRITE_TAC[subst_APPLY_id; IN_vars_APPLY;
                                LUNIFAUX_vR_ALT] THEN
-      ASM_MESON_TAC[];
+      ASM_SMT_TAC[];
       GEN_TAC THEN REWRITE_TAC[FLOOKUP_DEF] THEN COND_CASES_TAC THEN
       ASM_REWRITE_TAC[option_DISTINCT; option_INJ] THEN
       DISCH_TAC THEN FIRST_X_ASSUM(MP_TAC o check (is_neg o concl)) THEN
@@ -214,14 +214,14 @@ let wfs_FAPPLY_var = prove
  (`!s:(num,A term_term)fmap.
      wfs s ==> !v. v IN FDOM s ==> ~(FAPPLY s v = term_Var v)`,
   GEN_TAC THEN DISCH_THEN(MP_TAC o MATCH_MP wfs_noids) THEN
-  REWRITE_TAC[noids_def; FLOOKUP_DEF] THEN MESON_TAC[]);;
+  REWRITE_TAC[noids_def; FLOOKUP_DEF] THEN SMT_TAC[]);;
 
 let TC_vR_vars_FRANGE = prove
  (`!(s:(num,A term_term)fmap) u v.
      TC (subst_vR s) u v ==> v IN FDOM s ==> u IN UNIONS (IMAGE term_vars (FRANGE s))`,
   REWRITE_TAC[GSYM rangevars_def; LUNIFAUX_IN_rangevars] THEN
   REPEAT GEN_TAC THEN ONCE_REWRITE_TAC[TC_CASES_R] THEN
-  REWRITE_TAC[LUNIFAUX_vR_ALT] THEN MESON_TAC[]);;
+  REWRITE_TAC[LUNIFAUX_vR_ALT] THEN SMT_TAC[]);;
 
 let wfs_idempotent = prove
  (`!s:(num,A term_term)fmap. idempotent s /\ noids s ==> wfs s`,
@@ -231,7 +231,7 @@ let wfs_idempotent = prove
   REWRITE_TAC[GSYM rangevars_def] THEN
   SUBGOAL_THEN `(v:num) IN FDOM (s:(num,A term_term)fmap)` ASSUME_TAC THENL
    [FIRST_X_ASSUM(MP_TAC o ONCE_REWRITE_RULE[TC_CASES_L]) THEN
-    MESON_TAC[LUNIFAUX_vR_FDOM];
+    SMT_TAC[LUNIFAUX_vR_FDOM];
     ASM_REWRITE_TAC[] THEN ASM SET_TAC[]]);;
 
 let _ = cake_add_simps

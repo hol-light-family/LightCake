@@ -119,7 +119,7 @@ let canonicalRegs_correct = prove
   REWRITE_TAC[data_inv_def; sem_inv_def; canonicalRegs_def; lookup_any_def] THEN
   REPEAT STRIP_TAC THEN
   CASES_ON `lookup r (knowledge_to_canonical data)` THEN CAKE_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 let _ = cake_add_simps [canonicalRegs_correct];;
 
 let canonicalRegs'_correct = prove
@@ -191,7 +191,7 @@ let insert_eq = prove
 
 let WPROOF1AUX_CSE_lookup_insert_sym = prove
  (`!k1 k2 (v:A) t. lookup k1 (insert k2 v t) = if k2 = k1 then SOME v else lookup k1 t`,
-  REWRITE_TAC[lookup_insert] THEN MESON_TAC[]);;
+  REWRITE_TAC[lookup_insert] THEN SMT_TAC[]);;
 
 (* the cases of an arith instruction a with can_mem_arith a, split by the   *)
 (* reg_imm argument; the evaluation of wl_Inst unfolded                    *)
@@ -289,7 +289,7 @@ let wf_data_untracked = prove
   STRIP_TAC THEN REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
   RES_TAC THEN REPEAT CONJ_TAC THEN TRY(FIRST_ASSUM ACCEPT_TAC) THEN
   DISCH_TAC THEN RVEQ_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[option_DISTINCT]) THEN
-  TRY(FIRST_ASSUM CONTR_TAC) THEN ASM_MESON_TAC[option_DISTINCT]);;
+  TRY(FIRST_ASSUM CONTR_TAC) THEN ASM_SMT_TAC[option_DISTINCT]);;
 
 (* reduce an equivalence between two conjunctions of quantified implications *)
 (* with the same antecedents to the equivalences of their conclusions        *)
@@ -327,7 +327,7 @@ let data_inv_set_var = prove
 
 let WPROOF1AUX_CSE_lookup_delete_sym = prove
  (`!k1 k2 (t:A spt). lookup k1 (delete k2 t) = if k2 = k1 then NONE else lookup k1 t`,
-  REWRITE_TAC[lookup_delete] THEN MESON_TAC[]);;
+  REWRITE_TAC[lookup_delete] THEN SMT_TAC[]);;
 
 let evaluate_arith_unset_var = prove
  (`!a r w (s:(A,C,FFI)wl_state).
@@ -386,7 +386,7 @@ let antisym_listCmp = prove
   LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[listCmp_def] THEN SIMP[] THEN
   ASM_CASES_TAC `h:num = h'` THENL [ASM_REWRITE_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `~(h':num = h)` (fun th -> REWRITE_TAC[th]) THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN
   ASM_CASES_TAC `h > h'` THEN ASM_REWRITE_TAC[] THENL
    [SUBGOAL_THEN `~(h' > h)` ASSUME_TAC THENL [ASM_ARITH_TAC; ASM_REWRITE_TAC[] THEN SIMP[]];
@@ -404,7 +404,7 @@ let transit_listCmp = prove
 let TotOrd_listCmp = prove
  (`TotOrd listCmp`,
   REWRITE_TAC[TotOrd; listCmpEq_correct; antisym_listCmp] THEN
-  MESON_TAC[transit_listCmp]);;
+  SMT_TAC[transit_listCmp]);;
 let _ = cake_add_simps [TotOrd_listCmp];;
 
 let good_cmp_listCmp = prove
@@ -513,7 +513,7 @@ let WPROOF1AUX_CSE_arith_agree_iff = prove
       wl_evaluate (wl_Inst (asm_Arith a), s1) =
         (NONE, wl_set_var (firstRegOfArith a) w s1))`,
   REPEAT STRIP_TAC THEN EQ_TAC THEN DISCH_TAC THEN MATCH_MP_TAC evaluate_arith_agree THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let WPROOF1AUX_CSE_load_agree_iff = prove
  (`!op r a ofs w (s1:(A,C,FFI)wl_state) (s2:(A,C,FFI)wl_state).
@@ -523,7 +523,7 @@ let WPROOF1AUX_CSE_load_agree_iff = prove
      (wl_evaluate (wl_Inst (Mem op r (Addr a ofs)), s2) = (NONE, wl_set_var r w s2) <=>
       wl_evaluate (wl_Inst (Mem op r (Addr a ofs)), s1) = (NONE, wl_set_var r w s1))`,
   REPEAT STRIP_TAC THEN EQ_TAC THEN DISCH_TAC THEN MATCH_MP_TAC evaluate_load_agree THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let data_inv_state_agree = prove
  (`!data (s1:(A,C,FFI)wl_state) (s2:(A,C,FFI)wl_state).
@@ -555,7 +555,7 @@ let bm_inter_eq_acc_thm = prove
                       else FLOOKUP (to_fmap listCmp acc) ks`,
   GEN_TAC THEN MATCH_MP_TAC balanced_map_INDUCT THEN CONJ_TAC THENL
    [REWRITE_TAC[bm_inter_eq_acc_def; to_fmap_def; FLOOKUP_EMPTY] THEN CAKE_REWRITE_TAC[] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     ALL_TAC] THEN
   MAP_EVERY X_GEN_TAC [`n:num`; `k:num list`; `v:V`; `l:(num list,V)balanced_map`;
                        `r:(num list,V)balanced_map`] THEN
@@ -575,7 +575,7 @@ let bm_inter_eq_acc_thm = prove
     MP_TAC(ISPECL [`acc:(num list,V)balanced_map`; `listCmp`; `k:num list`; `v:V`]
                   insert_thm) THEN
     ASM_REWRITE_TAC[good_cmp_listCmp] THEN STRIP_TAC THEN
-    ASM_REWRITE_TAC[FLOOKUP_UPDATE] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[FLOOKUP_UPDATE] THEN SMT_TAC[];
     ALL_TAC] THEN
   REMOVE_THEN "ihr" (MP_TAC o SPEC `acc1:(num list,V)balanced_map`) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
@@ -594,7 +594,7 @@ let bm_inter_eq_acc_thm = prove
     ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN
   SUBGOAL_THEN `~(key_set listCmp k = ks)` (fun th -> REWRITE_TAC[th]) THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   CASES_ON `FLOOKUP (to_fmap listCmp (l:(num list,V)balanced_map)) ks` THEN
   CAKE_REWRITE_TAC[] THEN
   SUBGOAL_THEN `FLOOKUP (to_fmap listCmp (r:(num list,V)balanced_map)) ks = NONE`
@@ -602,7 +602,7 @@ let bm_inter_eq_acc_thm = prove
   UNDISCH_TAC `FLOOKUP (to_fmap listCmp (l:(num list,V)balanced_map)) ks = SOME a` THEN
   UNDISCH_TAC `DISJOINT (FDOM (to_fmap listCmp (l:(num list,V)balanced_map)))
                         (FDOM (to_fmap listCmp (r:(num list,V)balanced_map)))` THEN
-  REWRITE_TAC[FLOOKUP_DEF; IN_DISJOINT] THEN MESON_TAC[option_DISTINCT]);;
+  REWRITE_TAC[FLOOKUP_DEF; IN_DISJOINT] THEN SMT_TAC[option_DISTINCT]);;
 
 let invariant_bm_inter_eq = prove
  (`!m1 m2:(num list,V)balanced_map.
@@ -628,7 +628,7 @@ let lookup_bm_inter_eq = prove
   CASES_ON `FLOOKUP (to_fmap listCmp (m1:(num list,V)balanced_map)) (key_set listCmp k)` THEN
   CAKE_REWRITE_TAC[] THEN REWRITE_TAC[option_DISTINCT; option_INJ] THEN
   COND_CASES_TAC THEN ASM_REWRITE_TAC[option_DISTINCT; option_INJ] THEN
-  ASM_MESON_TAC[option_INJ]);;
+  ASM_SMT_TAC[option_INJ]);;
 
 let ALL_DISTINCT_MAP_FST_FILTER = prove
  (`!l:(A#B)list P. ALL_DISTINCT (MAP FST l) ==> ALL_DISTINCT (MAP FST (FILTER P l))`,
@@ -636,7 +636,7 @@ let ALL_DISTINCT_MAP_FST_FILTER = prove
   GEN_TAC THEN STRIP_TAC THEN COND_CASES_TAC THEN ASM_SIMP_TAC[MAP; ALL_DISTINCT] THEN
   REWRITE_TAC[MEM_MAP; MEM_FILTER] THEN
   UNDISCH_TAC `~MEM (FST (h:A#B)) (MAP FST (t:(A#B)list))` THEN REWRITE_TAC[MEM_MAP] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let WPROOF1AUX_CSE_lookup_inter_eq_SOME = prove
  (`!m1 m2:A spt k v.
@@ -644,7 +644,7 @@ let WPROOF1AUX_CSE_lookup_inter_eq_SOME = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[lookup_inter_eq] THEN
   CASES_ON `lookup k (m1:A spt)` THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[option_DISTINCT; option_INJ] THEN COND_CASES_TAC THEN
-  ASM_REWRITE_TAC[option_DISTINCT; option_INJ] THEN ASM_MESON_TAC[option_INJ]);;
+  ASM_REWRITE_TAC[option_DISTINCT; option_INJ] THEN ASM_SMT_TAC[option_INJ]);;
 
 let WPROOF1AUX_CSE_merge_gets = prove
  (`!gm1 gm2 (x:store_name) (v:num).
@@ -660,7 +660,7 @@ let WPROOF1AUX_CSE_in_names_set_inter = prove
  (`!a:(A)asm_arith tc1 tc2.
      in_names_set a tc1 /\ in_names_set a tc2 ==> in_names_set a (inter_eq tc1 tc2)`,
   REWRITE_TAC[in_names_set_def; GSYM ALL_MEM; WPROOF1AUX_CSE_lookup_inter_eq_SOME] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* the facts of merge_data d1 d2 are those of both d1 and d2 *)
 
@@ -674,7 +674,7 @@ let WPROOF1AUX_CSE_MERGE_TAC : tactic =
     balanced_map_invariant listCmp (knowledge_loads_mem d1) /\
     balanced_map_invariant listCmp (knowledge_loads_mem d2) /\
     ALL_DISTINCT (MAP FST (knowledge_gets_mem d1))` STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[wf_data_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[wf_data_def]; ALL_TAC] THEN
   ASM_SIMP_TAC[lookup_bm_inter_eq; invariant_bm_inter_eq; ALL_DISTINCT_MAP_FST_FILTER] THEN
   REPEAT(FIRST_X_ASSUM(STRIP_ASSUME_TAC o REWRITE_RULE[wf_data_def; sem_inv_def] o
          check (fun th -> let h = fst(strip_comb(concl th)) in
@@ -684,7 +684,7 @@ let WPROOF1AUX_CSE_MERGE_TAC : tactic =
         CONJ (ASSUME `ALL_DISTINCT (MAP FST (knowledge_gets_mem d1))`))) THEN
   RES_TAC THEN ASM_REWRITE_TAC[] THEN
   TRY(MATCH_MP_TAC WPROOF1AUX_CSE_in_names_set_inter THEN ASM_REWRITE_TAC[] THEN NO_TAC) THEN
-  MESON_TAC[];;
+  SMT_TAC[];;
 
 let data_inv_merge_l = prove
  (`!d1 d2 (s:(A,C,FFI)wl_state).
@@ -708,7 +708,7 @@ let lookup_insert_listCmp = prove
   MP_TAC(ISPECL [`m:(num list,V)balanced_map`; `listCmp`; `i:num list`; `v:V`] insert_thm) THEN
   ASM_REWRITE_TAC[good_cmp_listCmp] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   ASM_SIMP_TAC[lookup_thm; good_cmp_listCmp; FLOOKUP_UPDATE; key_set_eq; listCmpEq_correct] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let register_read_simps = prove
  (`knowledge_instrs_mem (register_read data r) = knowledge_instrs_mem data /\
@@ -743,7 +743,7 @@ let lookup_register_reads = prove
      then SOME x else lookup x (knowledge_to_canonical data)`,
   LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[register_reads_def; MEM] THEN
   REWRITE_TAC[lookup_register_read] THEN REPEAT GEN_TAC THEN
-  REPEAT COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[option_DISTINCT]);;
+  REPEAT COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[option_DISTINCT]);;
 
 let WPROOF1AUX_CSE_UNFOLD_ASMS_TAC : tactic =
   REPEAT(FIRST_X_ASSUM(STRIP_ASSUME_TAC o
@@ -755,7 +755,7 @@ let WPROOF1AUX_CSE_UNFOLD_ASMS_TAC : tactic =
 let WPROOF1AUX_CSE_lookup_insert_fresh = prove
  (`!x y k v (t:A spt). lookup x t = NONE /\ lookup k t = SOME v ==>
                        lookup k (insert x y t) = SOME v`,
-  REWRITE_TAC[lookup_insert] THEN MESON_TAC[option_DISTINCT]);;
+  REWRITE_TAC[lookup_insert] THEN SMT_TAC[option_DISTINCT]);;
 
 let WPROOF1AUX_CSE_ALOOKUP_FILTER_NEQ = prove
  (`!(l:(A#B)list) x y.
@@ -765,7 +765,7 @@ let WPROOF1AUX_CSE_ALOOKUP_FILTER_NEQ = prove
   MAP_EVERY X_GEN_TAC [`a:A`; `b:B`] THEN REPEAT GEN_TAC THEN
   CONV_TAC(ONCE_DEPTH_CONV GEN_BETA_CONV) THEN
   COND_CASES_TAC THEN ASM_REWRITE_TAC[ALOOKUP_THM] THEN
-  REPEAT COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  REPEAT COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 let WPROOF1AUX_CSE_KEY_EQ_CONV : conv = fun tm ->
   let is_key t =
@@ -791,7 +791,7 @@ let WPROOF1AUX_CSE_KEY_RULE th =
 (* MESON with the assumptions that are not universally quantified *)
 
 let WPROOF1AUX_CSE_ATOM_MESON_TAC : tactic = fun (asl,w as g) ->
-  MESON_TAC (filter (fun th -> not (is_forall (concl th))) (map snd asl)) g;;
+  SMT_TAC (filter (fun th -> not (is_forall (concl th))) (map snd asl)) g;;
 
 let WPROOF1AUX_CSE_FRESH_TAC : tactic =
   TRY(FIRST_ASSUM ACCEPT_TAC) THEN
@@ -911,7 +911,7 @@ let data_inv_set_store = prove
   ASM_SIMP_TAC[WPROOF1AUX_CSE_och_set_store] THEN
   SIMP[wl_get_var_def; wl_set_store_def; FLOOKUP_UPDATE] THEN
   COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
-  FIRST_X_ASSUM SUBST_ALL_TAC THEN ASM_MESON_TAC[option_DISTINCT]);;
+  FIRST_X_ASSUM SUBST_ALL_TAC THEN ASM_SMT_TAC[option_DISTINCT]);;
 
 let data_inv_reinsert_canonical = prove
  (`!data (s:(A,C,FFI)wl_state) v.
@@ -1184,7 +1184,7 @@ let WPROOF1AUX_CSE_get_var_latest = prove
      wl_get_var (lookup_any a (knowledge_to_latest data) a) s = SOME w`,
   REPEAT GEN_TAC THEN REWRITE_TAC[data_inv_def; sem_inv_def; lookup_any_def] THEN
   STRIP_TAC THEN CASES_ON `lookup a (knowledge_to_latest data)` THEN
-  CAKE_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  CAKE_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 let WPROOF1AUX_CSE_add_to_latest_eq = prove
  (`!data i r.
@@ -1224,7 +1224,7 @@ let WPROOF1AUX_CSE_wf_facts = prove
  (`!data (s:(A,C,FFI)wl_state) i a.
      data_inv data s /\ balanced_map_lookup listCmp i (knowledge_instrs_mem data) = SOME a ==>
      lookup a (knowledge_to_canonical data) = SOME a /\ ODD a`,
-  REWRITE_TAC[data_inv_def; wf_data_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[data_inv_def; wf_data_def] THEN SMT_TAC[]);;
 
 let add_to_data_aux_correct = prove
  (`!data (s:(A,C,FFI)wl_state) r i p w data' p'.
@@ -1265,9 +1265,9 @@ let add_to_data_aux_correct = prove
   FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP WPROOF1AUX_CSE_wf_facts o
               CONJ (ASSUME `data_inv data (s:(A,C,FFI)wl_state)`)) THEN
   SUBGOAL_THEN `~(a:num = r)` ASSUME_TAC THENL
-   [DISCH_THEN SUBST_ALL_TAC THEN ASM_MESON_TAC[option_DISTINCT]; ALL_TAC] THEN
+   [DISCH_THEN SUBST_ALL_TAC THEN ASM_SMT_TAC[option_DISTINCT]; ALL_TAC] THEN
   SUBGOAL_THEN `a IN domain (knowledge_to_canonical data)` ASSUME_TAC THENL
-   [ASM_REWRITE_TAC[domain_lookup] THEN MESON_TAC[]; ALL_TAC] THEN
+   [ASM_REWRITE_TAC[domain_lookup] THEN SMT_TAC[]; ALL_TAC] THEN
   ONCE_REWRITE_TAC[GSYM WPROOF1AUX_CSE_reorder_eq] THEN
   MATCH_MP_TAC data_inv_insert_to_latest THEN
   SIMP[domain_insert; IN_INSERT; wl_get_var_set_var] THEN
@@ -1280,7 +1280,7 @@ let WPROOF1AUX_CSE_tc_facts = prove
  (`!data (s:(A,C,FFI)wl_state) x y.
      data_inv data s /\ lookup x (knowledge_to_canonical data) = SOME y ==>
      lookup y (knowledge_to_canonical data) = SOME y /\ ODD x /\ ODD y`,
-  REWRITE_TAC[data_inv_def; wf_data_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[data_inv_def; wf_data_def] THEN SMT_TAC[]);;
 
 let canonicalRegs_self_or_fresh = prove
  (`!data (s:(A,C,FFI)wl_state) x.
@@ -1378,13 +1378,13 @@ let add_to_data_const_correct = prove
     FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP WPROOF1AUX_CSE_wf_facts o
                 CONJ (ASSUME `data_inv data (s:(A,C,FFI)wl_state)`)) THEN
     SUBGOAL_THEN `~(a:num = r)` ASSUME_TAC THENL
-     [DISCH_THEN SUBST_ALL_TAC THEN ASM_MESON_TAC[option_DISTINCT]; ALL_TAC] THEN
+     [DISCH_THEN SUBST_ALL_TAC THEN ASM_SMT_TAC[option_DISTINCT]; ALL_TAC] THEN
     SUBGOAL_THEN `lookup a (wl_state_locals (s:(A,C,FFI)wl_state)) = SOME (wl_Word (w:A word))`
       ASSUME_TAC THENL
      [UNDISCH_TAC `data_inv data (s:(A,C,FFI)wl_state)` THEN
-      REWRITE_TAC[data_inv_def; sem_inv_def] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+      REWRITE_TAC[data_inv_def; sem_inv_def] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
     SUBGOAL_THEN `a IN domain (knowledge_to_canonical data)` ASSUME_TAC THENL
-     [ASM_REWRITE_TAC[domain_lookup] THEN MESON_TAC[]; ALL_TAC] THEN
+     [ASM_REWRITE_TAC[domain_lookup] THEN SMT_TAC[]; ALL_TAC] THEN
     ONCE_REWRITE_TAC[GSYM WPROOF1AUX_CSE_reorder_eq] THEN
     MATCH_MP_TAC data_inv_insert_to_latest THEN
     SIMP[domain_insert; IN_INSERT; wl_get_var_set_var; wl_get_var_def] THEN
@@ -1404,7 +1404,7 @@ let add_to_data_LocValue_correct = prove
   ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THENL
    [ASM_REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_LocValue"];
     UNDISCH_TAC `data_inv data (s:(A,C,FFI)wl_state)` THEN
-    REWRITE_TAC[data_inv_def; sem_inv_def; wl_get_var_def] THEN MESON_TAC[];
+    REWRITE_TAC[data_inv_def; sem_inv_def; wl_get_var_def] THEN SMT_TAC[];
     DISCH_TAC THEN MATCH_MP_TAC data_inv_insert_instrs_LocValue THEN
     REPEAT CONJ_TAC THENL [ALL_TAC; SIMP[lookup_insert]; SIMP[lookup_insert; wl_set_var_def]] THEN
     MATCH_MP_TAC data_inv_insert_to_canonical THEN
@@ -1437,8 +1437,8 @@ let WPROOF1AUX_CSE_canon_src = prove
     FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP WPROOF1AUX_CSE_tc_facts o
                 CONJ (ASSUME `data_inv data (s:(A,C,FFI)wl_state)`)) THEN
     SUBGOAL_THEN `~(a:num = r1)` ASSUME_TAC THENL
-     [DISCH_THEN SUBST_ALL_TAC THEN ASM_MESON_TAC[option_DISTINCT]; ALL_TAC] THEN
-    ASM_REWRITE_TAC[lookup_register_read] THEN ASM_MESON_TAC[]]);;
+     [DISCH_THEN SUBST_ALL_TAC THEN ASM_SMT_TAC[option_DISTINCT]; ALL_TAC] THEN
+    ASM_REWRITE_TAC[lookup_register_read] THEN ASM_SMT_TAC[]]);;
 
 let add_to_data_OpCurrHeap_correct = prove
  (`!data (s:(A,C,FFI)wl_state) b r1 r2 r2' w data' p'.
@@ -1512,7 +1512,7 @@ let WPROOF1AUX_CSE_arith_reads_sof = prove
   TRY(STRUCT_CASES_TAC (ISPEC `a3:(A)reg_imm` (cases "reg_imm"))) THEN
   REWRITE_TAC[canonicalImmReg'_def; can_mem_arith_def; arithReads_def; ALL] THEN
   STRIP_TAC THEN
-  ASM_MESON_TAC[canonicalRegs_self_or_fresh; canonicalRegs'_self_or_fresh]);;
+  ASM_SMT_TAC[canonicalRegs_self_or_fresh; canonicalRegs'_self_or_fresh]);;
 
 let WPROOF1AUX_CSE_CA (tm:term) =
   vsubst [`canonicalArith data (a:(A)asm_arith)`, `a':(A)asm_arith`] tm;;
@@ -1551,7 +1551,7 @@ let add_to_data_Arith_correct = prove
     MP_TAC(ISPEC `canonicalArith data (a:(A)asm_arith)` can_mem_arith_ODD_reads) THEN
     ASM_REWRITE_TAC[] THEN
     REWRITE_TAC[GSYM ALL_MEM; lookup_register_reads; GSYM NOT_EVEN] THEN
-    MESON_TAC[]; ALL_TAC] THEN
+    SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN (WPROOF1AUX_CSE_CA
    `lookup (firstRegOfArith (a:(A)asm_arith))
       (knowledge_to_canonical (register_reads data (arithReads (a':(A)asm_arith)))) = NONE`)
@@ -1590,7 +1590,7 @@ let add_to_data_Arith_correct = prove
         (arithReads a')`) THEN
       UNDISCH_TAC (WPROOF1AUX_CSE_CA
         `~MEM (firstRegOfArith (a:(A)asm_arith)) (arithReads (a':(A)asm_arith))`) THEN
-      SIMP[in_names_set_def; GSYM ALL_MEM; lookup_insert] THEN MESON_TAC[];
+      SIMP[in_names_set_def; GSYM ALL_MEM; lookup_insert] THEN SMT_TAC[];
       SIMP[wl_get_var_set_var];
       MP_TAC(SPECL [`canonicalArith data (a:(A)asm_arith)`; `firstRegOfArith (a:(A)asm_arith)`;
                     `w:(A)word_loc`; `w:(A)word_loc`; `s:(A,C,FFI)wl_state`]
@@ -1642,7 +1642,7 @@ let WPROOF1AUX_CSE_wf_facts2 = prove
  (`!data (s:(A,C,FFI)wl_state) i a.
      data_inv data s /\ balanced_map_lookup listCmp i (knowledge_loads_mem data) = SOME a ==>
      lookup a (knowledge_to_canonical data) = SOME a /\ ODD a`,
-  REWRITE_TAC[data_inv_def; wf_data_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[data_inv_def; wf_data_def] THEN SMT_TAC[]);;
 
 let add_to_load_aux_correct = prove
  (`!data (s:(A,C,FFI)wl_state) r i p w data' p'.
@@ -1683,9 +1683,9 @@ let add_to_load_aux_correct = prove
   FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP WPROOF1AUX_CSE_wf_facts2 o
               CONJ (ASSUME `data_inv data (s:(A,C,FFI)wl_state)`)) THEN
   SUBGOAL_THEN `~(a:num = r)` ASSUME_TAC THENL
-   [DISCH_THEN SUBST_ALL_TAC THEN ASM_MESON_TAC[option_DISTINCT]; ALL_TAC] THEN
+   [DISCH_THEN SUBST_ALL_TAC THEN ASM_SMT_TAC[option_DISTINCT]; ALL_TAC] THEN
   SUBGOAL_THEN `a IN domain (knowledge_to_canonical data)` ASSUME_TAC THENL
-   [ASM_REWRITE_TAC[domain_lookup] THEN MESON_TAC[]; ALL_TAC] THEN
+   [ASM_REWRITE_TAC[domain_lookup] THEN SMT_TAC[]; ALL_TAC] THEN
   ONCE_REWRITE_TAC[GSYM WPROOF1AUX_CSE_reorder_eq] THEN
   MATCH_MP_TAC data_inv_insert_to_latest THEN
   SIMP[domain_insert; IN_INSERT; wl_get_var_set_var] THEN
@@ -1788,7 +1788,7 @@ let WPROOF1AUX_CSE_get_vars_CONS = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[wl_get_vars_def] THEN
   CASES_ON `wl_get_var v (s:(A,C,FFI)wl_state)` THEN CAKE_REWRITE_TAC[option_DISTINCT; option_INJ] THEN
   CASES_ON `wl_get_vars vs (s:(A,C,FFI)wl_state)` THEN CAKE_REWRITE_TAC[option_DISTINCT; option_INJ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let WPROOF1AUX_CSE_lookup_alist_insert_notin = prove
  (`!xs (ys:A list) (m:A spt) r.
@@ -1812,7 +1812,7 @@ let get_set_vars_not_in = prove
 
 let MEM_FST_reduc = prove
  (`!moves r (p_2:B). MEM (r,p_2) moves ==> MEM (r:A) (MAP FST moves)`,
-  REWRITE_TAC[MEM_MAP] THEN MESON_TAC[FST]);;
+  REWRITE_TAC[MEM_MAP] THEN SMT_TAC[FST]);;
 
 let get_set_vars_in = prove
  (`!moves r p_2 x (s:(A,C,FFI)wl_state).
@@ -1827,9 +1827,9 @@ let get_set_vars_in = prove
   REWRITE_TAC[MAP; ALL_DISTINCT; WPROOF1AUX_CSE_get_vars_CONS; PAIR_EQ] THEN
   REPEAT STRIP_TAC THEN FIRST_X_ASSUM SUBST_ALL_TAC THEN
   REWRITE_TAC[wl_get_var_def; wl_set_vars_def; alist_insert_def] THEN SIMP[lookup_insert] THENL
-  [ASM_MESON_TAC[wl_get_var_def]; ALL_TAC] THEN
+  [ASM_SMT_TAC[wl_get_var_def]; ALL_TAC] THEN
   SUBGOAL_THEN `~(r:num = q)` (fun th -> REWRITE_TAC[th]) THENL
-  [ASM_MESON_TAC[MEM_FST_reduc]; ALL_TAC] THEN
+  [ASM_SMT_TAC[MEM_FST_reduc]; ALL_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`r:num`; `p_2:num`; `ys:((A)word_loc)list`; `s:(A,C,FFI)wl_state`]) THEN
   ASM_REWRITE_TAC[wl_get_var_def; wl_set_vars_def] THEN SIMP[]);;
 
@@ -1886,14 +1886,14 @@ let data_inv_insert_pair = prove
                  (knowledge_to_latest_fupd (combin_K (insert y x tl)) data)) s`,
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `~(y:num = x)` ASSUME_TAC THENL
-  [DISCH_THEN SUBST_ALL_TAC THEN ASM_MESON_TAC[option_DISTINCT]; ALL_TAC] THEN
+  [DISCH_THEN SUBST_ALL_TAC THEN ASM_SMT_TAC[option_DISTINCT]; ALL_TAC] THEN
   MP_TAC(ISPECL [`knowledge_to_canonical_fupd (combin_K (insert x y tc))
                     (knowledge_to_latest_fupd (combin_K tl) data)`;
                  `s:(A,C,FFI)wl_state`; `y:num`; `x:num`] data_inv_insert_to_latest) THEN
   SIMP_NOASM[] THEN DISCH_THEN MATCH_MP_TAC THEN
   ASM_REWRITE_TAC[domain_lookup; lookup_insert] THEN CONJ_TAC THENL
   [MATCH_MP_TAC data_inv_insert_canonical_pair THEN ASM_REWRITE_TAC[lookup_insert];
-   MESON_TAC[]]);;
+   SMT_TAC[]]);;
 
 let data_inv_move_pairs = prove
  (`!ps data (s:(A,C,FFI)wl_state).
@@ -1920,7 +1920,7 @@ let data_inv_move_pairs = prove
   SUBGOAL_THEN `ALOOKUP (t:(num#num)list) x = NONE /\ ALOOKUP t y = NONE`
     STRIP_ASSUME_TAC THENL
   [ASM_REWRITE_TAC[ALOOKUP_NONE; MEM_MAP; EXISTS_PAIR_THM] THEN
-   ASM_MESON_TAC[option_DISTINCT]; ALL_TAC] THEN
+   ASM_SMT_TAC[option_DISTINCT]; ALL_TAC] THEN
   SUBGOAL_THEN `ODD y` ASSUME_TAC THENL
   [MP_TAC(ASSUME `data_inv data (s:(A,C,FFI)wl_state)`) THEN
    REWRITE_TAC[data_inv_def; wf_data_def] THEN
@@ -1961,7 +1961,7 @@ let canonicalMoveRegs_lemma = prove
   SUBGOAL_THEN `MEM (b:num) (MAP SND (rs:(num#num)list))` ASSUME_TAC THENL
   [REWRITE_TAC[MEM_MAP] THEN EXISTS_TAC `(a:num,b:num)` THEN ASM_REWRITE_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `MEM (a:num) (MAP FST (rs:(num#num)list))` ASSUME_TAC THENL
-  [ASM_MESON_TAC[MEM_FST_reduc]; ALL_TAC] THEN
+  [ASM_SMT_TAC[MEM_FST_reduc]; ALL_TAC] THEN
   SUBGOAL_THEN `!r v. lookup r (knowledge_to_canonical data) = SOME v ==>
                       lookup v (knowledge_to_canonical data) = SOME v` ASSUME_TAC THENL
   [MP_TAC(ASSUME `data_inv data (s:(A,C,FFI)wl_state)`) THEN
@@ -1977,7 +1977,7 @@ let canonicalMoveRegs_lemma = prove
   ASM_SIMP_TAC[] THEN CONJ_TAC THENL [ASM_REWRITE_TAC[GSYM NOT_EVEN]; ALL_TAC] THEN
   SUBGOAL_THEN `~MEM (canonicalRegs (register_reads data (MAP SND rs)) b)
                      (MAP FST (rs:(num#num)list))` ASSUME_TAC THENL
-  [DISCH_TAC THEN RES_TAC THEN ASM_MESON_TAC[option_DISTINCT]; ALL_TAC] THEN
+  [DISCH_TAC THEN RES_TAC THEN ASM_SMT_TAC[option_DISTINCT]; ALL_TAC] THEN
   ASM_SIMP_TAC[get_set_vars_not_in; canonicalRegs_correct] THEN
   MP_TAC(ISPECL [`rs:(num#num)list`; `a:num`; `b:num`; `vs:((A)word_loc)list`;
                  `s:(A,C,FFI)wl_state`] get_set_vars_in) THEN
@@ -2055,7 +2055,7 @@ let wf_data_invalidate = prove
 let wf_data_invalidate_regs = prove
  (`!rs data. wf_data (:A) data ==> wf_data (:A) (invalidate_regs data rs)`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[invalidate_regs_def] THEN
-  ASM_MESON_TAC[wf_data_invalidate]);;
+  ASM_SMT_TAC[wf_data_invalidate]);;
 
 let wf_data_insert_to_canonical = prove
  (`!data x y.
@@ -2088,7 +2088,7 @@ let wf_data_register_read = prove
 let wf_data_register_reads = prove
  (`!rs data. wf_data (:A) data ==> wf_data (:A) (register_reads data rs)`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[register_reads_def] THEN
-  ASM_MESON_TAC[wf_data_register_read]);;
+  ASM_SMT_TAC[wf_data_register_read]);;
 
 let wf_data_insert_instrs_Const = prove
  (`!data r n (w:A word).
@@ -2149,14 +2149,14 @@ let WPROOF1AUX_CSE_wf_facts_wf = prove
      wf_data (:A) data /\
      balanced_map_lookup listCmp i (knowledge_instrs_mem data) = SOME a ==>
      lookup a (knowledge_to_canonical data) = SOME a /\ ODD a`,
-  REWRITE_TAC[wf_data_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[wf_data_def] THEN SMT_TAC[]);;
 
 let WPROOF1AUX_CSE_wf_facts2_wf = prove
  (`!data i a.
      wf_data (:A) data /\
      balanced_map_lookup listCmp i (knowledge_loads_mem data) = SOME a ==>
      lookup a (knowledge_to_canonical data) = SOME a /\ ODD a`,
-  REWRITE_TAC[wf_data_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[wf_data_def] THEN SMT_TAC[]);;
 
 let wf_add_to_data_aux = prove
  (`!data r i (p:(A)wl_prog) data' p'.
@@ -2186,9 +2186,9 @@ let wf_add_to_data_aux = prove
   FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP WPROOF1AUX_CSE_wf_facts_wf o
               CONJ (ASSUME `wf_data (:A) data`)) THEN
   SUBGOAL_THEN `~(a:num = r)` ASSUME_TAC THENL
-   [DISCH_THEN SUBST_ALL_TAC THEN ASM_MESON_TAC[option_DISTINCT]; ALL_TAC] THEN
+   [DISCH_THEN SUBST_ALL_TAC THEN ASM_SMT_TAC[option_DISTINCT]; ALL_TAC] THEN
   SUBGOAL_THEN `a IN domain (knowledge_to_canonical data)` ASSUME_TAC THENL
-   [ASM_REWRITE_TAC[domain_lookup] THEN MESON_TAC[]; ALL_TAC] THEN
+   [ASM_REWRITE_TAC[domain_lookup] THEN SMT_TAC[]; ALL_TAC] THEN
   ONCE_REWRITE_TAC[GSYM WPROOF1AUX_CSE_reorder_eq] THEN
   MATCH_MP_TAC wf_data_insert_to_latest THEN
   SIMP[domain_insert; IN_INSERT] THEN
@@ -2244,9 +2244,9 @@ let wf_add_to_data_const = prove
     FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP WPROOF1AUX_CSE_wf_facts_wf o
                 CONJ (ASSUME `wf_data (:A) data`)) THEN
     SUBGOAL_THEN `~(a:num = r)` ASSUME_TAC THENL
-     [DISCH_THEN SUBST_ALL_TAC THEN ASM_MESON_TAC[option_DISTINCT]; ALL_TAC] THEN
+     [DISCH_THEN SUBST_ALL_TAC THEN ASM_SMT_TAC[option_DISTINCT]; ALL_TAC] THEN
     SUBGOAL_THEN `a IN domain (knowledge_to_canonical data)` ASSUME_TAC THENL
-     [ASM_REWRITE_TAC[domain_lookup] THEN MESON_TAC[]; ALL_TAC] THEN
+     [ASM_REWRITE_TAC[domain_lookup] THEN SMT_TAC[]; ALL_TAC] THEN
     ONCE_REWRITE_TAC[GSYM WPROOF1AUX_CSE_reorder_eq] THEN
     MATCH_MP_TAC wf_data_insert_to_latest THEN
     SIMP[domain_insert; IN_INSERT] THEN
@@ -2281,9 +2281,9 @@ let wf_add_to_load_aux = prove
   FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP WPROOF1AUX_CSE_wf_facts2_wf o
               CONJ (ASSUME `wf_data (:A) data`)) THEN
   SUBGOAL_THEN `~(a:num = r)` ASSUME_TAC THENL
-   [DISCH_THEN SUBST_ALL_TAC THEN ASM_MESON_TAC[option_DISTINCT]; ALL_TAC] THEN
+   [DISCH_THEN SUBST_ALL_TAC THEN ASM_SMT_TAC[option_DISTINCT]; ALL_TAC] THEN
   SUBGOAL_THEN `a IN domain (knowledge_to_canonical data)` ASSUME_TAC THENL
-   [ASM_REWRITE_TAC[domain_lookup] THEN MESON_TAC[]; ALL_TAC] THEN
+   [ASM_REWRITE_TAC[domain_lookup] THEN SMT_TAC[]; ALL_TAC] THEN
   ONCE_REWRITE_TAC[GSYM WPROOF1AUX_CSE_reorder_eq] THEN
   MATCH_MP_TAC wf_data_insert_to_latest THEN
   SIMP[domain_insert; IN_INSERT] THEN
@@ -2364,8 +2364,8 @@ let wf_data_move_pairs = prove
   [REPEAT GEN_TAC THEN DISCH_THEN(MP_TAC o MATCH_MP ALOOKUP_MEM) THEN
    REWRITE_TAC[MEM_MAP; EXISTS_PAIR_THM] THEN SIMP_NOASM[PAIR_EQ] THEN STRIP_TAC THEN
    RVEQ_TAC THEN RES_TAC THEN ASM_REWRITE_TAC[] THEN
-   MATCH_MP_TAC(MESON[cases "option"] `~(x:num option = NONE) ==> ?z. x = SOME z`) THEN
-   REWRITE_TAC[ALOOKUP_NONE; MEM_MAP; EXISTS_PAIR_THM; FST] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   MATCH_MP_TAC(SMT[cases "option"] `~(x:num option = NONE) ==> ?z. x = SOME z`) THEN
+   REWRITE_TAC[ALOOKUP_NONE; MEM_MAP; EXISTS_PAIR_THM; FST] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `!k v. lookup k (map_insert ps (knowledge_to_canonical data)) = SOME v <=>
        ALOOKUP (ps:(num#num)list) k = SOME v \/
        (ALOOKUP ps k = NONE /\ lookup k (knowledge_to_canonical data) = SOME v)` ASSUME_TAC THENL
@@ -2407,7 +2407,7 @@ let wf_canonicalMoveRegs = prove
   SUBGOAL_THEN `MEM (b:num) (MAP SND (rs:(num#num)list))` ASSUME_TAC THENL
   [REWRITE_TAC[MEM_MAP] THEN EXISTS_TAC `(a:num,b:num)` THEN ASM_REWRITE_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `MEM (a:num) (MAP FST (rs:(num#num)list))` ASSUME_TAC THENL
-  [ASM_MESON_TAC[MEM_FST_reduc]; ALL_TAC] THEN
+  [ASM_SMT_TAC[MEM_FST_reduc]; ALL_TAC] THEN
   SUBGOAL_THEN `!r v. lookup r (knowledge_to_canonical data) = SOME v ==>
                       lookup v (knowledge_to_canonical data) = SOME v` ASSUME_TAC THENL
   [UNDISCH_TAC `wf_data (:A) data` THEN REWRITE_TAC[wf_data_def] THEN MESON_TAC[];
@@ -2433,7 +2433,7 @@ let WPROOF1AUX_CSE_tc_facts_wf = prove
  (`!data x y.
      wf_data (:A) data /\ lookup x (knowledge_to_canonical data) = SOME y ==>
      lookup y (knowledge_to_canonical data) = SOME y /\ ODD x /\ ODD y`,
-  REWRITE_TAC[wf_data_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[wf_data_def] THEN SMT_TAC[]);;
 
 let canonicalRegs_self_or_fresh_wf = prove
  (`!data x.
@@ -2477,7 +2477,7 @@ let in_names_set_register_reads = prove
               lookup w (knowledge_to_canonical data) = SOME w) (arithReads a) ==>
      in_names_set a (knowledge_to_canonical (register_reads data (arithReads a)))`,
   REWRITE_TAC[in_names_set_def; GSYM ALL_MEM; lookup_register_reads; GSYM NOT_EVEN] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let canonicalArith_reads_self_or_fresh = prove
  (`!data (a:(A)asm_arith).
@@ -2493,7 +2493,7 @@ let canonicalArith_reads_self_or_fresh = prove
   TRY(STRUCT_CASES_TAC (ISPEC `a3:(A)reg_imm` (cases "reg_imm"))) THEN
   REWRITE_TAC[canonicalImmReg'_def; can_mem_arith_def; arithReads_def; ALL] THEN
   STRIP_TAC THEN
-  ASM_MESON_TAC[canonicalRegs_self_or_fresh_wf; canonicalRegs'_self_or_fresh_wf]);;
+  ASM_SMT_TAC[canonicalRegs_self_or_fresh_wf; canonicalRegs'_self_or_fresh_wf]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Local helpers for word_cse_wf_data: the knowledge updates of the cases   *)
@@ -2522,8 +2522,8 @@ let WPROOF1AUX_CSE_canon_src_wf = prove
     FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP WPROOF1AUX_CSE_tc_facts_wf o
                 CONJ (ASSUME `wf_data (:A) data`)) THEN
     SUBGOAL_THEN `~(a:num = r1)` ASSUME_TAC THENL
-     [DISCH_THEN SUBST_ALL_TAC THEN ASM_MESON_TAC[option_DISTINCT]; ALL_TAC] THEN
-    ASM_REWRITE_TAC[lookup_register_read] THEN ASM_MESON_TAC[]]);;
+     [DISCH_THEN SUBST_ALL_TAC THEN ASM_SMT_TAC[option_DISTINCT]; ALL_TAC] THEN
+    ASM_REWRITE_TAC[lookup_register_read] THEN ASM_SMT_TAC[]]);;
 
 let WPROOF1AUX_CSE_wf_OpCurrHeap = prove
  (`!data b r1 r2 (p:(A)wl_prog) data' p'.
@@ -2625,7 +2625,7 @@ let WPROOF1AUX_CSE_firstReg_writes = prove
 
 let WPROOF1AUX_CSE_FST_INTRO = prove
  (`!(P:A->bool) (x:A#B). (!a b. x = (a,b) ==> P a) ==> P (FST x)`,
-  MESON_TAC[PAIR]);;
+  SMT_TAC[PAIR]);;
 
 let WPROOF1AUX_CSE_wf_cseInst = prove
  (`!data (i:(A)inst). wf_data (:A) data ==> wf_data (:A) (FST (word_cseInst data i))`,
@@ -2677,7 +2677,7 @@ let WPROOF1AUX_CSE_wf_gets_facts = prove
  (`!data x k.
      wf_data (:A) data /\ ALOOKUP (knowledge_gets_mem data) x = SOME k ==>
      lookup k (knowledge_to_canonical data) = SOME k /\ ODD k`,
-  REWRITE_TAC[wf_data_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[wf_data_def] THEN SMT_TAC[]);;
 
 let WPROOF1AUX_CSE_wf_Get = prove
  (`!data r x.
@@ -2695,7 +2695,7 @@ let WPROOF1AUX_CSE_wf_Get = prove
     FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP WPROOF1AUX_CSE_wf_gets_facts o
                 CONJ (ASSUME `wf_data (:A) (invalidate_data data r)`)) THEN
     SUBGOAL_THEN `~(a:num = r)` ASSUME_TAC THENL
-     [DISCH_THEN SUBST_ALL_TAC THEN ASM_MESON_TAC[option_DISTINCT]; ALL_TAC] THEN
+     [DISCH_THEN SUBST_ALL_TAC THEN ASM_SMT_TAC[option_DISTINCT]; ALL_TAC] THEN
     ONCE_REWRITE_TAC[GSYM WPROOF1AUX_CSE_reorder_eq] THEN
     MATCH_MP_TAC wf_data_insert_to_latest THEN
     SIMP[domain_insert; IN_INSERT; domain_lookup; lookup_insert] THEN
@@ -2785,13 +2785,13 @@ let word_cse_wf_data = prove
     REPEAT STRIP_TAC THEN
     FIRST_X_ASSUM(MP_TAC o SPECL [`SND (word_cse data (p1:(A)wl_prog))`;
                                   `FST (word_cse data (p1:(A)wl_prog))`]) THEN
-    REWRITE_TAC[PAIR] THEN ASM_MESON_TAC[];
+    REWRITE_TAC[PAIR] THEN ASM_SMT_TAC[];
     (* If *)
     REPEAT STRIP_TAC THEN MATCH_MP_TAC wf_data_merge THEN CONJ_TAC THENL
-     [ASM_MESON_TAC[];
+     [ASM_SMT_TAC[];
       FIRST_X_ASSUM(MP_TAC o SPECL [`FST (word_cse data (p1:(A)wl_prog))`;
                                     `SND (word_cse data (p1:(A)wl_prog))`]) THEN
-      REWRITE_TAC[PAIR] THEN ASM_MESON_TAC[]];
+      REWRITE_TAC[PAIR] THEN ASM_SMT_TAC[]];
     (* OpCurrHeap *)
     MAP_EVERY X_GEN_TAC [`data:knowledge`; `b:binop`; `r1:num`; `r2:num`] THEN
     DISCH_TAC THEN REWRITE_TAC[word_cse_def; LET_DEF; LET_END_DEF] THEN
@@ -2941,7 +2941,7 @@ let WPROOF1AUX_CSE_gets_facts = prove
  (`!data (s:(A,C,FFI)wl_state) x k.
      data_inv data s /\ ALOOKUP (knowledge_gets_mem data) x = SOME k ==>
      lookup k (knowledge_to_canonical data) = SOME k /\ ODD k`,
-  REWRITE_TAC[data_inv_def; wf_data_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[data_inv_def; wf_data_def] THEN SMT_TAC[]);;
 
 let WPROOF1AUX_CSE_gets_var = prove
  (`!data (s:(A,C,FFI)wl_state) x k w.
@@ -2949,7 +2949,7 @@ let WPROOF1AUX_CSE_gets_var = prove
      wl_get_store x s = SOME w ==>
      wl_get_var k s = SOME w`,
   REWRITE_TAC[data_inv_def; sem_inv_def; wl_get_store_def] THEN
-  MESON_TAC[option_INJ]);;
+  SMT_TAC[option_INJ]);;
 
 let WPROOF1AUX_CSE_CC_GET_TAC : tactic =
   WPROOF1AUX_CSE_CC_START_TAC THEN
@@ -2997,10 +2997,10 @@ let WPROOF1AUX_CSE_CC_GET_TAC : tactic =
                   `k:num`] WPROOF1AUX_CSE_gets_facts) THEN
     ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
     SUBGOAL_THEN `~(k:num = v)` ASSUME_TAC THENL
-     [DISCH_THEN SUBST_ALL_TAC THEN ASM_MESON_TAC[option_DISTINCT]; ALL_TAC] THEN
+     [DISCH_THEN SUBST_ALL_TAC THEN ASM_SMT_TAC[option_DISTINCT]; ALL_TAC] THEN
     SUBGOAL_THEN `k IN domain (knowledge_to_canonical (invalidate_data data v))`
       ASSUME_TAC THENL
-     [ASM_REWRITE_TAC[domain_lookup] THEN MESON_TAC[]; ALL_TAC] THEN
+     [ASM_REWRITE_TAC[domain_lookup] THEN SMT_TAC[]; ALL_TAC] THEN
     ONCE_REWRITE_TAC[GSYM WPROOF1AUX_CSE_reorder_eq] THEN
     MATCH_MP_TAC data_inv_insert_to_latest THEN
     SIMP[domain_insert; IN_INSERT; wl_get_var_set_var] THEN
@@ -3013,7 +3013,7 @@ let WPROOF1AUX_CSE_canon_reinsert = prove
      lookup (canonicalRegs data v)
        (insert v (lookup_any v (knowledge_to_canonical data) v)
           (knowledge_to_canonical data)) = SOME (canonicalRegs data v)`,
-  REWRITE_TAC[data_inv_def] THEN MESON_TAC[WPROOF1AUX_CSE_canon_reinsert_wf]);;
+  REWRITE_TAC[data_inv_def] THEN SMT_TAC[WPROOF1AUX_CSE_canon_reinsert_wf]);;
 
 let WPROOF1AUX_CSE_CC_SET_TAC : tactic =
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -3080,7 +3080,7 @@ let WPROOF1AUX_CSE_CC_SET_TAC : tactic =
         REWRITE_TAC[knowledge_INFO.ri_accfupds; K_THM; WPROOF1AUX_CSE_ALOOKUP_FILTER_NEQ]];
       REWRITE_TAC[knowledge_INFO.ri_accfupds; K_THM; WPROOF1AUX_CSE_ALOOKUP_FILTER_NEQ];
       REWRITE_TAC[knowledge_INFO.ri_accfupds; K_THM] THEN
-      ASM_MESON_TAC[WPROOF1AUX_CSE_canon_reinsert];
+      ASM_SMT_TAC[WPROOF1AUX_CSE_canon_reinsert];
       REWRITE_TAC[wl_set_store_def] THEN SIMP[FLOOKUP_UPDATE];
       REWRITE_TAC[wl_get_var_def; wl_set_store_def] THEN SIMP[] THEN
       REWRITE_TAC[GSYM wl_get_var_def] THEN ASM_SIMP_TAC[canonicalRegs_correct]]];;
@@ -3133,7 +3133,7 @@ let WPROOF1AUX_CSE_arith_set_first = prove
   REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC MP_TAC) THEN
   REPEAT (CASE_TAC ORELSE PAIRARG_TAC) THEN
   REWRITE_TAC[option_INJ; option_DISTINCT; GSYM option_DISTINCT] THEN
-  DISCH_THEN(SUBST1_TAC o SYM) THEN MESON_TAC[]);;
+  DISCH_THEN(SUBST1_TAC o SYM) THEN SMT_TAC[]);;
 
 let WPROOF1AUX_CSE_load_set = prove
  (`!op r a ofs (s:(A,C,FFI)wl_state) s1.
@@ -3144,7 +3144,7 @@ let WPROOF1AUX_CSE_load_set = prove
   REPEAT GEN_TAC THEN
   REPEAT (CASE_TAC ORELSE PAIRARG_TAC) THEN
   REWRITE_TAC[option_INJ; option_DISTINCT; GSYM option_DISTINCT] THEN
-  DISCH_THEN(SUBST1_TAC o SYM) THEN MESON_TAC[]);;
+  DISCH_THEN(SUBST1_TAC o SYM) THEN SMT_TAC[]);;
 
 let WPROOF1AUX_CSE_store_mem = prove
  (`!op r a ofs (s:(A,C,FFI)wl_state) s1.
@@ -3155,7 +3155,7 @@ let WPROOF1AUX_CSE_store_mem = prove
   REPEAT GEN_TAC THEN
   REPEAT (CASE_TAC ORELSE PAIRARG_TAC ORELSE COND_CASES_TAC) THEN
   REWRITE_TAC[option_INJ; option_DISTINCT; GSYM option_DISTINCT] THEN
-  DISCH_THEN(SUBST1_TAC o SYM) THEN MESON_TAC[]);;
+  DISCH_THEN(SUBST1_TAC o SYM) THEN SMT_TAC[]);;
 
 let WPROOF1AUX_CSE_pair_case_id = prove
  (CASE_TERM `!x:A#B. (match x with (a,b) -> (a,b)) = x`,
@@ -3299,7 +3299,7 @@ let WPROOF1AUX_CSE_share_shape = prove
   REWRITE_TAC[sh_mem_set_var_def; PAIR_EQ; option_DISTINCT; GSYM option_DISTINCT] THEN
   CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[sh_mem_set_var_def; PAIR_EQ; option_DISTINCT; GSYM option_DISTINCT] THEN
-  DISCH_THEN(SUBST1_TAC o SYM) THEN MESON_TAC[]);;
+  DISCH_THEN(SUBST1_TAC o SYM) THEN SMT_TAC[]);;
 
 let WPROOF1AUX_CSE_CC_SHAREINST_TAC : tactic =
   WPROOF1AUX_CSE_CC_SIMPLE_TAC THEN DISCH_THEN SUBST_ALL_TAC THEN
@@ -3586,7 +3586,7 @@ let WPROOF1AUX_CSE_SYN_TAC (defs:thm list) : tactic =
                                ASSUME_TAC) THEN
     REWRITE_TAC[PAIR] THEN DISCH_TAC THEN
     RULE_ASSUM_TAC(REWRITE_RULE defs) THEN REWRITE_TAC defs THEN
-    ASM_MESON_TAC[] THEN NO_TAC;
+    ASM_SMT_TAC[] THEN NO_TAC;
     (* If *)
     MAP_EVERY X_GEN_TAC [`data:knowledge`; `c:cmp`; `r1:num`; `r2:(A)reg_imm`;
                          `p1:(A)wl_prog`; `p2:(A)wl_prog`] THEN
@@ -3595,7 +3595,7 @@ let WPROOF1AUX_CSE_SYN_TAC (defs:thm list) : tactic =
                                   `SND (word_cse data (p1:(A)wl_prog))`])) THEN
     REWRITE_TAC[PAIR] THEN DISCH_TAC THEN
     RULE_ASSUM_TAC(REWRITE_RULE defs) THEN REWRITE_TAC defs THEN
-    ASM_MESON_TAC[] THEN NO_TAC;
+    ASM_SMT_TAC[] THEN NO_TAC;
     (* the others *)
     REPEAT GEN_TAC THEN
     REWRITE_TAC[word_cse_def; add_to_data_aux_def; LET_DEF; LET_END_DEF] THEN

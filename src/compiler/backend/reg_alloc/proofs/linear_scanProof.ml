@@ -102,7 +102,7 @@ let numset_list_insert_FILTER = prove
   CONV_TAC SYM_CONV THEN MATCH_MP_TAC insert_unchanged THEN
   FIRST_X_ASSUM MATCH_MP_TAC THEN
   POP_ASSUM MP_TAC THEN STRUCT_CASES_TAC(ISPEC `lookup (h:num) (live:1 spt)` (cases "option")) THEN
-  REWRITE_TAC[option_DISTINCT; option_INJ] THEN MESON_TAC[one]);;
+  REWRITE_TAC[option_DISTINCT; option_INJ] THEN SMT_TAC[one]);;
 
 (* HOL4 line 100: domain_numset_list_delete *)
 let linear_scanProof_domain_numset_list_delete = prove
@@ -117,7 +117,7 @@ let check_partial_col_success_INJ_lemma = prove
      check_partial_col f l live flive = SOME (live',flive')
      ==> INJ f (set_of_list l UNION domain live) UNIV`,
   GEN_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THENL
-   [REWRITE_TAC[set_of_list; UNION_EMPTY] THEN MESON_TAC[]; ALL_TAC] THEN
+   [REWRITE_TAC[set_of_list; UNION_EMPTY] THEN SMT_TAC[]; ALL_TAC] THEN
   POP_ASSUM(LABEL_TAC "ih") THEN REPEAT GEN_TAC THEN
   REWRITE_TAC[check_partial_col_def] THEN
   CASES_ON `lookup h (live:1 spt)` THEN REWRITE_TAC[case_def "option"] THENL
@@ -130,17 +130,17 @@ let check_partial_col_success_INJ_lemma = prove
     ANTS_TAC THENL
      [X_GEN_TAC `y:num` THEN STRIP_TAC THEN
       SUBGOAL_THEN `(f:num->num) h IN domain (flive:1 spt)` MP_TAC THENL
-       [ASM_REWRITE_TAC[IN_IMAGE] THEN ASM_MESON_TAC[];
+       [ASM_REWRITE_TAC[IN_IMAGE] THEN ASM_SMT_TAC[];
         ASM_REWRITE_TAC[domain_lookup; option_DISTINCT] THEN MESON_TAC[option_DISTINCT]];
       DISCH_TAC THEN MATCH_MP_TAC reg_allocProof_INJ_less THEN
       EXISTS_TAC `set_of_list t UNION ((h:num) INSERT domain (live:1 spt))` THEN
       ASM_REWRITE_TAC[set_of_list] THEN SET_TAC[]];
     STRIP_TAC THEN
     SUBGOAL_THEN `(h:num) IN domain (live:1 spt)` ASSUME_TAC THENL
-     [REWRITE_TAC[domain_lookup] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+     [REWRITE_TAC[domain_lookup] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
     MATCH_MP_TAC reg_allocProof_INJ_less THEN
     EXISTS_TAC `set_of_list t UNION domain (live:1 spt)` THEN
-    CONJ_TAC THENL [ASM_MESON_TAC[]; REWRITE_TAC[set_of_list] THEN ASM SET_TAC[]]]);;
+    CONJ_TAC THENL [ASM_SMT_TAC[]; REWRITE_TAC[set_of_list] THEN ASM SET_TAC[]]]);;
 
 (* HOL4 line 136 *)
 let check_partial_col_success_INJ = prove
@@ -156,7 +156,7 @@ let check_partial_col_success_INJ = prove
    [FIRST_ASSUM(MP_TAC o MATCH_MP check_partial_col_domain) THEN REWRITE_TAC[FST];
     ALL_TAC] THEN
   REWRITE_TAC[] THEN MATCH_MP_TAC check_partial_col_success_INJ_lemma THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4 line 150 *)
 let check_partial_col_input_monotone = prove
@@ -170,11 +170,11 @@ let check_partial_col_input_monotone = prove
   STRIP_ASSUME_TAC(ISPEC `v:1 spt#1 spt` PAIR_SURJECTIVE) THEN
   FIRST_X_ASSUM SUBST_ALL_TAC THEN
   SUBGOAL_THEN `INJ (f:num->num) (set_of_list l UNION domain (live2:1 spt)) UNIV`
-  ASSUME_TAC THENL [ASM_MESON_TAC[check_partial_col_success_INJ]; ALL_TAC] THEN
+  ASSUME_TAC THENL [ASM_SMT_TAC[check_partial_col_success_INJ]; ALL_TAC] THEN
   MP_TAC(SPECL [`l:num list`; `live1:1 spt`; `flive1:1 spt`; `f:num->num`]
     check_partial_col_success) THEN
-  ANTS_TAC THENL [ALL_TAC; MESON_TAC[]] THEN
-  CONJ_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  ANTS_TAC THENL [ALL_TAC; SMT_TAC[]] THEN
+  CONJ_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   MATCH_MP_TAC reg_allocProof_INJ_less THEN
   EXISTS_TAC `set_of_list l UNION domain (live2:1 spt)` THEN
   ASM_REWRITE_TAC[] THEN ASM SET_TAC[]);;
@@ -191,10 +191,10 @@ let numset_list_delete_IMAGE = prove
   STRIP_ASSUME_TAC(ISPEC `v:1 spt#1 spt` PAIR_SURJECTIVE) THEN
   FIRST_X_ASSUM SUBST_ALL_TAC THEN
   SUBGOAL_THEN `INJ (f:num->num) (set_of_list l UNION domain (live:1 spt)) UNIV`
-  MP_TAC THENL [ASM_MESON_TAC[check_partial_col_success_INJ]; ALL_TAC] THEN
+  MP_TAC THENL [ASM_SMT_TAC[check_partial_col_success_INJ]; ALL_TAC] THEN
   ASM_REWRITE_TAC[linear_scanProof_domain_numset_list_delete; SET_OF_LIST_MAP] THEN
   REWRITE_TAC[INJ; IN_UNIV; EXTENSION; IN_IMAGE; IN_DIFF; IN_UNION] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4 line 190 *)
 let check_partial_col_IMAGE = prove
@@ -204,14 +204,14 @@ let check_partial_col_IMAGE = prove
      domain flive' = IMAGE f (domain live')`,
   GEN_TAC THEN LIST_INDUCT_TAC THEN
   REWRITE_TAC[check_partial_col_def; option_INJ; PAIR_EQ] THENL
-   [MESON_TAC[]; ALL_TAC] THEN
+   [SMT_TAC[]; ALL_TAC] THEN
   REPEAT GEN_TAC THEN CASES_ON `lookup h (live:1 spt)` THEN
   REWRITE_TAC[case_def "option"] THENL
    [CASES_ON `lookup ((f:num->num) h) (flive:1 spt)` THEN
     REWRITE_TAC[case_def "option"; option_DISTINCT] THEN
     DISCH_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
     ASM_REWRITE_TAC[domain_insert; IMAGE_CLAUSES];
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 (* HOL4 line 205 *)
 let branch_domain = prove
@@ -243,12 +243,12 @@ let check_partial_col_branch_comm = prove
   ASSUME_TAC THENL
    [SUBGOAL_THEN `domain (a:1 spt) = domain (live1:1 spt) UNION domain (live2:1 spt)`
     (SUBST1_TAC o SYM) THENL
-     [ASM_MESON_TAC[check_partial_col_branch_domain];
+     [ASM_SMT_TAC[check_partial_col_branch_domain];
       ASM_MESON_TAC[check_partial_col_success_INJ]];
     ALL_TAC] THEN
   MP_TAC(SPECL [`MAP FST (toAList (difference (live1:1 spt) (live2:1 spt)))`;
                 `live2:1 spt`; `flive2:1 spt`; `f:num->num`] check_partial_col_success) THEN
-  ANTS_TAC THENL [ALL_TAC; MESON_TAC[]] THEN
+  ANTS_TAC THENL [ALL_TAC; SMT_TAC[]] THEN
   ASM_REWRITE_TAC[branch_domain] THEN ONCE_REWRITE_TAC[UNION_COMM] THEN
   ASM_REWRITE_TAC[]);;
 
@@ -266,12 +266,12 @@ let check_partial_col_list_monotone = prove
    [SUBGOAL_THEN `domain (s2:1 spt) UNION domain (live:1 spt) = domain (a:1 spt)`
     SUBST1_TAC THENL
      [FIRST_ASSUM(MP_TAC o MATCH_MP check_partial_col_domain) THEN
-      REWRITE_TAC[FST; set_MAP_FST_toAList_domain] THEN MESON_TAC[];
+      REWRITE_TAC[FST; set_MAP_FST_toAList_domain] THEN SMT_TAC[];
       ASM_MESON_TAC[check_partial_col_success_INJ]];
     ALL_TAC] THEN
   MP_TAC(SPECL [`MAP FST (toAList (s1:1 spt))`; `live:1 spt`; `flive:1 spt`;
                 `f:num->num`] check_partial_col_success) THEN
-  ANTS_TAC THENL [ALL_TAC; MESON_TAC[]] THEN
+  ANTS_TAC THENL [ALL_TAC; SMT_TAC[]] THEN
   ASM_REWRITE_TAC[set_MAP_FST_toAList_domain] THEN
   MATCH_MP_TAC reg_allocProof_INJ_less THEN
   EXISTS_TAC `domain (s2:1 spt) UNION domain (live:1 spt)` THEN
@@ -350,11 +350,11 @@ let check_live_tree_success = prove
    [X_GEN_TAC `l:num list` THEN REPEAT GEN_TAC THEN
     DISCH_THEN(REPEAT_TCL CONJUNCTS_THEN ASSUME_TAC) THEN
     FIRST_X_ASSUM(X_CHOOSE_TAC `v:1 spt#1 spt`) THEN ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
-     [ASM_MESON_TAC[numset_list_delete_IMAGE];
+     [ASM_SMT_TAC[numset_list_delete_IMAGE];
       MATCH_MP_TAC reg_allocProof_INJ_less THEN EXISTS_TAC `domain (live:1 spt)` THEN
       ASM_REWRITE_TAC[linear_scanProof_domain_numset_list_delete] THEN SET_TAC[]];
     X_GEN_TAC `l:num list` THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
-    ASM_MESON_TAC[check_partial_col_IMAGE; check_partial_col_success_INJ];
+    ASM_SMT_TAC[check_partial_col_IMAGE; check_partial_col_success_INJ];
     X_GEN_TAC `lt1:live_tree` THEN X_GEN_TAC `lt2:live_tree` THEN
     DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "ih1") (LABEL_TAC "ih2")) THEN
     REPEAT GEN_TAC THEN DISCH_THEN(STRIP_ASSUME_TAC) THEN
@@ -367,7 +367,7 @@ let check_live_tree_success = prove
     REPEAT GEN_TAC THEN DISCH_THEN(STRIP_ASSUME_TAC) THEN
     SUBGOAL_THEN `domain (flmid:1 spt) = IMAGE (f:num->num) (domain (lmid:1 spt)) /\
                   INJ f (domain lmid) UNIV` STRIP_ASSUME_TAC THENL
-     [REMOVE_THEN "ih2" MATCH_MP_TAC THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+     [REMOVE_THEN "ih2" MATCH_MP_TAC THEN ASM_SMT_TAC[]; ALL_TAC] THEN
     REMOVE_THEN "ih1" MATCH_MP_TAC THEN ASM_MESON_TAC[]]);;
 
 (* HOL4 line 305 *)
@@ -377,7 +377,7 @@ let ALL_DISTINCT_INJ_MAP = prove
   REWRITE_TAC[MAP; ALL_DISTINCT; set_of_list; INJ_INSERT; IN_UNIV] THENL
    [REWRITE_TAC[INJ; NOT_IN_EMPTY; IN_UNIV];
     STRIP_TAC THEN ASM_SIMP_TAC[] THEN REWRITE_TAC[IN_SET_OF_LIST] THEN
-    ASM_MESON_TAC[MEM_MAP]]);;
+    ASM_SMT_TAC[MEM_MAP]]);;
 
 (* HOL4 line 313 *)
 let check_col_output = prove
@@ -390,7 +390,7 @@ let check_col_output = prove
   DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN CONJ_TAC THENL
    [REWRITE_TAC[EXTENSION; domain_fromAList; IN_SET_OF_LIST; MEM_MAP; IN_IMAGE;
                 GSYM set_MAP_FST_toAList_domain; o_THM; EXISTS_PAIR_THM; PAIR_EQ] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     ONCE_REWRITE_TAC[GSYM set_MAP_FST_toAList_domain] THEN
     MATCH_MP_TAC ALL_DISTINCT_INJ_MAP THEN ASM_REWRITE_TAC[GSYM MAP_o]]);;
 
@@ -401,12 +401,12 @@ let check_col_success = prove
      ?flive. check_col f live = SOME (live,flive)`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[check_col_def; LET_DEF; LET_END_DEF] THEN
   SUBGOAL_THEN `ALL_DISTINCT (MAP ((f:num->num) o FST) (toAList (live:A spt)))`
-    (fun th -> REWRITE_TAC[th; option_INJ; PAIR_EQ] THEN MESON_TAC[]) THEN
+    (fun th -> REWRITE_TAC[th; option_INJ; PAIR_EQ] THEN SMT_TAC[]) THEN
   REWRITE_TAC[MAP_o] THEN
   MATCH_MP_TAC ALL_DISTINCT_MAP_INJ THEN REWRITE_TAC[ALL_DISTINCT_MAP_FST_toAList] THEN
   UNDISCH_TAC `INJ (f:num->num) (domain (live:A spt)) UNIV` THEN
   REWRITE_TAC[INJ; GSYM set_MAP_FST_toAList_domain; IN_SET_OF_LIST] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* LSCANPAUX_clash_tree_INDUCT: clash_tree induction with the optional cut  *)
 (* set of a Branch split into NONE and SOME                                  *)
@@ -420,7 +420,7 @@ let LSCANPAUX_clash_tree_INDUCT = prove
   GEN_TAC THEN STRIP_TAC THEN MATCH_MP_TAC clash_tree_INDUCT THEN
   ASM_REWRITE_TAC[] THEN X_GEN_TAC `topt:(1 spt)option` THEN
   STRUCT_CASES_TAC(ISPEC `topt:(1 spt)option` (cases "option")) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* LSCANPAUX_get_live_tree: get_live_tree without lets, Branch split *)
 let LSCANPAUX_get_live_tree = prove
@@ -467,14 +467,14 @@ let check_clash_tree_output = prove
    [MAP_EVERY X_GEN_TAC [`w:num list`; `r:num list`] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
     SUBGOAL_THEN `domain (numset_list_delete (MAP (f:num->num) w) (flive:1 spt)) =
                   IMAGE f (domain (numset_list_delete w (live:1 spt)))` ASSUME_TAC THENL
-     [ASM_MESON_TAC[numset_list_delete_IMAGE]; ALL_TAC] THEN
+     [ASM_SMT_TAC[numset_list_delete_IMAGE]; ALL_TAC] THEN
     SUBGOAL_THEN `INJ (f:num->num) (domain (numset_list_delete w (live:1 spt))) UNIV`
     ASSUME_TAC THENL
      [MATCH_MP_TAC reg_allocProof_INJ_less THEN EXISTS_TAC `domain (live:1 spt)` THEN
       ASM_REWRITE_TAC[linear_scanProof_domain_numset_list_delete] THEN SET_TAC[];
       ALL_TAC] THEN
     ASM_MESON_TAC[check_partial_col_IMAGE; check_partial_col_success_INJ];
-    REPEAT STRIP_TAC THEN ASM_MESON_TAC[check_col_output];
+    REPEAT STRIP_TAC THEN ASM_SMT_TAC[check_col_output];
     MAP_EVERY X_GEN_TAC [`t1:clash_tree`; `t2:clash_tree`] THEN
     DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "ih1") (LABEL_TAC "ih2")) THEN
     REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -488,7 +488,7 @@ let check_clash_tree_output = prove
     REPEAT GEN_TAC THEN STRIP_TAC THEN
     SUBGOAL_THEN `domain (ft2_out:1 spt) = IMAGE (f:num->num) (domain (t2_out:1 spt)) /\
                   INJ f (domain t2_out) UNIV` STRIP_ASSUME_TAC THENL
-     [REMOVE_THEN "ih2" MATCH_MP_TAC THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+     [REMOVE_THEN "ih2" MATCH_MP_TAC THEN ASM_SMT_TAC[]; ALL_TAC] THEN
     REMOVE_THEN "ih1" MATCH_MP_TAC THEN ASM_MESON_TAC[]]);;
 
 (* LSCANPAUX_get_live_tree_correct: get_live_tree_correct_lemma with the   *)
@@ -515,7 +515,7 @@ let LSCANPAUX_get_live_tree_correct = prove
       ALL_TAC] THEN
     SUBGOAL_THEN `?v1. check_partial_col f w live flive = SOME (v1:1 spt#1 spt)`
     STRIP_ASSUME_TAC THENL
-     [ASM_MESON_TAC[check_partial_col_input_monotone]; ALL_TAC] THEN
+     [ASM_SMT_TAC[check_partial_col_input_monotone]; ALL_TAC] THEN
     MP_TAC(SPECL [`f:num->num`; `r:num list`; `numset_list_delete w (live:1 spt)`;
       `numset_list_delete (MAP (f:num->num) w) (flive:1 spt)`;
       `numset_list_delete w (live':1 spt)`;
@@ -523,13 +523,13 @@ let LSCANPAUX_get_live_tree_correct = prove
       `livein':1 spt`; `flivein':1 spt`] LSCANPAUX_cpc_mono) THEN
     ANTS_TAC THENL
      [ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THENL
-       [CONV_TAC SYM_CONV THEN ASM_MESON_TAC[numset_list_delete_IMAGE];
-        CONV_TAC SYM_CONV THEN ASM_MESON_TAC[numset_list_delete_IMAGE];
+       [CONV_TAC SYM_CONV THEN ASM_SMT_TAC[numset_list_delete_IMAGE];
+        CONV_TAC SYM_CONV THEN ASM_SMT_TAC[numset_list_delete_IMAGE];
         REWRITE_TAC[linear_scanProof_domain_numset_list_delete] THEN ASM SET_TAC[];
         MATCH_MP_TAC reg_allocProof_INJ_less THEN EXISTS_TAC `domain (live':1 spt)` THEN
         ASM_REWRITE_TAC[linear_scanProof_domain_numset_list_delete] THEN SET_TAC[]];
       DISCH_THEN(X_CHOOSE_THEN `b1:1 spt` (X_CHOOSE_THEN `fb1:1 spt` STRIP_ASSUME_TAC)) THEN
-      MAP_EVERY EXISTS_TAC [`b1:1 spt`; `fb1:1 spt`] THEN ASM_MESON_TAC[]];
+      MAP_EVERY EXISTS_TAC [`b1:1 spt`; `fb1:1 spt`] THEN ASM_SMT_TAC[]];
     (* Set *)
     MAP_EVERY X_GEN_TAC [`s:1 spt`; `f:num->num`; `live:1 spt`; `flive:1 spt`;
       `live':1 spt`; `flive':1 spt`; `livein':1 spt`; `flivein':1 spt`] THEN
@@ -564,7 +564,7 @@ let LSCANPAUX_get_live_tree_correct = prove
     DISCH_THEN(X_CHOOSE_THEN `a2:1 spt` (X_CHOOSE_THEN `fa2:1 spt` STRIP_ASSUME_TAC)) THEN
     SUBGOAL_THEN `domain (flivein1:1 spt) = IMAGE (f:num->num) (domain (livein1:1 spt)) /\
                   INJ f (domain livein1) UNIV` STRIP_ASSUME_TAC THENL
-     [MATCH_MP_TAC check_live_tree_success THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+     [MATCH_MP_TAC check_live_tree_success THEN ASM_SMT_TAC[]; ALL_TAC] THEN
     SUBGOAL_THEN `INJ (f:num->num) (domain (livein1:1 spt) UNION domain (livein2:1 spt)) UNIV`
     ASSUME_TAC THENL
      [ONCE_REWRITE_TAC[GSYM branch_domain] THEN
@@ -584,11 +584,11 @@ let LSCANPAUX_get_live_tree_correct = prove
       ASM_REWRITE_TAC[] THEN ASM SET_TAC[];
       DISCH_THEN(X_CHOOSE_THEN `b:1 spt` (X_CHOOSE_THEN `fb:1 spt` STRIP_ASSUME_TAC))] THEN
     MAP_EVERY EXISTS_TAC [`b:1 spt`; `fb:1 spt`] THEN
-    CONJ_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    CONJ_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     SUBGOAL_THEN `domain (b:1 spt) = domain (a1:1 spt) UNION domain (a2:1 spt) /\
                   domain (livein':1 spt) = domain (livein1:1 spt) UNION domain (livein2:1 spt)`
     (CONJUNCTS_THEN SUBST1_TAC) THENL
-     [ASM_MESON_TAC[check_partial_col_branch_domain]; ASM SET_TAC[]];
+     [ASM_SMT_TAC[check_partial_col_branch_domain]; ASM SET_TAC[]];
     (* Branch SOME *)
     MAP_EVERY X_GEN_TAC [`cutset:1 spt`; `ct1:clash_tree`; `ct2:clash_tree`] THEN
     DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "ih1") (LABEL_TAC "ih2")) THEN
@@ -597,15 +597,15 @@ let LSCANPAUX_get_live_tree_correct = prove
     REPEAT STRIP_TAC THEN
     SUBGOAL_THEN `domain (flivein1:1 spt) = IMAGE (f:num->num) (domain (livein1:1 spt)) /\
                   INJ f (domain livein1) UNIV` STRIP_ASSUME_TAC THENL
-     [MATCH_MP_TAC check_live_tree_success THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+     [MATCH_MP_TAC check_live_tree_success THEN ASM_SMT_TAC[]; ALL_TAC] THEN
     SUBGOAL_THEN `domain (flmid:1 spt) = IMAGE (f:num->num) (domain (lmid:1 spt)) /\
                   INJ f (domain lmid) UNIV` STRIP_ASSUME_TAC THENL
-     [ASM_MESON_TAC[check_partial_col_IMAGE; check_partial_col_success_INJ]; ALL_TAC] THEN
+     [ASM_SMT_TAC[check_partial_col_IMAGE; check_partial_col_success_INJ]; ALL_TAC] THEN
     SUBGOAL_THEN `INJ (f:num->num) (domain (livein':1 spt)) UNIV /\
                   domain livein' = domain (cutset:1 spt) UNION domain (lmid:1 spt)`
     STRIP_ASSUME_TAC THENL
      [CONJ_TAC THENL
-       [ASM_MESON_TAC[check_partial_col_success_INJ];
+       [ASM_SMT_TAC[check_partial_col_success_INJ];
         MP_TAC(MATCH_MP check_partial_col_domain (ASSUME
           `check_partial_col f (MAP FST (toAList (cutset:1 spt))) lmid flmid =
            SOME (livein':1 spt,flivein':1 spt)`)) THEN
@@ -641,10 +641,10 @@ let LSCANPAUX_get_live_tree_correct = prove
       ASM_REWRITE_TAC[];
       ALL_TAC] THEN
     SUBGOAL_THEN `IMAGE (f:num->num) (domain (a2:1 spt)) = domain (fa2:1 spt)` ASSUME_TAC THENL
-     [ASM_MESON_TAC[check_clash_tree_output]; ALL_TAC] THEN
+     [ASM_SMT_TAC[check_clash_tree_output]; ALL_TAC] THEN
     SUBGOAL_THEN `IMAGE (f:num->num) (domain (lmid:1 spt)) = domain (flmid:1 spt) /\
                   INJ f (domain lmid) UNIV` STRIP_ASSUME_TAC THENL
-     [ASM_MESON_TAC[check_live_tree_success]; ALL_TAC] THEN
+     [ASM_SMT_TAC[check_live_tree_success]; ALL_TAC] THEN
     REMOVE_THEN "ih1" (MP_TAC o SPECL [`f:num->num`; `a2:1 spt`; `fa2:1 spt`;
       `lmid:1 spt`; `flmid:1 spt`; `livein':1 spt`; `flivein':1 spt`]) THEN
     ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]]);;
@@ -658,7 +658,7 @@ let get_live_tree_correct_lemma = prove
      check_live_tree f (get_live_tree ct) live' flive' = SOME (livein',flivein') ==>
      ?livein flivein. check_clash_tree f ct live flive = SOME (livein,flivein) /\
                       domain livein SUBSET domain livein'`,
-  MESON_TAC[LSCANPAUX_get_live_tree_correct]);;
+  SMT_TAC[LSCANPAUX_get_live_tree_correct]);;
 
 (* HOL4 line 512 *)
 let get_live_tree_correct = prove
@@ -667,7 +667,7 @@ let get_live_tree_correct = prove
      INJ f (domain live) UNIV ==>
      check_live_tree f (get_live_tree ct) live flive = SOME (livein,flivein) ==>
      ?livein' flivein'. check_clash_tree f ct live flive = SOME (livein',flivein')`,
-  MESON_TAC[get_live_tree_correct_lemma; SUBSET_REFL]);;
+  SMT_TAC[get_live_tree_correct_lemma; SUBSET_REFL]);;
 
 (* HOL4 line 522 *)
 let get_live_tree_correct_LN = prove
@@ -687,13 +687,13 @@ let check_partial_col_numset_list_insert = prove
   GEN_TAC THEN LIST_INDUCT_TAC THEN
   REWRITE_TAC[check_partial_col_def; linear_scan_numset_list_insert_def; option_INJ;
               PAIR_EQ] THENL
-   [MESON_TAC[]; ALL_TAC] THEN
+   [SMT_TAC[]; ALL_TAC] THEN
   REPEAT GEN_TAC THEN CASES_ON `lookup h (live:1 spt)` THEN
   REWRITE_TAC[case_def "option"] THENL
    [CASES_ON `lookup ((f:num->num) h) (flive:1 spt)` THEN
-    REWRITE_TAC[case_def "option"; option_DISTINCT] THEN ASM_MESON_TAC[];
+    REWRITE_TAC[case_def "option"; option_DISTINCT] THEN ASM_SMT_TAC[];
     SUBGOAL_THEN `insert h one (live:1 spt) = live` SUBST1_TAC THENL
-     [MATCH_MP_TAC insert_unchanged THEN ASM_MESON_TAC[one]; ASM_MESON_TAC[]]]);;
+     [MATCH_MP_TAC insert_unchanged THEN ASM_SMT_TAC[one]; ASM_SMT_TAC[]]]);;
 
 (* HOL4 line 548 *)
 let check_live_tree_eq_get_live_backward = prove
@@ -704,16 +704,16 @@ let check_live_tree_eq_get_live_backward = prove
   REWRITE_TAC[LSCANPAUX_check_live_tree_SOME; get_live_backward_def; LET_DEF; LET_END_DEF] THEN
   REPEAT CONJ_TAC THENL
    [REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[];
-    MESON_TAC[check_partial_col_numset_list_insert];
+    SMT_TAC[check_partial_col_numset_list_insert];
     MAP_EVERY X_GEN_TAC [`lt1:live_tree`; `lt2:live_tree`] THEN STRIP_TAC THEN
     REPEAT GEN_TAC THEN STRIP_TAC THEN
     SUBGOAL_THEN `livein1 = get_live_backward lt1 (live:1 spt) /\
                   livein2 = get_live_backward lt2 live` (CONJUNCTS_THEN SUBST_ALL_TAC) THENL
-     [ASM_MESON_TAC[]; ASM_MESON_TAC[check_partial_col_numset_list_insert]];
+     [ASM_SMT_TAC[]; ASM_SMT_TAC[check_partial_col_numset_list_insert]];
     MAP_EVERY X_GEN_TAC [`lt1:live_tree`; `lt2:live_tree`] THEN STRIP_TAC THEN
     REPEAT GEN_TAC THEN STRIP_TAC THEN
     SUBGOAL_THEN `lmid = get_live_backward lt2 (live:1 spt)` SUBST_ALL_TAC THENL
-     [ASM_MESON_TAC[]; ASM_MESON_TAC[]]]);;
+     [ASM_SMT_TAC[]; ASM_SMT_TAC[]]]);;
 
 (* HOL4 line 577 *)
 let fix_domination_fixes_domination = prove
@@ -729,7 +729,7 @@ let fix_domination_check_live_tree = prove
      check_live_tree f (fix_domination lt) LN LN = SOME (liveout,fliveout) ==>
      ?liveout' fliveout'. check_live_tree f lt LN LN = SOME (liveout',fliveout')`,
   REPEAT GEN_TAC THEN REWRITE_TAC[fix_domination_def; LET_DEF; LET_END_DEF] THEN
-  COND_CASES_TAC THEN REWRITE_TAC[LSCANPAUX_check_live_tree_SOME] THEN MESON_TAC[]);;
+  COND_CASES_TAC THEN REWRITE_TAC[LSCANPAUX_check_live_tree_SOME] THEN SMT_TAC[]);;
 
 (* HOL4 line 594 *)
 let size_of_live_tree_positive = prove
@@ -760,7 +760,7 @@ let LSCANPAUX_get_intervals_EQ = prove
         (no,bo,eo) = get_intervals lt1 n2 int_beg2 int_end2)`,
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN
   REWRITE_TAC[get_intervals_def; LET_DEF; LET_END_DEF; PAIR_EQ] THEN
-  REPEAT PAIRARG_TAC THEN ASM_REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[]);;
+  REPEAT PAIRARG_TAC THEN ASM_REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[]);;
 
 let LSCANPAUX_get_intervals_withlive_EQ = prove
  (`(!l n b e live no bo eo.
@@ -787,7 +787,7 @@ let LSCANPAUX_get_intervals_withlive_EQ = prove
   REWRITE_TAC[get_intervals_withlive_def; LET_DEF; LET_END_DEF; PAIR_EQ] THEN
   REPEAT PAIRARG_TAC THEN ASM_REWRITE_TAC[PAIR_EQ] THEN REWRITE_TAC[GSYM CONJ_ASSOC] THEN
   REWRITE_TAC[RIGHT_EXISTS_AND_THM; UNWIND_THM1; UNWIND_THM2] THEN
-  ASM_REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[]);;
 
 let LSCANPAUX_get_intervals_ct_aux_EQ = prove
  (`(!wr rd n b e live no bo eo lo.
@@ -822,7 +822,7 @@ let LSCANPAUX_get_intervals_ct_aux_EQ = prove
   REWRITE_TAC[get_intervals_ct_aux_def; LET_DEF; LET_END_DEF; PAIR_EQ; case_def "option"] THEN
   REPEAT PAIRARG_TAC THEN ASM_REWRITE_TAC[PAIR_EQ] THEN REWRITE_TAC[GSYM CONJ_ASSOC] THEN
   REWRITE_TAC[RIGHT_EXISTS_AND_THM; UNWIND_THM1; UNWIND_THM2] THEN
-  ASM_REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[]);;
 
 (* LSCANPAUX_INT_ARITH_TAC: linear integer arithmetic from the integer     *)
 (* facts among the assumptions (the others confuse INT_ARITH)               *)
@@ -849,7 +849,7 @@ let check_number_property_strong_monotone_weak = prove
      check_number_property_strong Q lt n live`,
   GEN_TAC THEN GEN_TAC THEN MATCH_MP_TAC live_tree_INDUCT THEN
   REWRITE_TAC[check_number_property_strong_def; LET_DEF; LET_END_DEF] THEN
-  REPEAT STRIP_TAC THEN ASM_MESON_TAC[]);;
+  REPEAT STRIP_TAC THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 612 *)
 let check_number_property_strong_monotone = prove
@@ -860,7 +860,7 @@ let check_number_property_strong_monotone = prove
   GEN_TAC THEN GEN_TAC THEN MATCH_MP_TAC live_tree_INDUCT THEN
   REWRITE_TAC[check_number_property_strong_def; size_of_live_tree_def; LET_DEF;
               LET_END_DEF] THEN
-  REPEAT CONJ_TAC THENL [MESON_TAC[INT_LE_REFL]; MESON_TAC[INT_LE_REFL]; ALL_TAC; ALL_TAC] THEN
+  REPEAT CONJ_TAC THENL [SMT_TAC[INT_LE_REFL]; SMT_TAC[INT_LE_REFL]; ALL_TAC; ALL_TAC] THEN
   (MAP_EVERY X_GEN_TAC [`lt1:live_tree`; `lt2:live_tree`] THEN STRIP_TAC THEN
   MAP_EVERY X_GEN_TAC [`n:int`; `live:1 spt`] THEN STRIP_TAC THEN
   SUBGOAL_THEN `!n':int. (n - size_of_live_tree lt2) - size_of_live_tree lt1 <= n' ==>
@@ -871,7 +871,7 @@ let check_number_property_strong_monotone = prove
   ASSUME_TAC THENL
    [MP_TAC(SPEC `lt1:live_tree` size_of_live_tree_positive) THEN INT_ARITH_TAC;
     ALL_TAC] THEN
-  ASM_MESON_TAC[INT_LE_REFL]));;
+  ASM_SMT_TAC[INT_LE_REFL]));;
 
 (* HOL4 line 643 *)
 let check_number_property_strong_end = prove
@@ -881,12 +881,12 @@ let check_number_property_strong_end = prove
   GEN_TAC THEN MATCH_MP_TAC live_tree_INDUCT THEN
   REWRITE_TAC[check_number_property_strong_def; get_live_backward_def;
               size_of_live_tree_def; LET_DEF; LET_END_DEF] THEN
-  REPEAT CONJ_TAC THENL [MESON_TAC[]; ALL_TAC] THEN
+  REPEAT CONJ_TAC THENL [SMT_TAC[]; ALL_TAC] THEN
   MAP_EVERY X_GEN_TAC [`lt1:live_tree`; `lt2:live_tree`] THEN STRIP_TAC THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `n - (size_of_live_tree lt1 + size_of_live_tree lt2) =
                 (n - size_of_live_tree lt2) - size_of_live_tree lt1` SUBST1_TAC THENL
-   [INT_ARITH_TAC; ASM_MESON_TAC[]]);;
+   [INT_ARITH_TAC; ASM_SMT_TAC[]]);;
 
 (* HOL4 line 656 *)
 let check_number_property_monotone_weak = prove
@@ -896,7 +896,7 @@ let check_number_property_monotone_weak = prove
      check_number_property Q lt n live`,
   GEN_TAC THEN GEN_TAC THEN MATCH_MP_TAC live_tree_INDUCT THEN
   REWRITE_TAC[check_number_property_def; LET_DEF; LET_END_DEF] THEN
-  REPEAT STRIP_TAC THEN ASM_MESON_TAC[]);;
+  REPEAT STRIP_TAC THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 668 *)
 let lookup_numset_list_add_if = prove
@@ -957,7 +957,7 @@ let LSCANPAUX_lookup_add_if_lt = prove
                 FORALL_UNWIND_THM1; INT_LE_REFL] THEN
     TRY COND_CASES_TAC THEN REWRITE_TAC[option_INJ; UNWIND_THM1] THEN
     LSCANPAUX_INT_ARITH_TAC;
-    MESON_TAC[INT_LE_REFL]]);;
+    SMT_TAC[INT_LE_REFL]]);;
 
 let LSCANPAUX_lookup_add_if_gt = prove
  (`!l (n:int) e r.
@@ -973,7 +973,7 @@ let LSCANPAUX_lookup_add_if_gt = prove
                 FORALL_UNWIND_THM1; INT_LE_REFL] THEN
     TRY COND_CASES_TAC THEN REWRITE_TAC[option_INJ; UNWIND_THM1] THEN
     LSCANPAUX_INT_ARITH_TAC;
-    MESON_TAC[INT_LE_REFL]]);;
+    SMT_TAC[INT_LE_REFL]]);;
 
 (* HOL4 line 732 *)
 let domain_numset_list_add_if = prove
@@ -984,7 +984,7 @@ let domain_numset_list_add_if = prove
   REWRITE_TAC[case_def "option"] THEN TRY COND_CASES_TAC THEN
   ASM_REWRITE_TAC[domain_insert] THEN TRY(SET_TAC[]) THEN
   SUBGOAL_THEN `(h:num) IN domain (s:int spt)` MP_TAC THENL
-   [REWRITE_TAC[domain_lookup] THEN ASM_MESON_TAC[]; SET_TAC[]]);;
+   [REWRITE_TAC[domain_lookup] THEN ASM_SMT_TAC[]; SET_TAC[]]);;
 
 (* HOL4 line 749 *)
 let domain_numset_list_add_if_lt = prove
@@ -1016,7 +1016,7 @@ let get_intervals_nout = prove
     MP_TAC THENL [ASM_MESON_TAC[]; INT_ARITH_TAC] in
   MATCH_MP_TAC live_tree_INDUCT THEN REPEAT CONJ_TAC THEN
   REWRITE_TAC[LSCANPAUX_get_intervals_EQ; size_of_live_tree_def] THENL
-   [MESON_TAC[]; MESON_TAC[]; tac; tac]);;
+   [SMT_TAC[]; SMT_TAC[]; tac; tac]);;
 
 (* HOL4 line 782 *)
 let get_intervals_withlive_nout = prove
@@ -1030,7 +1030,7 @@ let get_intervals_withlive_nout = prove
     MP_TAC THENL [ASM_MESON_TAC[]; INT_ARITH_TAC] in
   MATCH_MP_TAC live_tree_INDUCT THEN REPEAT CONJ_TAC THEN
   REWRITE_TAC[LSCANPAUX_get_intervals_withlive_EQ; size_of_live_tree_def] THENL
-   [MESON_TAC[]; MESON_TAC[]; tac; tac]);;
+   [SMT_TAC[]; SMT_TAC[]; tac; tac]);;
 
 (* HOL4 line 796 *)
 let get_intervals_intend_augment = prove
@@ -1045,11 +1045,11 @@ let get_intervals_intend_augment = prove
     STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
     SUBGOAL_THEN `?v2. lookup r (end_out:int spt) = SOME v2 /\ v1 <= v2`
     STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
-    EXISTS_TAC `v2:int` THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[INT_LE_TRANS] in
+    EXISTS_TAC `v2:int` THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[INT_LE_TRANS] in
   MATCH_MP_TAC live_tree_INDUCT THEN REPEAT CONJ_TAC THEN
   REWRITE_TAC[LSCANPAUX_get_intervals_EQ] THENL
-   [REPEAT STRIP_TAC THEN ASM_MESON_TAC[LSCANPAUX_lookup_add_if_gt];
-    REPEAT STRIP_TAC THEN ASM_MESON_TAC[LSCANPAUX_lookup_add_if_gt];
+   [REPEAT STRIP_TAC THEN ASM_SMT_TAC[LSCANPAUX_lookup_add_if_gt];
+    REPEAT STRIP_TAC THEN ASM_SMT_TAC[LSCANPAUX_lookup_add_if_gt];
     tac; tac]);;
 
 (* HOL4 line 819 *)
@@ -1064,8 +1064,8 @@ let check_number_property_intend = prove
   GEN_TAC THEN MATCH_MP_TAC live_tree_INDUCT THEN REPEAT CONJ_TAC THEN
   REWRITE_TAC[check_number_property_def; get_live_backward_def; size_of_live_tree_def;
               LET_DEF; LET_END_DEF] THENL
-   [MESON_TAC[INT_ARITH `!n v:int. (n - &1) + &1 <= v ==> n - &1 <= v`];
-    MESON_TAC[INT_ARITH `!n v:int. (n - &1) + &1 <= v ==> n - &1 <= v`];
+   [SMT_TAC[INT_ARITH `!n v:int. (n - &1) + &1 <= v ==> n - &1 <= v`];
+    SMT_TAC[INT_ARITH `!n v:int. (n - &1) + &1 <= v ==> n - &1 <= v`];
     MAP_EVERY X_GEN_TAC [`lt1:live_tree`; `lt2:live_tree`] THEN
     DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "ih1") (LABEL_TAC "ih2")) THEN
     MAP_EVERY X_GEN_TAC [`n:int`; `live:1 spt`] THEN STRIP_TAC THEN X_GEN_TAC `r:num` THEN
@@ -1074,11 +1074,11 @@ let check_number_property_intend = prove
     STRIP_TAC THENL
      [REMOVE_THEN "ih1" (MP_TAC o SPECL [`n - size_of_live_tree lt2`; `live:1 spt`]) THEN
       ASM_REWRITE_TAC[] THEN DISCH_THEN(MP_TAC o SPEC `r:num`) THEN ASM_REWRITE_TAC[] THEN
-      MESON_TAC[INT_ARITH `!n s1 s2 v:int. (n - s2) - s1 <= v ==> n - (s1 + s2) <= v`];
+      SMT_TAC[INT_ARITH `!n s1 s2 v:int. (n - s2) - s1 <= v ==> n - (s1 + s2) <= v`];
       REMOVE_THEN "ih2" (MP_TAC o SPECL [`n:int`; `live:1 spt`]) THEN
       ASM_REWRITE_TAC[] THEN DISCH_THEN(MP_TAC o SPEC `r:num`) THEN ASM_REWRITE_TAC[] THEN
       UNDISCH_TAC `&0 <= size_of_live_tree lt1` THEN
-      MESON_TAC[INT_ARITH `!n s1 s2 v:int. &0 <= s1 /\ n - s2 <= v ==> n - (s1 + s2) <= v`]];
+      SMT_TAC[INT_ARITH `!n s1 s2 v:int. &0 <= s1 /\ n - s2 <= v ==> n - (s1 + s2) <= v`]];
     MAP_EVERY X_GEN_TAC [`lt1:live_tree`; `lt2:live_tree`] THEN
     DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "ih1") (LABEL_TAC "ih2")) THEN
     MAP_EVERY X_GEN_TAC [`n:int`; `live:1 spt`] THEN STRIP_TAC THEN X_GEN_TAC `r:num` THEN
@@ -1086,7 +1086,7 @@ let check_number_property_intend = prove
     REMOVE_THEN "ih1" (MP_TAC o SPECL [`n - size_of_live_tree lt2`;
                                         `get_live_backward lt2 live`]) THEN
     ASM_REWRITE_TAC[] THEN DISCH_THEN(MP_TAC o SPEC `r:num`) THEN ASM_REWRITE_TAC[] THEN
-    MESON_TAC[INT_ARITH `!n s1 s2 v:int. (n - s2) - s1 <= v ==> n - (s1 + s2) <= v`]]);;
+    SMT_TAC[INT_ARITH `!n s1 s2 v:int. (n - s2) - s1 <= v ==> n - (s1 + s2) <= v`]]);;
 
 (* HOL4 line 852 *)
 let get_intervals_live_less_end = prove
@@ -1104,12 +1104,12 @@ let get_intervals_live_less_end = prove
     REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
     REWRITE_TAC[linear_scanProof_domain_numset_list_delete; IN_DIFF; IN_SET_OF_LIST] THEN
     REPEAT STRIP_TAC THEN
-    ASM_MESON_TAC[LSCANPAUX_lookup_add_if_gt; INT_ARITH `!n v:int. n <= v ==> (n - &1) + &1 <= v`];
+    ASM_SMT_TAC[LSCANPAUX_lookup_add_if_gt; INT_ARITH `!n v:int. n <= v ==> (n - &1) + &1 <= v`];
     (* Reads *)
     REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
     REWRITE_TAC[linear_scanProof_domain_numset_list_insert; IN_UNION; IN_SET_OF_LIST] THEN
     X_GEN_TAC `r:num` THEN ASM_CASES_TAC `MEM (r:num) l` THEN ASM_REWRITE_TAC[] THEN
-    ASM_MESON_TAC[LSCANPAUX_lookup_add_if_gt; INT_LE_TRANS;
+    ASM_SMT_TAC[LSCANPAUX_lookup_add_if_gt; INT_LE_TRANS;
                   INT_ARITH `!n v:int. n <= v ==> (n - &1) + &1 <= v`];
     (* Branch *)
     MAP_EVERY X_GEN_TAC [`lt1:live_tree`; `lt2:live_tree`] THEN
@@ -1125,7 +1125,7 @@ let get_intervals_live_less_end = prove
       DISCH_THEN MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
       X_GEN_TAC `r:num` THEN DISCH_TAC THEN
       SUBGOAL_THEN `?v. lookup r (end_in:int spt) = SOME v /\ n_in <= v` STRIP_ASSUME_TAC
-      THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+      THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
       SUBGOAL_THEN `?v'. lookup r (int_end2:int spt) = SOME v' /\ v <= v'` STRIP_ASSUME_TAC
       THENL [ASM_MESON_TAC[get_intervals_intend_augment]; ALL_TAC] THEN
       EXISTS_TAC `v':int` THEN ASM_REWRITE_TAC[] THEN LSCANPAUX_INT_ARITH_TAC;
@@ -1139,7 +1139,7 @@ let get_intervals_live_less_end = prove
         SUBGOAL_THEN `?v'. lookup r (end_out:int spt) = SOME v' /\ v <= v'`
         STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[get_intervals_intend_augment]; ALL_TAC] THEN
         EXISTS_TAC `v':int` THEN ASM_REWRITE_TAC[] THEN LSCANPAUX_INT_ARITH_TAC;
-        REMOVE_THEN "ih2" MATCH_MP_TAC THEN ASM_MESON_TAC[]]];
+        REMOVE_THEN "ih2" MATCH_MP_TAC THEN ASM_SMT_TAC[]]];
     (* Seq *)
     MAP_EVERY X_GEN_TAC [`lt1:live_tree`; `lt2:live_tree`] THEN
     DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "ih1") (LABEL_TAC "ih2")) THEN
@@ -1151,7 +1151,7 @@ let get_intervals_live_less_end = prove
         (\n (live:1 spt). !r. r IN domain live ==>
                               ?v. lookup r (int_end2:int spt) = SOME v /\ n + &1 <= v)
         lt2 n_in live_in` ASSUME_TAC THENL
-     [REMOVE_THEN "ih2" MATCH_MP_TAC THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+     [REMOVE_THEN "ih2" MATCH_MP_TAC THEN ASM_SMT_TAC[]; ALL_TAC] THEN
     CONJ_TAC THENL
      [REMOVE_THEN "ih1" (MP_TAC o SPECL [`n_in - size_of_live_tree lt2`; `int_beg2:int spt`;
         `int_end2:int spt`; `get_live_backward lt2 live_in`; `n_out:int`;
@@ -1236,7 +1236,7 @@ let get_intervals_withlive_intbeg_reduce = prove
       `n_out:int`; `beg_out:int spt`; `end_out:int spt`;
       `get_live_backward lt2 live`]) THEN
     ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
-    X_GEN_TAC `r:num` THEN ASM_MESON_TAC[INT_LE_TRANS]]);;
+    X_GEN_TAC `r:num` THEN ASM_SMT_TAC[INT_LE_TRANS]]);;
 
 (* HOL4 line 993 *)
 let get_intervals_withlive_intbeg_nout = prove
@@ -1263,7 +1263,7 @@ let get_intervals_intbeg_nout = prove
     X_GEN_TAC `r:num` THEN FIRST_X_ASSUM(MP_TAC o SPEC `r:num`) THEN
     LSCANPAUX_OPT_TAC [`lookup r (beg_in:int spt)`];
     REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
-    ASM_MESON_TAC[INT_ARITH `!n v:int. n <= v ==> n - &1 <= v`];
+    ASM_SMT_TAC[INT_ARITH `!n v:int. n <= v ==> n - &1 <= v`];
     tac; tac]);;
 
 (* HOL4 line 1031 *)
@@ -1310,7 +1310,7 @@ let get_intervals_withlive_beg_less_live = prove
     X_GEN_TAC `r:num` THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
     SUBGOAL_THEN `lookup r (beg_in:int spt) = NONE`
       (fun th -> REWRITE_TAC[th; case_def "option"; INT_LE_REFL]) THEN
-    ASM_MESON_TAC[lookup_NONE_domain];
+    ASM_SMT_TAC[lookup_NONE_domain];
     (* Reads *)
     REWRITE_TAC[LSCANPAUX_get_intervals_withlive_EQ; check_number_property_strong_def;
                 LET_DEF; LET_END_DEF] THEN
@@ -1321,7 +1321,7 @@ let get_intervals_withlive_beg_less_live = prove
     ASM_REWRITE_TAC[case_def "option"; INT_LE_REFL] THEN DISCH_TAC THEN
     SUBGOAL_THEN `lookup r (beg_in:int spt) = NONE`
       (fun th -> REWRITE_TAC[th; case_def "option"; INT_LE_REFL]) THEN
-    ASM_MESON_TAC[lookup_NONE_domain];
+    ASM_SMT_TAC[lookup_NONE_domain];
     (* Branch *)
     MAP_EVERY X_GEN_TAC [`lt1:live_tree`; `lt2:live_tree`] THEN
     DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "ih1") (LABEL_TAC "ih2")) THEN
@@ -1350,7 +1350,7 @@ let get_intervals_withlive_beg_less_live = prove
       ASM_REWRITE_TAC[lookup_difference; domain_difference; IN_DIFF] THEN CONJ_TAC THENL
        [REPEAT GEN_TAC THEN COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT] THEN
         ASM_MESON_TAC[];
-        MESON_TAC[]];
+        SMT_TAC[]];
       ALL_TAC] THEN
     SUBGOAL_THEN
      `!r. option_CASE (lookup r (int_beg1:int spt)) n_out (\x. x) <=
@@ -1362,7 +1362,7 @@ let get_intervals_withlive_beg_less_live = prove
       ANTS_TAC THENL
        [ASM_REWRITE_TAC[lookup_difference] THEN REPEAT GEN_TAC THEN COND_CASES_TAC THEN
         REWRITE_TAC[option_DISTINCT] THEN ASM_MESON_TAC[];
-        MESON_TAC[]];
+        SMT_TAC[]];
       ALL_TAC] THEN
     FIRST_X_ASSUM(SUBST_ALL_TAC o check (fun th -> is_eq (concl th) &&
                                                    lhs (concl th) = `beg_out:int spt`)) THEN
@@ -1418,7 +1418,7 @@ let get_intervals_withlive_beg_less_live = prove
      `check_number_property_strong
         (\n (live:1 spt). !r. r IN domain live ==>
            option_CASE (lookup r (int_beg2:int spt)) n2 (\x. x) <= n) lt2 n_in live_in`
-    ASSUME_TAC THENL [REMOVE_THEN "ih2" MATCH_MP_TAC THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+    ASSUME_TAC THENL [REMOVE_THEN "ih2" MATCH_MP_TAC THEN ASM_SMT_TAC[]; ALL_TAC] THEN
     SUBGOAL_THEN
      `!r. option_CASE (lookup r (beg_out:int spt)) n_out (\x. x) <=
           option_CASE (lookup r (int_beg2:int spt)) n2 (\x. x)` (LABEL_TAC "a1") THENL
@@ -1479,7 +1479,7 @@ let get_intervals_withlive_end_eq_get_intervals_end = prove
      end1 = end2`,
   MATCH_MP_TAC live_tree_INDUCT THEN REPEAT CONJ_TAC THEN
   REWRITE_TAC[LSCANPAUX_get_intervals_EQ; LSCANPAUX_get_intervals_withlive_EQ] THENL
-   [MESON_TAC[]; MESON_TAC[];
+   [SMT_TAC[]; SMT_TAC[];
     MAP_EVERY X_GEN_TAC [`lt1:live_tree`; `lt2:live_tree`] THEN STRIP_TAC THEN
     REPEAT GEN_TAC THEN LSCANPAUX_GI_BRANCH_TAC THEN
     SUBGOAL_THEN `m2':int = m2 /\ e2':int spt = e2` (CONJUNCTS_THEN SUBST_ALL_TAC) THENL
@@ -1710,7 +1710,7 @@ let get_intervals_withlive_registers_subset_beg = prove
         `sptree_union (difference (int_beg2:int spt) (live_in:1 spt)) tl`; `int_end2:int spt`;
         `na:int`; `ba:int spt`; `ea:int spt`; `n1':int`; `ib1':int spt`; `ie1':int spt`;
         `live_in:1 spt`] get_intervals_withlive_end_eq_get_intervals_end) THEN
-      ASM_REWRITE_TAC[] THEN MESON_TAC[];
+      ASM_REWRITE_TAC[] THEN SMT_TAC[];
       ALL_TAC] THEN
     SUBGOAL_THEN `domain (end_out:int spt) SUBSET domain (ib1':int spt) UNION
                   domain (get_live_backward lt1 live_in)` ASSUME_TAC THENL
@@ -1783,7 +1783,7 @@ let get_intervals_domain_eq_live_tree_registers = prove
    [MP_TAC(ISPECL [`lt':live_tree`; `&0:int`; `LN:int spt`; `LN:int spt`; `LN:int spt`;
       `n:int`; `beg:int spt`; `end:int spt`; `n':int`; `beg':int spt`; `end':int spt`;
       `LN:1 spt`] get_intervals_withlive_end_eq_get_intervals_end) THEN
-    ASM_REWRITE_TAC[] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[] THEN SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `live_tree_registers lt' SUBSET domain (end:int spt)` ASSUME_TAC THENL
    [MP_TAC(ISPECL [`lt':live_tree`; `&0:int`; `LN:int spt`; `LN:int spt`; `LN:1 spt`;
@@ -1860,7 +1860,7 @@ let get_intervals_withlive_beg_eq_get_intervals_beg = prove
      !r:num. lookup r beg = lookup r beg'`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN X_GEN_TAC `r:num` THEN
   SUBGOAL_THEN `domain (beg:int spt) = domain (beg':int spt)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[get_intervals_withlive_domain_eq_live_tree_registers;
+   [ASM_SMT_TAC[get_intervals_withlive_domain_eq_live_tree_registers;
                   get_intervals_domain_eq_live_tree_registers];
     ALL_TAC] THEN
   SUBGOAL_THEN `!v1 v2. lookup r (beg':int spt) = SOME v1 /\ lookup r (beg:int spt) = SOME v2
@@ -1868,13 +1868,13 @@ let get_intervals_withlive_beg_eq_get_intervals_beg = prove
    [MP_TAC(ISPECL [`fix_domination lt`; `&0:int`; `LN:int spt`; `LN:int spt`; `LN:int spt`;
       `n':int`; `beg':int spt`; `end':int spt`; `n:int`; `beg:int spt`; `end:int spt`;
       `LN:1 spt`] get_intervals_withlive_beg_eq_get_intervals_beg_when_some) THEN
-    ASM_REWRITE_TAC[lookup_def; option_DISTINCT] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[lookup_def; option_DISTINCT] THEN SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `(?v. lookup r (beg:int spt) = SOME v) <=> (?v. lookup r (beg':int spt) = SOME v)`
   MP_TAC THENL [ASM_REWRITE_TAC[GSYM domain_lookup]; ALL_TAC] THEN
   STRUCT_CASES_TAC(ISPEC `lookup r (beg:int spt)` (cases "option")) THEN
   STRUCT_CASES_TAC(ISPEC `lookup r (beg':int spt)` (cases "option")) THEN
-  REWRITE_TAC[option_DISTINCT; option_INJ] THEN MESON_TAC[]);;
+  REWRITE_TAC[option_DISTINCT; option_INJ] THEN SMT_TAC[]);;
 
 (* HOL4 line 1546 *)
 let get_intervals_end_increase = prove
@@ -1996,7 +1996,7 @@ let get_intervals_beg_less_live = prove
       `LN:int spt`; `n_out:int`; `beg_out:int spt`; `end_out:int spt`; `n':int`;
       `beg':int spt`; `end':int spt`; `LN:1 spt`]
       get_intervals_withlive_n_eq_get_intervals_n) THEN
-    ASM_REWRITE_TAC[] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[] THEN SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `!r. lookup r (beg':int spt) = lookup r beg_out` ASSUME_TAC THENL
    [MATCH_MP_TAC get_intervals_withlive_beg_eq_get_intervals_beg THEN
@@ -2026,7 +2026,7 @@ let get_intervals_intbeg_reduce = prove
     REMOVE_THEN "ih1" (MP_TAC o SPECL [`n2:int`; `int_beg2:int spt`; `int_end2:int spt`;
       `n_out:int`; `beg_out:int spt`; `end_out:int spt`]) THEN
     ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
-    X_GEN_TAC `r:num` THEN ASM_MESON_TAC[INT_LE_TRANS] in
+    X_GEN_TAC `r:num` THEN ASM_SMT_TAC[INT_LE_TRANS] in
   MATCH_MP_TAC live_tree_INDUCT THEN REPEAT CONJ_TAC THEN
   REWRITE_TAC[LSCANPAUX_get_intervals_EQ] THENL
    [REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[lookup_numset_list_add_if_lt] THEN
@@ -2047,9 +2047,9 @@ let check_startlive_prop_monotone = prove
      check_startlive_prop lt n_in beg' end' ndef'`,
   MATCH_MP_TAC live_tree_INDUCT THEN REPEAT CONJ_TAC THEN
   REWRITE_TAC[check_startlive_prop_def; LET_DEF; LET_END_DEF] THENL
-   [REPEAT STRIP_TAC THEN ASM_MESON_TAC[INT_LE_TRANS];
-    MESON_TAC[];
-    MESON_TAC[]]);;
+   [REPEAT STRIP_TAC THEN ASM_SMT_TAC[INT_LE_TRANS];
+    SMT_TAC[];
+    SMT_TAC[]]);;
 
 (* HOL4 line 1711 *)
 let check_startlive_prop_augment_ndef = prove
@@ -2089,11 +2089,11 @@ let get_intervals_check_startlive_prop = prove
                 LET_END_DEF] THEN
     REPEAT GEN_TAC THEN STRIP_TAC THEN
     SUBGOAL_THEN `check_startlive_prop lt2 n_in int_beg2 int_end2 n2` ASSUME_TAC THENL
-     [REMOVE_THEN "ih2" MATCH_MP_TAC THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+     [REMOVE_THEN "ih2" MATCH_MP_TAC THEN ASM_SMT_TAC[]; ALL_TAC] THEN
     SUBGOAL_THEN `!r v. lookup r (int_beg2:int spt) = SOME v ==> n2 <= v` ASSUME_TAC THENL
      [ASM_MESON_TAC[get_intervals_intbeg_reduce]; ALL_TAC] THEN
     SUBGOAL_THEN `check_startlive_prop lt1 n2 beg_out end_out n_out` ASSUME_TAC THENL
-     [REMOVE_THEN "ih1" MATCH_MP_TAC THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+     [REMOVE_THEN "ih1" MATCH_MP_TAC THEN ASM_SMT_TAC[]; ALL_TAC] THEN
     SUBGOAL_THEN `n2 = n_in - size_of_live_tree lt2` (SUBST_ALL_TAC o SYM) THENL
      [ASM_MESON_TAC[get_intervals_nout]; ALL_TAC] THEN
     ASM_REWRITE_TAC[] THEN MATCH_MP_TAC check_startlive_prop_monotone THEN
@@ -2109,7 +2109,7 @@ let get_intervals_check_startlive_prop = prove
      [MP_TAC(ISPECL [`l:num list`; `n_in:int`; `beg_in:int spt`; `r:num`]
         LSCANPAUX_lookup_add_if_lt) THEN
       ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_REWRITE_TAC[case_def "option"];
-      ASM_MESON_TAC[LSCANPAUX_lookup_add_if_gt]];
+      ASM_SMT_TAC[LSCANPAUX_lookup_add_if_gt]];
     REWRITE_TAC[check_startlive_prop_def];
     tac; tac]);;
 
@@ -2137,7 +2137,7 @@ let LSCANPAUX_check_intervals_INJ = prove
   DISCH_THEN(X_CHOOSE_THEN `vby:int` (X_CHOOSE_THEN `vey:int` STRIP_ASSUME_TAC)) THEN
   REMOVE_THEN "ci" MATCH_MP_TAC THEN ASM_REWRITE_TAC[THE_DEF] THEN
   REPEAT CONJ_TAC THENL
-   [ASM_MESON_TAC[domain_lookup]; ASM_MESON_TAC[domain_lookup];
+   [ASM_SMT_TAC[domain_lookup]; ASM_SMT_TAC[domain_lookup];
     LSCANPAUX_INT_ARITH_TAC; LSCANPAUX_INT_ARITH_TAC]);;
 
 (* HOL4 line 1776 *)
@@ -2169,7 +2169,7 @@ let check_intervals_check_live_tree_lemma = prove
   let in_beg lab =
     SUBGOAL_THEN `?vb. lookup r (beg_out:int spt) = SOME vb` STRIP_ASSUME_TAC THENL
      [REWRITE_TAC[GSYM domain_lookup] THEN USE_THEN "dom" SUBST1_TAC THEN
-      USE_THEN lab (MP_TAC o REWRITE_RULE[SUBSET; IN_SET_OF_LIST]) THEN ASM_MESON_TAC[];
+      USE_THEN lab (MP_TAC o REWRITE_RULE[SUBSET; IN_SET_OF_LIST]) THEN ASM_SMT_TAC[];
       ALL_TAC] in
   GEN_TAC THEN MATCH_MP_TAC live_tree_INDUCT THEN REPEAT CONJ_TAC THENL
    [(* Writes *)
@@ -2205,7 +2205,7 @@ let check_intervals_check_live_tree_lemma = prove
       ALL_TAC] THEN
     MP_TAC(SPECL [`l:num list`; `live:1 spt`; `flive:1 spt`; `f:num->num`]
       check_partial_col_success) THEN
-    ASM_REWRITE_TAC[] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[] THEN SMT_TAC[];
     (* Reads *)
     X_GEN_TAC `l:num list` THEN
     REWRITE_TAC[check_startlive_prop_def; check_number_property_strong_def;
@@ -2235,7 +2235,7 @@ let check_intervals_check_live_tree_lemma = prove
       ALL_TAC] THEN
     MP_TAC(SPECL [`l:num list`; `live:1 spt`; `flive:1 spt`; `f:num->num`]
       check_partial_col_success) THEN
-    ASM_REWRITE_TAC[] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[] THEN SMT_TAC[];
     (* Branch *)
     MAP_EVERY X_GEN_TAC [`lt1:live_tree`; `lt2:live_tree`] THEN
     DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "ih1") (LABEL_TAC "ih2")) THEN
@@ -2262,7 +2262,7 @@ let check_intervals_check_live_tree_lemma = prove
       DISCH_THEN(X_CHOOSE_THEN `live1:1 spt` (X_CHOOSE_TAC `flive1:1 spt`))] THEN
     SUBGOAL_THEN `live1 = get_live_backward lt1 (live:1 spt) /\
                   live2 = get_live_backward lt2 live` (CONJUNCTS_THEN SUBST_ALL_TAC) THENL
-     [ASM_MESON_TAC[check_live_tree_eq_get_live_backward]; ALL_TAC] THEN
+     [ASM_SMT_TAC[check_live_tree_eq_get_live_backward]; ALL_TAC] THEN
     SUBGOAL_THEN `domain (flive1:1 spt) = IMAGE (f:num->num) (domain
                     (get_live_backward lt1 (live:1 spt)))` ASSUME_TAC THENL
      [ASM_MESON_TAC[check_live_tree_success]; ALL_TAC] THEN
@@ -2308,7 +2308,7 @@ let check_intervals_check_live_tree_lemma = prove
                                                 (get_live_backward lt1 live)))`;
                   `get_live_backward lt1 (live:1 spt)`; `flive1:1 spt`; `f:num->num`]
       check_partial_col_success) THEN
-    ASM_REWRITE_TAC[branch_domain] THEN ASM_MESON_TAC[];
+    ASM_REWRITE_TAC[branch_domain] THEN ASM_SMT_TAC[];
     (* Seq *)
     MAP_EVERY X_GEN_TAC [`lt1:live_tree`; `lt2:live_tree`] THEN
     DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "ih1") (LABEL_TAC "ih2")) THEN
@@ -2329,11 +2329,11 @@ let check_intervals_check_live_tree_lemma = prove
       ASM_REWRITE_TAC[INT_LE_REFL] THEN LSCANPAUX_INT_ARITH_TAC;
       DISCH_THEN(X_CHOOSE_THEN `live2:1 spt` (X_CHOOSE_TAC `flive2:1 spt`))] THEN
     SUBGOAL_THEN `live2 = get_live_backward lt2 (live:1 spt)` SUBST_ALL_TAC THENL
-     [ASM_MESON_TAC[check_live_tree_eq_get_live_backward]; ALL_TAC] THEN
+     [ASM_SMT_TAC[check_live_tree_eq_get_live_backward]; ALL_TAC] THEN
     SUBGOAL_THEN `domain (flive2:1 spt) = IMAGE (f:num->num) (domain
                     (get_live_backward lt2 (live:1 spt))) /\
                   INJ f (domain (get_live_backward lt2 live)) UNIV` STRIP_ASSUME_TAC THENL
-     [ASM_MESON_TAC[check_live_tree_success]; ALL_TAC] THEN
+     [ASM_SMT_TAC[check_live_tree_success]; ALL_TAC] THEN
     REMOVE_THEN "ih1" (MP_TAC o SPECL [`n_in - size_of_live_tree lt2`; `beg_out:int spt`;
       `end_out:int spt`; `f:num->num`; `get_live_backward lt2 (live:1 spt)`;
       `flive2:1 spt`]) THEN
@@ -2351,7 +2351,7 @@ let check_intervals_check_live_tree = prove
   MAP_EVERY EXISTS_TAC [`n_out:int`; `&0:int`; `beg_out:int spt`; `end_out:int spt`] THEN
   ASM_REWRITE_TAC[domain_def; IMAGE_CLAUSES; INJ; NOT_IN_EMPTY] THEN
   SUBGOAL_THEN `n_out = &0 - size_of_live_tree (fix_domination lt)` (SUBST1_TAC o SYM) THENL
-   [ASM_MESON_TAC[get_intervals_nout]; ALL_TAC] THEN
+   [ASM_SMT_TAC[get_intervals_nout]; ALL_TAC] THEN
   REPEAT CONJ_TAC THENL
    [MATCH_MP_TAC get_intervals_check_startlive_prop THEN
     MAP_EVERY EXISTS_TAC [`LN:int spt`; `LN:int spt`] THEN
@@ -2364,8 +2364,8 @@ let check_intervals_check_live_tree = prove
     MATCH_MP_TAC check_number_property_subset_endout THEN
     MAP_EVERY EXISTS_TAC [`LN:int spt`; `LN:int spt`; `n_out:int`; `beg_out:int spt`] THEN
     ASM_REWRITE_TAC[domain_def; EMPTY_SUBSET];
-    ASM_MESON_TAC[get_intervals_domain_eq_live_tree_registers];
-    ASM_MESON_TAC[get_intervals_domain_eq_live_tree_registers; SUBSET_REFL]]);;
+    ASM_SMT_TAC[get_intervals_domain_eq_live_tree_registers];
+    ASM_SMT_TAC[get_intervals_domain_eq_live_tree_registers; SUBSET_REFL]]);;
 
 (* HOL4 line 1952 *)
 let get_intervals_ct_aux_live = prove
@@ -2451,7 +2451,7 @@ let get_intervals_ct_eq = prove
   COND_CASES_TAC THENL
    [DISCH_TAC THEN
     SUBGOAL_THEN `int_beg2:int spt = int_beg /\ int_end2:int spt = int_end`
-    (CONJUNCTS_THEN SUBST1_TAC) THENL [ASM_MESON_TAC[PAIR_EQ]; ALL_TAC] THEN
+    (CONJUNCTS_THEN SUBST1_TAC) THENL [ASM_SMT_TAC[PAIR_EQ]; ALL_TAC] THEN
     SUBGOAL_THEN `!r. ~MEM r (MAP FST (toAList (live:1 spt)))` (fun th -> REWRITE_TAC[th]) THEN
     ASM_REWRITE_TAC[GSYM IN_SET_OF_LIST; set_MAP_FST_toAList_domain; domain_def;
                     NOT_IN_EMPTY];
@@ -2459,7 +2459,7 @@ let get_intervals_ct_eq = prove
     DISCH_THEN(X_CHOOSE_THEN `m:int` (X_CHOOSE_THEN `b:int spt`
       (X_CHOOSE_THEN `e:int spt` STRIP_ASSUME_TAC))) THEN
     SUBGOAL_THEN `m:int = n /\ b:int spt = int_beg /\ e:int spt = int_end`
-    STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[PAIR_EQ]; ALL_TAC] THEN
+    STRIP_ASSUME_TAC THENL [ASM_SMT_TAC[PAIR_EQ]; ALL_TAC] THEN
     ASM_REWRITE_TAC[lookup_numset_list_add_if_lt; lookup_numset_list_add_if_gt] THEN
     SUBGOAL_THEN `!r. MEM r (MAP FST (toAList (live:1 spt))) <=>
                       MEM r (MAP FST (toAList (get_live_backward (get_live_tree ct) LN)))`
@@ -2642,7 +2642,7 @@ let find_reg_exchange_FOLDL = prove
   REPEAT STRIP_TAC THEN
   ASM_SIMP_TAC[st_ex_bind_def; colors_sub_eqn; case_def "prod"; case_def "exc"] THEN
   REWRITE_TAC[find_reg_exchange_step_def; lookup_default_id_def; LET_DEF; LET_END_DEF] THEN
-  FIRST_X_ASSUM(fun th -> W(fun (_,w) -> MATCH_MP_TAC th)) THEN ASM_MESON_TAC[]);;
+  FIRST_X_ASSUM(fun th -> W(fun (_,w) -> MATCH_MP_TAC th)) THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 2155 *)
 let lookup_default_id_insert = prove
@@ -2710,7 +2710,7 @@ let find_reg_exchange_FOLDR_correct = prove
   STRIP_TAC THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`colors:num list`; `exch1:num spt`; `invexch1:num spt`;
                                 `k:num`]) THEN
-  ASM_REWRITE_TAC[] THEN ANTS_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  ASM_REWRITE_TAC[] THEN ANTS_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   DISCH_THEN(CONJUNCTS_THEN2 (CONJUNCTS_THEN2 (LABEL_TAC "inv1") (LABEL_TAC "inv2"))
     (CONJUNCTS_THEN2 (LABEL_TAC "p2") (CONJUNCTS_THEN2 (LABEL_TAC "p3")
     (CONJUNCTS_THEN2 (LABEL_TAC "p4") (LABEL_TAC "p5"))))) THEN
@@ -2732,7 +2732,7 @@ let find_reg_exchange_FOLDR_correct = prove
             else if c = lookup_default_id exch1 (EL h colors)
             then lookup_default_id invexch1 (h DIV 2)
             else lookup_default_id invexch1 c)`] THEN
-    REPEAT COND_CASES_TAC THEN ASM_MESON_TAC[];
+    REPEAT COND_CASES_TAC THEN ASM_SMT_TAC[];
     (* inverse 2 *)
     X_GEN_TAC `x:num` THEN REWRITE_TAC[ASSUME
       `!c. lookup_default_id exch c =
@@ -2746,27 +2746,27 @@ let find_reg_exchange_FOLDR_correct = prove
             else if c = lookup_default_id exch1 (EL h colors)
             then lookup_default_id invexch1 (h DIV 2)
             else lookup_default_id invexch1 c)`] THEN
-    REPEAT COND_CASES_TAC THEN ASM_MESON_TAC[];
+    REPEAT COND_CASES_TAC THEN ASM_SMT_TAC[];
     (* the colours of l *)
     X_GEN_TAC `r:num` THEN USE_THEN "e" (fun th -> REWRITE_TAC[th]) THEN
     STRIP_TAC THENL
      [ASM_REWRITE_TAC[];
       SUBGOAL_THEN `~(EL r colors = EL h (colors:num list))` ASSUME_TAC THENL
-       [ASM_MESON_TAC[]; ASM_REWRITE_TAC[]] THEN
-      COND_CASES_TAC THENL [ALL_TAC; ASM_MESON_TAC[]] THEN
+       [ASM_SMT_TAC[]; ASM_REWRITE_TAC[]] THEN
+      COND_CASES_TAC THENL [ALL_TAC; ASM_SMT_TAC[]] THEN
       SUBGOAL_THEN `r DIV 2 = h DIV 2` ASSUME_TAC THENL
        [USE_THEN "p2" (MP_TAC o SPEC `r:num`) THEN
         ANTS_TAC THENL [ASM_REWRITE_TAC[]; ALL_TAC] THEN
         ASM_REWRITE_TAC[] THEN DISCH_THEN(SUBST1_TAC o SYM) THEN REWRITE_TAC[];
         ALL_TAC] THEN
-      SUBGOAL_THEN `r = h:num` (fun th -> ASM_MESON_TAC[th]) THEN
-      MATCH_MP_TAC LSCANPAUX_phy_div2_inj THEN ASM_MESON_TAC[]];
+      SUBGOAL_THEN `r = h:num` (fun th -> ASM_SMT_TAC[th]) THEN
+      MATCH_MP_TAC LSCANPAUX_phy_div2_inj THEN ASM_SMT_TAC[]];
     (* k <= c *)
     DISCH_TAC THEN X_GEN_TAC `c:num` THEN USE_THEN "e" (fun th -> REWRITE_TAC[th]) THEN
     REMOVE_THEN "p3" (MP_TAC o check (is_imp o concl)) THEN
-    ANTS_TAC THENL [ASM_MESON_TAC[]; DISCH_THEN(LABEL_TAC "ih3")] THEN
+    ANTS_TAC THENL [ASM_SMT_TAC[]; DISCH_THEN(LABEL_TAC "ih3")] THEN
     SUBGOAL_THEN `k <= EL h colors <=> k <= h DIV 2` (LABEL_TAC "hk") THENL
-     [ASM_MESON_TAC[]; ALL_TAC] THEN
+     [ASM_SMT_TAC[]; ALL_TAC] THEN
     COND_CASES_TAC THENL
      [FIRST_X_ASSUM(SUBST1_TAC o check (fun th -> lhs(concl th) = `c:num`)) THEN
       USE_THEN "hk" ACCEPT_TAC;
@@ -2782,19 +2782,19 @@ let find_reg_exchange_FOLDR_correct = prove
     USE_THEN "e" (fun th -> REWRITE_TAC[th]) THEN
     SUBGOAL_THEN `k <= lookup_default_id exch1 c` ASSUME_TAC THENL
      [REMOVE_THEN "p4" (MP_TAC o check (is_imp o concl)) THEN
-      ANTS_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
-      DISCH_THEN MATCH_MP_TAC THEN ASM_MESON_TAC[];
+      ANTS_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
+      DISCH_THEN MATCH_MP_TAC THEN ASM_SMT_TAC[];
       ALL_TAC] THEN
     SUBGOAL_THEN `~(c = EL h (colors:num list))` (fun th -> REWRITE_TAC[th]) THENL
-     [ASM_MESON_TAC[]; ALL_TAC] THEN
+     [ASM_SMT_TAC[]; ALL_TAC] THEN
     COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
-    SUBGOAL_THEN `h DIV 2 < k` MP_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    SUBGOAL_THEN `h DIV 2 < k` MP_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     UNDISCH_TAC `k <= lookup_default_id exch1 c` THEN ASM_REWRITE_TAC[] THEN ARITH_TAC;
     (* c < k *)
     DISCH_TAC THEN X_GEN_TAC `c:num` THEN USE_THEN "e" (fun th -> REWRITE_TAC[th]) THEN
     REMOVE_THEN "p5" (MP_TAC o check (is_imp o concl)) THEN
-    ANTS_TAC THENL [ASM_MESON_TAC[]; DISCH_TAC] THEN
-    REPEAT COND_CASES_TAC THEN ASM_MESON_TAC[NOT_LE]]);;
+    ANTS_TAC THENL [ASM_SMT_TAC[]; DISCH_TAC] THEN
+    REPEAT COND_CASES_TAC THEN ASM_SMT_TAC[NOT_LE]]);;
 
 (* HOL4 line 2283 *)
 let find_reg_exchange_correct = prove
@@ -2855,7 +2855,7 @@ let MAP_colors_eq_lemma = prove
              EL n' (linear_scan_hidden_state_colors sthout) =
              EL n' (linear_scan_hidden_state_colors sth))`,
   GEN_REWRITE_TAC I [SWAP_FORALL_THM] THEN INDUCT_TAC THENL
-   [REWRITE_TAC[MAP_colors_def; st_ex_return_def; PAIR_EQ; LT] THEN MESON_TAC[];
+   [REWRITE_TAC[MAP_colors_def; st_ex_return_def; PAIR_EQ; LT] THEN SMT_TAC[];
     ALL_TAC] THEN
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `n < LENGTH (linear_scan_hidden_state_colors sth)` ASSUME_TAC THENL
@@ -2903,7 +2903,7 @@ let MAP_colors_eq = prove
   MP_TAC(SPECL [`sth:linear_scan_hidden_state`;
                 `LENGTH (linear_scan_hidden_state_colors sth)`; `f:num->num`]
     MAP_colors_eq_lemma) THEN
-  REWRITE_TAC[LE_REFL] THEN MESON_TAC[]);;
+  REWRITE_TAC[LE_REFL] THEN SMT_TAC[]);;
 
 (* HOL4 line 2364 *)
 let apply_reg_exchange_correct = prove
@@ -3092,7 +3092,7 @@ let remove_inactive_intervals_invariants = prove
     EXISTS_TAC `st:linear_scan_state` THEN REWRITE_TAC[] THEN
     USE_THEN "gls" MP_TAC THEN REWRITE_TAC[good_linear_scan_state_def] THEN
     ASM_REWRITE_TAC[MEM; GSYM ALL_MEM] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
-    CONJ_TAC THEN REPEAT STRIP_TAC THEN ASM_MESON_TAC[INT_LE_TRANS];
+    CONJ_TAC THEN REPEAT STRIP_TAC THEN ASM_SMT_TAC[INT_LE_TRANS];
     ALL_TAC] THEN
   MP_TAC(ISPEC `a0:int#num` PAIR_SURJECTIVE) THEN
   DISCH_THEN(X_CHOOSE_THEN `e:int` (X_CHOOSE_THEN `r:num` SUBST_ALL_TAC)) THEN
@@ -3103,7 +3103,7 @@ let remove_inactive_intervals_invariants = prove
   SUBGOAL_THEN `MEM r l /\ e = EL r (linear_scan_hidden_state_int_end sth)` STRIP_ASSUME_TAC
   THENL
    [USE_THEN "h18" MP_TAC THEN USE_THEN "h19" MP_TAC THEN
-    USE_THEN "act" (fun th -> REWRITE_TAC[th; ALL; pair_CASE]) THEN MESON_TAC[];
+    USE_THEN "act" (fun th -> REWRITE_TAC[th; ALL; pair_CASE]) THEN SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `(pos:int) <= &1 + e` ASSUME_TAC THENL
    [USE_THEN "h15" (MP_TAC o SPEC `r:num` o REWRITE_RULE[GSYM ALL_MEM]) THEN
@@ -3112,7 +3112,7 @@ let remove_inactive_intervals_invariants = prove
   SUBGOAL_THEN `!e' (r':num). MEM (e',r') (a1:(int#num)list) ==> e <= e'` ASSUME_TAC THENL
    [USE_THEN "h17" MP_TAC THEN USE_THEN "act" (fun th -> REWRITE_TAC[th]) THEN
     SIMP_TAC[SORTED_EQ; transitive_less_FST] THEN
-    REWRITE_TAC[less_FST_def; FORALL_PAIR_THM] THEN MESON_TAC[];
+    REWRITE_TAC[less_FST_def; FORALL_PAIR_THM] THEN SMT_TAC[];
     ALL_TAC] THEN
   COND_CASES_TAC THENL
    [(* e < beg: the head interval is removed *)
@@ -3135,13 +3135,13 @@ let remove_inactive_intervals_invariants = prove
      [(* colorpool and active colours distinct *)
       USE_THEN "h3" MP_TAC THEN USE_THEN "act" (fun th -> REWRITE_TAC[th]) THEN
       REWRITE_TAC[MAP; pair_CASE; ALL_DISTINCT_APPEND; ALL_DISTINCT; MEM_APPEND; MEM] THEN
-      MESON_TAC[];
+      SMT_TAC[];
       (* colorpool below colornum *)
       USE_THEN "h8" MP_TAC THEN USE_THEN "h9" MP_TAC THEN
-      USE_THEN "act" (fun th -> REWRITE_TAC[th; ALL; pair_CASE]) THEN MESON_TAC[];
+      USE_THEN "act" (fun th -> REWRITE_TAC[th; ALL; pair_CASE]) THEN SMT_TAC[];
       (* active colours below colornum *)
       USE_THEN "h9" MP_TAC THEN USE_THEN "act" (fun th -> REWRITE_TAC[th; ALL]) THEN
-      MESON_TAC[];
+      SMT_TAC[];
       (* int_beg *)
       REWRITE_TAC[GSYM ALL_MEM] THEN X_GEN_TAC `x:num` THEN DISCH_TAC THEN
       USE_THEN "h13" (MP_TAC o SPEC `x:num` o REWRITE_RULE[GSYM ALL_MEM]) THEN
@@ -3157,19 +3157,19 @@ let remove_inactive_intervals_invariants = prove
       (* active ==> int_end bound *)
       REWRITE_TAC[GSYM ALL_MEM] THEN X_GEN_TAC `x:num` THEN REPEAT DISCH_TAC THEN
       SUBGOAL_THEN `e <= EL x (linear_scan_hidden_state_int_end sth)` MP_TAC THENL
-       [ASM_MESON_TAC[]; INT_ARITH_TAC];
+       [ASM_SMT_TAC[]; INT_ARITH_TAC];
       (* sorted *)
       USE_THEN "h17" MP_TAC THEN USE_THEN "act" (fun th -> REWRITE_TAC[th]) THEN
-      MESON_TAC[SORTED_TL];
+      SMT_TAC[SORTED_TL];
       (* active ends *)
       USE_THEN "h18" MP_TAC THEN USE_THEN "act" (fun th -> REWRITE_TAC[th; ALL]) THEN
-      MESON_TAC[];
+      SMT_TAC[];
       (* active registers in l *)
       USE_THEN "h19" MP_TAC THEN USE_THEN "act" (fun th -> REWRITE_TAC[th; ALL]) THEN
-      MESON_TAC[];
+      SMT_TAC[];
       (* mincol *)
       USE_THEN "h22" MP_TAC THEN
-      REWRITE_TAC[ALL_APPEND; ALL; GSYM ALL_MEM; MEM_MAP] THEN ASM_MESON_TAC[]];
+      REWRITE_TAC[ALL_APPEND; ALL; GSYM ALL_MEM; MEM_MAP] THEN ASM_SMT_TAC[]];
     (* ~(e < beg): nothing is removed *)
     REWRITE_TAC[st_ex_return_def; PAIR_EQ] THEN EXISTS_TAC `st:linear_scan_state` THEN
     REWRITE_TAC[] THEN LSCANPAUX_GLS_TAC THEN
@@ -3184,7 +3184,7 @@ let remove_inactive_intervals_invariants = prove
       USE_THEN "act" (fun th -> REWRITE_TAC[th; MEM; PAIR_EQ]) THEN STRIP_TAC THENL
        [ASM_REWRITE_TAC[] THEN LSCANPAUX_INT_ARITH_TAC;
         SUBGOAL_THEN `e <= EL x (linear_scan_hidden_state_int_end sth)` MP_TAC THENL
-         [ASM_MESON_TAC[]; LSCANPAUX_INT_ARITH_TAC]]]]);;
+         [ASM_SMT_TAC[]; LSCANPAUX_INT_ARITH_TAC]]]]);;
 
 (* HOL4 line 2561 *)
 let add_active_interval_output = prove
@@ -3206,7 +3206,7 @@ let add_active_interval_output = prove
     ALL_TAC] THEN
   REWRITE_TAC[FST] THEN COND_CASES_TAC THENL
    [ASM_SIMP_TAC[SORTED_EQ; transitive_less_FST; less_FST_def; MEM; FST] THEN CONJ_TAC THENL
-     [ASM_MESON_TAC[INT_LE_TRANS];
+     [ASM_SMT_TAC[INT_LE_TRANS];
       MAP_EVERY EXISTS_TAC [`[]:(int#num)list`; `CONS (h:int#num) t`] THEN
       REWRITE_TAC[APPEND]];
     FIRST_X_ASSUM(MP_TAC o SPECL [`x:A`; `add_active_interval (e,r) t`]) THEN
@@ -3242,18 +3242,18 @@ let find_color_in_list_output = prove
   DISCH_THEN(X_CHOOSE_THEN `a:num#num list` (CONJUNCTS_THEN2 ASSUME_TAC
     (X_CHOOSE_THEN `x:num` (X_CHOOSE_THEN `y:num list` STRIP_ASSUME_TAC)))) THEN
   FIRST_X_ASSUM(MP_TAC o SPEC `y:num list` o check (is_forall o concl)) THEN
-  ANTS_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  ANTS_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC (CONJUNCTS_THEN2 ASSUME_TAC
     (X_CHOOSE_THEN `l1:num list` (X_CHOOSE_THEN `l2:num list` STRIP_ASSUME_TAC)))) THEN
   ASM_REWRITE_TAC[MEM] THEN
   MAP_EVERY EXISTS_TAC [`CONS (h:num) l1`; `l2:num list`] THEN
-  REWRITE_TAC[APPEND] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[APPEND] THEN ASM_SMT_TAC[]);;
 
 (* LSCANPAUX_ALL_DISTINCT_CONS_FRESH: a fresh element at the front *)
 let LSCANPAUX_ALL_DISTINCT_CONS_FRESH = prove
  (`!(x:A) l1 l2. ALL_DISTINCT (APPEND l1 l2) /\ ~MEM x l1 /\ ~MEM x l2 ==>
                  ALL_DISTINCT (APPEND (CONS x l1) l2)`,
-  REWRITE_TAC[ALL_DISTINCT_APPEND; ALL_DISTINCT; MEM] THEN MESON_TAC[]);;
+  REWRITE_TAC[ALL_DISTINCT_APPEND; ALL_DISTINCT; MEM] THEN SMT_TAC[]);;
 
 (* HOL4 line 2623 *)
 let find_color_in_colornum_invariants = prove
@@ -3303,16 +3303,16 @@ let find_color_in_colornum_invariants = prove
       ASM_REWRITE_TAC[pair_CASE; LT_REFL]];
     (* colorpool below colornum *)
     USE_THEN "h8" MP_TAC THEN REWRITE_TAC[ALL; GSYM ALL_MEM] THEN
-    MESON_TAC[ARITH_RULE `n < 1 + n`; ARITH_RULE `m < n ==> m < 1 + n`];
+    SMT_TAC[ARITH_RULE `n < 1 + n`; ARITH_RULE `m < n ==> m < 1 + n`];
     (* active below colornum *)
     USE_THEN "h9" MP_TAC THEN REWRITE_TAC[GSYM ALL_MEM; FORALL_PAIR_THM; pair_CASE] THEN
-    MESON_TAC[ARITH_RULE `m < n ==> m < 1 + n`];
+    SMT_TAC[ARITH_RULE `m < n ==> m < 1 + n`];
     (* colornum below colormax *)
     UNDISCH_TAC `~(linear_scan_state_colormax st <= linear_scan_state_colornum st)` THEN
     ARITH_TAC;
     (* colours below colormax are below colornum *)
     USE_THEN "h12" MP_TAC THEN REWRITE_TAC[GSYM ALL_MEM] THEN
-    MESON_TAC[ARITH_RULE `m < n ==> m < 1 + n`];
+    SMT_TAC[ARITH_RULE `m < n ==> m < 1 + n`];
     (* mincol <= colornum *)
     USE_THEN "h21" MP_TAC THEN ARITH_TAC;
     (* mincol below all colours *)
@@ -3481,8 +3481,8 @@ let ALL_DISTINCT_IS_SPARSE_SUBLIST = prove
   STRUCT_CASES_TAC(ISPEC `l1:A list` list_CASES) THEN
   REWRITE_TAC[IS_SPARSE_SUBLIST_def; ALL_DISTINCT] THEN
   REPEAT STRIP_TAC THENL
-   [ASM_MESON_TAC[MEM_SPARSE_SUBLIST];
-    ASM_MESON_TAC[];
+   [ASM_SMT_TAC[MEM_SPARSE_SUBLIST];
+    ASM_SMT_TAC[];
     FIRST_X_ASSUM(MP_TAC o SPEC `CONS (h':A) t'`) THEN
     ASM_REWRITE_TAC[ALL_DISTINCT] THEN SIMP_TAC[];
     FIRST_X_ASSUM(MP_TAC o SPEC `CONS (h':A) t'`) THEN
@@ -3500,7 +3500,7 @@ let LSCANPAUX_PAIR_WITNESS_TAC : tactic = fun (asl,w as g) ->
 let LSCANPAUX_GSPEC_CONG = prove
  (`!(f:num->num) g P Q. (!r. P r <=> Q r) /\ (!r. P r ==> f r = g r) ==>
      {f r | r | P r} = {g r | r | Q r}`,
-  REWRITE_TAC[EXTENSION; IN_ELIM_THM] THEN MESON_TAC[]);;
+  REWRITE_TAC[EXTENSION; IN_ELIM_THM] THEN SMT_TAC[]);;
 
 (* HOL4 line 2803 *)
 let spill_register_FILTER_invariants_hidden = prove
@@ -3530,7 +3530,7 @@ let spill_register_FILTER_invariants_hidden = prove
   DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "id") (CONJUNCTS_THEN2 (LABEL_TAC "gls")
     (CONJUNCTS_THEN2 (LABEL_TAC "reglt") (LABEL_TAC "regbeg")))) THEN
   SUBGOAL_THEN `!r. MEM r l /\ is_phy_var r ==> ~(r = reg)` (LABEL_TAC "phy") THENL
-   [USE_THEN "id" MP_TAC THEN REWRITE_TAC[linear_scanProof_id_def] THEN MESON_TAC[];
+   [USE_THEN "id" MP_TAC THEN REWRITE_TAC[linear_scanProof_id_def] THEN SMT_TAC[];
     ALL_TAC] THEN
   REWRITE_TAC(spill_register_def :: update_colors_eqn :: RAPROOFAUX_msimps) THEN
   REWRITE_TAC(K_THM :: LSCANPAUX_st_record) THEN
@@ -3577,7 +3577,7 @@ let spill_register_FILTER_invariants_hidden = prove
      [ASM_CASES_TAC `r:num = reg` THENL
        [FIRST_X_ASSUM SUBST_ALL_TAC THEN REWRITE_TAC[] THEN
         USE_THEN "nSM" (fun th -> REWRITE_TAC[th]) THEN
-        USE_THEN "phy" (MP_TAC o SPEC `reg:num`) THEN REWRITE_TAC[] THEN MESON_TAC[];
+        USE_THEN "phy" (MP_TAC o SPEC `reg:num`) THEN REWRITE_TAC[] THEN SMT_TAC[];
         POP_ASSUM(fun th -> REWRITE_TAC[th])];
       STRIP_TAC THEN SUBGOAL_THEN `~(r:num = reg)` (fun th -> REWRITE_TAC[th]) THEN
       USE_THEN "phy" MATCH_MP_TAC THEN ASM_REWRITE_TAC[]];
@@ -3624,7 +3624,7 @@ let spill_register_FILTER_invariants_hidden = prove
     FIRST_X_ASSUM(MP_TAC o SPEC `r:num`) THEN ASM_REWRITE_TAC[];
     (* 15: active registers end late enough *)
     REWRITE_TAC[ALL; MEM_FILTER; pair_CASE] THEN
-    USE_THEN "h15" MP_TAC THEN REWRITE_TAC[GSYM ALL_MEM] THEN MESON_TAC[];
+    USE_THEN "h15" MP_TAC THEN REWRITE_TAC[GSYM ALL_MEM] THEN SMT_TAC[];
     (* 16: interference *)
     ELC_TAC THEN REWRITE_TAC[MEM] THEN REPEAT GEN_TAC THEN
     ASM_CASES_TAC `r1:num = reg` THEN ASM_CASES_TAC `r2:num = reg` THEN
@@ -3633,10 +3633,10 @@ let spill_register_FILTER_invariants_hidden = prove
     MATCH_MP_TAC SORTED_FILTER THEN REWRITE_TAC[transitive_less_FST] THEN
     USE_THEN "h17" ACCEPT_TAC;
     (* 18: active ends *)
-    USE_THEN "h18" MP_TAC THEN REWRITE_TAC[GSYM ALL_MEM; MEM_FILTER] THEN MESON_TAC[];
+    USE_THEN "h18" MP_TAC THEN REWRITE_TAC[GSYM ALL_MEM; MEM_FILTER] THEN SMT_TAC[];
     (* 19: active registers in l *)
     USE_THEN "h19" MP_TAC THEN
-    REWRITE_TAC[GSYM ALL_MEM; MEM_FILTER; FORALL_PAIR_THM; pair_CASE; MEM] THEN MESON_TAC[];
+    REWRITE_TAC[GSYM ALL_MEM; MEM_FILTER; FORALL_PAIR_THM; pair_CASE; MEM] THEN SMT_TAC[];
     (* 20: forced pairs *)
     ELC_TAC THEN USE_THEN "h20" MP_TAC THEN
     REWRITE_TAC[GSYM ALL_MEM; FORALL_PAIR_THM; pair_CASE; MEM] THEN
@@ -3666,7 +3666,7 @@ let FILTER_MEM_active = prove
   MP_TAC(ISPEC `h:int#num` PAIR_SURJECTIVE) THEN
   DISCH_THEN(X_CHOOSE_THEN `x:int` (X_CHOOSE_THEN `r:num` SUBST_ALL_TAC)) THEN
   REWRITE_TAC[pair_CASE; PAIR_EQ] THEN STRIP_TAC THEN
-  SUBGOAL_THEN `~(r:num = reg)` ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  SUBGOAL_THEN `~(r:num = reg)` ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   ASM_REWRITE_TAC[CONS_11] THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[]);;
 
 (* HOL4 line 2926 *)
@@ -3765,7 +3765,7 @@ let LSCANPAUX_LEX_ANTISYM = prove
      (((<):int->int->bool) LEX ((<=):num->num->bool)) (y,b) (x,a) ==> a = b`,
   REWRITE_TAC[LEX_THM] THEN REPEAT GEN_TAC THEN
   ASM_CASES_TAC `x:int = y` THEN ASM_REWRITE_TAC[INT_LT_REFL] THENL
-   [ARITH_TAC; MESON_TAC[INT_LT_ANTISYM]]);;
+   [ARITH_TAC; SMT_TAC[INT_LT_ANTISYM]]);;
 
 let LSCANPAUX_LEX_TOTAL = prove
  (`!(x:int) (a:num) y b.
@@ -3796,7 +3796,7 @@ let edges_to_adjlist_FOLDR_output = prove
   MAP_EVERY X_GEN_TAC [`reg:num`; `reg2:num`] THEN
   ASM_CASES_TAC `a:num = b` THENL
    [FIRST_X_ASSUM SUBST_ALL_TAC THEN REWRITE_TAC[] THEN
-    REMOVE_THEN "ih" (fun th -> REWRITE_TAC[GSYM th]) THEN MESON_TAC[];
+    REMOVE_THEN "ih" (fun th -> REWRITE_TAC[GSYM th]) THEN SMT_TAC[];
     ALL_TAC] THEN
   POP_ASSUM(fun th -> REWRITE_TAC[th] THEN ASSUME_TAC th) THEN
   ASM_CASES_TAC `(((<):int->int->bool) LEX ((<=):num->num->bool))
@@ -3809,7 +3809,7 @@ let edges_to_adjlist_FOLDR_output = prove
       ASM_CASES_TAC `reg2:num = a` THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[];
       POP_ASSUM(fun th -> REWRITE_TAC[th] THEN ASSUME_TAC th) THEN
       REMOVE_THEN "ih" (fun th -> REWRITE_TAC[GSYM th]) THEN
-      ASM_MESON_TAC[LSCANPAUX_LEX_ANTISYM]];
+      ASM_SMT_TAC[LSCANPAUX_LEX_ANTISYM]];
     FIRST_ASSUM(ASSUME_TAC o MATCH_MP LSCANPAUX_LEX_TOTAL) THEN
     ASM_CASES_TAC `reg:num = a` THENL
      [FIRST_X_ASSUM SUBST_ALL_TAC THEN REWRITE_TAC[misc_the_def; MEM] THEN
@@ -3817,7 +3817,7 @@ let edges_to_adjlist_FOLDR_output = prove
       ASM_CASES_TAC `reg2:num = b` THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[];
       POP_ASSUM(fun th -> REWRITE_TAC[th] THEN ASSUME_TAC th) THEN
       REMOVE_THEN "ih" (fun th -> REWRITE_TAC[GSYM th]) THEN
-      ASM_MESON_TAC[]]]);;
+      ASM_SMT_TAC[]]]);;
 
 (* HOL4 line 3062 *)
 let edges_to_adjlist_output = prove
@@ -3847,7 +3847,7 @@ let state_invariants_remove_head = prove
      good_linear_scan_state st sth l pos forced mincol`,
     REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC MP_TAC) THEN
   SUBGOAL_THEN `!r:num. MEM r (CONS reg l) <=> MEM r l` (LABEL_TAC "memeq") THENL
-   [REWRITE_TAC[MEM] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [REWRITE_TAC[MEM] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   REWRITE_TAC[good_linear_scan_state_def] THEN
   SUBGOAL_THEN
    `ALL_DISTINCT (MAP (\r. EL r (linear_scan_hidden_state_colors sth))
@@ -3871,7 +3871,7 @@ let find_last_stealable_success = prove
      ?optout. find_last_stealable active forbidden sth = (M_success optout,sth)`,
     GEN_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN
   REWRITE_TAC(find_last_stealable_def :: RAPROOFAUX_msimps) THENL
-   [MESON_TAC[]; ALL_TAC] THEN
+   [SMT_TAC[]; ALL_TAC] THEN
   MP_TAC(ISPEC `h:int#num` PAIR_SURJECTIVE) THEN
   DISCH_THEN(X_CHOOSE_THEN `e:int` (X_CHOOSE_THEN `r:num` SUBST_ALL_TAC)) THEN
   REWRITE_TAC[ALL; pair_CASE; SND] THEN STRIP_TAC THEN
@@ -3881,11 +3881,11 @@ let find_last_stealable_success = prove
   CASES_ON `opt:((int#num)#(int#num)list)option` THEN
   REWRITE_TAC[case_def "option"] THENL
    [ASM_REWRITE_TAC(colors_sub_eqn :: case_def "prod" :: case_def "exc" :: RAPROOFAUX_msimps) THEN
-    COND_CASES_TAC THEN REWRITE_TAC[] THEN MESON_TAC[];
+    COND_CASES_TAC THEN REWRITE_TAC[] THEN SMT_TAC[];
     MP_TAC(ISPEC `a:(int#num)#(int#num)list` PAIR_SURJECTIVE) THEN
     DISCH_THEN(X_CHOOSE_THEN `steal:int#num` (X_CHOOSE_THEN `rest:(int#num)list`
       SUBST1_TAC)) THEN
-    REWRITE_TAC(pair_CASE :: RAPROOFAUX_msimps) THEN MESON_TAC[]]);;
+    REWRITE_TAC(pair_CASE :: RAPROOFAUX_msimps) THEN SMT_TAC[]]);;
 
 
 (* HOL4 line 3100 *)
@@ -3946,7 +3946,7 @@ let good_linear_scan_state_active_length_colors = prove
     REPEAT GEN_TAC THEN
   DISCH_THEN(LSCANPAUX_LABEL_CONJS "h" o REWRITE_RULE[good_linear_scan_state_def]) THEN
   USE_THEN "h4" MP_TAC THEN USE_THEN "h19" MP_TAC THEN
-  REWRITE_TAC[GSYM ALL_MEM; FORALL_PAIR_THM; pair_CASE] THEN MESON_TAC[]);;
+  REWRITE_TAC[GSYM ALL_MEM; FORALL_PAIR_THM; pair_CASE] THEN SMT_TAC[]);;
 
 (* HOL4 line 3142 *)
 let color_register_eq = prove
@@ -3985,7 +3985,7 @@ let LSCANPAUX_MAP_PAIR_LUPDATE = prove
   REPEAT GEN_TAC THEN DISCH_TAC THEN MATCH_MP_TAC MAP_EQ THEN
   REWRITE_TAC[GSYM ALL_MEM; FORALL_PAIR_THM; pair_CASE] THEN
   REPEAT STRIP_TAC THEN REWRITE_TAC[EL_LUPDATE] THEN
-  SUBGOAL_THEN `~(p2:num = reg)` (fun th -> REWRITE_TAC[th]) THEN ASM_MESON_TAC[]);;
+  SUBGOAL_THEN `~(p2:num = reg)` (fun th -> REWRITE_TAC[th]) THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 3161 *)
 let color_register_invariants = prove
@@ -4028,11 +4028,11 @@ let color_register_invariants = prove
     (LABEL_TAC "regnl"))))))))))) THEN
   USE_THEN "gls" (LSCANPAUX_LABEL_CONJS "h" o REWRITE_RULE[good_linear_scan_state_def]) THEN
   SUBGOAL_THEN `!r:num. MEM r l ==> ~(r = reg)` (LABEL_TAC "nl") THENL
-   [USE_THEN "regnl" MP_TAC THEN MESON_TAC[]; ALL_TAC] THEN
+   [USE_THEN "regnl" MP_TAC THEN SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `!(e:int) (r:num). MEM (e,r) (linear_scan_state_active st) ==> ~(r = reg)`
     (LABEL_TAC "nreg") THENL
    [USE_THEN "h19" MP_TAC THEN USE_THEN "nl" MP_TAC THEN
-    REWRITE_TAC[GSYM ALL_MEM; FORALL_PAIR_THM; pair_CASE] THEN MESON_TAC[];
+    REWRITE_TAC[GSYM ALL_MEM; FORALL_PAIR_THM; pair_CASE] THEN SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `col < linear_scan_state_colormax st` (LABEL_TAC "colM") THENL
    [USE_THEN "colN" MP_TAC THEN USE_THEN "h10" MP_TAC THEN ARITH_TAC; ALL_TAC] THEN
@@ -4050,7 +4050,7 @@ let color_register_invariants = prove
                     MEM x (linear_scan_state_active st)` (LABEL_TAC "memA") THENL
    [USE_THEN "A'eq" (fun th -> REWRITE_TAC[th]) THEN
     USE_THEN "Aeq" (fun th -> REWRITE_TAC[th]) THEN
-    REWRITE_TAC[MEM_APPEND; MEM] THEN MESON_TAC[];
+    REWRITE_TAC[MEM_APPEND; MEM] THEN SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `!r. MEM r l /\ pos <= EL r (linear_scan_hidden_state_int_end sth) ==>
                   ~(EL r (linear_scan_hidden_state_colors sth) = col)` (LABEL_TAC "cf") THENL
@@ -4072,7 +4072,7 @@ let color_register_invariants = prove
                   (!(e:int) r. MEM (e,r) (l2:(int#num)list) ==> ~(r = reg))`
       (CONJUNCTS_THEN2 (LABEL_TAC "nr1") (LABEL_TAC "nr2")) THENL
      [USE_THEN "nreg" MP_TAC THEN USE_THEN "Aeq" (fun th -> REWRITE_TAC[th; MEM_APPEND]) THEN
-      MESON_TAC[];
+      SMT_TAC[];
       ALL_TAC] THEN
     USE_THEN "A'eq" (fun th -> REWRITE_TAC[th]) THEN
     REWRITE_TAC[MAP_APPEND; MAP; pair_CASE] THEN
@@ -4159,7 +4159,7 @@ let color_register_invariants = prove
     ELC_TAC THEN USE_THEN "memA" (fun th -> REWRITE_TAC[th]) THEN REWRITE_TAC[ALL] THEN
     USE_THEN "h14" MP_TAC THEN REWRITE_TAC[GSYM ALL_MEM] THEN
     DISCH_TAC THEN X_GEN_TAC `r:num` THEN DISCH_TAC THEN NL_TAC THEN
-    FIRST_X_ASSUM(MP_TAC o SPEC `r:num`) THEN ASM_REWRITE_TAC[] THEN MESON_TAC[];
+    FIRST_X_ASSUM(MP_TAC o SPEC `r:num`) THEN ASM_REWRITE_TAC[] THEN SMT_TAC[];
     (* 15: active intervals end late enough *)
     USE_THEN "memA" (fun th -> REWRITE_TAC[th]) THEN REWRITE_TAC[ALL] THEN CONJ_TAC THENL
      [USE_THEN "begpos" (SUBST1_TAC o SYM) THEN USE_THEN "begend" MP_TAC THEN INT_ARITH_TAC;
@@ -4223,7 +4223,7 @@ let LSCANPAUX_gls_nomem = prove
   DISCH_THEN(CONJUNCTS_THEN2
     (LSCANPAUX_LABEL_CONJS "h" o REWRITE_RULE[good_linear_scan_state_def]) MP_TAC) THEN
   USE_THEN "h19" MP_TAC THEN REWRITE_TAC[GSYM ALL_MEM; FORALL_PAIR_THM; pair_CASE] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* LSCANPAUX_find_spill_fallback: the spilling branches of find_spill *)
 let LSCANPAUX_find_spill_fallback = prove
@@ -4262,7 +4262,7 @@ let LSCANPAUX_find_spill_fallback = prove
     (X_CHOOSE_THEN `sthout:linear_scan_hidden_state` STRIP_ASSUME_TAC)) THEN
   MAP_EVERY EXISTS_TAC [`stout:linear_scan_state`; `sthout:linear_scan_hidden_state`] THEN
   ASM_REWRITE_TAC[MEM; DE_MORGAN_THM] THEN CONJ_TAC THEN REPEAT STRIP_TAC THEN
-  CONV_TAC SYM_CONV THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]);;
+  CONV_TAC SYM_CONV THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]);;
 
 (* LSCANPAUX_steal_unique: the stolen register has no other active interval *)
 let LSCANPAUX_steal_unique = prove
@@ -4274,7 +4274,7 @@ let LSCANPAUX_steal_unique = prove
   REPEAT GEN_TAC THEN
   REWRITE_TAC[MAP_APPEND; MAP; pair_CASE; ALL_DISTINCT_APPEND; ALL_DISTINCT; MEM_APPEND;
               MEM] THEN
-  REWRITE_TAC[MEM_MAP; EXISTS_PAIR_THM; pair_CASE] THEN MESON_TAC[]);;
+  REWRITE_TAC[MEM_MAP; EXISTS_PAIR_THM; pair_CASE] THEN SMT_TAC[]);;
 
 
 (* HOL4 line 3362 *)
@@ -4399,7 +4399,7 @@ let find_spill_invariants = prove
         USE_THEN "nforb" (MP_TAC o REWRITE_RULE[lookup_NONE_domain]) THEN
         USE_THEN "fmc" (MP_TAC o SPEC `stealreg:num` o
           REWRITE_RULE[forbidden_is_from_map_color_forced_def]) THEN
-        ASM_REWRITE_TAC[] THEN MESON_TAC[];
+        ASM_REWRITE_TAC[] THEN SMT_TAC[];
         USE_THEN "fmc" (MP_TAC o SPEC `reg2:num` o
           REWRITE_RULE[forbidden_is_from_map_color_forced_def]) THEN
         ASM_REWRITE_TAC[]];
@@ -4411,7 +4411,7 @@ let find_spill_invariants = prove
       SUBGOAL_THEN `(!(e:int) r. MEM (e,r) (l1:(int#num)list) ==> ~(r = stealreg)) /\
                     (!(e:int) r. MEM (e,r) (l2:(int#num)list) ==> ~(r = stealreg))`
         (CONJUNCTS_THEN2 (LABEL_TAC "nr1") (LABEL_TAC "nr2")) THENL
-       [USE_THEN "uniq" MP_TAC THEN MESON_TAC[]; ALL_TAC] THEN
+       [USE_THEN "uniq" MP_TAC THEN SMT_TAC[]; ALL_TAC] THEN
       REWRITE_TAC[MAP_APPEND] THEN
       USE_THEN "nr1" (fun th -> REWRITE_TAC[MATCH_MP LSCANPAUX_MAP_PAIR_LUPDATE th]) THEN
       USE_THEN "nr2" (fun th -> REWRITE_TAC[MATCH_MP LSCANPAUX_MAP_PAIR_LUPDATE th]) THEN
@@ -4467,9 +4467,9 @@ let LSCANPAUX_gls_colorpool_filter = prove
    [USE_THEN "h3" (fun th -> MATCH_MP_TAC ALL_DISTINCT_IS_SPARSE_SUBLIST THEN
       EXISTS_TAC (rand(concl th)) THEN REWRITE_TAC[th]) THEN
     MATCH_MP_TAC IS_SPARSE_SUBLIST_APPEND_RIGHT THEN MATCH_ACCEPT_TAC FILTER_IS_SPARSE_SUBLIST;
-    USE_THEN "h8" MP_TAC THEN REWRITE_TAC[GSYM ALL_MEM; MEM_FILTER] THEN MESON_TAC[];
+    USE_THEN "h8" MP_TAC THEN REWRITE_TAC[GSYM ALL_MEM; MEM_FILTER] THEN SMT_TAC[];
     USE_THEN "h22" MP_TAC THEN REWRITE_TAC[ALL_APPEND; GSYM ALL_MEM; MEM_FILTER] THEN
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 (* LSCANPAUX_gls_colorpool_cons: a state whose pool has an extra colour *)
 let LSCANPAUX_gls_colorpool_cons = prove
@@ -4548,7 +4548,7 @@ let linear_reg_alloc_step_aux_invariants = prove
         CASES_ON `find_color_in_list (linear_scan_state_colorpool st) forbidden` THEN
         REWRITE_TAC[case_def "option"] THENL
          [REWRITE_TAC[find_color_in_colornum_def] THEN COND_CASES_TAC THEN
-          REWRITE_TAC[PAIR_EQ; option_DISTINCT] THEN MESON_TAC[];
+          REWRITE_TAC[PAIR_EQ; option_DISTINCT] THEN SMT_TAC[];
           MP_TAC(ISPEC `a:num#num list` PAIR_SURJECTIVE) THEN
           DISCH_THEN(X_CHOOSE_THEN `c:num` (X_CHOOSE_THEN `rest:num list` SUBST1_TAC)) THEN
           REWRITE_TAC[pair_CASE; PAIR_EQ; option_DISTINCT]];
@@ -4582,7 +4582,7 @@ let linear_reg_alloc_step_aux_invariants = prove
         (X_CHOOSE_THEN `sthout:linear_scan_hidden_state` STRIP_ASSUME_TAC)) THEN
       MAP_EVERY EXISTS_TAC [`stout:linear_scan_state`; `sthout:linear_scan_hidden_state`] THEN
       ASM_REWRITE_TAC[MEM; DE_MORGAN_THM] THEN CONJ_TAC THEN REPEAT STRIP_TAC THEN
-      CONV_TAC SYM_CONV THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]];
+      CONV_TAC SYM_CONV THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]];
     (* a preferred colour *)
     MP_TAC(ISPEC `a:num#num list` PAIR_SURJECTIVE) THEN
     DISCH_THEN(X_CHOOSE_THEN `col:num` (X_CHOOSE_THEN `rest:num list` SUBST_ALL_TAC)) THEN
@@ -4610,7 +4610,7 @@ let linear_reg_alloc_step_aux_invariants = prove
       REPEAT CONJ_TAC THENL
        [USE_THEN "h3" MP_TAC THEN
         REWRITE_TAC[MEM_APPEND; MEM_FILTER; ALL_DISTINCT_APPEND] THEN
-        USE_THEN "colcp" MP_TAC THEN MESON_TAC[];
+        USE_THEN "colcp" MP_TAC THEN SMT_TAC[];
         USE_THEN "h8" (MP_TAC o SPEC `col:num` o REWRITE_RULE[GSYM ALL_MEM]) THEN
         USE_THEN "colcp" (fun th -> REWRITE_TAC[th]);
         USE_THEN "h22" (MP_TAC o SPEC `col:num` o REWRITE_RULE[GSYM ALL_MEM]) THEN
@@ -4622,7 +4622,7 @@ let linear_reg_alloc_step_aux_invariants = prove
     ASM_REWRITE_TAC[MEM; DE_MORGAN_THM] THEN
     REWRITE_TAC(K_THM :: LSCANPAUX_st_record) THEN
     CONJ_TAC THEN REPEAT STRIP_TAC THEN
-    CONV_TAC SYM_CONV THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]]);;
+    CONV_TAC SYM_CONV THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]]);;
 
 
 (* HOL4 line 3542 *)
@@ -4705,9 +4705,9 @@ let LSCANPAUX_pass1_spill = prove
   SUBGOAL_THEN `!r. ~(r = reg) ==>
                   EL r (linear_scan_hidden_state_colors sthout) =
                   EL r (linear_scan_hidden_state_colors sth)` (LABEL_TAC "ne") THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `!r:num. MEM r l ==> ~(r = reg)` (LABEL_TAC "nl") THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   ASM_REWRITE_TAC[MEM; DE_MORGAN_THM] THEN REPEAT CONJ_TAC THENL
    [REPEAT STRIP_TAC THEN USE_THEN "ne" MATCH_MP_TAC THEN ASM_REWRITE_TAC[];
     REPEAT STRIP_TAC THEN USE_THEN "ne" MATCH_MP_TAC THEN
@@ -4718,7 +4718,7 @@ let LSCANPAUX_pass1_spill = prove
     ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
      [REPEAT STRIP_TAC THEN USE_THEN "ne" MATCH_MP_TAC THEN
       USE_THEN "nl" MATCH_MP_TAC THEN ASM_REWRITE_TAC[];
-      ASM_MESON_TAC[]]]);;
+      ASM_SMT_TAC[]]]);;
 
 (* LSCANPAUX_forced_forbidden: the forbidden set computed from the forced edges *)
 let LSCANPAUX_forced_forbidden = prove
@@ -4797,7 +4797,7 @@ let linear_reg_alloc_step_pass1_invariants = prove
     USE_THEN "max1" (fun th -> REWRITE_TAC[th]) THEN
     USE_THEN "reglt" (fun th -> REWRITE_TAC[th]) THEN
     UNDISCH_TAC `is_stack_var reg` THEN
-    MP_TAC(SPEC `reg:num` convention_partitions) THEN MESON_TAC[];
+    MP_TAC(SPEC `reg:num` convention_partitions) THEN SMT_TAC[];
     ALL_TAC] THEN
   POP_ASSUM(fun th -> REWRITE_TAC[th] THEN ASSUME_TAC th) THEN
   USE_THEN "fadjlt" (fun th -> REWRITE_TAC[MATCH_MP st_ex_MAP_colors_sub th]) THEN
@@ -4828,11 +4828,11 @@ let linear_reg_alloc_step_pass1_invariants = prove
         REWRITE_TAC[domain_union] THEN REPEAT CONJ_TAC THENL
          [USE_THEN "ffm" MP_TAC THEN
           REWRITE_TAC[forbidden_is_from_map_color_forced_def; domain_union; IN_UNION] THEN
-          MESON_TAC[];
+          SMT_TAC[];
           SET_TAC[];
           REWRITE_TAC[UNION_SUBSET] THEN USE_THEN "ffsub" (fun th -> REWRITE_TAC[th]) THEN
           USE_THEN "g6" (fun th -> REWRITE_TAC[th]) THEN
-          REWRITE_TAC[SUBSET; IN_ELIM_THM] THEN MESON_TAC[]];
+          REWRITE_TAC[SUBSET; IN_ELIM_THM] THEN SMT_TAC[]];
         ALL_TAC] THEN
       DISCH_THEN(X_CHOOSE_THEN `stout:linear_scan_state`
         (X_CHOOSE_THEN `sthout:linear_scan_hidden_state` STRIP_ASSUME_TAC)) THEN
@@ -4958,11 +4958,11 @@ let linear_reg_alloc_step_pass2_invariants = prove
       REWRITE_TAC[domain_union] THEN REPEAT CONJ_TAC THENL
        [USE_THEN "ffm" MP_TAC THEN
         REWRITE_TAC[forbidden_is_from_map_color_forced_def; domain_union; IN_UNION] THEN
-        MESON_TAC[];
+        SMT_TAC[];
         SET_TAC[];
         REWRITE_TAC[UNION_SUBSET] THEN USE_THEN "ffsub" (fun th -> REWRITE_TAC[th]) THEN
         USE_THEN "g6" (fun th -> REWRITE_TAC[th]) THEN
-        REWRITE_TAC[SUBSET; IN_ELIM_THM] THEN MESON_TAC[]];
+        REWRITE_TAC[SUBSET; IN_ELIM_THM] THEN SMT_TAC[]];
       ALL_TAC];
     MP_TAC(SPECL [`st1:linear_scan_state`; `sth:linear_scan_hidden_state`; `l:num list`;
       `MAP (\r. EL r (linear_scan_hidden_state_colors sth)) (misc_the [] (lookup reg moves))`;
@@ -5044,7 +5044,7 @@ let LSCANPAUX_passn_forced = prove
       (LABEL_TAC "rless"))) THEN
     SUBGOAL_THEN `MEM (r:num) (APPEND l (CONS h regl))` MP_TAC THENL
      [USE_THEN "fmem" (MP_TAC o REWRITE_RULE[GSYM ALL_MEM; FORALL_PAIR_THM; pair_CASE]) THEN
-      USE_THEN "adj" MP_TAC THEN MESON_TAC[];
+      USE_THEN "adj" MP_TAC THEN SMT_TAC[];
       ALL_TAC] THEN
     REWRITE_TAC[MEM_APPEND; MEM] THEN USE_THEN "rneq" (fun th -> REWRITE_TAC[th]) THEN
     STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
@@ -5124,7 +5124,7 @@ let st_ex_FOLDL_linear_reg_alloc_step_passn_invariants_lemma = prove
   USE_THEN "dist" (CONJUNCTS_THEN2 (LABEL_TAC "hnt") (LABEL_TAC "distt") o
     REWRITE_RULE[ALL_DISTINCT]) THEN
   SUBGOAL_THEN `~MEM (h:num) l` (LABEL_TAC "hnl") THENL
-   [USE_THEN "disj" MP_TAC THEN REWRITE_TAC[GSYM ALL_MEM; MEM] THEN MESON_TAC[]; ALL_TAC] THEN
+   [USE_THEN "disj" MP_TAC THEN REWRITE_TAC[GSYM ALL_MEM; MEM] THEN SMT_TAC[]; ALL_TAC] THEN
   MP_TAC(SPECL [`linear_scan_hidden_state_int_beg sth`; `l:num list`; `h:num`; `t:num list`;
     `forced:(num#num)list`; `misc_the [] (lookup h forced_adj):num list`] LSCANPAUX_passn_forced) THEN
   ANTS_TAC THENL
@@ -5181,7 +5181,7 @@ let st_ex_FOLDL_linear_reg_alloc_step_passn_invariants_lemma = prove
   USE_THEN "lenm" (fun th -> REWRITE_TAC[th]) THEN
   SUBGOAL_THEN `!r. MEM r (APPEND (CONS h l) t) <=> MEM (r:num) (APPEND l (CONS h t))`
     (LABEL_TAC "memeq") THENL
-   [REWRITE_TAC[MEM; MEM_APPEND] THEN MESON_TAC[]; ALL_TAC] THEN
+   [REWRITE_TAC[MEM; MEM_APPEND] THEN SMT_TAC[]; ALL_TAC] THEN
   USE_THEN "memeq" (fun th -> REWRITE_TAC[th; MATCH_MP LSCANPAUX_ffsublist_cong th]) THEN
   USE_THEN "sorted" (LABEL_TAC "sortedq" o REWRITE_RULE[MATCH_MP SORTED_EQ
     (SPEC `linear_scan_hidden_state_int_beg sth` intbeg_less_transitive)]) THEN
@@ -5193,7 +5193,7 @@ let st_ex_FOLDL_linear_reg_alloc_step_passn_invariants_lemma = prove
         USE_THEN "less" MATCH_MP_TAC THEN ASM_REWRITE_TAC[MEM]];
       USE_THEN "distt" ACCEPT_TAC;
       REWRITE_TAC[ALL] THEN USE_THEN "hnt" (fun th -> REWRITE_TAC[th]) THEN
-      USE_THEN "disj" MP_TAC THEN REWRITE_TAC[GSYM ALL_MEM; MEM] THEN MESON_TAC[];
+      USE_THEN "disj" MP_TAC THEN REWRITE_TAC[GSYM ALL_MEM; MEM] THEN SMT_TAC[];
       USE_THEN "glsm" ACCEPT_TAC;
       REWRITE_TAC[GSYM ALL_MEM] THEN X_GEN_TAC `r:num` THEN DISCH_TAC THEN
       REMOVE_THEN "sortedq" (MP_TAC o SPEC `r:num` o CONJUNCT2) THEN
@@ -5225,8 +5225,8 @@ let st_ex_FOLDL_linear_reg_alloc_step_passn_invariants_lemma = prove
       `~MEM (r:num) (APPEND l (CONS h t))`)]) THEN
     USE_THEN "elm" MATCH_MP_TAC THEN
     UNDISCH_TAC `~MEM (r:num) (APPEND l (CONS h t))` THEN
-    REWRITE_TAC[MEM; MEM_APPEND] THEN MESON_TAC[];
-    USE_THEN "phym" MP_TAC THEN USE_THEN "phyo" MP_TAC THEN MESON_TAC[];
+    REWRITE_TAC[MEM; MEM_APPEND] THEN SMT_TAC[];
+    USE_THEN "phym" MP_TAC THEN USE_THEN "phyo" MP_TAC THEN SMT_TAC[];
     USE_THEN "maxo" (fun th -> REWRITE_TAC[th]) THEN USE_THEN "maxm" ACCEPT_TAC]);;
 
 
@@ -6247,7 +6247,7 @@ let list_minimum = prove
    [EXISTS_TAC `x:int` THEN ASM_REWRITE_TAC[ALL];
     EXISTS_TAC `(f:num->int) h` THEN REWRITE_TAC[ALL; INT_LE_REFL] THEN
     UNDISCH_TAC `ALL (\y. x <= (f:num->int) y) t` THEN REWRITE_TAC[GSYM ALL_MEM] THEN
-    POP_ASSUM MP_TAC THEN MESON_TAC[INT_LE_TRANS; INT_NOT_LE; INT_LT_IMP_LE]]);;
+    POP_ASSUM MP_TAC THEN SMT_TAC[INT_LE_TRANS; INT_NOT_LE; INT_LT_IMP_LE]]);;
 
 
 (* HOL4 line 4350 *)
@@ -6308,7 +6308,7 @@ let LSCANPAUX_FILTER_good = prove
   REWRITE_TAC[case_def "prod"; case_def "exc"] THEN
   SUBGOAL_THEN `st_ex_FILTER_good (P:A->S->(bool,E)exc#S) t s = (M_success (FILTER Q t),s)`
     ASSUME_TAC THENL
-   [FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   COND_CASES_TAC THEN
   ASM_REWRITE_TAC(case_def "prod" :: case_def "exc" :: RAPROOFAUX_msimps));;
 
@@ -6360,7 +6360,7 @@ let forbidden_is_from_forced_take_sublist = prove
   DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "fm") (LABEL_TAC "ff")) THEN
   MAP_EVERY X_GEN_TAC [`r:num`; `reg2:num`] THEN
   USE_THEN "ff" (fun th -> REWRITE_TAC[GSYM(SPECL [`r:num`; `reg2:num`] th)]) THEN
-  USE_THEN "fm" MP_TAC THEN MESON_TAC[]);;
+  USE_THEN "fm" MP_TAC THEN SMT_TAC[]);;
 
 (* HOL4 line 4427 *)
 let good_linear_scan_state_REVERSE = prove
@@ -6380,13 +6380,13 @@ let FILTER_remove_MEM_l = prove
  (`!(P:A->bool) l. FILTER (\x. P x /\ MEM x l) l = FILTER (\x. P x) l`,
     SUBGOAL_THEN `!(P:A->bool) l1 l2. (!x. MEM x l1 ==> MEM x l2) ==>
                   FILTER (\x. P x /\ MEM x l2) l1 = FILTER (\x. P x) l1`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   GEN_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[FILTER; MEM] THEN
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `MEM (h:A) l2` (fun th -> REWRITE_TAC[th]) THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
-  REWRITE_TAC[CONS_11] THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[CONS_11] THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 4452 *)
 let le_div_2 = prove
@@ -6694,7 +6694,7 @@ let LSCANPAUX_ivl_final = prove
     USE_THEN "sl" (fun th -> REWRITE_TAC[th; MEM_FILTER]) THEN ASM_REWRITE_TAC[] THEN
     DISJ2_TAC THEN
     USE_THEN "ex1e" (MP_TAC o check (is_imp o concl)) THEN ANTS_TAC THENL
-     [REWRITE_TAC[MEM_FILTER; lt_div_2] THEN MESON_TAC[]; ALL_TAC] THEN
+     [REWRITE_TAC[MEM_FILTER; lt_div_2] THEN SMT_TAC[]; ALL_TAC] THEN
     DISCH_THEN MATCH_MP_TAC THEN REPEAT CONJ_TAC THENL
      [USE_THEN "ltm" MATCH_MP_TAC THEN ASM_REWRITE_TAC[];
       USE_THEN "ps" MATCH_MP_TAC THEN ASM_REWRITE_TAC[];
@@ -6773,7 +6773,7 @@ let LSCANPAUX_ivl_final = prove
         SUBGOAL_THEN `~MEM (r:num) stacklist` ASSUME_TAC THENL
          [USE_THEN "sl" (fun th -> REWRITE_TAC[th; MEM_FILTER]) THEN
           ASM_REWRITE_TAC[DE_MORGAN_THM; NOT_LE; lt_div_2] THEN
-          MP_TAC(SPEC `r:num` convention_partitions) THEN ASM_REWRITE_TAC[] THEN MESON_TAC[];
+          MP_TAC(SPEC `r:num` convention_partitions) THEN ASM_REWRITE_TAC[] THEN SMT_TAC[];
           ALL_TAC] THEN
         SUBGOAL_THEN `EL r (C3:num list) = r DIV 2` ASSUME_TAC THENL
          [USE_THEN "out" (fun th -> REWRITE_TAC[MATCH_MP th
@@ -6945,7 +6945,7 @@ let LSCANPAUX_ffs_restrict = prove
        (FILTER (\r'. MEM r' sl) fa)`,
   REWRITE_TAC[forbidden_is_from_forced_def; forbidden_is_from_forced_sublist_def;
               MEM_FILTER; pair_CASE] THEN
-  REPEAT STRIP_TAC THEN FIRST_X_ASSUM(MP_TAC o SPEC `reg2:num`) THEN MESON_TAC[]);;
+  REPEAT STRIP_TAC THEN FIRST_X_ASSUM(MP_TAC o SPEC `reg2:num`) THEN SMT_TAC[]);;
 
 (* LSCANPAUX_the_lookup_map_FILTER *)
 let LSCANPAUX_the_lookup_map_FILTER = prove
@@ -7047,7 +7047,7 @@ let linear_reg_alloc_intervals_correct = prove
   ANTS_TAC THENL
    [USE_THEN "b0" (fun th -> REWRITE_TAC[th]) THEN
     USE_THEN "fR" MP_TAC THEN USE_THEN "Rlb" MP_TAC THEN
-    REWRITE_TAC[GSYM ALL_MEM; FORALL_PAIR_THM; pair_CASE] THEN MESON_TAC[];
+    REWRITE_TAC[GSYM ALL_MEM; FORALL_PAIR_THM; pair_CASE] THEN SMT_TAC[];
     ALL_TAC] THEN
   DISCH_THEN(X_CHOOSE_THEN `fadj:(num list)spt` (CONJUNCTS_THEN2
     (fun th -> REWRITE_TAC[MATCH_MP RAPROOFAUX_bind_ok th]) (LABEL_TAC "fff"))) THEN
@@ -7061,17 +7061,17 @@ let linear_reg_alloc_intervals_correct = prove
     (CONJUNCTS_THEN2 (LABEL_TAC "rlt") (CONJUNCTS_THEN2 (LABEL_TAC "rd") (LABEL_TAC "rbe")))
   THENL
    [REPEAT CONJ_TAC THENL
-     [USE_THEN "Rlt" MP_TAC THEN REWRITE_TAC[GSYM ALL_MEM] THEN ASM_MESON_TAC[];
+     [USE_THEN "Rlt" MP_TAC THEN REWRITE_TAC[GSYM ALL_MEM] THEN ASM_SMT_TAC[];
       USE_THEN "permA" (fun th -> REWRITE_TAC[GSYM(MATCH_MP ALL_DISTINCT_PERM th)]) THEN
       USE_THEN "Rd" ACCEPT_TAC;
-      USE_THEN "Rbe" MP_TAC THEN REWRITE_TAC[GSYM ALL_MEM] THEN ASM_MESON_TAC[]];
+      USE_THEN "Rbe" MP_TAC THEN REWRITE_TAC[GSYM ALL_MEM] THEN ASM_SMT_TAC[]];
     ALL_TAC] THEN
   SUBGOAL_THEN (CASE_TERM
    `ALL (\r12. match r12 with (r1,r2) -> MEM r1 (reglist:num list) /\ MEM r2 reglist)
         (forced:(num#num)list)`)
     (LABEL_TAC "fr") THENL
    [USE_THEN "fR" MP_TAC THEN REWRITE_TAC[GSYM ALL_MEM; FORALL_PAIR_THM; pair_CASE] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `!r. forbidden_is_from_forced_sublist reglist forced
                       (linear_scan_hidden_state_int_beg sth) r (misc_the [] (lookup r fadj))`
@@ -7086,7 +7086,7 @@ let linear_reg_alloc_intervals_correct = prove
       (SPEC `r1:num` th))]) THEN
     STRIP_TAC THEN USE_THEN "fr" (MP_TAC o REWRITE_RULE[GSYM ALL_MEM; FORALL_PAIR_THM;
       pair_CASE]) THEN
-    USE_THEN "rlt" (MP_TAC o REWRITE_RULE[GSYM ALL_MEM]) THEN ASM_MESON_TAC[];
+    USE_THEN "rlt" (MP_TAC o REWRITE_RULE[GSYM ALL_MEM]) THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `!r1. ALL (\r2. r2 < LENGTH (linear_scan_hidden_state_colors sth))
                          (misc_the [] (lookup r1 madj))` (LABEL_TAC "madjlt") THENL
@@ -7097,7 +7097,7 @@ let linear_reg_alloc_intervals_correct = prove
       (MATCH_MP (ISPEC `SND:num#num#num->num#num` PERM_MAP) th))]) THEN
     STRIP_TAC THEN
     USE_THEN "mvlt" (MP_TAC o REWRITE_RULE[GSYM ALL_MEM; FORALL_PAIR_THM; pair_CASE]) THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     ALL_TAC] THEN
   (* the first pass *)
   MP_TAC(SPECL [`s0:linear_scan_hidden_state`; `reglist:num list`; `forced:(num#num)list`;
@@ -7143,11 +7143,11 @@ let linear_reg_alloc_intervals_correct = prove
       CONJ_TAC THENL
        [USE_THEN "a7" ACCEPT_TAC;
         MATCH_MP_TAC MAP_IS_SPARSE_SUBLIST THEN MATCH_ACCEPT_TAC FILTER_IS_SPARSE_SUBLIST];
-      REWRITE_TAC[MEM_FILTER] THEN MESON_TAC[];
+      REWRITE_TAC[MEM_FILTER] THEN SMT_TAC[];
       USE_THEN "len1" (fun th -> REWRITE_TAC[th]) THEN
       USE_THEN "c0" (fun th -> REWRITE_TAC[th]) THEN
       REWRITE_TAC[MEM_FILTER] THEN
-      USE_THEN "rlt" (MP_TAC o REWRITE_RULE[GSYM ALL_MEM]) THEN MESON_TAC[]];
+      USE_THEN "rlt" (MP_TAC o REWRITE_RULE[GSYM ALL_MEM]) THEN SMT_TAC[]];
     ALL_TAC] THEN
   DISCH_THEN(X_CHOOSE_THEN `s2:linear_scan_hidden_state`
     (CONJUNCTS_THEN2 (LABEL_TAC "x1eq") (CONJUNCTS_THEN2 (LABEL_TAC "x1len")
@@ -7210,22 +7210,22 @@ let linear_reg_alloc_intervals_correct = prove
       USE_THEN "pos2" ACCEPT_TAC;
       USE_THEN "sl" (fun th -> REWRITE_TAC[GSYM th]) THEN
       REWRITE_TAC[GSYM ALL_MEM; MEM_FILTER] THEN
-      USE_THEN "rlt" (MP_TAC o REWRITE_RULE[GSYM ALL_MEM]) THEN MESON_TAC[];
+      USE_THEN "rlt" (MP_TAC o REWRITE_RULE[GSYM ALL_MEM]) THEN SMT_TAC[];
       X_GEN_TAC `r:num` THEN
       REWRITE_TAC[LSCANPAUX_the_lookup_map_FILTER; lookup_fromAList_MAP_not_NONE] THEN
       MATCH_MP_TAC LSCANPAUX_ffs_restrict THEN USE_THEN "fff" (fun th -> REWRITE_TAC[th]);
-      REWRITE_TAC[GSYM ALL_MEM; MEM_FILTER; FORALL_PAIR_THM; pair_CASE] THEN MESON_TAC[];
+      REWRITE_TAC[GSYM ALL_MEM; MEM_FILTER; FORALL_PAIR_THM; pair_CASE] THEN SMT_TAC[];
       X_GEN_TAC `r1:num` THEN
       REWRITE_TAC[LSCANPAUX_the_lookup_map_FILTER; GSYM ALL_MEM; MEM_FILTER] THEN
       USE_THEN "fadjlt" (MP_TAC o SPEC `r1:num`) THEN REWRITE_TAC[GSYM ALL_MEM] THEN
-      MESON_TAC[];
+      SMT_TAC[];
       X_GEN_TAC `r1:num` THEN
       REWRITE_TAC[LSCANPAUX_the_lookup_map_FILTER; GSYM ALL_MEM; MEM_FILTER] THEN
       USE_THEN "madjlt" (MP_TAC o SPEC `r1:num`) THEN REWRITE_TAC[GSYM ALL_MEM] THEN
-      MESON_TAC[];
+      SMT_TAC[];
       USE_THEN "sl" (fun th -> REWRITE_TAC[GSYM th]) THEN
       REWRITE_TAC[GSYM ALL_MEM; MEM_FILTER] THEN
-      USE_THEN "rbe" (MP_TAC o REWRITE_RULE[GSYM ALL_MEM]) THEN MESON_TAC[]];
+      USE_THEN "rbe" (MP_TAC o REWRITE_RULE[GSYM ALL_MEM]) THEN SMT_TAC[]];
     ALL_TAC] THEN
   DISCH_THEN(X_CHOOSE_THEN `st3:linear_scan_state` (X_CHOOSE_THEN
     `s3:linear_scan_hidden_state` (X_CHOOSE_THEN `p3:int`
@@ -7257,10 +7257,10 @@ let linear_reg_alloc_intervals_correct = prove
         REPEAT CONJ_TAC THEN TRY(FIRST_ASSUM ACCEPT_TAC) THEN
         USE_THEN "sl" (ACCEPT_TAC o SYM);
         MATCH_MP_TAC MAP_IS_SPARSE_SUBLIST THEN MATCH_ACCEPT_TAC FILTER_IS_SPARSE_SUBLIST];
-      REWRITE_TAC[MEM_FILTER] THEN MESON_TAC[];
+      REWRITE_TAC[MEM_FILTER] THEN SMT_TAC[];
       USE_THEN "len3" (fun th -> REWRITE_TAC[th]) THEN
       REWRITE_TAC[MEM_FILTER] THEN
-      USE_THEN "rlt" (MP_TAC o REWRITE_RULE[GSYM ALL_MEM]) THEN MESON_TAC[]];
+      USE_THEN "rlt" (MP_TAC o REWRITE_RULE[GSYM ALL_MEM]) THEN SMT_TAC[]];
     ALL_TAC] THEN
   DISCH_THEN(X_CHOOSE_THEN `s4:linear_scan_hidden_state`
     (CONJUNCTS_THEN2 (LABEL_TAC "x2eq") (CONJUNCTS_THEN2 (LABEL_TAC "x2len")
@@ -7394,16 +7394,16 @@ let find_bijection_invariants = prove
     SUBGOAL_THEN `~(r IN domain (bijection_state_invbij st))` ASSUME_TAC THENL
      [REWRITE_TAC[domain_lookup] THEN DISCH_THEN(X_CHOOSE_TAC `fr:num`) THEN
       SUBGOAL_THEN `lookup fr (bijection_state_bij st) = SOME r` ASSUME_TAC THENL
-       [USE_THEN "g3" (MP_TAC o REWRITE_RULE[sp_inverts_def]) THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+       [USE_THEN "g3" (MP_TAC o REWRITE_RULE[sp_inverts_def]) THEN ASM_SMT_TAC[]; ALL_TAC] THEN
       SUBGOAL_THEN `fr IN domain (bijection_state_bij st)` ASSUME_TAC THENL
-       [REWRITE_TAC[domain_lookup] THEN ASM_MESON_TAC[];
+       [REWRITE_TAC[domain_lookup] THEN ASM_SMT_TAC[];
         ALL_TAC] THEN
       MP_TAC(SPEC `fr:num` convention_partitions_or) THEN STRIP_TAC THENL
        [USE_THEN "g6" (fun th -> MP_TAC(MATCH_MP th (CONJ
           (ASSUME `fr IN domain (bijection_state_bij st)`) (ASSUME `is_phy_var fr`)))) THEN
         ASM_REWRITE_TAC[misc_the_def] THEN
         DISCH_THEN SUBST_ALL_TAC THEN USE_THEN "rn" MP_TAC THEN
-        REWRITE_TAC[domain_lookup] THEN ASM_MESON_TAC[];
+        REWRITE_TAC[domain_lookup] THEN ASM_SMT_TAC[];
         USE_THEN "g4" (fun th -> MP_TAC(MATCH_MP th
           (ASSUME `fr IN domain (bijection_state_bij st)`))) THEN ASM_REWRITE_TAC[misc_the_def];
         USE_THEN "g5" (fun th -> MP_TAC(MATCH_MP th
@@ -7506,7 +7506,7 @@ let in_clash_tree_set_eq = prove
     REWRITE_TAC[EXTENSION] THEN REWRITE_TAC[IN; in_clash_tree_def];
     STRUCT_CASES_TAC(ISPEC `name_opt:(1 spt)option` option_CASES) THEN
     REWRITE_TAC[case_def "option"; EXTENSION; IN_UNION] THEN REWRITE_TAC[IN; in_clash_tree_def;
-      case_def "option"] THEN MESON_TAC[];
+      case_def "option"] THEN SMT_TAC[];
     REWRITE_TAC[EXTENSION; IN_UNION] THEN REWRITE_TAC[IN; in_clash_tree_def]]);;
 
 (* HOL4 line 5173 *)
@@ -7531,7 +7531,7 @@ let find_bijection_clash_tree_invariants = prove
                     ((in_clash_tree a1 UNION in_clash_tree a2) UNION regset)` ASSUME_TAC THENL
      [SUBGOAL_THEN `(in_clash_tree a1 UNION in_clash_tree a2) UNION regset =
                     in_clash_tree a2 UNION (in_clash_tree a1 UNION (regset:num->bool))`
-        SUBST1_TAC THENL [SET_TAC[]; ALL_TAC] THEN ASM_MESON_TAC[];
+        SUBST1_TAC THENL [SET_TAC[]; ALL_TAC] THEN ASM_SMT_TAC[];
       ALL_TAC] THEN
     DISJ_CASES_THEN2 (X_CHOOSE_THEN `cs:1 spt` SUBST1_TAC) SUBST1_TAC
       (ISPEC `a0:(1 spt)option` option_CASES) THEN
@@ -7543,7 +7543,7 @@ let find_bijection_clash_tree_invariants = prove
     REPEAT GEN_TAC THEN STRIP_TAC THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
     SUBGOAL_THEN `(in_clash_tree a0 UNION in_clash_tree a1) UNION regset =
                   in_clash_tree a1 UNION (in_clash_tree a0 UNION (regset:num->bool))`
-      SUBST1_TAC THENL [SET_TAC[]; ALL_TAC] THEN ASM_MESON_TAC[]]);;
+      SUBST1_TAC THENL [SET_TAC[]; ALL_TAC] THEN ASM_SMT_TAC[]]);;
 
 (* HOL4 line 5200 *)
 let find_bijection_init_invariants = prove
@@ -7809,7 +7809,7 @@ let get_intervals_ct_monad_aux_correct = prove
       numset_list_add_if_lt_monad_correct) THEN
     ANTS_TAC THENL
      [USE_THEN "n0" (fun a -> USE_THEN "eb" (fun b -> REWRITE_TAC[a; b])) THEN
-      REWRITE_TAC[GSYM ALL_MEM] THEN USE_THEN "ct" (fun th -> MESON_TAC[th]);
+      REWRITE_TAC[GSYM ALL_MEM] THEN USE_THEN "ct" (fun th -> SMT_TAC[th]);
       ALL_TAC] THEN
     DISCH_THEN(X_CHOOSE_THEN `s1:linear_scan_hidden_state` (CONJUNCTS_THEN2 (LABEL_TAC "q1")
       (CONJUNCTS_THEN2 (LABEL_TAC "b1") (CONJUNCTS_THEN2 (LABEL_TAC "r1") (LABEL_TAC "l1"))))) THEN
@@ -7822,7 +7822,7 @@ let get_intervals_ct_monad_aux_correct = prove
      [USE_THEN "e1" (fun th -> REWRITE_TAC[th]) THEN
       USE_THEN "n0" (fun a -> USE_THEN "ee" (fun b -> REWRITE_TAC[a; b])) THEN
       USE_THEN "len" (fun th -> REWRITE_TAC[th]) THEN
-      REWRITE_TAC[GSYM ALL_MEM] THEN USE_THEN "ct" (fun th -> MESON_TAC[th]);
+      REWRITE_TAC[GSYM ALL_MEM] THEN USE_THEN "ct" (fun th -> SMT_TAC[th]);
       ALL_TAC] THEN
     DISCH_THEN(X_CHOOSE_THEN `s2:linear_scan_hidden_state` (CONJUNCTS_THEN2 (LABEL_TAC "q2")
       (CONJUNCTS_THEN2 (LABEL_TAC "e2") (CONJUNCTS_THEN2 (LABEL_TAC "r2") (LABEL_TAC "l2"))))) THEN
@@ -7836,7 +7836,7 @@ let get_intervals_ct_monad_aux_correct = prove
       USE_THEN "l2" (fun th -> REWRITE_TAC[th]) THEN USE_THEN "e1" (fun th -> REWRITE_TAC[th]) THEN
       USE_THEN "len" (fun th -> REWRITE_TAC[th]) THEN
       CONJ_TAC THENL [USE_THEN "n0" MP_TAC THEN INT_ARITH_TAC; ALL_TAC] THEN
-      REWRITE_TAC[GSYM ALL_MEM] THEN USE_THEN "ct" (fun th -> MESON_TAC[th]);
+      REWRITE_TAC[GSYM ALL_MEM] THEN USE_THEN "ct" (fun th -> SMT_TAC[th]);
       ALL_TAC] THEN
     DISCH_THEN(X_CHOOSE_THEN `s3:linear_scan_hidden_state` (CONJUNCTS_THEN2 (LABEL_TAC "q3")
       (CONJUNCTS_THEN2 (LABEL_TAC "e3") (CONJUNCTS_THEN2 (LABEL_TAC "r3") (LABEL_TAC "l3"))))) THEN
@@ -7854,7 +7854,7 @@ let get_intervals_ct_monad_aux_correct = prove
      [REWRITE_TAC[linear_scanProof_domain_numset_list_insert;
                   linear_scanProof_domain_numset_list_delete; IN_UNION; IN_DIFF;
                   IN_SET_OF_LIST] THEN
-      USE_THEN "ct" MP_TAC THEN USE_THEN "lv" MP_TAC THEN MESON_TAC[];
+      USE_THEN "ct" MP_TAC THEN USE_THEN "lv" MP_TAC THEN SMT_TAC[];
       USE_THEN "r3" (fun th -> GEN_REWRITE_TAC LAND_CONV [th]) THEN
       USE_THEN "r2" (fun th -> GEN_REWRITE_TAC (LAND_CONV o RAND_CONV) [th]) THEN
       USE_THEN "r1" (fun th -> GEN_REWRITE_TAC (LAND_CONV o RAND_CONV o RAND_CONV) [th]) THEN
@@ -7889,7 +7889,7 @@ let get_intervals_ct_monad_aux_correct = prove
     USE_THEN "eb" (fun th -> REWRITE_TAC[th]) THEN USE_THEN "l1" (fun th -> REWRITE_TAC[th]) THEN
     REPEAT CONJ_TAC THENL
      [REWRITE_TAC[domain_union; IN_UNION] THEN
-      USE_THEN "ct" MP_TAC THEN USE_THEN "lv" MP_TAC THEN MESON_TAC[];
+      USE_THEN "ct" MP_TAC THEN USE_THEN "lv" MP_TAC THEN SMT_TAC[];
       USE_THEN "r1" (fun th -> GEN_REWRITE_TAC LAND_CONV [th]) THEN
       REWRITE_TAC[linear_scan_hidden_state_component_equality] THEN
       REWRITE_TAC(K_THM :: o_THM :: LSCANPAUX_hs_record);
@@ -7978,7 +7978,7 @@ let get_intervals_ct_monad_aux_correct = prove
         REWRITE_TAC[domain_union; IN_UNION] THEN
         USE_THEN "ct" (MP_TAC o REWRITE_RULE[case_def "option"]) THEN
         USE_THEN "lvb1" MP_TAC THEN USE_THEN "lvb2" MP_TAC THEN
-        USE_THEN "lb2" (fun th -> REWRITE_TAC[th]) THEN MESON_TAC[];
+        USE_THEN "lb2" (fun th -> REWRITE_TAC[th]) THEN SMT_TAC[];
         MATCH_MP_TAC LSCANPAUX_hs2_trans THEN EXISTS_TAC `s1:linear_scan_hidden_state` THEN
         CONJ_TAC THENL [USE_THEN "r12" ACCEPT_TAC; ALL_TAC] THEN
         USE_THEN "r0" (fun th -> GEN_REWRITE_TAC LAND_CONV [th]) THEN
@@ -7996,7 +7996,7 @@ let get_intervals_ct_monad_aux_correct = prove
         USE_THEN "le1" (fun a -> USE_THEN "le2" (fun b -> REWRITE_TAC[a; b]));
         REWRITE_TAC[domain_union; IN_UNION] THEN
         USE_THEN "lvb1" MP_TAC THEN USE_THEN "lvb2" MP_TAC THEN
-        USE_THEN "lb2" (fun th -> REWRITE_TAC[th]) THEN MESON_TAC[];
+        USE_THEN "lb2" (fun th -> REWRITE_TAC[th]) THEN SMT_TAC[];
         USE_THEN "r12" ACCEPT_TAC;
         USE_THEN "n1le" ACCEPT_TAC]];
     (* Seq *)
@@ -8159,13 +8159,13 @@ let in_clash_tree_eq_live_tree_registers = prove
   REWRITE_TAC[in_clash_tree_def; get_live_tree_def; LET_DEF; LET_END_DEF;
               live_tree_registers_def; IN_UNION] THEN
   REPEAT CONJ_TAC THENL
-   [REWRITE_TAC[IN_SET_OF_LIST] THEN MESON_TAC[];
+   [REWRITE_TAC[IN_SET_OF_LIST] THEN SMT_TAC[];
     REWRITE_TAC[set_MAP_FST_toAList_eq_domain];
     REPEAT GEN_TAC THEN STRIP_TAC THEN GEN_TAC THEN
     DISJ_CASES_THEN2 (X_CHOOSE_THEN `cs:1 spt` SUBST1_TAC) SUBST1_TAC
       (ISPEC `a0:(1 spt)option` option_CASES) THEN
     ASM_REWRITE_TAC[case_def "option"; live_tree_registers_def; IN_UNION;
-                    set_MAP_FST_toAList_eq_domain] THEN MESON_TAC[];
+                    set_MAP_FST_toAList_eq_domain] THEN SMT_TAC[];
     REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[]]);;
 
 (* HOL4 line 5400 *)
@@ -8220,7 +8220,7 @@ let get_intervals_beg_less_end = prove
           CASES_ON `lookup r (end_in:int spt)` THEN
           REWRITE_TAC[case_def "option"] THEN TRY COND_CASES_TAC THEN
           REWRITE_TAC[misc_the_def] THEN ASM_INT_ARITH_TAC];
-        USE_THEN "le" MATCH_MP_TAC THEN ASM_MESON_TAC[]];
+        USE_THEN "le" MATCH_MP_TAC THEN ASM_SMT_TAC[]];
       USE_THEN "sub" MP_TAC THEN SET_TAC[]];
     X_GEN_TAC `l:num list` THEN REPEAT GEN_TAC THEN
     DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "le") (CONJUNCTS_THEN2 (LABEL_TAC "sub")
@@ -8363,7 +8363,7 @@ let linear_reg_alloc_without_renaming_correct = prove
       USE_THEN "dib" (fun a -> USE_THEN "die" (fun b -> REWRITE_TAC[a; b])) THEN
       ASM_REWRITE_TAC[];
       ALL_TAC] THEN
-    REWRITE_TAC[GSYM INT_NOT_LT] THEN MESON_TAC[];
+    REWRITE_TAC[GSYM INT_NOT_LT] THEN SMT_TAC[];
     ALL_TAC] THEN
   MP_TAC(SPECL [`k:num`; `forced:(num#num)list`; `moves:(num#num#num)list`;
     `reglist_unsorted:num list`; `si:linear_scan_hidden_state`]
@@ -8374,10 +8374,10 @@ let linear_reg_alloc_without_renaming_correct = prove
   ANTS_TAC THENL
    [REPEAT CONJ_TAC THENL
      [USE_THEN "fct" MP_TAC THEN
-      REWRITE_TAC[GSYM ALL_MEM; FORALL_PAIR_THM; pair_CASE] THEN ASM_MESON_TAC[];
+      REWRITE_TAC[GSYM ALL_MEM; FORALL_PAIR_THM; pair_CASE] THEN ASM_SMT_TAC[];
       USE_THEN "mvlt" ACCEPT_TAC;
       REWRITE_TAC[GSYM ALL_MEM] THEN USE_THEN "lcb" (fun th -> REWRITE_TAC[th]) THEN
-      ASM_MESON_TAC[];
+      ASM_SMT_TAC[];
       REWRITE_TAC[GSYM ALL_MEM] THEN X_GEN_TAC `r:num` THEN
       USE_THEN "memR" (fun th -> REWRITE_TAC[th]) THEN DISCH_TAC THEN
       REMOVE_THEN "ble" (MP_TAC o SPEC `r:num`) THEN
@@ -8385,7 +8385,7 @@ let linear_reg_alloc_without_renaming_correct = prove
       USE_THEN "lk" (fun th -> REWRITE_TAC[MATCH_MP th (ASSUME `in_clash_tree ct r`)]) THEN
       ASM_REWRITE_TAC[misc_the_def];
       USE_THEN "Rd" ACCEPT_TAC;
-      REWRITE_TAC[GSYM ALL_MEM] THEN ASM_MESON_TAC[];
+      REWRITE_TAC[GSYM ALL_MEM] THEN ASM_SMT_TAC[];
       USE_THEN "lcb" ACCEPT_TAC;
       USE_THEN "leb" ACCEPT_TAC;
       USE_THEN "lsr" ACCEPT_TAC;
@@ -8457,7 +8457,7 @@ let check_col_apply_bijection = prove
   THENL
    [USE_THEN "dt" (fun th -> REWRITE_TAC[th]) THEN
     USE_THEN "sub" MP_TAC THEN USE_THEN "b1" MP_TAC THEN
-    REWRITE_TAC[EXTENSION; IN_IMAGE; SUBSET] THEN MESON_TAC[];
+    REWRITE_TAC[EXTENSION; IN_IMAGE; SUBSET] THEN SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `ALL_DISTINCT (MAP ((\r. (f:num->num) (appbij r)) o FST)
                                   (toAList (cutset:1 spt)))`
@@ -8483,9 +8483,9 @@ let check_col_apply_bijection = prove
       ALL_TAC] THEN
     USE_THEN "b1" (fun th -> MP_TAC(SPEC `x:num` th) THEN MP_TAC(SPEC `y:num` th)) THEN
     REWRITE_TAC[ASSUME `(x:num) IN bijdom`; ASSUME `(y:num) IN bijdom`] THEN
-    UNDISCH_TAC `(appbij:num->num) x = appbij y` THEN MESON_TAC[];
+    UNDISCH_TAC `(appbij:num->num) x = appbij y` THEN SMT_TAC[];
     ALL_TAC] THEN
-  REWRITE_TAC[option_INJ; PAIR_EQ] THEN USE_THEN "dc" MP_TAC THEN MESON_TAC[]);;
+  REWRITE_TAC[option_INJ; PAIR_EQ] THEN USE_THEN "dc" MP_TAC THEN SMT_TAC[]);;
 
 (* HOL4 line 5602 *)
 let check_partial_col_apply_bijection = prove
@@ -8524,14 +8524,14 @@ let check_partial_col_apply_bijection = prove
     (LABEL_TAC "hl") THENL
    [USE_THEN "dl'" (fun th -> REWRITE_TAC[th; IN_IMAGE]) THEN
     USE_THEN "slive" MP_TAC THEN USE_THEN "b1" MP_TAC THEN USE_THEN "b2" MP_TAC THEN
-    USE_THEN "hb" MP_TAC THEN REWRITE_TAC[SUBSET] THEN MESON_TAC[];
+    USE_THEN "hb" MP_TAC THEN REWRITE_TAC[SUBSET] THEN SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `domain (flive':1 spt) = domain (flive:1 spt)` (LABEL_TAC "dff") THENL
    [USE_THEN "dfl'" (fun th -> REWRITE_TAC[th]) THEN
     USE_THEN "dl'" (fun th -> REWRITE_TAC[th]) THEN
     USE_THEN "dfl" (fun th -> REWRITE_TAC[th]) THEN
     REWRITE_TAC[EXTENSION; IN_IMAGE; o_THM] THEN
-    USE_THEN "slive" MP_TAC THEN USE_THEN "b2" MP_TAC THEN REWRITE_TAC[SUBSET] THEN MESON_TAC[];
+    USE_THEN "slive" MP_TAC THEN USE_THEN "b2" MP_TAC THEN REWRITE_TAC[SUBSET] THEN SMT_TAC[];
     ALL_TAC] THEN
   REMOVE_THEN "cpc" MP_TAC THEN REWRITE_TAC[MAP; check_partial_col_def] THEN
   ASM_CASES_TAC `(appbij:num->num) h IN domain (live:1 spt)` THENL
@@ -8589,7 +8589,7 @@ let check_partial_col_apply_bijection = prove
       REWRITE_TAC[INJ_INSERT; IN_UNIV] THEN USE_THEN "inj" (fun th -> REWRITE_TAC[th]) THEN
       X_GEN_TAC `y:num` THEN STRIP_TAC THEN
       UNDISCH_TAC `~((f:num->num) ((appbij:num->num) h) IN domain (flive:1 spt))` THEN
-      USE_THEN "dfl" (fun th -> REWRITE_TAC[th; IN_IMAGE]) THEN ASM_MESON_TAC[];
+      USE_THEN "dfl" (fun th -> REWRITE_TAC[th; IN_IMAGE]) THEN ASM_SMT_TAC[];
       FIRST_ASSUM ACCEPT_TAC];
     ALL_TAC] THEN
   DISCH_THEN(X_CHOOSE_THEN `li:1 spt` (X_CHOOSE_THEN `fli:1 spt` STRIP_ASSUME_TAC)) THEN
@@ -8692,7 +8692,7 @@ let LSCANPAUX_sp_inverts_app = prove
   REWRITE_TAC[sp_inverts_def; domain_lookup] THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
   X_GEN_TAC `r:num` THEN DISCH_THEN(X_CHOOSE_TAC `v:num`) THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`r:num`; `v:num`]) THEN ASM_REWRITE_TAC[misc_the_def] THEN
-  DISCH_TAC THEN ASM_REWRITE_TAC[misc_the_def; option_INJ] THEN MESON_TAC[]);;
+  DISCH_TAC THEN ASM_REWRITE_TAC[misc_the_def; option_INJ] THEN SMT_TAC[]);;
 
 (* LSCANPAUX_INJ_bij: the renamed colouring is injective on the renamed set *)
 let LSCANPAUX_INJ_bij = prove
@@ -8734,7 +8734,7 @@ let LSCANPAUX_cct_out_bij = prove
   ASM_SIMP_TAC[in_clash_tree_apply_bij] THEN
   UNDISCH_TAC `in_clash_tree ct SUBSET domain (bij:num spt)` THEN
   UNDISCH_TAC `domain (live:1 spt) SUBSET domain (invbij:num spt)` THEN
-  REWRITE_TAC[SUBSET; IN_UNION; IN_IMAGE] THEN MESON_TAC[]);;
+  REWRITE_TAC[SUBSET; IN_UNION; IN_IMAGE] THEN SMT_TAC[]);;
 
 (* LSCANPAUX_cct_bij_delta: the Delta case of check_clash_tree_apply_     *)
 (* bijection (HOL4 line 5745), for abstract bijections                     *)
@@ -8794,7 +8794,7 @@ let LSCANPAUX_cct_bij_delta = prove
       (* the colours of the remaining live registers *)
       USE_THEN "dfl" (fun th -> REWRITE_TAC[th]) THEN REWRITE_TAC[SET_OF_LIST_MAP] THEN
       CONV_TAC SYM_CONV THEN MATCH_MP_TAC IMAGE_DIFF_INJ THEN
-      USE_THEN "inj2" MP_TAC THEN REWRITE_TAC[INJ; IN_UNION] THEN MESON_TAC[];
+      USE_THEN "inj2" MP_TAC THEN REWRITE_TAC[INJ; IN_UNION] THEN SMT_TAC[];
       (* the same for the renamed registers *)
       REWRITE_TAC[SET_OF_LIST_MAP] THEN USE_THEN "dfl'" (fun th -> REWRITE_TAC[th; o_DEF]) THEN
       CONV_TAC SYM_CONV THEN MATCH_MP_TAC IMAGE_DIFF_INJ THEN BETA_TAC THEN
@@ -8821,7 +8821,7 @@ let LSCANPAUX_cct_bij_delta = prove
         ALL_TAC] THEN
       MAP_EVERY UNDISCH_TAC [`(x:num) = (appinvbij:num->num) u`; `(u:num) = (appbij:num->num) y`;
         `(appinvbij:num->num) (appbij (y:num)) = y`] THEN
-      MESON_TAC[];
+      SMT_TAC[];
       (* the renamed live registers *)
       USE_THEN "dl'" (fun th -> REWRITE_TAC[th]) THEN
       REWRITE_TAC[EXTENSION; IN_DIFF; IN_IMAGE; IN_SET_OF_LIST; MEM_MAP] THEN
@@ -8893,7 +8893,7 @@ let LSCANPAUX_cct_bij_branch = prove
     REWRITE_TAC[SET_OF_LIST_MAP; set_MAP_FST_toAList_eq_domain; domain_difference] THEN
     USE_THEN "dl1" (fun th -> REWRITE_TAC[th]) THEN USE_THEN "dl2" (fun th -> REWRITE_TAC[th]) THEN
     USE_THEN "s1" MP_TAC THEN USE_THEN "s2" MP_TAC THEN USE_THEN "b2" MP_TAC THEN
-    REWRITE_TAC[EXTENSION; SUBSET; IN_UNION; IN_DIFF; IN_IMAGE] THEN MESON_TAC[];
+    REWRITE_TAC[EXTENSION; SUBSET; IN_UNION; IN_DIFF; IN_IMAGE] THEN SMT_TAC[];
     ALL_TAC] THEN
   MP_TAC(ISPECL [`livein:1 spt`; `flivein:1 spt`;
     `MAP FST (toAList (difference (t2_out:1 spt) (t1_out:1 spt)))`;
@@ -8912,7 +8912,7 @@ let LSCANPAUX_cct_bij_branch = prove
    [USE_THEN "cbr" (MP_TAC o MATCH_MP check_partial_col_domain) THEN
     USE_THEN "cpc" (MP_TAC o MATCH_MP check_partial_col_domain) THEN
     REWRITE_TAC[FST; branch_domain] THEN
-    USE_THEN "seteq" (fun th -> REWRITE_TAC[th]) THEN MESON_TAC[];
+    USE_THEN "seteq" (fun th -> REWRITE_TAC[th]) THEN SMT_TAC[];
     ALL_TAC] THEN
   MP_TAC(ISPECL [`bijdom:num->bool`; `bijcodom:num->bool`; `appbij:num->num`;
     `appinvbij:num->num`; `f:num->num`; `l:num list`; `t1_out:1 spt`; `ft1_out:1 spt`;
@@ -8925,7 +8925,7 @@ let LSCANPAUX_cct_bij_branch = prove
       EXPAND_TAC "l" THEN REWRITE_TAC[set_MAP_FST_toAList_eq_domain; domain_difference] THEN
       USE_THEN "dl2" (fun th -> REWRITE_TAC[th]) THEN
       USE_THEN "s2" MP_TAC THEN USE_THEN "b2" MP_TAC THEN
-      REWRITE_TAC[SUBSET; IN_DIFF; IN_IMAGE] THEN MESON_TAC[];
+      REWRITE_TAC[SUBSET; IN_DIFF; IN_IMAGE] THEN SMT_TAC[];
       USE_THEN "s1" ACCEPT_TAC;
       USE_THEN "df1" ACCEPT_TAC;
       USE_THEN "dfl1" ACCEPT_TAC;
@@ -9175,7 +9175,7 @@ let extract_coloration_output = prove
     SUBGOAL_THEN `misc_the 0 (lookup h (invbij:num spt)) IN domain (bij:num spt)` MP_TAC THENL
      [USE_THEN "hdom" (MP_TAC o REWRITE_RULE[domain_lookup]) THEN
       DISCH_THEN(X_CHOOSE_TAC `y:num`) THEN ASM_REWRITE_TAC[misc_the_def; domain_lookup] THEN
-      USE_THEN "sp2" (MP_TAC o REWRITE_RULE[sp_inverts_def]) THEN ASM_MESON_TAC[];
+      USE_THEN "sp2" (MP_TAC o REWRITE_RULE[sp_inverts_def]) THEN ASM_SMT_TAC[];
       SET_TAC[]]]);;
 
 (* HOL4 line 5932 *)
@@ -9200,10 +9200,10 @@ let check_partial_col_equal_col = prove
   REWRITE_TAC[MEM] THEN DISCH_THEN(LABEL_TAC "eq") THEN
   SUBGOAL_THEN `!lv flv. check_partial_col (f1:num->num) t lv flv = check_partial_col f2 t lv flv`
     (LABEL_TAC "ihi") THENL
-   [REPEAT GEN_TAC THEN USE_THEN "ih" MATCH_MP_TAC THEN USE_THEN "eq" (fun th -> MESON_TAC[th]);
+   [REPEAT GEN_TAC THEN USE_THEN "ih" MATCH_MP_TAC THEN USE_THEN "eq" (fun th -> SMT_TAC[th]);
     ALL_TAC] THEN
   SUBGOAL_THEN `(f1:num->num) h = f2 h` ASSUME_TAC THENL
-   [USE_THEN "eq" (fun th -> MESON_TAC[th]); ALL_TAC] THEN
+   [USE_THEN "eq" (fun th -> SMT_TAC[th]); ALL_TAC] THEN
   ASM_REWRITE_TAC[check_partial_col_def]);;
 
 (* HOL4 line 5954 *)
@@ -9222,16 +9222,16 @@ let check_clash_tree_equal_col = prove
     SUBGOAL_THEN `!lv flv. check_partial_col (f1:num->num) wl lv flv =
                            check_partial_col f2 wl lv flv` (fun th -> REWRITE_TAC[th]) THENL
      [REPEAT GEN_TAC THEN MATCH_MP_TAC check_partial_col_equal_col THEN
-      USE_THEN "e1" (fun th -> MESON_TAC[th]);
+      USE_THEN "e1" (fun th -> SMT_TAC[th]);
       ALL_TAC] THEN
     SUBGOAL_THEN `!lv flv. check_partial_col (f1:num->num) rl lv flv =
                            check_partial_col f2 rl lv flv` (fun th -> REWRITE_TAC[th]) THENL
      [REPEAT GEN_TAC THEN MATCH_MP_TAC check_partial_col_equal_col THEN
-      USE_THEN "e1" (fun th -> MESON_TAC[th]);
+      USE_THEN "e1" (fun th -> SMT_TAC[th]);
       ALL_TAC] THEN
     SUBGOAL_THEN `MAP (f1:num->num) wl = MAP f2 wl` (fun th -> REWRITE_TAC[th]) THEN
     MATCH_MP_TAC MAP_EQ THEN REWRITE_TAC[GSYM ALL_MEM] THEN
-    USE_THEN "e1" (fun th -> MESON_TAC[th]);
+    USE_THEN "e1" (fun th -> SMT_TAC[th]);
     (* Set *)
     X_GEN_TAC `s:1 spt` THEN MAP_EVERY X_GEN_TAC [`live:1 spt`; `flive:1 spt`] THEN
     REWRITE_TAC[in_clash_tree_set_eq; check_clash_tree_def] THEN STRIP_TAC THEN
@@ -9245,9 +9245,9 @@ let check_clash_tree_equal_col = prove
     REWRITE_TAC[in_clash_tree_set_eq; case_def "option"; IN_UNION] THEN
     DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "e1") (LABEL_TAC "e2")) THEN
     (SUBGOAL_THEN `!r. r IN in_clash_tree t1 ==> (f1:num->num) r = f2 r` (LABEL_TAC "et1") THENL
-      [USE_THEN "e1" (fun th -> MESON_TAC[th]); ALL_TAC]) THEN
+      [USE_THEN "e1" (fun th -> SMT_TAC[th]); ALL_TAC]) THEN
     (SUBGOAL_THEN `!r. r IN in_clash_tree t2 ==> (f1:num->num) r = f2 r` (LABEL_TAC "et2") THENL
-      [USE_THEN "e1" (fun th -> MESON_TAC[th]); ALL_TAC]) THEN
+      [USE_THEN "e1" (fun th -> SMT_TAC[th]); ALL_TAC]) THEN
     USE_THEN "ih1" (MP_TAC o SPECL [`live:1 spt`; `flive:1 spt`]) THEN
     (ANTS_TAC THENL [CONJ_TAC THEN FIRST_ASSUM ACCEPT_TAC; ALL_TAC]) THEN DISCH_TAC THEN
     USE_THEN "ih2" (MP_TAC o SPECL [`live:1 spt`; `flive:1 spt`]) THEN
@@ -9266,7 +9266,7 @@ let check_clash_tree_equal_col = prove
     MP_TAC(ISPEC `p2:1 spt#1 spt` PAIR_SURJECTIVE) THEN
     DISCH_THEN(X_CHOOSE_THEN `t2_out:1 spt` (X_CHOOSE_THEN `ft2_out:1 spt` SUBST_ALL_TAC)) THEN
     REWRITE_TAC[case_def "prod"] THENL
-     [MATCH_MP_TAC check_col_equal_col THEN USE_THEN "e1" (fun th -> MESON_TAC[th]);
+     [MATCH_MP_TAC check_col_equal_col THEN USE_THEN "e1" (fun th -> SMT_TAC[th]);
       MATCH_MP_TAC check_partial_col_equal_col THEN
       REWRITE_TAC[GSYM IN_SET_OF_LIST; set_MAP_FST_toAList_eq_domain; domain_difference;
                   IN_DIFF] THEN
@@ -9275,7 +9275,7 @@ let check_clash_tree_equal_col = prove
       DISCH_THEN(MP_TAC o MATCH_MP check_clash_tree_output_subset) THEN
       REWRITE_TAC[SUBSET; IN_UNION] THEN DISCH_THEN(MP_TAC o SPEC `r:num`) THEN
       ASM_REWRITE_TAC[] THEN
-      USE_THEN "e2" (fun a -> USE_THEN "et2" (fun b -> MESON_TAC[a; b]))];
+      USE_THEN "e2" (fun a -> USE_THEN "et2" (fun b -> SMT_TAC[a; b]))];
     (* Seq *)
     MAP_EVERY X_GEN_TAC [`t1:clash_tree`; `t2:clash_tree`] THEN
     DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "ih1") (LABEL_TAC "ih2")) THEN
@@ -9284,7 +9284,7 @@ let check_clash_tree_equal_col = prove
     DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "e1") (LABEL_TAC "e2")) THEN
     USE_THEN "ih2" (MP_TAC o SPECL [`live:1 spt`; `flive:1 spt`]) THEN
     ANTS_TAC THENL
-     [CONJ_TAC THENL [USE_THEN "e1" (fun th -> MESON_TAC[th]); USE_THEN "e2" ACCEPT_TAC];
+     [CONJ_TAC THENL [USE_THEN "e1" (fun th -> SMT_TAC[th]); USE_THEN "e2" ACCEPT_TAC];
       DISCH_TAC] THEN
     REWRITE_TAC[check_clash_tree_def] THEN ASM_REWRITE_TAC[] THEN
     MP_TAC(ISPEC `check_clash_tree f2 t2 live flive` option_CASES) THEN
@@ -9295,11 +9295,11 @@ let check_clash_tree_equal_col = prove
     DISCH_THEN(X_CHOOSE_THEN `t2_out:1 spt` (X_CHOOSE_THEN `ft2_out:1 spt` SUBST_ALL_TAC)) THEN
     REWRITE_TAC[case_def "prod"] THEN
     USE_THEN "ih1" MATCH_MP_TAC THEN CONJ_TAC THENL
-     [USE_THEN "e1" (fun th -> MESON_TAC[th]);
+     [USE_THEN "e1" (fun th -> SMT_TAC[th]);
       UNDISCH_TAC `check_clash_tree f2 t2 live flive = SOME (t2_out,ft2_out)` THEN
       DISCH_THEN(MP_TAC o MATCH_MP check_clash_tree_output_subset) THEN
       REWRITE_TAC[SUBSET; IN_UNION] THEN
-      USE_THEN "e1" (fun a -> USE_THEN "e2" (fun b -> MESON_TAC[a; b]))]]);;
+      USE_THEN "e1" (fun a -> USE_THEN "e2" (fun b -> SMT_TAC[a; b]))]]);;
 
 
 (* LSCANPAUX_ibind_assoc: a successful prefix of two ignore-binds *)
@@ -9323,7 +9323,7 @@ let LSCANPAUX_MEM_MAP_SND_toAList = prove
  (`!(bij:num spt) x.
      MEM x (MAP SND (toAList bij)) <=> ?r. r IN domain bij /\ x = misc_the 0 (lookup r bij)`,
   REWRITE_TAC[MEM_MAP; EXISTS_PAIR_THM; MEM_toAList; domain_lookup; SND] THEN
-  MESON_TAC[misc_the_def]);;
+  SMT_TAC[misc_the_def]);;
 
 (* LSCANPAUX_ALL_DISTINCT_MAP_SND_toAList: an invertible sptree has distinct values *)
 let LSCANPAUX_ALL_DISTINCT_MAP_SND_toAList = prove
@@ -9331,7 +9331,7 @@ let LSCANPAUX_ALL_DISTINCT_MAP_SND_toAList = prove
   REPEAT STRIP_TAC THEN MATCH_MP_TAC ALL_DISTINCT_MAP_INJ THEN CONJ_TAC THENL
    [REWRITE_TAC[FORALL_PAIR_THM; MEM_toAList; PAIR_EQ; SND] THEN
     UNDISCH_TAC `sp_inverts (bij:num spt) invbij` THEN REWRITE_TAC[sp_inverts_def] THEN
-    MESON_TAC[option_INJ];
+    SMT_TAC[option_INJ];
     MATCH_MP_TAC(ISPEC `FST:num#num->num` ALL_DISTINCT_MAP) THEN
     REWRITE_TAC[ALL_DISTINCT_MAP_FST_toAList]]);;
 
@@ -9397,7 +9397,7 @@ let linear_scan_reg_alloc_correct = prove
     USE_THEN "dom" (fun th -> REWRITE_TAC[th; SUBSET_REFL]) THEN
     REWRITE_TAC[ASSUME `apply_bij_on_clash_tree ct bij = ct'`] THEN
     DISCH_THEN(fun th -> GEN_REWRITE_TAC LAND_CONV [GSYM IN] THEN REWRITE_TAC[th; IN_IMAGE]) THEN
-    BETA_TAC THEN MESON_TAC[];
+    BETA_TAC THEN SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `!x. MEM x rl <=> ?r. r IN domain (bij:num spt) /\ x = misc_the 0 (lookup r bij)`
     (LABEL_TAC "memrl") THENL
@@ -9434,7 +9434,7 @@ let linear_scan_reg_alloc_correct = prove
       EXPAND_TAC "forced'" THEN USE_THEN "fct" MP_TAC THEN
       REWRITE_TAC[ALL_MAP; GSYM ALL_MEM; FORALL_PAIR_THM; o_THM; case_def "prod"] THEN
       USE_THEN "ict'" (fun th -> REWRITE_TAC[th]) THEN
-      USE_THEN "domr" (fun th -> REWRITE_TAC[th]) THEN MESON_TAC[];
+      USE_THEN "domr" (fun th -> REWRITE_TAC[th]) THEN SMT_TAC[];
       EXPAND_TAC "moves'" THEN
       REWRITE_TAC[GSYM MAP_o; ALL_MAP; GSYM ALL_MEM; FORALL_PAIR_THM; o_THM; case_def "prod"] THEN
       USE_THEN "nmax" (fun th -> REWRITE_TAC[ARITH_RULE `a < n + 1 <=> a <= n`; th]);
@@ -9444,7 +9444,7 @@ let linear_scan_reg_alloc_correct = prove
        [MATCH_MP_TAC CARD_SUBSET THEN
         REWRITE_TAC[FINITE_NUMSEG; SUBSET; IN_NUMSEG; IN_SET_OF_LIST] THEN
         USE_THEN "memrl" (fun th -> REWRITE_TAC[th]) THEN
-        USE_THEN "nmax" (fun th -> MESON_TAC[th; LE_0]);
+        USE_THEN "nmax" (fun th -> SMT_TAC[th; LE_0]);
         REWRITE_TAC[CARD_NUMSEG] THEN ARITH_TAC];
       REWRITE_TAC[LE_REFL];
       USE_THEN "rld" ACCEPT_TAC];
@@ -9550,7 +9550,7 @@ let linear_scan_reg_alloc_correct = prove
       ASM_REWRITE_TAC[];
       ASM_CASES_TAC `is_stack_var (misc_the 0 (lookup r (bij:num spt)))` THEN ASM_REWRITE_TAC[] THEN
       SUBGOAL_THEN `~is_phy_var (misc_the 0 (lookup r (bij:num spt)))` (fun th -> REWRITE_TAC[th]) THEN
-      ASM_MESON_TAC[convention_partitions]];
+      ASM_SMT_TAC[convention_partitions]];
     (* the domain of the colouring *)
     USE_THEN "dc" MP_TAC THEN REWRITE_TAC[domain_def; UNION_EMPTY; SUBSET] THEN
     USE_THEN "domr" (fun th -> REWRITE_TAC[th]) THEN DISCH_THEN MATCH_ACCEPT_TAC;
@@ -9572,4 +9572,4 @@ let linear_scan_reg_alloc_correct = prove
     USE_THEN "bin" (fun th ->
       MP_TAC(CONJUNCT2(MATCH_MP th (ASSUME `(r1:num) IN domain (bij:num spt)`))) THEN
       MP_TAC(CONJUNCT2(MATCH_MP th (ASSUME `(r2:num) IN domain (bij:num spt)`)))) THEN
-    ASM_REWRITE_TAC[] THEN MESON_TAC[]]);;
+    ASM_REWRITE_TAC[] THEN SMT_TAC[]]);;

@@ -54,12 +54,12 @@ let print_app_list_aux_spec = prove
     SIMP[ARITH_LIN_ss; concat_thm; strcat_thm] THEN
     xsimpl THEN
     (* HOL4 metis_tac *)
-    ASM_MESON_TAC[STD_streams_stdout];
+    ASM_SMT_TAC[STD_streams_stdout];
     (* Nil *)
     xcf_with_def (ml_prog_fetch "print_app_list_aux_v_def") THEN
     xmatch THEN xcon THEN
     DEP_REWRITE_TAC[GEN_ALL add_stdo_nil] THEN
-    xsimpl THEN ASM_MESON_TAC[STD_streams_stdout]]);;
+    xsimpl THEN ASM_SMT_TAC[STD_streams_stdout]]);;
 let _ = cf_save_local_spec "basisProg" "print_app_list_aux_spec" print_app_list_aux_spec;;
 
 (* print_app_list_spec (HOL4 lines 84-94): HOL4's script step by step.       *)

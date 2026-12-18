@@ -79,7 +79,7 @@ let nextFD_ltX = prove
   SUBGOAL_THEN `{m | m < x} SUBSET set_of_list (MAP FST (IO_fs_infds fs))`
   ASSUME_TAC THENL
    [REWRITE_TAC[SUBSET; IN_ELIM_THM; IN_SET_OF_LIST] THEN
-    ASM_MESON_TAC[LTE_TRANS];
+    ASM_SMT_TAC[LTE_TRANS];
     ALL_TAC] THEN
   MP_TAC(ISPECL [`{m | m < x}`; `set_of_list (MAP FST (IO_fs_infds fs))`]
     CARD_SUBSET) THEN
@@ -107,7 +107,7 @@ let nextFD_leX = prove
 let nextFD_NOT_MEM = prove
  (`!f m n fs. ~MEM (fsFFI_nextFD fs,f,m,n) (IO_fs_infds fs)`,
   REPEAT GEN_TAC THEN MP_TAC(ISPEC `fs:IO_fs` BAS4AUX_nextFD_LEAST) THEN
-  REWRITE_TAC[MEM_MAP; EXISTS_PAIR_THM] THEN MESON_TAC[FST]);;
+  REWRITE_TAC[MEM_MAP; EXISTS_PAIR_THM] THEN SMT_TAC[FST]);;
 
 let nextFD_numchars = prove
  (`!fs ll. fsFFI_nextFD (IO_fs_numchars_fupd (combin_K ll) fs) = fsFFI_nextFD fs`,
@@ -165,7 +165,7 @@ let validFD_ALOOKUP = prove
 let ALOOKUP_validFD = prove
  (`ALOOKUP (IO_fs_infds fs) fd = SOME (fname,md,pos) ==> fsFFI_validFD fd fs`,
   RW[fsFFI_validFD_def] THEN IMP_RES_TAC ALOOKUP_MEM THEN
-  FS[MEM_MAP; EXISTS_PAIR_THM] THEN ASM_METIS_TAC[]);;
+  FS[MEM_MAP; EXISTS_PAIR_THM] THEN ASM_SMT_TAC[]);;
 
 let validFileFD_def = cake_def
   `validFileFD (fd:A) (infds:(A#(inode#B#C))list) <=>
@@ -234,7 +234,7 @@ let wfFS_LTL = prove
            wfFS (IO_fs_numchars_fupd (combin_K (THE (LTL ll))) fs)`,
   RW[wfFS_def; liveFS_def; live_numchars_def; consistentFS_def] THEN
   QCASES_ON "ll" THEN
-  GVS[LTL_THM; THE_DEF; LFINITE_THM; always_thm] THEN ASM_MESON_TAC[]);;
+  GVS[LTL_THM; THE_DEF; LFINITE_THM; always_thm] THEN ASM_SMT_TAC[]);;
 
 let wfFS_openFile = prove
  (`wfFS fs ==> wfFS (fsFFI_openFileFS fnm fs md off)`,
@@ -244,13 +244,13 @@ let wfFS_openFile = prove
   QCASES_ON "ALOOKUP (IO_fs_inode_tbl fs) (File a)" THEN SIMP[] THEN
   SIMP[wfFS_def; consistentFS_def; MEM_MAP; EXISTS_PAIR_THM; FORALL_PAIR_THM] THEN
   RW[] THEN FS[liveFS_def] THEN IMP_RES_TAC ALOOKUP_EXISTS_IFF THEN
-  ASM_METIS_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let wfFS_ADELKEY = prove
  (`wfFS fs ==> wfFS (IO_fs_infds_fupd (ADELKEY k) fs)`,
   SIMP[wfFS_def; MEM_MAP; PULL_EXISTS; FORALL_PAIR_THM; EXISTS_PAIR_THM;
        ALOOKUP_ADELKEY; liveFS_def; consistentFS_def] THEN
-  METIS_TAC[]);;
+  SMT_TAC[]);;
 let _ = cake_add_simps [wfFS_ADELKEY];;
 
 let wfFS_LDROP = prove
@@ -259,7 +259,7 @@ let wfFS_LDROP = prove
   RW[wfFS_def; liveFS_def; live_numchars_def; always_DROP; consistentFS_def] THEN
   IMP_RES_TAC NOT_LFINITE_DROP THEN
   FIRST_X_ASSUM (ASSUME_TAC o SPEC `k:num`) THEN RFS[] THEN RFS[] THEN
-  ASM_METIS_TAC[NOT_LFINITE_DROP_LFINITE]);;
+  ASM_SMT_TAC[NOT_LFINITE_DROP_LFINITE]);;
 
 let wfFS_bumpFD = prove
  (`wfFS fs ==> wfFS (fsFFI_bumpFD fd fs n)`,
@@ -267,8 +267,8 @@ let wfFS_bumpFD = prove
   SIMP[wfFS_def; AFUPDKEY_ALOOKUP; option_case_eq; COND_CASE_EQ;
        EXISTS_PAIR_THM; consistentFS_def] THEN
   RW[] THENL
-   [RES_TAC THEN ASM_CASES_TAC `fd':num = fd` THEN ASM_MESON_TAC[];
-    ASM_MESON_TAC[];
+   [RES_TAC THEN ASM_CASES_TAC `fd':num = fd` THEN ASM_SMT_TAC[];
+    ASM_SMT_TAC[];
     FS[liveFS_def; live_numchars_def] THEN
     QCASES_ON "IO_fs_numchars fs" THEN
     RFS[LTL_THM; THE_DEF; LFINITE_THM; always_thm]]);;
@@ -294,7 +294,7 @@ let wfFS_eof_EQ_SOME = prove
  (`wfFS fs /\ fsFFI_validFD fd fs ==> ?b. fsFFIProps_eof fd fs = SOME b`,
   SIMP[fsFFIProps_eof_def; EXISTS_PAIR_THM; PULL_EXISTS; MEM_MAP; wfFS_def;
        fsFFI_validFD_def] THEN
-  REPEAT STRIP_TAC THEN RES_TAC THEN ASM_METIS_TAC[ALOOKUP_EXISTS_IFF]);;
+  REPEAT STRIP_TAC THEN RES_TAC THEN ASM_SMT_TAC[ALOOKUP_EXISTS_IFF]);;
 
 (* HOL4 has a commented-out eof_read with another statement here *)
 
@@ -527,7 +527,7 @@ let BAS4AUX_MEM_ALOOKUP = prove
   REPEAT GEN_TAC THEN
   MP_TAC(ISPEC `ALOOKUP (l:(A#B#C)list) k` option_nchotomy) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[option_DISTINCT; option_INJ; PAIR_SURJECTIVE] THEN
-  ASM_MESON_TAC[ALOOKUP_NONE]);;
+  ASM_SMT_TAC[ALOOKUP_NONE]);;
 
 (* HOL4's proof splits the goals of rw[wfFS_def,fsupdate_def, ...] on the  *)
 (* case of ALOOKUP fs.infds fd; here the case is decided first             *)
@@ -540,12 +540,12 @@ let wfFS_fsupdate = prove
   RFS[wfFS_def; consistentFS_def] THEN REPEAT CONJ_TAC THENL
    [X_GEN_TAC `fd':num` THEN DISCH_TAC THEN RES_TAC THEN
     SIMP[AFUPDKEY_ALOOKUP; PAIR_MAP_THM; I_THM] THEN COND_CASES_TAC THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     FIRST_ASSUM ACCEPT_TAC;
     RFS[liveFS_def; live_numchars_def; always_DROP] THEN
     SUBGOAL_THEN `?y. LDROP k (IO_fs_numchars fs) = SOME (y:num llist)`
-    STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[NOT_LFINITE_DROP]; ALL_TAC] THEN
-    ASM_REWRITE_TAC[THE_DEF] THEN ASM_MESON_TAC[NOT_LFINITE_DROP_LFINITE]]);;
+    STRIP_ASSUME_TAC THENL [ASM_SMT_TAC[NOT_LFINITE_DROP]; ALL_TAC] THEN
+    ASM_REWRITE_TAC[THE_DEF] THEN ASM_SMT_TAC[NOT_LFINITE_DROP_LFINITE]]);;
 
 let fsupdate_unchanged = prove
  (`fsFFI_get_file_content fs fd = SOME (content,pos) ==>
@@ -654,7 +654,7 @@ let get_file_content_validFD = prove
  (`fsFFI_get_file_content fs fd = SOME (c,p) ==> fsFFI_validFD fd fs`,
   RFS[fsFFI_get_file_content_def; fsFFI_validFD_def] THEN RW[] THEN
   REPEAT PAIRARG_TAC THEN IMP_RES_TAC ALOOKUP_MEM THEN
-  RFS[MEM_MAP; EXISTS_PAIR_THM] THEN ASM_MESON_TAC[]);;
+  RFS[MEM_MAP; EXISTS_PAIR_THM] THEN ASM_SMT_TAC[]);;
 
 let get_file_content_fsupdate = prove
  (`!fs fd x i c u. fsFFI_get_file_content fs fd = SOME u ==>
@@ -693,7 +693,7 @@ let liveFS_fsupdate = prove
  (`liveFS fs ==> liveFS (fsFFI_fsupdate fs fd n k c)`,
   RW[liveFS_def; live_numchars_def; fsFFI_fsupdate_def] THEN
   EVERY_CASE_TAC THEN RFS[always_DROP] THEN
-  ASM_METIS_TAC[NOT_LFINITE_DROP; NOT_LFINITE_DROP_LFINITE; THE_DEF]);;
+  ASM_SMT_TAC[NOT_LFINITE_DROP; NOT_LFINITE_DROP_LFINITE; THE_DEF]);;
 
 let liveFS_bumpFD = prove
  (`liveFS fs ==> liveFS (fsFFI_bumpFD fd fs k)`,
@@ -1129,7 +1129,7 @@ let BAS4AUX_lineForwardFD_cases = prove
   MP_TAC(ISPEC `fsFFI_get_file_content fs fd` option_nchotomy) THEN
   REWRITE_TAC[EXISTS_PAIR_THM] THEN STRIP_TAC THENL
    [ASM_REWRITE_TAC[fsFFIProps_lineForwardFD_def; option_CASE];
-    FIRST_ASSUM(SUBST1_TAC o MATCH_MP BAS4AUX_lineForwardFD_eq) THEN MESON_TAC[]]);;
+    FIRST_ASSUM(SUBST1_TAC o MATCH_MP BAS4AUX_lineForwardFD_eq) THEN SMT_TAC[]]);;
 
 let linesFD_lineForwardFD = prove
  (`fsFFIProps_linesFD (fsFFIProps_lineForwardFD fs fd) fd' =
@@ -1156,7 +1156,7 @@ let linesFD_lineForwardFD = prove
 let lineForwardFD_forwardFD = prove
  (`!fs fd. ?n. fsFFIProps_lineForwardFD fs fd = forwardFD fs fd n`,
   REPEAT GEN_TAC THEN MP_TAC BAS4AUX_lineForwardFD_cases THEN STRIP_TAC THENL
-   [EXISTS_TAC `0` THEN ASM_REWRITE_TAC[forwardFD_0]; ASM_MESON_TAC[]]);;
+   [EXISTS_TAC `0` THEN ASM_REWRITE_TAC[forwardFD_0]; ASM_SMT_TAC[]]);;
 
 let get_file_content_lineForwardFD_forwardFD = prove
  (`!fs fd. fsFFI_get_file_content fs fd = SOME (x,pos) ==>
@@ -1228,7 +1228,7 @@ let STD_streams_fsupdate = prove
     ALL_TAC] THEN
   SUBGOAL_THEN `(UStream (implode "stdout") = fnm <=> fd = 1) /\
                 (UStream (implode "stderr") = fnm <=> fd = 2)` STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   MAP_EVERY EXISTS_TAC [`if fd = 0 then (pos:num) else inp`;
                         `if fd = 1 then (c:char list) else out`;
                         `if fd = 2 then (c:char list) else err`] THEN
@@ -1237,16 +1237,16 @@ let STD_streams_fsupdate = prove
    [COND_CASES_TAC THEN REWRITE_TAC[];
     COND_CASES_TAC THEN REWRITE_TAC[];
     REPEAT GEN_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[option_INJ; PAIR_EQ] THEN
-    ASM_CASES_TAC `fd = 0` THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[];
+    ASM_CASES_TAC `fd = 0` THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[];
     REPEAT GEN_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[option_INJ; PAIR_EQ] THEN
-    ASM_CASES_TAC `fd = 1` THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[];
+    ASM_CASES_TAC `fd = 1` THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[];
     REPEAT GEN_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[option_INJ; PAIR_EQ] THEN
-    ASM_CASES_TAC `fd = 2` THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]]);;
+    ASM_CASES_TAC `fd = 2` THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]]);;
 
 (* the standard descriptors 0, 1, 2 are open *)
 let BAS4AUX_ALOOKUP_SOME_MEM = prove
  (`!(l:(A#B)list) k v. ALOOKUP l k = SOME v ==> MEM k (MAP FST l)`,
-  MESON_TAC[ALOOKUP_NONE; option_DISTINCT]);;
+  SMT_TAC[ALOOKUP_NONE; option_DISTINCT]);;
 
 let BAS4AUX_STD_streams_MEM = prove
  (`STD_streams fs ==>
@@ -1262,7 +1262,7 @@ let STD_streams_openFileFS = prove
   MP_TAC(ISPEC `fs:IO_fs` BAS4AUX_nextFD_LEAST) THEN STRIP_TAC THEN
   SUBGOAL_THEN `~(fsFFI_nextFD fs = 0) /\ ~(fsFFI_nextFD fs = 1) /\ ~(fsFFI_nextFD fs = 2)`
   STRIP_ASSUME_TAC THENL
-   [REPEAT CONJ_TAC THEN DISCH_THEN SUBST_ALL_TAC THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [REPEAT CONJ_TAC THEN DISCH_THEN SUBST_ALL_TAC THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   REWRITE_TAC[fsFFI_openFileFS_def; fsFFI_openFile_def] THEN
   REPEAT (CASE_TAC THEN RFS[option_eq_some]) THEN
   RVEQ_TAC THEN
@@ -1307,8 +1307,8 @@ let BAS4AUX_STD_entry = prove
   MAP_EVERY X_GEN_TAC [`x:num`; `md:mode`; `off:num`] THEN
   (ASM_CASES_TAC `x:num = fd` THENL
     [FIRST_X_ASSUM(MP_TAC o SPECL [`fd:num`; `m:mode`]) THEN
-     ASM_REWRITE_TAC[option_INJ; PAIR_EQ] THEN MESON_TAC[];
-     ASM_MESON_TAC[]]));;
+     ASM_REWRITE_TAC[option_INJ; PAIR_EQ] THEN SMT_TAC[];
+     ASM_SMT_TAC[]]));;
 
 let BAS4AUX_STD_entry0 = prove
  (`!(L:num->(inode#mode#num)option) N fd0 ino m o1 o2 nm (m0:mode).
@@ -1322,19 +1322,19 @@ let BAS4AUX_STD_entry0 = prove
    [SUBGOAL_THEN `ino = UStream nm /\ m:mode = m0` STRIP_ASSUME_TAC THENL
      [FIRST_ASSUM(MP_TAC o SPECL [`fd0:num`; `m0:mode`; `o0:num`]) THEN
       REWRITE_TAC[ASSUME `(N:num->(inode#mode#num)option) fd0 = SOME (ino,m,o2)`] THEN
-      REWRITE_TAC[option_INJ; PAIR_EQ] THEN MESON_TAC[];
+      REWRITE_TAC[option_INJ; PAIR_EQ] THEN SMT_TAC[];
       ALL_TAC] THEN
     EXISTS_TAC `o1:num`;
     SUBGOAL_THEN `ino = UStream nm /\ m:mode = m0` STRIP_ASSUME_TAC THENL
      [FIRST_ASSUM(MP_TAC o SPECL [`fd0:num`; `m0:mode`; `o0:num`]) THEN
       REWRITE_TAC[ASSUME `(L:num->(inode#mode#num)option) fd0 = SOME (ino,m,o1)`] THEN
-      REWRITE_TAC[option_INJ; PAIR_EQ] THEN MESON_TAC[];
+      REWRITE_TAC[option_INJ; PAIR_EQ] THEN SMT_TAC[];
       ALL_TAC] THEN
     EXISTS_TAC `o2:num`] THEN
   MAP_EVERY X_GEN_TAC [`x:num`; `md:mode`; `off:num`] THEN
   (ASM_CASES_TAC `x:num = fd0` THENL
-    [ASM_REWRITE_TAC[option_INJ; PAIR_EQ] THEN MESON_TAC[];
-     ASM_MESON_TAC[]]));;
+    [ASM_REWRITE_TAC[option_INJ; PAIR_EQ] THEN SMT_TAC[];
+     ASM_SMT_TAC[]]));;
 
 let BAS4AUX_STD_streams_AFUPDKEY = prove
  (`!fs fd (f:inode#mode#num->inode#mode#num).
@@ -1359,7 +1359,7 @@ let BAS4AUX_STD_streams_AFUPDKEY = prove
     ASM_REWRITE_TAC[option_CASE] THEN CONJ_TAC THENL
      [AP_TERM_TAC THEN
       FIRST_X_ASSUM(MP_TAC o SPEC `(ino:inode,m:mode,o1:num)`) THEN
-      REWRITE_TAC[FST; SND] THEN MESON_TAC[PAIR];
+      REWRITE_TAC[FST; SND] THEN SMT_TAC[PAIR];
       X_GEN_TAC `x:num` THEN DISCH_TAC THEN ASM_REWRITE_TAC[] THEN
       MP_TAC(ISPEC `(L:num->(inode#mode#num)option) x` option_nchotomy) THEN
       STRIP_TAC THEN ASM_REWRITE_TAC[option_CASE]];
@@ -1419,7 +1419,7 @@ let STD_streams_nextFD = prove
   MP_TAC(ISPEC `fs:IO_fs` BAS4AUX_nextFD_LEAST) THEN STRIP_TAC THEN
   REWRITE_TAC[GSYM NOT_LT] THEN DISCH_TAC THEN
   SUBGOAL_THEN `fsFFI_nextFD fs = 0 \/ fsFFI_nextFD fs = 1 \/ fsFFI_nextFD fs = 2`
-  MP_TAC THENL [ASM_ARITH_TAC; ASM_MESON_TAC[]]);;
+  MP_TAC THENL [ASM_ARITH_TAC; ASM_SMT_TAC[]]);;
 
 let STD_streams_lineForwardFD = prove
  (`~(fd = 1) /\ ~(fd = 2) ==>
@@ -1441,7 +1441,7 @@ let get_file_content_stdout = prove
   SUBGOAL_THEN `ALOOKUP (IO_fs_infds fs) 1 =
                 SOME (UStream (implode "stdout"),WriteMode,LENGTH (out:char list))`
   (fun th -> REWRITE_TAC[th]) THENL [ASM_REWRITE_TAC[]; ALL_TAC] THEN
-  ASM_REWRITE_TAC[OPTION_BIND_DEF; pair_CASE] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[OPTION_BIND_DEF; pair_CASE] THEN SMT_TAC[]);;
 
 let get_file_content_stderr = prove
  (`STD_streams fs ==> ?content pos. fsFFI_get_file_content fs 2 = SOME (content,pos)`,
@@ -1449,7 +1449,7 @@ let get_file_content_stderr = prove
   SUBGOAL_THEN `ALOOKUP (IO_fs_infds fs) 2 =
                 SOME (UStream (implode "stderr"),WriteMode,LENGTH (err:char list))`
   (fun th -> REWRITE_TAC[th]) THENL [ASM_REWRITE_TAC[]; ALL_TAC] THEN
-  ASM_REWRITE_TAC[OPTION_BIND_DEF; pair_CASE] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[OPTION_BIND_DEF; pair_CASE] THEN SMT_TAC[]);;
 
 let get_mode_def = cake_def
   `get_mode fs fd = OPTION_MAP (FST o SND) (ALOOKUP (IO_fs_infds fs) fd)`;;
@@ -1485,7 +1485,7 @@ let STD_streams_get_mode = prove
    get_mode fs 0 = SOME ReadMode /\
    get_mode fs 1 = SOME WriteMode /\
    get_mode fs 2 = SOME WriteMode`,
-  RW[STD_streams_def; get_mode_def; EXISTS_PAIR_THM] THEN ASM_METIS_TAC[]);;
+  RW[STD_streams_def; get_mode_def; EXISTS_PAIR_THM] THEN ASM_SMT_TAC[]);;
 
 (* HOL4: Overload hard_link = (\fs fn1 fn2. ?ino. ALOOKUP fs.files fn1 =    *)
 (* SOME ino /\ ALOOKUP fs.files fn2 = SOME ino); unused in this theory      *)

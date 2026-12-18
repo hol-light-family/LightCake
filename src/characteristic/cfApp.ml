@@ -177,9 +177,9 @@ let CF2AAUX_SEP_EXISTS_cond_frame = prove
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `!(H':hprop) c. (H' STAR set_sep_cond c) STAR H2 =
                                (H' STAR H2) STAR set_sep_cond c` ASSUME_TAC THENL
-   [MESON_TAC[STAR_ASSOC; STAR_COMM]; ALL_TAC] THEN
+   [SMT_TAC[STAR_ASSOC; STAR_COMM]; ALL_TAC] THEN
   ASM_REWRITE_TAC[SEP_CLAUSES; SEP_IMP_def; SEP_EXISTS_THM; cond_STAR] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let app_wgframe = prove
  (`!f xs H H1 H2 Q1 Q.
@@ -218,7 +218,7 @@ let app_weaken = prove
                 `Q:res->hprop`; `Q':res->hprop`] app_wgframe) THEN
   ASM_REWRITE_TAC[SEP_CLAUSES; SEP_IMP_REFL; STARPOST_emp] THEN DISCH_THEN MATCH_MP_TAC THEN
   POP_ASSUM MP_TAC THEN REWRITE_TAC[SEP_IMPPOST_def; STARPOST_def] THEN
-  MESON_TAC[SEP_IMP_TRANS; SEP_IMP_frame_single_l; hsimpl_gc; STAR_COMM]);;
+  SMT_TAC[SEP_IMP_TRANS; SEP_IMP_frame_single_l; hsimpl_gc; STAR_COMM]);;
 
 let app_local = prove
  (`!f xs. ~(xs = []) ==>
@@ -250,7 +250,7 @@ let app_local = prove
   ASM_REWRITE_TAC[SEP_IMPPOST_def; STARPOST_def] THEN X_GEN_TAC `r:res` THEN
   QCASES_ON "r" THEN SIMP[] THEN
   TRY(SIMP[SEP_CLAUSES; SEP_IMP_def; SEP_F_def] THEN NO_TAC) THEN
-  MATCH_MP_TAC(MESON[SEP_IMP_TRANS; SEP_IMP_frame_single_l; hsimpl_gc; STAR_COMM]
+  MATCH_MP_TAC(SMT[SEP_IMP_TRANS; SEP_IMP_frame_single_l; hsimpl_gc; STAR_COMM]
     `!X Y:hprop. X ==>> Y ==> X ==>> Y STAR cf_GC`) THEN
   MATCH_MP_TAC CF2AAUX_SEP_EXISTS_cond_frame THEN REPEAT STRIP_TAC THEN
   MP_TAC(SPECL [`a:v`; `CONS x2 xs:v list`; `H' STAR H2:hprop`; `H':hprop`; `H2:hprop`;
@@ -288,7 +288,7 @@ let app_basic_SEP_EXISTS = prove
  (`cfApp_app_basic (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list)) f h
                    (SEP_EXISTS x. (P:A->hprop) x) q <=>
    !x. cfApp_app_basic p f h (P x) q`,
-  REWRITE_TAC[cfApp_app_basic_def; SEP_EXISTS_THM; LEFT_IMP_EXISTS_THM] THEN MESON_TAC[]);;
+  REWRITE_TAC[cfApp_app_basic_def; SEP_EXISTS_THM; LEFT_IMP_EXISTS_THM] THEN SMT_TAC[]);;
 
 (* HOL4's proof is by complete induction on the length; the case analysis suffices *)
 let app_SEP_EXISTS = prove
@@ -319,7 +319,7 @@ let app_basic_weaken = prove
    (cfApp_app_basic (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list)) (v:v) v1
                     (x:hprop) P ==>
     cfApp_app_basic p v v1 x Q)`,
-  REWRITE_TAC[cfApp_app_basic_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[cfApp_app_basic_def] THEN SMT_TAC[]);;
 
 (* HOL4: FFI_part_NOT_IN_store2heap (a cfStore theorem has that name too) *)
 let cfApp_FFI_part_NOT_IN_store2heap = prove
@@ -363,7 +363,7 @@ let st2heap_with_refs_append = prove
 
 let POSTv_cond = prove
  (`(POSTv v. set_sep_cond (f v)) r h <=> ?v. r = cf_Val v /\ f v /\ h = {}`,
-  QCASES_ON "r" THEN SIMP[set_sep_cond_def] THEN MESON_TAC[]);;
+  QCASES_ON "r" THEN SIMP[set_sep_cond_def] THEN SMT_TAC[]);;
 
 (* HOL4 rebinds dec_clock_def (evaluate) and evaluate_empty_state_IMP (ml_translator) *)
 (* here; both have those names already.                                               *)
@@ -400,7 +400,7 @@ let SPLIT_st2heap_length_leq = prove
   ASM_CASES_TAC `n < LENGTH (state_refs (s:(FFI)state))` THENL
    [ASM_SIMP_TAC[EL_APPEND1] THEN
     MATCH_MP_TAC store2heap_IN_EL THEN ASM_REWRITE_TAC[IN_UNION] THEN DISJ1_TAC THEN
-    REWRITE_TAC[store2heap_MAPi; IN_SET_OF_LIST; MEM_MAPi] THEN ASM_MESON_TAC[];
+    REWRITE_TAC[store2heap_MAPi; IN_SET_OF_LIST; MEM_MAPi] THEN ASM_SMT_TAC[];
     ASM_SIMP_TAC[EL_APPEND2; GSYM NOT_LT] THEN
     W(MP_TAC o PART_MATCH (lhand o rand) EL_DROP o rand o snd) THEN
     ANTS_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN DISCH_THEN SUBST1_TAC THEN
@@ -426,7 +426,7 @@ let FILTER_ffi_has_index_in_EQ_NIL = prove
   X_GEN_TAC `e:io_event` THEN DISCH_TAC THEN
   FIRST_X_ASSUM(MP_TAC o SPEC `e:io_event`) THEN ASM_REWRITE_TAC[] THEN
   QCASES_ON "e" THEN RENAME1 "IO_event f conf ws" THEN QCASES_ON "f" THEN
-  REWRITE_TAC[ffi_has_index_in_def; MEM] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[ffi_has_index_in_def; MEM] THEN ASM_SMT_TAC[]);;
 
 (* HOL4's proof is by induction on ys; here FILTER (ffi_has_index_in [x]) l is      *)
 (* FILTER (ffi_has_index_in [x]) (FILTER (ffi_has_index_in xs) l) when MEM x xs.     *)
@@ -442,7 +442,7 @@ let FILTER_ffi_has_index_in_MEM = prove
   GEN_TAC THEN REWRITE_TAC[FILTER_FILTER] THEN AP_THM_TAC THEN AP_TERM_TAC THEN
   REWRITE_TAC[FUN_EQ_THM] THEN X_GEN_TAC `e:io_event` THEN
   QCASES_ON "e" THEN RENAME1 "IO_event f conf ws" THEN QCASES_ON "f" THEN
-  REWRITE_TAC[ffi_has_index_in_def; MEM] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[ffi_has_index_in_def; MEM] THEN ASM_SMT_TAC[]);;
 
 let LENGTH_FILTER_EQ_IMP_EMPTY = prove
  (`!xs l.
@@ -470,12 +470,12 @@ let FFI_part_EXISTS = prove
    ?y1 y2 y4. cf_FFI_part y1 y2 x3 y4 IN ffi2heap (p0,p1) s2`,
   STRIP_TAC THEN FS[ffi2heap_def; IN_INSERT; IN_ELIM_THM] THEN
   QPAT_X_ASSUM "parts_ok s2 _" (MP_TAC o REWRITE_RULE[parts_ok_def]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* helper: the members of a list of FST names occur in the flattened names *)
 let CF2AAUX_FLAT_MAP_FST_MEM = prove
  (`!t (x:A list) (y:B) e. MEM (x,y) t /\ MEM e x ==> MEM e (FLAT (MAP FST t))`,
-  REWRITE_TAC[MEM_FLAT; MEM_MAP] THEN MESON_TAC[FST]);;
+  REWRITE_TAC[MEM_FLAT; MEM_MAP] THEN SMT_TAC[FST]);;
 
 (* HOL4: ALL_DISTINCT_FLAT_MEM_IMP (cf has a theorem of that name too) *)
 let cfApp_ALL_DISTINCT_FLAT_MEM_IMP = prove
@@ -496,8 +496,8 @@ let FFI_part_11 = prove
   STRIP_TAC THEN FS[ffi2heap_def; IN_INSERT; IN_ELIM_THM] THEN
   QPAT_X_ASSUM "parts_ok s1 _" (STRIP_ASSUME_TAC o REWRITE_RULE[parts_ok_def]) THEN
   CONJ_TAC THENL
-   [QCASES_ON "x3" THEN FS[MEM] THEN ASM_MESON_TAC[option_INJ];
-    ASM_MESON_TAC[cfApp_ALL_DISTINCT_FLAT_MEM_IMP]]);;
+   [QCASES_ON "x3" THEN FS[MEM] THEN ASM_SMT_TAC[option_INJ];
+    ASM_SMT_TAC[cfApp_ALL_DISTINCT_FLAT_MEM_IMP]]);;
 (* helper: when the ffi part of one heap is included in the ffi part of another, the  *)
 (* io events of every port are the same                                              *)
 let CF2AAUX_ffi2heap_SUBSET_FILTER = prove
@@ -522,30 +522,30 @@ let CF2AAUX_ffi2heap_SUBSET_FILTER = prove
   DISCH_TAC THEN X_GEN_TAC `n:mlstring` THEN
   ASM_CASES_TAC `MEM (n:mlstring) (FLAT (MAP FST (p1:((mlstring)list#ffi_next)list)))` THENL
    [ALL_TAC;
-    MATCH_MP_TAC(MESON[] `a = [] /\ b = [] ==> a = (b:io_event list)`) THEN CONJ_TAC THEN
+    MATCH_MP_TAC(SMT[] `a = [] /\ b = [] ==> a = (b:io_event list)`) THEN CONJ_TAC THEN
     MATCH_MP_TAC(GEN_ALL FILTER_ffi_has_index_in_EQ_NIL) THEN
     EXISTS_TAC `FLAT (MAP FST (p1:((mlstring)list#ffi_next)list))` THEN
-    ASM_MESON_TAC[parts_ok_def]] THEN
+    ASM_SMT_TAC[parts_ok_def]] THEN
   SUBGOAL_THEN `?ns u. MEM (ns,u) (p1:((mlstring)list#ffi_next)list) /\ MEM (n:mlstring) ns`
     STRIP_ASSUME_TAC THENL
    [FIRST_X_ASSUM(MP_TAC o REWRITE_RULE[MEM_FLAT; MEM_MAP; EXISTS_PAIR_THM]) THEN
-    REWRITE_TAC[FST] THEN MESON_TAC[];
+    REWRITE_TAC[FST] THEN SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `?s. !m. MEM m ns ==>
                         FLOOKUP ((p0:FFI->(mlstring,ffi)fmap)
                                    (ffi_state_ffi_state (f:(FFI)ffi_state))) m =
                         SOME (s:ffi)` STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[parts_ok_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[parts_ok_def]; ALL_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o SPEC `cf_FFI_part s u ns
                    (FILTER (ffi_has_index_in ns) (ffi_state_io_events (f:(FFI)ffi_state)))`) THEN
   REWRITE_TAC[IN_INSERT; IN_ELIM_THM; distinctness "heap_part"; injectivity "heap_part"] THEN
   ANTS_TAC THENL
    [MAP_EVERY EXISTS_TAC [`s:ffi`; `u:ffi_next`; `ns:mlstring list`;
       `FILTER (ffi_has_index_in ns) (ffi_state_io_events (f:(FFI)ffi_state))`] THEN
-    ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[MEM];
+    ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[MEM];
     ALL_TAC] THEN
   STRIP_TAC THEN MATCH_MP_TAC FILTER_ffi_has_index_in_MEM THEN
-  EXISTS_TAC `ns:mlstring list` THEN ASM_MESON_TAC[]);;
+  EXISTS_TAC `ns:mlstring list` THEN ASM_SMT_TAC[]);;
 
 (* HOL4's proof shows that both heaps have the same FFI parts (FFI_part_EXISTS,      *)
 (* FFI_part_11); the inclusion of the ffi part of st in that of st' suffices here.  *)
@@ -562,7 +562,7 @@ let SPLIT_st2heap_ffi = prove
    [QCASES_ON "x" THEN
     REWRITE_TAC[cfApp_FFI_part_NOT_IN_store2heap; FFI_full_NOT_IN_store2heap;
                 FFI_split_NOT_IN_store2heap] THEN
-    ASM_MESON_TAC[Mem_NOT_IN_ffi2heap];
+    ASM_SMT_TAC[Mem_NOT_IN_ffi2heap];
     ASM SET_TAC[]]);;
 
 (* helper: the references allocated after the store of st are not in st2heap p st *)
@@ -620,7 +620,7 @@ let do_app_io_events_ExtCall = prove
                   do_app_ffi_changed) THEN
     ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
     EXISTS_TAC `[IO_event (ExtCall s) (MAP (\c. word (ORD c)) (explode conf)) (ZIP ws ws')]` THEN
-    REWRITE_TAC[MEM] THEN MESON_TAC[]]);;
+    REWRITE_TAC[MEM] THEN SMT_TAC[]]);;
 
 (* HOL4 proves evaluate_ExtCall by an induction on evaluate in that form.  Here the       *)
 (* induction shows that evaluation leaves the events that are not ExtCall events as they  *)
@@ -634,7 +634,7 @@ let CF2AAUX_do_app_FILTER_ExtCall = prove
    FILTER (\ev. ~(?n bs bs'. ev = IO_event (ExtCall n) bs bs')) (ffi_state_io_events ffi)`,
   DISCH_THEN(STRIP_ASSUME_TAC o MATCH_MP do_app_io_events_ExtCall) THEN
   ASM_REWRITE_TAC[FILTER_APPEND] THEN GEN_REWRITE_TAC RAND_CONV [GSYM APPEND_NIL] THEN
-  REWRITE_TAC[APPEND_LCANCEL; FILTER_EQ_NIL; GSYM ALL_MEM] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[APPEND_LCANCEL; FILTER_EQ_NIL; GSYM ALL_MEM] THEN ASM_SMT_TAC[]);;
 
 (* helper: so does evaluation *)
 let CF2AAUX_evaluate_FILTER_ExtCall = prove
@@ -669,7 +669,7 @@ let CF2AAUX_FILTER_ExtCall_APPEND = prove
      ?s bs bs'. io_ev = IO_event (ExtCall s) bs bs'`,
   REPEAT GEN_TAC THEN REWRITE_TAC[FILTER_APPEND] THEN
   GEN_REWRITE_TAC (LAND_CONV o LAND_CONV o RAND_CONV) [GSYM APPEND_NIL] THEN
-  REWRITE_TAC[APPEND_LCANCEL; FILTER_EQ_NIL; GSYM ALL_MEM] THEN MESON_TAC[]);;
+  REWRITE_TAC[APPEND_LCANCEL; FILTER_EQ_NIL; GSYM ALL_MEM] THEN SMT_TAC[]);;
 
 let evaluate_ExtCall = prove
  (`(!(st:(FFI)state) env exp l io_ev.
@@ -691,7 +691,7 @@ let evaluate_ExtCall = prove
   MATCH_MP_TAC CF2AAUX_FILTER_ExtCall_APPEND THEN
   MAP_EVERY EXISTS_TAC [`ffi_state_io_events (state_ffi (st:(FFI)state))`; `l:io_event list`] THEN
   FIRST_X_ASSUM(fun th -> ASM_REWRITE_TAC[SYM th]) THEN
-  ASM_MESON_TAC[CF2AAUX_evaluate_FILTER_ExtCall]);;
+  ASM_SMT_TAC[CF2AAUX_evaluate_FILTER_ExtCall]);;
 
 (* HOL4 instantiates st with empty_state with <| refs := refs; ffi := ffi_st_x |>, a     *)
 (* record update that changes the type of the ffi state; here it is the record          *)
@@ -736,7 +736,7 @@ let app_basic_IMP_Arrow = prove
      [SUBGOAL_THEN `state_ffi (state_clock_fupd (combin_K ck)
                       (state_REC 0 refs (ffi_st_x:(FFI)ffi_state) 0 0 NONE)) = ffi_st_x`
         ASSUME_TAC THENL [SIMP[]; ALL_TAC] THEN
-      ASM_MESON_TAC[evaluate_ExtCall];
+      ASM_SMT_TAC[evaluate_ExtCall];
       FIRST_ASSUM(MP_TAC o MATCH_MP SPLIT_st2heap_ffi) THEN SIMP[]];
     ALL_TAC] THEN
   (* the store of the run extends the initial one *)

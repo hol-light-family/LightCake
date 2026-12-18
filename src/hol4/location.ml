@@ -130,7 +130,7 @@ let locsle_TRANS = prove
  (`!l1 l2 l3. locsle l1 l2 /\ locsle l2 l3 ==> locsle l1 l3`,
   REPEAT GEN_TAC THEN
   LPARSEAUX_LOCS_CASES_TAC [`l1:locs`; `l2:locs`; `l3:locs`] THEN
-  MESON_TAC[locnle_TRANS]);;
+  SMT_TAC[locnle_TRANS]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Merging ranges.                                                           *)
@@ -172,7 +172,7 @@ let merge_list_locs_2 = prove
   SUBGOAL_THEN
    `!t h1 h2. merge_list_locs (CONS h1 (CONS h2 t)) =
               merge_list_locs (CONS (merge_locs h1 h2) t)`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   LIST_INDUCT_TAC THEN
   ASM_REWRITE_TAC[merge_list_locs_def; merge_locs_assoc]);;
 

@@ -144,7 +144,7 @@ let CAN2AAUX_do_partial_app_SOME = prove
   REWRITE_TAC[do_partial_app_def] THEN
   CASES_ON `f:v` THEN SIMP[] THEN
   MATCH_GOALSUB_RENAME_TAC "exp_CASE xx" THEN CASES_ON `xx:exp` THEN SIMP[] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let kernel_vals_Vectorv = prove
  (`~candle_kernel_vals ctxt (Vectorv vs)`,
@@ -165,7 +165,7 @@ let kernel_vals_Conv = prove
    ?tag m. stamp = TypeStamp tag m /\ m IN kernel_types`,
   ONCE_REWRITE_TAC[candle_v_ok_cases] THEN
   REWRITE_TAC[CAN2AAUX_do_partial_app_SOME] THEN
-  MESON_TAC[inferred_Conv; distinctness "v"]);;
+  SMT_TAC[inferred_Conv; distinctness "v"]);;
 
 let kernel_vals_Conv_NONE = prove
  (`~candle_kernel_vals ctxt (Conv NONE vs)`,
@@ -253,7 +253,7 @@ let kernel_loc_ok_LUPDATE1 = prove
  (`candle_kernel_loc_ok st loc refs /\ ~(n = loc) ==>
    candle_kernel_loc_ok st loc (LUPDATE v n refs)`,
   RW[candle_kernel_loc_ok_def] THEN GVS[oEL_EQ_EL; EL_LUPDATE; LENGTH_LUPDATE] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let candle_eval_state_ok_def = cake_def
   `(candle_eval_state_ok NONE <=> T) /\
@@ -284,7 +284,7 @@ let env_ok_extend_dec_env = prove
  (`candle_env_ok ctxt env1 /\ candle_env_ok ctxt env2 ==>
    candle_env_ok ctxt (extend_dec_env env1 env2)`,
   RW[candle_env_ok_def; extend_dec_env_def; nsLookup_nsAppend_some] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let env_ok_write_cons = prove
  (`candle_env_ok ctxt env /\ (t IN kernel_types ==> nm IN kernel_ctors) ==>
@@ -292,7 +292,7 @@ let env_ok_write_cons = prove
   SIMP[candle_env_ok_def; ml_write_cons_def] THEN STRIP_TAC THEN
   CONJ_TAC THENL [ALL_TAC; ASM_REWRITE_TAC[]] THEN
   REPEAT GEN_TAC THEN QCASES_ON "id" THEN
-  RW[nsLookup_nsBind_compute; id_to_n_def] THEN GVS[] THEN ASM_MESON_TAC[id_to_n_def]);;
+  RW[nsLookup_nsBind_compute; id_to_n_def] THEN GVS[] THEN ASM_SMT_TAC[id_to_n_def]);;
 
 let env_ok_write_Exn = prove
  (`candle_env_ok ctxt env ==>
@@ -307,20 +307,20 @@ let env_ok_write_mod = prove
    candle_env_ok ctxt (ml_write_mod mn env1 env2)`,
   RW[candle_env_ok_def; ml_write_mod_def; nsLookup_nsAppend_some; nsLookup_nsLift;
      case_eq "id"] THEN
-  GVS[id_to_n_def] THEN ASM_MESON_TAC[id_to_n_def]);;
+  GVS[id_to_n_def] THEN ASM_SMT_TAC[id_to_n_def]);;
 
 let env_ok_write = prove
  (`candle_env_ok ctxt env /\ candle_v_ok ctxt v ==>
    candle_env_ok ctxt (ml_write nm v env)`,
   SIMP[candle_env_ok_def; ml_write_def] THEN STRIP_TAC THEN
   REPEAT GEN_TAC THEN QCASES_ON "n" THEN
-  RW[nsLookup_nsBind_compute] THEN ASM_MESON_TAC[]);;
+  RW[nsLookup_nsBind_compute] THEN ASM_SMT_TAC[]);;
 
 let env_ok_merge_env = prove
  (`candle_env_ok ctxt env1 /\ candle_env_ok ctxt env2 ==>
    candle_env_ok ctxt (merge_env env1 env2)`,
   SIMP[candle_env_ok_def; merge_env_def; nsLookup_nsAppend_some] THEN
-  STRIP_TAC THEN CONJ_TAC THEN REPEAT GEN_TAC THEN RW[] THEN ASM_MESON_TAC[]);;
+  STRIP_TAC THEN CONJ_TAC THEN REPEAT GEN_TAC THEN RW[] THEN ASM_SMT_TAC[]);;
 
 let env_ok_with = prove
  (`candle_env_ok ctxt (sem_env_c_fupd (combin_K (sem_env_c env)) env1) ==>
@@ -333,7 +333,7 @@ let env_ok_with_nsBind = prove
    candle_env_ok ctxt (sem_env_v_fupd (combin_K (nsBind n v (sem_env_v env2))) env)`,
   SIMP[candle_env_ok_def] THEN STRIP_TAC THEN
   REPEAT GEN_TAC THEN QCASES_ON "n'" THEN
-  RW[nsLookup_nsBind_compute] THEN ASM_MESON_TAC[]);;
+  RW[nsLookup_nsBind_compute] THEN ASM_SMT_TAC[]);;
 
 (* HOL4 <| v := nsEmpty; c := nsEmpty |> *)
 let env_ok_nsEmpty = prove
@@ -355,7 +355,7 @@ let env_ok_init_env = prove
 let CAN2AAUX_not_kernel_type_Conv = prove
  (`~(n IN kernel_types) ==> ~candle_kernel_vals ctxt (Conv (SOME (TypeStamp tag n)) vs)`,
   REPEAT STRIP_TAC THEN FIRST_X_ASSUM (MP_TAC o MATCH_MP kernel_vals_Conv) THEN
-  ASM_REWRITE_TAC[injectivity "stamp"] THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[injectivity "stamp"] THEN ASM_SMT_TAC[]);;
 
 let v_ok_Cons = prove
  (`candle_v_ok ctxt (Conv (SOME (TypeStamp (implode "::") 1)) [x; y]) <=>
@@ -407,15 +407,15 @@ let LIST_TYPE_v_ok = prove
 
 let TYPE_IMP_v_ok = prove
  (`holKernelProof_TYPE ctxt th /\ TYPE_TYPE th v ==> candle_v_ok ctxt v`,
-  MESON_TAC[candle_v_ok_KernelVals; candle_v_ok_Inferred; candle_inferred_TYPE]);;
+  SMT_TAC[candle_v_ok_KernelVals; candle_v_ok_Inferred; candle_inferred_TYPE]);;
 
 let TERM_IMP_v_ok = prove
  (`holKernelProof_TERM ctxt th /\ TERM_TYPE th v ==> candle_v_ok ctxt v`,
-  MESON_TAC[candle_v_ok_KernelVals; candle_v_ok_Inferred; candle_inferred_TERM]);;
+  SMT_TAC[candle_v_ok_KernelVals; candle_v_ok_Inferred; candle_inferred_TERM]);;
 
 let THM_IMP_v_ok = prove
  (`holKernelProof_THM ctxt th /\ THM_TYPE th v ==> candle_v_ok ctxt v`,
-  MESON_TAC[candle_v_ok_KernelVals; candle_v_ok_Inferred; candle_inferred_THM]);;
+  SMT_TAC[candle_v_ok_KernelVals; candle_v_ok_Inferred; candle_inferred_THM]);;
 
 (* a v_ok constructor value with a kernel type stamp is inferred *)
 let CAN2AAUX_v_ok_kernel_Conv = prove
@@ -444,7 +444,7 @@ let CAN2AAUX_V_OK_HEAD_TAC head_def k =
    [TRY (CASES_ON `ty:hol_type` THEN GVS[TYPE_TYPE_def] THEN NO_TAC);
     TRY (CASES_ON `tm:hol_term` THEN GVS[TERM_TYPE_def] THEN NO_TAC);
     TRY (CASES_ON `th:thm` THEN GVS[THM_TYPE_def] THEN NO_TAC)] THEN
-  ASM_MESON_TAC[];;
+  ASM_SMT_TAC[];;
 
 let v_ok_THM_TYPE_HEAD = prove
  (`candle_v_ok ctxt v /\ THM_TYPE_HEAD v ==> ?th. THM_TYPE th v`,
@@ -468,7 +468,7 @@ let v_ok_LIST_TYPE_HEAD = prove
   REWRITE_TAC[LIST_TYPE_HEAD_def] THEN STRIP_TAC THEN
   SUBGOAL_THEN `!(l:1 list) w. candle_v_ok ctxt w /\ LIST_TYPE (combin_K A_HEAD) l w ==>
                                ?tms. LIST_TYPE (A:A->v->bool) tms w`
-    (fun th -> ASM_MESON_TAC[th]) THEN
+    (fun th -> ASM_SMT_TAC[th]) THEN
   LIST_INDUCT_TAC THEN REWRITE_TAC[LIST_TYPE_def; K_THM] THEN REPEAT STRIP_TAC THENL
    [EXISTS_TAC `[]:A list` THEN ASM_REWRITE_TAC[LIST_TYPE_def]; ALL_TAC] THEN
   FIRST_X_ASSUM (SUBST_ALL_TAC o check (fun th -> lhs (concl th) = `w:v`)) THEN
@@ -477,24 +477,24 @@ let v_ok_LIST_TYPE_HEAD = prove
                                   is_comb (concl th) &&
                                   fst (strip_comb (concl th)) = `candle_v_ok`)) THEN
   SUBGOAL_THEN `?tms. LIST_TYPE (A:A->v->bool) tms v2_2` STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `?a. (A:A->v->bool) a v2_1` STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
-  EXISTS_TAC `CONS (a:A) tms` THEN REWRITE_TAC[LIST_TYPE_def] THEN ASM_MESON_TAC[]);;
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
+  EXISTS_TAC `CONS (a:A) tms` THEN REWRITE_TAC[LIST_TYPE_def] THEN ASM_SMT_TAC[]);;
 
 let v_ok_LIST_TERM_TYPE_HEAD = prove
  (`candle_v_ok ctxt v /\ LIST_TYPE_HEAD TERM_TYPE_HEAD v ==>
    ?tms. LIST_TYPE TERM_TYPE tms v`,
   STRIP_TAC THEN MATCH_MP_TAC (GEN_ALL v_ok_LIST_TYPE_HEAD) THEN
   EXISTS_TAC `ctxt:update list` THEN EXISTS_TAC `TERM_TYPE_HEAD` THEN
-  ASM_MESON_TAC[v_ok_TERM_TYPE_HEAD]);;
+  ASM_SMT_TAC[v_ok_TERM_TYPE_HEAD]);;
 
 let v_ok_LIST_THM_TYPE_HEAD = prove
  (`candle_v_ok ctxt v /\ LIST_TYPE_HEAD THM_TYPE_HEAD v ==>
    ?ths. LIST_TYPE THM_TYPE ths v`,
   STRIP_TAC THEN MATCH_MP_TAC (GEN_ALL v_ok_LIST_TYPE_HEAD) THEN
   EXISTS_TAC `ctxt:update list` THEN EXISTS_TAC `THM_TYPE_HEAD` THEN
-  ASM_MESON_TAC[v_ok_THM_TYPE_HEAD]);;
+  ASM_SMT_TAC[v_ok_THM_TYPE_HEAD]);;
 
 let v_ok_PAIR_TYPE_HEAD = prove
  (`candle_v_ok ctxt v /\
@@ -506,10 +506,10 @@ let v_ok_PAIR_TYPE_HEAD = prove
   FIRST_X_ASSUM SUBST_ALL_TAC THEN
   RULE_ASSUM_TAC (REWRITE_RULE[v_ok_Conv_NONE; ALL]) THEN
   SUBGOAL_THEN `?a. (A:A->v->bool) a v1_1` STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `?b. (B:B->v->bool) b v1_2` STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
-  EXISTS_TAC `(a:A,b:B)` THEN REWRITE_TAC[PAIR_TYPE_def] THEN ASM_MESON_TAC[]);;
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
+  EXISTS_TAC `(a:A,b:B)` THEN REWRITE_TAC[PAIR_TYPE_def] THEN ASM_SMT_TAC[]);;
 
 let v_ok_LIST_PAIR_TYPE_HEAD = prove
  (`candle_v_ok ctxt v /\
@@ -526,7 +526,7 @@ let v_ok_LIST_PAIR_TYPE_HEAD = prove
 (* v_ok and an invariant of the k-th kernel type: the value is inferred *)
 let CAN2AAUX_V_OK_INFERRED_TAC (def,ty,k) from_th =
   STRIP_TAC THEN
-  SUBGOAL_THEN `candle_inferred ctxt v` (fun th -> ASM_MESON_TAC[th; from_th]) THEN
+  SUBGOAL_THEN `candle_inferred ctxt v` (fun th -> ASM_SMT_TAC[th; from_th]) THEN
   CASES_ON ty THEN FS[def] THEN FIRST_X_ASSUM SUBST_ALL_TAC THEN
   MATCH_MP_TAC CAN2AAUX_v_ok_kernel_Conv THEN
   ASM_REWRITE_TAC[el k (CONJUNCTS CAN2AAUX_kernel_types_IN)];;
@@ -547,28 +547,28 @@ let v_ok_LIST = prove
  (`(!x v. (A_TYPE:A->v->bool) x v /\ candle_v_ok ctxt v ==> A ctxt x) ==>
    !ls v. LIST_TYPE A_TYPE ls v /\ candle_v_ok ctxt v ==> ALL (A ctxt) ls`,
   DISCH_TAC THEN LIST_INDUCT_TAC THEN RW[LIST_TYPE_def; ALL] THEN
-  FS[v_ok_Cons] THEN ASM_MESON_TAC[]);;
+  FS[v_ok_Cons] THEN ASM_SMT_TAC[]);;
 
 let v_ok_LIST_TERM = prove
  (`!tms v ctxt. LIST_TYPE TERM_TYPE tms v /\ candle_v_ok ctxt v ==>
                 ALL (holKernelProof_TERM ctxt) tms`,
   REPEAT STRIP_TAC THEN IRULE v_ok_LIST THEN
   MAP_EVERY EXISTS_TAC [`TERM_TYPE`; `v:v`] THEN ASM_REWRITE_TAC[] THEN
-  MESON_TAC[v_ok_TERM]);;
+  SMT_TAC[v_ok_TERM]);;
 
 let v_ok_LIST_THM = prove
  (`!ths v ctxt. LIST_TYPE THM_TYPE ths v /\ candle_v_ok ctxt v ==>
                 ALL (holKernelProof_THM ctxt) ths`,
   REPEAT STRIP_TAC THEN IRULE v_ok_LIST THEN
   MAP_EVERY EXISTS_TAC [`THM_TYPE`; `v:v`] THEN ASM_REWRITE_TAC[] THEN
-  MESON_TAC[v_ok_THM]);;
+  SMT_TAC[v_ok_THM]);;
 
 let v_ok_LIST_TYPE = prove
  (`!tms v ctxt. LIST_TYPE TYPE_TYPE tms v /\ candle_v_ok ctxt v ==>
                 ALL (holKernelProof_TYPE ctxt) tms`,
   REPEAT STRIP_TAC THEN IRULE v_ok_LIST THEN
   MAP_EVERY EXISTS_TAC [`TYPE_TYPE`; `v:v`] THEN ASM_REWRITE_TAC[] THEN
-  MESON_TAC[v_ok_TYPE]);;
+  SMT_TAC[v_ok_TYPE]);;
 
 let v_ok_PAIR = prove
  (`(!x v. (A_TYPE:A->v->bool) x v /\ candle_v_ok ctxt v ==> A ctxt x) /\
@@ -579,7 +579,7 @@ let v_ok_PAIR = prove
   FIRST_X_ASSUM (MP_TAC o REWRITE_RULE[v_ok_Conv_NONE; ALL] o
                  check (fun th -> is_comb (concl th) &&
                                   fst (strip_comb (concl th)) = `candle_v_ok`)) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let LIST_TYPE_perms_ok = prove
  (`!xs xsv.
@@ -587,7 +587,7 @@ let LIST_TYPE_perms_ok = prove
      LIST_TYPE A xs xsv ==>
      perms_ok ps xsv`,
   LIST_INDUCT_TAC THEN RW[LIST_TYPE_def; perms_ok_def; ALL; MEM] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let PAIR_TYPE_perms_ok = prove
  (`(!x v. (A:A->v->bool) x v ==> perms_ok ps v) /\
@@ -595,7 +595,7 @@ let PAIR_TYPE_perms_ok = prove
    PAIR_TYPE A B x v ==>
    perms_ok ps v`,
   PAIR_CASES_ON `x:A#B` THEN RW[PAIR_TYPE_def; perms_ok_def; ALL] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let UNIT_TYPE_perms_ok = prove
  (`!u v. UNIT_TYPE u v ==> perms_ok ps v`,
@@ -616,35 +616,35 @@ let STRING_TYPE_perms_ok = prove
 let TYPE_TYPE_perms_ok = prove
  (`!ty v. TYPE_TYPE ty v ==> perms_ok ps v`,
   MATCH_MP_TAC TYPE_TYPE_ind THEN RW[TYPE_TYPE_def; perms_ok_def; ALL] THEN
-  ASM_MESON_TAC[STRING_TYPE_perms_ok; LIST_TYPE_perms_ok]);;
+  ASM_SMT_TAC[STRING_TYPE_perms_ok; LIST_TYPE_perms_ok]);;
 
 let TERM_TYPE_perms_ok = prove
  (`!tm v. TERM_TYPE tm v ==> perms_ok ps v`,
   MATCH_MP_TAC hol_term_INDUCT THEN RW[TERM_TYPE_def; perms_ok_def; ALL] THEN
-  ASM_MESON_TAC[STRING_TYPE_perms_ok; TYPE_TYPE_perms_ok]);;
+  ASM_SMT_TAC[STRING_TYPE_perms_ok; TYPE_TYPE_perms_ok]);;
 
 let THM_TYPE_perms_ok = prove
  (`!th v. THM_TYPE th v ==> perms_ok ps v`,
   MATCH_MP_TAC thm_INDUCT THEN RW[THM_TYPE_def; perms_ok_def; ALL] THEN
-  ASM_MESON_TAC[TERM_TYPE_perms_ok; LIST_TYPE_perms_ok]);;
+  ASM_SMT_TAC[TERM_TYPE_perms_ok; LIST_TYPE_perms_ok]);;
 
 let LIST_TERM_TYPE_perms_ok = prove
  (`!tm v. LIST_TYPE TERM_TYPE tm v ==> perms_ok ps v`,
-  MESON_TAC[LIST_TYPE_perms_ok; TERM_TYPE_perms_ok]);;
+  SMT_TAC[LIST_TYPE_perms_ok; TERM_TYPE_perms_ok]);;
 
 let LIST_TYPE_TYPE_perms_ok = prove
  (`!tm v. LIST_TYPE TYPE_TYPE tm v ==> perms_ok ps v`,
-  MESON_TAC[LIST_TYPE_perms_ok; TYPE_TYPE_perms_ok]);;
+  SMT_TAC[LIST_TYPE_perms_ok; TYPE_TYPE_perms_ok]);;
 
 (* HOL4 quantifies a vacuous tm and leaves th free *)
 let LIST_TYPE_THM_perms_ok = prove
  (`!th v. LIST_TYPE THM_TYPE th v ==> perms_ok ps v`,
-  MESON_TAC[LIST_TYPE_perms_ok; THM_TYPE_perms_ok]);;
+  SMT_TAC[LIST_TYPE_perms_ok; THM_TYPE_perms_ok]);;
 
 let UPDATE_TYPE_perms_ok = prove
  (`!u v. UPDATE_TYPE u v ==> perms_ok ps v`,
   MATCH_MP_TAC update_INDUCT THEN RW[UPDATE_TYPE_def; perms_ok_def; ALL] THEN
-  ASM_MESON_TAC[TYPE_TYPE_perms_ok; TERM_TYPE_perms_ok; STRING_TYPE_perms_ok;
+  ASM_SMT_TAC[TYPE_TYPE_perms_ok; TERM_TYPE_perms_ok; STRING_TYPE_perms_ok;
                 NUM_perms_ok; LIST_TYPE_perms_ok; PAIR_TYPE_perms_ok]);;
 
 let sub_conv_rules,sub_conv_ind,sub_conv_cases,sub_conv_strongind = cake_inductive
@@ -662,7 +662,7 @@ let CAN2AAUX_LIST_v_ok = prove
   REPEAT STRIP_TAC THEN MATCH_MP_TAC LIST_TYPE_v_ok THEN
   MAP_EVERY EXISTS_TAC [`A:A->v->bool`; `ls:A list`] THEN ASM_REWRITE_TAC[] THEN
   UNDISCH_TAC `ALL (P:A->bool) ls` THEN MATCH_MP_TAC MONO_ALL THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let CAN2AAUX_TERM_Abs = prove
  (`holKernelProof_TERM ctxt (hol_Abs t x) ==>
@@ -674,17 +674,17 @@ let sub_conv_ok = prove
  (`!v w. sub_conv v w ==> candle_v_ok ctxt w ==> candle_v_ok ctxt v`,
   MATCH_MP_TAC sub_conv_ind THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
   REWRITE_TAC[candle_v_ok_def] THEN STRIP_TAC THENL
-   [ALL_TAC; ASM_MESON_TAC[ALL_MEM]] THEN
+   [ALL_TAC; ASM_SMT_TAC[ALL_MEM]] THEN
   FIRST_X_ASSUM (MP_TAC o MATCH_MP CAN2AAUX_kernel_vals_Conv_inferred) THEN
   ONCE_REWRITE_TAC[candle_inferred_cases] THEN
   REWRITE_TAC[Conv_NOT_IN_kernel_funs] THEN STRIP_TAC THENL
    [CASES_ON `ty:hol_type` THEN FS[TYPE_TYPE_def] THEN GVS[MEM] THEN
-    ASM_MESON_TAC[STRING_TYPE_v_ok; CAN2AAUX_LIST_v_ok; TYPE; TYPE_IMP_v_ok];
+    ASM_SMT_TAC[STRING_TYPE_v_ok; CAN2AAUX_LIST_v_ok; TYPE; TYPE_IMP_v_ok];
     CASES_ON `tm:hol_term` THEN FS[TERM_TYPE_def] THEN GVS[MEM] THEN
-    ASM_MESON_TAC[STRING_TYPE_v_ok; TERM; TYPE_IMP_v_ok; TERM_IMP_v_ok; CAN2AAUX_TERM_Abs];
+    ASM_SMT_TAC[STRING_TYPE_v_ok; TERM; TYPE_IMP_v_ok; TERM_IMP_v_ok; CAN2AAUX_TERM_Abs];
     CASES_ON `th:thm` THEN FS[THM_TYPE_def] THEN GVS[MEM] THEN
-    ASM_MESON_TAC[THM; TERM_IMP_v_ok; CAN2AAUX_LIST_v_ok]]);;
+    ASM_SMT_TAC[THM; TERM_IMP_v_ok; CAN2AAUX_LIST_v_ok]]);;
 
 let v_ok_Conv_alt = prove
  (`candle_v_ok ctxt (Conv (SOME stamp) vs) ==> ALL (candle_v_ok ctxt) vs`,
-  REWRITE_TAC[GSYM ALL_MEM] THEN MESON_TAC[sub_conv_rules; sub_conv_ok]);;
+  REWRITE_TAC[GSYM ALL_MEM] THEN SMT_TAC[sub_conv_rules; sub_conv_ok]);;

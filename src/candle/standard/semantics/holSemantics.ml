@@ -137,8 +137,8 @@ let CSEMAUX_instance_exists = prove
    `TYPE_SUBST tyin ty0 =
     TYPE_SUBST (@tyin'. TYPE_SUBST tyin ty0 = TYPE_SUBST tyin' ty0) ty0`
    MP_TAC THENL
-   [CONV_TAC SELECT_CONV THEN MESON_TAC[]; ALL_TAC] THEN
-  REWRITE_TAC[TYPE_SUBST_tyvars] THEN ASM_MESON_TAC[]);;
+   [CONV_TAC SELECT_CONV THEN SMT_TAC[]; ALL_TAC] THEN
+  REWRITE_TAC[TYPE_SUBST_tyvars] THEN ASM_SMT_TAC[]);;
 
 let instance_def = new_specification ["instance"] CSEMAUX_instance_exists;;
 

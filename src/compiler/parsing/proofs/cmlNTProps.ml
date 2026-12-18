@@ -50,10 +50,10 @@ let PARSE2AUX_UNIONS_FSML_GSPEC1 = prove
   REWRITE_TAC[IN_UNIONS; IN_IMAGE; IN_ELIM_THM] THEN
   X_GEN_TAC `x:A` THEN EQ_TAC THEN STRIP_TAC THEN
   GVS[firstSetML_def; IN_SING] THENL
-   [ASM_MESON_TAC[];
+   [ASM_SMT_TAC[];
     EXISTS_TAC `{(g:C->A) a}` THEN REWRITE_TAC[IN_SING] THEN
     EXISTS_TAC `CONS (grammar_TOK ((g:C->A) a)) ((r:C->((A,B)symbol)list) a)` THEN
-    REWRITE_TAC[firstSetML_def] THEN ASM_MESON_TAC[]]);;
+    REWRITE_TAC[firstSetML_def] THEN ASM_SMT_TAC[]]);;
 
 let PARSE2AUX_UNIONS_FSML_GSPEC2 = prove
  (`!(G:(A,B)grammar) sn (g:C->D->A) (r:C->D->((A,B)symbol)list) P.
@@ -64,10 +64,10 @@ let PARSE2AUX_UNIONS_FSML_GSPEC2 = prove
   REWRITE_TAC[IN_UNIONS; IN_IMAGE; IN_ELIM_THM] THEN
   X_GEN_TAC `x:A` THEN EQ_TAC THEN STRIP_TAC THEN
   GVS[firstSetML_def; IN_SING] THENL
-   [ASM_MESON_TAC[];
+   [ASM_SMT_TAC[];
     EXISTS_TAC `{(g:C->D->A) a b}` THEN REWRITE_TAC[IN_SING] THEN
     EXISTS_TAC `CONS (grammar_TOK ((g:C->D->A) a b)) ((r:C->D->((A,B)symbol)list) a b)` THEN
-    REWRITE_TAC[firstSetML_def] THEN ASM_MESON_TAC[]]);;
+    REWRITE_TAC[firstSetML_def] THEN ASM_SMT_TAC[]]);;
 
 let PARSE2AUX_NULLABLE =
   [nullable_UQConstructorName; nullable_ConstructorName; nullable_Eliteral;
@@ -245,7 +245,7 @@ let rec PARSE2AUX_SUBSET_TAC : tactic = fun (asl,w as g) ->
             PARSE2AUX_SUBSET_TAC]) g
      with Failure _ ->
        (REWRITE_TAC[SUBSET; IN_UNION; IN_ELIM_THM; IN_INSERT; NOT_IN_EMPTY;
-                    COND_RAND; COND_EXPAND_IMP] THEN ASM_MESON_TAC[]) g);;
+                    COND_RAND; COND_EXPAND_IMP] THEN ASM_SMT_TAC[]) g);;
 
 (* HOL4: simp[firstSetML_eqn], simp[Once firstSetML_def, cmlG_applied,       *)
 (* cmlG_FDOM] (repeatedly) and dsimp[Once EXTENSION, EQ_IMP_THM]: both       *)
@@ -345,7 +345,7 @@ let _ = cake_add_simps [firstSet_nDecls];;
 let IMAGE_GSPEC1 = prove
  (`!(f:B->C) (g:A->B) (P:A->bool).
      IMAGE f {g a | a | P a} = {f (g a) | a | P a}`,
-  REWRITE_TAC[EXTENSION; IN_IMAGE; IN_ELIM_THM] THEN MESON_TAC[]);;
+  REWRITE_TAC[EXTENSION; IN_IMAGE; IN_ELIM_THM] THEN SMT_TAC[]);;
 
 let BIGUNION_singletons = prove
  (`!(f:A->B) (P:A->bool). UNIONS {{f a} | a | P a} = {f a | a | P a}`,
@@ -353,9 +353,9 @@ let BIGUNION_singletons = prove
   REWRITE_TAC[IN_UNIONS; IN_ELIM_THM] THEN X_GEN_TAC `x:B` THEN EQ_TAC THENL
    [DISCH_THEN(X_CHOOSE_THEN `s:B->bool`
       (CONJUNCTS_THEN2 (X_CHOOSE_THEN `a:A` STRIP_ASSUME_TAC) ASSUME_TAC)) THEN
-    EXISTS_TAC `a:A` THEN ASM_MESON_TAC[IN_SING];
+    EXISTS_TAC `a:A` THEN ASM_SMT_TAC[IN_SING];
     DISCH_THEN(X_CHOOSE_THEN `a:A` STRIP_ASSUME_TAC) THEN
-    EXISTS_TAC `{(f:A->B) a}` THEN REWRITE_TAC[IN_SING] THEN ASM_MESON_TAC[]]);;
+    EXISTS_TAC `{(f:A->B) a}` THEN REWRITE_TAC[IN_SING] THEN ASM_SMT_TAC[]]);;
 
 
 let firstSet_nMultOps = prove
@@ -1014,4 +1014,4 @@ let firstSets_nV_nConstructorName = prove
   FIRST_X_ASSUM(MP_TAC o REWRITE_RULE[firstSet_nV]) THEN
   REWRITE_TAC[firstSet_nConstructorName; IN_UNION; IN_ELIM_THM] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
-  REWRITE_TAC[UNWIND_THM1; UNWIND_THM2] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[UNWIND_THM1; UNWIND_THM2] THEN ASM_SMT_TAC[]);;

@@ -74,7 +74,7 @@ let WSIMPPAUX_val_word_pred = prove
 let memcpy_def = cake_def_wf
   `MEASURE (\x:B word#A word#A word#(A word->C)#(A word->bool). val (FST x))`
   (REWRITE_TAC[measure_THM; FST; SND] THEN REPEAT STRIP_TAC THEN
-   ASM_MESON_TAC[LT_TRANS; WSIMPPAUX_val_word_pred])
+   ASM_SMT_TAC[LT_TRANS; WSIMPPAUX_val_word_pred])
   `memcpy (w:B word) (a:A word) (b:A word) (m:A word->C) (dm:A word->bool) =
      if w = word 0 then (b,m,T) else
        let (b1,m1,c1) = memcpy (word_sub w (word 1)) (word_add a bytes_in_word)
@@ -146,7 +146,7 @@ let word_gc_move_list_def = cake_def_wf
   `MEASURE (\x:data_to_word_config#A word#A word#A word#A word#A word#
                (A word->(A)word_loc)#(A word->bool). val (FST (SND (SND x))))`
   (REWRITE_TAC[measure_THM; FST; SND] THEN REPEAT STRIP_TAC THEN
-   ASM_MESON_TAC[LT_TRANS; WSIMPPAUX_val_word_pred])
+   ASM_SMT_TAC[LT_TRANS; WSIMPPAUX_val_word_pred])
   `word_gc_move_list (conf:data_to_word_config)
      (a:A word,l:A word,i:A word,pa:A word,old:A word,m:A word->(A)word_loc,
       dm:A word->bool) =
@@ -177,7 +177,7 @@ let word_gen_gc_partial_move_list_def = cake_def_wf
                (A word->(A)word_loc)#(A word->bool)#A word#A word.
               val (FST (SND (SND x))))`
   (REWRITE_TAC[measure_THM; FST; SND] THEN REPEAT STRIP_TAC THEN
-   ASM_MESON_TAC[LT_TRANS; WSIMPPAUX_val_word_pred])
+   ASM_SMT_TAC[LT_TRANS; WSIMPPAUX_val_word_pred])
   `word_gen_gc_partial_move_list (conf:data_to_word_config)
      (a:A word,l:A word,i:A word,pa:A word,old:A word,m:A word->(A)word_loc,
       dm:A word->bool,gs:A word,rs:A word) =
@@ -287,7 +287,7 @@ let word_gc_move_loop_def = cake_def_wf
   `MEASURE (\x:num#data_to_word_config#A word#A word#A word#A word#
                (A word->(A)word_loc)#(A word->bool)#bool. FST x)`
   (REWRITE_TAC[measure_THM; FST; SND] THEN REPEAT STRIP_TAC THEN
-   ASM_MESON_TAC[LT_TRANS; ARITH_RULE `!k. ~(k = 0) ==> k - 1 < k`])
+   ASM_SMT_TAC[LT_TRANS; ARITH_RULE `!k. ~(k = 0) ==> k - 1 < k`])
   `word_gc_move_loop k (conf:data_to_word_config)
      (pb:A word,i:A word,pa:A word,old:A word,m:A word->(A)word_loc,
       dm:A word->bool,c:bool) =
@@ -363,7 +363,7 @@ let word_gen_gc_partial_move_ref_list_def = cake_def_wf
   `MEASURE (\x:num#data_to_word_config#A word#A word#A word#A word#
                (A word->(A)word_loc)#(A word->bool)#bool#A word#A word#A word. FST x)`
   (REWRITE_TAC[measure_THM; FST; SND] THEN REPEAT STRIP_TAC THEN
-   ASM_MESON_TAC[LT_TRANS; ARITH_RULE `!k. ~(k = 0) ==> k - 1 < k`])
+   ASM_SMT_TAC[LT_TRANS; ARITH_RULE `!k. ~(k = 0) ==> k - 1 < k`])
   `word_gen_gc_partial_move_ref_list k (conf:data_to_word_config)
      (pb:A word,i:A word,pa:A word,old:A word,m:A word->(A)word_loc,
       dm:A word->bool,c:bool,gs:A word,rs:A word,re:A word) =
@@ -382,7 +382,7 @@ let word_gen_gc_partial_move_data_def = cake_def_wf
   `MEASURE (\x:data_to_word_config#num#A word#A word#A word#A word#
                (A word->(A)word_loc)#(A word->bool)#A word#A word. FST (SND x))`
   (REWRITE_TAC[measure_THM; FST; SND] THEN REPEAT STRIP_TAC THEN
-   ASM_MESON_TAC[LT_TRANS; ARITH_RULE `!k. ~(k = 0) ==> k - 1 < k`])
+   ASM_SMT_TAC[LT_TRANS; ARITH_RULE `!k. ~(k = 0) ==> k - 1 < k`])
   `word_gen_gc_partial_move_data (conf:data_to_word_config) k
      (h2a:A word,i:A word,pa:A word,old:A word,m:A word->(A)word_loc,
       dm:A word->bool,gs:A word,rs:A word) =
@@ -476,7 +476,7 @@ let word_gen_gc_move_list_def = cake_def_wf
   `MEASURE (\x:data_to_word_config#A word#A word#A word#A word#A word#A word#
                A word#(A word->(A)word_loc)#(A word->bool). val (FST (SND (SND x))))`
   (REWRITE_TAC[measure_THM; FST; SND] THEN REPEAT STRIP_TAC THEN
-   ASM_MESON_TAC[LT_TRANS; WSIMPPAUX_val_word_pred])
+   ASM_SMT_TAC[LT_TRANS; WSIMPPAUX_val_word_pred])
   `word_gen_gc_move_list (conf:data_to_word_config)
      (a:A word,l:A word,i:A word,pa:A word,ib:A word,pb:A word,old:A word,
       m:A word->(A)word_loc,dm:A word->bool) =
@@ -494,7 +494,7 @@ let word_gen_gc_move_data_def = cake_def_wf
   `MEASURE (\x:data_to_word_config#num#A word#A word#A word#A word#A word#
                A word#(A word->(A)word_loc)#(A word->bool). FST (SND x))`
   (REWRITE_TAC[measure_THM; FST; SND] THEN REPEAT STRIP_TAC THEN
-   ASM_MESON_TAC[LT_TRANS; ARITH_RULE `!k. ~(k = 0) ==> k - 1 < k`])
+   ASM_SMT_TAC[LT_TRANS; ARITH_RULE `!k. ~(k = 0) ==> k - 1 < k`])
   `word_gen_gc_move_data (conf:data_to_word_config) k
      (h2a:A word,i:A word,pa:A word,ib:A word,pb:A word,old:A word,
       m:A word->(A)word_loc,dm:A word->bool) =
@@ -520,7 +520,7 @@ let word_gen_gc_move_refs_def = cake_def_wf
   `MEASURE (\x:data_to_word_config#num#A word#A word#A word#A word#A word#
                A word#A word#(A word->(A)word_loc)#(A word->bool). FST (SND x))`
   (REWRITE_TAC[measure_THM; FST; SND] THEN REPEAT STRIP_TAC THEN
-   ASM_MESON_TAC[LT_TRANS; ARITH_RULE `!k. ~(k = 0) ==> k - 1 < k`])
+   ASM_SMT_TAC[LT_TRANS; ARITH_RULE `!k. ~(k = 0) ==> k - 1 < k`])
   `word_gen_gc_move_refs (conf:data_to_word_config) k
      (r2a:A word,r1a:A word,i:A word,pa:A word,ib:A word,pb:A word,old:A word,
       m:A word->(A)word_loc,dm:A word->bool) =
@@ -540,7 +540,7 @@ let word_gen_gc_move_loop_def = cake_def_wf
   `MEASURE (\x:data_to_word_config#num#A word#A word#A word#A word#A word#
                A word#A word#(A word->(A)word_loc)#(A word->bool). FST (SND x))`
   (REWRITE_TAC[measure_THM; FST; SND] THEN REPEAT STRIP_TAC THEN
-   ASM_MESON_TAC[LT_TRANS; ARITH_RULE `!k. ~(k = 0) ==> k - 1 < k`])
+   ASM_SMT_TAC[LT_TRANS; ARITH_RULE `!k. ~(k = 0) ==> k - 1 < k`])
   `word_gen_gc_move_loop (conf:data_to_word_config) k
      (pax:A word,i:A word,pa:A word,ib:A word,pb:A word,pbx:A word,old:A word,
       m:A word->(A)word_loc,dm:A word->bool) =
@@ -846,7 +846,7 @@ let word_gc_move_list_has_fp_ops = prove
   COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
   CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
   REPLICATE_TAC 4 PAIRARG_TAC THEN AP_THM_TAC THEN AP_TERM_TAC THEN
-  FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]);;
+  FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]);;
 
 cake_add_simps [word_gc_move_list_has_fp_ops];;
 
@@ -862,7 +862,7 @@ let word_gen_gc_move_list_has_fp_ops = prove
   COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
   CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
   REPLICATE_TAC 6 PAIRARG_TAC THEN AP_THM_TAC THEN AP_TERM_TAC THEN
-  FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]);;
+  FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]);;
 
 cake_add_simps [word_gen_gc_move_list_has_fp_ops];;
 
@@ -878,7 +878,7 @@ let word_gen_gc_partial_move_list_has_fp_ops = prove
   COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
   CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
   REPLICATE_TAC 4 PAIRARG_TAC THEN AP_THM_TAC THEN AP_TERM_TAC THEN
-  FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]);;
+  FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]);;
 
 cake_add_simps [word_gen_gc_partial_move_list_has_fp_ops];;
 
@@ -891,7 +891,7 @@ let word_gc_move_roots_has_fp_ops = prove
    [REWRITE_TAC[word_gc_move_roots_def];
     DISCH_TAC THEN REWRITE_TAC[word_gc_move_roots_def; WSIMPPAUX_conf_has_fp_ops_moves] THEN
     REPLICATE_TAC 4 PAIRARG_TAC THEN AP_THM_TAC THEN AP_TERM_TAC THEN
-    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]]);;
+    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]]);;
 
 cake_add_simps [word_gc_move_roots_has_fp_ops];;
 
@@ -905,7 +905,7 @@ let word_gen_gc_move_roots_has_fp_ops = prove
    [REWRITE_TAC[word_gen_gc_move_roots_def];
     DISCH_TAC THEN REWRITE_TAC[word_gen_gc_move_roots_def; WSIMPPAUX_conf_has_fp_ops_moves] THEN
     REPLICATE_TAC 6 PAIRARG_TAC THEN AP_THM_TAC THEN AP_TERM_TAC THEN
-    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]]);;
+    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]]);;
 
 cake_add_simps [word_gen_gc_move_roots_has_fp_ops];;
 
@@ -919,7 +919,7 @@ let word_gen_gc_partial_move_roots_has_fp_ops = prove
    [REWRITE_TAC[word_gen_gc_partial_move_roots_def];
     DISCH_TAC THEN REWRITE_TAC[word_gen_gc_partial_move_roots_def; WSIMPPAUX_conf_has_fp_ops_moves] THEN
     REPLICATE_TAC 4 PAIRARG_TAC THEN AP_THM_TAC THEN AP_TERM_TAC THEN
-    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]]);;
+    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]]);;
 
 cake_add_simps [word_gen_gc_partial_move_roots_has_fp_ops];;
 

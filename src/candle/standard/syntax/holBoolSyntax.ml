@@ -246,7 +246,7 @@ let CBOOLAUX_ConstDef_extends = prove
            extends ctxt`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN MATCH_MP_TAC CBOOLAUX_extends_CONS THEN
   ASM_REWRITE_TAC[] THEN MATCH_MP_TAC ConstDef_updates THEN
-  ASM_MESON_TAC[extends_theory_ok]);;
+  ASM_SMT_TAC[extends_theory_ok]);;
 
 let CBOOLAUX_tysof_ConstSpec = prove
  (`!eqs prop ctxt.
@@ -264,15 +264,15 @@ let CBOOLAUX_tmsof_ConstDef = prove
 let CBOOLAUX_term_ok_Abs_Var = prove
  (`!sig s ty t. hol_term_ok (sig:sig) (hol_Abs (hol_Var s ty) t) <=>
                 type_ok (FST sig) ty /\ hol_term_ok sig t`,
-  REWRITE_TAC[hol_term_ok_def; injectivity "hol_term"] THEN MESON_TAC[]);;
+  REWRITE_TAC[hol_term_ok_def; injectivity "hol_term"] THEN SMT_TAC[]);;
 
 let CBOOLAUX_welltyped_Abs_Var = prove
  (`!n ty t. welltyped (hol_Abs (hol_Var n ty) t) <=> welltyped t`,
-  REWRITE_TAC[WELLTYPED_CLAUSES; injectivity "hol_term"] THEN MESON_TAC[]);;
+  REWRITE_TAC[WELLTYPED_CLAUSES; injectivity "hol_term"] THEN SMT_TAC[]);;
 
 let CBOOLAUX_EXISTS_REFL = prove
  (`!a:hol_type. ?x. a = x`,
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* Rewriting to a fixpoint, with string literal equations decided.  The    *)
 (* list decides hol_term_ok, type_ok and welltyped of the closed terms of  *)
@@ -489,4 +489,4 @@ let bool_term_ok = prove
      typeof_def; codomain_def; TYPE_SUBST_def; MAP; REV_ASSOCD;
      injectivity "hol_type"; CONS_11; option_INJ; UNWIND_THM1; hol_tyvar_inst_exists;
      RIGHT_EXISTS_AND_THM; CBOOLAUX_EXISTS_REFL]) THEN
-  MESON_TAC[term_ok_welltyped]);;
+  SMT_TAC[term_ok_welltyped]);;

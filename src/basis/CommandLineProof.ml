@@ -82,7 +82,7 @@ let COMMANDLINE_precond = UNDISCH (prove
         [implode "get_arg_count"; implode "get_arg_length"; implode "get_arg"]
         events}`,
   (* HOL4's rw also closes ?events'. {.. events} = {.. events'} *)
-  RW[set_thm] THEN MESON_TAC[]));;
+  RW[set_thm] THEN SMT_TAC[]));;
 
 let COMMANDLINE_FFI_part_hprop = prove
  (`FFI_part_hprop (COMMANDLINE x)`,
@@ -153,7 +153,7 @@ let two_byte_sum = prove
     POP_ASSUM MP_TAC THEN ARITH_TAC;
     ALL_TAC] THEN
   SUBGOAL_THEN `(k DIV 256) * 256 + k MOD 256 = k` MP_TAC THENL
-   [MESON_TAC[DIVISION; ARITH_RULE `~(256 = 0)`]; ARITH_TAC]);;
+   [SMT_TAC[DIVISION; ARITH_RULE `~(256 = 0)`]; ARITH_TAC]);;
 
 let LESS_LENGTH_EXISTS = prove
  (`!(xs:A list) n. n < LENGTH xs ==> ?ys y ts. xs = APPEND ys (CONS y ts) /\ LENGTH ys = n`,
@@ -219,7 +219,7 @@ let CommandLine_cloop_spec = prove
                   REWRITE_TAC[GSYM INT_OF_NUM_ADD] THEN INT_ARITH_TAC);
       GSYM ml_NUM_def] THEN
   QABBREV_TAC "x = EL n cl" THEN
-  QBY "n DIV 256 * 256 + n MOD 256 = n" (MESON_TAC[DIVISION; ARITH_RULE `~(256 = 0)`]) THEN
+  QBY "n DIV 256 * 256 + n MOD 256 = n" (SMT_TAC[DIVISION; ARITH_RULE `~(256 = 0)`]) THEN
   QBY "(n DIV 256) MOD 256 = n DIV 256"
     (MATCH_MP_TAC LESS_MOD THEN RFS[ARITH_ss; DIV_LT_X; wfcl_def]) THEN
   xlet "POSTv v. cf_W8ARRAY av [word (strlen x); word (strlen x DIV 256)] STAR COMMANDLINE cl"
@@ -383,7 +383,7 @@ let EvalM_name = prove
      (COMMANDLINE, (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list)))`,
   MATCH_MP_TAC EvalM_from_app THEN
   RW[CommandLineProof_name_def] THEN
-  ASM_MESON_TAC[CommandLine_name_spec]);;
+  ASM_SMT_TAC[CommandLine_name_spec]);;
 
 (* HOL4 lines 302-316; HOL4's rw [TL_DEF] needs tl_side_def here too: TL [] *)
 (* is unspecified in HOL Light, so ListProg's tl_v_thm has the side          *)
@@ -419,7 +419,7 @@ let EvalM_arguments = prove
      (COMMANDLINE, (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list)))`,
   MATCH_MP_TAC EvalM_from_app THEN
   RW[CommandLineProof_arguments_def] THEN
-  ASM_MESON_TAC[CommandLine_arguments_spec]);;
+  ASM_SMT_TAC[CommandLine_arguments_spec]);;
 
 (* HOL4: fun prove_hprop_inj_tac thm *)
 let prove_hprop_inj_tac thm =

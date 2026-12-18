@@ -240,7 +240,7 @@ let PPARSEAUX_argsNT_size = prove
 
 let PPARSEAUX_ARGS_TERM_TAC =
   REWRITE_TAC[measure_THM] THEN REPEAT STRIP_TAC THEN
-  ASM_MESON_TAC[PPARSEAUX_argsNT_size];;
+  ASM_SMT_TAC[PPARSEAUX_argsNT_size];;
 
 (* A single tree is smaller than the forest. *)
 
@@ -315,7 +315,7 @@ let PPARSEAUX_argsNT_size2 = prove
      argsNT t n = SOME ts
      ==> !y fa fb fc. MEM y ts
                       ==> parsetree_size fa fb fc y < parsetree_size fa fb fc t`,
-  MESON_TAC[PPARSEAUX_argsNT_size]);;
+  SMT_TAC[PPARSEAUX_argsNT_size]);;
 
 let PPARSEAUX_size_MEM_Nd = prove
  (`!(p:(B+num)#C) (l:((A,B,C)parsetree)list) y fa fb fc.
@@ -332,7 +332,7 @@ let PPARSEAUX_EXP_TERM_TAC =
    REPEAT VAR_EQ_TAC THEN
    (FIRST_ASSUM(MATCH_ACCEPT_TAC o MATCH_MP PPARSEAUX_size_MEM_Nd) ORELSE
     (FIRST_X_ASSUM(MP_TAC o MATCH_MP PPARSEAUX_argsNT_size2) THEN
-     ASM_MESON_TAC[MEM])));;
+     ASM_SMT_TAC[MEM])));;
 
 (* Convert an expression parse tree into the corresponding AST.  The        *)
 (* definition is slightly complicated by the requirement that subtraction   *)
@@ -704,14 +704,14 @@ let PPARSEAUX_MEM_butlast = prove
  (`!(xs:A list) x. MEM x (butlast xs) ==> MEM x xs`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[butlast_def; MEM] THEN
   REPEAT GEN_TAC THEN COND_CASES_TAC THEN REWRITE_TAC[MEM] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let PPARSEAUX_size_MEM_butlast = prove
  (`!(p:(B+num)#C) (t:(A,B,C)parsetree) ts y fa fb fc.
      MEM y (CONS t (butlast ts))
      ==> parsetree_size fa fb fc y < parsetree_size fa fb fc (grammar_Nd p (CONS t ts))`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN MATCH_MP_TAC PPARSEAUX_size_MEM_Nd THEN
-  POP_ASSUM MP_TAC THEN REWRITE_TAC[MEM] THEN MESON_TAC[PPARSEAUX_MEM_butlast]);;
+  POP_ASSUM MP_TAC THEN REWRITE_TAC[MEM] THEN SMT_TAC[PPARSEAUX_MEM_butlast]);;
 
 let PPARSEAUX_size_LAST = prove
  (`!(p:(B+num)#C) (t:(A,B,C)parsetree) ts fa fb fc.

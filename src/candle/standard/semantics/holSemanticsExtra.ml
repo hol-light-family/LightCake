@@ -31,7 +31,7 @@ let typesem_inhabited = prove
   SUBGOAL_THEN
    `!ls. LENGTH ls = LENGTH (args:hol_type list) /\ ALL (\s. ?x. mem x s) ls
          ==> ?x. (mem:U->U->bool) x ((dl:mlstring->U list->U) name ls)`
-   MATCH_MP_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+   MATCH_MP_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   REWRITE_TAC[LENGTH_MAP; EVERY_MAP] THEN FS[EVERY_MEM] THEN ASM_MESON_TAC[]);;
 
 let typesem_Fun = prove
@@ -60,11 +60,11 @@ let typesem_tyvars = prove
      ==> typesem dl tau' ty = typesem dl tau ty`,
   MATCH_MP_TAC typesem_ind THEN
   REWRITE_TAC[hol_tyvars_def; MEM_FOLDR_LIST_UNION; typesem_def; MEM] THEN
-  CONJ_TAC THENL [MESON_TAC[]; ALL_TAC] THEN
+  CONJ_TAC THENL [SMT_TAC[]; ALL_TAC] THEN
   REPEAT STRIP_TAC THEN AP_TERM_TAC THEN REWRITE_TAC[MAP_EQ_f] THEN
   X_GEN_TAC `y:hol_type` THEN DISCH_TAC THEN
   FIRST_X_ASSUM(MP_TAC o SPEC `y:hol_type`) THEN ASM_REWRITE_TAC[] THEN
-  DISCH_THEN MATCH_MP_TAC THEN ASM_MESON_TAC[]);;
+  DISCH_THEN MATCH_MP_TAC THEN ASM_SMT_TAC[]);;
 
 let typesem_consts = prove
  (`!(dl:mlstring->U list->U) tau ty dl'.
@@ -81,7 +81,7 @@ let typesem_consts = prove
     X_GEN_TAC `y:hol_type` THEN DISCH_TAC THEN
     FIRST_X_ASSUM(MP_TAC o SPEC `y:hol_type`) THEN ASM_REWRITE_TAC[] THEN
     DISCH_THEN MATCH_MP_TAC THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
-    FIRST_X_ASSUM MATCH_MP_TAC THEN REWRITE_TAC[subtype_Tyapp] THEN ASM_MESON_TAC[];
+    FIRST_X_ASSUM MATCH_MP_TAC THEN REWRITE_TAC[subtype_Tyapp] THEN ASM_SMT_TAC[];
     ASM_REWRITE_TAC[MAP_MAP_o; o_DEF; typesem_def; ETA_AX]]);;
 
 (* termsem *)
@@ -115,7 +115,7 @@ let termsem_typesem = prove
     ONCE_REWRITE_TAC[typesem_TYPE_SUBST] THEN
     SUBGOAL_THEN `is_term_assignment0 mem (SND (sig:sig))
                     (FST (i:(mlstring->U list->U)#(mlstring->U list->U))) (SND i)`
-      MP_TAC THENL [ASM_MESON_TAC[is_interpretation0_def]; ALL_TAC] THEN
+      MP_TAC THENL [ASM_SMT_TAC[is_interpretation0_def]; ALL_TAC] THEN
     REWRITE_TAC[is_term_assignment0_def; FEVERY_ALL_FLOOKUP] THEN
     DISCH_THEN(MP_TAC o SPECL [`name:mlstring`; `ty0:hol_type`]) THEN ASM_REWRITE_TAC[] THEN
     CONV_TAC(ONCE_DEPTH_CONV GEN_BETA_CONV) THEN
@@ -129,8 +129,8 @@ let termsem_typesem = prove
       COND_CASES_TAC THENL
        [MATCH_MP_TAC(UNDISCH typesem_inhabited) THEN EXISTS_TAC `FST (sig:sig)` THEN
         RULE_ASSUM_TAC(REWRITE_RULE[is_valuation0_def; is_interpretation0_def]) THEN
-        ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[type_ok_TYPE_SUBST_imp];
-        ASM_MESON_TAC[mem_boolset]];
+        ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[type_ok_TYPE_SUBST_imp];
+        ASM_SMT_TAC[mem_boolset]];
       ALL_TAC] THEN
     MATCH_MP_TAC EQ_IMP THEN BINOP_TAC THENL
      [AP_TERM_TAC THEN REWRITE_TAC[MAP_EQ_f; o_THM] THEN
@@ -146,10 +146,10 @@ let termsem_typesem = prove
     MATCH_MP_TAC(UNDISCH apply_in_rng) THEN
     EXISTS_TAC `typesem (FST (i:(mlstring->U list->U)#(mlstring->U list->U)))
                   (FST (v:(mlstring->U)#(mlstring#hol_type->U))) (typeof t2)` THEN
-    CONJ_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    CONJ_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     ASM_SIMP_TAC[codomain_def; GSYM typesem_Fun] THEN
     SUBGOAL_THEN `Tyapp (implode "fun") [typeof t2; rty] = typeof t1` SUBST1_TAC THENL
-     [ASM_REWRITE_TAC[]; ASM_MESON_TAC[]];
+     [ASM_REWRITE_TAC[]; ASM_SMT_TAC[]];
     (* Abs *)
     MAP_EVERY X_GEN_TAC [`t1:hol_term`; `b:hol_term`] THEN STRIP_TAC THEN
     REPEAT GEN_TAC THEN STRIP_TAC THEN RVEQ_TAC THEN
@@ -165,7 +165,7 @@ let termsem_typesem = prove
     RULE_ASSUM_TAC(REWRITE_RULE[is_valuation0_def; is_term_valuation0_def]) THEN
     ASM_REWRITE_TAC[is_valuation0_def; is_term_valuation0_def; APPLY_UPDATE_THM] THEN
     REPEAT GEN_TAC THEN COND_CASES_TAC THEN ASM_SIMP_TAC[] THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[PAIR_EQ]) THEN ASM_MESON_TAC[]]);;
+    RULE_ASSUM_TAC(REWRITE_RULE[PAIR_EQ]) THEN ASM_SMT_TAC[]]);;
 
 let termsem_typesem_matchable = prove
  (`is_set_theory (mem:U->U->bool) ==>
@@ -175,7 +175,7 @@ let termsem_typesem_matchable = prove
      hol_term_ok sig tm /\ tmenv = SND sig /\
      ty = typesem dl tau (typeof tm)
      ==> mem (termsem0 mem tmenv i v tm) ty`,
-  MESON_TAC[termsem_typesem]);;
+  SMT_TAC[termsem_typesem]);;
 
 let termsem_consts = prove
  (`!tmsig i v tm i'.
@@ -263,21 +263,21 @@ let termsem_equation = prove
   FIRST_X_ASSUM SUBST_ALL_TAC THEN
   SUBGOAL_THEN `is_std_sig sig /\ is_std_interpretation0 (mem:U->U->bool) i /\
                 is_interpretation0 mem sig i /\ is_valuation0 mem (FST sig) (FST i) v`
-    STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[is_structure0_def]; ALL_TAC] THEN
+    STRIP_ASSUME_TAC THENL [ASM_SMT_TAC[is_structure0_def]; ALL_TAC] THEN
   SUBGOAL_THEN `hol_term_ok sig s /\ hol_term_ok sig t /\ typeof t = typeof s`
-    STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[term_ok_equation]; ALL_TAC] THEN
+    STRIP_ASSUME_TAC THENL [ASM_SMT_TAC[term_ok_equation]; ALL_TAC] THEN
   SUBGOAL_THEN `type_ok (FST (sig:sig)) (typeof s)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[term_ok_type_ok]; ALL_TAC] THEN
+   [ASM_SMT_TAC[term_ok_type_ok]; ALL_TAC] THEN
   SUBGOAL_THEN `is_std_type_assignment0 (mem:U->U->bool)
                   (FST (i:(mlstring->U list->U)#(mlstring->U list->U)))` ASSUME_TAC THENL
-   [ASM_MESON_TAC[is_std_interpretation_is_type]; ALL_TAC] THEN
+   [ASM_SMT_TAC[is_std_interpretation_is_type]; ALL_TAC] THEN
   SUBGOAL_THEN
    `!u. hol_term_ok sig u /\ typeof u = typeof s
         ==> (mem:U->U->bool) (termsem0 mem (SND sig) i v u)
               (typesem (FST i) (FST v) (typeof s))`
    ASSUME_TAC THENL
    [REPEAT STRIP_TAC THEN FIRST_X_ASSUM(SUBST1_TAC o SYM) THEN
-    MATCH_MP_TAC(UNDISCH termsem_typesem) THEN ASM_MESON_TAC[];
+    MATCH_MP_TAC(UNDISCH termsem_typesem) THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   REWRITE_TAC[equation_def; CONJUNCT1(CONJUNCT2(CONJUNCT2 termsem0_def))] THEN
   ASM_SIMP_TAC[termsem_Equal] THEN BETA_TAC THEN REWRITE_TAC[HD] THEN
@@ -294,7 +294,7 @@ let termsem_equation = prove
                   "termsem0 mem (SND sig) i v s"; "a"; "setSpec_funspace mem a (setSpec_two mem)"]
       MP_TAC (UNDISCH apply_abstract) THEN
     BETA_TAC THEN DISCH_THEN MATCH_MP_TAC THEN CONJ_TAC THENL
-     [ASM_MESON_TAC[];
+     [ASM_SMT_TAC[];
       MATCH_MP_TAC(UNDISCH abstract_in_funspace) THEN
       ASM_SIMP_TAC[boolean_in_boolset]];
     ALL_TAC] THEN
@@ -316,7 +316,7 @@ let termsem_raconv = prove
            welltyped (FST tp) /\ welltyped (SND tp)
            ==> termsem0 mem G i v1 (FST tp) = termsem0 mem G i v2 (SND tp)`,
   MATCH_MP_TAC RACONV_strongind THEN REWRITE_TAC[FST; SND] THEN REPEAT CONJ_TAC THENL
-   [MESON_TAC[];
+   [SMT_TAC[];
     SIMP_TAC[termsem0_def];
     REPEAT STRIP_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[WELLTYPED_CLAUSES]) THEN
     REWRITE_TAC[termsem0_def] THEN BINOP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
@@ -343,7 +343,7 @@ let termsem_raconv = prove
   RULE_ASSUM_TAC(REWRITE_RULE[DE_MORGAN_THM]) THEN
   ASM_REWRITE_TAC[PAIR_EQ] THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`x1:mlstring`; `ty1:hol_type`; `x2:mlstring`; `ty2:hol_type`]) THEN
-  ASM_REWRITE_TAC[termsem0_def] THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[termsem0_def] THEN ASM_SMT_TAC[]);;
 
 let termsem_aconv = prove
  (`!G i v t1 t2.
@@ -352,7 +352,7 @@ let termsem_aconv = prove
   REWRITE_TAC[ACONV_def] THEN REPEAT STRIP_TAC THEN
   FIRST_ASSUM(MP_TAC o MATCH_MP termsem_raconv) THEN
   REWRITE_TAC[FST; SND] THEN DISCH_THEN MATCH_MP_TAC THEN
-  ASM_REWRITE_TAC[ALPHAVARS_def; ALL; FST; SND] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[ALPHAVARS_def; ALL; FST; SND] THEN SMT_TAC[]);;
 
 (* HOL4's MEM_LIST_UNION is a set equation; its MEM form: *)
 let CSEMAUX_MEM_LIST_UNION = prove
@@ -367,7 +367,7 @@ let termsem_frees = prove
   GEN_TAC THEN GEN_TAC THEN MATCH_MP_TAC hol_term_INDUCT THEN
   REWRITE_TAC[termsem0_def; VFREE_IN_def; WELLTYPED_CLAUSES] THEN
   REPEAT CONJ_TAC THENL
-   [MESON_TAC[];
+   [SMT_TAC[];
     SIMP_TAC[];
     REPEAT STRIP_TAC THEN BINOP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[];
     MAP_EVERY X_GEN_TAC [`t1:hol_term`; `b:hol_term`] THEN STRIP_TAC THEN
@@ -378,13 +378,13 @@ let termsem_frees = prove
     FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[APPLY_UPDATE_THM] THEN
     REPEAT STRIP_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
     FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[injectivity "hol_term"] THEN
-    ASM_MESON_TAC[PAIR_EQ]]);;
+    ASM_SMT_TAC[PAIR_EQ]]);;
 
 let typesem_frees = prove
  (`!ty tau1 tau2 (dl:mlstring->U list->U).
      (!a. MEM a (hol_tyvars ty) ==> tau1 a = tau2 a)
      ==> typesem dl tau1 ty = typesem dl tau2 ty`,
-  MESON_TAC[typesem_tyvars]);;
+  SMT_TAC[typesem_tyvars]);;
 
 let termsem_tyfrees = prove
  (`!G i t v1 v2 tmenv.
@@ -396,7 +396,7 @@ let termsem_tyfrees = prove
   GEN_TAC THEN GEN_TAC THEN MATCH_MP_TAC hol_term_INDUCT THEN
   REWRITE_TAC[termsem0_def; tvars_def; hol_term_ok_def] THEN
   REPEAT CONJ_TAC THENL
-   [MESON_TAC[];
+   [SMT_TAC[];
     MAP_EVERY X_GEN_TAC [`name:mlstring`; `ty:hol_type`] THEN REPEAT GEN_TAC THEN
     STRIP_TAC THEN FIRST_X_ASSUM SUBST_ALL_TAC THEN
     FIRST_X_ASSUM(SUBST_ALL_TAC o check (is_var o lhs o concl)) THEN
@@ -412,9 +412,9 @@ let termsem_tyfrees = prove
     FIRST_X_ASSUM MATCH_MP_TAC THEN
     REWRITE_TAC[GSYM IN_SET_OF_LIST; tyvars_TYPE_SUBST; IN_ELIM_THM] THEN
     REWRITE_TAC[IN_SET_OF_LIST] THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[TYPE_SUBST_def]) THEN ASM_MESON_TAC[];
+    RULE_ASSUM_TAC(REWRITE_RULE[TYPE_SUBST_def]) THEN ASM_SMT_TAC[];
     REWRITE_TAC[CSEMAUX_MEM_LIST_UNION] THEN REPEAT STRIP_TAC THEN BINOP_TAC THEN
-    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[];
+    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   MAP_EVERY X_GEN_TAC [`t1:hol_term`; `b:hol_term`] THEN STRIP_TAC THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -428,17 +428,17 @@ let termsem_tyfrees = prove
                     typesem (FST i) (FST (v2:(mlstring->U)#(mlstring#hol_type->U))) ty'`
     ASSUME_TAC THENL
    [REPEAT STRIP_TAC THEN MATCH_MP_TAC typesem_frees THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[SUBSET; IN_SET_OF_LIST]) THEN ASM_MESON_TAC[];
+    RULE_ASSUM_TAC(REWRITE_RULE[SUBSET; IN_SET_OF_LIST]) THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `set_of_list (hol_tyvars (typeof b)) SUBSET set_of_list (tvars b)` ASSUME_TAC THENL
-   [MATCH_MP_TAC tyvars_typeof_subset_tvars THEN ASM_MESON_TAC[WELLTYPED; term_ok_welltyped];
+   [MATCH_MP_TAC tyvars_typeof_subset_tvars THEN ASM_SMT_TAC[WELLTYPED; term_ok_welltyped];
     ALL_TAC] THEN
   MK_COMB_TAC THENL
    [MK_COMB_TAC THENL [AP_TERM_TAC; ALL_TAC] THEN
     FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[SUBSET_REFL];
     ALL_TAC] THEN
   REWRITE_TAC[FUN_EQ_THM] THEN X_GEN_TAC `m:U` THEN BETA_TAC THEN
-  FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 let CSEMAUX_UPDATE_LIST_dest_var = prove
  (CASE_TERM
@@ -454,7 +454,7 @@ let CSEMAUX_UPDATE_LIST_dest_var = prove
                  `x:mlstring`; `ty:hol_type`] ALOOKUP_MAP_dest_var) THEN
   ANTS_TAC THENL
    [REWRITE_TAC[GSYM ALL_MEM; MEM_MAP; EXISTS_PAIR_THM] THEN
-    REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ] THEN ASM_MESON_TAC[];
+    REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ] THEN ASM_SMT_TAC[];
     DISCH_THEN SUBST1_TAC] THEN
   CASES_ON `ALOOKUP (MAP (\(s':hol_term,s:hol_term). (s,s')) ilist) (hol_Var x ty)` THEN
   REWRITE_TAC[OPTION_MAP_DEF; option_CASE]);;
@@ -468,7 +468,7 @@ let CSEMAUX_ALOOKUP_FILTER_swap = prove
   REWRITE_TAC[FILTER; MAP; ALOOKUP_def] THEN
   CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN
   ASM_CASES_TAC `h1:hol_term = w` THEN ASM_REWRITE_TAC[MAP; ALOOKUP_def] THEN
-  COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 let termsem_simple_subst = prove
  (`!tm ilist.
@@ -487,7 +487,7 @@ let termsem_simple_subst = prove
    REPEAT STRIP_TAC THEN REWRITE_TAC[simple_subst_def; termsem0_def] THEN
    QSPECL_THEN ["ilist"; "SND v"; "termsem0 mem G i v"; "a0"; "a1"] MP_TAC
      CSEMAUX_UPDATE_LIST_dest_var THEN
-   ANTS_TAC THENL [ASM_MESON_TAC[]; DISCH_THEN SUBST1_TAC] THEN
+   ANTS_TAC THENL [ASM_SMT_TAC[]; DISCH_THEN SUBST1_TAC] THEN
    REWRITE_TAC[REV_ASSOCD_ALOOKUP] THEN
    CASES_ON `ALOOKUP (MAP (\(s':hol_term,s:hol_term). (s,s')) ilist) (hol_Var a0 a1)` THEN
    REWRITE_TAC[option_CASE; termsem0_def];
@@ -512,7 +512,7 @@ let termsem_simple_subst = prove
    ABBREV_TAC `il = FILTER (\(s':hol_term,s:hol_term). ~(s = hol_Var n ty)) ilist` THEN
    SUBGOAL_THEN `!s s'. MEM (s',s) il ==> ?x ty. s = hol_Var x ty /\ s' has_type ty`
      ASSUME_TAC THENL
-    [EXPAND_TAC "il" THEN REWRITE_TAC[MEM_FILTER] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+    [EXPAND_TAC "il" THEN REWRITE_TAC[MEM_FILTER] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
    SUBGOAL_THEN `typeof (simple_subst il b) = typeof b` SUBST1_TAC THENL
     [MATCH_MP_TAC WELLTYPED_LEMMA THEN MATCH_MP_TAC(REWRITE_RULE[RIGHT_IMP_FORALL_THM; IMP_IMP] simple_subst_has_type) THEN
      ASM_REWRITE_TAC[GSYM WELLTYPED; GSYM ALL_MEM; FORALL_PAIR_THM] THEN
@@ -525,25 +525,25 @@ let termsem_simple_subst = prove
     [ASM_REWRITE_TAC[] THEN
      SUBGOAL_THEN `!u. MEM u (MAP FST (il:(hol_term#hol_term)list)) ==> MEM u (MAP FST (ilist:(hol_term#hol_term)list))`
        MP_TAC THENL
-      [EXPAND_TAC "il" THEN REWRITE_TAC[MEM_MAP; MEM_FILTER] THEN MESON_TAC[]; ALL_TAC] THEN
+      [EXPAND_TAC "il" THEN REWRITE_TAC[MEM_MAP; MEM_FILTER] THEN SMT_TAC[]; ALL_TAC] THEN
      UNDISCH_TAC `DISJOINT (set_of_list (bv_names b))
        {y | ?ty u. VFREE_IN (hol_Var y ty) u /\ MEM u (MAP FST (ilist:(hol_term#hol_term)list))}` THEN
-     REWRITE_TAC[IN_DISJOINT; IN_ELIM_THM] THEN MESON_TAC[];
+     REWRITE_TAC[IN_DISJOINT; IN_ELIM_THM] THEN SMT_TAC[];
      DISCH_THEN SUBST1_TAC] THEN
    AP_THM_TAC THEN AP_TERM_TAC THEN REWRITE_TAC[PAIR_EQ; FUN_EQ_THM; FORALL_PAIR_THM] THEN
    MAP_EVERY X_GEN_TAC [`z:mlstring`; `tyr:hol_type`] THEN
    QSPECL_THEN ["il"; "((n,ty) =+ m) (SND v)"; "termsem0 mem G i (FST v, ((n,ty) =+ m) (SND v))";
                 "z"; "tyr"] MP_TAC CSEMAUX_UPDATE_LIST_dest_var THEN
-   ANTS_TAC THENL [ASM_MESON_TAC[]; DISCH_THEN SUBST1_TAC] THEN
+   ANTS_TAC THENL [ASM_SMT_TAC[]; DISCH_THEN SUBST1_TAC] THEN
    REWRITE_TAC[APPLY_UPDATE_THM] THEN
    QSPECL_THEN ["ilist"; "SND v"; "termsem0 mem G i v"; "z"; "tyr"] MP_TAC
      CSEMAUX_UPDATE_LIST_dest_var THEN
-   ANTS_TAC THENL [ASM_MESON_TAC[]; DISCH_THEN SUBST1_TAC] THEN
+   ANTS_TAC THENL [ASM_SMT_TAC[]; DISCH_THEN SUBST1_TAC] THEN
    EXPAND_TAC "il" THEN REWRITE_TAC[CSEMAUX_ALOOKUP_FILTER_swap; injectivity "hol_term"; PAIR_EQ] THEN
    ASM_CASES_TAC `n:mlstring = z /\ ty:hol_type = tyr` THENL
    [FIRST_X_ASSUM(CONJUNCTS_THEN SUBST_ALL_TAC) THEN REWRITE_TAC[option_CASE]; ALL_TAC] THEN
    SUBGOAL_THEN `~(z:mlstring = n /\ tyr:hol_type = ty)` (fun th -> REWRITE_TAC[th]) THENL
-    [ASM_MESON_TAC[]; ALL_TAC] THEN
+    [ASM_SMT_TAC[]; ALL_TAC] THEN
    ASM_REWRITE_TAC[] THEN
    CASES_ON `ALOOKUP (MAP (\(s':hol_term,s:hol_term). (s,s')) ilist) (hol_Var z tyr)` THEN
    REWRITE_TAC[option_CASE] THEN
@@ -553,11 +553,11 @@ let termsem_simple_subst = prove
    DISCH_THEN(X_CHOOSE_THEN `p1:hol_term` (X_CHOOSE_THEN `p2:hol_term` STRIP_ASSUME_TAC)) THEN
    REPEAT(FIRST_X_ASSUM(SUBST_ALL_TAC o check (is_var o rhs o concl))) THEN
    MATCH_MP_TAC termsem_frees THEN REWRITE_TAC[APPLY_UPDATE_THM; PAIR_EQ] THEN CONJ_TAC THENL
-    [ASM_MESON_TAC[welltyped_def]; ALL_TAC] THEN
+    [ASM_SMT_TAC[welltyped_def]; ALL_TAC] THEN
    REPEAT STRIP_TAC THEN COND_CASES_TAC THEN REWRITE_TAC[] THEN
    FIRST_X_ASSUM(CONJUNCTS_THEN SUBST_ALL_TAC) THEN
    SUBGOAL_THEN `MEM (p1:hol_term) (MAP FST (ilist:(hol_term#hol_term)list))` ASSUME_TAC THENL
-    [REWRITE_TAC[MEM_MAP; EXISTS_PAIR_THM] THEN ASM_MESON_TAC[FST]; ASM_MESON_TAC[]]]);;
+    [REWRITE_TAC[MEM_MAP; EXISTS_PAIR_THM] THEN ASM_SMT_TAC[FST]; ASM_SMT_TAC[]]]);;
 let termsem_VSUBST = prove
  (`!tm ilist.
      welltyped tm /\
@@ -577,11 +577,11 @@ let termsem_VSUBST = prove
                                MEM u (MAP FST (ilist:(hol_term#hol_term)list))} tm` THEN
   STRIP_TAC THEN
   SUBGOAL_THEN `ACONV (VSUBST ilist tm) (VSUBST ilist fm)` ASSUME_TAC THENL
-   [MATCH_MP_TAC ACONV_VSUBST THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [MATCH_MP_TAC ACONV_VSUBST THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `welltyped (VSUBST ilist tm) /\ welltyped (VSUBST ilist fm)`
-    STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[VSUBST_WELLTYPED]; ALL_TAC] THEN
+    STRIP_ASSUME_TAC THENL [ASM_SMT_TAC[VSUBST_WELLTYPED]; ALL_TAC] THEN
   SUBGOAL_THEN `VSUBST ilist fm = simple_subst ilist fm` ASSUME_TAC THENL
-   [MATCH_MP_TAC VSUBST_simple_subst THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [MATCH_MP_TAC VSUBST_simple_subst THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   TRANS_TAC EQ_TRANS `termsem0 (mem:U->U->bool) G i v (VSUBST ilist fm)` THEN
   CONJ_TAC THENL [MATCH_MP_TAC termsem_aconv THEN ASM_REWRITE_TAC[]; ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN
@@ -633,7 +633,7 @@ let termsem_simple_inst = prove
    STRIP_TAC THEN REWRITE_TAC[simple_inst_def; termsem0_def] THEN BINOP_TAC THEN
    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
    RULE_ASSUM_TAC(REWRITE_RULE[IN_DISJOINT; IN_ELIM_THM]) THEN
-   REWRITE_TAC[IN_DISJOINT; IN_ELIM_THM] THEN ASM_MESON_TAC[];
+   REWRITE_TAC[IN_DISJOINT; IN_ELIM_THM] THEN ASM_SMT_TAC[];
     (* Abs *)
    MAP_EVERY X_GEN_TAC [`t1:hol_term`; `b:hol_term`] THEN STRIP_TAC THEN
    RULE_ASSUM_TAC(REWRITE_RULE[RIGHT_IMP_FORALL_THM]) THEN
@@ -651,7 +651,7 @@ let termsem_simple_inst = prove
     [MK_COMB_TAC THENL [AP_TERM_TAC; ALL_TAC] THEN MATCH_ACCEPT_TAC typesem_TYPE_SUBST;
      ALL_TAC] THEN
    REWRITE_TAC[FUN_EQ_THM] THEN X_GEN_TAC `m:U` THEN BETA_TAC THEN
-   SUBGOAL_THEN `hol_term_ok G b` ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+   SUBGOAL_THEN `hol_term_ok G b` ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
    FIRST_X_ASSUM(QSPECL_THEN ["tyin"; "SND G"; "i"; "(FST v, ((n, TYPE_SUBST tyin ty) =+ m) (SND v))"]
      MP_TAC) THEN
    ANTS_TAC THENL
@@ -659,14 +659,14 @@ let termsem_simple_inst = prove
      UNDISCH_TAC `DISJOINT (set_of_list (bv_names b))
        {x | ?ty'. ~(n = x /\ ty = ty') /\ VFREE_IN (hol_Var x ty') b}` THEN
      UNDISCH_TAC `~MEM n (bv_names b)` THEN
-     REWRITE_TAC[IN_DISJOINT; IN_ELIM_THM; IN_SET_OF_LIST] THEN MESON_TAC[];
+     REWRITE_TAC[IN_DISJOINT; IN_ELIM_THM; IN_SET_OF_LIST] THEN SMT_TAC[];
      DISCH_THEN SUBST1_TAC] THEN
    REWRITE_TAC[] THEN MATCH_MP_TAC termsem_frees THEN ASM_REWRITE_TAC[] THEN
    REPEAT GEN_TAC THEN DISCH_TAC THEN CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN
    REWRITE_TAC[APPLY_UPDATE_THM; PAIR_EQ] THEN
    ASM_CASES_TAC `n:mlstring = x` THEN ASM_REWRITE_TAC[] THEN
    FIRST_X_ASSUM(SUBST_ALL_TAC o SYM) THEN
-   ASM_CASES_TAC `ty:hol_type = ty'` THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]]);;
+   ASM_CASES_TAC `ty:hol_type = ty'` THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]]);;
 let termsem_INST = prove
  (`!G tm tyin tmenv.
      hol_term_ok G tm /\ tmenv = SND G
@@ -677,7 +677,7 @@ let termsem_INST = prove
               (\(x,ty). SND v (x, TYPE_SUBST tyin ty)))
              tm`,
   REPEAT STRIP_TAC THEN FIRST_X_ASSUM SUBST_ALL_TAC THEN
-  SUBGOAL_THEN `welltyped tm` ASSUME_TAC THENL [ASM_MESON_TAC[term_ok_welltyped]; ALL_TAC] THEN
+  SUBGOAL_THEN `welltyped tm` ASSUME_TAC THENL [ASM_SMT_TAC[term_ok_welltyped]; ALL_TAC] THEN
   MP_TAC(ISPECL [`{x | ?ty. VFREE_IN (hol_Var x ty) tm}`; `tm:hol_term`] fresh_term_def) THEN
   ASM_REWRITE_TAC[FINITE_VFREE_IN] THEN
   ABBREV_TAC `fm = fresh_term {x | ?ty. VFREE_IN (hol_Var x ty) tm} tm` THEN
@@ -685,20 +685,20 @@ let termsem_INST = prove
   SUBGOAL_THEN `ACONV (INST tyin tm) (INST tyin fm)` ASSUME_TAC THENL
    [MATCH_MP_TAC ACONV_INST THEN ASM_REWRITE_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `welltyped (INST tyin tm) /\ welltyped (INST tyin fm)`
-    STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[INST_WELLTYPED]; ALL_TAC] THEN
+    STRIP_ASSUME_TAC THENL [ASM_SMT_TAC[INST_WELLTYPED]; ALL_TAC] THEN
   SUBGOAL_THEN `{x | ?ty. VFREE_IN (hol_Var x ty) tm} = {x | ?ty. VFREE_IN (hol_Var x ty) fm}`
     ASSUME_TAC THENL
-   [REWRITE_TAC[EXTENSION; IN_ELIM_THM] THEN ASM_MESON_TAC[VFREE_IN_ACONV]; ALL_TAC] THEN
+   [REWRITE_TAC[EXTENSION; IN_ELIM_THM] THEN ASM_SMT_TAC[VFREE_IN_ACONV]; ALL_TAC] THEN
   SUBGOAL_THEN `INST tyin fm = simple_inst tyin fm` ASSUME_TAC THENL
-   [MATCH_MP_TAC INST_simple_inst THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [MATCH_MP_TAC INST_simple_inst THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `hol_term_ok G fm` ASSUME_TAC THENL
-   [ASM_MESON_TAC[term_ok_aconv]; ALL_TAC] THEN
+   [ASM_SMT_TAC[term_ok_aconv]; ALL_TAC] THEN
   TRANS_TAC EQ_TRANS `termsem0 (mem:U->U->bool) (SND (G:sig)) i v (INST tyin fm)` THEN
   CONJ_TAC THENL [MATCH_MP_TAC termsem_aconv THEN ASM_REWRITE_TAC[]; ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN
   MP_TAC(ISPECL [`G:sig`; `fm:hol_term`; `tyin:(hol_type#hol_type)list`; `SND (G:sig)`]
     termsem_simple_inst) THEN
-  ANTS_TAC THENL [ASM_MESON_TAC[]; DISCH_THEN(fun th -> REWRITE_TAC[th])] THEN
+  ANTS_TAC THENL [ASM_SMT_TAC[]; DISCH_THEN(fun th -> REWRITE_TAC[th])] THEN
   CONV_TAC SYM_CONV THEN MATCH_MP_TAC termsem_aconv THEN ASM_REWRITE_TAC[]);;
 (* HOL4: the bound variable tyenv' is vacuous (a type variable in HOL4);   *)
 (* here it has the type tysig.                                              *)
@@ -715,7 +715,7 @@ let termsem_extend = prove
     FIRST_X_ASSUM(SUBST_ALL_TAC o check (is_var o lhs o concl)) THEN
     RENAME_TAC ["TYPE_SUBST tyin ty0"] THEN
     SUBGOAL_THEN `FLOOKUP (tmenv':tmsig) name = SOME ty0` ASSUME_TAC THENL
-     [ASM_MESON_TAC[FLOOKUP_SUBMAP]; ALL_TAC] THEN
+     [ASM_SMT_TAC[FLOOKUP_SUBMAP]; ALL_TAC] THEN
     MP_TAC(ISPECL [`tmenv':tmsig`; `i:(mlstring->U list->U)#(mlstring->U list->U)`;
                    `name:mlstring`; `TYPE_SUBST tyin ty0`; `ty0:hol_type`;
                    `tyin:(hol_type#hol_type)list`] instance_def) THEN
@@ -732,7 +732,7 @@ let is_valuation_reduce = prove
      tyenv SUBMAP tyenv' /\ is_valuation0 (mem:U->U->bool) tyenv' dl v
      ==> is_valuation0 mem tyenv dl v`,
   REWRITE_TAC[is_valuation0_def; is_term_valuation0_def] THEN
-  MESON_TAC[type_ok_extend]);;
+  SMT_TAC[type_ok_extend]);;
 
 (* HOL4: the bound variable tm is vacuous (a type variable in HOL4); here   *)
 (* it has the type hol_term.                                                *)
@@ -777,8 +777,8 @@ let equal_on_interprets = prove
   SUBGOAL_THEN `SND (i2:(mlstring->U list->U)#(mlstring->U list->U)) name =
                 SND (i1:(mlstring->U list->U)#(mlstring->U list->U)) name`
     SUBST1_TAC THENL
-   [FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[FLOOKUP_DEF; option_DISTINCT];
-    ASM_MESON_TAC[]]);;
+   [FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[FLOOKUP_DEF; option_DISTINCT];
+    ASM_SMT_TAC[]]);;
 
 let equal_on_reduce = prove
  (`!ls ctxt (i:(mlstring->U list->U)#(mlstring->U list->U)) i'.
@@ -804,9 +804,9 @@ let typesem_sig = prove
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `MAP (typesem dl' tau) l = MAP (typesem (dl:mlstring->U list->U) tau) l`
     SUBST1_TAC THENL
-   [REWRITE_TAC[MAP_EQ_f] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [REWRITE_TAC[MAP_EQ_f] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   AP_THM_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
-  ASM_MESON_TAC[FLOOKUP_DEF; option_DISTINCT]);;
+  ASM_SMT_TAC[FLOOKUP_DEF; option_DISTINCT]);;
 let termsem_sig = prove
  (`!tm G i v i' tmenv.
      is_std_sig G /\ hol_term_ok G tm /\ tmenv = SND G /\ equal_on G i i'
@@ -826,13 +826,13 @@ let termsem_sig = prove
     ASM_REWRITE_TAC[] THEN REPEAT(DISCH_THEN SUBST1_TAC) THEN BETA_TAC THEN
     MK_COMB_TAC THENL
      [FIRST_X_ASSUM MATCH_MP_TAC THEN
-      ASM_MESON_TAC[FLOOKUP_DEF; option_DISTINCT];
+      ASM_SMT_TAC[FLOOKUP_DEF; option_DISTINCT];
       REWRITE_TAC[MAP_EQ_f; o_THM] THEN
       REWRITE_TAC[GSYM IN_SET_OF_LIST; set_MAP_implode_STRING_SORT_MAP_explode] THEN
       REWRITE_TAC[IN_SET_OF_LIST] THEN REPEAT STRIP_TAC THEN
       MATCH_MP_TAC typesem_sig THEN EXISTS_TAC `FST (G:sig)` THEN
-      ASM_MESON_TAC[type_ok_TYPE_SUBST_imp]];
-    REPEAT STRIP_TAC THEN BINOP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[];
+      ASM_SMT_TAC[type_ok_TYPE_SUBST_imp]];
+    REPEAT STRIP_TAC THEN BINOP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   MAP_EVERY X_GEN_TAC [`t1:hol_term`; `b:hol_term`] THEN STRIP_TAC THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -843,9 +843,9 @@ let termsem_sig = prove
                             (FST (v:(mlstring->U)#(mlstring#hol_type->U))) ty' =
                           typesem (FST (i:(mlstring->U list->U)#(mlstring->U list->U))) (FST v) ty'`
     ASSUME_TAC THENL
-   [REPEAT STRIP_TAC THEN MATCH_MP_TAC typesem_sig THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [REPEAT STRIP_TAC THEN MATCH_MP_TAC typesem_sig THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `type_ok (FST (G:sig)) (typeof b)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[term_ok_type_ok]; ALL_TAC] THEN
+   [ASM_SMT_TAC[term_ok_type_ok]; ALL_TAC] THEN
   ASM_SIMP_TAC[] THEN AP_TERM_TAC THEN REWRITE_TAC[FUN_EQ_THM] THEN
   X_GEN_TAC `m:U` THEN BETA_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
   EXISTS_TAC `G:sig` THEN ASM_REWRITE_TAC[]);;
@@ -859,9 +859,9 @@ let satisfies_sig = prove
      ==> satisfies0 mem i' (sig,h,c)`,
   REWRITE_TAC[satisfies0_def; ALL; GSYM ALL_MEM] THEN REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `termsem0 (mem:U->U->bool) (SND (sig:sig)) i v c = setSpec_true mem` MP_TAC THENL
-   [ALL_TAC; ASM_MESON_TAC[termsem_sig]] THEN
+   [ALL_TAC; ASM_SMT_TAC[termsem_sig]] THEN
   FIRST_X_ASSUM MATCH_MP_TAC THEN CONJ_TAC THENL
-   [ALL_TAC; ASM_MESON_TAC[termsem_sig]] THEN
+   [ALL_TAC; ASM_SMT_TAC[termsem_sig]] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[is_valuation0_def; is_term_valuation0_def]) THEN
   ASM_REWRITE_TAC[is_valuation0_def; is_term_valuation0_def] THEN
   REPEAT STRIP_TAC THEN
@@ -869,8 +869,8 @@ let satisfies_sig = prove
                   (FST (v:(mlstring->U)#(mlstring#hol_type->U))) ty =
                 typesem (FST (i':(mlstring->U list->U)#(mlstring->U list->U))) (FST v) ty` SUBST1_TAC THENL
    [MATCH_MP_TAC typesem_sig THEN EXISTS_TAC `FST (sig:sig)` THEN
-    ASM_MESON_TAC[equal_on_def];
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[equal_on_def];
+    ASM_SMT_TAC[]]);;
 (* valuations exist *)
 
 let term_valuation_exists = prove
@@ -881,12 +881,12 @@ let term_valuation_exists = prove
   REPEAT STRIP_TAC THEN REWRITE_TAC[is_valuation0_def; is_term_valuation0_def] THEN
   EXISTS_TAC `\(x:mlstring,ty). @v. (mem:U->U->bool) v (typesem dl tau ty)` THEN
   ASM_REWRITE_TAC[] THEN CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN REPEAT STRIP_TAC THEN
-  CONV_TAC SELECT_CONV THEN ASM_MESON_TAC[typesem_inhabited]);;
+  CONV_TAC SELECT_CONV THEN ASM_SMT_TAC[typesem_inhabited]);;
 
 (* HOL4: the local value is_type_valuation_exists (an UNDISCHed theorem) *)
 let CSEMAUX_is_type_valuation_exists = UNDISCH (prove
  (`is_set_theory (mem:U->U->bool) ==> is_type_valuation0 mem (combin_K (setSpec_two mem))`,
-  SIMP_TAC[is_type_valuation0_def; K_THM] THEN MESON_TAC[boolean_in_boolset]));;
+  SIMP_TAC[is_type_valuation0_def; K_THM] THEN SMT_TAC[boolean_in_boolset]));;
 
 let valuation_exists = prove
  (`is_set_theory (mem:U->U->bool) ==>
@@ -919,7 +919,7 @@ let extend_valuation_exists = prove
                                 else @m. (mem:U->U->bool) m (typesem dl (FST v) ty)` THEN
   ASM_REWRITE_TAC[] THEN CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN
   SIMP_TAC[] THEN REPEAT STRIP_TAC THEN COND_CASES_TAC THEN ASM_SIMP_TAC[] THEN
-  CONV_TAC SELECT_CONV THEN ASM_MESON_TAC[typesem_inhabited]);;
+  CONV_TAC SELECT_CONV THEN ASM_SMT_TAC[typesem_inhabited]);;
 
 let is_type_valuation_UPDATE_LIST = prove
  (`!t ls. is_type_valuation0 (mem:U->U->bool) t /\ ALL ((\s. ?x. mem x s) o SND) ls
@@ -930,7 +930,7 @@ let is_type_valuation_UPDATE_LIST = prove
   ASM_REWRITE_TAC[option_CASE] THEN
   FIRST_X_ASSUM(MP_TAC o MATCH_MP ALOOKUP_MEM) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[GSYM ALL_MEM; o_THM]) THEN
-  REWRITE_TAC[MEM_REVERSE] THEN ASM_MESON_TAC[SND]);;
+  REWRITE_TAC[MEM_REVERSE] THEN ASM_SMT_TAC[SND]);;
 (* identity instance *)
 
 (* HOL4: the outer bound variable tau is vacuous (a type variable in HOL4,  *)
@@ -956,7 +956,7 @@ let interprets_nil = UNDISCH (prove
  (`is_set_theory (mem:U->U->bool) ==>
    !gamma name f. interprets0 mem gamma name [] f <=> gamma name [] = f []`,
   DISCH_TAC THEN REWRITE_TAC[interprets0_def; MAP] THEN
-  MESON_TAC[CSEMAUX_is_type_valuation_exists]));;
+  SMT_TAC[CSEMAUX_is_type_valuation_exists]));;
 
 let interprets_one = prove
  (`interprets0 (mem:U->U->bool) i name [v] f <=>
@@ -964,7 +964,7 @@ let interprets_one = prove
   REWRITE_TAC[interprets0_def; MAP; is_type_valuation0_def] THEN EQ_TAC THEN
   REPEAT STRIP_TAC THENL
    [FIRST_X_ASSUM(MP_TAC o SPEC `combin_K (x:U):mlstring->U`) THEN REWRITE_TAC[K_THM] THEN
-    DISCH_THEN MATCH_MP_TAC THEN ASM_MESON_TAC[];
+    DISCH_THEN MATCH_MP_TAC THEN ASM_SMT_TAC[];
     FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[]]);;
 
 (* for models, reducing the context *)
@@ -973,13 +973,13 @@ let is_type_assignment_reduce = prove
  (`!tyenv tyenv' dl.
      tyenv SUBMAP tyenv' /\ is_type_assignment0 (mem:U->U->bool) tyenv' dl
      ==> is_type_assignment0 mem tyenv dl`,
-  REWRITE_TAC[is_type_assignment0_def] THEN MESON_TAC[FEVERY_SUBMAP]);;
+  REWRITE_TAC[is_type_assignment0_def] THEN SMT_TAC[FEVERY_SUBMAP]);;
 
 let is_term_assignment_reduce = prove
  (`!tmenv tmenv' dl gamma.
      tmenv SUBMAP tmenv' /\ is_term_assignment0 (mem:U->U->bool) tmenv' dl gamma
      ==> is_term_assignment0 mem tmenv dl gamma`,
-  REWRITE_TAC[is_term_assignment0_def] THEN MESON_TAC[FEVERY_SUBMAP]);;
+  REWRITE_TAC[is_term_assignment0_def] THEN SMT_TAC[FEVERY_SUBMAP]);;
 
 let is_interpretation_reduce = prove
  (`!(i:(mlstring->U list->U)#(mlstring->U list->U)) tyenv tmenv tyenv' tmenv'.
@@ -987,7 +987,7 @@ let is_interpretation_reduce = prove
      is_interpretation0 (mem:U->U->bool) (tyenv',tmenv') i
      ==> is_interpretation0 mem (tyenv,tmenv) i`,
   REWRITE_TAC[is_interpretation0_def] THEN
-  MESON_TAC[is_type_assignment_reduce; is_term_assignment_reduce]);;
+  SMT_TAC[is_type_assignment_reduce; is_term_assignment_reduce]);;
 
 let is_valuation_extend_sig = prove
  (`is_set_theory (mem:U->U->bool) ==>
@@ -1006,7 +1006,7 @@ let is_valuation_extend_sig = prove
                                     then SND (v:(mlstring->U)#(mlstring#hol_type->U)) p
                                     else @m. (mem:U->U->bool) m (typesem tyass (FST v) (SND p))` THEN
   ASM_SIMP_TAC[] THEN REPEAT STRIP_TAC THEN COND_CASES_TAC THEN ASM_SIMP_TAC[] THEN
-  CONV_TAC SELECT_CONV THEN ASM_MESON_TAC[typesem_inhabited]);;
+  CONV_TAC SELECT_CONV THEN ASM_SMT_TAC[typesem_inhabited]);;
 let satisfies_reduce = prove
  (`is_set_theory (mem:U->U->bool) ==>
    !i tyenv tmenv tyenv' tmenv' h c.
@@ -1033,9 +1033,9 @@ let satisfies_reduce = prove
    [REPEAT STRIP_TAC THEN
     TRANS_TAC EQ_TRANS `termsem0 (mem:U->U->bool) tmenv' i v tm` THEN CONJ_TAC THENL
      [MATCH_MP_TAC termsem_frees THEN ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
-       [ASM_MESON_TAC[term_ok_welltyped]; ALL_TAC] THEN
+       [ASM_SMT_TAC[term_ok_welltyped]; ALL_TAC] THEN
       REPEAT STRIP_TAC THEN
-      SUBGOAL_THEN `type_ok (tyenv:tysig) ty` (fun th -> ASM_MESON_TAC[th]) THEN
+      SUBGOAL_THEN `type_ok (tyenv:tysig) ty` (fun th -> ASM_SMT_TAC[th]) THEN
       MP_TAC(SPECL [`tm:hol_term`; `ty:hol_type`] (MATCH_MP type_ok_types_in
         (ASSUME `is_std_sig (tyenv:tysig,tmenv:tmsig)`))) THEN
       REWRITE_TAC[FST] THEN DISCH_THEN MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
@@ -1045,8 +1045,8 @@ let satisfies_reduce = prove
     ALL_TAC] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[ALL; GSYM ALL_MEM]) THEN
   SUBGOAL_THEN `termsem0 (mem:U->U->bool) tmenv' i v' c = setSpec_true mem` MP_TAC THENL
-   [FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[];
-    ASM_MESON_TAC[]]);;
+   [FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[];
+    ASM_SMT_TAC[]]);;
 
 let models_reduce = prove
  (`is_set_theory (mem:U->U->bool) ==>
@@ -1059,8 +1059,8 @@ let models_reduce = prove
   REPEAT STRIP_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[models0_def]) THEN
   REWRITE_TAC[models0_def] THEN FIRST_X_ASSUM(STRIP_ASSUME_TAC o check (is_conj o concl)) THEN
   ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
-   [ASM_MESON_TAC[is_interpretation_reduce]; ALL_TAC] THEN
+   [ASM_SMT_TAC[is_interpretation_reduce]; ALL_TAC] THEN
   REPEAT STRIP_TAC THEN MATCH_MP_TAC(UNDISCH satisfies_reduce) THEN
   MAP_EVERY EXISTS_TAC [`tyenv':tysig`; `tmenv':tmsig`] THEN
   ASM_REWRITE_TAC[ALL] THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[is_interpretation0_def; SUBSET]) THEN ASM_MESON_TAC[]);;
+  RULE_ASSUM_TAC(REWRITE_RULE[is_interpretation0_def; SUBSET]) THEN ASM_SMT_TAC[]);;

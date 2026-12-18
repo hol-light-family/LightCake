@@ -77,7 +77,7 @@ let exp2v_list_REVERSE = prove
   HOL4_INDUCT_TAC THEN REPEAT GEN_TAC THEN DISCH_THEN(ASSUME_TAC o GSYM) THEN
   FS[exp2v_list_def; evaluate_def; REVERSE] THEN
   EVERY_CASE_TAC THEN FS[] THEN RW[] THEN IRULE evaluate_rcons THEN
-  ASM_MESON_TAC[exp2v_evaluate]);;
+  ASM_SMT_TAC[exp2v_evaluate]);;
 
 let exp2v_list_rcons = prove
  (`!xs x l env.
@@ -148,6 +148,6 @@ let dest_opapp_ind =
     GEN_TAC THEN STRIP_TAC THEN MATCH_MP_TAC CF2AAUX_dest_opapp_match_ind THEN
     X_GEN_TAC `e:exp` THEN QCASES_ON "e" THEN ASM_REWRITE_TAC[] THEN
     RENAME1 "App opr l" THEN QCASES_ON "opr" THEN ASM_REWRITE_TAC[] THEN
-    REWRITE_TAC[injectivity "exp"] THEN ASM_MESON_TAC[]);;
+    REWRITE_TAC[injectivity "exp"] THEN ASM_SMT_TAC[]);;
 
 let () = cake_ind_store := ("dest_opapp",dest_opapp_ind) :: !cake_ind_store;;

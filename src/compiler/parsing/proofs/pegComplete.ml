@@ -67,7 +67,7 @@ let seql_cons = prove
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   REWRITE_TAC[RIGHT_AND_EXISTS_THM; LEFT_AND_EXISTS_THM; pegresult_distinct;
               pegresult_inject] THEN
-  ASM_MESON_TAC[peg_deterministic]);;
+  ASM_SMT_TAC[peg_deterministic]);;
 
 let seql_cons_SOME = prove
  (`!(G:(A,B,(C)list,E)peg) i0 h t f i r eo.
@@ -76,7 +76,7 @@ let seql_cons_SOME = prove
        peg_eval G (i0, h) (peg_Success i1 rh eo1) /\
        peg_eval G (i1, seql t I) (peg_Success i rt eo) /\
        r = f (APPEND rh rt)`,
-  REWRITE_TAC[PARSE3AUX_S_seql_CONS] THEN MESON_TAC[]);;
+  REWRITE_TAC[PARSE3AUX_S_seql_CONS] THEN SMT_TAC[]);;
 
 let choicel_cons = prove
  (`!(G:(A,B,(C)list,E)peg) i0 h t x.
@@ -94,7 +94,7 @@ let choicel_cons = prove
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   REWRITE_TAC[RIGHT_AND_EXISTS_THM; LEFT_AND_EXISTS_THM; pegresult_distinct;
               pegresult_inject] THEN
-  ASM_MESON_TAC[peg_deterministic]);;
+  ASM_SMT_TAC[peg_deterministic]);;
 
 let choicel_cons_NONE = prove
  (`!(G:(A,B,(C)list,E)peg) i0 h t fl fe.
@@ -112,7 +112,7 @@ let peg_eval_tok_CONS_NONE = prove
      peg_eval G (CONS h t, peg_tok P f) (Failure fl fe) <=>
      ?tk l. h = (tk,l) /\ fl = l /\ fe = peg_tokFALSE G /\ ~P tk`,
   REWRITE_TAC[peg_eval_tok_NONE; NOT_CONS_NIL; CONS_11; EXISTS_PAIR_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 let _ = cake_add_simps [peg_eval_tok_CONS_NONE];;
 
 (* HOL4: the value of SIMP_CONV (srw_ss()) [Once peg_eval_cases, EXISTS_PROD] *)
@@ -151,19 +151,19 @@ let peg_eval_tokSymP_NONE = prove
   REWRITE_TAC[RIGHT_EXISTS_AND_THM; LEFT_EXISTS_AND_THM; UNWIND_THM1;
               UNWIND_THM2; GSYM CONJ_ASSOC; EXISTS_PAIR_THM; PAIR_EQ; EXISTS_REFL] THEN
   EQ_TAC THENL
-   [REPEAT STRIP_TAC THEN ASM_MESON_TAC[];
+   [REPEAT STRIP_TAC THEN ASM_SMT_TAC[];
     DISCH_THEN(MP_TAC o SPECL [`l0:locs`; `tk0:token`; `t:(token#locs)list`]) THEN
     REWRITE_TAC[] THEN
     ASM_CASES_TAC `?s. tk0 = SymbolT s` THENL
      [FIRST_X_ASSUM(X_CHOOSE_THEN `s0:mlstring` SUBST_ALL_TAC) THEN
-      REWRITE_TAC[injectivity "token"] THEN MESON_TAC[];
-      ASM_MESON_TAC[]]]);;
+      REWRITE_TAC[injectivity "token"] THEN SMT_TAC[];
+      ASM_SMT_TAC[]]]);;
 let _ = cake_add_simps [peg_eval_tokSymP_NONE];;
 
 (* HOL4: disjImpI [local] *)
 let pegComplete_disjImpI = prove
  (`!p q. ~p \/ q <=> p ==> q`,
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4: [local] *)
 let ptree_head_eq_tok0 = prove
@@ -171,7 +171,7 @@ let ptree_head_eq_tok0 = prove
   MATCH_MP_TAC ptree_ind THEN
   REWRITE_TAC[FORALL_PAIR_THM; ptree_head_def; parsetree_distinct;
               parsetree_inject; PAIR_EQ; symbol_distinct] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let ptree_head_eq_tok = CONJ ptree_head_eq_tok0
   (CONV_RULE (BINDER_CONV (BINDER_CONV (LAND_CONV (REWR_CONV EQ_SYM_EQ))))
@@ -189,7 +189,7 @@ let FLAT_EQ_CONS = prove
      ?p t0 s. ll = APPEND (APPEND p [CONS h t0]) s /\
               ALL ((=) []) p /\ FLAT (CONS t0 s) = t`,
   MATCH_MP_TAC list_INDUCT THEN CONJ_TAC THENL
-   [REWRITE_TAC[FLAT; NOT_CONS_NIL] THEN MESON_TAC[APPEND_EQ_NIL; NOT_CONS_NIL];
+   [REWRITE_TAC[FLAT; NOT_CONS_NIL] THEN SMT_TAC[APPEND_EQ_NIL; NOT_CONS_NIL];
     ALL_TAC] THEN
   X_GEN_TAC `a:A list` THEN X_GEN_TAC `ll:(A list)list` THEN DISCH_TAC THEN
   X_GEN_TAC `h:A` THEN X_GEN_TAC `t:A list` THEN REWRITE_TAC[FLAT] THEN
@@ -220,7 +220,7 @@ let rfirstSet_nonempty_fringe = prove
   REPEAT STRIP_TAC THEN MATCH_MP_TAC firstSet_nonempty_fringe THEN
   EXISTS_TAC `MAP FST (rest:((A,B)symbol#locs)list)` THEN
   ASM_REWRITE_TAC[ptree_fringe_real_fringe; MAP] THEN
-  ASM_MESON_TAC[valid_lptree_def]);;
+  ASM_SMT_TAC[valid_lptree_def]);;
 
 let peg_respects_firstSets = prove
  (`!N i0 t l.
@@ -234,7 +234,7 @@ let peg_respects_firstSets = prove
     MP_TAC) THEN
   STRUCT_CASES_TAC(ISPEC `r:((token#locs)list,(mlptree)list,(char)list)pegresult`
                    pegresult_nchotomy) THENL
-   [ALL_TAC; MESON_TAC[]] THEN
+   [ALL_TAC; SMT_TAC[]] THEN
   DISCH_TAC THEN
   FIRST_ASSUM(MP_TAC o MATCH_MP (MATCH_MP not_peg0_LENGTH_decreases
     (ASSUME `~peg0 cmlPEG (peg_nt N I)`))) THEN
@@ -253,12 +253,12 @@ let peg_respects_firstSets = prove
       check (fun th -> is_eq(concl th) && is_cons(lhs(concl th)))) THEN
     REWRITE_TAC[LENGTH; LENGTH_MAP] THEN ARITH_TAC;
     DISCH_THEN(K ALL_TAC) THEN
-    SUBGOAL_THEN `t IN firstSet cmlG [grammar_NT N]` (fun th -> ASM_MESON_TAC[th]) THEN
+    SUBGOAL_THEN `t IN firstSet cmlG [grammar_NT N]` (fun th -> ASM_SMT_TAC[th]) THEN
     FIRST_X_ASSUM(SUBST1_TAC o SYM o check (fun th ->
       try lhand(concl th) = `ptree_head (pt:mlptree)` with Failure _ -> false)) THEN
     MATCH_MP_TAC rfirstSet_nonempty_fringe THEN
     MAP_EVERY EXISTS_TAC [`l:locs`; `rest:((token,MMLnonT)symbol#locs)list`] THEN
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 let fFail_def = new_specification ["fFAIL1"; "fFAIL2"]
  (prove
@@ -278,7 +278,7 @@ let peg_respects_firstSets_rwt = prove
      !sr'. peg_eval cmlPEG (CONS (t,l) i0, peg_nt N I) sr' <=>
            sr' = Failure (fFAIL1 N i0 t l) (fFAIL2 N i0 t l)`,
   REPEAT GEN_TAC THEN DISCH_THEN(MP_TAC o MATCH_MP fFail_def) THEN
-  MESON_TAC[peg_deterministic]);;
+  SMT_TAC[peg_deterministic]);;
 
 let peg_eval_NIL_NT = prove
  (`!N i r eo.
@@ -303,7 +303,7 @@ let not_nullable_input_CONS = prove
      ?ht l t. i0 = CONS (ht,l) t /\ LENGTH i <= LENGTH t`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN
   STRUCT_CASES_TAC(ISPEC `i0:(token#locs)list` list_CASES) THENL
-   [ASM_MESON_TAC[peg_eval_NIL_NT]; ALL_TAC] THEN
+   [ASM_SMT_TAC[peg_eval_NIL_NT]; ALL_TAC] THEN
   DISCH_THEN(STRIP_ASSUME_TAC o MATCH_MP peg_sound) THEN
   MP_TAC(ISPEC `h:token#locs` PAIR_SURJECTIVE) THEN
   DISCH_THEN(X_CHOOSE_THEN `tk:token` (X_CHOOSE_THEN `lc:locs` SUBST_ALL_TAC)) THEN
@@ -329,7 +329,7 @@ let not_nullable_seql_input_CONS = prove
   FIRST_X_ASSUM(MP_TAC o MATCH_MP (MATCH_MP not_nullable_input_CONS
     (ASSUME `~nullable cmlG [grammar_NT N]`))) THEN
   FIRST_X_ASSUM(MP_TAC o MATCH_MP length_no_greater) THEN
-  MESON_TAC[LE_TRANS]);;
+  SMT_TAC[LE_TRANS]);;
 
 let sym2peg_def = cake_def
   `(sym2peg (grammar_TOK tk) = tokeq tk:(token,MMLnonT,(mlptree)list,E)pegsym) /\
@@ -349,7 +349,7 @@ let not_peg0_peg_eval_NIL_NONE = prove
     FIRST_ASSUM(MP_TAC o MATCH_MP (MATCH_MP not_peg0_LENGTH_decreases
       (ASSUME `~peg0 (G:(A,B,C,E)peg) sym`))) THEN
     REWRITE_TAC[LENGTH] THEN ARITH_TAC;
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 (* HOL4: [local] *)
 let list_case_lemma = prove
@@ -539,7 +539,7 @@ let PARSE3AUX_MAP_TKI_SING = prove
   REWRITE_TAC[FORALL_PAIR_THM] THEN
   MP_TAC(ISPEC `h:token#locs` PAIR_SURJECTIVE) THEN
   DISCH_THEN(X_CHOOSE_THEN `a:token` (X_CHOOSE_THEN `b:locs` SUBST1_TAC)) THEN
-  REWRITE_TAC[PAIR_MAP_THM; I_THM; PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[PAIR_MAP_THM; I_THM; PAIR_EQ] THEN SMT_TAC[]);;
 
 let PARSE3AUX_left_insert1_mkNd1 = prove
  (`!(x:(A,B,locs)parsetree) n a.
@@ -601,7 +601,7 @@ let eapp_reassociated = prove
        mkNd (INL nEapp) [pt; bpt] = left_insert1 bpt' pt'`,
   MATCH_MP_TAC ptree_ind THEN CONJ_TAC THENL
    [REWRITE_TAC[FORALL_PAIR_THM; ptree_head_def; real_fringe_def] THEN
-    MESON_TAC[PARSE3AUX_MAP_TKI_SING; symbol_distinct];
+    SMT_TAC[PARSE3AUX_MAP_TKI_SING; symbol_distinct];
     ALL_TAC] THEN
   X_GEN_TAC `subs:(mlptree)list` THEN DISCH_THEN(LABEL_TAC "ih") THEN
   REWRITE_TAC[FORALL_PAIR_THM; ptree_head_def; real_fringe_def; valid_lptree_thm;
@@ -646,7 +646,7 @@ let eapp_reassociated = prove
       ptree_loc_mkNd; ptree_list_loc_SING; MAP; FLAT; APPEND_NIL; MAP_APPEND;
       MEM; PARSE1AUX_cmlG_FDOM_INL; DISJ_IMP_THM; FORALL_AND_THM;
       FORALL_UNWIND_THM2] THEN
-    PARSE3AUX_GRULE_MEM_TAC THEN ASM_MESON_TAC[]]);;
+    PARSE3AUX_GRULE_MEM_TAC THEN ASM_SMT_TAC[]]);;
 
 (* split the pair variables v of Nd v subs in the goal and assumptions *)
 
@@ -744,7 +744,7 @@ let dtype_reassociated = prove
        mkNd (INL nDType) [pt; bpt] = left_insert2 bpt' pt'`,
   MATCH_MP_TAC ptree_ind THEN CONJ_TAC THENL
    [REWRITE_TAC[FORALL_PAIR_THM; ptree_head_def; real_fringe_def] THEN
-    MESON_TAC[PARSE3AUX_MAP_TKI_SING; symbol_distinct];
+    SMT_TAC[PARSE3AUX_MAP_TKI_SING; symbol_distinct];
     ALL_TAC] THEN
   X_GEN_TAC `subs:(mlptree)list` THEN DISCH_THEN(LABEL_TAC "ih") THEN
   REWRITE_TAC[FORALL_PAIR_THM; ptree_head_def; real_fringe_def; valid_lptree_thm;
@@ -791,7 +791,7 @@ let dtype_reassociated = prove
       ptree_loc_mkNd; ptree_list_loc_SING; MAP; FLAT; APPEND_NIL; MAP_APPEND;
       MEM; PARSE1AUX_cmlG_FDOM_INL; DISJ_IMP_THM; FORALL_AND_THM;
       FORALL_UNWIND_THM2] THEN
-    REPEAT CONJ_TAC THEN TRY PARSE3AUX_GRULE_MEM_TAC THEN ASM_MESON_TAC[]]);;
+    REPEAT CONJ_TAC THEN TRY PARSE3AUX_GRULE_MEM_TAC THEN ASM_SMT_TAC[]]);;
 
 let left_insert_mkNd = prove
  (`(!n (sep:(A,B,locs)parsetree) c c0.
@@ -842,7 +842,7 @@ let PARSE3AUX_MAP_TKI_SING_G = prove
   REWRITE_TAC[FORALL_PAIR_THM] THEN
   MP_TAC(ISPEC `h:A#locs` PAIR_SURJECTIVE) THEN
   DISCH_THEN(X_CHOOSE_THEN `a:A` (X_CHOOSE_THEN `b:locs` SUBST1_TAC)) THEN
-  REWRITE_TAC[PAIR_MAP_THM; I_THM; PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[PAIR_MAP_THM; I_THM; PAIR_EQ] THEN SMT_TAC[]);;
 
 let lassoc_reassociated = prove
  (`!(G:(A,B)grammar) P SEP C ppt spt cpt pf sf cf.
@@ -871,7 +871,7 @@ let lassoc_reassociated = prove
   SPEC_TAC(`ppt:(A,B,locs)parsetree`,`ppt:(A,B,locs)parsetree`) THEN
   MATCH_MP_TAC ptree_ind THEN CONJ_TAC THENL
    [REWRITE_TAC[FORALL_PAIR_THM; ptree_head_def; real_fringe_def] THEN
-    MESON_TAC[PARSE3AUX_MAP_TKI_SING_G; symbol_distinct];
+    SMT_TAC[PARSE3AUX_MAP_TKI_SING_G; symbol_distinct];
     ALL_TAC] THEN
   X_GEN_TAC `subs:((A,B,locs)parsetree)list` THEN DISCH_THEN(LABEL_TAC "ih") THEN
   REWRITE_TAC[FORALL_PAIR_THM; ptree_head_def; real_fringe_def; valid_lptree_thm;
@@ -936,12 +936,12 @@ let left_insert_mk_linfix = prove
 (* HOL4: [local] *)
 let elim_disjineq = prove
  (`!p (x:A) y. p \/ ~(x = y) <=> (x = y ==> p)`,
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4: [local] *)
 let elim_det = prove
  (`!(P:A->bool) y. (!x. P x <=> (x = y)) ==> P y`,
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let peg_seql_NONE_det = prove
  (`!(G:(A,B,(C)list,E)peg) syms i0 f fl fe.
@@ -949,7 +949,7 @@ let peg_seql_NONE_det = prove
      !f' r. peg_eval G (i0, seql syms f') r <=> r = Failure fl fe`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN REPEAT GEN_TAC THEN
   SUBGOAL_THEN `peg_eval (G:(A,B,(C)list,E)peg) (i0, seql syms f') (Failure fl fe)`
-    (fun th -> MESON_TAC[th; peg_deterministic]) THEN
+    (fun th -> SMT_TAC[th; peg_deterministic]) THEN
   POP_ASSUM MP_TAC THEN
   REWRITE_TAC[seql_def; PARSE3AUX_peg_eval_pegf; pegresult_distinct;
               pegresult_inject] THEN
@@ -1011,7 +1011,7 @@ let peg_eval_seqempty = prove
   REWRITE_TAC[peg_eval_empty; pegresult_distinct; pegresult_inject] THEN
   REWRITE_TAC[RIGHT_EXISTS_AND_THM; LEFT_EXISTS_AND_THM; UNWIND_THM1;
               UNWIND_THM2; GSYM CONJ_ASSOC] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let peg_eval_NT = prove
  (`!(G:(A,B,C,E)peg) i0 N f r.
@@ -1019,7 +1019,7 @@ let peg_eval_NT = prove
      ?r0. r = resultmap f r0 /\ N IN FDOM (peg_rules G) /\
           peg_eval G (i0, FAPPLY (peg_rules G) N) r0`,
   REPEAT GEN_TAC THEN GEN_REWRITE_TAC LAND_CONV [peg_eval_cases] THEN
-  REWRITE_TAC[PAIR_EQ; pegsym_distinct; pegsym_inject] THEN MESON_TAC[]);;
+  REWRITE_TAC[PAIR_EQ; pegsym_distinct; pegsym_inject] THEN SMT_TAC[]);;
 
 let nestoppers_def = new_definition
   `nestoppers =
@@ -2047,7 +2047,7 @@ let PARSE3AUX_EVAL_EQ_LEMMA = prove
  (`!(G:(A,B,C,E)peg) x s r1 r2.
      (?eo. peg_eval G x (peg_Success s r1 eo)) /\ r1 = r2 ==>
      ?eo. peg_eval G x (peg_Success s r2 eo)`,
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let PARSE3AUX_EVAL_EQ_TAC : tactic = fun (asl,w as g) ->
   let v,ev = dest_exists w in
@@ -2176,7 +2176,7 @@ let PARSE3AUX_S_not = prove
               pegresult_inject] THEN
   REWRITE_TAC[RIGHT_EXISTS_AND_THM; LEFT_EXISTS_AND_THM; UNWIND_THM1;
               UNWIND_THM2; GSYM CONJ_ASSOC] THEN
-  REWRITE_TAC[EXISTS_result; isFailure_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[EXISTS_result; isFailure_def] THEN SMT_TAC[]);;
 
 let PARSE3AUX_F_not = prove
  (`!(G:(A,B,C,E)peg) i0 e c fl fe.
@@ -2188,7 +2188,7 @@ let PARSE3AUX_F_not = prove
               pegresult_inject] THEN
   REWRITE_TAC[RIGHT_EXISTS_AND_THM; LEFT_EXISTS_AND_THM; UNWIND_THM1;
               UNWIND_THM2; GSYM CONJ_ASSOC] THEN
-  REWRITE_TAC[EXISTS_result; isSuccess_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[EXISTS_result; isSuccess_def] THEN SMT_TAC[]);;
 
 let PARSE3AUX_F_choice = prove
  (`!(G:(A,B,C,E)peg) i0 s1 s2 f fl fe.
@@ -2206,7 +2206,7 @@ let PARSE3AUX_S_rpt = prove
  (`!(G:(A,B,C,E)peg) i0 s f i r eo.
      peg_eval G (i0, peg_rpt s f) (peg_Success i r eo) <=>
      ?l err. peg_eval_list G (i0,s) (i,l,err) /\ r = f l /\ eo = SOME err`,
-  REWRITE_TAC[peg_eval_rpt; pegresult_inject] THEN MESON_TAC[]);;
+  REWRITE_TAC[peg_eval_rpt; pegresult_inject] THEN SMT_TAC[]);;
 
 let PARSE3AUX_F_rpt = prove
  (`!(G:(A,B,C,E)peg) i0 s f fl fe.
@@ -2332,7 +2332,7 @@ let eapp_complete = prove
       (~(sfx = []) ==> FST (HD sfx) IN stoppers nEapp) ==>
       ?eo. peg_eval cmlPEG (APPEND pfx sfx, peg_nt (INL nEapp) I)
                     (peg_Success sfx [apt] eo)`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC num_WF THEN X_GEN_TAC `n:num` THEN DISCH_THEN(LABEL_TAC "ihn") THEN
   MAP_EVERY X_GEN_TAC [`pfx:(token#locs)list`; `apt:mlptree`; `sfx:(token#locs)list`] THEN
   STRIP_TAC THEN
@@ -2486,7 +2486,7 @@ let peg_eval_NT_NONE = prove
      peg_eval cmlPEG (i0, FAPPLY (peg_rules cmlPEG) (INL n)) (Failure fl fe)`,
   REWRITE_TAC[peg_eval_NT] THEN
   ONCE_REWRITE_TAC[EQ_SYM_EQ] THEN REWRITE_TAC[resultmap_EQ_Failure] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let PARSE3AUX_LIST_LEN_LE = prove
  (`!(G:(A,B,C,E)peg) s0 e s rl err.
@@ -2689,7 +2689,7 @@ let PARSE3AUX_LEX_IND = prove
   GEN_TAC THEN DISCH_THEN(LABEL_TAC "main") THEN
   SUBGOAL_THEN `!n k N (i0:(token#locs)list).
                   LENGTH i0 = n /\ NT_rank (INL N) = k ==> P N i0`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC num_WF THEN X_GEN_TAC `n:num` THEN DISCH_THEN(LABEL_TAC "ihn") THEN
   MATCH_MP_TAC num_WF THEN X_GEN_TAC `k:num` THEN DISCH_THEN(LABEL_TAC "ihk") THEN
   MAP_EVERY X_GEN_TAC [`N:MMLnonT`; `i0:(token#locs)list`] THEN
@@ -3159,7 +3159,7 @@ let papp_complete = prove
         peg_eval_list cmlPEG (i, peg_nt (INL nPbase) I) (sfx, bpts, e) /\
         accpt = FOLDL (\pcpt bpt. bindNT0 nPConApp [pcpt; bpt])
                       (mkNd (INL nPConApp) [cpt]) (FLAT bpts)`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC num_WF THEN X_GEN_TAC `n:num` THEN DISCH_THEN(LABEL_TAC "ihn") THEN
   MAP_EVERY X_GEN_TAC [`pfx:(token#locs)list`; `accpt:mlptree`; `sfx:(token#locs)list`] THEN
   STRIP_TAC THEN
@@ -3349,7 +3349,7 @@ let PARSE3AUX_Tbase_TyOp = prove
 let PARSE3AUX_leftmost_fringe = prove
  (`!pt:mlptree. ?rest. real_fringe pt = APPEND (real_fringe (leftmost pt)) rest`,
   MATCH_MP_TAC ptree_ind THEN CONJ_TAC THENL
-   [REWRITE_TAC[leftmost_def] THEN MESON_TAC[APPEND_NIL];
+   [REWRITE_TAC[leftmost_def] THEN SMT_TAC[APPEND_NIL];
     X_GEN_TAC `subs:(mlptree)list` THEN DISCH_TAC THEN
     REWRITE_TAC[FORALL_PAIR_THM; leftmost_def; real_fringe_def] THEN
     MAP_EVERY X_GEN_TAC [`n:MMLnonT+num`; `l:locs`] THEN
@@ -3357,12 +3357,12 @@ let PARSE3AUX_leftmost_fringe = prove
     DISCH_THEN(DISJ_CASES_THEN2 SUBST_ALL_TAC
       (X_CHOOSE_THEN `a:mlptree` (X_CHOOSE_THEN `as:(mlptree)list` SUBST_ALL_TAC))) THEN
     CAKE_REWRITE_TAC[NOT_CONS_NIL; HD; real_fringe_def; MAP; FLAT] THENL
-     [MESON_TAC[APPEND_NIL]; ALL_TAC] THEN
-    COND_CASES_TAC THENL [MESON_TAC[]; ALL_TAC] THEN
+     [SMT_TAC[APPEND_NIL]; ALL_TAC] THEN
+    COND_CASES_TAC THENL [SMT_TAC[]; ALL_TAC] THEN
     FIRST_X_ASSUM(MP_TAC o SPEC `a:mlptree` o REWRITE_RULE[MEM]) THEN
     REWRITE_TAC[] THEN
     DISCH_THEN(X_CHOOSE_THEN `r:((token,MMLnonT)symbol#locs)list` SUBST1_TAC) THEN
-    MESON_TAC[APPEND_ASSOC]]);;
+    SMT_TAC[APPEND_ASSOC]]);;
 
 let dtype_complete = prove
  (`!master.
@@ -3394,7 +3394,7 @@ let dtype_complete = prove
       (~(sfx = []) ==> FST (HD sfx) IN stoppers nDType) ==>
       ?eo. peg_eval cmlPEG (APPEND pfx sfx, peg_nt (INL nDType) I)
                     (peg_Success sfx [apt] eo)`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC num_WF THEN X_GEN_TAC `n:num` THEN DISCH_THEN(LABEL_TAC "ihn") THEN
   MAP_EVERY X_GEN_TAC [`pfx:(token#locs)list`; `apt:mlptree`; `sfx:(token#locs)list`] THEN
   STRIP_TAC THEN
@@ -3594,7 +3594,7 @@ let PARSE3AUX_SEP_fail = prove
       (X_CHOOSE_THEN `h:token#locs` (X_CHOOSE_THEN `t:(token#locs)list`
         SUBST_ALL_TAC))) THEN
     REWRITE_TAC[tokeq_def] THENL
-     [MESON_TAC[peg_eval_tok_failureEOF]; ALL_TAC] THEN
+     [SMT_TAC[peg_eval_tok_failureEOF]; ALL_TAC] THEN
     MP_TAC(ISPEC `h:token#locs` PAIR_SURJECTIVE) THEN
     DISCH_THEN(X_CHOOSE_THEN `tk:token` (X_CHOOSE_THEN `l:locs` SUBST_ALL_TAC)) THEN
     RULE_ASSUM_TAC(REWRITE_RULE[NOT_CONS_NIL; HD; FST]) THEN
@@ -3610,7 +3610,7 @@ let PARSE3AUX_SEP_fail = prove
     DISCH_THEN(X_CHOOSE_THEN `nn:MMLnonT` (CONJUNCTS_THEN2 SUBST_ALL_TAC
       STRIP_ASSUME_TAC)) THEN
     MATCH_MP_TAC PARSE3AUX_nt_fail THEN ASM_REWRITE_TAC[] THEN
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 (* the results of sym2peg C are single trees *)
 let PARSE3AUX_sym2peg_single = prove
@@ -3622,10 +3622,10 @@ let PARSE3AUX_sym2peg_single = prove
   DISCH_THEN(DISJ_CASES_THEN2 (X_CHOOSE_THEN `a:token` SUBST_ALL_TAC)
                               (X_CHOOSE_THEN `a:MMLnonT+num` SUBST_ALL_TAC)) THEN
   REWRITE_TAC[symbol_distinct; symbol_inject; sym2peg_def] THEN REPEAT GEN_TAC THENL
-   [REWRITE_TAC[tokeq_def; peg_eval_tok_SOME; mktokLf_def] THEN MESON_TAC[];
+   [REWRITE_TAC[tokeq_def; peg_eval_tok_SOME; mktokLf_def] THEN SMT_TAC[];
     DISCH_THEN(CONJUNCTS_THEN2 (MP_TAC o SPEC `a:MMLnonT+num`) ASSUME_TAC) THEN
     REWRITE_TAC[] THEN DISCH_THEN(X_CHOOSE_THEN `nn:MMLnonT` SUBST_ALL_TAC) THEN
-    FIRST_X_ASSUM(MP_TAC o MATCH_MP peg_sound) THEN MESON_TAC[]]);;
+    FIRST_X_ASSUM(MP_TAC o MATCH_MP peg_sound) THEN SMT_TAC[]]);;
 
 let peg_linfix_complete = prove
  (`!master SEP C P.
@@ -3674,7 +3674,7 @@ let peg_linfix_complete = prove
       real_fringe pt = MAP (grammar_TOK ## I) pfx ==>
       ?eo. peg_eval cmlPEG (APPEND pfx sfx, peg_linfix (INL P) (sym2peg C) (sym2peg SEP))
                     (peg_Success sfx [pt] eo)`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC num_WF THEN X_GEN_TAC `n:num` THEN DISCH_THEN(LABEL_TAC "ihn") THEN
   MAP_EVERY X_GEN_TAC [`pfx:(token#locs)list`; `pt:mlptree`; `sfx:(token#locs)list`] THEN
   STRIP_TAC THEN
@@ -3834,7 +3834,7 @@ let peg_linfix_complete = prove
      [X_GEN_TAC `n:MMLnonT` THEN STRIP_TAC THEN
       USE_THEN "c4" (MP_TAC o C MP (ASSUME `ptree_head (h0:mlptree) = grammar_NT (INL n)`) o
                      SPEC `n:MMLnonT`) THEN
-      DISCH_THEN(MATCH_MP_TAC o CONJUNCT2) THEN ASM_MESON_TAC[];
+      DISCH_THEN(MATCH_MP_TAC o CONJUNCT2) THEN ASM_SMT_TAC[];
       ALL_TAC] THEN
     ASM_CASES_TAC `p:(token#locs)list = []` THENL
      [FIRST_X_ASSUM SUBST_ALL_TAC THEN
@@ -3863,7 +3863,7 @@ let peg_linfix_complete = prove
 let pmap_EQ = prove
  (`!(x:C) (y:D) (f:A->C) (g:B->D) p.
      (x,y) = (f ## g) p <=> ?x0 y0. p = (x0,y0) /\ x = f x0 /\ y = g y0`,
-  REWRITE_TAC[FORALL_PAIR_THM; PAIR_MAP_THM; PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[FORALL_PAIR_THM; PAIR_MAP_THM; PAIR_EQ] THEN SMT_TAC[]);;
 
 let _ = cake_add_simps [pmap_EQ];;
 
@@ -3882,29 +3882,29 @@ let ptPapply0_FOLDL = prove
 
 let FST_EQ = prove
  (`!(p:A#B) x. FST p = x <=> ?y. p = (x,y)`,
-  REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ] THEN SMT_TAC[]);;
 
 let _ = cake_add_simps [FST_EQ];;
 
 let FST_NEQ = prove
  (`!(p:A#B) x. ~(FST p = x) <=> ?x0 y. p = (x0,y) /\ ~(x0 = x)`,
-  REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ] THEN SMT_TAC[]);;
 
 let _ = cake_add_simps [FST_NEQ];;
 
 let ALL_FST_NEQ = prove
  (`!(p:A#B) x. (!y. ~(p = (x,y))) <=> ?x0 y. p = (x0,y) /\ ~(x0 = x)`,
-  REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ] THEN SMT_TAC[]);;
 
 let _ = cake_add_simps [ALL_FST_NEQ];;
 
 let FST_IN = prove
  (`!(p:A#B) s. FST p IN s <=> ?tk l. p = (tk,l) /\ tk IN s`,
-  REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ] THEN SMT_TAC[]);;
 
 let FST_NOTIN = prove
  (`!(p:A#B) s. ~(FST p IN s) <=> ?tk l. p = (tk,l) /\ ~(tk IN s)`,
-  REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ] THEN SMT_TAC[]);;
 
 (* a token leaf is parsed by tokeq *)
 let PARSE3AUX_tok_leaf = prove
@@ -3932,7 +3932,7 @@ let PARSE3AUX_LINFIX_SIDE_TAC : tactic = fun (asl,w as g) ->
   let body = snd(strip_forall w) in
   if is_eq w && is_c (lhs w) = "FAPPLY" then
     (REWRITE_TAC[cmlG_applied; EXTENSION; IN_INSERT; NOT_IN_EMPTY] THEN
-     MESON_TAC[]) g
+     SMT_TAC[]) g
   else if is_neg w then
     (REWRITE_TAC(peg0_tokeq :: nullable_CONS_TOK ::
                  CONJUNCT1(CONJUNCT2(CONJUNCT2(ISPEC PARSE3AUX_CMLPEG_TM LPARSEAUX_peg0_clauses))) ::
@@ -3947,7 +3947,7 @@ let PARSE3AUX_LINFIX_SIDE_TAC : tactic = fun (asl,w as g) ->
   else if is_imp body && is_conj (rand body) then
     (GEN_TAC THEN DISCH_THEN(SUBST_ALL_TAC o SYM) THEN CONJ_TAC THEN
      PARSE3AUX_TOKIMP_TAC) g
-  else if is_imp body && is_exists (rand body) then MESON_TAC[] g
+  else if is_imp body && is_exists (rand body) then SMT_TAC[] g
   else if is_imp body && is_c (lhand body) = "IN" then PARSE3AUX_TOKIMP_TAC g
   else failwith "PARSE3AUX_LINFIX_SIDE_TAC";;
 
@@ -4394,7 +4394,7 @@ let PARSE3AUX_complete_nPapp = prove
     ALL_TAC] THEN
   DISCH_THEN(MP_TAC o SPECL [`m1:(token#locs)list`; `h0:mlptree`; `[]:(token#locs)list`]) THEN
   ASM_REWRITE_TAC[NOT_CONS_NIL; IS_PREFIX_APPEND; APPEND_NIL] THEN
-  ANTS_TAC THENL [MESON_TAC[]; ALL_TAC] THEN
+  ANTS_TAC THENL [SMT_TAC[]; ALL_TAC] THEN
   DISCH_THEN(X_CHOOSE_THEN `cpt:mlptree` (X_CHOOSE_THEN `i1:(token#locs)list`
     (X_CHOOSE_THEN `bpts:((mlptree)list)list` (X_CHOOSE_THEN `eoc:(locs#(char)list)option`
       (X_CHOOSE_THEN `e2:locs#(char)list` STRIP_ASSUME_TAC))))) THEN
@@ -4538,7 +4538,7 @@ let completeness = prove
       (~(sfx = []) ==> FST (HD sfx) IN stoppers N) /\
       real_fringe pt = MAP (grammar_TOK ## I) pfx ==>
       ?eo. peg_eval cmlPEG (APPEND pfx sfx, peg_nt (INL N) I) (peg_Success sfx [pt] eo)`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC PARSE3AUX_LEX_IND THEN
   MAP_EVERY X_GEN_TAC [`N:MMLnonT`; `pfx:(token#locs)list`] THEN
   DISCH_THEN(LABEL_TAC "lih") THEN
@@ -4583,7 +4583,7 @@ let PARSE3AUX_tok_fringe = prove
  (`!l:((token,MMLnonT)symbol#locs)list.
      (!s. MEM s (MAP FST l) ==> ?t. s = grammar_TOK t) ==> ?pfx. l = MAP (grammar_TOK ## I) pfx`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[MAP; MEM] THENL
-   [MESON_TAC[MAP]; ALL_TAC] THEN
+   [SMT_TAC[MAP]; ALL_TAC] THEN
   REWRITE_TAC[DISJ_IMP_THM; FORALL_AND_THM; FORALL_UNWIND_THM2] THEN
   DISCH_THEN(CONJUNCTS_THEN2 (X_CHOOSE_TAC `t0:token`) ASSUME_TAC) THEN
   FIRST_X_ASSUM(MP_TAC o check (is_imp o concl)) THEN ASM_REWRITE_TAC[] THEN
@@ -4592,7 +4592,7 @@ let PARSE3AUX_tok_fringe = prove
   ASM_REWRITE_TAC[MAP; CONS_11; PAIR_MAP_THM; I_THM] THEN
   POP_ASSUM_LIST(MP_TAC o end_itlist CONJ) THEN
   MP_TAC(ISPEC `h:(token,MMLnonT)symbol#locs` PAIR_SURJECTIVE) THEN
-  STRIP_TAC THEN ASM_REWRITE_TAC[FST; SND; PAIR_EQ] THEN MESON_TAC[]);;
+  STRIP_TAC THEN ASM_REWRITE_TAC[FST; SND; PAIR_EQ] THEN SMT_TAC[]);;
 
 let cmlG_unambiguous = prove
  (`!pt1 pt2 N.
@@ -4616,4 +4616,4 @@ let cmlG_unambiguous = prove
   MP_TAC(PARSE3AUX_DET_RULE
     (ASSUME `peg_eval cmlPEG (APPEND pfx [],peg_nt (INL N) I) (peg_Success [] [pt1] eo1)`)
     (ASSUME `peg_eval cmlPEG (APPEND pfx [],peg_nt (INL N) I) (peg_Success [] [pt2] eo2)`)) THEN
-  REWRITE_TAC[pegresult_inject; CONS_11] THEN MESON_TAC[]);;
+  REWRITE_TAC[pegresult_inject; CONS_11] THEN SMT_TAC[]);;

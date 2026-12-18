@@ -121,7 +121,7 @@ let evaluate_simp = prove
     REPEAT (TOP_CASE_TAC THEN ASM_REWRITE_TAC[]) THEN
     GEN_REWRITE_TAC RAND_CONV [GSYM data_simpProof_evaluate_Seq_Skip] THEN
     REMOVE_THEN "ih" (MATCH_MP_TAC o REWRITE_RULE[RIGHT_IMP_FORALL_THM]) THEN
-    ASM_REWRITE_TAC[option_INJ; PAIR_EQ] THEN ASM_MESON_TAC[]]);;
+    ASM_REWRITE_TAC[option_INJ; PAIR_EQ] THEN ASM_SMT_TAC[]]);;
 
 let simp_correct = prove
  (`!c (s:(C,FFI)data_state). data_evaluate (data_simp_simp c data_Skip,s) = data_evaluate (c,s)`,

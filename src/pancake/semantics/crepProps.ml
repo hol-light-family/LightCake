@@ -111,7 +111,7 @@ let mem_loads_flat_rel = prove
       (IMP_RES_TAC mem_load_some_shape_eq THEN
        MP_TAC(ISPEC `v1:(A)pan_v` length_flatten_eq_size_of_shape) THEN
        ASM_SIMP_TAC[size_of_sh_with_ctxt_eq]) THEN
-    COND_CASES_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    COND_CASES_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     MP_TAC(ISPECL [`addr:A word`; `bytes_in_word:A word`; `LENGTH (flatten (v1:(A)pan_v))`;
                    `n - LENGTH (flatten (v1:(A)pan_v))`] PCREPAUX_word_offset_add) THEN
     ASM_SIMP_TAC[ARITH_RULE `~(n < l) ==> l + (n - l) = n`] THEN DISCH_THEN SUBST1_TAC THEN
@@ -147,27 +147,27 @@ let PCREPAUX_update_locals_not_vars_eval_eq' = prove
    `!(s:(A,FFI)crep_state) e n w. ~MEM n (var_cexp e) ==>
       crep_eval (crep_state_locals_fupd (combin_K (crep_state_locals s |+ (n,w))) s) e =
       crep_eval s e`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC crep_eval_ind THEN
   REWRITE_TAC[var_cexp_def; MEM_APPEND; DE_MORGAN_THM; MEM_FLAT; MEM_MAP; MEM] THEN
   REPEAT STRIP_TAC THEN ONCE_REWRITE_TAC[crep_eval_def] THEN
   SIMP[crep_mem_load_def; FLOOKUP_UPDATE] THEN
   AP_THM_TAC THEN AP_THM_TAC THEN AP_TERM_TAC THEN MATCH_MP_TAC OPT_MMAP_CONG THEN
-  REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 let crep_update_locals_not_vars_eval_eq = prove
  (`!(s:(A,FFI)crep_state) e v n w.
      ~MEM n (var_cexp e) /\ crep_eval s e = SOME v ==>
      crep_eval (crep_state_locals_fupd (combin_K (crep_state_locals s |+ (n,w))) s) e =
      SOME v`,
-  MESON_TAC[PCREPAUX_update_locals_not_vars_eval_eq']);;
+  SMT_TAC[PCREPAUX_update_locals_not_vars_eval_eq']);;
 
 let update_locals_not_vars_eval_eq' = prove
  (`!(s:(A,FFI)crep_state) e (v:B) n w.
      ~MEM n (var_cexp e) ==>
      crep_eval (crep_state_locals_fupd (combin_K (crep_state_locals s |+ (n,w))) s) e =
      crep_eval s e`,
-  MESON_TAC[PCREPAUX_update_locals_not_vars_eval_eq']);;
+  SMT_TAC[PCREPAUX_update_locals_not_vars_eval_eq']);;
 
 let update_locals_not_vars_eval_eq'' = prove
  (`!(s:(A,FFI)crep_state) e (v:B) n w locals.
@@ -183,7 +183,7 @@ let update_locals_not_vars_eval_eq'' = prove
 let var_exp_load_shape = prove
  (`!i (a:A word) e n. MEM n (load_shape a i e) ==> var_cexp n = var_cexp e`,
   INDUCT_TAC THEN RW[load_shape_def] THEN FS[var_cexp_def; FLAT; APPEND_NIL] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let map_var_cexp_eq_var = prove
  (`!vs. FLAT (MAP var_cexp (MAP (crep_Var:num->(A)crep_exp) vs)) = vs`,
@@ -195,7 +195,7 @@ let res_var_commutes = prove
    crep_res_var (crep_res_var lc (n,FLOOKUP lc' n)) (h,FLOOKUP lc' h)`,
   RW[] THEN QCASES_ON "FLOOKUP (lc':(K,V)fmap) h" THEN
   QCASES_ON "FLOOKUP (lc':(K,V)fmap) n" THEN FS[crep_res_var_def] THEN
-  FS[DOMSUB_COMMUTES; DOMSUB_FUPDATE_NEQ] THEN ASM_MESON_TAC[FUPDATE_COMMUTES]);;
+  FS[DOMSUB_COMMUTES; DOMSUB_FUPDATE_NEQ] THEN ASM_SMT_TAC[FUPDATE_COMMUTES]);;
 
 let flookup_res_var_diff_eq = prove
  (`~(n = m) ==> FLOOKUP (crep_res_var (l:(K,V)fmap) (m,v)) n = FLOOKUP l n`,
@@ -297,7 +297,7 @@ let unassigned_free_vars_evaluate_same = prove
   PCREPAUX_CASE_TAC "crep_Call"
    (RW[crep_evaluate_def] THEN EVERY_CASE_TAC THEN
     GVS[assigned_free_vars_def; FLOOKUP_SIMP; MEM_APPEND; NOT_ss] THEN
-    ASM_MESON_TAC[flookup_fupdate_zip_not_mem; MEM; LENGTH]) THEN
+    ASM_SMT_TAC[flookup_fupdate_zip_not_mem; MEM; LENGTH]) THEN
   PCREPAUX_CASE_TAC "crep_If"
    (RW(crep_evaluate_def :: all_case_eqs()) THEN
     RENAME1 "if ~(w = word 0) then _ else _" THEN
@@ -318,7 +318,7 @@ let crep_unassigned_vars_evaluate_same = prove
      (res = NONE \/ res = SOME (crepSem_Continue k) \/ res = SOME (crepSem_Break k)) /\
      ~MEM n (assigned_free_vars p) ==>
      FLOOKUP (crep_state_locals t) n = FLOOKUP (crep_state_locals s) n`,
-  MESON_TAC[assigned_free_vars_IMP_assigned_vars; unassigned_free_vars_evaluate_same]);;
+  SMT_TAC[assigned_free_vars_IMP_assigned_vars; unassigned_free_vars_evaluate_same]);;
 
 let assigned_vars_nested_decs_append = prove
  (`!ns es (p:(A)crep_prog).
@@ -337,7 +337,7 @@ let assigned_free_vars_nested_decs_append = prove
   QCASES_ON "es" THEN
   FS[nested_decs_def; assigned_free_vars_def; FILTER_FILTER; LENGTH; NOT_SUC] THEN
   REPEAT(AP_TERM_TAC ORELSE AP_THM_TAC) THEN REWRITE_TAC[FUN_EQ_THM; MEM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let nested_seq_assigned_vars_eq = prove
  (`!ns vs. LENGTH ns = LENGTH vs ==>
@@ -428,7 +428,7 @@ let evaluate_seq_stores_mem_state_rel = prove
   NAMED_CASES_ON "vs" ["";"v vs"] THEN FS[LENGTH; NOT_SUC; SUC_INJ] THEN
   FS(mem_stores_def :: all_case_eqs()) THEN
   RENAME1 "pan_mem_store _ _ _ _ = SOME m'" THEN
-  FS[NOT_ss] THEN QBY "~(h = ad)" (ASM_MESON_TAC[]) THEN
+  FS[NOT_ss] THEN QBY "~(h = ad)" (ASM_SMT_TAC[]) THEN
   QBY "FLOOKUP (crep_state_locals s |++ CONS (ad,Word addr) (CONS (h,v) (ZIP t vs'))) h =
        SOME v"
     (REWRITE_TAC[FUPDATE_LIST_THM] THEN ASM_SIMP_TAC[NOT_MEM_FLOOKUP_ZIP; FLOOKUP_UPDATE]) THEN
@@ -491,7 +491,7 @@ let evaluate_seq_store_globals_res = prove
   ANTS_TAC THENL
    [ASM_REWRITE_TAC[] THEN
     SUBGOAL_THEN `val (word_add a (word 1):5 word) <= val a + 1` MP_TAC THENL
-     [REWRITE_TAC[VAL_WORD_ADD; VAL_WORD_1] THEN MESON_TAC[MOD_LE]; ALL_TAC] THEN
+     [REWRITE_TAC[VAL_WORD_ADD; VAL_WORD_1] THEN SMT_TAC[MOD_LE]; ALL_TAC] THEN
     UNDISCH_TAC `val (a:5 word) + LENGTH (vs':((A)word_lab)list) < 32` THEN ARITH_TAC;
     ALL_TAC] THEN
   SIMP[GENLIST_CONS; ZIP; FUPDATE_LIST_THM; WORD_ADD_0]);;
@@ -523,14 +523,14 @@ let eval_exps_not_load_global_eq = prove
   SUBGOAL_THEN
    `!(s:(A,FFI)crep_state) e g. (!ad. ~MEM (LoadGlob ad) (crep_exps e)) ==>
       crep_eval (crep_state_globals_fupd (combin_K g) s) e = crep_eval s e`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC crep_eval_ind THEN
   REWRITE_TAC[crep_exps_def; MEM_APPEND; DE_MORGAN_THM; MEM_FLAT; MEM_MAP; MEM] THEN
   REPEAT STRIP_TAC THEN ONCE_REWRITE_TAC[crep_eval_def] THEN
   SIMP[crep_mem_load_def] THEN
   TRY(AP_THM_TAC THEN AP_THM_TAC THEN AP_TERM_TAC THEN MATCH_MP_TAC OPT_MMAP_CONG THEN
       REWRITE_TAC[]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let load_glob_not_mem_load = prove
  (`!i (a:A word) h ad.
@@ -571,8 +571,8 @@ let evaluate_seq_assign_load_globals = prove
    (fun th -> RULE_ASSUM_TAC(REWRITE_RULE[GENLIST_CONS; MEM; WORD_ADD_0; th]) THEN
               ASSUME_TAC th) THENL
    [REWRITE_TAC[FUN_EQ_THM; o_THM] THEN CONV_TAC WORD_RULE; ALL_TAC] THEN
-  QCASES_ON "FLOOKUP (crep_state_globals t') a" THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
-  QCASES_ON "FLOOKUP (crep_state_locals t') h" THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  QCASES_ON "FLOOKUP (crep_state_globals t') a" THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
+  QCASES_ON "FLOOKUP (crep_state_locals t') h" THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN SIMP[] THEN
   LAST_X_ASSUM(MP_TAC o SPECL
    [`crep_state_locals_fupd (combin_K (crep_state_locals t' |+ (h,a'))) t':(A,FFI)crep_state`;
@@ -580,7 +580,7 @@ let evaluate_seq_assign_load_globals = prove
   ANTS_TAC THENL
    [ASM_REWRITE_TAC[] THEN SIMP[FLOOKUP_UPDATE] THEN
     SUBGOAL_THEN `val (word_add a (word 1):5 word) <= val a + 1` MP_TAC THENL
-     [REWRITE_TAC[VAL_WORD_ADD; VAL_WORD_1] THEN MESON_TAC[MOD_LE]; ALL_TAC] THEN
+     [REWRITE_TAC[VAL_WORD_ADD; VAL_WORD_1] THEN SMT_TAC[MOD_LE]; ALL_TAC] THEN
     UNDISCH_TAC `val (a:5 word) + LENGTH (t:num list) < 32` THEN ARITH_TAC;
     DISCH_THEN SUBST1_TAC THEN
     SIMP[GENLIST_CONS; MAP; ZIP; FUPDATE_LIST_THM; WORD_ADD_0; THE_DEF]]);;
@@ -603,7 +603,7 @@ let flookup_res_var_distinct = prove
      MAP (FLOOKUP (FOLDL crep_res_var fm (ZIP xs zs))) ys = MAP (FLOOKUP fm) ys`,
   REPEAT STRIP_TAC THEN MATCH_MP_TAC MAP_EQ THEN REWRITE_TAC[GSYM ALL_MEM] THEN
   REPEAT STRIP_TAC THEN MATCH_MP_TAC flookup_res_var_distinct_zip_eq THEN
-  FS[distinct_lists_def; GSYM ALL_MEM] THEN ASM_MESON_TAC[]);;
+  FS[distinct_lists_def; GSYM ALL_MEM] THEN ASM_SMT_TAC[]);;
 
 let flookup_res_var_zip_distinct = prove
  (`!ys (xs:K list) (as:V list) (cs:(V option)list) (fm:(K,V)fmap).
@@ -612,7 +612,7 @@ let flookup_res_var_zip_distinct = prove
      MAP (FLOOKUP fm) ys`,
   RW[] THEN DRULE flookup_res_var_distinct THEN
   DISCH_THEN(QSPECL_THEN ["cs"; "fm |++ ZIP xs as"] MP_TAC) THEN
-  FS[] THEN ASM_MESON_TAC[map_flookup_fupdate_zip_not_mem]);;
+  FS[] THEN ASM_SMT_TAC[map_flookup_fupdate_zip_not_mem]);;
 
 let eval_some_var_cexp_local_lookup = prove
  (`!(s:(A,FFI)crep_state) e v n.
@@ -623,7 +623,7 @@ let eval_some_var_cexp_local_lookup = prove
   REPEAT STRIP_TAC THEN RVEQ_TAC THEN
   RULE_ASSUM_TAC(REWRITE_RULE[crep_eval_def]) THEN
   GVS(all_case_eqs()) THEN
-  TRY(IMP_RES_TAC opt_mmap_mem_func) THEN ASM_MESON_TAC[]);;
+  TRY(IMP_RES_TAC opt_mmap_mem_func) THEN ASM_SMT_TAC[]);;
 
 let opt_mmap_eval_some_var_cexp_local_lookup = prove
  (`!(s:(A,FFI)crep_state) es vs n.
@@ -639,7 +639,7 @@ let crep_eval_upd_clock_eq = prove
   MATCH_MP_TAC crep_eval_ind THEN REPEAT STRIP_TAC THEN
   ONCE_REWRITE_TAC[crep_eval_def] THEN SIMP[crep_mem_load_def] THEN
   AP_THM_TAC THEN AP_THM_TAC THEN AP_TERM_TAC THEN MATCH_MP_TAC OPT_MMAP_CONG THEN
-  REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 let crep_opt_mmap_eval_upd_clock_eq = prove
  (`!es (s:(A,FFI)crep_state) ck.
@@ -754,7 +754,7 @@ let PCREPAUX_sh_mem_op_io = prove
   QCASES_ON "op" THEN SIMP[] THEN EVERY_CASE_TAC THEN
   REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN RVEQ_TAC THEN
   SIMP[crep_set_var_def; crep_empty_locals_def; IS_PREFIX_REFL] THEN
-  ASM_MESON_TAC[SEM2AUX_call_FFI_io_events]);;
+  ASM_SMT_TAC[SEM2AUX_call_FFI_io_events]);;
 
 (* HOL4: evaluate_io_events_mono.  One tactic for every case: the evaluation *)
 (* is unfolded once and split, the induction hypotheses are instantiated at *)
@@ -773,7 +773,7 @@ let crep_evaluate_io_events_mono = prove
   SIMP[crep_empty_locals_def; crep_dec_clock_def; crep_set_var_def;
        crep_set_globals_def; IS_PREFIX_REFL] THEN
   IMP_RES_TAC PCREPAUX_sh_mem_op_io THEN IMP_RES_TAC SEM2AUX_call_FFI_io_events THEN
-  ASM_MESON_TAC[IS_PREFIX_TRANS; IS_PREFIX_REFL]);;
+  ASM_SMT_TAC[IS_PREFIX_TRANS; IS_PREFIX_REFL]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Tools for crep_evaluate_add_clock_io_events_mono (as in loopProps):       *)
@@ -850,7 +850,7 @@ let PCREPAUX_sh_mem_op_res = prove
   REPEAT GEN_TAC THEN
   REWRITE_TAC[ONELINE crep_sh_mem_op_def; crep_sh_mem_load_def; crep_sh_mem_store_def] THEN
   QCASES_ON "op" THEN SIMP[] THEN EVERY_CASE_TAC THEN
-  REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN RVEQ_TAC THEN MESON_TAC[]);;
+  REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN RVEQ_TAC THEN SMT_TAC[]);;
 
 (* the run that times out, by induction; one tactic for every case *)
 
@@ -891,7 +891,7 @@ let crep_evaluate_add_clock_io_events_mono = prove
   PAIR_CASES_ON `crep_evaluate (exps:(A)crep_prog,s:(A,FFI)crep_state)` THEN
   REWRITE_TAC[SND] THEN
   ASM_CASES_TAC `p0 = SOME (crep_TimeOut:(A)crep_result)` THENL
-   [FIRST_X_ASSUM SUBST_ALL_TAC THEN ASM_MESON_TAC[PCREPAUX_timeout_io];
+   [FIRST_X_ASSUM SUBST_ALL_TAC THEN ASM_SMT_TAC[PCREPAUX_timeout_io];
     MP_TAC(SPECL [`exps:(A)crep_prog`; `s:(A,FFI)crep_state`;
                   `p0:((A)crep_result)option`; `p1:(A,FFI)crep_state`; `extra:num`]
                  crep_evaluate_add_clock_eq) THEN

@@ -119,7 +119,7 @@ let compute_init_thy_ok = prove
   SUBGOAL_THEN `theory_ok (thyof ctxt)` ASSUME_TAC THENL
    [MATCH_MP_TAC (REWRITE_RULE[IMP_IMP] extends_theory_ok) THEN
     EXISTS_TAC `init_ctxt` THEN REWRITE_TAC[init_theory_ok] THEN
-    ASM_MESON_TAC[holKernelProof_STATE_def; holKernelProof_CONTEXT_def];
+    ASM_SMT_TAC[holKernelProof_STATE_def; holKernelProof_CONTEXT_def];
     ALL_TAC] THEN
   POP_ASSUM MP_TAC THEN
   UNDISCH_TAC `ALL (holKernelProof_THM ctxt) compute_thms` THEN
@@ -142,7 +142,7 @@ let CMPPAUX_add_eqn = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `hol_term_ok (FST (thy:thy)) l /\ l has_type (Num) /\
                 hol_term_ok (FST thy) r /\ r has_type (Num)` STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[term_ok_NUMERAL]; ALL_TAC] THEN
+   [ASM_SMT_TAC[term_ok_NUMERAL]; ALL_TAC] THEN
   MATCH_MP_TAC replaceL1 THEN EXISTS_TAC `num2bit x` THEN CONJ_TAC THENL
    [MATCH_MP_TAC trans_equation_simple THEN EXISTS_TAC `l:hol_term` THEN CONJ_TAC THENL
      [ASM_MESON_TAC[dest_num_num2bit];
@@ -178,7 +178,7 @@ let compute_add_thm = prove
   ASM_CASES_TAC `compute_init ths` THEN ASM_REWRITE_TAC[] THENL
    [ALL_TAC; REWRITE_TAC[holKernel_raise_Failure_def] THEN CMPPAUX_RESULT_TAC] THEN
   SUBGOAL_THEN `compute_thy_ok (thyof ctxt)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[compute_init_thy_ok]; ALL_TAC] THEN
+   [ASM_SMT_TAC[compute_init_thy_ok]; ALL_TAC] THEN
   SUBGOAL_THEN `holKernelProof_TERM ctxt _ADD_TM` ASSUME_TAC THENL
    [FIRST_ASSUM(MP_TAC o MATCH_MP compute_thy_ok_terms_ok) THEN
     SIMP_TAC[holKernelProof_TERM_def; FST]; ALL_TAC] THEN
@@ -258,7 +258,7 @@ let check_cexp_closed_correct = prove
    [(* Var *)
     REPEAT STRIP_TAC THEN
     REWRITE_TAC[EXTENSION; IN_DIFF; IN_SING; NOT_IN_EMPTY; IN_SET_OF_LIST] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     (* Num *)
     REWRITE_TAC[EMPTY_DIFF];
     (* (Uop is solved by the rewriting) Pair *)
@@ -273,10 +273,10 @@ let check_cexp_closed_correct = prove
     REPEAT STRIP_TAC THEN
     SUBGOAL_THEN `!y. MEM y cs ==> cexp_vars y DIFF set_of_list bvs = {}` MP_TAC THENL
      [UNDISCH_TAC `ALL (check_cexp_closed bvs) cs` THEN REWRITE_TAC[GSYM ALL_MEM] THEN
-      ASM_MESON_TAC[];
+      ASM_SMT_TAC[];
       ALL_TAC] THEN
     REWRITE_TAC[EXTENSION; IN_DIFF; IN_UNIONS; IN_SET_OF_LIST; MEM_MAP; NOT_IN_EMPTY] THEN
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 let map_check_var_thm = prove
  (`!tms ctxt (s:hol_refs) res s'.
@@ -290,7 +290,7 @@ let map_check_var_thm = prove
   LIST_INDUCT_TAC THEN REWRITE_TAC[compute_map_def; ALL] THENL
    [REWRITE_TAC[st_ex_return_def; PAIR_EQ] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
     REPEAT(FIRST_X_ASSUM(SUBST_ALL_TAC o SYM)) THEN
-    REWRITE_TAC[injectivity "exc"; distinctness "exc"] THEN MESON_TAC[ALL2];
+    REWRITE_TAC[injectivity "exc"; distinctness "exc"] THEN SMT_TAC[ALL2];
     ALL_TAC] THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN POP_ASSUM MP_TAC THEN
   REWRITE_TAC[st_ex_bind_def] THEN
@@ -324,22 +324,22 @@ let CMPPAUX_FOLDL_app_type = prove
       FIRST_X_ASSUM(MP_TAC o SPECL [`hol_Comb tm h`; sg])) THEN
   ANTS_TAC THENL
    [ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
-     [ASM_MESON_TAC[term_ok_FOLDL_Comb]; ASM_MESON_TAC[]];
+     [ASM_SMT_TAC[term_ok_FOLDL_Comb]; ASM_SMT_TAC[]];
     ALL_TAC] THEN
   DISCH_TAC THEN
   SUBGOAL_THEN `hol_term_ok sig (hol_Comb tm h)` MP_TAC THENL
-   [ASM_MESON_TAC[term_ok_FOLDL_Comb]; ALL_TAC] THEN
+   [ASM_SMT_TAC[term_ok_FOLDL_Comb]; ALL_TAC] THEN
   REWRITE_TAC[CMPSYNPAUX_term_ok_Comb_alt] THEN STRIP_TAC THEN
   UNDISCH_TAC `typeof (hol_Comb tm h) = app_type (LENGTH (t:hol_term list))` THEN
   REWRITE_TAC[typeof_def] THEN DISCH_TAC THEN
-  SUBGOAL_THEN `typeof h = (Cexp)` ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
-  ASM_MESON_TAC[]);;
+  SUBGOAL_THEN `typeof h = (Cexp)` ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
+  ASM_SMT_TAC[]);;
 
 let CMPPAUX_ALL2_Var = prove
  (`!vs args. ALL2 (\tm n. tm = hol_Var n (Cexp)) vs args ==>
              vs = MAP (\s. hol_Var s (Cexp)) args`,
   LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[ALL2; MAP; CONS_11] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4 quantifies an unused r in the last conjunct, with cv free: the *)
 (* binder here is cv                                                     *)
@@ -376,14 +376,14 @@ let check_eqn_thm = prove
     [ALL_TAC;
      REWRITE_TAC[PAIR_EQ] THEN DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN
      REWRITE_TAC[injectivity "exc"; distinctness "exc"] THEN
-     GEN_TAC THEN DISCH_THEN SUBST_ALL_TAC THEN ASM_MESON_TAC[dest_eq_not_clash]] THEN
+     GEN_TAC THEN DISCH_THEN SUBST_ALL_TAC THEN ASM_SMT_TAC[dest_eq_not_clash]] THEN
   CMPPAUX_PAIR_TAC `a:hol_term#hol_term` `l:hol_term` `r:hol_term` THEN CMPEXPAUX_SIMP_TAC THEN
    FIRST_X_ASSUM(STRIP_ASSUME_TAC o REWRITE_RULE[] o SPECL [`l:hol_term`; `r:hol_term`] o
                  check (is_forall o concl)) THEN
    DISJ_CASES_THEN2 ASSUME_TAC
      (X_CHOOSE_THEN `f0:hol_term` (X_CHOOSE_THEN `vs0:hol_term list` ASSUME_TAC))
      (ISPEC `list_dest_comb [] l` list_CASES) THEN
-   ASM_REWRITE_TAC[] THENL [ASM_MESON_TAC[list_dest_comb_not_nil]; ALL_TAC] THEN
+   ASM_REWRITE_TAC[] THENL [ASM_SMT_TAC[list_dest_comb_not_nil]; ALL_TAC] THEN
    CAKE_REWRITE_TAC[] THEN REWRITE_TAC[COND_RATOR] THEN
    ASM_CASES_TAC `ALL_DISTINCT (vs0:hol_term list)` THEN ASM_REWRITE_TAC[] THEN
    CAKE_REWRITE_TAC[st_ex_return_def; holKernel_raise_Failure_def] THEN
@@ -455,13 +455,13 @@ let check_eqn_thm = prove
      RULE_ASSUM_TAC(REWRITE_RULE[holKernelProof_TERM_def]) THEN ASM_REWRITE_TAC[] THEN
      REWRITE_TAC[GSYM ALL_MEM; holKernelProof_TERM_def] THEN
      DISCH_TAC THEN X_GEN_TAC `x:hol_term` THEN DISCH_TAC THEN CONJ_TAC THENL
-      [ASM_MESON_TAC[];
+      [ASM_SMT_TAC[];
        UNDISCH_TAC `MEM (x:hol_term) (MAP (\s. hol_Var s (Cexp)) vs)` THEN
        REWRITE_TAC[MEM_MAP] THEN STRIP_TAC THEN ASM_REWRITE_TAC[typeof_def]];
      ALL_TAC] THEN
   MAP_EVERY EXISTS_TAC [`l:hol_term`; `r:hol_term`] THEN
    ASM_REWRITE_TAC[equation_def] THEN CONJ_TAC THENL
-    [ASM_MESON_TAC[ALL_DISTINCT_MAP];
+    [ASM_SMT_TAC[ALL_DISTINCT_MAP];
      UNDISCH_TAC `ALL (\v. MEM v vs) (var_list cv)` THEN
      REWRITE_TAC[GSYM ALL_MEM; GSYM var_list_ok; IN_SET_OF_LIST] THEN MESON_TAC[]]);;
 
@@ -489,7 +489,7 @@ let map_check_eqn_thm = prove
     REPEAT(FIRST_X_ASSUM(SUBST_ALL_TAC o SYM)) THEN
     REWRITE_TAC[injectivity "exc"; distinctness "exc"] THEN
     REPEAT STRIP_TAC THEN FIRST_X_ASSUM(SUBST_ALL_TAC o SYM) THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[LENGTH; CONJUNCT1 LT]) THEN ASM_MESON_TAC[];
+    RULE_ASSUM_TAC(REWRITE_RULE[LENGTH; CONJUNCT1 LT]) THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN POP_ASSUM MP_TAC THEN
   REWRITE_TAC[st_ex_bind_def] THEN
@@ -566,7 +566,7 @@ let map_check_consts_thm = prove
   ASM_REWRITE_TAC[injectivity "exc"; distinctness "exc"] THEN
   REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   FIRST_X_ASSUM(MP_TAC o check (fun th -> is_forall (concl th))) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* the induction of const_list_imp_cexp_consts_ok, needed first by check_consts_ok *)
 let CMPPAUX_const_list_imp = prove
@@ -674,7 +674,7 @@ let CMPPAUX_compute_eqs = prove
               MATCH_MP (CMPPAUX_EQ_LAST CMPPAUX_compute_eqn)) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   REPEAT CONJ_TAC THEN TRY (FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN NO_TAC) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* the type check can fail in many ways, but compute_eval (implemented by *)
 (* exec) succeeds or raises the timeout (HOL4 comment)                      *)
@@ -694,7 +694,7 @@ let compute_thm = prove
    CAKE_REWRITE_TAC[holKernel_raise_Failure_def] THEN
    TRY (CMPPAUX_RESULT_TAC THEN NO_TAC) THEN
   SUBGOAL_THEN `compute_thy_ok (thyof ctxt)` ASSUME_TAC THENL
-    [ASM_MESON_TAC[compute_init_thy_ok]; ALL_TAC] THEN
+    [ASM_SMT_TAC[compute_init_thy_ok]; ALL_TAC] THEN
    DISJ_CASES_THEN2 ASSUME_TAC (X_CHOOSE_THEN `cv:compute_exp` ASSUME_TAC)
      (ISPEC `compute_dest_cexp tm` (cases "option")) THEN
    ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[holKernel_raise_Failure_def] THEN
@@ -786,7 +786,7 @@ let compute_thm = prove
    GEN_TAC THEN DISCH_THEN(SUBST1_TAC o SYM) THEN
    SUBGOAL_THEN `term_type tm = (Cexp)` SUBST1_TAC THENL
     [MP_TAC (SPECL [`ctxt:(update)list`; `tm:hol_term`] term_type) THEN
-     ANTS_TAC THENL [ASM_MESON_TAC[holKernelProof_STATE_def]; ALL_TAC] THEN
+     ANTS_TAC THENL [ASM_SMT_TAC[holKernelProof_STATE_def]; ALL_TAC] THEN
      DISCH_THEN(SUBST1_TAC o CONJUNCT1) THEN ASM_REWRITE_TAC[];
      ALL_TAC] THEN
    REWRITE_TAC[holKernelProof_THM_def] THEN

@@ -28,7 +28,7 @@ let type_ok_types_in = prove
   REWRITE_TAC[types_in_def; IN_SING; IN_UNION; hol_term_ok_def] THEN
   REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   REPEAT(FIRST_X_ASSUM(SUBST_ALL_TAC o check (is_var o lhs o concl))) THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[types_in_def; IN_SING]) THEN ASM_MESON_TAC[]);;
+  RULE_ASSUM_TAC(REWRITE_RULE[types_in_def; IN_SING]) THEN ASM_SMT_TAC[]);;
 
 let VFREE_IN_types_in = prove
  (`!t2 t1. VFREE_IN t1 t2 ==> typeof t1 IN types_in t2`,
@@ -44,7 +44,7 @@ let hol_Var_subterm_types_in = prove
   MATCH_MP_TAC hol_term_INDUCT THEN
   REWRITE_TAC[subterm_Var; subterm_Const; subterm_Comb; subterm_Abs; types_in_def;
               IN_SING; IN_UNION; injectivity "hol_term"; distinctness "hol_term"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4: Const_subterm_types_in [local] *)
 let hol_Const_subterm_types_in = prove
@@ -52,7 +52,7 @@ let hol_Const_subterm_types_in = prove
   MATCH_MP_TAC hol_term_INDUCT THEN
   REWRITE_TAC[subterm_Var; subterm_Const; subterm_Comb; subterm_Abs; types_in_def;
               IN_SING; IN_UNION; injectivity "hol_term"; distinctness "hol_term"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let subterm_typeof_types_in = prove
  (`!t1 t2 name args.
@@ -60,12 +60,12 @@ let subterm_typeof_types_in = prove
      welltyped t2 /\ ~(name = implode "fun")
      ==> ?ty2. RTC subtype1 (Tyapp name args) ty2 /\ ty2 IN types_in t2`,
   MATCH_MP_TAC hol_term_INDUCT THEN REPEAT CONJ_TAC THENL
-   [REWRITE_TAC[typeof_def] THEN MESON_TAC[hol_Var_subterm_types_in];
-    REWRITE_TAC[typeof_def] THEN MESON_TAC[hol_Const_subterm_types_in];
+   [REWRITE_TAC[typeof_def] THEN SMT_TAC[hol_Var_subterm_types_in];
+    REWRITE_TAC[typeof_def] THEN SMT_TAC[hol_Const_subterm_types_in];
     MAP_EVERY X_GEN_TAC [`s:hol_term`; `t:hol_term`] THEN
     DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC (K ALL_TAC)) THEN REPEAT STRIP_TAC THEN
     SUBGOAL_THEN `welltyped (hol_Comb s t)` MP_TAC THENL
-     [ASM_MESON_TAC[subterm_welltyped]; ALL_TAC] THEN
+     [ASM_SMT_TAC[subterm_welltyped]; ALL_TAC] THEN
     REWRITE_TAC[WELLTYPED_CLAUSES] THEN STRIP_TAC THEN
     FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
      [MATCH_MP_TAC RTC_TRANS_L THEN EXISTS_TAC `rty:hol_type` THEN
@@ -78,7 +78,7 @@ let subterm_typeof_types_in = prove
     DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "ihv") (LABEL_TAC "iht")) THEN
     REPEAT STRIP_TAC THEN
     SUBGOAL_THEN `welltyped (hol_Abs v t)` MP_TAC THENL
-     [ASM_MESON_TAC[subterm_welltyped]; ALL_TAC] THEN
+     [ASM_SMT_TAC[subterm_welltyped]; ALL_TAC] THEN
     REWRITE_TAC[WELLTYPED_CLAUSES] THEN STRIP_TAC THEN
     UNDISCH_TAC `RTC subtype1 (Tyapp name args) (typeof (hol_Abs v t))` THEN
     ASM_REWRITE_TAC[typeof_def; subtype_Tyapp; injectivity "hol_type"; MEM] THEN
@@ -138,7 +138,7 @@ let arities_match_ind = cake_ind "arities_match";;
 let arities_match_length = prove
  (`!l1 l2. arities_match l1 l2 ==> LENGTH l1 = LENGTH l2`,
   MATCH_MP_TAC arities_match_ind THEN
-  REWRITE_TAC[arities_match_def; LENGTH; SUC_INJ] THEN MESON_TAC[]);;
+  REWRITE_TAC[arities_match_def; LENGTH; SUC_INJ] THEN SMT_TAC[]);;
 
 let arities_match_nil = prove
  (`(arities_match [] ls <=> ls = []) /\
@@ -157,7 +157,7 @@ let arities_match_append = prove
      arities_match l1 l2 /\ arities_match l3 l4
      ==> arities_match (APPEND l1 l3) (APPEND l2 l4)`,
   MATCH_MP_TAC arities_match_ind THEN REWRITE_TAC[arities_match_def; APPEND] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let CSYNAUX_P8_REV_ASSOCD_APPEND = prove
  (`!(s1:(A#B)list) s x d.
@@ -176,9 +176,9 @@ let CSYNAUX_P8_REV_ASSOCD_Tyvar = prove
   LIST_INDUCT_TAC THEN REWRITE_TAC[MAP; MEM] THEN
   PAIR_CASES_ON `h:hol_type#hol_type` THEN REWRITE_TAC[REV_ASSOCD; SND; MEM] THEN
   REPEAT GEN_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[] THENL
-   [FIRST_X_ASSUM SUBST_ALL_TAC THEN MESON_TAC[];
+   [FIRST_X_ASSUM SUBST_ALL_TAC THEN SMT_TAC[];
     REWRITE_TAC[DE_MORGAN_THM] THEN STRIP_TAC THEN
-    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]]);;
+    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]]);;
 
 let CSYNAUX_P8_REV_ASSOCD_ids = prove
  (`!s' ids' name.
@@ -188,14 +188,14 @@ let CSYNAUX_P8_REV_ASSOCD_ids = prove
   REPEAT STRIP_TAC THEN MATCH_MP_TAC CSYNAUX_P4_REV_ASSOCD_NOT_MEM THEN
   UNDISCH_TAC `DISJOINT (set_of_list (MAP SND (s':(hol_type#hol_type)list)))
                         (set_of_list (MAP Tyvar ids'))` THEN
-  REWRITE_TAC[IN_DISJOINT; IN_SET_OF_LIST; MEM_MAP] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[IN_DISJOINT; IN_SET_OF_LIST; MEM_MAP] THEN ASM_SMT_TAC[]);;
 
 let CSYNAUX_P8_REV_ASSOCD_APPEND_DISTINCT = prove
  (`!(s1:(A#B)list) s x d.
      ALL_DISTINCT (MAP SND (APPEND s1 s)) /\ MEM x (MAP SND s)
      ==> REV_ASSOCD x (APPEND s1 s) d = REV_ASSOCD x s d`,
   REWRITE_TAC[MAP_APPEND; ALL_DISTINCT_APPEND] THEN REPEAT STRIP_TAC THEN
-  MATCH_MP_TAC CSYNAUX_P8_REV_ASSOCD_APPEND THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC CSYNAUX_P8_REV_ASSOCD_APPEND THEN ASM_SMT_TAC[]);;
 
 let tymatch_SOME = prove
  (`!ps obs sids s' ids'.
@@ -249,12 +249,12 @@ let tymatch_SOME = prove
       MAP_EVERY EXISTS_TAC [`s1:(hol_type#hol_type)list`; `ids1:mlstring list`] THEN
       ASM_REWRITE_TAC[] THEN MATCH_MP_TAC CSYNAUX_P8_REV_ASSOCD_ids THEN
       EXISTS_TAC `APPEND ids1 sids1:mlstring list` THEN
-      ASM_MESON_TAC[MEM_APPEND];
+      ASM_SMT_TAC[MEM_APPEND];
       (* a new variable: fixed (ty is the variable) or bound to ty *)
       DISCH_THEN(LABEL_TAC "ih3") THEN DISCH_THEN(LABEL_TAC "ih2") THEN
       SUBGOAL_THEN `~MEM (Tyvar name) (MAP SND (sids0:(hol_type#hol_type)list))`
         ASSUME_TAC THENL
-       [MATCH_MP_TAC CSYNAUX_P8_REV_ASSOCD_Tyvar THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+       [MATCH_MP_TAC CSYNAUX_P8_REV_ASSOCD_Tyvar THEN ASM_SMT_TAC[]; ALL_TAC] THEN
       COND_CASES_TAC THENL
        [FIRST_X_ASSUM(SUBST_ALL_TAC o SYM) THEN DISCH_TAC THEN
         REMOVE_THEN "ih3" (MP_TAC o SPECL [`s':(hol_type#hol_type)list`;
@@ -264,7 +264,7 @@ let tymatch_SOME = prove
           UNDISCH_TAC `DISJOINT (set_of_list (MAP SND (sids0:(hol_type#hol_type)list)))
                                 (set_of_list (MAP Tyvar sids1))` THEN
           UNDISCH_TAC `~MEM (Tyvar name) (MAP SND (sids0:(hol_type#hol_type)list))` THEN
-          REWRITE_TAC[IN_DISJOINT; IN_SET_OF_LIST; MAP; MEM] THEN MESON_TAC[];
+          REWRITE_TAC[IN_DISJOINT; IN_SET_OF_LIST; MAP; MEM] THEN SMT_TAC[];
           ALL_TAC] THEN
         STRIP_TAC THEN
         MAP_EVERY EXISTS_TAC [`s1:(hol_type#hol_type)list`; `APPEND ids1 [name:mlstring]`] THEN
@@ -281,8 +281,8 @@ let tymatch_SOME = prove
         ANTS_TAC THENL
          [ASM_REWRITE_TAC[MAP; ALL_DISTINCT; MEM; PAIR_EQ] THEN CONJ_TAC THENL
            [ASM_REWRITE_TAC[set_of_list; DISJOINT_INSERT; IN_SET_OF_LIST; MEM_MAP;
-                            injectivity "hol_type"] THEN ASM_MESON_TAC[];
-            ASM_MESON_TAC[]];
+                            injectivity "hol_type"] THEN ASM_SMT_TAC[];
+            ASM_SMT_TAC[]];
           ALL_TAC] THEN
         STRIP_TAC THEN
         MAP_EVERY EXISTS_TAC [`APPEND s1 [ty:hol_type,Tyvar name]`; `ids1:mlstring list`] THEN
@@ -309,7 +309,7 @@ let tymatch_SOME = prove
        [CONJ_TAC THENL
          [UNDISCH_TAC `ALL_DISTINCT (MAP SND (s':(hol_type#hol_type)list))` THEN
           ASM_REWRITE_TAC[];
-          ASM_MESON_TAC[CSYNAUX_P4_REV_ASSOCD_NOT_MEM]];
+          ASM_SMT_TAC[CSYNAUX_P4_REV_ASSOCD_NOT_MEM]];
         DISCH_THEN SUBST1_TAC THEN ASM_REWRITE_TAC[]]];
     (* two type applications *)
     REPEAT GEN_TAC THEN DISCH_THEN(LABEL_TAC "ih") THEN REPEAT GEN_TAC THEN
@@ -320,7 +320,7 @@ let tymatch_SOME = prove
     SUBGOAL_THEN `LENGTH (a1:hol_type list) = LENGTH (a2:hol_type list) /\
                   LENGTH (ps:hol_type list) = LENGTH (obs:hol_type list)`
       STRIP_ASSUME_TAC THENL
-     [ASM_MESON_TAC[arities_match_length]; ALL_TAC] THEN
+     [ASM_SMT_TAC[arities_match_length]; ALL_TAC] THEN
     REMOVE_THEN "ih" (MP_TAC o SPECL [`s':(hol_type#hol_type)list`; `ids':mlstring list`] o
                       REWRITE_RULE[]) THEN
     ASM_SIMP_TAC[arities_match_append] THEN STRIP_TAC THEN
@@ -339,9 +339,9 @@ let CSYNAUX_P8_arities_match_pairs = prove
           ==> arities_match l l'`,
   LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN
   REWRITE_TAC[LENGTH; NOT_SUC; GSYM NOT_SUC; SUC_INJ; arities_match_def; MEM] THEN
-  REPEAT STRIP_TAC THEN ONCE_REWRITE_TAC[MESON[APPEND]
+  REPEAT STRIP_TAC THEN ONCE_REWRITE_TAC[SMT[APPEND]
     `CONS (h:hol_type) t = APPEND [h] t`] THEN
-  MATCH_MP_TAC arities_match_append THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC arities_match_append THEN ASM_SMT_TAC[]);;
 
 let type_ok_arities_match = prove
  (`!tys ty1 ty2. type_ok tys ty1 /\ type_ok tys ty2 ==> arities_match [ty1] [ty2]`,
@@ -353,8 +353,8 @@ let type_ok_arities_match = prove
   REWRITE_TAC[arities_match_def; type_ok_def] THEN STRIP_TAC THEN
   DISCH_THEN SUBST_ALL_TAC THEN MATCH_MP_TAC CSYNAUX_P8_arities_match_pairs THEN
   CONJ_TAC THENL
-   [ASM_MESON_TAC[option_INJ];
-    RULE_ASSUM_TAC(REWRITE_RULE[GSYM ALL_MEM]) THEN ASM_MESON_TAC[]]);;
+   [ASM_SMT_TAC[option_INJ];
+    RULE_ASSUM_TAC(REWRITE_RULE[GSYM ALL_MEM]) THEN ASM_SMT_TAC[]]);;
 
 let match_type_SOME = prove
  (`!ty1 ty2 s. arities_match [ty1] [ty2]
@@ -370,4 +370,4 @@ let match_type_SOME = prove
                  `([],[]):(hol_type#hol_type)list#mlstring list`;
                  `a0:(hol_type#hol_type)list`; `a1:mlstring list`] tymatch_SOME) THEN
   ASM_REWRITE_TAC[FST; SND; MAP; MEM; ALL_DISTINCT; set_of_list; DISJOINT_EMPTY] THEN
-  STRIP_TAC THEN ASM_MESON_TAC[CONS_11]);;
+  STRIP_TAC THEN ASM_SMT_TAC[CONS_11]);;

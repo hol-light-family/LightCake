@@ -43,14 +43,14 @@ let fst_triple = prove
 
 let disjoint_image = prove
  (`!s1 s2 (f:A->B). DISJOINT (IMAGE f s1) (IMAGE f s2) ==> DISJOINT s1 s2`,
-  REWRITE_TAC[DISJOINT; EXTENSION; IN_INTER; IN_IMAGE; NOT_IN_EMPTY] THEN MESON_TAC[]);;
+  REWRITE_TAC[DISJOINT; EXTENSION; IN_INTER; IN_IMAGE; NOT_IN_EMPTY] THEN SMT_TAC[]);;
 
 let sing_list = prove
  (`!l:A list. LENGTH l = 1 <=> ?x. l = [x]`,
   GEN_TAC THEN STRUCT_CASES_TAC (ISPEC `l:A list` list_CASES) THEN
   REWRITE_TAC[LENGTH; NOT_CONS_NIL; CONS_11; ARITH_RULE `~(0 = 1)`;
               ARITH_RULE `SUC n = 1 <=> n = 0`; LENGTH_EQ_NIL] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4: EVERY_LIST_REL (local; HOL4 rebinds the name below) *)
 let TPROPSAUX_EVERY_LIST_REL = prove
@@ -88,7 +88,7 @@ let TPROPSAUX_ctMap_ok_FLOOKUP = prove
      ==> (?ex. stamp = ExnStamp ex /\ tvs = [] /\ ti = Texn_num) \/
          (?cn x. stamp = TypeStamp cn x /\ ~MEM ti prim_type_nums)`,
   REWRITE_TAC[ctMap_ok_def] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
-  CASES_ON `stamp:stamp` THEN ASM_MESON_TAC[]);;
+  CASES_ON `stamp:stamp` THEN ASM_SMT_TAC[]);;
 
 (* adds the facts TPROPSAUX_ctMap_ok_FLOOKUP for every FLOOKUP assumption *)
 let TPROPSAUX_CTMAP_TAC : tactic = fun (asl,w as gl) ->
@@ -114,7 +114,7 @@ let TPROPSAUX_type_s_FLOOKUP = prove
  (`!ctMap envS tenvS n st.
      type_s ctMap envS tenvS /\ FLOOKUP tenvS n = SOME st
      ==> ?sv. store_lookup n envS = SOME sv /\ type_sv ctMap tenvS sv st`,
-  REWRITE_TAC[type_s_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[type_s_def] THEN SMT_TAC[]);;
 (* the store cases of prim_canonical_values_thm *)
 let TPROPSAUX_PCV_STORE_TAC : tactic =
   FIRST_ASSUM(fun fl ->
@@ -122,7 +122,7 @@ let TPROPSAUX_PCV_STORE_TAC : tactic =
       let th = MATCH_MP TPROPSAUX_type_s_FLOOKUP (CONJ ts fl) in
       X_CHOOSE_THEN `sv:v store_v` (CONJUNCTS_THEN2 ASSUME_TAC MP_TAC) th)) THEN
   CASES_ON `sv:v store_v` THEN REWRITE_TAC[type_sv_def] THEN
-  ASM_MESON_TAC[];;
+  ASM_SMT_TAC[];;
 
 (* the case analysis of prim_canonical_values_thm *)
 let TPROPSAUX_PCV_TAC : tactic =
@@ -157,7 +157,7 @@ let prim_canonical_values_thm = prove
    (type_v tvs ctMap tenvS v (Tvector t) /\ ctMap_ok ctMap
     ==> ?vs. v = Vectorv vs /\ ALL (\v. type_v tvs ctMap tenvS v t) vs)`,
   REPEAT CONJ_TAC THEN TPROPSAUX_PCV_TAC THEN
-  (TPROPSAUX_PCV_STORE_TAC ORELSE ASM_MESON_TAC[LIST_REL_LENGTH]));;
+  (TPROPSAUX_PCV_STORE_TAC ORELSE ASM_SMT_TAC[LIST_REL_LENGTH]));;
 
 let TPROPSAUX_head_is s tm =
   try fst(dest_const(fst(strip_comb tm))) = s with Failure _ -> false;;
@@ -186,18 +186,18 @@ let has_lists_v_to_list = prove
       ASM_REWRITE_TAC[] THEN
       UNDISCH_TAC `ctMap_has_lists ctMap` THEN
       SIMP_TAC (ctMap_has_lists_def :: TPROPSAUX_type_num_defs);
-      CASES_ON `stamp:stamp` THEN REWRITE_TAC[same_type_def] THEN MESON_TAC[]];
+      CASES_ON `stamp:stamp` THEN REWRITE_TAC[same_type_def] THEN SMT_TAC[]];
     ALL_TAC] THEN
   SUBGOAL_THEN `cn = implode "::" \/ cn = implode "[]"` MP_TAC THENL
    [UNDISCH_TAC `ctMap_has_lists ctMap` THEN REWRITE_TAC[ctMap_has_lists_def] THEN
-    ASM_MESON_TAC[option_DISTINCT];
+    ASM_SMT_TAC[option_DISTINCT];
     ALL_TAC] THEN
   STRIP_TAC THEN RVEQ_TAC THENL
    [SUBGOAL_THEN `tvs' = [implode "'a"] /\
                   ts = [Tvar (implode "'a"); Tlist (Tvar (implode "'a"))]`
       STRIP_ASSUME_TAC THENL
      [UNDISCH_TAC `ctMap_has_lists ctMap` THEN REWRITE_TAC[ctMap_has_lists_def] THEN
-      ASM_REWRITE_TAC[injectivity "option"; PAIR_EQ] THEN MESON_TAC[]; ALL_TAC] THEN
+      ASM_REWRITE_TAC[injectivity "option"; PAIR_EQ] THEN SMT_TAC[]; ALL_TAC] THEN
     RVEQ_TAC THEN TPROPSAUX_POP "ALL2" THEN
     REWRITE_TAC[ZIP; REVERSE; APPEND; FUPDATE_LIST_THM; MAP; type_subst_def;
                 FLOOKUP_UPDATE; typeSystem_Tlist_def] THEN
@@ -214,14 +214,14 @@ let has_lists_v_to_list = prove
     RULE_ASSUM_TAC(REWRITE_RULE[]) THEN
     FIRST_X_ASSUM(STRIP_ASSUME_TAC o check (is_exists o concl)) THEN
     ASM_REWRITE_TAC[v_to_char_list_def; vs_to_string_def] THEN CAKE_REWRITE_TAC[] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     SUBGOAL_THEN `tvs' = [implode "'a"] /\ ts = []:t list` STRIP_ASSUME_TAC THENL
      [UNDISCH_TAC `ctMap_has_lists ctMap` THEN REWRITE_TAC[ctMap_has_lists_def] THEN
-      ASM_REWRITE_TAC[injectivity "option"; PAIR_EQ] THEN MESON_TAC[]; ALL_TAC] THEN
+      ASM_REWRITE_TAC[injectivity "option"; PAIR_EQ] THEN SMT_TAC[]; ALL_TAC] THEN
     RVEQ_TAC THEN TPROPSAUX_POP "ALL2" THEN REWRITE_TAC[MAP; LIST_REL_NIL] THEN
     DISCH_THEN SUBST1_TAC THEN EXISTS_TAC `[]:v list` THEN
     REWRITE_TAC[v_to_list_def; v_to_char_list_def; vs_to_string_def; ALL] THEN
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 (* HOL4 qpat_x_assum `pat` mp_tac *)
 let TPROPSAUX_POP_MATCH pat =
@@ -233,17 +233,17 @@ let TPROPSAUX_ctMap_ok_same_type = prove
      ctMap_ok ctMap /\ FLOOKUP ctMap s1 = SOME (tvs1,ts1,ti) /\
      FLOOKUP ctMap s2 = SOME (tvs2,ts2,ti)
      ==> same_type s1 s2`,
-  REWRITE_TAC[ctMap_ok_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[ctMap_ok_def] THEN SMT_TAC[]);;
 
 let TPROPSAUX_same_type_TypeStamp = prove
  (`!s cn n. same_type s (TypeStamp cn n) <=> ?cn'. s = TypeStamp cn' n`,
   GEN_TAC THEN CASES_ON `s:stamp` THEN
-  REWRITE_TAC[same_type_def; injectivity "stamp"; distinctness "stamp"] THEN MESON_TAC[]);;
+  REWRITE_TAC[same_type_def; injectivity "stamp"; distinctness "stamp"] THEN SMT_TAC[]);;
 
 let TPROPSAUX_same_type_ExnStamp = prove
  (`!s n. same_type s (ExnStamp n) <=> ?n'. s = ExnStamp n'`,
   GEN_TAC THEN CASES_ON `s:stamp` THEN
-  REWRITE_TAC[same_type_def; injectivity "stamp"; distinctness "stamp"] THEN MESON_TAC[]);;
+  REWRITE_TAC[same_type_def; injectivity "stamp"; distinctness "stamp"] THEN SMT_TAC[]);;
 
 (* a goal type_v .. v t /\ .. ==> ..: the cases of type_v for v, with the  *)
 (* primitive types decided and the impossible cases closed                  *)
@@ -278,10 +278,10 @@ let ctor_canonical_values_thm = prove
      [ASM_MESON_TAC[TPROPSAUX_ctMap_ok_same_type]; ALL_TAC] THEN
     REWRITE_TAC[TPROPSAUX_same_type_TypeStamp] THEN STRIP_TAC THEN RVEQ_TAC THEN
     SUBGOAL_THEN `cn' = implode "True" \/ cn' = implode "False"` MP_TAC THENL
-     [ASM_MESON_TAC[option_DISTINCT]; ALL_TAC] THEN
+     [ASM_SMT_TAC[option_DISTINCT]; ALL_TAC] THEN
     STRIP_TAC THEN RVEQ_TAC THEN
     (SUBGOAL_THEN `tvs' = []:mlstring list /\ ts = []:t list` STRIP_ASSUME_TAC THENL
-     [ASM_MESON_TAC[injectivity "option"; PAIR_EQ]; ALL_TAC]) THEN RVEQ_TAC THEN
+     [ASM_SMT_TAC[injectivity "option"; PAIR_EQ]; ALL_TAC]) THEN RVEQ_TAC THEN
     TPROPSAUX_POP "ALL2" THEN REWRITE_TAC[MAP; LIST_REL_NIL] THEN
     DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[semanticPrimitives_Boolv_def] THEN
     ((EXISTS_TAC `T` THEN REWRITE_TAC[] THEN NO_TAC) ORELSE
@@ -291,7 +291,7 @@ let ctor_canonical_values_thm = prove
      [SUBGOAL_THEN `same_type stamp stamp'` MP_TAC THENL
        [ASM_MESON_TAC[TPROPSAUX_ctMap_ok_same_type]; ALL_TAC] THEN
       CASES_ON `stamp':stamp` THEN REWRITE_TAC[injectivity "v"; injectivity "option"] THEN
-      MESON_TAC[];
+      SMT_TAC[];
       TPROPSAUX_TFN_TAC THEN TPROPSAUX_NEG_TAC]]);;
 
 let same_type_refl = prove
@@ -361,12 +361,12 @@ let eq_same_type = prove
     ASM_REWRITE_TAC[distinctness "eq_result"] THEN
     FIRST_X_ASSUM(CONJUNCTS_THEN ASSUME_TAC) THEN RVEQ_TAC THEN
     SUBGOAL_THEN `tvs'':mlstring list = tvs' /\ ts''':t list = ts` STRIP_ASSUME_TAC THENL
-     [ASM_MESON_TAC[injectivity "option"; PAIR_EQ]; ALL_TAC] THEN RVEQ_TAC THEN
-    ASM_MESON_TAC[];
+     [ASM_SMT_TAC[injectivity "option"; PAIR_EQ]; ALL_TAC] THEN RVEQ_TAC THEN
+    ASM_SMT_TAC[];
     (* two tuples *)
     TPROPSAUX_POP_MATCH `(if a then b else c) = Eq_type_error` THEN
     ASM_CASES_TAC `LENGTH (vs:v list) = LENGTH (vs':v list)` THEN
-    ASM_REWRITE_TAC[distinctness "eq_result"] THEN ASM_MESON_TAC[];
+    ASM_REWRITE_TAC[distinctness "eq_result"] THEN ASM_SMT_TAC[];
     (* two vectors *)
     TPROPSAUX_POP_MATCH `(if a then b else c) = Eq_type_error` THEN
     ASM_CASES_TAC `LENGTH (vs:v list) = LENGTH (vs':v list)` THEN
@@ -385,13 +385,13 @@ let eq_same_type = prove
     REPEAT(FIRST_X_ASSUM(STRIP_ASSUME_TAC o check (is_exists o concl))) THEN RVEQ_TAC THEN
     RULE_ASSUM_TAC(REWRITE_RULE[ALL2; CONS_11]) THEN TPROPSAUX_NORM_TAC THEN
     SUBGOAL_THEN `~(do_eq v1 v2 = Eq_type_error)` ASSUME_TAC THENL
-     [ASM_MESON_TAC[]; ALL_TAC] THEN
+     [ASM_SMT_TAC[]; ALL_TAC] THEN
     MP_TAC (ISPEC `do_eq v1 v2` (cases "eq_result")) THEN ASM_REWRITE_TAC[] THEN
     DISCH_THEN(X_CHOOSE_TAC `r:bool`) THEN
     TPROPSAUX_POP_MATCH `(x:eq_result) = Eq_type_error` THEN
     ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
     ASM_CASES_TAC `r:bool` THEN ASM_REWRITE_TAC[distinctness "eq_result"] THEN
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 (* HOL4 has the unused variables tn and cn' (of type variables) *)
 let type_env_conv_thm = prove
@@ -409,8 +409,8 @@ let type_env_conv_thm = prove
                    `tenvC:(M,N,mlstring list#t list#num)namespace`;
                    `cn:(M,N)id`; `(tvs,ts,ti):mlstring list#t list#num`]
                   nsAll2_nsLookup2) THEN
-    ASM_REWRITE_TAC[EXISTS_PAIR_THM; type_ctor_def] THEN MESON_TAC[];
-    ASM_MESON_TAC[nsAll2_nsLookup_none]]);;
+    ASM_REWRITE_TAC[EXISTS_PAIR_THM; type_ctor_def] THEN SMT_TAC[];
+    ASM_SMT_TAC[nsAll2_nsLookup_none]]);;
 
 let type_funs_fst = prove
  (`!tenv tenvE funs tenv'.
@@ -420,7 +420,7 @@ let type_funs_fst = prove
     REWRITE_TAC[MAP];
     SPEC_TAC(`h:mlstring#mlstring#exp`,`h:mlstring#mlstring#exp`) THEN
     REWRITE_TAC[FORALL_PAIR_THM; TPROPSAUX_type_funs_cases] THEN
-    REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[MAP; CONS_11; FST] THEN ASM_MESON_TAC[]]);;
+    REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[MAP; CONS_11; FST] THEN ASM_SMT_TAC[]]);;
 
 (* the type_v rule of recursive closures *)
 let TPROPSAUX_type_v_Recclosure = el 9 (CONJUNCTS type_v_rules);;
@@ -460,13 +460,13 @@ let type_recfun_env_help = prove
       ASM_REWRITE_TAC[] THEN
       IMP_RES_TAC type_funs_fst THEN ASM_REWRITE_TAC[] THEN
       IMP_RES_TAC ALOOKUP_MEM THEN REWRITE_TAC[MEM_MAP; EXISTS_PAIR_THM] THEN
-      ASM_MESON_TAC[FST];
+      ASM_SMT_TAC[FST];
       FIRST_X_ASSUM(MATCH_MP_TAC o BETA_RULE) THEN
       MAP_EVERY EXISTS_TAC [`tenv:type_env`; `tenvE:tenv_val_exp`;
                             `bindings':(mlstring#t)list`] THEN
       ASM_REWRITE_TAC[] THEN
       REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN REWRITE_TAC[ALOOKUP_THM] THEN
-      COND_CASES_TAC THEN ASM_MESON_TAC[option_DISTINCT]]]);;
+      COND_CASES_TAC THEN ASM_SMT_TAC[option_DISTINCT]]]);;
 
 let type_recfun_env = prove
  (CASE_TERM `!funs ctMap tenvS tvs tenv tenvE env bindings.
@@ -569,8 +569,8 @@ let opapp_type_sound = prove
     ASM_REWRITE_TAC[tenv_val_exp_ok_def; num_tvs_def; ADD_CLAUSES; num_tvs_bind_var_list] THEN
     REWRITE_TAC[fst_triple] THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
     REPEAT CONJ_TAC THENL
-     [ASM_MESON_TAC[type_v_freevars];
-      ASM_MESON_TAC[tenv_val_exp_ok_bvl_funs];
+     [ASM_SMT_TAC[type_v_freevars];
+      ASM_SMT_TAC[tenv_val_exp_ok_bvl_funs];
       REWRITE_TAC[type_all_env_def; type_env_INFO.ri_accfupds; sem_env_INFO.ri_accfupds;
                   K_THM; add_tenvE_def] THEN
       ASM_REWRITE_TAC[] THEN MATCH_MP_TAC nsAll2_nsBind THEN CAKE_REWRITE_TAC[] THEN
@@ -589,7 +589,7 @@ let store_type_extension_def = cake_def
 let store_type_extension_weakS = prove
  (`!tenvS1 tenvS2. store_type_extension tenvS1 tenvS2 ==> weakS tenvS2 tenvS1`,
   RW[store_type_extension_def; weakS_def; SUBMAP_DEF; FUNION_DEF; IN_UNION] THEN
-  FS[FLOOKUP_DEF] THEN ASM_MESON_TAC[]);;
+  FS[FLOOKUP_DEF] THEN ASM_SMT_TAC[]);;
 
 let store_type_extension_refl = prove
  (`!tenvS:(A,B)fmap. store_type_extension tenvS tenvS`,
@@ -629,7 +629,7 @@ let store_assign_type_sound = prove
   REWRITE_TAC[type_s_def; store_lookup_def; LENGTH_LUPDATE; EL_LUPDATE] THEN
   DISCH_TAC THEN X_GEN_TAC `l':num` THEN FIRST_X_ASSUM(MP_TAC o SPEC `l':num`) THEN
   ASM_CASES_TAC `l':num = l` THEN ASM_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[injectivity "option"]);;
+  ASM_SMT_TAC[injectivity "option"]);;
 
 let store_alloc_type_sound = prove
  (`!ctMap tenvS store sv st.
@@ -645,7 +645,7 @@ let store_alloc_type_sound = prove
    [UNDISCH_TAC `type_s ctMap store tenvS` THEN
     REWRITE_TAC[type_s_def; store_lookup_def] THEN
     DISCH_THEN(MP_TAC o CONJUNCT1 o SPEC `LENGTH (store:(v store_v)list)`) THEN
-    REWRITE_TAC[LT_REFL; option_DISTINCT] THEN MESON_TAC[cases "option"];
+    REWRITE_TAC[LT_REFL; option_DISTINCT] THEN SMT_TAC[cases "option"];
     ALL_TAC] THEN
   MAP_EVERY EXISTS_TAC [`APPEND store [sv:v store_v]`;
                         `(tenvS:tenv_store) |+ (LENGTH (store:(v store_v)list),st)`;
@@ -670,17 +670,17 @@ let store_alloc_type_sound = prove
    [FIRST_X_ASSUM SUBST_ALL_TAC THEN
     REWRITE_TAC[EL_APPEND; LT_REFL; SUB_REFL; EL; HD; ARITH_RULE `n < n + SUC 0`] THEN
     REWRITE_TAC[injectivity "option"] THEN CONJ_TAC THENL
-     [MESON_TAC[]; REPEAT STRIP_TAC THEN RVEQ_TAC THEN ASM_SIMP_TAC[]];
+     [SMT_TAC[]; REPEAT STRIP_TAC THEN RVEQ_TAC THEN ASM_SIMP_TAC[]];
     SUBGOAL_THEN `l < LENGTH (store:(v store_v)list) + SUC 0 <=> l < LENGTH store`
       SUBST1_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
     ASM_REWRITE_TAC[] THEN COND_CASES_TAC THEN ASM_SIMP_TAC[EL_APPEND1] THEN
     FIRST_X_ASSUM(MP_TAC o SPEC `l:num`) THEN ASM_REWRITE_TAC[store_lookup_def] THEN
     REWRITE_TAC[injectivity "option"; option_DISTINCT] THEN REPEAT STRIP_TAC THEN
-    RVEQ_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]]);;
+    RVEQ_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]]);;
 
 let TPROPSAUX_ALL2_2 = prove
  (`!R (a:A) (b:A) (l:B list). ALL2 R [a; b] l <=> ?x y. l = [x; y] /\ R a x /\ R b y`,
-  REWRITE_TAC[LIST_REL_CONS1; LIST_REL_NIL] THEN MESON_TAC[]);;
+  REWRITE_TAC[LIST_REL_CONS1; LIST_REL_NIL] THEN SMT_TAC[]);;
 
 (* the cases of type_v for the given theorem type_v .. v t *)
 let TPROPSAUX_TV_CASES_THM (th:thm) : tactic =
@@ -726,7 +726,7 @@ let type_v_list_to_v_APPEND = prove
                 ts = [Tvar (implode "'a"); Tlist (Tvar (implode "'a"))]`
     STRIP_ASSUME_TAC THENL
    [UNDISCH_TAC `ctMap_has_lists ctMap` THEN REWRITE_TAC[ctMap_has_lists_def] THEN
-    ASM_REWRITE_TAC[injectivity "option"; PAIR_EQ] THEN MESON_TAC[]; ALL_TAC] THEN
+    ASM_REWRITE_TAC[injectivity "option"; PAIR_EQ] THEN SMT_TAC[]; ALL_TAC] THEN
   RVEQ_TAC THEN
   RULE_ASSUM_TAC(CAKE_REWRITE_RULE[ZIP; REVERSE; APPEND; FUPDATE_LIST_THM; MAP;
                  type_subst_def; FLOOKUP_UPDATE; typeSystem_Tlist_def;
@@ -753,7 +753,7 @@ let do_eq_Boolv = prove
 let prim_canonical_Boolv_thm = prove
  (`type_v tvs ctMap tenvS v Tbool /\ ctMap_ok ctMap /\ ctMap_has_bools ctMap
    ==> ?b. v = Boolv b`,
-  MESON_TAC[ctor_canonical_values_thm]);;
+  SMT_TAC[ctor_canonical_values_thm]);;
 
 let prim_canonical_Boolv_cases = prove
  (`type_v tvs ctMap tenvS v (Tapp [] Tbool_num) /\ ctMap_ok ctMap /\
@@ -945,7 +945,7 @@ let TPROPSAUX_LENGTH_EQ = prove
 
 let TPROPSAUX_EXISTS_REFL' = prove
  (`!a:A. ?x. a = x`,
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* the type_op case of a primitive operator, split on the primitive types   *)
 (* and operations                                                            *)
@@ -1104,7 +1104,7 @@ let TPROPSAUX_ots_ListAppend = prove
   REWRITE_TAC TPROPSAUX_TYEQS THEN CAKE_REWRITE_TAC[store_type_extension_refl] THEN
   ASM_REWRITE_TAC[] THEN
   MATCH_MP_TAC (REWRITE_RULE[typeSystem_Tlist_num_def] type_v_list_to_v_APPEND) THEN
-  ASM_MESON_TAC[GEN_ALL type_v_list_to_v]);;
+  ASM_SMT_TAC[GEN_ALL type_v_list_to_v]);;
 
 let TPROPSAUX_ots_ConfigGC = prove
  (TPROPSAUX_OTS `ConfigGC`, TPROPSAUX_OTS_START THEN TPROPSAUX_OTS_GEN_TAC);;
@@ -1173,7 +1173,7 @@ let build_conv_type_sound = prove
 let same_ctor_and_same_tid = prove
  (`!stamp1 stamp2.
      same_ctor stamp1 stamp2 /\ same_type stamp1 stamp2 ==> stamp1 = stamp2`,
-  REWRITE_TAC[same_ctor_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[same_ctor_def] THEN SMT_TAC[]);;
 
 (* the variant of type_env_conv_thm used for patterns *)
 let TPROPSAUX_tenvC_lookup = prove
@@ -1185,7 +1185,7 @@ let TPROPSAUX_tenvC_lookup = prove
   REPEAT STRIP_TAC THEN
   FIRST_X_ASSUM(MP_TAC o ISPECL [`cn:(M,N)id`; `tvs:mlstring list`; `ts:t list`; `ARB:num`;
                                  `ti:num`] o MATCH_MP type_env_conv_thm) THEN
-  ASM_REWRITE_TAC[] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[] THEN SMT_TAC[]);;
 
 (* the cases of type_p for every assumption type_p .. (C ..) t bs *)
 let TPROPSAUX_TP_ASM_CASES_TAC : tactic =
@@ -1226,7 +1226,7 @@ let TPROPSAUX_PAT_SIMPLE_TAC : tactic =
 let TPROPSAUX_PAT_IH_TAC : tactic =
   TPROPSAUX_PAT_PRE_TAC THEN REWRITE_TAC[GSYM APPEND_ASSOC; APPEND] THEN
   FIRST_X_ASSUM MATCH_MP_TAC THEN REWRITE_TAC[ALL2] THEN CAKE_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[];;
+  ASM_SMT_TAC[];;
 
 let TPROPSAUX_PAT_PCON_SOME_TAC : tactic =
   TPROPSAUX_PAT_PRE_TAC THEN
@@ -1238,14 +1238,14 @@ let TPROPSAUX_PAT_PCON_SOME_TAC : tactic =
   COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[same_ctor_def]) THEN RVEQ_TAC THEN
   SUBGOAL_THEN `tvs'':mlstring list = tvs' /\ ts'':t list = ts` STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[injectivity "option"; PAIR_EQ]; ALL_TAC] THEN RVEQ_TAC THEN
+   [ASM_SMT_TAC[injectivity "option"; PAIR_EQ]; ALL_TAC] THEN RVEQ_TAC THEN
   RULE_ASSUM_TAC(REWRITE_RULE[TPROPSAUX_FEMPTY_FUPDATE_LIST_REVERSE]) THEN
   ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[];;
 
 let TPROPSAUX_PAT_PCON_NONE_TAC : tactic =
   TPROPSAUX_PAT_PRE_TAC THEN
   IMP_RES_TAC type_ps_length THEN IMP_RES_TAC LIST_REL_LENGTH THEN
-  ASM_REWRITE_TAC[] THEN RES_TAC THEN ASM_MESON_TAC[];;
+  ASM_REWRITE_TAC[] THEN RES_TAC THEN ASM_SMT_TAC[];;
 
 let TPROPSAUX_PAT_PREF_TAC : tactic =
   TPROPSAUX_PAT_PRE_TAC THEN
@@ -1255,7 +1255,7 @@ let TPROPSAUX_PAT_PREF_TAC : tactic =
     if TPROPSAUX_head_is "type_sv" (concl th) then MP_TAC th else NO_TAC) THEN
   CASES_ON `sv:v store_v` THEN REWRITE_TAC[type_sv_def] THEN DISCH_TAC THEN
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN RES_TAC_SINGLE THEN
-  IMP_RES_TAC_SINGLE type_v_weakening THEN ASM_MESON_TAC[weakCT_refl; weakS_refl];;
+  IMP_RES_TAC_SINGLE type_v_weakening THEN ASM_SMT_TAC[weakCT_refl; weakS_refl];;
 
 let TPROPSAUX_PAT_CONS_TAC : tactic =
   TPROPSAUX_PAT_PRE_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[ALL2]) THEN TPROPSAUX_NORM_TAC THEN
@@ -1329,7 +1329,7 @@ let lookup_var_sound = prove
         ASM_REWRITE_TAC[] THEN MATCH_MP_TAC tveLookup_freevars THEN
         MAP_EVERY EXISTS_TAC [`a:mlstring`; `tvs:num`; `tenvE:tenv_val_exp`] THEN
         ASM_REWRITE_TAC[]];
-      MESON_TAC[nsLookup_add_tenvE3]];
+      SMT_TAC[nsLookup_add_tenvE3]];
     ALL_TAC] THEN
   MP_TAC(ISPECL [CASE_TERM `\(i:(mlstring,mlstring)id) (v:v) (p:num#t).
                     match p with (tvs,t) -> type_v tvs ctMap tenvS v t`;
@@ -1463,7 +1463,7 @@ let TPROPSAUX_ETS_IH_TAC : tactic =
   MAP_EVERY EXISTS_TAC [`tenv:type_env`; `tenvE:tenv_val_exp`] THEN
   ASM_REWRITE_TAC[ALL2; is_value_def; ALL; type_es_list_rel] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[is_value_def; ALL]) THEN ASM_REWRITE_TAC[] THEN
-  REWRITE_TAC[CONS_11] THEN ASM_MESON_TAC[];;
+  REWRITE_TAC[CONS_11] THEN ASM_SMT_TAC[];;
 
 (* the result value with the unchanged store type *)
 let TPROPSAUX_ETS_FINISH_TAC : tactic =
@@ -1630,7 +1630,7 @@ let TPROPSAUX_type_vs_ext = prove
   MP_TAC(ISPECL [`type_v tvs ctMap tenvS1`; `type_v tvs ctMap tenvS2`;
                  `vs:v list`; `ts:t list`] (GEN_ALL MONO_ALL2)) THEN
   ASM_REWRITE_TAC[] THEN DISCH_THEN MATCH_MP_TAC THEN
-  ASM_MESON_TAC[TPROPSAUX_type_v_ext]);;
+  ASM_SMT_TAC[TPROPSAUX_type_v_ext]);;
 
 (* the goal ?tenvS'. .. with the given store type, the facts of the     *)
 (* induction hypotheses chained                                           *)
@@ -1641,7 +1641,7 @@ let TPROPSAUX_ETS_FIN_TAC (st':term) : tactic =
                            else th) THEN
   REPEAT(FIRST_X_ASSUM(STRIP_ASSUME_TAC o check (is_exists o concl))) THEN
   TPROPSAUX_NORM_TAC THEN ASM_REWRITE_TAC[HD; ALL2] THEN
-  ASM_MESON_TAC[store_type_extension_trans; TPROPSAUX_type_v_ext; TPROPSAUX_type_vs_ext];;
+  ASM_SMT_TAC[store_type_extension_trans; TPROPSAUX_type_v_ext; TPROPSAUX_type_vs_ext];;
 
 (* the value of a boolean type: Boolv b, b split *)
 let TPROPSAUX_CANON_BOOL_TAC : tactic =
@@ -1807,7 +1807,7 @@ let TPROPSAUX_LETREC_ENV_TAC : tactic = fun (asl,w as gl) ->
         (sem_env_v_fupd (combin_K (build_rec_env funs env (sem_env_v env))) env)
         (type_env_v_fupd (combin_K (add_tenvE ee (type_env_v tenv))) tenv)` in
   (SUBGOAL_THEN g1 ASSUME_TAC THENL
-    [MATCH_MP_TAC tenv_val_exp_ok_bvl_funs THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+    [MATCH_MP_TAC tenv_val_exp_ok_bvl_funs THEN ASM_SMT_TAC[]; ALL_TAC] THEN
    SUBGOAL_THEN g2 ASSUME_TAC THENL
     [TPROPSAUX_TAE_TAC THEN
      REWRITE_TAC[type_all_env_def; type_env_INFO.ri_accfupds; sem_env_INFO.ri_accfupds; K_THM;
@@ -1816,7 +1816,7 @@ let TPROPSAUX_LETREC_ENV_TAC : tactic = fun (asl,w as gl) ->
      BETA_TAC THEN MATCH_MP_TAC (BETA_RULE type_recfun_env) THEN
      EXISTS_TAC `tenv:type_env` THEN EXISTS_TAC base THEN
      ASM_REWRITE_TAC[type_all_env_def; type_env_INFO.ri_accfupds; K_THM; bind_tvar0] THEN
-     ASM_MESON_TAC[type_funs_distinct; fst_triple];
+     ASM_SMT_TAC[type_funs_distinct; fst_triple];
      ALL_TAC]) gl;;
 
 let TPROPSAUX_ets_Letrec_TAC : tactic =
@@ -1827,7 +1827,7 @@ let TPROPSAUX_ets_Letrec_TAC : tactic =
    [TPROPSAUX_MP_ASSUM_TAC THEN TPROPSAUX_LETREC_ENV_TAC THEN
     TPROPSAUX_APPLY_IH_TAC `0` `tenvS:tenv_store` `tenvS1:tenv_store` THEN
     TPROPSAUX_ETS_FIN_TAC `tenvS1:tenv_store`;
-    ASM_MESON_TAC[type_funs_distinct]];;
+    ASM_SMT_TAC[type_funs_distinct]];;
 
 let TPROPSAUX_ets_Letrec = prove (TPROPSAUX_ETS 13, TPROPSAUX_ets_Letrec_TAC);;
 
@@ -1970,7 +1970,7 @@ let TPROPSAUX_HANDLE_CONTR_TAC : tactic =
   MATCH_MP_TAC (TAUT `p ==> ~p ==> q`) THEN
   MATCH_MP_TAC TPROPSAUX_can_pmatch_all THEN
   MAP_EVERY EXISTS_TAC [`ctMap:ctMap`; `tenv:type_env`] THEN
-  ASM_REWRITE_TAC[MEM_MAP; EXISTS_PAIR_THM] THEN ASM_MESON_TAC[];;
+  ASM_REWRITE_TAC[MEM_MAP; EXISTS_PAIR_THM] THEN ASM_SMT_TAC[];;
 
 let TPROPSAUX_ets_Handle_TAC : tactic =
   let fin = TPROPSAUX_ETS_FIN_TAC `tenvS1:tenv_store` in
@@ -2015,7 +2015,7 @@ let TPROPSAUX_MAT_CONTR_TAC : tactic =
   MATCH_MP_TAC (TAUT `p ==> ~p ==> q`) THEN
   MATCH_MP_TAC TPROPSAUX_can_pmatch_all THEN
   MAP_EVERY EXISTS_TAC [`ctMap:ctMap`; `tenv:type_env`] THEN
-  ASM_REWRITE_TAC[MEM_MAP; EXISTS_PAIR_THM] THEN ASM_MESON_TAC[];;
+  ASM_REWRITE_TAC[MEM_MAP; EXISTS_PAIR_THM] THEN ASM_SMT_TAC[];;
 
 let TPROPSAUX_ets_Mat_TAC : tactic =
   TPROPSAUX_ETS_START THEN TPROPSAUX_TE_ASM_CASES_TAC THEN
@@ -2043,7 +2043,7 @@ let TPROPSAUX_bindings_ALL2 = prove
   GEN_TAC THEN GEN_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN
   REWRITE_TAC[ALL2; MAP] THEN
   SPEC_TAC(`h:mlstring#v`,`h:mlstring#v`) THEN SPEC_TAC(`h':mlstring#t`,`h':mlstring#t`) THEN
-  REWRITE_TAC[FORALL_PAIR_THM] THEN CAKE_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[FORALL_PAIR_THM] THEN CAKE_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 (* the evaluate_match case Match: the environment of the clause *)
 let TPROPSAUX_MATCH_ENV_TAC : tactic =
@@ -2070,7 +2070,7 @@ let TPROPSAUX_ets_match_cons_TAC : tactic =
                 (?bindings. ALL_DISTINCT (pat_bindings p) /\ type_p tvs tenv p t1 bindings /\
                             type_e tenv (bind_var_list tvs bindings tenvE) e t2)`
     STRIP_ASSUME_TAC THENL
-   [TPROPSAUX_POP "type_pes" THEN REWRITE_TAC[type_pes_def; MEM; PAIR_EQ] THEN MESON_TAC[];
+   [TPROPSAUX_POP "type_pes" THEN REWRITE_TAC[type_pes_def; MEM; PAIR_EQ] THEN SMT_TAC[];
     ALL_TAC] THEN
   TPROPSAUX_TAE_COPY_TAC THEN
   MP_TAC (ISPECL [`sem_env_c (env:v sem_env)`; `state_refs (st:(FFI)state)`; `p:pat`; `v:v`;
@@ -2161,7 +2161,7 @@ let TPROPSAUX_APP_SIMPLE_TAC : tactic =
   RULE_ASSUM_TAC(REWRITE_RULE[PAIR_EQ]) THEN TPROPSAUX_NORM_TAC THEN
   EXISTS_TAC `tenvS2:tenv_store` THEN
   REWRITE_TAC[state_INFO.ri_accfupds; K_THM] THEN ASM_REWRITE_TAC[] THEN
-  CONJ_TAC THENL [ASM_MESON_TAC[store_type_extension_trans]; ALL_TAC] THEN
+  CONJ_TAC THENL [ASM_SMT_TAC[store_type_extension_trans]; ALL_TAC] THEN
   MATCH_MP_TAC TPROPSAUX_list_result_case THEN ASM_REWRITE_TAC[];;
 
 let TPROPSAUX_ets_App_TAC : tactic =
@@ -2254,7 +2254,7 @@ let TPROPSAUX_alookup_ctors = prove
   REWRITE_TAC[GSYM MAP_REVERSE; ALL_DISTINCT_REVERSE; MEM_REVERSE] THEN
   ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
   [MATCH_MP_TAC ALL_DISTINCT_MAP_INJ THEN ASM_REWRITE_TAC[injectivity "stamp"] THEN
-   MESON_TAC[];
+   SMT_TAC[];
    REWRITE_TAC[MEM_MAP] THEN EXISTS_TAC `(cn,ts):conN # ast_t list` THEN
    ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[]]);;
 
@@ -2297,14 +2297,14 @@ let type_sound_invariant_union = prove
 let check_ctor_tenv_dups = prove
  (`!tenvT tds. check_ctor_tenv tenvT tds ==> ALL check_dup_ctors tds`,
   MATCH_MP_TAC check_ctor_tenv_ind THEN REWRITE_TAC[check_ctor_tenv_def; ALL] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let type_all_env_extend = prove
  (`type_all_env ctMap tenvS env1 tenv1 /\ type_all_env ctMap tenvS env2 tenv2
    ==> type_all_env ctMap tenvS (extend_dec_env env1 env2) (extend_dec_tenv tenv1 tenv2)`,
   REWRITE_TAC[type_all_env_def; extend_dec_env_def; extend_dec_tenv_def;
               sem_env_INFO.ri_accessors; type_env_INFO.ri_accessors] THEN
-  MESON_TAC[nsAll2_nsAppend]);;
+  SMT_TAC[nsAll2_nsAppend]);;
 
 let type_e_con_check = prove
  (CASE_TERM
@@ -2326,7 +2326,7 @@ let type_e_con_check = prove
   REPEAT STRIP_TAC THEN ASM_SIMP_TAC[] THENL
   [(* Handle *)
    REWRITE_TAC[GSYM ALL_MEM; FORALL_PAIR_THM] THEN CAKE_REWRITE_TAC[] THEN
-   ASM_MESON_TAC[];
+   ASM_SMT_TAC[];
    (* Con SOME *)
    FIRST_ASSUM(fun lk -> FIRST_ASSUM(fun al ->
      MP_TAC(MATCH_MP nsAll2_nsLookup2 (CONJ lk al)))) THEN
@@ -2338,7 +2338,7 @@ let type_e_con_check = prove
    REWRITE_TAC[do_con_check_def] THEN CAKE_REWRITE_TAC[];
    (* Mat *)
    REWRITE_TAC[GSYM ALL_MEM; FORALL_PAIR_THM] THEN CAKE_REWRITE_TAC[] THEN
-   ASM_MESON_TAC[];
+   ASM_SMT_TAC[];
    (* type_funs cons *)
    CAKE_REWRITE_TAC[] THEN ASM_SIMP_TAC[]]);;
 
@@ -2396,7 +2396,7 @@ let TPROPSAUX_type_ds_cons = prove
        DISJOINT decls1 decls2 /\ tids = decls1 UNION decls2 /\
        tenv' = extend_dec_tenv tenv2 tenv1`,
   REPEAT GEN_TAC THEN GEN_REWRITE_TAC LAND_CONV [type_d_cases] THEN
-  REWRITE_TAC[distinctness "list"; injectivity "list"] THEN MESON_TAC[]);;
+  REWRITE_TAC[distinctness "list"; injectivity "list"] THEN SMT_TAC[]);;
 
 let TPROPSAUX_disjoint_step = prove
  (`!a b c d:A->bool.
@@ -2415,7 +2415,7 @@ let TPROPSAUX_dts_cons = prove
     `ctMap:ctMap`; `tenvS:tenv_store`; `tenv:type_env`; `decls1:num->bool`;
     `tenv1:type_env`]) THEN
   ASM_REWRITE_TAC[type_ds_sing] THEN
-  ANTS_TAC THENL [ASM_MESON_TAC[type_sound_invariant_union]; ALL_TAC] THEN
+  ANTS_TAC THENL [ASM_SMT_TAC[type_sound_invariant_union]; ALL_TAC] THEN
   DISCH_THEN(X_CHOOSE_THEN `ctMap1:ctMap` (X_CHOOSE_THEN `tenvS1:tenv_store`
     STRIP_ASSUME_TAC)) THEN
   CASES_ON `r1:(v sem_env,v)result` THEN RULE_ASSUM_TAC(CAKE_REWRITE_RULE[]) THENL
@@ -2441,18 +2441,18 @@ let TPROPSAUX_dts_cons = prove
                    (decls1 UNION decls2) tenv` THEN
     REWRITE_TAC[type_sound_invariant_def; consistent_ctMap_def] THEN
     REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
-    ASM_MESON_TAC[TPROPSAUX_disjoint_step];
+    ASM_SMT_TAC[TPROPSAUX_disjoint_step];
     ALL_TAC] THEN
    DISCH_THEN(X_CHOOSE_THEN `ctMap2:ctMap` (X_CHOOSE_THEN `tenvS2:tenv_store`
      STRIP_ASSUME_TAC)) THEN
    MAP_EVERY EXISTS_TAC [`ctMap2:ctMap`; `tenvS2:tenv_store`] THEN
    REPEAT CONJ_TAC THENL
-   [ASM_MESON_TAC[weakCT_trans];
+   [ASM_SMT_TAC[weakCT_trans];
     UNDISCH_TAC `FRANGE ((SND o SND) o_f (ctMap1:ctMap)) DIFF
                  FRANGE ((SND o SND) o_f (ctMap:ctMap)) SUBSET decls1` THEN
     UNDISCH_TAC `FRANGE ((SND o SND) o_f (ctMap2:ctMap)) DIFF
                  FRANGE ((SND o SND) o_f (ctMap1:ctMap)) SUBSET decls2` THEN SET_TAC[];
-    ASM_MESON_TAC[store_type_extension_trans];
+    ASM_SMT_TAC[store_type_extension_trans];
     ALL_TAC] THEN
    CASES_ON `r2:(v sem_env,v)result` THEN RULE_ASSUM_TAC(CAKE_REWRITE_RULE[]) THEN
    REWRITE_TAC[combine_dec_result_def] THEN CAKE_REWRITE_TAC[] THENL
@@ -2476,7 +2476,7 @@ let TPROPSAUX_dts_cons = prove
      REWRITE_TAC[type_sound_invariant_def] THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
      MATCH_MP_TAC type_all_env_weakening THEN
      MAP_EVERY EXISTS_TAC [`ctMap:ctMap`; `tenvS:tenv_store`] THEN ASM_REWRITE_TAC[] THEN
-     ASM_MESON_TAC[weakCT_trans; store_type_extension_trans; store_type_extension_weakS];
+     ASM_SMT_TAC[weakCT_trans; store_type_extension_trans; store_type_extension_weakS];
      FIRST_ASSUM ACCEPT_TAC]];
    (* the first declaration raises or aborts *)
    UNDISCH_TAC `evaluate_decs (st:(FFI)state) env (CONS d1 (CONS d2 ds)) = (st',r)` THEN
@@ -2588,8 +2588,8 @@ let TPROPSAUX_dlet_core = prove
     MAP_EVERY EXISTS_TAC [`ctMap:ctMap`; `tenvS1:tenv_store`] THEN
     ASM_REWRITE_TAC[weakCT_refl; DIFF_EQ_EMPTY; EMPTY_SUBSET; bind_exn_v_def] THEN
     CONJ_TAC THENL
-    [ASM_MESON_TAC[TPROPSAUX_type_v_exn];
-     ASM_MESON_TAC[TPROPSAUX_tsi_after]];
+    [ASM_SMT_TAC[TPROPSAUX_type_v_exn];
+     ASM_SMT_TAC[TPROPSAUX_tsi_after]];
     (* match *)
     MAP_EVERY EXISTS_TAC [`ctMap:ctMap`; `tenvS1:tenv_store`] THEN
     ASM_REWRITE_TAC[weakCT_refl; DIFF_EQ_EMPTY; EMPTY_SUBSET] THEN
@@ -2602,7 +2602,7 @@ let TPROPSAUX_dlet_core = prove
      ALL_TAC] THEN
     ASM_REWRITE_TAC[] THEN
     SUBGOAL_THEN `type_sound_invariant (st':(FFI)state) env ctMap tenvS1 {} tenv` MP_TAC THENL
-    [ASM_MESON_TAC[TPROPSAUX_tsi_after]; ALL_TAC] THEN
+    [ASM_SMT_TAC[TPROPSAUX_tsi_after]; ALL_TAC] THEN
     REWRITE_TAC[type_sound_invariant_def] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
     MATCH_MP_TAC type_all_env_extend THEN ASM_REWRITE_TAC[]];
    (* the expression raises or aborts *)
@@ -2610,19 +2610,19 @@ let TPROPSAUX_dlet_core = prove
    MAP_EVERY EXISTS_TAC [`ctMap:ctMap`; `tenvS1:tenv_store`] THEN
    ASM_REWRITE_TAC[weakCT_refl; DIFF_EQ_EMPTY; EMPTY_SUBSET] THEN
    CASES_ON `a:(v)error_result` THEN RULE_ASSUM_TAC(CAKE_REWRITE_RULE[]) THEN
-   CAKE_REWRITE_TAC[] THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[TPROPSAUX_tsi_after]]);;
+   CAKE_REWRITE_TAC[] THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[TPROPSAUX_tsi_after]]);;
 
 let TPROPSAUX_dts_Dlet = prove
  (TPROPSAUX_DTS 2,
   REPEAT GEN_TAC THEN REWRITE_TAC[type_ds_sing] THEN STRIP_TAC THEN
   SUBGOAL_THEN `tenv_ok (extend_dec_tenv tenv' tenv)` ASSUME_TAC THENL
   [MATCH_MP_TAC type_d_tenv_ok THEN
-   ASM_MESON_TAC[type_sound_invariant_def]; ALL_TAC] THEN
+   ASM_SMT_TAC[type_sound_invariant_def]; ALL_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o ONCE_REWRITE_RULE[type_d_cases] o
     check (can (term_match [] `type_d a b c d e`) o concl)) THEN
   REWRITE_TAC[distinctness "dec"; injectivity "dec"] THEN STRIP_TAC THEN RVEQ_TAC THENL
-  [MATCH_MP_TAC TPROPSAUX_dlet_core THEN ASM_MESON_TAC[];
-   MATCH_MP_TAC TPROPSAUX_dlet_core THEN REWRITE_TAC[bind_tvar_def] THEN ASM_MESON_TAC[]]);;
+  [MATCH_MP_TAC TPROPSAUX_dlet_core THEN ASM_SMT_TAC[];
+   MATCH_MP_TAC TPROPSAUX_dlet_core THEN REWRITE_TAC[bind_tvar_def] THEN ASM_SMT_TAC[]]);;
 
 let TPROPSAUX_letrec_env = prove
  (CASE_TERM `!funs ctMap tenvS tvs tenv (env:v sem_env) bindings.
@@ -2648,7 +2648,7 @@ let TPROPSAUX_dts_Dletrec = prove
  (TPROPSAUX_DTS 3,
   REPEAT GEN_TAC THEN REWRITE_TAC[type_ds_sing] THEN STRIP_TAC THEN
   SUBGOAL_THEN `tenv_ok (extend_dec_tenv tenv' tenv)` ASSUME_TAC THENL
-  [MATCH_MP_TAC type_d_tenv_ok THEN TPROPSAUX_UNFOLD_TSI_TAC THEN ASM_MESON_TAC[];
+  [MATCH_MP_TAC type_d_tenv_ok THEN TPROPSAUX_UNFOLD_TSI_TAC THEN ASM_SMT_TAC[];
    ALL_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o ONCE_REWRITE_RULE[type_d_cases] o
     check (can (term_match [] `type_d a b c d e`) o concl)) THEN
@@ -2681,7 +2681,7 @@ let TPROPSAUX_dts_Dletrec = prove
 let TPROPSAUX_DTS_START_TAC : tactic =
   REPEAT GEN_TAC THEN REWRITE_TAC[type_ds_sing] THEN STRIP_TAC THEN
   SUBGOAL_THEN `tenv_ok (extend_dec_tenv tenv' tenv)` ASSUME_TAC THENL
-  [MATCH_MP_TAC type_d_tenv_ok THEN TPROPSAUX_UNFOLD_TSI_TAC THEN ASM_MESON_TAC[];
+  [MATCH_MP_TAC type_d_tenv_ok THEN TPROPSAUX_UNFOLD_TSI_TAC THEN ASM_SMT_TAC[];
    ALL_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o ONCE_REWRITE_RULE[type_d_cases] o
     check (can (term_match [] `type_d a b c d e`) o concl)) THEN
@@ -2769,7 +2769,7 @@ let TPROPSAUX_dts_Dlocal = prove
     `ctMap:ctMap`; `tenvS:tenv_store`; `tenv:type_env`; `decls1:num->bool`;
     `tenv1:type_env`]) THEN
   ASM_REWRITE_TAC[] THEN
-  ANTS_TAC THENL [ASM_MESON_TAC[type_sound_invariant_union]; ALL_TAC] THEN
+  ANTS_TAC THENL [ASM_SMT_TAC[type_sound_invariant_union]; ALL_TAC] THEN
   DISCH_THEN(X_CHOOSE_THEN `ctMap1:ctMap` (X_CHOOSE_THEN `tenvS1:tenv_store`
     STRIP_ASSUME_TAC)) THEN
   CASES_ON `r1:(v sem_env,v)result` THEN RULE_ASSUM_TAC(CAKE_REWRITE_RULE[]) THENL
@@ -2787,23 +2787,23 @@ let TPROPSAUX_dts_Dlocal = prove
                    (decls1 UNION decls2) tenv` THEN
     REWRITE_TAC[type_sound_invariant_def; consistent_ctMap_def] THEN
     REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
-    ASM_MESON_TAC[TPROPSAUX_disjoint_step];
+    ASM_SMT_TAC[TPROPSAUX_disjoint_step];
     ALL_TAC] THEN
    DISCH_THEN(X_CHOOSE_THEN `ctMap2:ctMap` (X_CHOOSE_THEN `tenvS2:tenv_store`
      STRIP_ASSUME_TAC)) THEN
    MAP_EVERY EXISTS_TAC [`ctMap2:ctMap`; `tenvS2:tenv_store`] THEN
    REPEAT CONJ_TAC THENL
-   [ASM_MESON_TAC[weakCT_trans];
+   [ASM_SMT_TAC[weakCT_trans];
     UNDISCH_TAC `FRANGE ((SND o SND) o_f (ctMap1:ctMap)) DIFF
                  FRANGE ((SND o SND) o_f (ctMap:ctMap)) SUBSET decls1` THEN
     UNDISCH_TAC `FRANGE ((SND o SND) o_f (ctMap2:ctMap)) DIFF
                  FRANGE ((SND o SND) o_f (ctMap1:ctMap)) SUBSET decls2` THEN SET_TAC[];
-    ASM_MESON_TAC[store_type_extension_trans];
+    ASM_SMT_TAC[store_type_extension_trans];
     ALL_TAC] THEN
    SUBGOAL_THEN `type_all_env ctMap2 tenvS2 env tenv` ASSUME_TAC THENL
    [MATCH_MP_TAC type_all_env_weakening THEN
     MAP_EVERY EXISTS_TAC [`ctMap:ctMap`; `tenvS:tenv_store`] THEN ASM_REWRITE_TAC[] THEN
-    ASM_MESON_TAC[weakCT_trans; store_type_extension_trans; store_type_extension_weakS];
+    ASM_SMT_TAC[weakCT_trans; store_type_extension_trans; store_type_extension_weakS];
     ALL_TAC] THEN
    CASES_ON `r:(v sem_env,v)result` THEN RULE_ASSUM_TAC(CAKE_REWRITE_RULE[]) THEN
    CAKE_REWRITE_TAC[] THENL
@@ -2927,7 +2927,7 @@ let TPROPSAUX_dexn_core = prove
   SUBGOAL_THEN `~(ExnStamp (state_next_exn_stamp (st:(FFI)state)) IN FDOM (ctMap:ctMap))`
     ASSUME_TAC THENL
   [UNDISCH_TAC `consistent_ctMap (st:(FFI)state) {} ctMap` THEN
-   REWRITE_TAC[consistent_ctMap_def] THEN MESON_TAC[LT_REFL];
+   REWRITE_TAC[consistent_ctMap_def] THEN SMT_TAC[LT_REFL];
    ALL_TAC] THEN
   SUBGOAL_THEN `ALL (check_freevars 0 []) (MAP (type_name_subst (type_env_t tenv)) ts)`
     ASSUME_TAC THENL
@@ -2968,7 +2968,7 @@ let TPROPSAUX_dexn_core = prove
    REWRITE_TAC[consistent_ctMap_def; DISJOINT_EMPTY; FDOM_FUNION; FDOM_FUPDATE;
                FDOM_FEMPTY; IN_UNION; IN_INSERT; NOT_IN_EMPTY; state_INFO.ri_accfupds;
                K_THM; distinctness "stamp"; injectivity "stamp"] THEN
-   MESON_TAC[ARITH_RULE `x < n ==> x < n + 1`; ARITH_RULE `n < n + 1`];
+   SMT_TAC[ARITH_RULE `x < n ==> x < n + 1`; ARITH_RULE `n < n + 1`];
    MATCH_MP_TAC type_all_env_extend THEN ASM_REWRITE_TAC[] THEN
    MATCH_MP_TAC type_all_env_weakening THEN
    MAP_EVERY EXISTS_TAC [`ctMap:ctMap`; `tenvS:tenv_store`] THEN
@@ -3027,7 +3027,7 @@ let TPROPSAUX_consistent_tdefs = prove
    FIRST_ASSUM(fun mem -> FIRST_ASSUM(fun len ->
      MP_TAC(MATCH_MP mem_type_def_to_ctMap (CONJ mem len)))) THEN
    REWRITE_TAC[distinctness "stamp"];
-   ASM_MESON_TAC[]]);;
+   ASM_SMT_TAC[]]);;
 
 let TPROPSAUX_check_ctor_tenv_distinct = prove
  (CASE_TERM `!tenvT tds. check_ctor_tenv tenvT tds
@@ -3072,13 +3072,13 @@ let TPROPSAUX_dtype_core = prove
   ABBREV_TAC `newm = FUNION (FEMPTY |++ REVERSE L) (ctMap:ctMap)` THEN
   SUBGOAL_THEN `!cn i. TypeStamp cn i IN FDOM (ctMap:ctMap) ==> i < n` ASSUME_TAC THENL
   [UNDISCH_TAC `consistent_ctMap (st:(FFI)state) (set_of_list ids) ctMap` THEN
-   ASM_REWRITE_TAC[consistent_ctMap_def] THEN MESON_TAC[];
+   ASM_REWRITE_TAC[consistent_ctMap_def] THEN SMT_TAC[];
    ALL_TAC] THEN
   SUBGOAL_THEN `!stamp x. MEM (stamp,x) (L:(stamp#tvarN list#t list#num)list)
                   ==> ?cn i. stamp = TypeStamp cn i /\ n <= i /\ i < n + LENGTH (tds:type_def)`
     ASSUME_TAC THENL
   [EXPAND_TAC "L" THEN REPEAT STRIP_TAC THEN MATCH_MP_TAC mem_type_def_to_ctMap THEN
-   ASM_MESON_TAC[];
+   ASM_SMT_TAC[];
    ALL_TAC] THEN
   (* the new map is an extension *)
   SUBGOAL_THEN `weakCT (newm:ctMap) ctMap` ASSUME_TAC THENL
@@ -3118,7 +3118,7 @@ let TPROPSAUX_dtype_core = prove
    DISCH_THEN(CONJUNCTS_THEN2 (X_CHOOSE_THEN `k:stamp` MP_TAC) MP_TAC) THEN
    MP_TAC(ISPEC `ALOOKUP (L:(stamp#tvarN list#t list#num)list) k` option_nchotomy) THEN
    STRIP_TAC THEN ASM_REWRITE_TAC[option_CASE] THENL
-   [DISCH_THEN(MP_TAC o SPEC `k:stamp` o REWRITE_RULE[NOT_EXISTS_THM]) THEN MESON_TAC[];
+   [DISCH_THEN(MP_TAC o SPEC `k:stamp` o REWRITE_RULE[NOT_EXISTS_THM]) THEN SMT_TAC[];
     DISCH_TAC THEN DISCH_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
     EXISTS_TAC `k:stamp` THEN ASM_REWRITE_TAC[option_CASE]];
    ALL_TAC] THEN
@@ -3137,7 +3137,7 @@ let TPROPSAUX_dtype_core = prove
   SUBGOAL_THEN `bool_type_num < n /\ list_type_num < n` STRIP_ASSUME_TAC THENL
   [UNDISCH_TAC `good_ctMap ctMap` THEN
    REWRITE_TAC[good_ctMap_def; ctMap_has_bools_def; ctMap_has_lists_def] THEN
-   STRIP_TAC THEN ASM_MESON_TAC[FDOM_FLOOKUP; option_DISTINCT];
+   STRIP_TAC THEN ASM_SMT_TAC[FDOM_FLOOKUP; option_DISTINCT];
    ALL_TAC] THEN
   SUBGOAL_THEN
     `(!cn i. i < n ==> FLOOKUP (newm:ctMap) (TypeStamp cn i) = FLOOKUP ctMap (TypeStamp cn i)) /\
@@ -3148,7 +3148,7 @@ let TPROPSAUX_dtype_core = prove
     SUBGOAL_THEN `ALOOKUP (L:(stamp#tvarN list#t list#num)list) (TypeStamp cn i) = NONE`
       (fun th -> REWRITE_TAC[th; option_CASE]) THEN
     EXPAND_TAC "L" THEN MATCH_MP_TAC TPROPSAUX_alookup_tdefs_none THEN
-    ASM_REWRITE_TAC[injectivity "stamp"] THEN ASM_MESON_TAC[];
+    ASM_REWRITE_TAC[injectivity "stamp"] THEN ASM_SMT_TAC[];
     GEN_TAC THEN
     SUBGOAL_THEN `ALOOKUP (L:(stamp#tvarN list#t list#num)list) (ExnStamp e) = NONE`
       (fun th -> REWRITE_TAC[th; option_CASE]) THEN
@@ -3244,7 +3244,7 @@ let decs_type_sound = prove
             | Rerr (Rabort (Rffi_error _)) -> T
             | Rerr (Rabort Rtimeout_error) -> T)`,
   REPEAT STRIP_TAC THEN MATCH_MP_TAC decs_type_sound_no_check THEN
-  ASM_MESON_TAC[type_d_check_uniq]);;
+  ASM_SMT_TAC[type_d_check_uniq]);;
 
 let semantics_type_sound = prove
  (`!(st:(FFI)state) env tops r checks ctMap tenvS tenv new_tenv tids.

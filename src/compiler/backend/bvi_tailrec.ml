@@ -377,7 +377,7 @@ let term_ok_any_ind = prove
   ASM_REWRITE_TAC[] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   FIRST_X_ASSUM(MATCH_MP_TAC o SPECL [`ts:v_ty list`; `list:bool`]) THEN
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
-  ASM_MESON_TAC[is_op_thms]);;
+  ASM_SMT_TAC[is_op_thms]);;
 
 let term_ok_def = cake_def
   `term_ok ts ty expr <=>
@@ -667,7 +667,7 @@ let BVIPAUX_TR_exp_induct = prove
   REWRITE_TAC[option_DISTINCT; option_INJ] THEN
   ANTS_TAC THENL
    [REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN REPEAT DISCH_TAC THEN
-    TRY(ASM_SIMP_TAC[] THEN NO_TAC) THEN ASM_MESON_TAC[];
+    TRY(ASM_SIMP_TAC[] THEN NO_TAC) THEN ASM_SMT_TAC[];
     SIMP_TAC[]]);;
 
 let scan_expr_eq = prove
@@ -906,7 +906,7 @@ let check_exp_SOME_simp = prove
   REPEAT(PAIRARG_TAC THEN TRY(GVS[])) THEN
   REWRITE_TAC[PAIR_EQ] THEN
   REPEAT(TOP_CASE_TAC THEN TRY(GVS[])) THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 let _ = cake_add_simps [check_exp_SOME_simp];;
 
 (* Test rewriting.  HOL4 proves these tests by EVAL; here by the call-by- *)

@@ -577,7 +577,7 @@ let cmlPEG_exec_thm =
 
 let frange_image = prove
  (`!fm:(A,B)fmap. FRANGE fm = IMAGE (FAPPLY fm) (FDOM fm)`,
-  REWRITE_TAC[FRANGE_DEF; EXTENSION; IN_ELIM_THM; IN_IMAGE] THEN MESON_TAC[]);;
+  REWRITE_TAC[FRANGE_DEF; EXTENSION; IN_ELIM_THM; IN_IMAGE] THEN SMT_TAC[]);;
 
 (* HOL4's ML values peg0_rwts, wfpeg_rwts and pegnt_case_ths (the cases of   *)
 (* peg0, peggt0, pegfail and wfpeg for each kind of expression) are the     *)

@@ -76,7 +76,7 @@ let is_insert_l = prove
                   ALOOKUP_def] THEN
   REPEAT CONJ_TAC THENL
    [GEN_TAC THEN COND_CASES_TAC THEN SIMP[];
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     COND_CASES_TAC THEN ASM_REWRITE_TAC[];
     UNDISCH_TAC `MAP FST (l:(A#B)list) = [] \/ MAP FST (r:(A#B)list) = [] \/
                  R (LAST (MAP FST l)) (HD (MAP FST r))` THEN
@@ -95,7 +95,7 @@ let insert_fl_R = prove
   UNDISCH_TAC `FST (HD (al':(A#B)list)) = FST (HD (al:(A#B)list))` THEN
   UNDISCH_TAC `SORTED (R:A->A->bool) (MAP FST (al':(A#B)list))` THEN
   CASES_ON `al':(A#B)list` THEN REWRITE_TAC[MAP; MEM; HD] THEN
-  ASM_SIMP_TAC[SORTED_EQ] THEN MESON_TAC[]);;
+  ASM_SIMP_TAC[SORTED_EQ] THEN SMT_TAC[]);;
 
 let insert_fl_R_append = prove
  (`is_insert T fr (R:A->A->bool) k (x:B) r r'
@@ -110,13 +110,13 @@ let insert_fl_R_append = prove
     ASM_SIMP_TAC[MAP_APPEND; SORTED_APPEND]; ALL_TAC] THEN
   SUBGOAL_THEN `~(r:(A#B)list = [])` ASSUME_TAC THENL
    [UNDISCH_TAC `is_insert T fr (R:A->A->bool) k (x:B) r r'` THEN
-    ASM_REWRITE_TAC[is_insert_def] THEN MESON_TAC[]; ALL_TAC] THEN
+    ASM_REWRITE_TAC[is_insert_def] THEN SMT_TAC[]; ALL_TAC] THEN
   FIRST_ASSUM (MP_TAC o MATCH_MP insert_fl_R) THEN ASM_REWRITE_TAC[] THEN
   SUBGOAL_THEN `FST (HD r) = HD (MAP FST (r:(A#B)list))` SUBST1_TAC THENL
    [ASM_SIMP_TAC[HD_MAP]; ALL_TAC] THEN
   SUBGOAL_THEN `MEM (HD (MAP FST r)) (MAP FST (r:(A#B)list))` ASSUME_TAC THENL
-   [ASM_MESON_TAC[HD_MEM; MAP_EQ_NIL]; ALL_TAC] THEN
-  RULE_ASSUM_TAC (REWRITE_RULE[irreflexive_DEF; transitive_DEF]) THEN ASM_MESON_TAC[]);;
+   [ASM_SMT_TAC[HD_MEM; MAP_EQ_NIL]; ALL_TAC] THEN
+  RULE_ASSUM_TAC (REWRITE_RULE[irreflexive_DEF; transitive_DEF]) THEN ASM_SMT_TAC[]);;
 
 let is_insert_r = prove
  (`!n. is_insert T fr (R:A->A->bool) k (x:B) r r' ==>
@@ -141,7 +141,7 @@ let is_insert_r = prove
     FIRST_X_ASSUM (SUBST_ALL_TAC o SYM) THEN
     RULE_ASSUM_TAC (REWRITE_RULE[GSYM ALOOKUP_NONE]) THEN ASM_REWRITE_TAC[] THEN SIMP[];
     COND_CASES_TAC THEN ASM_REWRITE_TAC[];
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     UNDISCH_TAC `MAP FST (l:(A#B)list) = [] \/ MAP FST (r:(A#B)list) = [] \/
                  R (LAST (MAP FST l)) (HD (MAP FST r))` THEN
     ASM_SIMP_TAC[HD_MAP; MAP_EQ_NIL]]);;
@@ -183,7 +183,7 @@ let is_insert_centre_rule = prove
    [UNDISCH_TAC `SORTED (R:A->A->bool)
                   (APPEND (MAP FST (l:(A#B)list)) (CONS k (MAP FST (r:(A#B)list))))` THEN
     ASM_SIMP_TAC[SORTED_APPEND; MEM] THEN
-    RULE_ASSUM_TAC (REWRITE_RULE[irreflexive_DEF]) THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+    RULE_ASSUM_TAC (REWRITE_RULE[irreflexive_DEF]) THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   ASM_REWRITE_TAC[MAP_APPEND; MAP; APPEND] THEN
   ASM_REWRITE_TAC[APPEND_EQ_NIL; HD_APPEND; LAST_APPEND; NOT_CONS_NIL; FUN_EQ_THM;
                   ALOOKUP_APPEND; ALOOKUP_def; LAST; HD] THEN
@@ -191,8 +191,8 @@ let is_insert_centre_rule = prove
    [GEN_TAC THEN COND_CASES_TAC THEN SIMP[] THEN
     FIRST_X_ASSUM (SUBST_ALL_TAC o SYM) THEN
     RULE_ASSUM_TAC (REWRITE_RULE[GSYM ALOOKUP_NONE]) THEN ASM_REWRITE_TAC[] THEN SIMP[];
-    DISCH_TAC THEN ASM_MESON_TAC[];
-    DISCH_TAC THEN ASM_MESON_TAC[]]);;
+    DISCH_TAC THEN ASM_SMT_TAC[];
+    DISCH_TAC THEN ASM_SMT_TAC[]]);;
 
 (* HOL4: is_insert_centre_rule with fl and fr generalised, then T and T,  *)
 (* simplified (bool_ss, which rewrites under the antecedents)              *)
@@ -346,7 +346,7 @@ let is_lookup_far_left = prove
   REWRITE_TAC[APPEND; MAP; ALOOKUP_NONE; MEM] THEN
   UNDISCH_TAC `SORTED (R:A->A->bool) (CONS k' (MAP FST (ys:(A#B)list)))` THEN
   ASM_SIMP_TAC[SORTED_EQ] THEN
-  RULE_ASSUM_TAC (REWRITE_RULE[transitive_DEF]) THEN ASM_MESON_TAC[]);;
+  RULE_ASSUM_TAC (REWRITE_RULE[transitive_DEF]) THEN ASM_SMT_TAC[]);;
 
 let is_lookup_far_right = prove
  (`!(R:A->A->bool) k k' (v:B). R k' k ==> is_lookup T F R [(k', v)] k NONE`,
@@ -355,7 +355,7 @@ let is_lookup_far_right = prove
   REWRITE_TAC[ALOOKUP_NONE; MAP_APPEND; MAP; MEM_APPEND; MEM] THEN
   QPAT_X_ASSUM "SORTED _ _" MP_TAC THEN
   ASM_SIMP_TAC[APPEND_NIL; MAP_APPEND; MAP; SORTED_APPEND; MEM] THEN
-  RULE_ASSUM_TAC (REWRITE_RULE[transitive_DEF]) THEN ASM_MESON_TAC[]);;
+  RULE_ASSUM_TAC (REWRITE_RULE[transitive_DEF]) THEN ASM_SMT_TAC[]);;
 
 let is_lookup_hit = prove
  (`!(R:A->A->bool) k k' (v:B). (k' = k) ==> is_lookup T T R [(k', v)] k (SOME v)`,
@@ -365,13 +365,13 @@ let is_lookup_hit = prove
    [REWRITE_TAC[ALOOKUP_NONE] THEN
     QPAT_X_ASSUM "SORTED _ _" MP_TAC THEN
     ASM_SIMP_TAC[GSYM APPEND_ASSOC; MAP_APPEND; MAP; APPEND; SORTED_APPEND; MEM] THEN
-    ASM_MESON_TAC[]; ALL_TAC] THEN
+    ASM_SMT_TAC[]; ALL_TAC] THEN
   ASM_REWRITE_TAC[ALOOKUP_APPEND; ALOOKUP_def] THEN SIMP[]);;
 
 (* HOL4: DISJ_EQ_IMP (a library theorem of that name exists) *)
 let alist_tree_DISJ_EQ_IMP = prove
  (`(P \/ Q) <=> (~P ==> Q)`,
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let is_lookup_centre = prove
  (`!(R:A->A->bool) n l r k.
@@ -386,7 +386,7 @@ let is_lookup_centre = prove
   ASM_REWRITE_TAC[GSYM APPEND_ASSOC] THEN
   ASM_SIMP_TAC[SORTED_APPEND; SORTED_EQ; MEM; MAP_APPEND; MEM_APPEND] THEN STRIP_TAC THEN
   REWRITE_TAC[ALOOKUP_NONE; MAP_APPEND; MEM_APPEND] THEN
-  RULE_ASSUM_TAC (REWRITE_RULE[irreflexive_DEF]) THEN ASM_MESON_TAC[]);;
+  RULE_ASSUM_TAC (REWRITE_RULE[irreflexive_DEF]) THEN ASM_SMT_TAC[]);;
 
 let is_lookup_empty = prove
  (`!(R:A->A->bool) k (al:(A#B)list). (al = []) ==> is_lookup F F R al k NONE`,

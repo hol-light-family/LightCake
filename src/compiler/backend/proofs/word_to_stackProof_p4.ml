@@ -36,7 +36,7 @@ let word_to_stackProof_comp_correct_Continue = prove
 let word_to_stackProof_comp_correct_Call = prove
  (word_to_stackProof_comp_case "wl_Call",
   GEN_TAC THEN
-  MATCH_MP_TAC(MESON[option_CASES]
+  MATCH_MP_TAC(SMT[option_CASES]
     `(P NONE) /\ (!x. P (SOME x))
      ==> !ret:(num list#cutsets#(A)wl_prog#num#num)option. P ret`) THEN
   CONJ_TAC THENL
@@ -125,7 +125,7 @@ let comp_Call = prove
                wl_state_stack_limit s1`,
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `4 < k /\ good_dimindex(:A)` STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[word_to_stackProof_state_rel_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[word_to_stackProof_state_rel_def]; ALL_TAC] THEN
   MP_TAC (SPECL [`ac:(A)asm_config`; `wl_Call NONE (SOME start) [0] NONE:(A)wl_prog`;
      `s:(A,num#C,FFI)wl_state`; `k:num`; `0`; `0`; `res:((A)wl_result)option`;
      `s1:(A,num#C,FFI)wl_state`; `t:(A,C,FFI)stack_state`; `Nil:(A word)app_list`;
@@ -154,7 +154,7 @@ let comp_Call = prove
       STRUCT_CASES_TAC (ISPEC `a:(A)wl_result` (cases "wl_result")) THEN
       CAKE_REWRITE_TAC[] THEN
       SIMP[word_to_stackProof_state_rel_def; push_locals_def; LEFT_IMP_EXISTS_THM]];
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 (* HOL4 line 10116 *)
 let word_to_stackProof_state_rel_with_clock = prove
@@ -163,7 +163,7 @@ let word_to_stackProof_state_rel_with_clock = prove
      ==> word_to_stackProof_state_rel ac a 0 0 (wl_state_clock_fupd (combin_K k) s)
            (stack_state_clock_fupd (combin_K k) t) lens extra`,
   REPEAT GEN_TAC THEN REWRITE_TAC[word_to_stackProof_state_rel_def] THEN
-  SIMP[] THEN MESON_TAC[]);;
+  SIMP[] THEN SMT_TAC[]);;
 
 (* HOL4 lines 10123-10133: val s, s', t (type annotations), clock_simps     *)
 (* (EVAL of record updates, in the simpset here), fun drule0 (a tactic)     *)
@@ -245,7 +245,7 @@ let W2SP4AUX_word_io_chain = prove
   REWRITE_TAC[SET_RULE `IMAGE (\k. (g:B->C) ((f:A->B) k)) s = IMAGE g (IMAGE f s)`] THEN
   MATCH_MP_TAC prefix_chain_lprefix_chain THEN
   REWRITE_TAC[prefix_chain_def; IMP_CONJ; RIGHT_FORALL_IMP_THM; FORALL_IN_IMAGE; IN_UNIV] THEN
-  MESON_TAC[W2SP4AUX_word_io_mono; LE_CASES]);;
+  SMT_TAC[W2SP4AUX_word_io_mono; LE_CASES]);;
 
 let W2SP4AUX_sim = prove
  (`!ac k (s:(A,num#C,FFI)wl_state) (t:(A,C,FFI)stack_state) lens start kc.
@@ -330,7 +330,7 @@ let W2SP4AUX_word_ok = prove
   CAKE_REWRITE_TAC[] THEN
   TRY (STRUCT_CASES_TAC (ISPEC `a:(A)wl_result` (cases "wl_result"))) THEN
   CAKE_REWRITE_TAC[option_INJ; option_DISTINCT] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let W2SP4AUX_stack_add_clock = prove
  (`!p (t:(A,C,FFI)stack_state) k1 k2.
@@ -657,13 +657,13 @@ let W2SP4AUX_extend_term = prove
  (`!io t l. isPREFIX io l
             ==> Terminate Resource_limit_hit io IN extend_with_resource_limit {Terminate t l}`,
   REWRITE_TAC[extend_with_resource_limit_def; IN_UNION; IN_SING; IN_ELIM_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let W2SP4AUX_extend_div = prove
  (`!io ll. LPREFIX (llist_fromList io) ll
            ==> Terminate Resource_limit_hit io IN extend_with_resource_limit {Diverge ll}`,
   REWRITE_TAC[extend_with_resource_limit_def; IN_UNION; IN_SING; IN_ELIM_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let W2SP4AUX_outcome_compile = prove
  (`!(rw:((A)wl_result)option).
@@ -684,13 +684,13 @@ let W2SP4AUX_outcome_compile = prove
   REWRITE_TAC[OPTION_MAP_DEF; compile_result_def; option_INJ; distinctness "wl_result";
               injectivity "wl_result"; distinctness "stack_result"; injectivity "stack_result";
               injectivity "word_loc"; RIGHT_EXISTS_AND_THM; UNWIND_THM1; EXISTS_REFL] THEN
-  ASM_REWRITE_TAC[] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[] THEN SMT_TAC[]);;
 
 let W2SP4AUX_SEM_FACTS_TAC : tactic =
   SUBGOAL_THEN `~(word 1 = (word 0:A word)) /\ ~(word 2 = (word 0:A word))`
     STRIP_ASSUME_TAC THENL
    [MATCH_MP_TAC W2SP4AUX_good_dimindex_word12 THEN
-    ASM_MESON_TAC[word_to_stackProof_state_rel_def];
+    ASM_SMT_TAC[word_to_stackProof_state_rel_def];
     ALL_TAC] THEN
   FIRST_ASSUM(LABEL_TAC "wok" o MATCH_MP W2SP4AUX_word_ok) THEN
   SUBGOAL_THEN (mk_forall(`kc:num`, w2sp4aux_concl W2SP4AUX_stack_ok)) (LABEL_TAC "sok") THENL
@@ -747,7 +747,7 @@ let state_rel_IMP_semantics = prove
       ANTS_TAC THENL
        [USE_THEN "ocs" (fun th -> REWRITE_TAC[th]) THEN
         CONJ_TAC THENL [USE_THEN "sok" ACCEPT_TAC; ALL_TAC] THEN
-        USE_THEN "evs" (fun th -> REWRITE_TAC[th]) THEN ASM_MESON_TAC[];
+        USE_THEN "evs" (fun th -> REWRITE_TAC[th]) THEN ASM_SMT_TAC[];
         ALL_TAC] THEN
       DISCH_THEN SUBST1_TAC THEN ASM_REWRITE_TAC[W2SP4AUX_extend_refl];
       MP_TAC (SPECL [`t:(A,C,FFI)stack_state`; `start:num`; `kw + ck:num`;
@@ -806,7 +806,7 @@ let state_rel_IMP_semantics = prove
        [X_GEN_TAC `kc:num` THEN
         USE_THEN "sim" (X_CHOOSE_THEN `ck:num` MP_TAC o SPEC `kc:num`) THEN
         USE_THEN "sto" (fun th -> REWRITE_TAC[th]) THEN
-        REWRITE_TAC[option_INJ; distinctness "stack_result"] THEN MESON_TAC[];
+        REWRITE_TAC[option_INJ; distinctness "stack_result"] THEN SMT_TAC[];
         ALL_TAC] THEN
       DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[W2SP4AUX_extend_refl]]]);;
 
@@ -1077,7 +1077,7 @@ let state_rel_IMP_semantics' = prove
     ANTS_TAC THENL
      [USE_THEN "ocs" (fun th -> REWRITE_TAC[th]) THEN
       CONJ_TAC THENL [USE_THEN "sok" ACCEPT_TAC; ALL_TAC] THEN
-      USE_THEN "evs" (fun th -> REWRITE_TAC[th]) THEN ASM_MESON_TAC[];
+      USE_THEN "evs" (fun th -> REWRITE_TAC[th]) THEN ASM_SMT_TAC[];
       ALL_TAC] THEN
     DISCH_THEN SUBST1_TAC THEN ASM_REWRITE_TAC[];
     (* the word program diverges *)
@@ -1095,7 +1095,7 @@ let state_rel_IMP_semantics' = prove
                      `t:(A,C,FFI)stack_state`; `ks:num`; `ks + ck:num`]
                W2SP4AUX_stack_add_clock) THEN
       ASM_REWRITE_TAC[LE_ADD] THEN
-      DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN ASM_MESON_TAC[];
+      DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN ASM_SMT_TAC[];
       (* both diverge *)
       FIRST_X_ASSUM(LABEL_TAC "sto" o REWRITE_RULE[NOT_EXISTS_THM]) THEN
       MP_TAC (SPECL [`t:(A,C,FFI)stack_state`; `start:num`] W2SP4AUX_stack_sem_div) THEN
@@ -1196,7 +1196,7 @@ let W2SP4AUX_compile_init = prove
    [MAP_EVERY X_GEN_TAC [`n:num`; `word_prog:(A)wl_prog`; `arg_count:num`] THEN DISCH_TAC THEN
     SUBGOAL_THEN `~(n = 5) /\ ~(n = 6)` STRIP_ASSUME_TAC THENL
      [CONJ_TAC THEN DISCH_THEN SUBST_ALL_TAC THEN
-      RULE_ASSUM_TAC(REWRITE_RULE[option_DISTINCT]) THEN ASM_MESON_TAC[option_DISTINCT];
+      RULE_ASSUM_TAC(REWRITE_RULE[option_DISTINCT]) THEN ASM_SMT_TAC[option_DISTINCT];
       ALL_TAC] THEN
     ASM_REWRITE_TAC[] THEN
     FIRST_ASSUM(MP_TAC o MATCH_MP ALOOKUP_MEM) THEN
@@ -1410,7 +1410,7 @@ let W2SP4AUX_wReg2_bound = prove
 
 let W2SP4AUX_format_var_bound = prove
  (`!k a r. format_var k a = INL r ==> r < k + 2`,
-  GEN_TAC THEN MATCH_MP_TAC(MESON[option_CASES]
+  GEN_TAC THEN MATCH_MP_TAC(SMT[option_CASES]
     `(P NONE) /\ (!x. P (SOME x)) ==> !a:num option. P a`) THEN
   REWRITE_TAC[format_var_def] THEN CONJ_TAC THEN REPEAT GEN_TAC THEN
   TRY COND_CASES_TAC THEN SIMP[] THEN ASM_ARITH_TAC);;
@@ -1478,7 +1478,7 @@ let W2SP4AUX_compile_word_to_stack_ALL = prove
     MAP_EVERY EXISTS_TAC [`bm0:(A word)app_list#num`; `fs0:num list`;
                           `bs':(A word)app_list#num`] THEN
     ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN USE_THEN "hp" MATCH_MP_TAC THEN
-    ASM_MESON_TAC[MEM]]);;
+    ASM_SMT_TAC[MEM]]);;
 
 
 (* W2SP4AUX: the labels of the pieces of a compiled program *)
@@ -1612,7 +1612,7 @@ let W2SP4AUX_compile_prog_labels = prove
      ==> stack_extract_labels prog = wordConvs_extract_labels pp`,
   REPEAT GEN_TAC THEN REWRITE_TAC[W2SP4AUX_compile_prog_eq] THEN STRIP_TAC THEN
   ASM_REWRITE_TAC[stack_extract_labels_def; APPEND] THEN
-  MATCH_MP_TAC W2SP4AUX_comp_labels THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC W2SP4AUX_comp_labels THEN ASM_SMT_TAC[]);;
 
 let W2SP4AUX_compile_word_to_stack_lab_pres = prove
  (`!p perf b q r (ac:(A)asm_config) k.
@@ -1776,7 +1776,7 @@ let W2SP4AUX_wInst_asm_name = prove
        fp_name_def; addr_name_def; reg_name_def; reg_imm_name_def; IN_INSERT; NOT_IN_EMPTY] THEN
   REPEAT CONJ_TAC THEN TRY ASM_ARITH_TAC THEN REPEAT STRIP_TAC THEN
   TRY ASM_ARITH_TAC THEN
-  ASM_MESON_TAC[EVEN_DIV_2_props]);;
+  ASM_SMT_TAC[EVEN_DIV_2_props]);;
 
 let W2SP4AUX_wRegWrite1_asm_name = prove
  (`!(g:num->(A)stack_prog) r k f f' (c:(A)asm_config).
@@ -1833,7 +1833,7 @@ let W2SP4AUX_wMove_asm_name = prove
      `(k:num,f:num,f':num)`; `c:(A)asm_config`]) THEN
   REWRITE_TAC[FST] THEN DISCH_THEN MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
   REWRITE_TAC[ALL_MAP; GSYM ALL_MEM; o_THM; PAIR_MAP] THEN
-  CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN MESON_TAC[W2SP4AUX_format_var_bound]);;
+  CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN SMT_TAC[W2SP4AUX_format_var_bound]);;
 
 let W2SP4AUX_wShareInst_asm_name = prove
  (`!(c:(A)asm_config) op v ad off k f f'.
@@ -1915,7 +1915,7 @@ let W2SP4AUX_comp_asm_name = prove
   TRY (MATCH_MP_TAC W2SP4AUX_wMove_asm_name THEN ASM_ARITH_TAC) THEN
   TRY (MATCH_MP_TAC W2SP4AUX_wInst_asm_name THEN ASM_REWRITE_TAC[] THEN ASM_ARITH_TAC) THEN
   TRY (MATCH_MP_TAC W2SP4AUX_wRegWrite1_asm_name THEN SIMP[stack_asm_name_def] THEN NO_TAC) THEN
-  TRY (MATCH_MP_TAC W2SP4AUX_OpCurrHeap_asm_name2 THEN ASM_MESON_TAC[]) THEN
+  TRY (MATCH_MP_TAC W2SP4AUX_OpCurrHeap_asm_name2 THEN ASM_SMT_TAC[]) THEN
   TRY (MATCH_MP_TAC W2SP4AUX_wShareInst_asm_name THEN
        RULE_ASSUM_TAC(REWRITE_RULE[IN_INSERT; NOT_IN_EMPTY; distinctness "memop"]) THEN
        ASM_REWRITE_TAC[IN_INSERT; NOT_IN_EMPTY; distinctness "memop"] THEN
@@ -1998,7 +1998,7 @@ let W2SP4AUX_wMove_asm_remove = prove
                   `(k:num,f:num,f':num)`; `c:(A)asm_config`] W2SP4AUX_wMoveAux_asm_remove) THEN
   REWRITE_TAC[FST] THEN DISCH_THEN MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
   REWRITE_TAC[ALL_MAP; GSYM ALL_MEM; o_THM; PAIR_MAP] THEN
-  CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN MESON_TAC[W2SP4AUX_format_var_bound]);;
+  CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN SMT_TAC[W2SP4AUX_format_var_bound]);;
 
 let W2SP4AUX_ASM_REMOVE_STEP_TAC =
   REPEAT (FIRST [COND_CASES_TAC; PAIRARG_TAC;
@@ -2452,7 +2452,7 @@ let W2SP4AUX_wMove_reg_bound = prove
                   `(k:num,f:num,f':num)`] W2SP4AUX_wMoveAux_reg_bound) THEN
   REWRITE_TAC[FST] THEN DISCH_THEN MATCH_MP_TAC THEN
   REWRITE_TAC[ALL_MAP; GSYM ALL_MEM; o_THM; PAIR_MAP] THEN
-  CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN MESON_TAC[W2SP4AUX_format_var_bound]);;
+  CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN SMT_TAC[W2SP4AUX_format_var_bound]);;
 
 let W2SP4AUX_REG_BOUND_STEP_TAC =
   REPEAT (FIRST [COND_CASES_TAC; PAIRARG_TAC;
@@ -2761,7 +2761,7 @@ let reg_bound_mono = prove
   REWRITE_TAC[reg_bound_def] THEN CAKE_REWRITE_TAC[] THEN
   REPEAT (FIRST_X_ASSUM(CONJUNCTS_THEN ASSUME_TAC o check (is_conj o concl))) THEN
   REPEAT STRIP_TAC THEN
-  TRY (MATCH_MP_TAC W2SP4AUX_reg_bound_inst_mono THEN ASM_MESON_TAC[]) THEN
+  TRY (MATCH_MP_TAC W2SP4AUX_reg_bound_inst_mono THEN ASM_SMT_TAC[]) THEN
   TRY ASM_ARITH_TAC THEN ASM_MESON_TAC[]);;
 
 let W2SP4AUX_compile_prog_convs = prove
@@ -2778,7 +2778,7 @@ let W2SP4AUX_compile_prog_convs = prove
        `q1:(A)stack_prog`; `bs1:(A word)app_list#num`] W2SP4AUX_comp_reg_bound) THEN
     ASM_REWRITE_TAC[FST] THEN DISCH_THEN ACCEPT_TAC;
     MATCH_MP_TAC W2SP4AUX_comp_call_args] THEN
-  ASM_MESON_TAC[FST]);;
+  ASM_SMT_TAC[FST]);;
 
 (* HOL4 line 11606 *)
 let word_to_stack_stack_convs = prove
@@ -2820,7 +2820,7 @@ let word_to_stack_stack_convs = prove
   SIMP[alloc_arg_def; reg_bound_def; call_args_def; reg_bound_inst_def] THEN
   REPEAT CONJ_TAC THEN
   TRY (FIRST_X_ASSUM(MP_TAC o check (is_binary "<=" o concl)) THEN ARITH_TAC) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4 line 11660 *)
 let compile_word_to_stack_convs = prove
@@ -2972,13 +2972,13 @@ let W2SP4AUX_wRegWrite1_handler_labels = prove
  (`!(g:num->(A)stack_prog) r kf m.
      (!n. stack_get_handler_labels m (g n) = {})
      ==> stack_get_handler_labels m (wRegWrite1 g r kf) = {}`,
-  MESON_TAC[W2SP4AUX_wRegWrite_handler_labels]);;
+  SMT_TAC[W2SP4AUX_wRegWrite_handler_labels]);;
 
 let W2SP4AUX_wRegWrite2_handler_labels = prove
  (`!(g:num->(A)stack_prog) r kf m.
      (!n. stack_get_handler_labels m (g n) = {})
      ==> stack_get_handler_labels m (wRegWrite2 g r kf) = {}`,
-  MESON_TAC[W2SP4AUX_wRegWrite_handler_labels]);;
+  SMT_TAC[W2SP4AUX_wRegWrite_handler_labels]);;
 
 let W2SP4AUX_WINST_CODE_TAC =
   REPEAT (FIRST [CONJ_TAC; PAIRARG_TAC; COND_CASES_TAC;
@@ -3266,7 +3266,7 @@ let word_to_stack_good_code_labels_incr = prove
   SUBGOAL_THEN `((raise_stub_location,0) IN IMAGE (\n. (n:num),0) elabs) /\
                 ((wl_store_consts_stub_location,0) IN IMAGE (\n. (n:num),0) elabs)`
     MP_TAC THENL
-   [REWRITE_TAC[IN_IMAGE] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [REWRITE_TAC[IN_IMAGE] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   SPEC_TAC(`IMAGE (\n. (n:num),0)
        (UNIONS (set_of_list (MAP (\(n,m,pp). wordConvs_get_code_labels pp)
           (prog:(num#num#(A)wl_prog)list))))`,`X:num#num->bool`) THEN
@@ -3290,7 +3290,7 @@ let W2SP4AUX_restrict_nonzero_lemma = prove
   FIRST_X_ASSUM(MP_TAC o SPEC `x:num#num`) THEN ASM_REWRITE_TAC[] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[]) THEN FIRST_X_ASSUM SUBST_ALL_TAC THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[SND]) THEN ASM_MESON_TAC[]);;
+  RULE_ASSUM_TAC(REWRITE_RULE[SND]) THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 11903 *)
 let word_to_stack_good_handler_labels = prove
@@ -3472,8 +3472,8 @@ let compile_word_to_stack_no_install = prove
    [FIRST_X_ASSUM(MP_TAC o check (w2sp4aux_lhs_head_is "word_to_stack_compile_prog" o concl)) THEN
     REWRITE_TAC[W2SP4AUX_compile_prog_eq] THEN STRIP_TAC THEN
     ASM_REWRITE_TAC[stack_no_install_def] THEN MATCH_MP_TAC comp_no_install THEN
-    ASM_MESON_TAC[];
-    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[];
+    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]]);;
 
 (* W2SP4AUX: wMoveSingle has no ShMemOp *)
 let W2SP4AUX_wMoveSingle_no_shmemop = prove
@@ -3642,8 +3642,8 @@ let compile_word_to_stack_no_share_inst = prove
    [FIRST_X_ASSUM(MP_TAC o check (w2sp4aux_lhs_head_is "word_to_stack_compile_prog" o concl)) THEN
     REWRITE_TAC[W2SP4AUX_compile_prog_eq] THEN STRIP_TAC THEN
     ASM_REWRITE_TAC[no_shmemop_def] THEN MATCH_MP_TAC comp_no_shmemop THEN
-    ASM_MESON_TAC[];
-    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[];
+    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]]);;
 
 (* HOL4 line 12378 *)
 let compile_no_shmemop = prove
@@ -3655,7 +3655,7 @@ let compile_no_shmemop = prove
   REPEAT PAIRARG_TAC THEN REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN RVEQ_TAC THEN
   REWRITE_TAC[ALL] THEN CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN
   REWRITE_TAC[raise_stub_F; store_consts_stub_def] THEN SIMP[no_shmemop_def] THEN
-  MATCH_MP_TAC compile_word_to_stack_no_share_inst THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC compile_word_to_stack_no_share_inst THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 12392 *)
 let word_to_stack_compile_no_install = prove

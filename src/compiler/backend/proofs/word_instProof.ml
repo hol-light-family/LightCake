@@ -105,7 +105,7 @@ let word_exp_op_permute_lem = prove
     DISCH_THEN(MP_TAC o CONJUNCT2) THEN SIMP[wl_word_exp_def; MAP; the_words_def] THEN
     EVERY_CASE_TAC THEN CASES_ON `op:binop` THEN
     FS[word_op_def; ITLIST; WPROOF2AUX_word_lcomm];
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 (* Remove tail recursion to make proof easier... *)
 
@@ -121,7 +121,7 @@ let pull_ops_simp_def = cake_def
 let WPROOF2AUX_perm_cons = prove
  (`!f p (e:A) x. (!x. PERM (f x) (APPEND p x))
                  ==> PERM (f (CONS e x)) (CONS e (APPEND p x))`,
-  MESON_TAC[PERM_TRANS; PERM_SWAP_SIMP]);;
+  SMT_TAC[PERM_TRANS; PERM_SWAP_SIMP]);;
 
 let pull_ops_simp_pull_ops_perm = prove
  (`!ls x. PERM (pull_ops op ls x) (APPEND (pull_ops_simp op ls) (x:((A)wl_exp)list))`,
@@ -235,7 +235,7 @@ let EVERY_is_const_word_exp = prove
   LIST_INDUCT_TAC THEN REWRITE_TAC[ALL; MAP] THEN
   CASES_ON `h:(A)wl_exp` THEN
   REWRITE_TAC[word_inst_is_const_def; wl_word_exp_def; IS_SOME_DEF] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let all_consts_simp = prove
  (`~(op = asm_Sub) ==>
@@ -324,7 +324,7 @@ let WPROOF2AUX_the_words_map = prove
   STRIP_TAC THEN
   SUBGOAL_THEN `wl_word_exp (s:(A,C,FFI)wl_state) ((f:(A)wl_exp->(A)wl_exp) h) =
                 SOME (wl_Word a')`
-    SUBST1_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    SUBST1_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `the_words (MAP (wl_word_exp (s:(A,C,FFI)wl_state))
                   (MAP (f:(A)wl_exp->(A)wl_exp) t)) = SOME a`
     SUBST1_TAC THENL [FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[]; ALL_TAC] THEN
@@ -359,7 +359,7 @@ let WPROOF2AUX_EXP_IH_TAC : tactic =
 let WPROOF2AUX_long_tac : tactic =
   REPEAT GEN_TAC THEN DISCH_TAC THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
   MATCH_MP_TAC optimize_consts_ok THEN SIMP_TAC[pull_ops_ok; distinctness "binop"] THEN
-  MATCH_MP_TAC WPROOF2AUX_word_exp_Op_map THEN ASM_MESON_TAC[];;
+  MATCH_MP_TAC WPROOF2AUX_word_exp_Op_map THEN ASM_SMT_TAC[];;
 
 let WPROOF2AUX_single_tac : tactic =
   GEN_TAC THEN DISCH_TAC THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
@@ -374,7 +374,7 @@ let pull_exp_ok = prove
   REPEAT CONJ_TAC THENL
    [(* Sub *)
     REPEAT STRIP_TAC THEN REWRITE_TAC[convert_sub_ok] THEN
-    MATCH_MP_TAC WPROOF2AUX_word_exp_Op_map THEN ASM_MESON_TAC[];
+    MATCH_MP_TAC WPROOF2AUX_word_exp_Op_map THEN ASM_SMT_TAC[];
     SIMP[wl_word_exp_def; MAP; the_words_def; word_op_def; ITLIST; op_consts_def];
     SIMP[wl_word_exp_def; MAP; the_words_def; word_op_def; ITLIST; op_consts_def];
     SIMP[wl_word_exp_def; MAP; the_words_def; word_op_def; ITLIST; op_consts_def];
@@ -422,7 +422,7 @@ let pull_ops_every_var_exp = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   CASES_ON `h:(A)wl_exp` THEN CAKE_REWRITE_TAC[] THEN TRY COND_CASES_TAC THEN
   FIRST_X_ASSUM MATCH_MP_TAC THEN REWRITE_TAC[MEM; MEM_APPEND] THEN
-  ASM_MESON_TAC[every_var_exp_def; ALL_MEM]);;
+  ASM_SMT_TAC[every_var_exp_def; ALL_MEM]);;
 
 let pull_exp_every_var_exp = prove
  (`!exp. every_var_exp P exp ==> every_var_exp P (pull_exp exp:(A)wl_exp)`,
@@ -430,16 +430,16 @@ let pull_exp_every_var_exp = prove
   REWRITE_TAC[op_consts_def; pull_exp_def; every_var_exp_def; LET_DEF; LET_END_DEF] THEN
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN REWRITE_TAC[GSYM ALL_MEM] THENL
    [REPEAT STRIP_TAC THEN MATCH_MP_TAC convert_sub_every_var_exp THEN
-    REWRITE_TAC[MEM_MAP] THEN ASM_MESON_TAC[];
-    REWRITE_TAC[MEM] THEN MESON_TAC[];
-    REWRITE_TAC[MEM] THEN MESON_TAC[];
-    REWRITE_TAC[MEM] THEN MESON_TAC[];
-    REWRITE_TAC[MEM] THEN MESON_TAC[];
+    REWRITE_TAC[MEM_MAP] THEN ASM_SMT_TAC[];
+    REWRITE_TAC[MEM] THEN SMT_TAC[];
+    REWRITE_TAC[MEM] THEN SMT_TAC[];
+    REWRITE_TAC[MEM] THEN SMT_TAC[];
+    REWRITE_TAC[MEM] THEN SMT_TAC[];
     ALL_TAC; ALL_TAC; ALL_TAC; ALL_TAC;
-    MESON_TAC[]] THEN
+    SMT_TAC[]] THEN
   REPEAT STRIP_TAC THEN MATCH_MP_TAC optimize_consts_every_var_exp THEN
   MATCH_MP_TAC pull_ops_every_var_exp THEN
-  (CONJ_TAC THENL [REWRITE_TAC[MEM]; REWRITE_TAC[MEM_MAP] THEN ASM_MESON_TAC[]]));;
+  (CONJ_TAC THENL [REWRITE_TAC[MEM]; REWRITE_TAC[MEM_MAP] THEN ASM_SMT_TAC[]]));;
 
 (* flatten_exp correctness *)
 
@@ -471,7 +471,7 @@ let flatten_exp_ok = prove
   REPEAT CONJ_TAC THENL
    [(* Sub *)
     REPEAT STRIP_TAC THEN
-    MATCH_MP_TAC WPROOF2AUX_word_exp_Op_map THEN ASM_MESON_TAC[];
+    MATCH_MP_TAC WPROOF2AUX_word_exp_Op_map THEN ASM_SMT_TAC[];
     SIMP[wl_word_exp_def; MAP; the_words_def; word_op_def; ITLIST; op_consts_def];
     SIMP[wl_word_exp_def; MAP; the_words_def; word_op_def; ITLIST; op_consts_def];
     SIMP[wl_word_exp_def; MAP; the_words_def; word_op_def; ITLIST; op_consts_def];
@@ -514,7 +514,7 @@ let flatten_exp_every_var_exp = prove
  (`!exp:(A)wl_exp. every_var_exp P exp ==> every_var_exp P (flatten_exp exp)`,
   MATCH_MP_TAC flatten_exp_ind THEN
   REWRITE_TAC[op_consts_def; flatten_exp_def; every_var_exp_def; ALL_MAP; o_DEF; ALL] THEN
-  REWRITE_TAC[GSYM ALL_MEM] THEN MESON_TAC[]);;
+  REWRITE_TAC[GSYM ALL_MEM] THEN SMT_TAC[]);;
 
 (* inst_select correctness.  Main difficulty: Dealing with multiple choice  *)
 (* of optimizations, depending on whether we are allowed to use them w.r.t.  *)
@@ -665,7 +665,7 @@ let WPROOF2AUX_ise_Const = prove
   STRIP_TAC THEN EXISTS_TAC `insert tar (wl_Word (v:A word)) loc` THEN
   REWRITE_TAC[WPROOF2AUX_eval_Const; lookup_insert] THEN
   FIRST_X_ASSUM(SUBST1_TAC o SYM o check (is_eq o concl)) THEN
-  GEN_TAC THEN REPEAT COND_CASES_TAC THEN ASM_MESON_TAC[locals_rel_def]);;
+  GEN_TAC THEN REPEAT COND_CASES_TAC THEN ASM_SMT_TAC[locals_rel_def]);;
 
 let WPROOF2AUX_ise_Var = prove
  (WPROOF2AUX_ise `wl_Var n:(A)wl_exp`,
@@ -673,10 +673,10 @@ let WPROOF2AUX_ise_Var = prove
   REWRITE_TAC[inst_select_exp_def; wl_word_exp_def; every_var_exp_def; wl_get_var_def] THEN
   STRIP_TAC THEN EXISTS_TAC `insert tar (w:(A)word_loc) loc` THEN
   SUBGOAL_THEN `lookup n loc = SOME (w:(A)word_loc)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[locals_rel_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[locals_rel_def]; ALL_TAC] THEN
   FIRST_ASSUM(fun th -> REWRITE_TAC[MATCH_MP WPROOF2AUX_eval_Move1 th]) THEN
   REWRITE_TAC[lookup_insert] THEN
-  GEN_TAC THEN REPEAT COND_CASES_TAC THEN ASM_MESON_TAC[locals_rel_def]);;
+  GEN_TAC THEN REPEAT COND_CASES_TAC THEN ASM_SMT_TAC[locals_rel_def]);;
 
 let WPROOF2AUX_ise_Lookup = prove
  (WPROOF2AUX_ise `Lookup n:(A)wl_exp`,
@@ -684,7 +684,7 @@ let WPROOF2AUX_ise_Lookup = prove
   STRIP_TAC THEN EXISTS_TAC `insert tar (w:(A)word_loc) loc` THEN
   FIRST_ASSUM(fun th -> REWRITE_TAC[MATCH_MP WPROOF2AUX_eval_Get th]) THEN
   REWRITE_TAC[lookup_insert] THEN
-  GEN_TAC THEN REPEAT COND_CASES_TAC THEN ASM_MESON_TAC[locals_rel_def]);;
+  GEN_TAC THEN REPEAT COND_CASES_TAC THEN ASM_SMT_TAC[locals_rel_def]);;
 
 let WPROOF2AUX_lookup_insert_fin = prove
  (`!(l:((A)word_loc)spt) sl tar (w:(A)word_loc) temp.
@@ -702,7 +702,7 @@ let WPROOF2AUX_word_exp_add_const = prove
   REPEAT GEN_TAC THEN SIMP[wl_word_exp_def; MAP; the_words_def] THEN
   CASES_ON `wl_word_exp (s:(A,C,FFI)wl_state) e1` THEN SIMP[] THEN
   CASES_ON `a':(A)word_loc` THEN SIMP[word_op_def; ITLIST; WORD_ADD_0] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let WPROOF2AUX_ise_post = prove
  (`!(l:((A)word_loc)spt) t v temp sl.
@@ -763,13 +763,13 @@ let WPROOF2AUX_ise_Load = prove
                   (NONE, wl_state_locals_fupd (combin_K (insert tar w l1)) s)` SUBST1_TAC THENL
      [MATCH_MP_TAC WPROOF2AUX_eval_Load THEN EXISTS_TAC `b:A word` THEN ASM_REWRITE_TAC[];
       ALL_TAC] THEN
-    REWRITE_TAC[lookup_insert] THEN ASM_SIMP_TAC[] THEN ASM_MESON_TAC[LT_REFL];
+    REWRITE_TAC[lookup_insert] THEN ASM_SIMP_TAC[] THEN ASM_SMT_TAC[LT_REFL];
     (* the other loads: the address is computed into temp *)
     SUBGOAL_THEN `inst_select_exp (c:(A)asm_config) tar temp (wl_Load e) =
                   wl_Seq (inst_select_exp c temp temp e)
                          (wl_Inst (Mem asm_Load tar (Addr temp (word 0))))` SUBST1_TAC THENL
      [REWRITE_TAC[inst_select_exp_def] THEN REPEAT (TOP_CASE_TAC THEN REWRITE_TAC[]) THEN
-      REWRITE_TAC[LET_DEF; LET_END_DEF] THEN ASM_MESON_TAC[];
+      REWRITE_TAC[LET_DEF; LET_END_DEF] THEN ASM_SMT_TAC[];
       ALL_TAC] THEN
     FIRST_X_ASSUM(K ALL_TAC o check (is_neg o concl)) THEN
     FIRST_X_ASSUM(K ALL_TAC o check (fun th -> is_forall (concl th) &&
@@ -787,7 +787,7 @@ let WPROOF2AUX_ise_Load = prove
      [MATCH_MP_TAC WPROOF2AUX_eval_Load THEN EXISTS_TAC `a':A word` THEN
       ASM_REWRITE_TAC[WORD_ADD_0];
       ALL_TAC] THEN
-    REWRITE_TAC[WPROOF2AUX_ise_post; lookup_insert] THEN ASM_MESON_TAC[LT_REFL]]);;
+    REWRITE_TAC[WPROOF2AUX_ise_post; lookup_insert] THEN ASM_SMT_TAC[LT_REFL]]);;
 
 let WPROOF2AUX_word_exp_op2 = prove
  (`!(s:(A,C,FFI)wl_state) op e1 e2 w.
@@ -842,7 +842,7 @@ let WPROOF2AUX_ise_Op_gen = prove
   STRIP_TAC THEN
   FIRST_ASSUM(fun th -> REWRITE_TAC[MATCH_MP WPROOF2AUX_eval_Seq_locals th]) THEN
   SUBGOAL_THEN `locals_rel temp (wl_state_locals (s:(A,C,FFI)wl_state)) l1` ASSUME_TAC THENL
-   [REWRITE_TAC[locals_rel_def] THEN ASM_MESON_TAC[LT_REFL]; ALL_TAC] THEN
+   [REWRITE_TAC[locals_rel_def] THEN ASM_SMT_TAC[LT_REFL]; ALL_TAC] THEN
   SUBGOAL_THEN `wl_word_exp (wl_state_locals_fupd (combin_K l1) (s:(A,C,FFI)wl_state)) e2 =
                 SOME (wl_Word b)` ASSUME_TAC THENL
    [MATCH_MP_TAC locals_rel_word_exp THEN ASM_REWRITE_TAC[];
@@ -866,10 +866,10 @@ let WPROOF2AUX_ise_Op_gen = prove
     SUBST1_TAC THENL
    [MATCH_MP_TAC WPROOF2AUX_eval_Binop_Reg THEN
     MAP_EVERY EXISTS_TAC [`a:A word`; `b:A word`] THEN ASM_REWRITE_TAC[] THEN
-    ASM_MESON_TAC[ARITH_RULE `temp < temp + 1 /\ ~(temp = temp + 1)`];
+    ASM_SMT_TAC[ARITH_RULE `temp < temp + 1 /\ ~(temp = temp + 1)`];
     ALL_TAC] THEN
   REWRITE_TAC[lookup_insert] THEN ASM_SIMP_TAC[] THEN
-  ASM_MESON_TAC[LT_REFL; ARITH_RULE `x < temp ==> x < temp + 1 /\ ~(x = temp + 1)`]);;
+  ASM_SMT_TAC[LT_REFL; ARITH_RULE `x < temp ==> x < temp + 1 /\ ~(x = temp + 1)`]);;
 
 let WPROOF2AUX_ise_Op = prove
  (mk_imp(mk_conj(WPROOF2AUX_ise `e1:(A)wl_exp`, WPROOF2AUX_ise `e2:(A)wl_exp`),
@@ -897,7 +897,7 @@ let WPROOF2AUX_ise_Op = prove
      [MATCH_MP_TAC WPROOF2AUX_eval_OpCurrHeap THEN
       MAP_EVERY EXISTS_TAC [`a:A word`; `b:A word`] THEN ASM_REWRITE_TAC[];
       ALL_TAC] THEN
-    REWRITE_TAC[lookup_insert] THEN ASM_SIMP_TAC[] THEN ASM_MESON_TAC[LT_REFL];
+    REWRITE_TAC[lookup_insert] THEN ASM_SIMP_TAC[] THEN ASM_SMT_TAC[LT_REFL];
     ALL_TAC] THEN
   ASM_CASES_TAC `is_Lookup_CurrHeap (e1:(A)wl_exp) /\ ~(op = asm_Sub)` THEN
   ASM_REWRITE_TAC[] THENL
@@ -918,7 +918,7 @@ let WPROOF2AUX_ise_Op = prove
       MAP_EVERY EXISTS_TAC [`b:A word`; `a:A word`] THEN
       ASM_SIMP_TAC[GSYM WPROOF2AUX_word_op_comm];
       ALL_TAC] THEN
-    REWRITE_TAC[lookup_insert] THEN ASM_SIMP_TAC[] THEN ASM_MESON_TAC[LT_REFL];
+    REWRITE_TAC[lookup_insert] THEN ASM_SIMP_TAC[] THEN ASM_SMT_TAC[LT_REFL];
     ALL_TAC] THEN
   WPROOF2AUX_ISE_IH_TAC `e1:(A)wl_exp` `temp:num` `s:(A,C,FFI)wl_state`
     `wl_Word (a:A word)` `loc:((A)word_loc)spt` `l1:((A)word_loc)spt` THEN
@@ -935,7 +935,7 @@ let WPROOF2AUX_ise_Op = prove
        [MATCH_MP_TAC WPROOF2AUX_eval_Binop_Imm THEN EXISTS_TAC `a:A word` THEN
         ASM_REWRITE_TAC[];
         ALL_TAC] THEN
-      REWRITE_TAC[lookup_insert] THEN ASM_SIMP_TAC[] THEN ASM_MESON_TAC[LT_REFL];
+      REWRITE_TAC[lookup_insert] THEN ASM_SIMP_TAC[] THEN ASM_SMT_TAC[LT_REFL];
       ALL_TAC] THEN
     COND_CASES_TAC THENL
      [EXISTS_TAC `insert tar (wl_Word (v:A word)) l1` THEN
@@ -953,7 +953,7 @@ let WPROOF2AUX_ise_Op = prove
         SIMP[word_op_def; ITLIST; WORD_ADD_0] THEN DISCH_THEN(SUBST1_TAC o SYM) THEN
         CONV_TAC WORD_RULE;
         ALL_TAC] THEN
-      REWRITE_TAC[lookup_insert] THEN ASM_SIMP_TAC[] THEN ASM_MESON_TAC[LT_REFL];
+      REWRITE_TAC[lookup_insert] THEN ASM_SIMP_TAC[] THEN ASM_SMT_TAC[LT_REFL];
       ALL_TAC] THEN
     EXISTS_TAC `insert tar (wl_Word (v:A word)) (insert (temp + 1) (wl_Word b) l1)` THEN
     FIRST_ASSUM(fun th -> REWRITE_TAC[MATCH_MP WPROOF2AUX_eval_Seq_locals th]) THEN
@@ -974,7 +974,7 @@ let WPROOF2AUX_ise_Op = prove
         ASM_REWRITE_TAC[lookup_insert; ARITH_RULE `~(temp = temp + 1)`]];
       ALL_TAC] THEN
     REWRITE_TAC[lookup_insert] THEN ASM_SIMP_TAC[] THEN
-    ASM_MESON_TAC[LT_REFL; ARITH_RULE `x < temp ==> ~(x = temp + 1)`];
+    ASM_SMT_TAC[LT_REFL; ARITH_RULE `x < temp ==> ~(x = temp + 1)`];
     ALL_TAC; ALL_TAC; ALL_TAC; ALL_TAC; ALL_TAC] THEN
   MATCH_MP_TAC WPROOF2AUX_ise_Op_gen THEN ASM_REWRITE_TAC[]);;
 
@@ -1013,7 +1013,7 @@ let WPROOF2AUX_ise_Shift_gen = prove
   STRIP_TAC THEN
   FIRST_ASSUM(fun th -> REWRITE_TAC[MATCH_MP WPROOF2AUX_eval_Seq_locals th]) THEN
   SUBGOAL_THEN `locals_rel temp (wl_state_locals (s:(A,C,FFI)wl_state)) l1` ASSUME_TAC THENL
-   [REWRITE_TAC[locals_rel_def] THEN ASM_MESON_TAC[LT_REFL]; ALL_TAC] THEN
+   [REWRITE_TAC[locals_rel_def] THEN ASM_SMT_TAC[LT_REFL]; ALL_TAC] THEN
   SUBGOAL_THEN `wl_word_exp (wl_state_locals_fupd (combin_K l1) (s:(A,C,FFI)wl_state)) e2 =
                 SOME (wl_Word b)` ASSUME_TAC THENL
    [MATCH_MP_TAC locals_rel_word_exp THEN ASM_REWRITE_TAC[];
@@ -1037,10 +1037,10 @@ let WPROOF2AUX_ise_Shift_gen = prove
     SUBST1_TAC THENL
    [MATCH_MP_TAC WPROOF2AUX_eval_Shift_Reg THEN
     MAP_EVERY EXISTS_TAC [`a:A word`; `b:A word`] THEN ASM_REWRITE_TAC[] THEN
-    ASM_MESON_TAC[ARITH_RULE `temp < temp + 1 /\ ~(temp = temp + 1)`];
+    ASM_SMT_TAC[ARITH_RULE `temp < temp + 1 /\ ~(temp = temp + 1)`];
     ALL_TAC] THEN
   REWRITE_TAC[lookup_insert] THEN ASM_SIMP_TAC[] THEN
-  ASM_MESON_TAC[LT_REFL; ARITH_RULE `x < temp ==> x < temp + 1 /\ ~(x = temp + 1)`]);;
+  ASM_SMT_TAC[LT_REFL; ARITH_RULE `x < temp ==> x < temp + 1 /\ ~(x = temp + 1)`]);;
 
 let WPROOF2AUX_ise_Shift = prove
  (mk_imp(mk_conj(WPROOF2AUX_ise `e1:(A)wl_exp`, WPROOF2AUX_ise `e2:(A)wl_exp`),
@@ -1061,7 +1061,7 @@ let WPROOF2AUX_ise_Shift = prove
         ASM_REWRITE_TAC[WPROOF2AUX_word_sh_0; option_INJ] THEN
         DISCH_THEN(SUBST_ALL_TAC o SYM) THEN
         FIRST_ASSUM(fun th -> REWRITE_TAC[MATCH_MP WPROOF2AUX_eval_Move1 th]) THEN
-        REWRITE_TAC[lookup_insert] THEN ASM_SIMP_TAC[] THEN ASM_MESON_TAC[LT_REFL];
+        REWRITE_TAC[lookup_insert] THEN ASM_SIMP_TAC[] THEN ASM_SMT_TAC[LT_REFL];
         EXISTS_TAC `insert tar (wl_Word (v:A word)) l1` THEN
         FIRST_ASSUM(fun th -> REWRITE_TAC[MATCH_MP WPROOF2AUX_eval_Seq_locals th]) THEN
         SUBGOAL_THEN `wl_evaluate (wl_Inst (asm_Arith (asm_Shift sh tar temp
@@ -1072,7 +1072,7 @@ let WPROOF2AUX_ise_Shift = prove
          [MATCH_MP_TAC WPROOF2AUX_eval_Shift_Imm THEN EXISTS_TAC `a:A word` THEN
           ASM_REWRITE_TAC[WORD_VAL];
           ALL_TAC] THEN
-        REWRITE_TAC[lookup_insert] THEN ASM_SIMP_TAC[] THEN ASM_MESON_TAC[LT_REFL]];
+        REWRITE_TAC[lookup_insert] THEN ASM_SIMP_TAC[] THEN ASM_SMT_TAC[LT_REFL]];
       FIRST_X_ASSUM(MP_TAC o check (WPROOF2AUX_is_app_of "word_sh")) THEN
       REWRITE_TAC[word_sh_def] THEN
       MP_TAC(ISPEC `(:A)` DIMINDEX_GE_1) THEN
@@ -1094,7 +1094,7 @@ let WPROOF2AUX_the_words_length = prove
   SIMP[LENGTH] THEN GEN_TAC THEN
   REPEAT (TOP_CASE_TAC THEN SIMP[]) THEN
   DISCH_THEN(SUBST1_TAC o SYM) THEN REWRITE_TAC[LENGTH; SUC_INJ] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let WPROOF2AUX_word_op_Sub_length = prove
  (`!ws (x:A word). word_op asm_Sub ws = SOME x ==> LENGTH ws = 2`,
@@ -1192,7 +1192,7 @@ let WPROOF2AUX_flat_facts = prove
      ==> wl_word_exp st (flatten_exp (pull_exp exp)) = SOME w /\
          binary_branch_exp (flatten_exp (pull_exp exp)) /\
          every_var_exp (\x. x < temp) (flatten_exp (pull_exp exp))`,
-  MESON_TAC[pull_exp_ok; flatten_exp_ok; flatten_exp_binary_branch_exp;
+  SMT_TAC[pull_exp_ok; flatten_exp_ok; flatten_exp_binary_branch_exp;
             pull_exp_every_var_exp; flatten_exp_every_var_exp]);;
 
 let WPROOF2AUX_ERR_TAC : tactic =
@@ -1213,7 +1213,7 @@ let WPROOF2AUX_PROG_EQ_TAC (dflt:term) : tactic = fun (asl,w as g) ->
   let c1 = fst(dest_conj bod) in
   let x = fst(dest_pair(rand(lhs c1))) in
   (SUBGOAL_THEN (mk_eq(x,dflt)) SUBST1_TAC THENL
-    [REPEAT (TOP_CASE_TAC THEN REWRITE_TAC[]) THEN ASM_MESON_TAC[]; ALL_TAC]) g;;
+    [REPEAT (TOP_CASE_TAC THEN REWRITE_TAC[]) THEN ASM_SMT_TAC[]; ALL_TAC]) g;;
 
 let WPROOF2AUX_is_Assign = prove
  (WPROOF2AUX_is `c:(A)asm_config` `temp:num` `wl_Assign v exp:(A)wl_prog`,
@@ -1258,7 +1258,7 @@ let WPROOF2AUX_is_Set = prove
   REWRITE_TAC[wl_word_exp_def; wl_get_var_def] THEN SIMP[] THEN ASM_REWRITE_TAC[] THEN
   CAKE_REWRITE_TAC[] THEN REWRITE_TAC[wl_set_store_def] THEN SIMP[] THEN
   REWRITE_TAC[wl_state_component_equality] THEN SIMP[] THEN
-  REWRITE_TAC[locals_rel_def] THEN ASM_MESON_TAC[LT_REFL]);;
+  REWRITE_TAC[locals_rel_def] THEN ASM_SMT_TAC[LT_REFL]);;
 
 let WPROOF2AUX_mem_store_locals = prove
  (`!a w l (s:(A,C,FFI)wl_state).
@@ -1300,7 +1300,7 @@ let WPROOF2AUX_is_Store = prove
   REPEAT STRIP_TAC THEN
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP WPROOF2AUX_mem_store_locals_eq) THEN
   SUBGOAL_THEN `lookup var (wl_state_locals (st:(A,C,FFI)wl_state)) = SOME a''` ASSUME_TAC THENL
-   [ASM_MESON_TAC[wl_get_var_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[wl_get_var_def]; ALL_TAC] THEN
   ASM_CASES_TAC `?e' w'. E = wl_Op asm_Add [e':(A)wl_exp; wl_Const w'] /\
                          asm_offset_ok 0 (asm_config_addr_offset (c:(A)asm_config)) w'`
   THENL
@@ -1324,9 +1324,9 @@ let WPROOF2AUX_is_Store = prove
                   (NONE, wl_state_locals_fupd (combin_K l1) rst)` SUBST1_TAC THENL
      [MATCH_MP_TAC WPROOF2AUX_eval_Store THEN
       MAP_EVERY EXISTS_TAC [`b:A word`; `a'':(A)word_loc`] THEN ASM_REWRITE_TAC[] THEN
-      ASM_MESON_TAC[LT_REFL];
+      ASM_SMT_TAC[LT_REFL];
       ALL_TAC] THEN
-    CAKE_REWRITE_TAC[] THEN ASM_REWRITE_TAC[locals_rel_def] THEN ASM_MESON_TAC[LT_REFL];
+    CAKE_REWRITE_TAC[] THEN ASM_REWRITE_TAC[locals_rel_def] THEN ASM_SMT_TAC[LT_REFL];
     WPROOF2AUX_PROG_EQ_TAC `wl_Seq (inst_select_exp (c:(A)asm_config) temp temp E)
                               (wl_Inst (Mem asm_Store var (Addr temp (word 0))))` THEN
     MP_TAC(SPECL [`c:(A)asm_config`; `temp:num`; `temp:num`; `E:(A)wl_exp`;
@@ -1341,9 +1341,9 @@ let WPROOF2AUX_is_Store = prove
                   (NONE, wl_state_locals_fupd (combin_K l1) rst)` SUBST1_TAC THENL
      [MATCH_MP_TAC WPROOF2AUX_eval_Store THEN
       MAP_EVERY EXISTS_TAC [`a':A word`; `a'':(A)word_loc`] THEN
-      ASM_REWRITE_TAC[WORD_ADD_0] THEN ASM_MESON_TAC[LT_REFL];
+      ASM_REWRITE_TAC[WORD_ADD_0] THEN ASM_SMT_TAC[LT_REFL];
       ALL_TAC] THEN
-    CAKE_REWRITE_TAC[] THEN ASM_REWRITE_TAC[locals_rel_def] THEN ASM_MESON_TAC[LT_REFL]]);;
+    CAKE_REWRITE_TAC[] THEN ASM_REWRITE_TAC[locals_rel_def] THEN ASM_SMT_TAC[LT_REFL]]);;
 
 let WPROOF2AUX_is_Seq = prove
  (mk_imp(mk_conj(WPROOF2AUX_is `c:(A)asm_config` `temp:num` `p1:(A)wl_prog`,
@@ -1408,7 +1408,7 @@ let WPROOF2AUX_lr_rws = prove
               ==> wl_get_var_imm r (wl_state_locals_fupd (combin_K loc) st) = wl_get_var_imm r st) /\
          (!e. every_var_exp (\x. x < temp) e
               ==> wl_word_exp (wl_state_locals_fupd (combin_K loc) st) e = wl_word_exp st e)`,
-  MESON_TAC[locals_rel_get_var_simp; locals_rel_get_vars_simp; locals_rel_get_var_imm_simp;
+  SMT_TAC[locals_rel_get_var_simp; locals_rel_get_vars_simp; locals_rel_get_var_imm_simp;
             locals_rel_word_exp_simp]);;
 
 let WPROOF2AUX_LR_SIMP_TAC (thl:thm list) : tactic =
@@ -1485,7 +1485,7 @@ let WPROOF2AUX_is_ShareInst = prove
       REWRITE_TAC[wl_word_exp_def; wl_get_var_def] THEN SIMP[] THEN ASM_REWRITE_TAC[];
       ALL_TAC] THEN
     MATCH_MP_TAC IL2AUX_share_inst_lr THEN ASM_REWRITE_TAC[] THEN
-    REWRITE_TAC[locals_rel_def] THEN ASM_MESON_TAC[LT_REFL];
+    REWRITE_TAC[locals_rel_def] THEN ASM_SMT_TAC[LT_REFL];
     WPROOF2AUX_PROG_EQ_TAC `wl_Seq (inst_select_exp (c:(A)asm_config) temp temp E)
                                (ShareInst op var (wl_Var temp))` THEN
     MP_TAC(SPECL [`c:(A)asm_config`; `temp:num`; `temp:num`; `E:(A)wl_exp`;
@@ -1501,7 +1501,7 @@ let WPROOF2AUX_is_ShareInst = prove
       REWRITE_TAC[wl_word_exp_def; wl_get_var_def] THEN SIMP[] THEN ASM_REWRITE_TAC[];
       ALL_TAC] THEN
     MATCH_MP_TAC IL2AUX_share_inst_lr THEN ASM_REWRITE_TAC[] THEN
-    REWRITE_TAC[locals_rel_def] THEN ASM_MESON_TAC[LT_REFL]]);;
+    REWRITE_TAC[locals_rel_def] THEN ASM_SMT_TAC[LT_REFL]]);;
 
 let WPROOF2AUX_locals_fupd_fupd = prove
  (`!(a:((A)word_loc)spt) b (s:(A,C,FFI)wl_state).
@@ -1536,7 +1536,7 @@ let inst_select_Loop_helper = prove
                  | SOME (wordSem_Continue _) -> locals_rel temp (wl_state_locals rst) loc'
                  | SOME _ -> wl_state_locals rst = loc')`,
   REWRITE_TAC[RIGHT_FORALL_IMP_THM] THEN
-  MATCH_MP_TAC(MESON[]
+  MATCH_MP_TAC(SMT[]
    `(!n (s:(A,C,FFI)wl_state). wl_state_clock s = n ==> P s) ==> !s. P s`) THEN
   MATCH_MP_TAC num_WF THEN X_GEN_TAC `n:num` THEN DISCH_TAC THEN
   X_GEN_TAC `s:(A,C,FFI)wl_state` THEN DISCH_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -2018,7 +2018,7 @@ let three_to_two_reg_Loop = prove
      wl_evaluate (wl_Loop names prog exit_names, s) = (res, s') /\ ~(res = SOME wl_Error)
      ==> wl_evaluate (wl_Loop names (three_to_two_reg prog) exit_names, s) = (res, s')`,
   REWRITE_TAC[RIGHT_FORALL_IMP_THM] THEN
-  MATCH_MP_TAC(MESON[]
+  MATCH_MP_TAC(SMT[]
    `(!n (s:(A,C,FFI)wl_state). wl_state_clock s = n ==> P s) ==> !s. P s`) THEN
   MATCH_MP_TAC num_WF THEN X_GEN_TAC `n:num` THEN DISCH_TAC THEN
   X_GEN_TAC `s:(A,C,FFI)wl_state` THEN DISCH_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -2193,11 +2193,11 @@ let three_to_two_reg_correct = prove
             WPROOF2AUX_tt_AddOverflow; WPROOF2AUX_tt_SubOverflow; WPROOF2AUX_tt_OpCurrHeap;
             WPROOF2AUX_tt_Seq; WPROOF2AUX_tt_MustTerminate; WPROOF2AUX_tt_If;
             WPROOF2AUX_tt_Call; WPROOF2AUX_tt_Loop] @
-         [REWRITE_TAC[three_to_two_reg_def] THEN MESON_TAC[]]));;
+         [REWRITE_TAC[three_to_two_reg_def] THEN SMT_TAC[]]));;
 
 let evaluate_three_to_two_reg_prog = prove
  (`wl_evaluate (prog,s:(A,C,FFI)wl_state) = (res,s') /\ ~(res = SOME wl_Error) /\
    every_inst distinct_tar_reg prog
    ==> wl_evaluate (three_to_two_reg_prog t prog,s) = (res,s')`,
   REWRITE_TAC[three_to_two_reg_prog_def] THEN COND_CASES_TAC THEN
-  ASM_MESON_TAC[three_to_two_reg_correct]);;
+  ASM_SMT_TAC[three_to_two_reg_correct]);;

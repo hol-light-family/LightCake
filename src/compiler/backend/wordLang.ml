@@ -413,4 +413,4 @@ let IL2AUX_ret_cases = prove
  (`!ret:(num list#cutsets#(A)wl_prog#num#num)option.
      ret = NONE \/ ?n names rh l1 l2. ret = SOME (n,names,rh,l1,l2)`,
   REWRITE_TAC[FORALL_OPTION_THM; FORALL_PAIR_THM; option_DISTINCT; option_INJ;
-              PAIR_EQ] THEN MESON_TAC[]);;
+              PAIR_EQ] THEN SMT_TAC[]);;

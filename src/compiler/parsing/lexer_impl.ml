@@ -258,7 +258,7 @@ let toNum_rw = prove
  (`!x. ALL isDigit x ==> num_from_dec_string x = num_from_dec_string_alt x`,
   REWRITE_TAC[s2n_def; num_from_dec_string_def; num_from_dec_string_alt_def] THEN
   REPEAT STRIP_TAC THEN AP_TERM_TAC THEN MATCH_MP_TAC EVERY_isDigit_imp THEN
-  ASM_MESON_TAC[EVERY_REVERSE]);;
+  ASM_SMT_TAC[EVERY_REVERSE]);;
 
 let EVERY_isHexDigit_imp = prove
  (`!x. ALL isHexDigit x ==> MAP UNHEX x = MAP unhex_alt x`,
@@ -269,7 +269,7 @@ let num_from_hex_string_rw = prove
  (`!x. ALL isHexDigit x ==> num_from_hex_string x = num_from_hex_string_alt x`,
   REWRITE_TAC[s2n_def; num_from_hex_string_def; num_from_hex_string_alt_def] THEN
   REPEAT STRIP_TAC THEN AP_TERM_TAC THEN MATCH_MP_TAC EVERY_isHexDigit_imp THEN
-  ASM_MESON_TAC[EVERY_REVERSE]);;
+  ASM_SMT_TAC[EVERY_REVERSE]);;
 
 let EVERY_IMPLODE = prove
  (`!ls (P:char->bool). ALL P (IMPLODE ls) <=> ALL P ls`,
@@ -278,12 +278,12 @@ let EVERY_IMPLODE = prove
 let read_while_P_lem = prove
  (`!ls rest P x y. ALL P rest /\ read_while P ls rest = (x,y) ==> ALL P x`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[read_while_def] THEN REPEAT GEN_TAC THENL
-   [REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[EVERY_IMPLODE; EVERY_REVERSE];
+   [REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[EVERY_IMPLODE; EVERY_REVERSE];
     COND_CASES_TAC THENL
      [STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
       MAP_EVERY EXISTS_TAC [`CONS (h:char) rest`; `y:string`] THEN
       ASM_REWRITE_TAC[ALL];
-      REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[EVERY_IMPLODE; EVERY_REVERSE]]]);;
+      REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[EVERY_IMPLODE; EVERY_REVERSE]]]);;
 
 let read_while_P = prove
  (`!ls P x y. read_while P ls "" = (x,y) ==> ALL P x`,
@@ -303,12 +303,12 @@ let LEX2AUX_COND_CONG = prove
 let LEX2AUX_PAIR_CASE_CONG = prove
  (`!(p:A#B) (f:A->B->C) g.
      (!a b. p = (a,b) ==> f a b = g a b) ==> pair_CASE p f = pair_CASE p g`,
-  GEN_TAC THEN CASES_ON `p:A#B` THEN CAKE_REWRITE_TAC[] THEN MESON_TAC[]);;
+  GEN_TAC THEN CASES_ON `p:A#B` THEN CAKE_REWRITE_TAC[] THEN SMT_TAC[]);;
 
 let LEX2AUX_OPTION_CASE_CONG = prove
  (`!(x:A option) (a:B) f g.
      (!y. x = SOME y ==> f y = g y) ==> option_CASE x a f = option_CASE x a g`,
-  GEN_TAC THEN CASES_ON `x:A option` THEN CAKE_REWRITE_TAC[] THEN MESON_TAC[]);;
+  GEN_TAC THEN CASES_ON `x:A option` THEN CAKE_REWRITE_TAC[] THEN SMT_TAC[]);;
 
 let rec LEX2AUX_LOCKSTEP_TAC g =
   FIRST
@@ -485,7 +485,7 @@ let LEX2AUX_GET_TOKEN_KW tm =
     REWRITE_TAC[TAUT `(if b then F else y) <=> ~b /\ y`;
                 TAUT `(if b then T else y) <=> b \/ y`] THEN
     EQ_TAC THENL
-     [MESON_TAC[];
+     [SMT_TAC[];
       DISCH_THEN SUBST1_TAC THEN CONV_TAC (DEPTH_CONV STRING_EQ_CONV) THEN
       REWRITE_TAC[]]);;
 
@@ -736,7 +736,7 @@ let lex_impl_all_tokens_thm = prove
     ALL_TAC] THEN
   FIRST_X_ASSUM (STRIP_ASSUME_TAC o MATCH_MP LEX2AUX_lex_aux_SOME) THEN
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN DISCH_THEN SUBST1_TAC THEN
-  CAKE_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  CAKE_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 (* the second HOL4 lex_aux_tokens_thm_1 and lex_aux_tokens_thm *)
 
@@ -777,7 +777,7 @@ let LEX2AUX_lex_aux_tokens_SOME = prove
      ==> ?ts rest. lex_aux_tokens acc d input = SOME (ts,rest)`,
   REPEAT GEN_TAC THEN
   STRUCT_CASES_TAC (ISPEC `lex_aux_tokens (acc:(token#A)list) d input` (cases "option")) THEN
-  REWRITE_TAC[option_DISTINCT; option_INJ] THEN MESON_TAC[PAIR_SURJECTIVE]);;
+  REWRITE_TAC[option_DISTINCT; option_INJ] THEN SMT_TAC[PAIR_SURJECTIVE]);;
 
 let split_top_level_semi_thm = prove
  (`!input:(token#A)list. split_top_level_semi input = lex_impl_all_tokens input`,

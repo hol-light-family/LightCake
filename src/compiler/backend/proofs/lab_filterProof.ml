@@ -90,7 +90,7 @@ let STACKPROPSAUX_fetch_thms = prove
 
 let STACKPROPSAUX_num_pred = prove
  (`!i. ~(i = 0) ==> ?j. i = j + 1`,
-  INDUCT_TAC THEN REWRITE_TAC[NOT_SUC; ADD1] THEN MESON_TAC[]);;
+  INDUCT_TAC THEN REWRITE_TAC[NOT_SUC; ADD1] THEN SMT_TAC[]);;
 
 let STACKPROPSAUX_all_skips_thms = prove
  (`(!p n t k. all_skips p (CONS (Section n []) t:((A)sec)list) k <=> all_skips p t k) /\
@@ -118,7 +118,7 @@ let asm_fetch_aux_eq = prove
      ?k. asm_fetch_aux (pc + k) code =
          asm_fetch_aux (adjust_pc pc code) (filter_skip code) /\
          all_skips pc code k`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   LIST_INDUCT_TAC THENL
    [GEN_TAC THEN EXISTS_TAC `0` THEN
     REWRITE_TAC[asm_fetch_aux_def; filter_skip_def; STACKPROPSAUX_adjust_pc_thms;
@@ -143,17 +143,17 @@ let asm_fetch_aux_eq = prove
      [EXISTS_TAC `0` THEN
       ASM_SIMP_TAC[ADD_CLAUSES; STACKPROPSAUX_fetch_thms; STACKPROPSAUX_adjust_pc_thms;
                    all_skips_def; LT; option_INJ] THEN
-      UNDISCH_TAC `not_skip (h:(A)line)` THEN REWRITE_TAC[STACKPROPSAUX_not_skip_eq] THEN MESON_TAC[];
+      UNDISCH_TAC `not_skip (h:(A)line)` THEN REWRITE_TAC[STACKPROPSAUX_not_skip_eq] THEN SMT_TAC[];
       ALL_TAC] THEN
     FIRST_X_ASSUM(X_CHOOSE_TAC `k:num` o SPEC `0`) THEN EXISTS_TAC `k + 1` THEN
     POP_ASSUM MP_TAC THEN
     ASM_SIMP_TAC[ADD_CLAUSES; STACKPROPSAUX_fetch_thms; STACKPROPSAUX_adjust_pc_thms;
                  all_skips_def] THEN
-    STRIP_TAC THEN CONJ_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    STRIP_TAC THEN CONJ_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
    X_GEN_TAC `i:num` THEN ASM_CASES_TAC `i = 0` THENL
     [ASM_SIMP_TAC[STACKPROPSAUX_fetch_thms; option_INJ] THEN
      UNDISCH_TAC `~not_skip (h:(A)line)` THEN REWRITE_TAC[STACKPROPSAUX_not_skip_eq] THEN
-     MESON_TAC[];
+     SMT_TAC[];
      ALL_TAC] THEN
    FIRST_X_ASSUM(X_CHOOSE_THEN `j:num` SUBST_ALL_TAC o
       MATCH_MP STACKPROPSAUX_num_pred) THEN
@@ -310,14 +310,14 @@ let adjust_pc_all_skips = prove
   FIRST_X_ASSUM(MP_TAC o CONJUNCT1 o REWRITE_RULE[all_skips_def]) THEN
   CASES_ON `asm_fetch_aux (pc + k) (code:((A)sec)list)` THEN ASM_REWRITE_TAC[] THEN
   CAKE_REWRITE_TAC[] THEN REWRITE_TAC[STACKPROPSAUX_not_skip_eq; option_INJ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4 [local] *)
 
 let asm_fetch_aux_eq2 = prove
  (`asm_fetch_aux (adjust_pc pc code) (filter_skip (code:((A)sec)list)) = x ==>
    ?k. asm_fetch_aux (pc + k) code = x /\ all_skips pc code k`,
-  MESON_TAC[asm_fetch_aux_eq]);;
+  SMT_TAC[asm_fetch_aux_eq]);;
 
 (* HOL4 [local] *)
 
@@ -381,7 +381,7 @@ let STACKPROPSAUX_loc_to_pc_filter = prove
    [REWRITE_TAC[filter_skip_def; FILTER; STACKPROPSAUX_loc_to_pc_thms] THEN
     COND_CASES_TAC THEN
     ASM_REWRITE_TAC[option_DISTINCT; option_INJ; GSYM filter_skip_def] THENL
-     [MESON_TAC[STACKPROPSAUX_adjust_pc_thms]; ALL_TAC] THEN
+     [SMT_TAC[STACKPROPSAUX_adjust_pc_thms]; ALL_TAC] THEN
     ASM_SIMP_TAC[STACKPROPSAUX_adjust_pc_thms; STACKPROPSAUX_adjust_pc_cond];
     ALL_TAC] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[filter_skip_def]) THEN REWRITE_TAC[filter_skip_def; FILTER] THEN
@@ -390,7 +390,7 @@ let STACKPROPSAUX_loc_to_pc_filter = prove
    [ASM_SIMP_TAC[is_Label_not_skip; STACKPROPSAUX_loc_to_pc_thms; STACKPROPSAUX_adjust_pc_thms;
                 STACKPROPSAUX_adjust_pc_cond] THEN
    REPEAT COND_CASES_TAC THEN ASM_REWRITE_TAC[option_DISTINCT; option_INJ] THEN
-   ASM_MESON_TAC[STACKPROPSAUX_adjust_pc_thms];
+   ASM_SMT_TAC[STACKPROPSAUX_adjust_pc_thms];
     ALL_TAC] THEN
   SUBGOAL_THEN `~(?k. (h:(A)line) = lab_Label n1 n2 k)` ASSUME_TAC THENL
     [STRIP_TAC THEN UNDISCH_TAC `~is_Label (h:(A)line)` THEN ASM_REWRITE_TAC[is_Label_def];
@@ -401,7 +401,7 @@ let STACKPROPSAUX_loc_to_pc_filter = prove
      ALL_TAC] THEN
    REWRITE_TAC[OPTION_MAP_EQ_SOME] THEN REPEAT STRIP_TAC THEN RES_TAC THEN
    ASM_REWRITE_TAC[OPTION_MAP_DEF; option_INJ] THEN
-   ASM_SIMP_TAC[STACKPROPSAUX_adjust_pc_thms; ADD_EQ_0; ARITH_EQ; ADD_SUB] THEN MESON_TAC[];
+   ASM_SIMP_TAC[STACKPROPSAUX_adjust_pc_thms; ADD_EQ_0; ARITH_EQ; ADD_SUB] THEN SMT_TAC[];
     COND_CASES_TAC THEN ASM_REWRITE_TAC[option_DISTINCT; option_INJ; OPTION_MAP_EQ_NONE] THENL
     [ASM_SIMP_TAC[STACKPROPSAUX_loc_to_pc_head; option_DISTINCT] THEN
      GEN_TAC THEN DISCH_THEN(SUBST1_TAC o SYM) THEN REWRITE_TAC[STACKPROPSAUX_adjust_pc_thms];
@@ -415,7 +415,7 @@ let STACKPROPSAUX_loc_to_pc_filter = prove
 let loc_to_pc_eq_NONE = prove
  (`!n1 n2 (code:((A)sec)list).
      loc_to_pc n1 n2 (filter_skip code) = NONE ==> loc_to_pc n1 n2 code = NONE`,
-  MESON_TAC[STACKPROPSAUX_loc_to_pc_filter]);;
+  SMT_TAC[STACKPROPSAUX_loc_to_pc_filter]);;
 
 (* HOL4 [local] *)
 
@@ -427,7 +427,7 @@ let loc_to_pc_eq_SOME = prove
   MP_TAC(SPECL [`code:((A)sec)list`; `n1:num`; `n2:num`] STACKPROPSAUX_loc_to_pc_filter) THEN
   ASM_REWRITE_TAC[option_DISTINCT] THEN
   CASES_ON `loc_to_pc n1 n2 (code:((A)sec)list)` THEN
-  ASM_REWRITE_TAC[option_DISTINCT; option_INJ] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[option_DISTINCT; option_INJ] THEN SMT_TAC[]);;
 
 let STACKPROPSAUX_next_label_nonlabel = prove
  (`!k y ys xs. ~is_Label y ==>
@@ -476,11 +476,11 @@ let STACKPROPSAUX_all_skips_SUC = prove
   EQ_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THENL
    [CONJ_TAC THENL
      [FIRST_X_ASSUM(MP_TAC o SPEC `0`) THEN REWRITE_TAC[ADD_CLAUSES] THEN
-      MESON_TAC[ARITH_RULE `0 < k + 1`];
+      SMT_TAC[ARITH_RULE `0 < k + 1`];
       X_GEN_TAC `i:num` THEN DISCH_TAC THEN FIRST_X_ASSUM(MP_TAC o SPEC `i + 1`) THEN
       REWRITE_TAC[ADD_ASSOC] THEN DISCH_THEN MATCH_MP_TAC THEN ASM_ARITH_TAC];
     X_GEN_TAC `i:num` THEN DISCH_TAC THEN ASM_CASES_TAC `i = 0` THENL
-     [ASM_REWRITE_TAC[ADD_CLAUSES] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+     [ASM_REWRITE_TAC[ADD_CLAUSES] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
      FIRST_X_ASSUM(X_CHOOSE_THEN `j:num` SUBST_ALL_TAC o MATCH_MP STACKPROPSAUX_num_pred) THEN
      FIRST_X_ASSUM(MP_TAC o SPEC `j:num`) THEN REWRITE_TAC[ADD_ASSOC] THEN
      DISCH_THEN MATCH_MP_TAC THEN ASM_ARITH_TAC]);;
@@ -518,7 +518,7 @@ let STACKPROPSAUX_get_lab_after_filter = prove
       ASM_SIMP_TAC[SPEC `0` (CONJUNCT2 (CONJUNCT2 STACKPROPSAUX_all_skips_thms))] THEN
       ASM_SIMP_TAC[STACKPROPSAUX_fetch_thms; option_INJ] THEN STRIP_TAC THEN
       SUBGOAL_THEN `~not_skip (h:(A)line)` ASSUME_TAC THENL
-     [ASM_REWRITE_TAC[STACKPROPSAUX_not_skip_eq] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+     [ASM_REWRITE_TAC[STACKPROPSAUX_not_skip_eq] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
    FIRST_X_ASSUM(K ALL_TAC o check (fun th -> is_eq (concl th) &&
      lhs (concl th) = `h:(A)line`)) THEN
       ASM_SIMP_TAC[ADD_CLAUSES; STACKPROPSAUX_lab_after_thms; STACKPROPSAUX_adjust_pc_thms] THEN
@@ -546,7 +546,7 @@ let get_lab_after_adjust = prove
  (`!pc (code:((A)sec)list) k.
      all_skips pc code k ==>
      get_lab_after (pc + k) code = get_lab_after (adjust_pc pc code) (filter_skip code)`,
-  MESON_TAC[STACKPROPSAUX_get_lab_after_filter]);;
+  SMT_TAC[STACKPROPSAUX_get_lab_after_filter]);;
 
 (* HOL4 [local] *)
 
@@ -556,7 +556,7 @@ let loc_to_pc_adjust_pc_append = prove
   SUBGOAL_THEN
    `!(code:((A)sec)list) n1 n2 pc ls.
      loc_to_pc n1 n2 code = SOME pc ==> adjust_pc pc code = adjust_pc pc (APPEND code ls)`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   LIST_INDUCT_TAC THENL [REWRITE_TAC[loc_to_pc_def; option_DISTINCT]; ALL_TAC] THEN
   STRUCT_CASES_TAC(ISPEC `h:(A)sec` (cases "sec")) THEN
   SPEC_TAC(`a1:((A)line)list`,`l:((A)line)list`) THEN
@@ -566,7 +566,7 @@ let loc_to_pc_adjust_pc_append = prove
      [DISCH_THEN(SUBST1_TAC o SYM) THEN REWRITE_TAC[STACKPROPSAUX_adjust_pc_thms];
       ALL_TAC] THEN
     DISCH_TAC THEN REWRITE_TAC[STACKPROPSAUX_adjust_pc_thms; STACKPROPSAUX_adjust_pc_cond] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     ALL_TAC] THEN
   COND_CASES_TAC THEN REWRITE_TAC[option_INJ] THENL
    [DISCH_THEN(SUBST1_TAC o SYM) THEN REWRITE_TAC[STACKPROPSAUX_adjust_pc_thms]; ALL_TAC] THEN
@@ -634,7 +634,7 @@ let share_mem_op_FFI_return_filter_correct = prove
               inc_pc_def; lab_dec_clock_def] THEN
   SIMP[] THEN EVERY_CASE_TAC THEN SIMP[option_DISTINCT; option_INJ; PAIR_EQ] THEN
   STRIP_TAC THEN RVEQ_TAC THEN STACKPROPSAUX_EQ_WITNESS_TAC THEN
-  SIMP[lab_filterProof_state_rel_def] THEN MESON_TAC[]);;
+  SIMP[lab_filterProof_state_rel_def] THEN SMT_TAC[]);;
 
 let share_mem_op_FFI_final_filter_correct = prove
  (`all_skips (lab_state_pc t1) (lab_state_code t1) k /\ ~(lab_state_clock t1 = 0) /\
@@ -917,7 +917,7 @@ let STACKPROPSAUX_FC_SETUP_TAC : tactic =
                   (filter_skip (lab_state_code t1)) =
                 get_lab_after (lab_state_pc t1 + k) (lab_state_code t1)`
     STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[adjust_pc_all_skips; get_lab_after_adjust]; ALL_TAC] THEN
+   [ASM_SMT_TAC[adjust_pc_all_skips; get_lab_after_adjust]; ALL_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o ONCE_REWRITE_RULE[lab_evaluate_def] o
     check STACKPROPSAUX_lab_is_eval) THEN
   SIMP[asm_fetch_def] THEN
@@ -1213,7 +1213,7 @@ let STACKPROPSAUX_lab_evaluate_add_clock_gen = prove
           if res = target_TimeOut
           then lab_evaluate (lab_state_clock_fupd (combin_K (lab_state_clock r + k)) r)
           else (res,lab_state_clock_fupd (combin_K (lab_state_clock r + k)) r)`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC num_WF THEN X_GEN_TAC `n:num` THEN DISCH_THEN(LABEL_TAC "ih") THEN
   MAP_EVERY X_GEN_TAC [`s:(A,C,FFI)lab_state`; `res:machine_result`;
                        `r:(A,C,FFI)lab_state`] THEN
@@ -1234,7 +1234,7 @@ let STACKPROPSAUX_lab_evaluate_add_clock_gen = prove
     REWRITE_TAC[STACKPROPSAUX_lab_clock_add_0] THEN ASM_REWRITE_TAC[] THEN
     DISCH_TAC THEN
     USE_THEN "ih" (MP_TAC o SPEC `lab_state_clock (s1:(A,C,FFI)lab_state)`) THEN
-    ANTS_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    ANTS_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     DISCH_THEN(MP_TAC o SPECL [`s1:(A,C,FFI)lab_state`; `res:machine_result`;
                                `r:(A,C,FFI)lab_state`]) THEN
     ASM_REWRITE_TAC[]]);;
@@ -1264,7 +1264,7 @@ let STACKPROPSAUX_lab_evaluate_io_events_mono = prove
       lab_state_clock s1 = n /\ lab_evaluate s1 = (r,s2)
       ==> isPREFIX (ffi_state_io_events (lab_state_ffi s1))
                    (ffi_state_io_events (lab_state_ffi s2))`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC num_WF THEN X_GEN_TAC `n:num` THEN DISCH_THEN(LABEL_TAC "ih") THEN
   MAP_EVERY X_GEN_TAC [`s:(A,C,FFI)lab_state`; `res:machine_result`;
                        `r:(A,C,FFI)lab_state`] THEN
@@ -1285,10 +1285,10 @@ let STACKPROPSAUX_lab_evaluate_io_events_mono = prove
     REWRITE_TAC[STACKPROPSAUX_lab_clock_add_0] THEN ASM_REWRITE_TAC[] THEN
     DISCH_TAC THEN
     USE_THEN "ih" (MP_TAC o SPEC `lab_state_clock (s1:(A,C,FFI)lab_state)`) THEN
-    ANTS_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    ANTS_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     DISCH_THEN(MP_TAC o SPECL [`s1:(A,C,FFI)lab_state`; `res:machine_result`;
                                `r:(A,C,FFI)lab_state`]) THEN
-    ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[isPREFIX_TRANS]]);;
+    ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[isPREFIX_TRANS]]);;
 
 (* HOL4 labProps: evaluate_add_clock_io_events_mono *)
 
@@ -1338,7 +1338,7 @@ let STACKPROPSAUX_lab_io_chain = prove
   REWRITE_TAC[SET_RULE `IMAGE (\k. (g:B->C) ((f:A->B) k)) s = IMAGE g (IMAGE f s)`] THEN
   MATCH_MP_TAC prefix_chain_lprefix_chain THEN
   REWRITE_TAC[prefix_chain_def; IMP_CONJ; RIGHT_FORALL_IMP_THM; FORALL_IN_IMAGE; IN_UNIV] THEN
-  MESON_TAC[STACKPROPSAUX_lab_io_mono_le; LE_CASES]);;
+  SMT_TAC[STACKPROPSAUX_lab_io_mono_le; LE_CASES]);;
 
 let STACKPROPSAUX_lab_option_CASE_cong = prove
  (`!(x:(behaviour)option) (a:behaviour) b (f:behaviour->behaviour).
@@ -1537,4 +1537,4 @@ let sec_ends_with_label_filter_skip = prove
   LIST_INDUCT_TAC THEN REWRITE_TAC[filter_skip_def; ALL] THEN
   STRUCT_CASES_TAC(ISPEC `h:(A)sec` (cases "sec")) THEN
   REWRITE_TAC[filter_skip_def; ALL] THEN CAKE_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[STACKPROPSAUX_FILTER_ends_with_label]);;
+  ASM_SMT_TAC[STACKPROPSAUX_FILTER_ends_with_label]);;

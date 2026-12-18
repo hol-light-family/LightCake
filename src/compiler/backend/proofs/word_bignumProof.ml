@@ -242,7 +242,7 @@ let Eval_NONE_IMP = prove
   QSUFF_TAC "!r (s1:(A)word_bignumProof_state) c s2. word_bignumProof_Eval r s1 c s2 ==>
                word_bignumProof_Eval r s1 c s2 /\\
                !p. r = NONE ==> word_bignumProof_Eval (SOME p) s1 c s2" THENL
-   [MESON_TAC[]; MATCH_MP_TAC eval_ind THEN RW[eval_rules] THEN ASM_MESON_TAC[eval_rules]]);;
+   [MESON_TAC[]; MATCH_MP_TAC eval_ind THEN RW[eval_rules] THEN ASM_SMT_TAC[eval_rules]]);;
 
 (* ------------------------------------------------------------------------- *)
 (* verification of compiler to wordLang                                      *)
@@ -382,7 +382,7 @@ let WBIGPAUX_delete_vars_simp = prove
          if MEM n vs then F else n IN FDOM (word_bignumProof_state_regs s))`,
   LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[delete_vars_def; MEM; WBIGPAUX_reg_write_simp;
     DOMSUB_FLOOKUP_THM; FDOM_DOMSUB; IN_DELETE] THEN
-  REPEAT COND_CASES_TAC THEN ASM_MESON_TAC[]);;
+  REPEAT COND_CASES_TAC THEN ASM_SMT_TAC[]);;
 
 
 (* HOL4: the first of the two [local] theorems state_rel_delete_vars *)
@@ -398,7 +398,7 @@ let WBIGPAUX_state_rel_SUBMAP = prove
     (CONJUNCTS_THEN2 (fun th -> REWRITE_TAC[th]) ASSUME_TAC)) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   POP_ASSUM_LIST(MAP_EVERY ASSUME_TAC o filter (is_forall o concl)) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let state_rel_delete_vars = prove
  (`!vs. word_bignumProof_state_rel (s1:(A)word_bignumProof_state)
@@ -606,7 +606,7 @@ let code_subset_refl = prove
 let code_subset_trans = prove
  (`!c1:A#(B#C)list c2:D#(B#C)list c3:E#(B#C)list.
      code_subset c1 c2 /\ code_subset c2 c3 ==> code_subset c1 c3`,
-  REWRITE_TAC[FORALL_PAIR_THM; code_subset_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[FORALL_PAIR_THM; code_subset_def] THEN SMT_TAC[]);;
 
 
 let compile_IMP_code_subset = prove
@@ -662,7 +662,7 @@ let word_bignumProof_compile_exp_thm = prove
    `!(u:(A,C,FFI)wl_state) (x:(A)wl_exp). eval_exp_pre (s1:(A)word_bignumProof_state) x ==>
       wl_word_exp (t1:(A,C,FFI)wl_state) (word_bignum_compile_exp x) =
       SOME (wl_Word (eval_exp s1 x))`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC wl_word_exp_ind THEN REPEAT STRIP_TAC THEN
   FS[eval_exp_pre_def; word_bignum_compile_exp_def; eval_exp_def; wl_word_exp_def] THENL
    [IMP_RES_TAC state_rel_IN_FDOM THEN FS[wl_get_store_def; FLOOKUP_DEF];
@@ -797,7 +797,7 @@ let evaluate_LoadRegs = prove
 let domain_list_update = prove
  (`!xs (ys:A list) x t. x IN domain (list_update xs ys t) <=> MEM x xs \/ x IN domain t`,
   LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN
-  ASM_REWRITE_TAC[list_update_def; MEM; domain_insert; IN_INSERT] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[list_update_def; MEM; domain_insert; IN_INSERT] THEN SMT_TAC[]);;
 
 
 let list_store_def = cake_def
@@ -893,15 +893,15 @@ let copy_vars_IMP = prove
      ?vals. ALL2 (\n v. FLOOKUP (word_bignumProof_state_regs s1) n = SOME v)
               save_regs vals`,
   LIST_INDUCT_TAC THEN FS[word_bignumProof_copy_vars_def] THEN RW[] THEN FULL_CASE_TAC THEN
-  FS[] THEN RES_TAC THEN ASM_MESON_TAC[ALL2]);;
+  FS[] THEN RES_TAC THEN ASM_SMT_TAC[ALL2]);;
 
 let LIST_REL_lemma = prove
  (`!xs (ys:B list).
      (!x y. MEM x xs /\ MEM y ys ==> (P:A->B->bool) x y ==> Q x y) ==>
      ALL2 P xs ys ==> ALL2 Q xs ys`,
   LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[ALL2; MEM] THEN
-  REPEAT STRIP_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
-  FIRST_X_ASSUM(MP_TAC o SPEC `t':B list`) THEN ASM_MESON_TAC[]);;
+  REPEAT STRIP_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
+  FIRST_X_ASSUM(MP_TAC o SPEC `t':B list`) THEN ASM_SMT_TAC[]);;
 
 
 (* ------------------------------------------------------------------------- *)
@@ -956,7 +956,7 @@ let WBIGPAUX_state_rel_reg_write = prove
   REWRITE_TAC[word_bignumProof_state_rel_def] THEN REPEAT STRIP_TAC THEN
   RFS[wl_set_store_def; WBIGPAUX_reg_write_simp; FLOOKUP_UPDATE; WBIGPAUX_Temp_TempIn] THEN
   POP_ASSUM MP_TAC THEN RW[] THEN RES_TAC THEN
-  ASM_MESON_TAC[MOD_LT; ARITH_RULE `n < 25 ==> n < 32`]);;
+  ASM_SMT_TAC[MOD_LT; ARITH_RULE `n < 25 ==> n < 32`]);;
 
 let WBIGPAUX_reg_write_comm = prove
  (`!n1 n2 v1 v2 (s:(A)word_bignumProof_state).
@@ -965,7 +965,7 @@ let WBIGPAUX_reg_write_comm = prove
      reg_write n2 (SOME v2) (reg_write n1 (SOME v1) s)`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[reg_write_def; word_bignumProof_state_component_equality;
     word_bignumProof_state_INFO.ri_accfupds; K_THM] THEN
-  MATCH_MP_TAC FUPDATE_COMMUTES THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC FUPDATE_COMMUTES THEN ASM_SMT_TAC[]);;
 
 let WBIGPAUX_state_rel_array_write = prove
  (`word_bignumProof_state_rel s (t:(A,C,FFI)wl_state) cs t0 frame /\
@@ -990,7 +990,7 @@ let WBIGPAUX_state_rel_swap = prove
       WBIGPAUX_TempIn_distinct] THEN RVEQ_TAC THEN REPEAT CONJ_TAC THENL
    [MAP_EVERY QEXISTS_TAC ["rest2"; "rest1"] THEN ASM_REWRITE_TAC[];
     REPEAT STRIP_TAC THEN RES_TAC THEN ASM_SIMP_TAC[WBIGPAUX_Temp_TempIn];
-    REWRITE_TAC[TempIn1_def; TempIn2_def] THEN ASM_MESON_TAC[]]);;
+    REWRITE_TAC[TempIn1_def; TempIn2_def] THEN ASM_SMT_TAC[]]);;
 
 (* the division code writes the store name 28, which is not a register *)
 
@@ -1100,7 +1100,7 @@ let WBIGPAUX_compile_Loop_eq = prove
      ?x. q = wl_Call (SOME ([i],(LS one,LN),wl_Skip,n,l)) (SOME x) [] NONE /\
          l1 = l + 1 /\ i1 = i + 1 /\ has_compiled p cs1 = INL x`,
   REPEAT GEN_TAC THEN SIMP[word_bignum_compile_def] THEN TOP_CASE_TAC THEN
-  SIMP[] THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  SIMP[] THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   REPEAT PAIRARG_TAC THEN SIMP[] THEN STRIP_TAC THEN RVEQ_TAC THEN
   RENAME1 "install (p,a,new_code) cs3" THEN
   PAIR_CASES_ON `cs3:num#((A)mini#num#(A)wl_prog)list` THEN
@@ -1114,7 +1114,7 @@ let WBIGPAUX_cut_envs_ret = prove
   REPEAT STRIP_TAC THEN REWRITE_TAC[cut_envs_def; cut_names_def; domain_def] THEN
   REWRITE_TAC[EMPTY_SUBSET; SING_SUBSET; domain_lookup; inter_LN] THEN
   SUBGOAL_THEN `?v':A. lookup 0 env = SOME v'` (fun th -> REWRITE_TAC[th]) THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   CAKE_REWRITE_TAC[] THEN REWRITE_TAC[option_INJ; PAIR_EQ] THEN
   SIMP_TAC[spt_eq_thm; wf_inter; wf_insert; sptree_wf_def] THEN
   REWRITE_TAC[lookup_inter_alt; lookup_insert; domain_def; IN_SING] THEN
@@ -1161,7 +1161,7 @@ let WBIGPAUX_lookup_list_update = prove
   SIMP[list_update_def; ALL2; LENGTH; ALL_DISTINCT; MAP; lookup_insert] THEN
   REPEAT STRIP_TAC THEN FIRST_X_ASSUM (QSPECL_THEN ["a1"; "tr"] MP_TAC) THEN
   ASM_REWRITE_TAC[] THEN MATCH_MP_TAC LIST_REL_lemma THEN
-  SIMP[lookup_insert; EQ_ADD_RCANCEL] THEN ASM_MESON_TAC[]);;
+  SIMP[lookup_insert; EQ_ADD_RCANCEL] THEN ASM_SMT_TAC[]);;
 
 (* HOL4's statement up to the names of the bound variables of the           *)
 (* existential, which are primed here (the same theorem up to alpha): the   *)
@@ -1537,13 +1537,13 @@ let Corr_Seq = prove
  (`Corr p2 s1 s2 q2 ==>
    Corr p1 (s:(A)word_bignumProof_state) (INR s1) q1 ==>
    Corr (word_bignum_Seq p1 p2) s s2 (q1 /\ q2)`,
-  REWRITE_TAC[word_bignumProof_Corr_def; WBIGPAUX_eval_cases] THEN MESON_TAC[]);;
+  REWRITE_TAC[word_bignumProof_Corr_def; WBIGPAUX_eval_cases] THEN SMT_TAC[]);;
 
 let Corr_Seq_alt = prove
  (`(b ==> Corr p2 s1 s2 q2) ==>
    Corr p1 (s:(A)word_bignumProof_state) (INR s1) q1 ==>
    b ==> Corr (word_bignum_Seq p1 p2) s s2 (q1 /\ q2)`,
-  REWRITE_TAC[word_bignumProof_Corr_def; WBIGPAUX_eval_cases] THEN MESON_TAC[]);;
+  REWRITE_TAC[word_bignumProof_Corr_def; WBIGPAUX_eval_cases] THEN SMT_TAC[]);;
 
 let Corr_Continue = prove
  (`Corr word_bignum_Continue (s:(A)word_bignumProof_state) (INL s) T`,
@@ -1567,7 +1567,7 @@ let Corr_Load = prove
        val (FAPPLY (word_bignumProof_state_regs s) i) <
        LENGTH (word_bignumProof_state_arrays s a))`,
   REWRITE_TAC[word_bignumProof_Corr_def; WBIGPAUX_eval_cases; FLOOKUP_DEF] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let Corr_Store = prove
  (`Corr (word_bignum_Store r i) (s:(A)word_bignumProof_state)
@@ -1580,7 +1580,7 @@ let Corr_Store = prove
        val (FAPPLY (word_bignumProof_state_regs s) i) <
        LENGTH (word_bignumProof_state_arrays s Out))`,
   REWRITE_TAC[word_bignumProof_Corr_def; WBIGPAUX_eval_cases; FLOOKUP_DEF] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let Corr_Swap = prove
  (`Corr Swap (s:(A)word_bignumProof_state)
@@ -1600,7 +1600,7 @@ let Corr_Add = prove
        eval_ri_pre s ri2 /\
        (~(eval_ri s ri2 = word 0) ==> eval_ri s ri2 = word 1) /\ ~(n1 = n2))`,
   REWRITE_TAC[word_bignumProof_Corr_def; WBIGPAUX_eval_cases] THEN
-  STRIP_TAC THEN ASM_REWRITE_TAC[] THEN MESON_TAC[PAIR]);;
+  STRIP_TAC THEN ASM_REWRITE_TAC[] THEN SMT_TAC[PAIR]);;
 
 let Corr_Sub = prove
  (`Corr (word_bignum_Sub n1 n2 n3 ri1 ri2) (s:(A)word_bignumProof_state)
@@ -1614,7 +1614,7 @@ let Corr_Sub = prove
        eval_ri_pre s ri2 /\
        (~(eval_ri s ri2 = word 0) ==> eval_ri s ri2 = word 1) /\ ~(n1 = n2))`,
   REWRITE_TAC[word_bignumProof_Corr_def; WBIGPAUX_eval_cases] THEN
-  STRIP_TAC THEN ASM_REWRITE_TAC[] THEN MESON_TAC[PAIR]);;
+  STRIP_TAC THEN ASM_REWRITE_TAC[] THEN SMT_TAC[PAIR]);;
 
 let Corr_Mul = prove
  (`Corr (word_bignum_Mul n1 n2 n3 n4) (s:(A)word_bignumProof_state)
@@ -1653,7 +1653,7 @@ let Corr_If = prove
      (r IN FDOM (word_bignumProof_state_regs s) /\ eval_ri_pre s ri /\
       if asm_word_cmp c (eval_exp s (wl_Var r)) (eval_ri s ri) then q1 else q2)`,
   REWRITE_TAC[word_bignumProof_Corr_def; WBIGPAUX_eval_cases] THEN
-  COND_CASES_TAC THEN REWRITE_TAC[] THEN MESON_TAC[]);;
+  COND_CASES_TAC THEN REWRITE_TAC[] THEN SMT_TAC[]);;
 
 let loop_app_def = cake_def
   `loop_app (f:(A)word_bignumProof_state->
@@ -1697,7 +1697,7 @@ let WBIGPAUX_Corr_Loop = DISCH_ALL (MATCH_MP Corr_Loop_lemma (UNDISCH Corr_LoopB
 let Corr_STRENGTHEN_TERM = prove
  (`Corr p (s:(A)word_bignumProof_state) f q ==>
    !f' q'. (q' ==> (f = INR f') /\ q) ==> Corr p s (INR f') q'`,
-  REWRITE_TAC[word_bignumProof_Corr_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[word_bignumProof_Corr_def] THEN SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* derive Corr thm from AST                                                  *)
@@ -1713,7 +1713,7 @@ let array_write_cancel = prove
   REWRITE_TAC[array_write_def; word_bignumProof_state_component_equality;
               word_bignumProof_state_INFO.ri_accfupds; K_THM; FUN_EQ_THM;
               APPLY_UPDATE_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 let _ = cake_add_simps [array_write_cancel];;
 
 let reg_write_cancel = prove
@@ -1725,7 +1725,7 @@ let reg_write_cancel = prove
               word_bignumProof_state_INFO.ri_accfupds; K_THM; fmap_eq_flookup;
               FLOOKUP_UPDATE; DOMSUB_FLOOKUP_THM] THEN
   REPEAT STRIP_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[FLOOKUP_DEF] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 let _ = cake_add_simps [reg_write_cancel];;
 
 let state_eq_lemma = prove
@@ -1780,7 +1780,7 @@ let reg_write_simp_alt = prove
     n INSERT FDOM (word_bignumProof_state_regs s))`,
   REWRITE_TAC[reg_write_simp; DOMSUB_FAPPLY_THM; FAPPLY_FUPDATE_THM; FDOM_DOMSUB;
               FDOM_FUPDATE] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let array_write_simp = prove
  (`word_bignumProof_state_regs (array_write n w (s:(A)word_bignumProof_state)) =
@@ -1802,7 +1802,7 @@ let delete_vars_simp = prove
          if MEM n vs then F else n IN FDOM (word_bignumProof_state_regs s))`,
   LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[delete_vars_def; MEM; reg_write_simp;
     DOMSUB_FLOOKUP_THM; FDOM_DOMSUB; IN_DELETE] THEN
-  REPEAT COND_CASES_TAC THEN ASM_MESON_TAC[]);;
+  REPEAT COND_CASES_TAC THEN ASM_SMT_TAC[]);;
 let _ = cake_add_simps [delete_vars_simp];;
 
 (* HOL4: val write_simps *)
@@ -1812,7 +1812,7 @@ let WBIGPAUX_write_simps = end_itlist CONJ [array_write_simp; reg_write_simp;
 
 let FLOOKUP_DOMSUB = prove
  (`FLOOKUP ((f:(A,B)fmap) \\ n) m = if m = n then NONE else FLOOKUP f m`,
-  REWRITE_TAC[DOMSUB_FLOOKUP_THM] THEN MESON_TAC[]);;
+  REWRITE_TAC[DOMSUB_FLOOKUP_THM] THEN SMT_TAC[]);;
 let _ = cake_add_simps [FLOOKUP_DOMSUB];;
 
 
@@ -1822,12 +1822,12 @@ let _ = cake_add_simps [FLOOKUP_DOMSUB];;
 let reg_read_lemma1 = prove
  (`!v n. FLOOKUP (word_bignumProof_state_regs (s:(A)word_bignumProof_state)) n = SOME v
          ==> (n IN FDOM (word_bignumProof_state_regs s) <=> T)`,
-  SIMP_TAC[FLOOKUP_DEF] THEN MESON_TAC[option_DISTINCT]);;
+  SIMP_TAC[FLOOKUP_DEF] THEN SMT_TAC[option_DISTINCT]);;
 
 let reg_read_lemma2 = prove
  (`!v n. FLOOKUP (word_bignumProof_state_regs (s:(A)word_bignumProof_state)) n = SOME v
          ==> FAPPLY (word_bignumProof_state_regs s) n = v`,
-  REWRITE_TAC[FLOOKUP_DEF] THEN MESON_TAC[option_DISTINCT; option_INJ]);;
+  REWRITE_TAC[FLOOKUP_DEF] THEN SMT_TAC[option_DISTINCT; option_INJ]);;
 
 let array_read_lemma = prove
  (`!v n. word_bignumProof_state_arrays (s:(A)word_bignumProof_state) n = v
@@ -1841,7 +1841,7 @@ let clock_read_lemma = prove
 
 let word_bignumProof_Corr_move_pre = prove
  (`(b ==> Corr code (s:(A)word_bignumProof_state) f p) <=> Corr code s f (b /\ p)`,
-  REWRITE_TAC[word_bignumProof_Corr_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[word_bignumProof_Corr_def] THEN SMT_TAC[]);;
 
 let loop_app_EQ = prove
  (`(loop_app (f:(A)word_bignumProof_state->
@@ -1903,7 +1903,7 @@ let WBIGPAUX_LOOP = prove
             word_bignumProof_Eval NONE s (LoopBody body)
               (INR ((W:Y->(A)word_bignumProof_state->(A)word_bignumProof_state)
                       (SHORT_TAILREC step x) s))`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC SHORT_TAILREC_PRE_INDUCT THEN
   X_GEN_TAC `x:X` THEN STRIP_TAC THEN
   X_GEN_TAC `s:(A)word_bignumProof_state` THEN
@@ -1921,13 +1921,13 @@ let WBIGPAUX_LOOP = prove
     DISCH_THEN(X_CHOOSE_THEN `s2:(A)word_bignumProof_state` STRIP_ASSUME_TAC) THEN
     MATCH_MP_TAC WBIGPAUX_eval_LoopBody2 THEN
     EXISTS_TAC `s2:(A)word_bignumProof_state` THEN
-    CONJ_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN ASM_REWRITE_TAC[] THEN
+    CONJ_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN ASM_REWRITE_TAC[] THEN
     FIRST_X_ASSUM(fun th -> ONCE_REWRITE_TAC[GSYM th]) THEN
     FIRST_X_ASSUM(MP_TAC o SPEC `y:X`) THEN ASM_REWRITE_TAC[] THEN
     DISCH_THEN MATCH_MP_TAC THEN ASM_REWRITE_TAC[];
     MATCH_MP_TAC WBIGPAUX_eval_LoopBody1 THEN
     FIRST_X_ASSUM(MP_TAC o SPEC `y:Y`) THEN ASM_REWRITE_TAC[] THEN
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 (* the same for code that is not a loop: no step continues *)
 
@@ -2251,7 +2251,7 @@ let WBIGPAUX_STATE_EQ_TAC : tactic =
 let WBIGPAUX_FORALL_UNWIND = prove
  (`(!(P:A->bool) a. (!x. a = x ==> P x) <=> P a) /\
    (!(P:A->bool) a. (!x. x = a ==> P x) <=> P a)`,
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let WBIGPAUX_SINGLE_SUB_WORD_0_1 = prove
  (`single_sub_word x1 x2 x3 = ((y1:A word),y2) ==> ~(y2 = word 0) ==> y2 = word 1`,
@@ -2704,7 +2704,7 @@ let WBIGPAUX_syntax_ok_not_LoopBody = prove
                (word_bignumProof_syntax_ok p <=> syntax_ok_aux p)`,
   GEN_TAC THEN STRUCT_CASES_TAC (ISPEC `p:(A)mini` (cases "mini")) THEN
   REWRITE_TAC[word_bignumProof_syntax_ok_def; distinctness "mini"; injectivity "mini"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let evaluate_mc_iop = prove
  (`!i1 i2 l' (frame:((A word#(A)word_loc)->bool)->bool) (zs:(A word)list)

@@ -130,7 +130,7 @@ let FFI_part_hprop_STAR = prove
  (`FFI_part_hprop P \/ FFI_part_hprop Q ==> FFI_part_hprop (P STAR Q)`,
   RW[FFI_part_hprop_def] THEN
   FS[STAR_def; SPLIT_def] THEN RW[] THEN
-  ASM_METIS_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let FFI_part_hprop_SEP_EXISTS = prove
  (`(!x:A. FFI_part_hprop (P x)) ==> FFI_part_hprop (SEP_EXISTS x. P x)`,
@@ -161,7 +161,7 @@ let call_main_thm2 = prove
              env2 st3 /\\
            (?h3 h4. SPLIT3 (st2heap (proj1,proj2) st3) (h3,h2,h4) /\\ Q h3) /\\
            RTC call_FFI_rel (state_ffi st1) (state_ffi st3)"
-    (MESON_TAC[prog_to_semantics_dec_list]) THEN
+    (SMT_TAC[prog_to_semantics_dec_list]) THEN
   QSUBGOAL
     "?st3. Decls env1 st1 (SNOC (Dlet unknown_loc (Pcon NONE [])
                                    (App Opapp [Var (Short fname); Con NONE []])) prog)
@@ -171,7 +171,7 @@ let call_main_thm2 = prove
     REPEAT (DISCH_THEN DRULE) THEN
     SIMP[] THEN STRIP_TAC THEN
     ASM_EXISTS_TAC THEN SIMP[];
-    ASM_EXISTS_TAC THEN FS[] THEN CONJ_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    ASM_EXISTS_TAC THEN FS[] THEN CONJ_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     FS[ml_Decls_def] THEN
     IMP_RES_TAC evaluate_dec_list_call_FFI_rel_imp THEN FS[]]);;
 
@@ -200,7 +200,7 @@ let call_main_thm2_ffidiv = prove
             (ffi_state_io_events (state_ffi st4))) /\\
        (?h3 h4. SPLIT3 (st2heap (proj1,proj2) st4) (h3,h2,h4) /\\ Q n c b h3) /\\
        RTC call_FFI_rel (state_ffi st1) (state_ffi st4)"
-    (METIS_TAC[prog_SNOC_semantics_dec_list]) THEN
+    (SMT_TAC[prog_SNOC_semantics_dec_list]) THEN
   FS[] THEN
   ASM_EXISTS_TAC THEN FS[cfApp_app_def; cfApp_app_basic_def] THEN
   FIRST_X_ASSUM DRULE THEN ANTS_TAC THENL [SIMP[]; ALL_TAC] THEN
@@ -227,11 +227,11 @@ let call_main_thm2_ffidiv = prove
       SIMP[dec_clock_def] THEN
       QEXISTS_TAC "ck" THEN SIMP[];
       ALL_TAC] THEN
-    CONJ_TAC THENL [ASM_METIS_TAC[]; ALL_TAC] THEN
+    CONJ_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     FS[ml_Decls_def] THEN
     DRULE evaluate_dec_list_call_FFI_rel_imp THEN
     STRIP_TAC THEN
     FS[evaluate_ck_def] THEN
     IMP_RES_TAC evaluate_call_FFI_rel_imp THEN
-    FS[] THEN ASM_METIS_TAC[RTC_TRANS];
+    FS[] THEN ASM_SMT_TAC[RTC_TRANS];
     FS[set_sep_cond_def]]);;

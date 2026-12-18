@@ -26,7 +26,7 @@ type_invention_error := true;;
 let FUNREL_flipR = prove
  (`!(AB:A->B->bool) (CD:C->D->bool) (EF:E->F->bool) f g.
      (AB |==> CD |==> EF) f (flip g) <=> (CD |==> AB |==> EF) (flip f) g`,
-  REWRITE_TAC[FUN_REL_def; flip_DEF] THEN MESON_TAC[]);;
+  REWRITE_TAC[FUN_REL_def; flip_DEF] THEN SMT_TAC[]);;
 
 let TERMREL_def = cake_def
   `(TERMREL (AB:A->B->bool) (term_Var n) t <=> t = term_Var n) /\
@@ -37,7 +37,7 @@ let TERMREL_def = cake_def
 let TERMREL_EQ = prove
  (`TERMREL ((=):A->A->bool) = (=)`,
   REWRITE_TAC[FUN_EQ_THM] THEN MATCH_MP_TAC term_term_INDUCT THEN
-  REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[TERMREL_def] THEN MESON_TAC[]);;
+  REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[TERMREL_def] THEN SMT_TAC[]);;
 
 let term_CASE_CONG = prove
  (`!(AB:A->B->bool) (CD:C->D->bool).
@@ -47,7 +47,7 @@ let term_CASE_CONG = prove
   REWRITE_TAC[FUN_REL_def] THEN GEN_TAC THEN GEN_TAC THEN
   MATCH_MP_TAC term_term_INDUCT THEN
   REWRITE_TAC[TERMREL_def] THEN REPEAT STRIP_TAC THEN
-  ASM_REWRITE_TAC[term_term_CASE] THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[term_term_CASE] THEN ASM_SMT_TAC[]);;
 
 let term_CASE_EQCONG = prove
  (`!CD:C->D->bool.
@@ -56,7 +56,7 @@ let term_CASE_EQCONG = prove
      term_term_CASE term_term_CASE`,
   REWRITE_TAC[FUN_REL_def] THEN GEN_TAC THEN MATCH_MP_TAC term_term_INDUCT THEN
   REPEAT STRIP_TAC THEN FIRST_X_ASSUM(SUBST_ALL_TAC o SYM) THEN
-  REWRITE_TAC[term_term_CASE] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[term_term_CASE] THEN ASM_SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* The sptree versions of vR, wfs, vwalk, walk, walkstar_oc and unify.       *)
@@ -68,7 +68,7 @@ let svR_def = new_definition
 let FMSP_rvR = prove
  (`(FMSP (=) (=) |==> (=) |==> (=) |==> (=))
      (subst_vR:(num,A term_term)fmap->num->num->bool) svR`,
-  REWRITE_TAC[FUN_REL_def; sp2fm_correct; svR_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[FUN_REL_def; sp2fm_correct; svR_def] THEN SMT_TAC[]);;
 
 let svR_thm = prove
  (CASE_TERM `!(sp:(A term_term)spt) y x. sptree_wf sp ==>
@@ -80,7 +80,7 @@ let swfs_def = new_definition
 
 let FMSP_wfs = prove
  (`(FMSP (=) (=) |==> (=)) (wfs:(num,A term_term)fmap->bool) swfs`,
-  REWRITE_TAC[FUN_REL_def; sp2fm_correct; swfs_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[FUN_REL_def; sp2fm_correct; swfs_def] THEN SMT_TAC[]);;
 
 let svwalk_def = new_definition
   `svwalk (sp:(A term_term)spt) t = vwalk (sp2fm sp) t`;;
@@ -88,7 +88,7 @@ let svwalk_def = new_definition
 let FMSP_vwalk = prove
  (`(FMSP (=) (=) |==> (=) |==> (=)) (vwalk:(num,A term_term)fmap->num->A term_term)
      svwalk`,
-  REWRITE_TAC[FUN_REL_def; sp2fm_correct; svwalk_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[FUN_REL_def; sp2fm_correct; svwalk_def] THEN SMT_TAC[]);;
 
 let svwalk_thm = prove
  (CASE_TERM `!(sp:(A term_term)spt) v. sptree_wf sp /\ swfs sp ==>
@@ -105,7 +105,7 @@ let swalk_def = new_definition
 let FMSP_walk = prove
  (`(FMSP (=) (=) |==> (=) |==> (=))
      (walk:(num,A term_term)fmap->A term_term->A term_term) swalk`,
-  REWRITE_TAC[FUN_REL_def; sp2fm_correct; swalk_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[FUN_REL_def; sp2fm_correct; swalk_def] THEN SMT_TAC[]);;
 
 let swalk_thm = prove
  (CASE_TERM `!(sp:(A term_term)spt) t. sptree_wf sp ==>
@@ -118,7 +118,7 @@ let soc_def = new_definition
 let FMSP_oc = prove
  (`(FMSP (=) (=) |==> (=) |==> (=) |==> (=))
      (walkstar_oc:(num,A term_term)fmap->A term_term->num->bool) soc`,
-  REWRITE_TAC[FUN_REL_def; sp2fm_correct; soc_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[FUN_REL_def; sp2fm_correct; soc_def] THEN SMT_TAC[]);;
 
 let soc_thm = prove
  (CASE_TERM `!(sp:(A term_term)spt) v x t1 t2 c. sptree_wf sp ==>

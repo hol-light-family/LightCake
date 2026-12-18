@@ -121,7 +121,7 @@ let _ = cake_add_simps [destLongidT_def];;
 let destLongidT_EQ_SOME = prove
  (`!t strs. destLongidT t = SOME strs <=>
             ?str s. t = LongidT str s /\ strs = (str,s)`,
-  GEN_TAC THEN CASES_ON `t:token` THEN SIMP[] THEN MESON_TAC[]);;
+  GEN_TAC THEN CASES_ON `t:token` THEN SIMP[] THEN SMT_TAC[]);;
 let _ = cake_add_simps [destLongidT_EQ_SOME];;
 
 let destTyvarPT_def = SEM2AUX_CASE_CLAUSES (cake_def

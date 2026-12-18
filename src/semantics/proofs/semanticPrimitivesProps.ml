@@ -86,7 +86,7 @@ let pmatch_append = prove
       pmatch_list cenv st ps v env = Match env' ==>
       pmatch_list cenv st ps v (APPEND env env'') = Match (APPEND env' env''))`,
   MATCH_MP_TAC pmatch_ind THEN RW[pmatch_def] THEN EVERY_CASE_TAC THEN FS[] THEN
-  ASM_METIS_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let pmatch_extend = prove
  (`(!(cenv:env_ctor) (s:(v store_v) list) p v env env' (env'':(varN#v)list).
@@ -151,7 +151,7 @@ let pmatch_acc = prove
        pmatch_list envc store ps vs (APPEND env env2) = Match_type_error))`,
   MATCH_MP_TAC pmatch_ind THEN RW[pmatch_def; EVALAUX_CONS_APPEND_RCANCEL] THEN
   EVERY_CASE_TAC THEN RW[] THEN
-  ASM_METIS_TAC[distinctness "match_result"; injectivity "match_result"]);;
+  ASM_SMT_TAC[distinctness "match_result"; injectivity "match_result"]);;
 
 (* HOL4: val eqs = LIST_CONJ (map TypeBase.case_eq_of [op, list, option, v,  *)
 (* store_v, lit, eq_result, word_size]) (see do_app_cases below); the local *)
@@ -215,7 +215,7 @@ let do_opapp_cases = prove
   CASES_ON `t:v list` THEN SIMP[] THEN
   CASES_ON `h:v` THEN SIMP[] THEN
   CASES_ON `t':v list` THEN SIMP[] THEN
-  RW[] THEN EVERY_CASE_TAC THEN GVS[] THEN MESON_TAC[]);;
+  RW[] THEN EVERY_CASE_TAC THEN GVS[] THEN SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* The ffi state matters only to the FFI operator: for any other operator   *)
@@ -400,7 +400,7 @@ let do_app_ffi_unchanged = prove
                 `op:op`; `vs:v list`]
            (INST_TYPE [`:A`,`:B`] EVALAUX_do_app_ffi_indep)) THEN
   ASM_REWRITE_TAC[OPTION_MAP_DEF; pair_CASE; option_INJ; PAIR_EQ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let do_app_ffi_changed = prove
  (`!st (ffi:(A)ffi_state) op vs st' ffi' res.
@@ -421,7 +421,7 @@ let do_app_ffi_changed = prove
                [IO_event (ExtCall s) (MAP (\c. word (ORD c)) (explode conf))
                          (ZIP ws ws')]`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_CASES_TAC `?s. op = FFI s` THENL
-   [ALL_TAC; ASM_MESON_TAC[do_app_ffi_unchanged]] THEN
+   [ALL_TAC; ASM_SMT_TAC[do_app_ffi_unchanged]] THEN
   FIRST_X_ASSUM(X_CHOOSE_THEN `s:mlstring` SUBST_ALL_TAC) THEN
   POP_ASSUM MP_TAC THEN POP_ASSUM MP_TAC THEN
   REWRITE_TAC[do_app_def] THEN CAKE_REWRITE_TAC[] THEN
@@ -505,7 +505,7 @@ let _ = cake_add_simps [map_result_def];;
 let map_result_Rval = prove
  (`!(f1:A->C) (f2:B->D) e x.
      map_result f1 f2 e = Rval x <=> ?y. e = Rval y /\ x = f1 y`,
-  REPEAT GEN_TAC THEN CASES_ON `e:(A,B)result` THEN SIMP[] THEN MESON_TAC[]);;
+  REPEAT GEN_TAC THEN CASES_ON `e:(A,B)result` THEN SIMP[] THEN SMT_TAC[]);;
 let _ = cake_add_simps [map_result_Rval];;
 
 let map_result_Rerr = prove
@@ -532,7 +532,7 @@ let _ = cake_add_simps [exc_rel_raise2];;
 
 let exc_rel_type_error1 = prove
  (`!(R:A->B->bool) a e. exc_rel R (Rabort a) e <=> e = Rabort a`,
-  REPEAT GEN_TAC THEN CASES_ON `e:(B)error_result` THEN SIMP[] THEN METIS_TAC[]);;
+  REPEAT GEN_TAC THEN CASES_ON `e:(B)error_result` THEN SIMP[] THEN SMT_TAC[]);;
 let _ = cake_add_simps [exc_rel_type_error1];;
 
 let exc_rel_type_error2 = prove
@@ -550,7 +550,7 @@ let exc_rel_trans = prove
  (`!R:A->A->bool. (!x y z. R x y /\ R y z ==> R x z)
      ==> (!x y z. exc_rel R x y /\ exc_rel R y z ==> exc_rel R x z)`,
   GEN_TAC THEN STRIP_TAC THEN REPEAT GEN_TAC THEN
-  CASES_ON `x:(A)error_result` THEN FS[] THEN RW[] THEN FS[] THEN ASM_MESON_TAC[]);;
+  CASES_ON `x:(A)error_result` THEN FS[] THEN RW[] THEN FS[] THEN ASM_SMT_TAC[]);;
 
 let result_rel_def = cake_def
   `(result_rel (R1:A->B->bool) (_:C->D->bool) (Rval v1) (Rval v2) <=> R1 v1 v2) /\
@@ -590,7 +590,7 @@ let result_rel_trans = prove
                   ==> result_rel R1 R2 x z)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN REPEAT GEN_TAC THEN
   CASES_ON `x:(A,B)result` THEN FS[] THEN RW[] THEN FS[] THEN
-  ASM_MESON_TAC[exc_rel_trans]);;
+  ASM_SMT_TAC[exc_rel_trans]);;
 
 let every_error_result_def = cake_def
   `(every_error_result (P:A->bool) (Rraise e) <=> P e) /\
@@ -647,7 +647,7 @@ let sv_rel_trans = prove
   GEN_TAC THEN STRIP_TAC THEN REPEAT GEN_TAC THEN
   CASES_ON `x:(A)store_v` THEN CASES_ON `y:(A)store_v` THEN
   CASES_ON `z:(A)store_v` THEN SIMP[sv_rel_def] THEN
-  ASM_METIS_TAC[LIST_REL_trans]);;
+  ASM_SMT_TAC[LIST_REL_trans]);;
 
 let sv_rel_cases = prove
  (`!x y. sv_rel (R:A->B->bool) x y <=>
@@ -656,7 +656,7 @@ let sv_rel_cases = prove
      (?m v1 v2. x = Thunk m v1 /\ y = Thunk m v2 /\ R v1 v2) \/
      (?vs1 vs2. x = Varray vs1 /\ y = Varray vs2 /\ ALL2 R vs1 vs2)`,
   REPEAT GEN_TAC THEN CASES_ON `x:(A)store_v` THEN CASES_ON `y:(B)store_v` THEN
-  SIMP[sv_rel_def] THEN METIS_TAC[]);;
+  SIMP[sv_rel_def] THEN SMT_TAC[]);;
 
 let EVALAUX_EXISTS_store_v = prove
  (`!P. (?y:(A)store_v. P y) <=>
@@ -664,8 +664,8 @@ let EVALAUX_EXISTS_store_v = prove
        (?m a. P (Thunk m a))`,
   GEN_TAC THEN EQ_TAC THENL
    [DISCH_THEN(X_CHOOSE_THEN `y:(A)store_v` MP_TAC) THEN
-    STRUCT_CASES_TAC(ISPEC `y:(A)store_v` (cases "store_v")) THEN MESON_TAC[];
-    MESON_TAC[]]);;
+    STRUCT_CASES_TAC(ISPEC `y:(A)store_v` (cases "store_v")) THEN SMT_TAC[];
+    SMT_TAC[]]);;
 
 (* HOL4: sv_rel (R1 O R2) = sv_rel R1 O sv_rel R2 *)
 let sv_rel_O = prove
@@ -675,13 +675,13 @@ let sv_rel_O = prove
   MAP_EVERY X_GEN_TAC [`x:(A)store_v`; `z:(C)store_v`] THEN
   REWRITE_TAC[EVALAUX_EXISTS_store_v] THEN
   CASES_ON `x:(A)store_v` THEN CASES_ON `z:(C)store_v` THEN
-  REWRITE_TAC[sv_rel_def; LIST_REL_O] THEN MESON_TAC[]);;
+  REWRITE_TAC[sv_rel_def; LIST_REL_O] THEN SMT_TAC[]);;
 
 let sv_rel_mono = prove
  (`!P Q x y. (!x y. P x y ==> Q x y)
              ==> sv_rel P x y ==> sv_rel Q (x:(A)store_v) (y:(B)store_v)`,
   REWRITE_TAC[sv_rel_cases] THEN REPEAT STRIP_TAC THEN
-  ASM_MESON_TAC[LIST_REL_mono]);;
+  ASM_SMT_TAC[LIST_REL_mono]);;
 
 let store_v_vs_def = cake_def
   `(store_v_vs (Refv (v:A)) = [v]) /\
@@ -699,7 +699,7 @@ let EVERY_sv_every_MAP_map_sv = prove
   REWRITE_TAC[store_vs_def; MAP; FLAT; ALL; MAP_APPEND; ALL_APPEND] THEN
   REPEAT STRIP_TAC THENL
    [CASES_ON `h:(A)store_v` THEN FS[];
-    RULE_ASSUM_TAC(REWRITE_RULE[store_vs_def]) THEN ASM_MESON_TAC[]]);;
+    RULE_ASSUM_TAC(REWRITE_RULE[store_vs_def]) THEN ASM_SMT_TAC[]]);;
 
 let LIST_REL_store_vs_intro = prove
  (`!P l1 l2. ALL2 (sv_rel (P:A->B->bool)) l1 l2 ==> ALL2 P (store_vs l1) (store_vs l2)`,
@@ -708,7 +708,7 @@ let LIST_REL_store_vs_intro = prove
   MATCH_MP_TAC EVERY2_APPEND_suff THEN CONJ_TAC THENL
    [UNDISCH_TAC `sv_rel (P:A->B->bool) h h'` THEN
     REWRITE_TAC[sv_rel_cases] THEN STRIP_TAC THEN ASM_REWRITE_TAC[store_v_vs_def; ALL2];
-    RULE_ASSUM_TAC(REWRITE_RULE[store_vs_def]) THEN ASM_MESON_TAC[]]);;
+    RULE_ASSUM_TAC(REWRITE_RULE[store_vs_def]) THEN ASM_SMT_TAC[]]);;
 
 let EVERY_sv_every_EVERY_store_vs = prove
  (`!P ls. ALL (sv_every (P:A->bool)) ls <=> ALL P (store_vs ls)`,
@@ -751,7 +751,7 @@ let find_recfun_el = prove
     n < LENGTH funs /\ EL n funs = (f,x,e)
     ==> find_recfun f funs = SOME (x,e)`,
   REWRITE_TAC[EVALAUX_MAP_FST3; find_recfun_ALOOKUP] THEN REPEAT STRIP_TAC THEN
-  MATCH_MP_TAC ALOOKUP_ALL_DISTINCT_MEM THEN ASM_MESON_TAC[MEM_EL]);;
+  MATCH_MP_TAC ALOOKUP_ALL_DISTINCT_MEM THEN ASM_SMT_TAC[MEM_EL]);;
 
 let ctors_of_tdef_def = cake_def
   `ctors_of_tdef ((_:A),(_:B),(condefs:(C#D)list)) = MAP FST condefs`;;
@@ -849,7 +849,7 @@ let prim_type_cases = prove
  (`!ty. ty = BoolT \/ ty = IntT \/ ty = CharT \/ ty = StrT \/
         ty = WordT W8 \/ ty = WordT W64 \/ ty = Float64T`,
   GEN_TAC THEN CASES_ON `ty:prim_type` THEN SIMP[] THEN
-  MESON_TAC[cases "word_size"]);;
+  SMT_TAC[cases "word_size"]);;
 let do_conversion_check_type = prove
  (`!v ty1 ty2 res. do_conversion v ty1 ty2 = SOME (INR res) ==> check_type ty2 res`,
   REPEAT GEN_TAC THEN

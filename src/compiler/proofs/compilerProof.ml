@@ -106,7 +106,7 @@ let CPPAUX_peg_eval_complete = prove
   ASM_REWRITE_TAC[APPEND_NIL; FDOM_cmlPEG_nts] THEN
   DISCH_THEN(X_CHOOSE_TAC `eo:(locs#string)option`) THEN
   EXISTS_TAC `eo:(locs#string)option` THEN
-  ASM_MESON_TAC[peg_deterministic]);;
+  ASM_SMT_TAC[peg_deterministic]);;
 
 (* a successful run on the whole input gives a parse tree *)
 let CPPAUX_peg_eval_sound = prove
@@ -117,7 +117,7 @@ let CPPAUX_peg_eval_sound = prove
               real_fringe pt = MAP (grammar_TOK ## I) s`,
   REPEAT STRIP_TAC THEN
   FIRST_ASSUM(MP_TAC o MATCH_MP peg_sound) THEN
-  REWRITE_TAC[MAP; APPEND_NIL] THEN MESON_TAC[]);;
+  REWRITE_TAC[MAP; APPEND_NIL] THEN SMT_TAC[]);;
 
 (* the PEG run on any input terminates *)
 let CPPAUX_peg_eval_total = prove
@@ -173,7 +173,7 @@ let CPPAUX_parse_prog_correct0 = prove
           `r:((token#locs)list,(mlptree)list,string)pegresult`]
           CPPAUX_peg_eval_complete) THEN
         ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
-        ASM_REWRITE_TAC[pegresult_inject; CONS_11] THEN MESON_TAC[];
+        ASM_REWRITE_TAC[pegresult_inject; CONS_11] THEN SMT_TAC[];
         DISCH_THEN SUBST1_TAC THEN ASM_REWRITE_TAC[]];
       ALL_TAC] THEN
     MP_TAC(SPECL [`s:(token#locs)list`; `pt:mlptree`;
@@ -182,7 +182,7 @@ let CPPAUX_parse_prog_correct0 = prove
     ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
     CAKE_REWRITE_TAC[destResult_def; oHD_DEF; optlift_def] THEN
     CASES_ON `ptree_TopLevelDecs pt` THEN CAKE_REWRITE_TAC[optlift_def] THEN
-    REWRITE_TAC[pegresult_distinct; pegresult_inject] THEN MESON_TAC[];
+    REWRITE_TAC[pegresult_distinct; pegresult_inject] THEN SMT_TAC[];
     (* no parse tree: parse_prog cannot succeed *)
     ASM_REWRITE_TAC[some_DEF] THEN CAKE_REWRITE_TAC[] THEN
     REWRITE_TAC[TAUT `(p ==> T) <=> T`; option_DISTINCT] THEN
@@ -192,7 +192,7 @@ let CPPAUX_parse_prog_correct0 = prove
      [CAKE_REWRITE_TAC[destResult_def] THEN
       FIRST_ASSUM(MP_TAC o MATCH_MP CPPAUX_peg_eval_sound) THEN
       DISCH_THEN(X_CHOOSE_THEN `pt:mlptree` STRIP_ASSUME_TAC) THEN
-      ASM_MESON_TAC[];
+      ASM_SMT_TAC[];
       MP_TAC(ISPEC `a0':token#locs` PAIR_SURJECTIVE) THEN
       DISCH_THEN(X_CHOOSE_THEN `t0:token` (X_CHOOSE_THEN `l0:locs` SUBST_ALL_TAC)) THEN
       CAKE_REWRITE_TAC[destResult_def; pegresult_distinct]]]);;
@@ -226,7 +226,7 @@ let infertype_prog_correct = prove
   CASES_ON `res:(inf_env,locs option#mlstring)exc` THEN CAKE_REWRITE_TAC[] THENL
    [(* inference succeeds: the program has a type (soundness) *)
     SUBGOAL_THEN `can_type_prog (st:(FFI)semantics_state) p` (fun th -> REWRITE_TAC[th])
-    THENL [ALL_TAC; MESON_TAC[]] THEN
+    THENL [ALL_TAC; SMT_TAC[]] THEN
     REWRITE_TAC[can_type_prog_def] THEN
     MAP_EVERY EXISTS_TAC [`set_ids start_type_id (infer_st_next_id st2)`; `ienv_to_tenv a`] THEN
     CONJ_TAC THENL
@@ -238,14 +238,14 @@ let infertype_prog_correct = prove
     ASM_REWRITE_TAC[LE_REFL];
     (* inference fails: the program has no type (completeness) *)
     SUBGOAL_THEN `~can_type_prog (st:(FFI)semantics_state) p` (fun th -> REWRITE_TAC[th])
-    THENL [ALL_TAC; MESON_TAC[]] THEN
+    THENL [ALL_TAC; SMT_TAC[]] THEN
     REWRITE_TAC[can_type_prog_def; NOT_EXISTS_THM] THEN
     MAP_EVERY X_GEN_TAC [`ids:num->bool`; `tenv':type_env`] THEN STRIP_TAC THEN
     MP_TAC(ISPECL [`semantics_state_tenv (st:(FFI)semantics_state)`; `p:dec list`;
       `ids:num->bool`; `tenv':type_env`; `ienv:inf_env`;
       `init_infer_state (infer_st_REC 0 FEMPTY start_type_id)`] infer_ds_complete) THEN
     ASM_REWRITE_TAC[LE_REFL; PAIR_EQ; distinctness "exc"] THEN
-    ASM_MESON_TAC[DISJOINT_SYM]]);;
+    ASM_SMT_TAC[DISJOINT_SYM]]);;
 
 (* HOL4 line 89 *)
 let compile_tap_compile = prove
@@ -302,7 +302,7 @@ let compile_correct_gen = prove
   CASES_ON `parse_prog (lexer_fun input)` THEN CAKE_REWRITE_TAC[] THENL
    [(* the parser succeeds *)
     SUBGOAL_THEN `parse (lexer_fun input) = SOME (a1:dec list)` ASSUME_TAC THENL
-     [ASM_MESON_TAC[parse_prog_correct]; ALL_TAC] THEN
+     [ASM_SMT_TAC[parse_prog_correct]; ALL_TAC] THEN
     MP_TAC(ISPECL [`st:(FFI)semantics_state`;
                    `compiler_config_inferencer_config (cc:(A)compiler_config)`;
                    `APPEND prelude (a1:dec list)`] infertype_prog_correct) THEN
@@ -371,7 +371,7 @@ let compile_correct_gen = prove
       ASM_REWRITE_TAC[semantics_def] THEN CAKE_REWRITE_TAC[] THEN ASM_REWRITE_TAC[]];
     (* the parser fails *)
     SUBGOAL_THEN `parse (lexer_fun input) = NONE` ASSUME_TAC THENL
-     [ASM_MESON_TAC[parse_prog_correct]; ALL_TAC] THEN
+     [ASM_SMT_TAC[parse_prog_correct]; ALL_TAC] THEN
     ASM_REWRITE_TAC[semantics_def] THEN CAKE_REWRITE_TAC[]]);;
 
 (* HOL4 compile_correct_lemma: EVAL of prim_type_ids = count start_type_id *)
@@ -486,7 +486,7 @@ let compile_correct_safe_for_space = prove
     MP_TAC(ISPECL [`{}:num->bool`; `FST (THE (prim_sem_env (ffi:(FFI)ffi_state)))`;
                    `SND (THE (prim_sem_env (ffi:(FFI)ffi_state)))`]
                   prim_type_sound_invariants) THEN
-    REWRITE_TAC[PAIR; DISJOINT_EMPTY] THEN MESON_TAC[];
+    REWRITE_TAC[PAIR; DISJOINT_EMPTY] THEN SMT_TAC[];
     ALL_TAC] THEN
   MP_TAC(MATCH_MP (MATCH_MP semantics_deterministic (ASSUME
     `state_invariant (semantics_state_REC prim_tenv prim_type_ids
@@ -498,7 +498,7 @@ let compile_correct_safe_for_space = prove
   DISCH_THEN(X_CHOOSE_TAC `b':behaviour`) THEN
   UNDISCH_TAC
     `machine_sem (mc:(A,B,C)machine_config) (ffi:(FFI)ffi_state) (ms:B) SUBSET {b}` THEN
-  REWRITE_TAC[SUBSET; EXTENSION; IN_SING] THEN REWRITE_TAC[IN] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[SUBSET; EXTENSION; IN_SING] THEN REWRITE_TAC[IN] THEN ASM_SMT_TAC[]);;
 
 (* the headline check: the theorem is the statement of the statement file *)
 let () =

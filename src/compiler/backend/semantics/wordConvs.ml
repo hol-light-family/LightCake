@@ -44,7 +44,7 @@ let every_var_exp_mono = prove
 let every_name_mono = prove
  (`!P (names:cutsets) Q.
      (!x. P x ==> Q x) /\ every_name P names ==> every_name Q names`,
-  RW[every_name_def] THEN ASM_MESON_TAC[MONO_ALL]);;
+  RW[every_name_def] THEN ASM_SMT_TAC[MONO_ALL]);;
 
 let every_var_mono = prove
  (`!P (prog:(A)wl_prog) Q.
@@ -53,7 +53,7 @@ let every_var_mono = prove
      (!x. P x ==> Q x) /\ every_var_imm P ri ==> every_var_imm Q ri`
   ASSUME_TAC THENL
    [REPEAT GEN_TAC THEN CASES_ON `ri:(A)reg_imm` THEN
-    REWRITE_TAC[every_var_imm_def] THEN MESON_TAC[]; ALL_TAC] THEN
+    REWRITE_TAC[every_var_imm_def] THEN SMT_TAC[]; ALL_TAC] THEN
   MATCH_MP_TAC wl_every_var_ind THEN REWRITE_TAC[wl_every_var_def] THEN
   REPEAT STRIP_TAC THEN EVERY_CASE_TAC THEN FS[] THEN REPEAT CONJ_TAC THEN
   FIRST [MATCH_MP_TAC every_var_inst_mono; MATCH_MP_TAC every_var_exp_mono;
@@ -152,7 +152,7 @@ let labels_rel_APPEND = prove
      ==> labels_rel (APPEND xs ys) (APPEND xs1 ys1)`,
   FS[labels_rel_def; ALL_DISTINCT_APPEND; SUBSET; IN_SET_OF_LIST;
      MEM_APPEND] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4: labels_rel_APPEND |> Q.GENL [xs, xs1] |> Q.SPECL [[x], [x1]]      *)
 (* |> SIMP_RULE std_ss [APPEND]                                              *)
@@ -169,13 +169,13 @@ let labels_rel_CONS = prove
 let PERM_IMP_labels_rel = prove
  (`!xs ys:A list. PERM xs ys ==> labels_rel ys xs`,
   REWRITE_TAC[labels_rel_def] THEN REPEAT STRIP_TAC THENL
-   [ASM_MESON_TAC[ALL_DISTINCT_PERM];
-    REWRITE_TAC[SUBSET; IN_SET_OF_LIST] THEN ASM_MESON_TAC[MEM_PERM]]);;
+   [ASM_SMT_TAC[ALL_DISTINCT_PERM];
+    REWRITE_TAC[SUBSET; IN_SET_OF_LIST] THEN ASM_SMT_TAC[MEM_PERM]]);;
 
 let labels_rel_TRANS = prove
  (`!xs ys zs:A list.
      labels_rel xs ys /\ labels_rel ys zs ==> labels_rel xs zs`,
-  REWRITE_TAC[labels_rel_def] THEN MESON_TAC[SUBSET_TRANS]);;
+  REWRITE_TAC[labels_rel_def] THEN SMT_TAC[SUBSET_TRANS]);;
 
 (* Expressions in ShareInst must be Var or Op Add; no other expressions     *)
 (* occur except in Set, where it must be a Var expr.  Assign and Store      *)
@@ -545,7 +545,7 @@ let max_var_exp_IMP = prove
    [MATCH_MP_TAC MAX_LIST_intro THEN
     ASM_REWRITE_TAC[ALL_MAP; GSYM ALL_MEM; o_THM] THEN
     FIRST_X_ASSUM(MP_TAC o GEN_REWRITE_RULE I [GSYM ALL_MEM]) THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     REWRITE_TAC[MAX] THEN COND_CASES_TAC THEN ASM_SIMP_TAC[]]);;
 
 (* helpers of max_var_intro (HOL4 uses MAX_DEF, max3_def and rpt           *)
@@ -553,11 +553,11 @@ let max_var_exp_IMP = prove
 
 let WORDP2AUX_MAX_P = prove
  (`!P a b. P a /\ P b ==> P (MAX a b)`,
-  REWRITE_TAC[MAX] THEN MESON_TAC[]);;
+  REWRITE_TAC[MAX] THEN SMT_TAC[]);;
 
 let WORDP2AUX_max3_P = prove
  (`!P a b c. P a /\ P b /\ P c ==> P (max3 a b c)`,
-  REWRITE_TAC[max3_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[max3_def] THEN SMT_TAC[]);;
 
 let WORDP2AUX_MAX_TAC =
   REPEAT(FIRST [MATCH_MP_TAC WORDP2AUX_max3_P THEN REPEAT CONJ_TAC;
@@ -585,7 +585,7 @@ let max_var_intro = prove
                 CHANGED_TAC(REWRITE_TAC[ALL; ALL_APPEND]) THEN REPEAT CONJ_TAC;
                 MATCH_MP_TAC max_var_exp_IMP THEN CONJ_TAC;
                 FIRST_ASSUM(fun th -> MATCH_MP_TAC th THEN CONJ_TAC)]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* code_labels *)
 

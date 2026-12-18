@@ -23,7 +23,7 @@ let EXISTS_ERROR = prove
   GEN_TAC THEN EQ_TAC THENL
    [DISCH_THEN(X_CHOOSE_THEN `e:(A,E)error` MP_TAC) THEN
     QCASES_ON "e" THEN MESON_TAC[];
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 let FORALL_ERROR = prove
  (`!P. (!e:(A,E)error. P e) <=>

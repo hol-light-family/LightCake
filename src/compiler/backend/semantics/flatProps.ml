@@ -41,7 +41,7 @@ let pmatch_state = prove
 (* a local helper: the existential of HOL4's simp with APPEND_11 *)
 let FLATSEMAUX_ex_append = prove
  (`!(l:A list) e P. (?x. APPEND e l = APPEND x l /\ P x) <=> P e`,
-  REWRITE_TAC[APPEND_RCANCEL] THEN MESON_TAC[]);;
+  REWRITE_TAC[APPEND_RCANCEL] THEN SMT_TAC[]);;
 
 (* HOL4 quantifies an unused env'' *)
 let flat_pmatch_extend = prove
@@ -57,7 +57,7 @@ let flat_pmatch_extend = prove
   ASM_REWRITE_TAC[GSYM APPEND_ASSOC; FLATSEMAUX_ex_append] THEN
   FS[MAP_APPEND] THENL
    [EXISTS_TAC `[x,v']:(varN#flat_v)list` THEN
-    REWRITE_TAC[APPEND; CONS_11] THEN MESON_TAC[FST];
+    REWRITE_TAC[APPEND; CONS_11] THEN SMT_TAC[FST];
     EXISTS_TAC `APPEND env'' [i,v]:(varN#flat_v)list` THEN
     ASM_REWRITE_TAC[GSYM APPEND_ASSOC; APPEND; MAP_APPEND; MAP]]);;
 
@@ -71,7 +71,7 @@ let pmatch_bindings = prove
   MATCH_MP_TAC flat_pmatch_ind THEN
   RW[flat_pmatch_def; flat_pat_bindings_def] THEN RW[] THEN
   EVERY_CASE_TAC THEN FS[] THEN
-  ASM_MESON_TAC[APPEND; APPEND_ASSOC; CONS_APPEND]);;
+  ASM_SMT_TAC[APPEND; APPEND_ASSOC; CONS_APPEND]);;
 
 let pmatch_length = prove
  (`!(s:(C,FFI)flat_state) p v env r.
@@ -91,7 +91,7 @@ let pmatch_any_match = prove
       !env. ?env'. flat_pmatch_list s ps vs env = Match env')`,
   MATCH_MP_TAC flat_pmatch_ind THEN RW[flat_pmatch_def] THEN FS[] THEN
   POP_ASSUM MP_TAC THEN EVERY_CASE_TAC THEN FS[] THEN RES_TAC THEN
-  ASM_MESON_TAC[distinctness "match_result"; injectivity "match_result"]);;
+  ASM_SMT_TAC[distinctness "match_result"; injectivity "match_result"]);;
 
 (* forward reasoning: MATCH_MP of each theorem with each assumption, the     *)
 (* results added as assumptions (IMP_RES_TAC with the theorem's conjuncts,   *)
@@ -112,7 +112,7 @@ let pmatch_any_no_match = prove
   MATCH_MP_TAC flat_pmatch_ind THEN RW[flat_pmatch_def] THEN FS[] THEN
   POP_ASSUM MP_TAC THEN EVERY_CASE_TAC THEN FS[] THEN RES_TAC THEN
   FLATSEMAUX_FWD_TAC [pmatch_any_match] THEN
-  ASM_METIS_TAC[distinctness "match_result"]);;
+  ASM_SMT_TAC[distinctness "match_result"]);;
 
 let pmatch_any_match_error = prove
  (`(!(s:(C,FFI)flat_state) p v env.
@@ -126,7 +126,7 @@ let pmatch_any_match_error = prove
               (cases "match_result"));
     MP_TAC(ISPEC `flat_pmatch_list (s:(C,FFI)flat_state) ps vs env'`
               (cases "match_result"))] THEN
-  ASM_MESON_TAC[distinctness "match_result"; pmatch_any_no_match;
+  ASM_SMT_TAC[distinctness "match_result"; pmatch_any_no_match;
                 pmatch_any_match]);;
 
 let pmatch_list_pairwise = prove
@@ -137,7 +137,7 @@ let pmatch_list_pairwise = prove
   SIMP[flat_pmatch_def; ALL2] THEN
   REPEAT GEN_TAC THEN CASE_TAC THEN STRIP_TAC THEN
   FS[case_eq "match_result"] THEN RES_TAC THEN SIMP[] THEN
-  ASM_MESON_TAC[pmatch_any_match]);;
+  ASM_SMT_TAC[pmatch_any_match]);;
 
 let pmatch_list_snoc_nil = prove
  (`!p ps v vs (s:(C,FFI)flat_state) env.
@@ -154,7 +154,7 @@ let FLATSEMAUX_pmatch_list_mte = prove
  (`!(s:(C,FFI)flat_state) ps vs e1 e2.
      flat_pmatch_list s ps vs e1 = Match_type_error <=>
      flat_pmatch_list s ps vs e2 = Match_type_error`,
-  MESON_TAC[pmatch_any_match_error]);;
+  SMT_TAC[pmatch_any_match_error]);;
 
 let FLATSEMAUX_nm_case = prove
  (CASE_TERM
@@ -185,7 +185,7 @@ let flat_pmatch_list_append = prove
   CASES_ON `flat_pmatch_list (s:(C,FFI)flat_state) t a1 env` THEN
   REWRITE_TAC[case_def "match_result"; FLATSEMAUX_nm_case] THEN
   REPEAT COND_CASES_TAC THEN
-  ASM_MESON_TAC[FLATSEMAUX_pmatch_list_mte; distinctness "match_result"]);;
+  ASM_SMT_TAC[FLATSEMAUX_pmatch_list_mte; distinctness "match_result"]);;
 
 let pmatch_list_snoc = prove
  (CASE_TERM
@@ -254,7 +254,7 @@ let pmatch_nil = prove
    (!(s:(C,FFI)flat_state) ps vs tail_env.
       flat_pmatch_list s ps vs tail_env =
       map_match (flip APPEND tail_env) (flat_pmatch_list s ps vs []))`,
-  MESON_TAC[FLATSEMAUX_pmatch_append_rev; APPEND]);;
+  SMT_TAC[FLATSEMAUX_pmatch_append_rev; APPEND]);;
 
 let pmatch_ignore_clock = prove
  (`!(s:(C,FFI)flat_state) s' p v env ps vs.
@@ -320,7 +320,7 @@ let FLATSEMAUX_list_result_eq = prove
    (!(r:(A,B)result) e. list_result r = Rerr e <=> r = Rerr e)`,
   CONJ_TAC THEN REPEAT GEN_TAC THEN CASES_ON `r:(A,B)result` THEN
   REWRITE_TAC[list_result_def; distinctness "result"; injectivity "result"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let flat_evaluate_length = prove
  (`!env (s:(C,FFI)flat_state) ls s' vs.
@@ -347,7 +347,7 @@ let flat_evaluate_cons = prove
   SUBGOAL_THEN `!s1 v. flat_evaluate env (s:(C,FFI)flat_state) [e] = (s1,Rval v) ==>
                        ?y. v = [y]` MP_TAC THENL
    [REPEAT STRIP_TAC THEN FIRST_ASSUM(MP_TAC o MATCH_MP flat_evaluate_length) THEN
-    REWRITE_TAC[LENGTH; LENGTH_EQ_CONS; LENGTH_EQ_NIL] THEN MESON_TAC[];
+    REWRITE_TAC[LENGTH; LENGTH_EQ_CONS; LENGTH_EQ_NIL] THEN SMT_TAC[];
     ALL_TAC] THEN
   CASES_ON `es:flat_exp list` THEN REWRITE_TAC[flat_evaluate_def] THEN
   CASES_ON `flat_evaluate env (s:(C,FFI)flat_state) [e]` THEN
@@ -362,7 +362,7 @@ let flat_evaluate_sing = prove
  (`!env (s:(C,FFI)flat_state) e s' vs.
      flat_evaluate env s [e] = (s',Rval vs) ==> ?y. vs = [y]`,
   REPEAT STRIP_TAC THEN FIRST_ASSUM(MP_TAC o MATCH_MP flat_evaluate_length) THEN
-  REWRITE_TAC[LENGTH; LENGTH_EQ_CONS; LENGTH_EQ_NIL] THEN MESON_TAC[]);;
+  REWRITE_TAC[LENGTH; LENGTH_EQ_CONS; LENGTH_EQ_NIL] THEN SMT_TAC[]);;
 
 let flat_evaluate_append = prove
  (CASE_TERM `!env l1 (s:(C,FFI)flat_state) l2.
@@ -524,7 +524,7 @@ let FLATSEMAUX_io_events_mono = prove
   RES_TAC THEN RES_TAC THEN
   RULE_ASSUM_TAC(REWRITE_RULE[flat_state_INFO.ri_accfupds; K_THM]) THEN
   REWRITE_TAC[flat_state_INFO.ri_accfupds; K_THM; IS_PREFIX_REFL] THEN
-  ASM_MESON_TAC[isPREFIX_TRANS; IS_PREFIX_REFL]);;
+  ASM_SMT_TAC[isPREFIX_TRANS; IS_PREFIX_REFL]);;
 
 let flat_evaluate_io_events_mono = prove
  (`(!env (s:(C,FFI)flat_state) es.
@@ -537,7 +537,7 @@ let flat_evaluate_io_events_mono = prove
       ffi_state_io_events (flat_state_ffi s) <<=
       ffi_state_io_events (flat_state_ffi (FST (flat_evaluate_decs s ds))))`,
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN
-  MESON_TAC[FLATSEMAUX_io_events_mono; PAIR]);;
+  SMT_TAC[FLATSEMAUX_io_events_mono; PAIR]);;
 
 (* HOL4 leaves all variables free *)
 let evaluate_io_events_mono_IMP = prove
@@ -577,7 +577,7 @@ let FLATSEMAUX_atc_curried = prove
       !extra.
       flat_evaluate_decs (flat_state_clock_fupd (combin_K (flat_state_clock s + extra)) s) ds =
       (flat_state_clock_fupd (combin_K (flat_state_clock s' + extra)) s',r))`,
-  MESON_TAC[flat_evaluate_add_to_clock]);;
+  SMT_TAC[flat_evaluate_add_to_clock]);;
 
 let FLATSEMAUX_SPLIT_ONE_P_TAC (p:term->bool) : tactic =
   FIRST_X_ASSUM (fun th ->
@@ -702,7 +702,7 @@ let flat_evaluate_add_to_clock_io_events_mono = prove
       ffi_state_io_events (flat_state_ffi (FST (flat_evaluate_decs s ds))) <<=
       ffi_state_io_events (flat_state_ffi (FST (flat_evaluate_decs
         (flat_state_clock_fupd (combin_K (flat_state_clock s + extra)) s) ds))))`,
-  REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN MESON_TAC[FLATSEMAUX_atc_io; PAIR]);;
+  REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN SMT_TAC[FLATSEMAUX_atc_io; PAIR]);;
 
 let evaluate_dec_io_events_mono = prove
  (`!z (y:(C,FFI)flat_state).
@@ -737,7 +737,7 @@ let evaluate_MAP_Var_local = prove
      flat_evaluate env s (MAP (Var_local t) xs) = (s,Rval vs)`,
   GEN_TAC THEN GEN_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN
   REWRITE_TAC[MAP; flat_evaluate_def] THENL
-   [MESON_TAC[MAP_EQ_NIL]; ALL_TAC] THEN
+   [SMT_TAC[MAP_EQ_NIL]; ALL_TAC] THEN
   LIST_INDUCT_TAC THEN REWRITE_TAC[MAP; NOT_CONS_NIL; CONS_11] THEN
   STRIP_TAC THEN ONCE_REWRITE_TAC[flat_evaluate_cons] THEN
   ASM_REWRITE_TAC[flat_evaluate_def; option_CASE; pair_CASE; case_def "result"] THEN
@@ -854,7 +854,7 @@ let flat_initial_state_with_clock = prove
 (* HOL4 [local] *)
 let SND_SND_lemma = prove
  (`!(x:A#B) y. SND x = y <=> ?y1. x = (y1,y)`,
-  REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ; SND] THEN MESON_TAC[]);;
+  REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ; SND] THEN SMT_TAC[]);;
 
 let flat_eval_sim_def = cake_def
   `flat_eval_sim (ffi:(FFI)ffi_state) ds1 ds2 (ec:(C)install_config)
@@ -883,10 +883,10 @@ let FLATSEMAUX_res_match = prove
   REPEAT GEN_TAC THEN
   STRUCT_CASES_TAC(ISPEC `r1:((flat_v)error_result)option` (cases "option")) THEN
   REWRITE_TAC[option_DISTINCT; option_INJ] THENL
-   [MESON_TAC[option_DISTINCT]; ALL_TAC] THEN
+   [SMT_TAC[option_DISTINCT]; ALL_TAC] THEN
   STRUCT_CASES_TAC(ISPEC `a:(flat_v)error_result` (cases "error_result")) THEN
   REWRITE_TAC[injectivity "error_result"; distinctness "error_result"] THEN
-  MESON_TAC[option_DISTINCT; option_INJ; injectivity "error_result";
+  SMT_TAC[option_DISTINCT; option_INJ; injectivity "error_result";
             distinctness "error_result"]);;
 
 (* local helpers for IMP_semantics_eq *)
@@ -945,7 +945,7 @@ let flat_IMP_semantics_eq = prove
                       (ec:(C)install_config)) ds1) = SOME (Rabort Rtype_error))`
     (LABEL_TAC "nt1") THENL
    [UNDISCH_TAC `~(flat_semantics (ec:(C)install_config) (ffi:(FFI)ffi_state) ds1 = Fail)` THEN
-    REWRITE_TAC[flat_semantics_def] THEN MESON_TAC[];
+    REWRITE_TAC[flat_semantics_def] THEN SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN
    `!k s1 r1. flat_evaluate_decs (flat_initial_state (ffi:(FFI)ffi_state) k
@@ -981,13 +981,13 @@ let flat_IMP_semantics_eq = prove
                      `SOME (Rabort Rtype_error):((flat_v)error_result)option`;
                      `ck:num`] evaluate_decs_add_to_clock_initial_state) THEN
       ASM_REWRITE_TAC[option_INJ; injectivity "error_result"; distinctness "abort"] THEN
-      ONCE_REWRITE_TAC[ADD_SYM] THEN ASM_REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[];
+      ONCE_REWRITE_TAC[ADD_SYM] THEN ASM_REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[];
       ALL_TAC] THEN
     SUBGOAL_THEN `r1 = SOME (Rabort Rtype_error):((flat_v)error_result)option` MP_TAC THENL
      [MP_TAC(ISPECL [`r1:((flat_v)error_result)option`;
                      `SOME (Rabort Rtype_error):((flat_v)error_result)option`]
                FLATSEMAUX_res_match) THEN
-      ASM_REWRITE_TAC[] THEN MESON_TAC[];
+      ASM_REWRITE_TAC[] THEN SMT_TAC[];
       USE_THEN "nt1" (MP_TAC o SPEC `k:num`) THEN
       FIRST_ASSUM(fun th ->
         if is_eq(concl th) &&
@@ -1019,7 +1019,7 @@ let flat_IMP_semantics_eq = prove
      (X_CHOOSE_THEN `t2:(D,FFI)flat_state` STRIP_ASSUME_TAC))) THEN
   MAP_EVERY EXISTS_TAC [`k + ck:num`; `t2:(D,FFI)flat_state`;
                         `r2:((flat_v)error_result)option`; `outcome:outcome`] THEN
-  ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[];
+  ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[];
       DISCH_THEN(X_CHOOSE_THEN `k:num` (X_CHOOSE_THEN `s2:(D,FFI)flat_state`
      (X_CHOOSE_THEN `r2:((flat_v)error_result)option`
        (X_CHOOSE_THEN `outcome:outcome` STRIP_ASSUME_TAC)))) THEN
@@ -1164,7 +1164,7 @@ let elist_globals_eq_empty = prove
  (`!l. flat_elist_globals l = EMPTY_BAG <=>
        !e. MEM e l ==> flat_set_globals e = EMPTY_BAG`,
   LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[flat_set_globals_def; MEM; BAG_UNION_EMPTY] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let flat_elist_globals_append = prove
  (`!xs ys. flat_elist_globals (APPEND xs ys) =
@@ -1229,7 +1229,7 @@ let isClosure_simps = prove
    (!b n. isClosure (flat_Loc b n) <=> F) /\
    (!vs. isClosure (flat_Vectorv vs) <=> F)`,
   REWRITE_TAC[isClosure_def; distinctness "flat_v"; injectivity "flat_v"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 let _ = cake_add_simps [isClosure_simps];;
 
 let simple_basic_val_rel_def = cake_def
@@ -1273,7 +1273,7 @@ let _ = cake_add_simps [simple_val_rel_simps];;
 let simple_val_rel_isClosure = prove
  (`!(vr:flat_v->flat_v->bool) x y.
      flat_simple_val_rel vr /\ vr x y ==> (isClosure x <=> isClosure y)`,
-  REWRITE_TAC[flat_simple_val_rel_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[flat_simple_val_rel_def] THEN SMT_TAC[]);;
 
 let flat_simple_state_rel_def = cake_def
   `flat_simple_state_rel (vr:flat_v->flat_v->bool)
@@ -1335,13 +1335,13 @@ let simple_state_rel_store_assign = prove
   REWRITE_TAC[COND_CASE_EQ; option_DISTINCT; option_INJ] THEN STRIP_TAC THEN
   SUBGOAL_THEN `ALL2 (sv_rel vr) (flat_state_refs (s:(C,FFI)flat_state))
                   (flat_state_refs (t:(D,FFI)flat_state))` ASSUME_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP LIST_REL_LENGTH) THEN
   SUBGOAL_THEN `sv_rel vr (EL lnum (flat_state_refs (s:(C,FFI)flat_state)))
                   (EL lnum (flat_state_refs (t:(D,FFI)flat_state)))` ASSUME_TAC THENL
    [UNDISCH_TAC `ALL2 (sv_rel vr) (flat_state_refs (s:(C,FFI)flat_state))
                   (flat_state_refs (t:(D,FFI)flat_state))` THEN
-    REWRITE_TAC[LIST_REL_EL_EQN] THEN ASM_MESON_TAC[];
+    REWRITE_TAC[LIST_REL_EL_EQN] THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `store_v_same_type (EL lnum (flat_state_refs (t:(D,FFI)flat_state)))
                   (y:flat_v store_v)` ASSUME_TAC THENL
@@ -1362,7 +1362,7 @@ let simple_state_rel_store_assign = prove
   EXISTS_TAC `LUPDATE (y:flat_v store_v) lnum (flat_state_refs (t:(D,FFI)flat_state))` THEN
   ASM_REWRITE_TAC[] THEN
   SUBGOAL_THEN `lnum < LENGTH (flat_state_refs (t:(D,FFI)flat_state))` ASSUME_TAC THENL
-   [ASM_MESON_TAC[]; ASM_REWRITE_TAC[]] THEN
+   [ASM_SMT_TAC[]; ASM_REWRITE_TAC[]] THEN
   FIRST_X_ASSUM(SUBST1_TAC o SYM o check (fun th ->
     is_eq (concl th) && rhs(concl th) = `srefs':(flat_v store_v)list`)) THEN
   FIRST_X_ASSUM(fun th -> MATCH_MP_TAC th THEN CONJ_TAC THENL
@@ -1381,10 +1381,10 @@ let simple_state_rel_store_alloc = prove
   STRIP_TAC THEN
   SUBGOAL_THEN `ALL2 (sv_rel vr) (flat_state_refs (s:(C,FFI)flat_state))
                   (flat_state_refs (t:(D,FFI)flat_state))` ASSUME_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP LIST_REL_LENGTH) THEN
   EXISTS_TAC `APPEND (flat_state_refs (t:(D,FFI)flat_state)) [y:flat_v store_v]` THEN
-  CONJ_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  CONJ_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   REPEAT(FIRST_X_ASSUM(SUBST1_TAC o SYM o check (fun th ->
     is_eq (concl th) && rhs(concl th) = `srefs':(flat_v store_v)list`))) THEN
   FIRST_X_ASSUM(fun th -> MATCH_MP_TAC th THEN CONJ_TAC THENL
@@ -1401,10 +1401,10 @@ let simple_state_rel_store_lookup = prove
   REWRITE_TAC[COND_CASE_EQ; option_DISTINCT; option_INJ] THEN STRIP_TAC THEN
   SUBGOAL_THEN `ALL2 (sv_rel vr) (flat_state_refs (s:(C,FFI)flat_state))
                   (flat_state_refs (t:(D,FFI)flat_state))` MP_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   REWRITE_TAC[LIST_REL_EL_EQN] THEN STRIP_TAC THEN
   EXISTS_TAC `EL lnum (flat_state_refs (t:(D,FFI)flat_state))` THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let simple_v_to_char_list_v_rel = prove
  (`!vr. flat_simple_val_rel vr ==>
@@ -1421,7 +1421,7 @@ let simple_v_to_list_v_rel = prove
   GEN_TAC THEN DISCH_TAC THEN MATCH_MP_TAC flat_v_to_list_ind THEN
   REPEAT STRIP_TAC THEN GVS[flat_v_to_list_def; option_case_eq] THEN
   RES_TAC THEN ASM_REWRITE_TAC[flat_v_to_list_def; option_CASE; option_INJ; ALL2] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let simple_v_rel_list_to_v = prove
  (`!vr. flat_simple_val_rel vr ==>
@@ -1431,7 +1431,7 @@ let simple_v_rel_list_to_v = prove
   ASM_REWRITE_TAC[flat_list_to_v_def] THEN
   ASM_SIMP_TAC[simple_val_rel_simps; simple_basic_val_rel_def; v_container_xs_def;
                ALL2; injectivity "flat_v"] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let simple_vs_to_string_v_rel = prove
  (`!vr. flat_simple_val_rel vr ==>
@@ -1510,7 +1510,7 @@ let FLATSEMAUX_check_type_rel = prove
     REWRITE_TAC[injectivity "v"; distinctness "v"; semanticPrimitives_Boolv_def] THEN
     TRY COND_CASES_TAC THEN
     REWRITE_TAC[injectivity "v"; distinctness "v"; flat_Boolv_def; injectivity "flat_v"] THEN
-    ASM_MESON_TAC[flat_Boolv_def; injectivity "flat_v"];
+    ASM_SMT_TAC[flat_Boolv_def; injectivity "flat_v"];
     ALL_TAC] THEN
   STRIP_TAC THEN RVEQ_TAC THEN
   FIRST_X_ASSUM(MP_TAC o check (fun th -> try rator(rator(concl th)) = `vr:flat_v->flat_v->bool`
@@ -1527,7 +1527,7 @@ let check_type_LIST_REL_same = prove
   GEN_TAC THEN LIST_INDUCT_TAC THEN
   REWRITE_TAC[LIST_REL_NIL; LIST_REL_CONS1; MAP; ALL] THEN
   REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[CONS_11] THEN
-  CONJ_TAC THENL [ASM_MESON_TAC[FLATSEMAUX_check_type_rel]; ASM_MESON_TAC[]]);;
+  CONJ_TAC THENL [ASM_SMT_TAC[FLATSEMAUX_check_type_rel]; ASM_SMT_TAC[]]);;
 
 (* simple_do_app_thm and its local helpers: the tests and results of do_app  *)
 (* carried along related values (vr) and related states (sr)                 *)
@@ -1561,7 +1561,7 @@ let FLATSEMAUX_check_type_flat = prove
   SUBGOAL_THEN `(?l. v1 = flat_Litv l) \/ (?x. v1 = flat_Conv x [])` MP_TAC THENL
    [UNDISCH_TAC `flat_check_type ty v1` THEN
     STRUCT_CASES_TAC(SPEC `ty:prim_type` prim_type_cases) THEN
-    REWRITE_TAC[flat_check_type_def; flat_Boolv_def] THEN MESON_TAC[];
+    REWRITE_TAC[flat_check_type_def; flat_Boolv_def] THEN SMT_TAC[];
     ALL_TAC] THEN
   STRIP_TAC THEN RVEQ_TAC THEN
   FIRST_X_ASSUM(MP_TAC o check (fun th -> try rator(rator(concl th)) = `vr:flat_v->flat_v->bool`
@@ -1579,7 +1579,7 @@ let FLATSEMAUX_dest_Litv_NONE = prove
  (`!v. (!l. ~(v = flat_Litv l)) ==> flat_dest_Litv v = NONE`,
   GEN_TAC THEN CASES_ON `v:flat_v` THEN
   REWRITE_TAC[flat_dest_Litv_def; injectivity "flat_v"; distinctness "flat_v"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let FLATSEMAUX_do_test_rel = prove
  (`!vr t ty x1 y1 x2 y2 b.
@@ -1591,13 +1591,13 @@ let FLATSEMAUX_do_test_rel = prove
    [UNDISCH_TAC `flat_do_test t ty x1 y1 = Eq_val b` THEN
     ASM_REWRITE_TAC[flat_do_test_def] THEN
     COND_CASES_TAC THEN REWRITE_TAC[distinctness "eq_result"] THEN
-    ASM_MESON_TAC[FLATSEMAUX_check_type_flat];
+    ASM_SMT_TAC[FLATSEMAUX_check_type_flat];
     ALL_TAC] THEN
   SUBGOAL_THEN `(?l. x1 = flat_Litv l) /\ (?l. y1 = flat_Litv l)` STRIP_ASSUME_TAC THENL
    [ASM_CASES_TAC `?l. x1 = flat_Litv l` THEN ASM_CASES_TAC `?l. y1 = flat_Litv l` THEN
     ASM_REWRITE_TAC[] THEN
     (SUBGOAL_THEN `flat_dest_Litv x1 = NONE \/ flat_dest_Litv y1 = NONE` MP_TAC THENL
-      [ASM_MESON_TAC[FLATSEMAUX_dest_Litv_NONE]; ALL_TAC]) THEN
+      [ASM_SMT_TAC[FLATSEMAUX_dest_Litv_NONE]; ALL_TAC]) THEN
     UNDISCH_TAC `flat_do_test t ty x1 y1 = Eq_val b` THEN
     UNDISCH_TAC `~(t = Equal)` THEN
     STRUCT_CASES_TAC(ISPEC `t:test` (cases "test")) THEN
@@ -1610,7 +1610,7 @@ let FLATSEMAUX_do_test_rel = prove
     CAKE_REWRITE_TAC[] THEN REWRITE_TAC[distinctness "eq_result"] THEN
     REPEAT (TOP_CASE_TAC THEN REWRITE_TAC[distinctness "eq_result"]);
     ALL_TAC] THEN
-  RVEQ_TAC THEN ASM_MESON_TAC[FLATSEMAUX_lit_rel]);;
+  RVEQ_TAC THEN ASM_SMT_TAC[FLATSEMAUX_lit_rel]);;
 
 let FLATSEMAUX_shape_rel = prove
  (`!vr v1 v2. flat_simple_val_rel vr /\ vr v1 v2 ==>
@@ -1622,8 +1622,8 @@ let FLATSEMAUX_shape_rel = prove
   REWRITE_TAC[flat_simple_val_rel_def] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `~isClosure v1 ==> simple_basic_val_rel v1 v2 /\
                   ALL2 (vr:flat_v->flat_v->bool) (v_container_xs v1) (v_container_xs v2)`
-    MP_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
-  SUBGOAL_THEN `isClosure v1 ==> isClosure v2` MP_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    MP_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
+  SUBGOAL_THEN `isClosure v1 ==> isClosure v2` MP_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   POP_ASSUM_LIST(K ALL_TAC) THEN
   CASES_ON `v1:flat_v` THEN
   REWRITE_TAC[isClosure_simps; simple_basic_val_rel_def; v_container_xs_def;
@@ -1636,7 +1636,7 @@ let FLATSEMAUX_dest_thunk_not_loc = prove
      flat_dest_thunk [v] r = flat_NotThunk`,
   GEN_TAC THEN GEN_TAC THEN CASES_ON `v:flat_v` THEN
   REWRITE_TAC[flat_dest_thunk_def; injectivity "flat_v"; distinctness "flat_v"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let FLATSEMAUX_dest_thunk_loc_rel = prove
  (`!vr r1 r2 b n. ALL2 (sv_rel vr) r1 r2 ==>
@@ -1664,7 +1664,7 @@ let FLATSEMAUX_bad_thunk_update_rel = prove
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
   ASM_CASES_TAC `?b n. v1 = flat_Loc b n` THENL
    [FIRST_X_ASSUM(X_CHOOSE_THEN `b:bool` (X_CHOOSE_THEN `n:num` SUBST_ALL_TAC)) THEN
-    SUBGOAL_THEN `v2 = flat_Loc b n` SUBST1_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    SUBGOAL_THEN `v2 = flat_Loc b n` SUBST1_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     MP_TAC(ISPECL [`vr:flat_v->flat_v->bool`; `r1:(flat_v store_v)list`;
                    `r2:(flat_v store_v)list`; `b:bool`; `n:num`]
                   FLATSEMAUX_dest_thunk_loc_rel) THEN
@@ -1676,7 +1676,7 @@ let FLATSEMAUX_bad_thunk_update_rel = prove
     REPEAT(FIRST_X_ASSUM(MP_TAC o check (fun th -> is_forall (concl th) || is_imp (concl th)))) THEN
     CASES_ON `v1:flat_v` THEN
     REWRITE_TAC[isClosure_simps; injectivity "flat_v"; distinctness "flat_v"] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     ALL_TAC] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[NOT_EXISTS_THM]) THEN
   ASM_SIMP_TAC[FLATSEMAUX_dest_thunk_not_loc]);;
@@ -1687,12 +1687,12 @@ let FLATSEMAUX_v_to_flat_rel = prove
   SUBGOAL_THEN `(?l. v_to_flat v = flat_Litv l) \/ (?x. v_to_flat v = flat_Conv x []) \/
                 v_to_flat v = flat_Vectorv []` MP_TAC THENL
    [CASES_ON `v:v` THEN REWRITE_TAC[v_to_flat_def] THEN
-    REPEAT COND_CASES_TAC THEN REWRITE_TAC[flat_Boolv_def] THEN MESON_TAC[];
+    REPEAT COND_CASES_TAC THEN REWRITE_TAC[flat_Boolv_def] THEN SMT_TAC[];
     ALL_TAC] THEN
   STRIP_TAC THEN
   ASM_SIMP_TAC[simple_val_rel_simps; simple_basic_val_rel_def; v_container_xs_def;
                LIST_REL_NIL] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let FLATSEMAUX_lit_refl = prove
  (`!vr l. flat_simple_val_rel vr ==> vr (flat_Litv l) (flat_Litv l)`,
@@ -1744,7 +1744,7 @@ let FLATSEMAUX_ADD_LENGTHS_TAC : tactic = fun (asl,w as g) ->
 let FLATSEMAUX_BTU_TAC : tactic = fun (asl,w as g) ->
   if is_neg w && can (find_term (fun t -> try fst(dest_const t) = "flat_bad_thunk_update"
                                           with Failure _ -> false)) w
-  then ASM_MESON_TAC[FLATSEMAUX_bad_thunk_update_rel] g else failwith "FLATSEMAUX_BTU_TAC";;
+  then ASM_SMT_TAC[FLATSEMAUX_bad_thunk_update_rel] g else failwith "FLATSEMAUX_BTU_TAC";;
 
 let FLATSEMAUX_CLOSE_TAC : tactic =
   REPEAT CONJ_TAC THEN
@@ -1779,7 +1779,7 @@ let simple_do_app_thm = prove
                               with Failure _ -> false)
                           then MP_TAC(REWRITE_RULE[flat_simple_state_rel_def] th)
                           else NO_TAC) THEN
-    STRIP_TAC THEN ASM_MESON_TAC[];
+    STRIP_TAC THEN ASM_SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `LENGTH (flat_state_refs (s1:(C,FFI)flat_state)) =
                   LENGTH (flat_state_refs (s2:(D,FFI)flat_state)) /\
@@ -1789,7 +1789,7 @@ let simple_do_app_thm = prove
                 (!n. n < LENGTH (flat_state_globals s1) ==>
                      OPTREL vr (EL n (flat_state_globals s1)) (EL n (flat_state_globals s2)))`
     STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[LIST_REL_EL_EQN]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LIST_REL_EL_EQN]; ALL_TAC] THEN
   (* do_app is unfolded in the assumption only; the conclusion's do_app is   *)
   (* unfolded after the split has fixed op and the values                    *)
   UNDISCH_TAC `flat_do_app (s1:(C,FFI)flat_state) op vs1 = SOME (t1,r1)` THEN

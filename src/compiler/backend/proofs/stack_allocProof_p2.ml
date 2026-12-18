@@ -159,10 +159,10 @@ let word_gen_gc_partial_move_ref_list_ok = prove
        (i1,pa1,m1,T) ==> c`,
   INDUCT_TAC THEN ONCE_REWRITE_TAC[word_gen_gc_partial_move_ref_list_def] THEN
   REWRITE_TAC[NOT_SUC; SUC_SUB1; LET_DEF; LET_END_DEF] THEN REPEAT GEN_TAC THEN
-  COND_CASES_TAC THEN REWRITE_TAC[PAIR_EQ] THEN TRY (MESON_TAC[]) THEN
+  COND_CASES_TAC THEN REWRITE_TAC[PAIR_EQ] THEN TRY (SMT_TAC[]) THEN
   STALLOCAUX_SPLIT_FN_TAC "word_gen_gc_partial_move_list" ["pb1";"i2";"pa2";"m2";"c2"] THEN
   DISCH_THEN(fun th -> FIRST_ASSUM(MP_TAC o C MATCH_MP th)) THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* the result flag of word_gen_gc_partial_move_ref_list implies its input   *)
 (* flag: case split on the result flag of the ref_list assumption           *)
@@ -484,7 +484,7 @@ let word_gen_gc_move_roots_bitmaps = prove
   STALLOCAUX_SPLIT_FN_TAC "word_gen_gc_move_roots" ["ws1";"i3";"pa3";"ib3";"pb3";"m3";"c3"] THEN
   STALLOCAUX_SPLIT_FN_TAC "word_gen_gc_move_roots" ["ws2";"i4";"pa4";"ib4";"pb4";"m4";"c4"] THEN
   SUBGOAL_THEN `LENGTH (ws1:((A)word_loc)list) = LENGTH (ts:((A)word_loc)list)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[word_gen_gc_move_roots_IMP_LENGTH]; ALL_TAC] THEN
+   [ASM_SMT_TAC[word_gen_gc_move_roots_IMP_LENGTH]; ALL_TAC] THEN
   SUBGOAL_THEN `filter_bitmap a (t:((A)word_loc)list) = SOME (ts,ws')` ASSUME_TAC THENL
    [ASM_REWRITE_TAC[]; ALL_TAC] THEN
   MP_TAC(ISPECL [`a:bool list`; `ws1:((A)word_loc)list`; `t:((A)word_loc)list`;
@@ -548,7 +548,7 @@ let word_gen_gc_partial_move_roots_bitmaps = prove
   STALLOCAUX_SPLIT_FN_TAC "word_gen_gc_partial_move_roots" ["ws1";"i3";"pa3";"m3";"c3"] THEN
   STALLOCAUX_SPLIT_FN_TAC "word_gen_gc_partial_move_roots" ["ws2";"i4";"pa4";"m4";"c4"] THEN
   SUBGOAL_THEN `LENGTH (ws1:((A)word_loc)list) = LENGTH (ts:((A)word_loc)list)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[word_gen_gc_partial_move_roots_IMP_LENGTH]; ALL_TAC] THEN
+   [ASM_SMT_TAC[word_gen_gc_partial_move_roots_IMP_LENGTH]; ALL_TAC] THEN
   SUBGOAL_THEN `filter_bitmap a (t:((A)word_loc)list) = SOME (ts,ws')` ASSUME_TAC THENL
    [ASM_REWRITE_TAC[]; ALL_TAC] THEN
   MP_TAC(ISPECL [`a:bool list`; `ws1:((A)word_loc)list`; `t:((A)word_loc)list`;
@@ -652,7 +652,7 @@ let word_gen_gc_move_bitmaps_unroll = prove
   REWRITE_TAC[read_bitmap_def] THEN CAKE_REWRITE_TAC[option_DISTINCT] THEN
   MP_TAC(ISPECL [`w:A word`; `bitmaps:(A word)list`; `y:A word`; `ys:(A word)list`]
            STALLOCAUX_bitmaps_next) THEN
-  (ANTS_TAC THENL [ASM_MESON_TAC[]; STRIP_TAC]) THEN
+  (ANTS_TAC THENL [ASM_SMT_TAC[]; STRIP_TAC]) THEN
   ASM_REWRITE_TAC[read_bitmap_def; word_gen_gc_move_bitmap_def; LET_DEF; LET_END_DEF] THEN
   COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THENL
    [FIRST_ASSUM(fun th -> REWRITE_TAC[MATCH_MP get_bits_intro th]) THEN
@@ -666,7 +666,7 @@ let word_gen_gc_move_bitmaps_unroll = prove
     STALLOCAUX_SPLIT_FN_TAC "word_gen_gc_move_roots" ["wl2";"i4";"pa4";"ib4";"pb4";"m4";"c4"] THEN
     SUBGOAL_THEN `LENGTH (zs:((A)word_loc)list) = LENGTH (wl1:((A)word_loc)list)`
       ASSUME_TAC THENL
-     [ASM_MESON_TAC[word_gen_gc_move_roots_IMP_LENGTH]; ALL_TAC] THEN
+     [ASM_SMT_TAC[word_gen_gc_move_roots_IMP_LENGTH]; ALL_TAC] THEN
     MP_TAC(ISPECL [`get_bits (y:A word)`; `stack:((A)word_loc)list`; `zs:((A)word_loc)list`;
                    `rs:((A)word_loc)list`; `wl2:((A)word_loc)list`; `bs:bool list`;
                    `wl1:((A)word_loc)list`] map_bitmap_APPEND_APPEND) THEN
@@ -676,7 +676,7 @@ let word_gen_gc_move_bitmaps_unroll = prove
     MP_TAC(ISPECL [`get_bits (y:A word)`; `stack:((A)word_loc)list`; `wl1:((A)word_loc)list`;
                    `zs:((A)word_loc)list`; `rs:((A)word_loc)list`; `t2:((A)word_loc)list`;
                    `t1:((A)word_loc)list`; `t3:((A)word_loc)list`] filter_bitmap_map_bitmap) THEN
-    (ANTS_TAC THENL [ASM_MESON_TAC[]; STRIP_TAC]) THEN RVEQ_TAC THEN
+    (ANTS_TAC THENL [ASM_SMT_TAC[]; STRIP_TAC]) THEN RVEQ_TAC THEN
     ASM_REWRITE_TAC[APPEND] THEN CAKE_REWRITE_TAC[] THEN ASM_REWRITE_TAC[] THEN
     CAKE_REWRITE_TAC[] THEN
     STALLOCAUX_OPT_CASES_TAC `map_bitmap bs (wl2:((A)word_loc)list) rs` ["u1";"u2";"u3"] THEN
@@ -713,7 +713,7 @@ let word_gen_gc_partial_move_bitmaps_unroll = prove
   REWRITE_TAC[read_bitmap_def] THEN CAKE_REWRITE_TAC[option_DISTINCT] THEN
   MP_TAC(ISPECL [`w:A word`; `bitmaps:(A word)list`; `y:A word`; `ys:(A word)list`]
            STALLOCAUX_bitmaps_next) THEN
-  (ANTS_TAC THENL [ASM_MESON_TAC[]; STRIP_TAC]) THEN
+  (ANTS_TAC THENL [ASM_SMT_TAC[]; STRIP_TAC]) THEN
   ASM_REWRITE_TAC[read_bitmap_def; word_gen_gc_partial_move_bitmap_def; LET_DEF; LET_END_DEF] THEN
   COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THENL
    [FIRST_ASSUM(fun th -> REWRITE_TAC[MATCH_MP get_bits_intro th]) THEN
@@ -727,7 +727,7 @@ let word_gen_gc_partial_move_bitmaps_unroll = prove
     STALLOCAUX_SPLIT_FN_TAC "word_gen_gc_partial_move_roots" ["wl2";"i4";"pa4";"m4";"c4"] THEN
     SUBGOAL_THEN `LENGTH (zs:((A)word_loc)list) = LENGTH (wl1:((A)word_loc)list)`
       ASSUME_TAC THENL
-     [ASM_MESON_TAC[word_gen_gc_partial_move_roots_IMP_LENGTH]; ALL_TAC] THEN
+     [ASM_SMT_TAC[word_gen_gc_partial_move_roots_IMP_LENGTH]; ALL_TAC] THEN
     MP_TAC(ISPECL [`get_bits (y:A word)`; `stack:((A)word_loc)list`; `zs:((A)word_loc)list`;
                    `rest:((A)word_loc)list`; `wl2:((A)word_loc)list`; `bs:bool list`;
                    `wl1:((A)word_loc)list`] map_bitmap_APPEND_APPEND) THEN
@@ -737,7 +737,7 @@ let word_gen_gc_partial_move_bitmaps_unroll = prove
     MP_TAC(ISPECL [`get_bits (y:A word)`; `stack:((A)word_loc)list`; `wl1:((A)word_loc)list`;
                    `zs:((A)word_loc)list`; `rest:((A)word_loc)list`; `t2:((A)word_loc)list`;
                    `t1:((A)word_loc)list`; `t3:((A)word_loc)list`] filter_bitmap_map_bitmap) THEN
-    (ANTS_TAC THENL [ASM_MESON_TAC[]; STRIP_TAC]) THEN RVEQ_TAC THEN
+    (ANTS_TAC THENL [ASM_SMT_TAC[]; STRIP_TAC]) THEN RVEQ_TAC THEN
     ASM_REWRITE_TAC[APPEND] THEN CAKE_REWRITE_TAC[] THEN ASM_REWRITE_TAC[] THEN
     CAKE_REWRITE_TAC[] THEN
     STALLOCAUX_OPT_CASES_TAC `map_bitmap bs (wl2:((A)word_loc)list) rest` ["u1";"u2";"u3"] THEN
@@ -2922,7 +2922,7 @@ let word_sub_0_eq = prove
   SUBGOAL_THEN `word_add (word_mul (word_neg (word 1)) w) v = word_sub v w:A word /\
                 word_add v (word_mul (word_neg (word 1)) w) = word_sub v w`
     (fun th -> REWRITE_TAC[th]) THENL
-   [CONV_TAC WORD_RULE; REWRITE_TAC[WORD_SUB_EQ_0] THEN MESON_TAC[]]);;
+   [CONV_TAC WORD_RULE; REWRITE_TAC[WORD_SUB_EQ_0] THEN SMT_TAC[]]);;
 
 (* HOL4 line 4544 *)
 let good_dimindex_byte_aligned_eq = prove

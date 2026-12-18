@@ -676,6 +676,6 @@ let MONO_pair_CASE = prove
  (`(!(a:A) (b:B). P a b ==> Q a b) ==>
    pair_CASE (x:A#B) P ==> (pair_CASE x Q:bool)`,
   SPEC_TAC(`x:A#B`,`x:A#B`) THEN REWRITE_TAC[FORALL_PAIR_THM; pair_CASE] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let () = monotonicity_theorems := MONO_pair_CASE :: !monotonicity_theorems;;

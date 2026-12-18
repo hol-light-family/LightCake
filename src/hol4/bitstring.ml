@@ -98,7 +98,7 @@ let LSTRAUX_EL_TAKE = prove
  (`!(l:A list) n i. i < n /\ n <= LENGTH l ==> EL i (TAKE n l) = EL i l`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[TAKE_DEF; LENGTH] THEN
   REPEAT STRIP_TAC THEN
-  COND_CASES_TAC THENL [ASM_MESON_TAC[LT]; ALL_TAC] THEN
+  COND_CASES_TAC THENL [ASM_SMT_TAC[LT]; ALL_TAC] THEN
   REWRITE_TAC[EL_CONS] THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
   FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_ARITH_TAC);;
 
@@ -216,7 +216,7 @@ let LSTRAUX_TESTBIT_FIXWIDTH = prove
  (`!i n v. testbit i (fixwidth n v) <=> i < n /\ testbit i v`,
   REPEAT GEN_TAC THEN REWRITE_TAC[fixwidth_def] THEN COND_CASES_TAC THEN
   ASM_REWRITE_TAC[LSTRAUX_TESTBIT_ZERO_EXTEND; LSTRAUX_TESTBIT_DROP] THENL
-   [ASM_MESON_TAC[LSTRAUX_TESTBIT_LT; LT_TRANS];
+   [ASM_SMT_TAC[LSTRAUX_TESTBIT_LT; LT_TRANS];
     SUBGOAL_THEN `LENGTH (v:bool list) - (LENGTH v - n) = n` SUBST1_TAC THENL
      [ASM_ARITH_TAC; REWRITE_TAC[]]]);;
 
@@ -305,16 +305,16 @@ let w2v_v2w = prove
 
 let v2w_w2v = prove
  (`!w:N word. v2w (w2v w) = w`,
-  REWRITE_TAC[WORD_EQ_BITS_ALT; bit_v2w; testbit_w2v] THEN MESON_TAC[]);;
+  REWRITE_TAC[WORD_EQ_BITS_ALT; bit_v2w; testbit_w2v] THEN SMT_TAC[]);;
 
 let v2w_fixwidth = prove
  (`!v. v2w (fixwidth (dimindex(:N)) v) = v2w v:N word`,
   REWRITE_TAC[WORD_EQ_BITS_ALT; bit_v2w; LSTRAUX_TESTBIT_FIXWIDTH] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let bitstring_nchotomy = prove
  (`!w:N word. ?v. w = v2w v`,
-  MESON_TAC[v2w_w2v]);;
+  SMT_TAC[v2w_w2v]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Word operations on v2w.                                                   *)

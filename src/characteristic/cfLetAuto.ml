@@ -77,7 +77,7 @@ let VALID_HEAP_def = cake_def
 
 let VALID_HEAP_SUBSET = prove
  (`VALID_HEAP s1 ==> s2 SUBSET s1 ==> VALID_HEAP s2`,
-  REWRITE_TAC[VALID_HEAP_def] THEN MESON_TAC[SUBSET_TRANS]);;
+  REWRITE_TAC[VALID_HEAP_def] THEN SMT_TAC[SUBSET_TRANS]);;
 
 (* A theorem to remove the pure facts from the heap predicates *)
 let cf_HCOND_EXTRACT = prove
@@ -115,9 +115,9 @@ let UNIQUE_PTRS_HFS = prove
        !l xv xv' H H'. (l ~~>> xv STAR H) s /\ (l ~~>> xv' STAR H') s ==> xv' = xv`,
   REWRITE_TAC[HEAP_FROM_STATE_def] THEN REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `cf_Mem l xv IN s /\ cf_Mem l xv' IN s` MP_TAC THENL
-   [ASM_MESON_TAC[PTR_MEM_LEM]; ALL_TAC] THEN
+   [ASM_SMT_TAC[PTR_MEM_LEM]; ALL_TAC] THEN
   ASM_REWRITE_TAC[st2heap_def; IN_UNION; Mem_NOT_IN_ffi2heap] THEN
-  MESON_TAC[store2heap_IN_unique_key]);;
+  SMT_TAC[store2heap_IN_unique_key]);;
 
 let UNIQUE_PTRS = prove
  (`!s. VALID_HEAP s ==>
@@ -125,20 +125,20 @@ let UNIQUE_PTRS = prove
   REWRITE_TAC[VALID_HEAP_def] THEN REPEAT STRIP_TAC THEN
   QSPEC_THEN "st2heap f st" MP_TAC UNIQUE_PTRS_HFS THEN
   REWRITE_TAC[HEAP_FROM_STATE_def] THEN
-  ANTS_TAC THENL [MESON_TAC[]; ALL_TAC] THEN
+  ANTS_TAC THENL [SMT_TAC[]; ALL_TAC] THEN
   DISCH_THEN MATCH_MP_TAC THEN
   MAP_EVERY EXISTS_TAC [`l:num`; `H STAR cf_GC`; `H' STAR cf_GC`] THEN
-  REWRITE_TAC[STAR_ASSOC] THEN ASM_MESON_TAC[HEAP_SUBSET_GC]);;
+  REWRITE_TAC[STAR_ASSOC] THEN ASM_SMT_TAC[HEAP_SUBSET_GC]);;
 
 let PTR_IN_HEAP = prove
  (`!l xv H s. (Loc T l ~~> xv STAR H) s ==> cf_Mem l (Refv xv) IN s`,
   REWRITE_TAC[cf_REF_def; SEP_CLAUSES; SEP_EXISTS_THM; GSYM STAR_ASSOC; cond_STAR] THEN
-  SIMP[] THEN MESON_TAC[PTR_MEM_LEM]);;
+  SIMP[] THEN SMT_TAC[PTR_MEM_LEM]);;
 
 (* HOL4: prove_hprop_inj_tac thm *)
 let CF1AUX_HPROP_INJ_TAC th =
   REWRITE_TAC[HPROP_INJ_def; SEP_CLAUSES; GSYM STAR_ASSOC; cf_HCOND_EXTRACT] THEN
-  MESON_TAC[th];;
+  SMT_TAC[th];;
 
 let PTR_HPROP_INJ = prove
  (`!l xv xv'. HPROP_INJ (l ~~>> xv) (l ~~>> xv') (xv' = xv)`,
@@ -150,7 +150,7 @@ let CF1AUX_UNIQUE_REFS_TAC =
   REWRITE_TAC[cf_REF_def; cf_ARRAY_def; cf_W8ARRAY_def; SEP_CLAUSES; SEP_EXISTS_THM;
               GSYM STAR_ASSOC; cond_STAR] THEN
   STRIP_TAC THEN FIRST_X_ASSUM(ASSUME_TAC o MATCH_MP UNIQUE_PTRS) THEN
-  GVS[] THEN ASM_MESON_TAC[injectivity "store_v"];;
+  GVS[] THEN ASM_SMT_TAC[injectivity "store_v"];;
 
 let UNIQUE_REFS = prove
  (`!s r xv xv' H H'.
@@ -187,15 +187,15 @@ let CF1AUX_ALL_DISTINCT_FLAT_MEM_IMP = prove
  (`!p2 ns ns' (m:A). ALL_DISTINCT (FLAT p2) /\ MEM ns' p2 /\ MEM ns p2 /\
                      MEM m ns' /\ MEM m ns ==> ns = ns'`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[FLAT; MEM; ALL_DISTINCT_APPEND] THEN
-  ASM_MESON_TAC[MEM_FLAT]);;
+  ASM_SMT_TAC[MEM_FLAT]);;
 
 let CF1AUX_NONEMPTY_MEM = prove
  (`!l:A list. ~(l = []) ==> ?e. MEM e l`,
-  LIST_INDUCT_TAC THEN REWRITE_TAC[MEM] THEN MESON_TAC[]);;
+  LIST_INDUCT_TAC THEN REWRITE_TAC[MEM] THEN SMT_TAC[]);;
 
 let CF1AUX_FLAT_MAP_FST_MEM = prove
  (`!t (ns:A list) (u:B) e. MEM (ns,u) t /\ MEM e ns ==> MEM e (FLAT (MAP FST t))`,
-  REWRITE_TAC[MEM_FLAT; MEM_MAP] THEN MESON_TAC[FST]);;
+  REWRITE_TAC[MEM_FLAT; MEM_MAP] THEN SMT_TAC[FST]);;
 
 let CF1AUX_ALL_DISTINCT_FLAT_FST_IMP = prove
  (`!p2 (ns:A list) (u:B) u'.
@@ -209,7 +209,7 @@ let CF1AUX_ALL_DISTINCT_FLAT_FST_IMP = prove
     ASM_MESON_TAC[CF1AUX_FLAT_MAP_FST_MEM] in
   LIST_INDUCT_TAC THEN REWRITE_TAC[MAP; FLAT; MEM; ALL_DISTINCT_APPEND] THEN
   REPEAT STRIP_TAC THENL
-   [ASM_MESON_TAC[PAIR_EQ]; pair_tac; pair_tac; ASM_MESON_TAC[]]);;
+   [ASM_SMT_TAC[PAIR_EQ]; pair_tac; pair_tac; ASM_SMT_TAC[]]);;
 
 (* A valid heap must have proper ffi partitions *)
 let NON_OVERLAP_FFI_PART_HFS = prove
@@ -229,10 +229,10 @@ let NON_OVERLAP_FFI_PART_HFS = prove
   SUBGOAL_THEN `ns2:mlstring list = ns1` SUBST_ALL_TAC THENL
    [MATCH_MP_TAC CF1AUX_ALL_DISTINCT_FLAT_MEM_IMP THEN
     MAP_EVERY EXISTS_TAC [`MAP FST (f1:((mlstring)list#ffi_next)list)`; `p:mlstring`] THEN
-    ASM_REWRITE_TAC[MEM_MAP] THEN CONJ_TAC THEN ASM_MESON_TAC[FST];
+    ASM_REWRITE_TAC[MEM_MAP] THEN CONJ_TAC THEN ASM_SMT_TAC[FST];
     ALL_TAC] THEN
   REWRITE_TAC[] THEN CONJ_TAC THENL
-   [ASM_MESON_TAC[option_INJ]; ASM_MESON_TAC[CF1AUX_ALL_DISTINCT_FLAT_FST_IMP]]);;
+   [ASM_SMT_TAC[option_INJ]; ASM_SMT_TAC[CF1AUX_ALL_DISTINCT_FLAT_FST_IMP]]);;
 
 let NON_OVERLAP_FFI_PART = prove
  (`!s. VALID_HEAP s ==>
@@ -244,7 +244,7 @@ let NON_OVERLAP_FFI_PART = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   QSPEC_THEN "st2heap f st" MP_TAC NON_OVERLAP_FFI_PART_HFS THEN
   REWRITE_TAC[HEAP_FROM_STATE_def] THEN
-  ANTS_TAC THENL [MESON_TAC[]; ALL_TAC] THEN
+  ANTS_TAC THENL [SMT_TAC[]; ALL_TAC] THEN
   DISCH_THEN MATCH_MP_TAC THEN ASM SET_TAC[]);;
 
 (* A minor lemma *)
@@ -269,14 +269,14 @@ let FRAME_UNIQUE_IO = prove
   DISCH_THEN(MP_TAC o SPECL [`s1:ffi`; `u1:ffi_next`; `ns1:(mlstring)list`;
     `events:(io_event)list`; `s2:ffi`; `u2:ffi_next`; `ns2:(mlstring)list`;
     `events':(io_event)list`]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let IO_HPROP_INJ = prove
  (`!s1 u1 ns1 s2 u2 ns2 (H1:A) (H2:B).
      (?pn. MEM pn ns1 /\ MEM pn ns2) ==>
      HPROP_INJ (cf_IO s1 u1 ns1) (cf_IO s2 u2 ns2) (s2 = s1 /\ u2 = u1 /\ ns2 = ns1)`,
   REWRITE_TAC[HPROP_INJ_def; GSYM STAR_ASSOC; cf_HCOND_EXTRACT] THEN
-  MESON_TAC[FRAME_UNIQUE_IO]);;
+  SMT_TAC[FRAME_UNIQUE_IO]);;
 
 (* Theorems and rewrites for REPLICATE and LIST_REL *)
 
@@ -307,7 +307,7 @@ let REPLICATE_APPEND_DECOMPOSE = prove
    a = REPLICATE (LENGTH a) x /\ b = REPLICATE (LENGTH b) x /\
    LENGTH a + LENGTH b = n`,
   EQ_TAC THENL
-   [MESON_TAC[REPLICATE_APPEND_LEFT; REPLICATE_APPEND_RIGHT; LENGTH_APPEND;
+   [SMT_TAC[REPLICATE_APPEND_LEFT; REPLICATE_APPEND_RIGHT; LENGTH_APPEND;
               LENGTH_REPLICATE];
     STRIP_TAC THEN FIRST_X_ASSUM(SUBST1_TAC o SYM) THEN
     REWRITE_TAC[GSYM REPLICATE_APPEND] THEN BINOP_TAC THEN
@@ -356,7 +356,7 @@ let LIST_REL_DECOMPOSE_RIGHT = prove
  (`!R:A->B->bool.
      ALL2 R (APPEND a b) x <=>
      ALL2 R a (TAKE (LENGTH a) x) /\ ALL2 R b (DROP (LENGTH a) x)`,
-  MESON_TAC[LIST_REL_DECOMPOSE_RIGHT_recip; LIST_REL_DECOMPOSE_RIGHT_imp]);;
+  SMT_TAC[LIST_REL_DECOMPOSE_RIGHT_recip; LIST_REL_DECOMPOSE_RIGHT_imp]);;
 
 let LIST_REL_DECOMPOSE_LEFT_recip = prove
  (`!R:A->B->bool.
@@ -374,7 +374,7 @@ let LIST_REL_DECOMPOSE_LEFT = prove
  (`!R:A->B->bool.
      ALL2 R x (APPEND a b) <=>
      ALL2 R (TAKE (LENGTH a) x) a /\ ALL2 R (DROP (LENGTH a) x) b`,
-  MESON_TAC[LIST_REL_DECOMPOSE_LEFT_recip; LIST_REL_DECOMPOSE_LEFT_imp]);;
+  SMT_TAC[LIST_REL_DECOMPOSE_LEFT_recip; LIST_REL_DECOMPOSE_LEFT_imp]);;
 
 let HEAD_TAIL = prove
  (`~(l = []) ==> CONS (HD l) (TL l) = (l:A list)`,
@@ -388,7 +388,7 @@ let HEAD_TAIL_DECOMPOSE_RIGHT = prove
 let HEAD_TAIL_DECOMPOSE_LEFT = prove
  (`b = CONS x a <=> ~(b = []) /\ x = HD b /\ (a:A list) = TL b`,
   QSPEC_THEN "b" STRUCT_CASES_TAC list_CASES THEN
-  REWRITE_TAC[HD; TL; NOT_CONS_NIL; GSYM NOT_CONS_NIL; CONS_11] THEN MESON_TAC[]);;
+  REWRITE_TAC[HD; TL; NOT_CONS_NIL; GSYM NOT_CONS_NIL; CONS_11] THEN SMT_TAC[]);;
 
 (* HOL4: val _ = hide "abs" (the variable abs is a here) *)
 
@@ -397,11 +397,11 @@ let HEAD_TAIL_DECOMPOSE_LEFT = prove
 
 let EQTYPE_UNICITY_R = prove
  (`!a x (y1:v) y2. EqualityType (a:A->v->bool) ==> a x y1 ==> (a x y2 <=> y2 = y1)`,
-  REWRITE_TAC[EqualityType_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[EqualityType_def] THEN SMT_TAC[]);;
 
 let EQTYPE_UNICITY_L = prove
  (`!a x1 x2 (y:v). EqualityType (a:A->v->bool) ==> a x1 y ==> (a x2 y <=> x2 = x1)`,
-  REWRITE_TAC[EqualityType_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[EqualityType_def] THEN SMT_TAC[]);;
 
 (* Theorems to use LIST_REL A "as a" refinement invariant *)
 let InjectiveRel_def = cake_def
@@ -410,7 +410,7 @@ let InjectiveRel_def = cake_def
 
 let EQTYPE_INJECTIVEREL = prove
  (`EqualityType (A:B->v->bool) ==> InjectiveRel A`,
-  REWRITE_TAC[InjectiveRel_def; EqualityType_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[InjectiveRel_def; EqualityType_def] THEN SMT_TAC[]);;
 
 let LIST_REL_INJECTIVE_REL = prove
  (`!A:B->C->bool. InjectiveRel A ==> InjectiveRel (ALL2 A)`,
@@ -421,19 +421,19 @@ let LIST_REL_INJECTIVE_REL = prove
   QSPEC_THEN "x2" STRUCT_CASES_TAC list_CASES THEN
   QSPEC_THEN "y2" STRUCT_CASES_TAC list_CASES THEN
   REWRITE_TAC[ALL2; CONS_11; NOT_CONS_NIL; GSYM NOT_CONS_NIL] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let LIST_REL_INJECTIVE_EQTYPE = prove
  (`!A:B->v->bool. EqualityType A ==> InjectiveRel (ALL2 A)`,
-  MESON_TAC[EQTYPE_INJECTIVEREL; LIST_REL_INJECTIVE_REL]);;
+  SMT_TAC[EQTYPE_INJECTIVEREL; LIST_REL_INJECTIVE_REL]);;
 
 let LIST_REL_UNICITY_RIGHT = prove
  (`EqualityType (A:B->v->bool) ==> ALL2 A a b ==> (ALL2 A a b' <=> b' = b)`,
-  MESON_TAC[EQTYPE_INJECTIVEREL; LIST_REL_INJECTIVE_EQTYPE; InjectiveRel_def]);;
+  SMT_TAC[EQTYPE_INJECTIVEREL; LIST_REL_INJECTIVE_EQTYPE; InjectiveRel_def]);;
 
 let LIST_REL_UNICITY_LEFT = prove
  (`EqualityType (A:B->v->bool) ==> ALL2 A a b ==> (ALL2 A a' b <=> a' = a)`,
-  MESON_TAC[EQTYPE_INJECTIVEREL; LIST_REL_INJECTIVE_EQTYPE; InjectiveRel_def]);;
+  SMT_TAC[EQTYPE_INJECTIVEREL; LIST_REL_INJECTIVE_EQTYPE; InjectiveRel_def]);;
 
 (* EqualityType proofs *)
 let EqualityType_PAIR_TYPE = prove
@@ -443,7 +443,7 @@ let EqualityType_PAIR_TYPE = prove
   REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   SIMP[no_closures_def; ALL; types_match_def; ctor_same_type_def; CONS_11; PAIR_EQ] THEN
   TRY(MATCH_MP_TAC(TAUT `(a <=> b) /\ (c <=> d) ==> (a /\ c <=> b /\ d)`)) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let LIST_TYPE_no_closure = prove
  (`!A x xv. EqualityType (A:B->v->bool) ==> LIST_TYPE A x xv ==> no_closures xv`,
@@ -451,8 +451,8 @@ let LIST_TYPE_no_closure = prove
   SIMP[LIST_TYPE_def; no_closures_def; ALL] THEN
   REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[no_closures_def; ALL] THEN CONJ_TAC THENL
    [UNDISCH_TAC `EqualityType (A:B->v->bool)` THEN REWRITE_TAC[EqualityType_def] THEN
-    ASM_MESON_TAC[];
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[];
+    ASM_SMT_TAC[]]);;
 
 let LIST_TYPE_inj = prove
  (`!A x1 x2 v1 v2.
@@ -462,7 +462,7 @@ let LIST_TYPE_inj = prove
   QSPEC_THEN "x2" STRUCT_CASES_TAC list_CASES THEN
   SIMP[LIST_TYPE_def] THEN REPEAT STRIP_TAC THEN GVS[injectivity "char"] THEN
   MATCH_MP_TAC(TAUT `(a <=> b) /\ (c <=> d) ==> (a /\ c <=> b /\ d)`) THEN
-  CONJ_TAC THENL [ASM_MESON_TAC[EqualityType_def]; ASM_MESON_TAC[]]);;
+  CONJ_TAC THENL [ASM_SMT_TAC[EqualityType_def]; ASM_SMT_TAC[]]);;
 
 (* HOL4: types_match_tac (an SML tactic) *)
 let LIST_TYPE_types_match = prove
@@ -473,12 +473,12 @@ let LIST_TYPE_types_match = prove
   QSPEC_THEN "x2" STRUCT_CASES_TAC list_CASES THEN
   SIMP[LIST_TYPE_def] THEN REPEAT STRIP_TAC THEN
   GVS[types_match_def; ctor_same_type_def; same_type_def; injectivity "char"] THEN
-  CONJ_TAC THENL [ASM_MESON_TAC[EqualityType_def]; ASM_MESON_TAC[]]);;
+  CONJ_TAC THENL [ASM_SMT_TAC[EqualityType_def]; ASM_SMT_TAC[]]);;
 
 let EqualityType_LIST_TYPE = prove
  (`EqualityType (A:B->v->bool) ==> EqualityType (LIST_TYPE A)`,
   DISCH_TAC THEN GEN_REWRITE_TAC I [EqualityType_def] THEN
-  ASM_MESON_TAC[LIST_TYPE_no_closure; LIST_TYPE_inj; LIST_TYPE_types_match]);;
+  ASM_SMT_TAC[LIST_TYPE_no_closure; LIST_TYPE_inj; LIST_TYPE_types_match]);;
 
 (* Some theorems for rewrite rules with the refinement invariants *)
 
@@ -490,7 +490,7 @@ let UNIT_TYPE_RETRACT = prove
 
 let UNIT_TYPE_EXPAND = prove
  (`!u v. UNIT_TYPE u v <=> u = one /\ v = Conv NONE []`,
-  REWRITE_TAC[UNIT_TYPE_def] THEN MESON_TAC[one]);;
+  REWRITE_TAC[UNIT_TYPE_def] THEN SMT_TAC[one]);;
 
 let NUM_INT_EQ = prove
  (`(!x y v. ml_INT x v ==> (ml_NUM y v <=> x = &y)) /\
@@ -498,7 +498,7 @@ let NUM_INT_EQ = prove
    (!x v w. ml_INT (&x) v ==> (ml_NUM x w <=> w = v)) /\
    (!x v w. ml_NUM x v ==> (ml_INT (&x) w <=> w = v))`,
   REWRITE_TAC[ml_NUM_def; ml_INT_def] THEN REPEAT STRIP_TAC THEN
-  ASM_REWRITE_TAC[injectivity "v"; injectivity "lit"] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[injectivity "v"; injectivity "lit"] THEN SMT_TAC[]);;
 
 (* Some rules used to simplify arithmetic equations (not happy with that:   *)
 (* write a conversion instead?                                               *)

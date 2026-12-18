@@ -95,7 +95,7 @@ let strip_dot_strip_sxcons = prove
     DISCH_THEN(DISJ_CASES_THEN2 ASSUME_TAC
       (X_CHOOSE_TAC `l0:simpleSexp_sexp list`)) THEN
     ASM_REWRITE_TAC[OPTION_MAP_DEF; option_DISTINCT; option_INJ] THEN
-    ASM_MESON_TAC[option_DISTINCT; option_INJ];
+    ASM_SMT_TAC[option_DISTINCT; option_INJ];
     REPEAT GEN_TAC THEN COND_CASES_TAC THEN
     REWRITE_TAC[option_DISTINCT; option_INJ; PAIR_EQ] THEN MESON_TAC[]]);;
 
@@ -124,11 +124,11 @@ let strip_dot_last_sizelt = prove
     REPEAT GEN_TAC THEN COND_CASES_TAC THEN
     REWRITE_TAC[PAIR_EQ; option_DISTINCT; option_INJ] THEN
     STRIP_TAC THEN FIRST_X_ASSUM(SUBST_ALL_TAC o SYM) THEN
-    ASM_MESON_TAC[NULL];
+    ASM_SMT_TAC[NULL];
     REPEAT GEN_TAC THEN STRIP_TAC THEN FIRST_X_ASSUM(SUBST_ALL_TAC o SYM) THEN
-    ASM_MESON_TAC[NULL];
+    ASM_SMT_TAC[NULL];
     REPEAT GEN_TAC THEN STRIP_TAC THEN FIRST_X_ASSUM(SUBST_ALL_TAC o SYM) THEN
-    ASM_MESON_TAC[NULL]]);;
+    ASM_SMT_TAC[NULL]]);;
 
 let strip_dot_MEM_sizelt = prove
  (`!x ls n a. strip_dot x = (ls,n) /\ MEM a ls
@@ -143,9 +143,9 @@ let strip_dot_MEM_sizelt = prove
                                   `a':simpleSexp_sexp`]) THEN
     ASM_REWRITE_TAC[] THEN ARITH_TAC;
     REPEAT GEN_TAC THEN COND_CASES_TAC THEN
-    REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[MEM];
-    MESON_TAC[MEM];
-    MESON_TAC[MEM]]);;
+    REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[MEM];
+    SMT_TAC[MEM];
+    SMT_TAC[MEM]]);;
 
 let strip_dot_valid_sexp = prove
  (CASE_TERM
@@ -185,7 +185,7 @@ let LBMAPAUX_print_sexp_tc1 = prove
 let LBMAPAUX_print_sexp_tc2 = prove
  (`!x ls n y. (ls,n) = strip_dot x /\ MEM y ls
               ==> simpleSexp_sexp_size y < simpleSexp_sexp_size x`,
-  MESON_TAC[strip_dot_MEM_sizelt]);;
+  SMT_TAC[strip_dot_MEM_sizelt]);;
 
 let LBMAPAUX_print_sexp_tc3 = prove
  (`!a0 a1 ls last. (ls,SOME last) = strip_dot (SX_CONS a0 a1)
@@ -199,7 +199,7 @@ let LBMAPAUX_print_sexp_tc3 = prove
 
 let print_sexp_def = cake_def_wf `MEASURE simpleSexp_sexp_size`
   (REWRITE_TAC[measure_THM] THEN REPEAT STRIP_TAC THEN RVEQ_TAC THEN
-   ASM_MESON_TAC[LBMAPAUX_print_sexp_tc1; LBMAPAUX_print_sexp_tc2;
+   ASM_SMT_TAC[LBMAPAUX_print_sexp_tc1; LBMAPAUX_print_sexp_tc2;
                  LBMAPAUX_print_sexp_tc3])
   `(print_sexp (SX_SYM s) = s) /\
    (print_sexp (SX_NUM n) = num_to_dec_string n) /\

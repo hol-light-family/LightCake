@@ -36,7 +36,7 @@ let float_value_eq_float_to_real = prove
 
 let float_value_float_to_real = prove
  (`!f:(T,W)float r. float_value f = Float r ==> float_to_real f = r`,
-  MESON_TAC[float_is_finite_thm; float_value_eq_float_to_real; float_value_11]);;
+  SMT_TAC[float_is_finite_thm; float_value_eq_float_to_real; float_value_11]);;
 
 let binary_ieeeProps_mantissa_def = new_definition
   `binary_ieeeProps_mantissa (x:(T,W)float) =
@@ -236,7 +236,7 @@ let smaller_floats_representable_lemma = prove
      ==> ?r:(T,W)float. float_value r = Float rr`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `float_is_finite (b:(T,W)float)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[float_is_finite_thm]; ALL_TAC] THEN
+   [ASM_SMT_TAC[float_is_finite_thm]; ALL_TAC] THEN
   SUBGOAL_THEN `abs rr = &(num_of_int (abs i)) * float_ulp (b:(T,W)float)`
   ASSUME_TAC THENL
    [ASM_REWRITE_TAC[REAL_ABS_MUL; abs_float_ulp; GSYM int_abs_th] THEN
@@ -310,10 +310,10 @@ let BAS7AUX_CLOSEST_SUCH_SELF = prove
      [DISCH_THEN(MP_TAC o SPEC `f:(T,W)float` o CONJUNCT2) THEN
       ASM_REWRITE_TAC[REAL_SUB_REFL; REAL_ABS_0] THEN
       REWRITE_TAC[REAL_ARITH `abs (x - y) <= &0 <=> x = y`; float_to_real_eq] THEN
-      ASM_MESON_TAC[float_is_zero_to_real];
+      ASM_SMT_TAC[float_is_zero_to_real];
       DISCH_THEN SUBST1_TAC THEN
       ASM_REWRITE_TAC[REAL_SUB_REFL; REAL_ABS_0; REAL_ABS_POS]];
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 let BAS7AUX_ROUND_SELF = prove
  (`!m (f:(T,W)float).

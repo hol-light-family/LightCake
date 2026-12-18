@@ -143,7 +143,7 @@ let pan_globalsProof_compile_exp_correct = prove
     (* NField *) structs_tac;
     (* Load *)
     GVS defs THEN IMP_RES_TAC pan_globalsProof_state_rel_structs THEN
-    ASM_MESON_TAC[state_rel_mem_load];
+    ASM_SMT_TAC[state_rel_mem_load];
     (* Load32 *) mem_tac pan_mem_load_32_alt;
     (* LoadByte *) mem_tac pan_mem_load_byte_def;
     (* Op *) GVS defs THEN FIRST_ASSUM(IRULE_AT (Pos last)) THEN mmap_tac;
@@ -231,7 +231,7 @@ let mem_stores_memory_swap = prove
      mem_stores addr vs addrs mem = SOME m
      ==> ?m'. mem_stores addr vs addrs mem' = SOME m'`,
   QINDUCT_ON "vs" THEN RW(mem_stores_def::pan_mem_store_def::all_case_eqs()) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let mem_load_mem_store = prove
  (`(!s (addr:A word) addrs mem sctxt v (w:(A)pan_v).
@@ -269,7 +269,7 @@ let mem_load_mem_store = prove
     FIRST_X_ASSUM(MP_TAC o check (fun th -> is_eq (concl th) &&
       can (find_term ((=) `size_of_sh_with_ctxt`) o rator) (lhs (concl th)))) THEN
     ASM_SIMP_TAC[size_of_sh_with_ctxt_eq] THEN
-    MESON_TAC[mem_stores_memory_swap]]);;
+    SMT_TAC[mem_stores_memory_swap]]);;
 
 let mem_stores_lookup = prove
  (`!addr vs addrs (mem:A word->(A)word_lab) m addr'.
@@ -460,7 +460,7 @@ let byte_aligned_mul_bytes_in_word = prove
    `val (a:A word) DIV (dimindex(:A) DIV 8) * (dimindex(:A) DIV 8) = val a`
   ASSUME_TAC THENL
    [MP_TAC(SPECL [`val (a:A word)`; `dimindex(:A) DIV 8`] DIVISION) THEN
-    ASM_MESON_TAC[ADD_CLAUSES];
+    ASM_SMT_TAC[ADD_CLAUSES];
     ALL_TAC] THEN
   SUBGOAL_THEN
    `val (a:A word) DIV (dimindex(:A) DIV 8) < 2 EXP dimindex(:A)`
@@ -484,7 +484,7 @@ let PPASS2AUX_add_lt = prove
            ==> x + k < n`,
   REPEAT GEN_TAC THEN REWRITE_TAC[MOD_EQ_0] THEN STRIP_TAC THEN RVEQ_TAC THEN
   SUBGOAL_THEN `q < q':num` MP_TAC THENL
-   [ASM_MESON_TAC[LT_MULT_RCANCEL]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LT_MULT_RCANCEL]; ALL_TAC] THEN
   DISCH_THEN(X_CHOOSE_THEN `d:num` SUBST_ALL_TAC o REWRITE_RULE[LT_EXISTS]) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[RIGHT_ADD_DISTRIB; MULT_CLAUSES]) THEN
   REWRITE_TAC[RIGHT_ADD_DISTRIB; MULT_CLAUSES] THEN ASM_ARITH_TAC);;
@@ -497,7 +497,7 @@ let good_dimindex_w2n_add = prove
   FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP PPASS2AUX_good_dimindex_bytes) THEN
   ASM_REWRITE_TAC[dimword_def] THEN MATCH_MP_TAC PPASS2AUX_add_lt THEN
   ASM_REWRITE_TAC[VAL_BOUND] THEN REPEAT CONJ_TAC THENL
-   [ASM_MESON_TAC[];
+   [ASM_SMT_TAC[];
     UNDISCH_TAC `good_dimindex(:A)` THEN REWRITE_TAC[good_dimindex_def] THEN
     STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CONV_TAC NUM_REDUCE_CONV;
     UNDISCH_TAC `~(a = word_mul (word_neg (word 1)) (bytes_in_word:A word))` THEN
@@ -513,7 +513,7 @@ let PPASS2AUX_mem_stores_SUBSET = prove
   QINDUCT_ON "ws" THEN
   RW(mem_stores_def::pan_mem_store_def::addresses_def::EMPTY_SUBSET::
      INSERT_SUBSET::all_case_eqs()) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4's proof goes by induction on ws; here: addr' - addr is a multiple   *)
 (* q of the word size, and q < LENGTH ws would put addr' among the stored   *)
@@ -532,7 +532,7 @@ let mem_stores_bounded_length = prove
   ASM_REWRITE_TAC[MOD_EQ_0] THEN DISCH_THEN(X_CHOOSE_TAC `q:num`) THEN
   ASM_REWRITE_TAC[] THEN
   ASM_CASES_TAC `q < LENGTH (ws:((A)word_lab)list)` THENL
-   [SUBGOAL_THEN `(addr':A word) IN addrs` (fun th -> ASM_MESON_TAC[th]) THEN
+   [SUBGOAL_THEN `(addr':A word) IN addrs` (fun th -> ASM_SMT_TAC[th]) THEN
     FIRST_ASSUM(MATCH_MP_TAC o REWRITE_RULE[SUBSET] o
                 MATCH_MP PPASS2AUX_mem_stores_SUBSET) THEN
     REWRITE_TAC[IN_addresses] THEN EXISTS_TAC `q:num` THEN
@@ -556,7 +556,7 @@ let PPASS2AUX_store_bound = prove
                  `addrs:A word->bool`; `mem:A word->(A)word_lab`;
                  `m:A word->(A)word_lab`; `top:A word`] mem_stores_bounded_length) THEN
   ASM_REWRITE_TAC[WORD_RULE `word_sub a (word_sub a b) = b:A word`] THEN
-  ANTS_TAC THENL [ASM_MESON_TAC[aligned_add_sub_cor; byte_aligned_def]; ALL_TAC] THEN
+  ANTS_TAC THENL [ASM_SMT_TAC[aligned_add_sub_cor; byte_aligned_def]; ALL_TAC] THEN
   MP_TAC(ISPEC `addr:A word` VAL_BOUND) THEN REWRITE_TAC[dimword_def] THEN
   ARITH_TAC);;
 
@@ -576,7 +576,7 @@ let PPASS2AUX_state_rel_global = prove
                 (addresses (word_sub (pan_state_top_addr t) addr)
                    (size_of_shape (shape_of value))) /\
               byte_aligned addr`,
-  REWRITE_TAC[pan_globalsProof_state_rel_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[pan_globalsProof_state_rel_def] THEN SMT_TAC[]);;
 
 let PPASS2AUX_state_rel_store_global = prove
  (`!b ctxt (s:(A,FFI)pan_state) t v w value addr m.
@@ -613,7 +613,7 @@ let PPASS2AUX_state_rel_store_global = prove
      ALL_TAC] THEN
    SUBGOAL_THEN `LENGTH (flatten (value:(A)pan_v)) = size_of_shape (shape_of (w:(A)pan_v))`
      ASSUME_TAC THENL
-    [ASM_MESON_TAC[length_flatten_eq_size_of_shape]; ALL_TAC] THEN
+    [ASM_SMT_TAC[length_flatten_eq_size_of_shape]; ALL_TAC] THEN
    REWRITE_TAC[pan_globalsProof_state_rel_def] THEN
    ASM_REWRITE_TAC[pan_state_INFO.ri_accfupds; K_THM] THEN
    REPEAT CONJ_TAC THENL
@@ -646,7 +646,7 @@ let PPASS2AUX_state_rel_store_global = prove
                     (size_of_shape (shape_of (w:(A)pan_v))))` THEN
        UNDISCH_TAC `(a:A word) IN pan_state_memaddrs (s:(A,FFI)pan_state)` THEN SET_TAC[];
        ALL_TAC] THEN
-     IMP_RES_TAC mem_stores_lookup THEN ASM_MESON_TAC[];
+     IMP_RES_TAC mem_stores_lookup THEN ASM_SMT_TAC[];
     SUBGOAL_THEN `!x. IS_SOME (FLOOKUP (pan_state_globals (s:(A,FFI)pan_state) |+ (v,value:(A)pan_v)) x) <=>
                       IS_SOME (FLOOKUP (pan_state_globals s) x)` ASSUME_TAC THENL
       [GEN_TAC THEN REWRITE_TAC[FLOOKUP_UPDATE] THEN COND_CASES_TAC THEN
@@ -777,7 +777,7 @@ let state_rel_memory_update = prove
                  (size_of_shape (shape_of (value:(A)pan_v))))` THEN
     UNDISCH_TAC `(addr':A word) IN pan_state_memaddrs (s:(A,FFI)pan_state)` THEN
     SET_TAC[];
-    GEN_TAC THEN COND_CASES_TAC THEN ASM_MESON_TAC[]]);;
+    GEN_TAC THEN COND_CASES_TAC THEN ASM_SMT_TAC[]]);;
 
 (* HOL4 Store proof: an induction on the stored words, with              *)
 (* state_rel_memory_update at each word                                    *)
@@ -851,7 +851,7 @@ let FLOOKUP_globals_val_state_rel = prove
            (addresses (word_sub (pan_state_top_addr t) addr_diff)
               (size_of_shape (shape_of (pan_Val v)))) /\
          byte_aligned addr_diff`,
-  REWRITE_TAC[pan_globalsProof_state_rel_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[pan_globalsProof_state_rel_def] THEN SMT_TAC[]);;
 
 (* HOL4: proved before the ExtCall case; used here for ShMemLoad *)
 
@@ -1023,7 +1023,7 @@ let PPASS2AUX_cc_While = prove
    CAKE_REWRITE_TAC[] THEN
    ASM_CASES_TAC `res1 = SOME (pan_Error:(A)pan_result)` THENL
     [ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN
-     ASM_MESON_TAC[];
+     ASM_SMT_TAC[];
      ALL_TAC] THEN
    REMOVE_THEN "ihBody" (MP_TAC o SPEC `a:A word`) THEN ASM_REWRITE_TAC[] THEN
    DISCH_THEN(MP_TAC o SPECL [`res1:((A)pan_result)option`; `ctxt:(A)pan_globals_context`;
@@ -1040,7 +1040,7 @@ let PPASS2AUX_cc_While = prove
      RULE_ASSUM_TAC(REWRITE_RULE[good_res_def]) THEN
      ASM_REWRITE_TAC[pan_globals_compile_def];
      QCASES_ON "a'" THEN CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THENL
-      [ASM_MESON_TAC[];
+      [ASM_SMT_TAC[];
        STRIP_TAC THEN RVEQ_TAC THEN EXISTS_TAC `t1:(A,FFI)pan_state` THEN ASM_REWRITE_TAC[];
        STRIP_TAC THEN RVEQ_TAC THEN EXISTS_TAC `t1:(A,FFI)pan_state` THEN FS[good_res_def];
        DISCH_TAC THEN
@@ -1108,13 +1108,13 @@ let fresh_name_correct = prove
  (`!name names. MEM (fresh_name name names) names ==> F`,
   MATCH_MP_TAC fresh_name_ind THEN RW[] THEN
   POP_ASSUM(MP_TAC o ONCE_REWRITE_RULE[fresh_name_def]) THEN
-  COND_CASES_TAC THEN ASM_MESON_TAC[]);;
+  COND_CASES_TAC THEN ASM_SMT_TAC[]);;
 
 let fresh_name_correct' = prove
  (`!name names names'.
      MEM (fresh_name name names) names'
      ==> set_of_list names' SUBSET set_of_list names ==> F`,
-  REWRITE_TAC[SUBSET; IN_SET_OF_LIST] THEN MESON_TAC[fresh_name_correct]);;
+  REWRITE_TAC[SUBSET; IN_SET_OF_LIST] THEN SMT_TAC[fresh_name_correct]);;
 
 let res_var_FEMPTY = prove
  (`pan_res_var FEMPTY (n,NONE) = FEMPTY:(mlstring,(A)pan_v)fmap`,
@@ -1194,7 +1194,7 @@ let PPASS2AUX_call_fvi_tac =
     PPASS2AUX_varkind_cases_tac THEN
     REWRITE_TAC[free_var_ids_def; MEM_APPEND; MEM; DE_MORGAN_THM; distinctness "option";
                 injectivity "option"; PAIR_EQ; distinctness "varkind"] THEN
-    MESON_TAC[]];;
+    SMT_TAC[]];;
 
 let OPT_MMAP_eval_fresh_var = prove
  (`!s es n w.
@@ -1285,9 +1285,9 @@ let PPASS2AUX_efl_Seq = prove
    [FIRST_X_ASSUM(MP_TAC o check (is_imp o concl)) THEN
     ASM_REWRITE_TAC[good_res_def; distinctness "option"] THEN DISCH_THEN SUBST1_TAC THEN
     REMOVE_THEN "ih2" (MP_TAC o SPEC `s1:(A,FFI)pan_state`) THEN
-    ASM_REWRITE_TAC[] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[] THEN SMT_TAC[];
     REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN
-    EXISTS_TAC `l1:(mlstring,(A)pan_v)fmap` THEN ASM_MESON_TAC[]]);;
+    EXISTS_TAC `l1:(mlstring,(A)pan_v)fmap` THEN ASM_SMT_TAC[]]);;
 
 let PPASS2AUX_efl_If = prove
  (PPASS2AUX_efl_case "panLang_If",
@@ -1327,11 +1327,11 @@ let PPASS2AUX_efl_Dec = prove
     EXISTS_TAC `pan_res_var (pan_state_locals (st:(A,FFI)pan_state)) (z,SOME (v:(A)pan_v))` THEN
     REWRITE_TAC[pan_state_INFO.ri_fupdfupds; K_o_THM; pan_state_INFO.ri_accfupds; K_THM] THEN
     REWRITE_TAC[fmap_eq_flookup; FLOOKUP_UPDATE; FLOOKUP_pan_res_var_thm] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `~MEM z (free_var_ids (prog:(A)panLang_prog))` ASSUME_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
-  SUBGOAL_THEN `~(z = v':mlstring)` ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
+  SUBGOAL_THEN `~(z = v':mlstring)` ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN
   MP_TAC(ISPECL [`pan_state_locals (s:(A,FFI)pan_state)`; `z:mlstring`; `v:(A)pan_v`;
                  `v':mlstring`; `a:(A)pan_v`] FUPDATE_COMMUTES) THEN
@@ -1349,9 +1349,9 @@ let PPASS2AUX_efl_Dec = prove
   REWRITE_TAC[pan_state_INFO.ri_fupdfupds; K_o_THM; pan_state_INFO.ri_accfupds; K_THM] THEN
   STRIP_TAC THEN
   SUBGOAL_THEN `l1 = pan_state_locals (st:(A,FFI)pan_state) |+ (z,v)` SUBST1_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   REWRITE_TAC[fmap_eq_flookup; FLOOKUP_UPDATE; FLOOKUP_pan_res_var_thm] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let PPASS2AUX_efl_While = prove
  (PPASS2AUX_efl_case "While",
@@ -1385,7 +1385,7 @@ let PPASS2AUX_efl_While = prove
     [FIRST_X_ASSUM(MP_TAC o check (is_imp o concl)) THEN
      REWRITE_TAC[good_res_def; distinctness "option"] THEN DISCH_THEN SUBST1_TAC THEN
      REMOVE_THEN "ihNone" (MP_TAC o SPECL [`w:A word`; `s1:(A,FFI)pan_state`]) THEN
-     ASM_REWRITE_TAC[] THEN MESON_TAC[];
+     ASM_REWRITE_TAC[] THEN SMT_TAC[];
      ALL_TAC] THEN
    NAMED_CASES_ON "r1" ["";"";"";"";"rv";"eid ev";"ffi_out"] THEN CAKE_REWRITE_TAC[] THENL
     [PPASS2AUX_efl_fin_tac; PPASS2AUX_efl_fin_tac; PPASS2AUX_efl_fin_tac;
@@ -1393,7 +1393,7 @@ let PPASS2AUX_efl_While = prove
      REWRITE_TAC[good_res_def; distinctness "option"; injectivity "option";
                  distinctness "pan_result"] THEN DISCH_THEN SUBST1_TAC THEN
      REMOVE_THEN "ihCont" (MP_TAC o SPECL [`w:A word`; `s1:(A,FFI)pan_state`]) THEN
-     ASM_REWRITE_TAC[] THEN MESON_TAC[];
+     ASM_REWRITE_TAC[] THEN SMT_TAC[];
      PPASS2AUX_efl_fin_tac; PPASS2AUX_efl_fin_tac; PPASS2AUX_efl_fin_tac]);;
 
 let PPASS2AUX_efl_Call = prove
@@ -1420,7 +1420,7 @@ let PPASS2AUX_efl_Call = prove
        PPASS2AUX_varkind_cases_tac THEN
        REWRITE_TAC[free_var_ids_def; MEM_APPEND; MEM; DE_MORGAN_THM; distinctness "option";
                    injectivity "option"; PAIR_EQ; distinctness "varkind"] THEN
-       MESON_TAC[]];
+       SMT_TAC[]];
      ALL_TAC] THEN
    REWRITE_TAC[PPASS2AUX_evaluate_Call] THEN
    QPAT_X_ASSUM "pan_evaluate _ = _" (MP_TAC o REWRITE_RULE[PPASS2AUX_evaluate_Call]) THEN
@@ -1486,7 +1486,7 @@ let PPASS2AUX_efl_Call = prove
                K_THM] THEN
    MP_TAC(ISPECL [`pan_state_locals (s:(A,FFI)pan_state)`; `z:mlstring`; `v:(A)pan_v`;
                   `h1:mlstring`; `exn:(A)pan_v`] FUPDATE_COMMUTES) THEN
-   ASM_REWRITE_TAC[] THEN DISCH_THEN SUBST1_TAC THEN MESON_TAC[]);
+   ASM_REWRITE_TAC[] THEN DISCH_THEN SUBST1_TAC THEN SMT_TAC[]);
      PPASS2AUX_efl_fin_tac]);;
 
 let PPASS2AUX_efl_DecCall = prove
@@ -1540,9 +1540,9 @@ let PPASS2AUX_efl_DecCall = prove
    REWRITE_TAC[pan_state_INFO.ri_fupdfupds; K_o_THM; pan_state_INFO.ri_accfupds; K_THM] THEN
    STRIP_TAC THEN
    SUBGOAL_THEN `l1 = pan_state_locals (st2:(A,FFI)pan_state) |+ (z,v)` SUBST1_TAC THENL
-    [ASM_MESON_TAC[]; ALL_TAC] THEN
+    [ASM_SMT_TAC[]; ALL_TAC] THEN
    REWRITE_TAC[fmap_eq_flookup; FLOOKUP_UPDATE; FLOOKUP_pan_res_var_thm] THEN
-   ASM_MESON_TAC[]);;
+   ASM_SMT_TAC[]);;
 
 let evaluate_fresh_local = prove
  (`!z v p s res s'.
@@ -1560,7 +1560,7 @@ let evaluate_fresh_local = prove
               "panLang_If",PPASS2AUX_efl_If; "While",PPASS2AUX_efl_While;
               "panLang_Call",PPASS2AUX_efl_Call; "DecCall",PPASS2AUX_efl_DecCall]
              PPASS2AUX_efl_simple_tac)) THEN
-  CONV_TAC(ONCE_DEPTH_CONV GEN_BETA_CONV) THEN MESON_TAC[]);;
+  CONV_TAC(ONCE_DEPTH_CONV GEN_BETA_CONV) THEN SMT_TAC[]);;
 
 let evaluate_two_fresh_locals = prove
  (`!z1 v1 z2 v2 p s res s'.
@@ -1585,7 +1585,7 @@ let evaluate_two_fresh_locals = prove
   ASM_REWRITE_TAC[pan_state_INFO.ri_fupdfupds; K_o_THM; pan_state_INFO.ri_accfupds; K_THM] THEN
   DISCH_THEN(X_CHOOSE_THEN `l2:(mlstring,(A)pan_v)fmap` STRIP_ASSUME_TAC) THEN
   EXISTS_TAC `l2:(mlstring,(A)pan_v)fmap` THEN ASM_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let PPASS2AUX_evaluate_unchanged_local_ind =
   let goal = `\(p:(A)panLang_prog,s:(A,FFI)pan_state).
@@ -1633,7 +1633,7 @@ let PPASS2AUX_eul_Seq = prove
     REMOVE_THEN "ih2" (MP_TAC o SPEC `s1:(A,FFI)pan_state`) THEN ASM_REWRITE_TAC[] THEN
     DISCH_THEN(MP_TAC o SPECL [`res:((A)pan_result)option`; `s':(A,FFI)pan_state`]) THEN
     ASM_REWRITE_TAC[];
-    REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN ASM_MESON_TAC[]]);;
+    REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN ASM_SMT_TAC[]]);;
 
 let PPASS2AUX_eul_If = prove
  (PPASS2AUX_eul_case "panLang_If",
@@ -1668,7 +1668,7 @@ let PPASS2AUX_eul_Dec = prove
   COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
   REMOVE_THEN "ih" (MP_TAC o SPEC `a:(A)pan_v`) THEN ASM_REWRITE_TAC[] THEN
   DISCH_THEN(MP_TAC o SPECL [`res1:((A)pan_result)option`; `st:(A,FFI)pan_state`]) THEN
-  ANTS_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  ANTS_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   DISCH_THEN SUBST1_TAC THEN
   ASM_REWRITE_TAC[pan_state_INFO.ri_accfupds; K_THM; FLOOKUP_UPDATE] THEN ASM_MESON_TAC[]);;
 
@@ -1760,7 +1760,7 @@ let PPASS2AUX_eul_Call = prove
       [SUBGOAL_THEN `~(z = rt1:mlstring) /\ ~(rt1 = z)` STRIP_ASSUME_TAC THENL
         [FIRST_X_ASSUM(MP_TAC o SPECL [`rt1:mlstring`;
                                        `ch1:(mlstring#mlstring#(A)panLang_prog)option`]) THEN
-         MESON_TAC[];
+         SMT_TAC[];
          ALL_TAC];
        ALL_TAC] THEN
      COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN PPASS2AUX_eul_fin_tac);
@@ -1842,13 +1842,13 @@ let evaluate_unchanged_local = prove
               "panLang_If",PPASS2AUX_eul_If; "While",PPASS2AUX_eul_While;
               "panLang_Call",PPASS2AUX_eul_Call; "DecCall",PPASS2AUX_eul_DecCall]
              PPASS2AUX_eul_simple_tac)) THEN
-  CONV_TAC(ONCE_DEPTH_CONV GEN_BETA_CONV) THEN MESON_TAC[]);;
+  CONV_TAC(ONCE_DEPTH_CONV GEN_BETA_CONV) THEN SMT_TAC[]);;
 
 
 
 (* the results of the body that are not a return *)
 
-let PPASS2AUX_err_tac = STRIP_TAC THEN ASM_MESON_TAC[];;
+let PPASS2AUX_err_tac = STRIP_TAC THEN ASM_SMT_TAC[];;
 
 let PPASS2AUX_fin_tac = STRIP_TAC THEN RVEQ_TAC THEN
   EXISTS_TAC `pan_empty_locals (t1:(A,FFI)pan_state)` THEN REWRITE_TAC[good_res_def] THEN
@@ -1967,12 +1967,12 @@ let PPASS2AUX_cc_Call = prove
      STRIP_ASSUME_TAC THENL [FS[pan_globalsProof_state_rel_def]; ALL_TAC] THEN
    QPAT_X_ASSUM "pan_evaluate _ = _" (MP_TAC o REWRITE_RULE[PPASS2AUX_evaluate_Call]) THEN
    QCASES_ON "OPT_MMAP (pan_eval s) argexps" THEN CAKE_REWRITE_TAC[] THENL
-    [REWRITE_TAC[PAIR_EQ] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+    [REWRITE_TAC[PAIR_EQ] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
    RENAME1 "OPT_MMAP (pan_eval s) argexps = SOME args" THEN
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP OPT_MMAP_eval_correct o
      CONJ (ASSUME `pan_globalsProof_state_rel T ctxt (s:(A,FFI)pan_state) t`)) THEN
    QCASES_ON "pan_lookup_code (pan_state_code s) fname args" THEN CAKE_REWRITE_TAC[] THENL
-    [REWRITE_TAC[PAIR_EQ] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+    [REWRITE_TAC[PAIR_EQ] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
    RENAME1 "pan_lookup_code (pan_state_code s) fname args = SOME lk" THEN
    NAMED_CASES_ON "lk" ["prog newlocals rsh"] THEN CAKE_REWRITE_TAC[] THEN
    FIRST_ASSUM(ASSUME_TAC o MATCH_MP state_rel_lookup_code o
@@ -1991,7 +1991,7 @@ let PPASS2AUX_cc_Call = prove
    NAMED_CASES_ON "pan_evaluate (prog,pan_state_locals_fupd (combin_K newlocals) (pan_dec_clock s))"
      ["res1 st"] THEN CAKE_REWRITE_TAC[] THEN
    ASM_CASES_TAC `res1 = SOME (pan_Error:(A)pan_result)` THENL
-    [ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN ASM_MESON_TAC[];
+    [ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN ASM_SMT_TAC[];
      ALL_TAC] THEN
    REMOVE_THEN "ihBody" (MP_TAC o SPECL [`args:((A)pan_v)list`; `rsh:shape`;
      `prog:(A)panLang_prog`; `newlocals:(mlstring,(A)pan_v)fmap`]) THEN
@@ -2071,7 +2071,7 @@ let PPASS2AUX_cc_Call = prove
                      shape_of (retv:(A)pan_v) = shape_of w` STRIP_ASSUME_TAC THENL
     [UNDISCH_TAC `pan_is_valid_value (s:(A,FFI)pan_state) panLang_Global rt1 (retv:(A)pan_v)` THEN
      REWRITE_TAC[is_valid_value_simps] THEN
-     QCASES_ON "FLOOKUP (pan_state_globals s) rt1" THEN CAKE_REWRITE_TAC[] THEN MESON_TAC[];
+     QCASES_ON "FLOOKUP (pan_state_globals s) rt1" THEN CAKE_REWRITE_TAC[] THEN SMT_TAC[];
      ALL_TAC] THEN
    FIRST_ASSUM(MP_TAC o MATCH_MP PPASS2AUX_state_rel_global o
      CONJ (ASSUME `pan_globalsProof_state_rel T ctxt (s:(A,FFI)pan_state) t`)) THEN
@@ -2116,7 +2116,7 @@ DISCH_THEN(X_CHOOSE_THEN `w':(A)pan_v` STRIP_ASSUME_TAC) THEN
    REWRITE_TAC[good_res_def; PAIR_EQ] THEN CONJ_TAC THENL
     [REWRITE_TAC[pan_set_var_def; pan_state_component_equality; pan_state_INFO.ri_accfupds;
                  K_THM] THEN
-     REWRITE_TAC[fmap_eq_flookup; FLOOKUP_pan_res_var_thm; FLOOKUP_UPDATE] THEN MESON_TAC[];
+     REWRITE_TAC[fmap_eq_flookup; FLOOKUP_pan_res_var_thm; FLOOKUP_UPDATE] THEN SMT_TAC[];
      ALL_TAC] THEN
    REWRITE_TAC[kvar_simps; pan_set_global_def] THEN
    MATCH_MP_TAC PPASS2AUX_state_rel_store_global THEN
@@ -2142,7 +2142,7 @@ DISCH_THEN(X_CHOOSE_THEN `w':(A)pan_v` STRIP_ASSUME_TAC) THEN
      MP_TAC(ISPECL [`implode "vn'"`; `CONS (vn':mlstring) names`] fresh_name_correct) THEN
      ASM_REWRITE_TAC[] THEN
      FIRST_X_ASSUM(SUBST1_TAC o SYM o check (fun th -> rhs(concl th) = `names:mlstring list`)) THEN
-     REWRITE_TAC[MEM; MEM_APPEND] THEN MESON_TAC[];
+     REWRITE_TAC[MEM; MEM_APPEND] THEN SMT_TAC[];
      ALL_TAC] THEN
    SUBGOAL_THEN `is_wf_shape ([]:(mlstring#struct_info)list) sh` ASSUME_TAC THENL
     [MP_TAC(MATCH_MP state_rel_globals_wf
@@ -2156,7 +2156,7 @@ DISCH_THEN(X_CHOOSE_THEN `w':(A)pan_v` STRIP_ASSUME_TAC) THEN
      REWRITE_TAC[eval_shape_val_NONE] THEN MESON_TAC[];
      ALL_TAC] THEN
    SUBGOAL_THEN `sh = shape_of (shv:(A)pan_v)` ASSUME_TAC THENL
-    [ASM_MESON_TAC[GEN_ALL eval_shape_val_thm]; ALL_TAC] THEN
+    [ASM_SMT_TAC[GEN_ALL eval_shape_val_thm]; ALL_TAC] THEN
    REWRITE_TAC[PPASS2AUX_evaluate_Dec] THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
    REWRITE_TAC[pan_eval_def; shape_of_def; pan_state_INFO.ri_accfupds; K_THM] THEN
    CAKE_REWRITE_TAC[] THEN CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
@@ -2191,7 +2191,7 @@ DISCH_THEN(X_CHOOSE_THEN `w':(A)pan_v` STRIP_ASSUME_TAC) THEN
    ASM_REWRITE_TAC[option_INJ; PAIR_EQ] THEN
    DISCH_THEN(X_CHOOSE_THEN `addr0:A word` STRIP_ASSUME_TAC) THEN
    SUBGOAL_THEN `shape_of (retv:(A)pan_v) = shape_of (shv:(A)pan_v)` ASSUME_TAC THENL
-    [ASM_MESON_TAC[]; ALL_TAC] THEN
+    [ASM_SMT_TAC[]; ALL_TAC] THEN
    ASM_REWRITE_TAC[] THEN
      SUBGOAL_THEN `pan_state_globals (pan_state_locals_fupd (combin_K newlocals)
                    (pan_dec_clock (s:(A,FFI)pan_state))) = pan_state_globals s` ASSUME_TAC THENL
@@ -2288,7 +2288,7 @@ DISCH_THEN(X_CHOOSE_THEN `w':(A)pan_v` STRIP_ASSUME_TAC) THEN
     [REWRITE_TAC[pan_set_var_def; pan_state_INFO.ri_fupdfupds; K_o_THM;
                  pan_state_INFO.ri_accfupds; K_THM] THEN
      AP_THM_TAC THEN AP_TERM_TAC THEN AP_TERM_TAC THEN
-     REWRITE_TAC[fmap_eq_flookup; FLOOKUP_UPDATE] THEN ASM_MESON_TAC[];
+     REWRITE_TAC[fmap_eq_flookup; FLOOKUP_UPDATE] THEN ASM_SMT_TAC[];
      ALL_TAC] THEN
    REWRITE_TAC[PPASS2AUX_evaluate_Seq] THEN CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
    ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
@@ -2356,7 +2356,7 @@ DISCH_THEN(X_CHOOSE_THEN `w':(A)pan_v` STRIP_ASSUME_TAC) THEN
       [REWRITE_TAC[fmap_eq_flookup; FLOOKUP_pan_res_var_thm; FLOOKUP_UPDATE] THEN
        X_GEN_TAC `x:mlstring` THEN
        ASM_CASES_TAC `x:mlstring = vn'` THEN ASM_REWRITE_TAC[] THEN
-       ASM_CASES_TAC `x:mlstring = flag` THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[];
+       ASM_CASES_TAC `x:mlstring = flag` THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[];
        ALL_TAC] THEN
      REWRITE_TAC[record_fupdselfid "pan_state"] THEN
      UNDISCH_TAC `pan_globalsProof_state_rel (good_res (res:((A)pan_result)option)) ctxt s'
@@ -2380,10 +2380,10 @@ let PPASS2AUX_cc_DecCall = prove
      REWRITE_TAC[pan_globals_compile_def; PPASS2AUX_evaluate_DecCall] THEN
      QPAT_X_ASSUM "pan_evaluate _ = _" (MP_TAC o REWRITE_RULE[PPASS2AUX_evaluate_DecCall]) THEN
      QCASES_ON "OPT_MMAP (pan_eval s) argexps" THEN CAKE_REWRITE_TAC[] THENL
-      [REWRITE_TAC[PAIR_EQ] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+      [REWRITE_TAC[PAIR_EQ] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
      IMP_RES_TAC OPT_MMAP_eval_correct THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
      QCASES_ON "pan_lookup_code (pan_state_code s) fname a" THEN CAKE_REWRITE_TAC[] THENL
-      [REWRITE_TAC[PAIR_EQ] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+      [REWRITE_TAC[PAIR_EQ] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
      NAMED_CASES_ON "a'" ["prog newlocals rsh"] THEN
      IMP_RES_TAC state_rel_lookup_code THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
   COND_CASES_TAC THEN ASM_REWRITE_TAC[] THENL
@@ -2397,7 +2397,7 @@ let PPASS2AUX_cc_DecCall = prove
      CAKE_REWRITE_TAC[] THEN
      ASM_CASES_TAC `res1 = SOME (pan_Error:(A)pan_result)` THENL
       [ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN
-       ASM_MESON_TAC[];
+       ASM_SMT_TAC[];
        ALL_TAC] THEN
      REMOVE_THEN "ihBody" (MP_TAC o SPECL [`a:((A)pan_v)list`; `rsh:shape`;
        `prog:(A)panLang_prog`; `newlocals:(mlstring,(A)pan_v)fmap`]) THEN
@@ -2409,7 +2409,7 @@ let PPASS2AUX_cc_DecCall = prove
      DISCH_THEN(X_CHOOSE_THEN `t1:(A,FFI)pan_state` STRIP_ASSUME_TAC) THEN
      ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
   QCASES_ON "res1" THEN CAKE_REWRITE_TAC[] THENL
-      [REWRITE_TAC[PAIR_EQ] THEN ASM_MESON_TAC[];
+      [REWRITE_TAC[PAIR_EQ] THEN ASM_SMT_TAC[];
        ALL_TAC] THEN
      RULE_ASSUM_TAC(REWRITE_RULE[option_INJ]) THEN
      QCASES_ON "a'" THEN CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN
@@ -2463,7 +2463,7 @@ let state_rel_mem_store_byte = prove
   STRIP_TAC THEN FS(all_case_eqs()) THEN RVEQ_TAC THEN
   SUBGOAL_THEN `byte_align (addr':A word) IN pan_state_memaddrs (t:(A,FFI)pan_state) /\
                 pan_state_memory t (byte_align addr') = Word a`
-    STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[SUBSET]; ALL_TAC] THEN
+    STRIP_ASSUME_TAC THENL [ASM_SMT_TAC[SUBSET]; ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[option_INJ; UNWIND_THM1; pan_state_INFO.ri_accfupds; K_THM] THEN
   ASM_REWRITE_TAC[APPLY_UPDATE_THM] THEN CONJ_TAC THENL
@@ -2478,7 +2478,7 @@ let state_rel_mem_store_byte = prove
                  (size_of_shape (shape_of (value:(A)pan_v))))` THEN
     UNDISCH_TAC `byte_align (addr':A word) IN pan_state_memaddrs (s:(A,FFI)pan_state)` THEN
     SET_TAC[];
-    GEN_TAC THEN COND_CASES_TAC THEN ASM_MESON_TAC[]]);;
+    GEN_TAC THEN COND_CASES_TAC THEN ASM_SMT_TAC[]]);;
 
 let state_rel_write_bytearray = prove
  (`!(a:B) ls ctxt (s:(A,FFI)pan_state) t sz nbw bs.
@@ -2505,7 +2505,7 @@ let state_rel_write_bytearray = prove
       STRIP_ASSUME_TAC THENL
      [REWRITE_TAC[pan_mem_store_byte_def] THEN
       QCASES_ON "pan_write_bytearray (word_add sz (word 1)) a1 (pan_state_memory s) (pan_state_memaddrs s) (pan_state_be s) (byte_align sz)" THEN
-      CAKE_REWRITE_TAC[] THEN ASM_REWRITE_TAC[option_INJ] THEN MESON_TAC[];
+      CAKE_REWRITE_TAC[] THEN ASM_REWRITE_TAC[option_INJ] THEN SMT_TAC[];
       ALL_TAC] THEN
     FIRST_X_ASSUM(MP_TAC o SPECL [`ls:bool`; `ctxt:(A)pan_globals_context`;
       `s:(A,FFI)pan_state`; `t:(A,FFI)pan_state`; `word_add sz (word 1):A word`;
@@ -2555,7 +2555,7 @@ let pan_globalsProof_compile_correct = prove
               "panLang_Call",PPASS2AUX_cc_Call; "DecCall",PPASS2AUX_cc_DecCall;
               "panLang_ExtCall",PPASS2AUX_cc_ExtCall]
              NO_TAC)) THEN
-  CONV_TAC(ONCE_DEPTH_CONV GEN_BETA_CONV) THEN MESON_TAC[]);;
+  CONV_TAC(ONCE_DEPTH_CONV GEN_BETA_CONV) THEN SMT_TAC[]);;
 
 let fperm_code_def = cake_def
   `fperm_code f g (code:(mlstring,(mlstring#shape)list#(A)panLang_prog#shape)fmap) =
@@ -2571,7 +2571,7 @@ let fperm_name_cong = prove
  (`fperm_name f g x = fperm_name f g y <=> x = y:A`,
   REWRITE_TAC[fperm_name_def] THEN
   MAP_EVERY ASM_CASES_TAC [`f:A = x`; `g:A = x`; `f:A = y`; `g:A = y`] THEN
-  ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 let _ = cake_add_simps [fperm_name_cong];;
 
 let FLOOKUP_fperm_code = prove
@@ -2613,7 +2613,7 @@ let PPASS2AUX_fperm_code_FUPDATE = prove
    fperm_code f g code |+ (fperm_name f g n,(p,fperm f g b,r))`,
   REWRITE_TAC[fmap_eq_flookup; FLOOKUP_fperm_code'; FLOOKUP_UPDATE] THEN
   X_GEN_TAC `x:mlstring` THEN
-  REWRITE_TAC[MESON[fperm_name_cancel; fperm_name_cong]
+  REWRITE_TAC[SMT[fperm_name_cancel; fperm_name_cong]
     `(n:mlstring = fperm_name f g x) <=> (fperm_name f g n = x)`] THEN
   COND_CASES_TAC THEN REWRITE_TAC[OPTION_MAP_DEF; PAIR_MAP_THM; I_THM]);;
 
@@ -2850,7 +2850,7 @@ let PPASS2AUX_ef_DecCall = prove
   RENAME1 "pan_evaluate (prog,_) = (SOME (pan_Return retv),st)" THEN
    COND_CASES_TAC THEN ASM_REWRITE_TAC[] THENL
     [POP_ASSUM STRIP_ASSUME_TAC THEN
-     SUBGOAL_THEN `rsh:shape = shape` SUBST_ALL_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+     SUBGOAL_THEN `rsh:shape = shape` SUBST_ALL_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
      NAMED_CASES_ON "pan_evaluate (prog1, pan_set_var rt retv (pan_state_locals_fupd (combin_K (pan_state_locals s)) st))"
        ["res2 st2"] THEN CAKE_REWRITE_TAC[] THEN
      REMOVE_THEN "ihCont" (MP_TAC o SPECL [`a:((A)pan_v)list`; `prog:(A)panLang_prog`;
@@ -2878,7 +2878,7 @@ let evaluate_fperm = prove
              ["panLang_If",PPASS2AUX_ef_If; "While",PPASS2AUX_ef_While;
               "panLang_Call",PPASS2AUX_ef_Call; "DecCall",PPASS2AUX_ef_DecCall]
              PPASS2AUX_ef_tac)) THEN
-  CONV_TAC(ONCE_DEPTH_CONV GEN_BETA_CONV) THEN MESON_TAC[]);;
+  CONV_TAC(ONCE_DEPTH_CONV GEN_BETA_CONV) THEN SMT_TAC[]);;
 
 let evaluate_fperm' = prove
  (`pan_evaluate (fperm f g p,
@@ -3062,7 +3062,7 @@ let resort_decls_evaluate = prove
     ANTS_TAC THENL
      [REWRITE_TAC[ALL_APPEND; ALL_FILTER] THEN
       CONJ_TAC THEN MATCH_MP_TAC ALL_IMP THEN EXISTS_TAC `\x:(A)decl. T` THEN
-      REWRITE_TAC[ALL_T] THEN MESON_TAC[];
+      REWRITE_TAC[ALL_T] THEN SMT_TAC[];
       ALL_TAC] THEN
     DISCH_THEN(MP_TAC o SPECL [`s:(A,FFI)pan_state`; `FILTER is_function (t:((A)decl)list)`]) THEN
     REWRITE_TAC[GSYM APPEND_ASSOC] THEN DISCH_THEN(SUBST1_TAC o SYM) THEN
@@ -3079,7 +3079,7 @@ let resort_decls_evaluate_IMP = prove
  (`evaluate_decls (s:(A,FFI)pan_state) decs = SOME s' /\
    ALL (\d. is_function d \/ is_decl d \/ is_exn_decl d) decs
    ==> evaluate_decls s (resort_decls decs) = SOME s'`,
-  MESON_TAC[resort_decls_evaluate]);;
+  SMT_TAC[resort_decls_evaluate]);;
 
 let compile_decs_functions_thm = prove
  (CASE_TERM
@@ -3193,11 +3193,11 @@ let compile_decs_preserve_functions = prove
      ==> MAP FST (functions funs) = MAP FST (functions code)`,
   REC_IND_TAC (cake_ind "functions") THEN
   RW(pan_globals_compile_decs_def::functions_def::MAP::all_case_eqs()) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let new_main_name_correct = prove
  (`MEM (new_main_name (code:((A)decl)list)) (MAP FST (functions code)) ==> F`,
-  REWRITE_TAC[new_main_name_def] THEN MESON_TAC[fresh_name_correct]);;
+  REWRITE_TAC[new_main_name_def] THEN SMT_TAC[fresh_name_correct]);;
 
 let mem_stores_addrs_IS_SOME = prove
  (`!addr' ws memaddrs (mem:A word->(A)word_lab).
@@ -3211,7 +3211,7 @@ let mem_stores_addrs_IS_SOME = prove
 
 let byte_aligned_bytes_in_word_mul = prove
  (`good_dimindex(:A) ==> byte_aligned (word_mul (bytes_in_word:A word) x)`,
-  MESON_TAC[byte_aligned_bytes_in_word_MULT]);;
+  SMT_TAC[byte_aligned_bytes_in_word_MULT]);;
 
 let eval_state_rel_is_wf_shape = prove
  (CASE_TERM
@@ -3222,7 +3222,7 @@ let eval_state_rel_is_wf_shape = prove
    ==> is_wf_shape ([]:(mlstring#struct_info)list) (shape_of v)`,
   STRIP_TAC THEN
   SUBGOAL_THEN `pan_state_structs (s:(A,FFI)pan_state) = []` ASSUME_TAC THENL
-   [ASM_MESON_TAC[pan_globalsProof_state_rel_structs]; ALL_TAC] THEN
+   [ASM_SMT_TAC[pan_globalsProof_state_rel_structs]; ALL_TAC] THEN
   MATCH_MP_TAC is_wf_shape_of_v THEN
   SUBGOAL_THEN `is_wf_shape_v (pan_state_structs (s:(A,FFI)pan_state)) (v:(A)pan_v)`
     MP_TAC THENL
@@ -3231,7 +3231,7 @@ let eval_state_rel_is_wf_shape = prove
     ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN CAKE_REWRITE_TAC[] THEN
     FIRST_X_ASSUM(MP_TAC o MATCH_MP PPASS2AUX_state_rel_global o
       CONJ (ASSUME `pan_globalsProof_state_rel b ctxt (s:(A,FFI)pan_state) t`)) THEN
-    MESON_TAC[is_wf_shape_v_nil];
+    SMT_TAC[is_wf_shape_v_nil];
     ASM_REWRITE_TAC[]]);;
 
 let PPASS2AUX_split_top_tac : tactic = fun (asl,w as g) ->
@@ -3276,7 +3276,7 @@ let PPASS2AUX_disjoint_globals_update = prove
                        `sh2:shape`; `a2:A word`] THEN
   ASM_CASES_TAC `v:mlstring = v1` THEN ASM_CASES_TAC `v:mlstring = v2` THEN
   ASM_REWRITE_TAC[IS_SOME_DEF; injectivity "option"; PAIR_EQ] THEN
-  REPEAT STRIP_TAC THEN RVEQ_TAC THEN ASM_MESON_TAC[DISJOINT_SYM]);;
+  REPEAT STRIP_TAC THEN RVEQ_TAC THEN ASM_SMT_TAC[DISJOINT_SYM]);;
 
 let PPASS2AUX_state_rel_new_global = prove
  (`pan_globalsProof_state_rel F ctxt (s:(A,FFI)pan_state) t /\
@@ -3336,7 +3336,7 @@ let PPASS2AUX_state_rel_new_global = prove
      ASM_REWRITE_TAC[] THEN CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN ASM_REWRITE_TAC[];
      X_GEN_TAC `addr:A word` THEN DISCH_TAC THEN
      MATCH_MP_TAC EQ_TRANS THEN EXISTS_TAC `pan_state_memory (t:(A,FFI)pan_state) addr` THEN
-     CONJ_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+     CONJ_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
      CONV_TAC SYM_CONV THEN MATCH_MP_TAC mem_stores_lookup THEN
      MAP_EVERY EXISTS_TAC [`word_sub (pan_state_top_addr (t:(A,FFI)pan_state)) a`;
                            `flatten (value:(A)pan_v)`; `pan_state_memaddrs (t:(A,FFI)pan_state)`] THEN
@@ -3473,7 +3473,7 @@ let evaluate_decls_init_globals_lemma = prove
      ASSUME_TAC THENL
     [MATCH_MP_TAC byte_aligned_add THEN ASM_REWRITE_TAC[] THEN
      MATCH_MP_TAC byte_aligned_bytes_in_word_mul THEN
-     ASM_MESON_TAC[pan_globalsProof_state_rel_def];
+     ASM_SMT_TAC[pan_globalsProof_state_rel_def];
      ALL_TAC] THEN
    REMOVE_THEN "ih" (MP_TAC o SPEC `value:(A)pan_v`) THEN REWRITE_TAC[] THEN
    DISCH_THEN(MP_TAC o SPECL
@@ -3585,7 +3585,7 @@ let MEM_functions = prove
               t = (fun_decl_name fi,fun_decl_params fi,fun_decl_body fi,
                    fun_decl_return fi)`,
   REC_IND_TAC (cake_ind "functions") THEN RW[functions_def; MEM] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let evaluate_decls_only_functions_SOME = prove
  (`!s pan_code.
@@ -3619,7 +3619,7 @@ let evaluate_decls_only_functions_and_exns_SOME = prove
                    (exceptions (ds:((A)decl)list))` THEN
   UNDISCH_TAC `~MEM (eid:mlstring) (MAP FST (exceptions (ds:((A)decl)list)))` THEN
   REWRITE_TAC[GSYM ALL_MEM; FORALL_PAIR_THM; MEM_MAP; EXISTS_PAIR_THM; FLOOKUP_UPDATE] THEN
-  CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN REWRITE_TAC[] THEN MESON_TAC[]);;
+  CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN REWRITE_TAC[] THEN SMT_TAC[]);;
 
 let EVERY_fperm_decs = prove
  (`!f g decs:((A)decl)list.
@@ -3653,7 +3653,7 @@ let compile_top_shape_wf = prove
                 ==> ALL (is_wf_shape (pan_state_structs (s:(A,FFI)pan_state)) o SND)
                         (fun_decl_params fi) /\
                     is_wf_shape (pan_state_structs s) (fun_decl_return fi)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[GEN_ALL evaluate_decls_functions_wf]; ALL_TAC] THEN
+   [ASM_SMT_TAC[GEN_ALL evaluate_decls_functions_wf]; ALL_TAC] THEN
   SUBGOAL_THEN `ALOOKUP (functions (code:((A)decl)list)) (start:mlstring) = NONE \/
                 ?args body rshape.
                   ALOOKUP (functions code) start = SOME (args,body,rshape)`
@@ -3682,7 +3682,7 @@ let compile_top_shape_wf = prove
     DISCH_THEN(SUBST1_TAC o SYM) THEN RW[] THEN ASM_REWRITE_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `!d. MEM d (resort_decls code) ==> MEM (d:(A)decl) code` ASSUME_TAC THENL
-   [REWRITE_TAC[resort_decls_def; MEM_APPEND; MEM_FILTER] THEN MESON_TAC[]; ALL_TAC] THEN
+   [REWRITE_TAC[resort_decls_def; MEM_APPEND; MEM_FILTER] THEN SMT_TAC[]; ALL_TAC] THEN
   FIRST_ASSUM(MATCH_MP_TAC o MATCH_MP (REWRITE_RULE[IMP_CONJ] (GEN_ALL compile_decs_EVERY))) THEN
   IRULE EVERY_fperm_decs THEN
   ONCE_REWRITE_TAC[GSYM ALL_MEM] THEN BETA_TAC THEN REPEAT STRIP_TAC THEN
@@ -3698,7 +3698,7 @@ let compile_top_shape_wf_nil = prove
                     is_wf_shape ([]:(mlstring#struct_info)list) (fun_decl_return fi))
            (pan_globals_compile_top code start)`,
   STRIP_TAC THEN FIRST_ASSUM(SUBST1_TAC o SYM) THEN
-  MATCH_MP_TAC compile_top_shape_wf THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC compile_top_shape_wf THEN ASM_SMT_TAC[]);;
 
 let exceptions_append = prove
  (`!ds ds':((A)decl)list.
@@ -3867,7 +3867,7 @@ let evaluate_decls_compile_top = prove
      REPEAT CONJ_TAC THENL
       [REWRITE_TAC[ALL_APPEND; ALL_FILTER; o_THM] THEN REPEAT CONJ_TAC THEN
        MATCH_MP_TAC ALL_IMP THEN EXISTS_TAC `\x:(A)decl. T` THEN REWRITE_TAC[ALL_T] THEN
-       MESON_TAC[not_is_function];
+       SMT_TAC[not_is_function];
        REWRITE_TAC[fperm_decs_FILTER_is_function; ALL_FILTER] THEN
        MATCH_MP_TAC ALL_IMP THEN EXISTS_TAC `\x:(A)decl. T` THEN REWRITE_TAC[ALL_T];
        FIRST_X_ASSUM(fun th -> if can (find_term (fun t -> try fst(dest_const t) = "pan_globals_compile_decs"
@@ -3914,9 +3914,9 @@ let compile_top_only_functions_or_exns = prove
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
   REWRITE_TAC[ALL_APPEND; ALL; is_function_def] THEN CONJ_TAC THENL
    [FIRST_ASSUM(SUBST1_TAC o MATCH_MP compile_decs_exns_are_exns) THEN
-    REWRITE_TAC[ALL_FILTER] THEN REWRITE_TAC[GSYM ALL_MEM] THEN MESON_TAC[];
+    REWRITE_TAC[ALL_FILTER] THEN REWRITE_TAC[GSYM ALL_MEM] THEN SMT_TAC[];
     FIRST_ASSUM(MP_TAC o MATCH_MP compile_decs_EVERY_is_function) THEN
-    REWRITE_TAC[GSYM ALL_MEM] THEN MESON_TAC[]]);;
+    REWRITE_TAC[GSYM ALL_MEM] THEN SMT_TAC[]]);;
 
 let evaluate_two = prove
  (`pan_evaluate (p,pan_state_clock_fupd (combin_K k) (t:(A,FFI)pan_state)) = (res,st) /\
@@ -3945,7 +3945,7 @@ let LUB_IMAGE_SUC = prove
   SUBGOAL_THEN `!m n. m <= n ==> LPREFIX ((f:num->(A)llist) m) (f n)` ASSUME_TAC THENL
    [GEN_TAC THEN INDUCT_TAC THEN REWRITE_TAC[LE] THENL
      [DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[LPREFIX_REFL];
-      STRIP_TAC THENL [ASM_REWRITE_TAC[LPREFIX_REFL]; ASM_MESON_TAC[LPREFIX_TRANS]]];
+      STRIP_TAC THENL [ASM_REWRITE_TAC[LPREFIX_REFL]; ASM_SMT_TAC[LPREFIX_TRANS]]];
     ALL_TAC] THEN
   MATCH_MP_TAC IMP_build_lprefix_lub_EQ THEN
   REWRITE_TAC[lprefix_chain_def; lprefix_rel_def; FORALL_IN_IMAGE_2; FORALL_IN_IMAGE;
@@ -3961,7 +3961,7 @@ let PPASS2AUX_lookup_code_FLOOKUP = prove
   CAKE_REWRITE_TAC[distinctness "option"] THEN
   RENAME1 "FLOOKUP code f = SOME vpr" THEN PAIR_CASES_ON `vpr:(mlstring#shape)list#(A)panLang_prog#shape` THEN
   CAKE_REWRITE_TAC[] THEN COND_CASES_TAC THEN
-  REWRITE_TAC[distinctness "option"; injectivity "option"; PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[distinctness "option"; injectivity "option"; PAIR_EQ] THEN SMT_TAC[]);;
 
 let PPASS2AUX_call_none_res = prove
  (`pan_evaluate (panLang_Call NONE f [], S:(A,FFI)pan_state) = (r,t)
@@ -3976,7 +3976,7 @@ let PPASS2AUX_call_none_res = prove
               injectivity "pan_result"] THEN
   REPEAT STRIP_TAC THEN RVEQ_TAC THEN
   FIRST_X_ASSUM(MP_TAC o MATCH_MP PPASS2AUX_lookup_code_FLOOKUP) THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[]) THEN ASM_REWRITE_TAC[] THEN MESON_TAC[]);;
+  RULE_ASSUM_TAC(REWRITE_RULE[]) THEN ASM_REWRITE_TAC[] THEN SMT_TAC[]);;
 
 let PPASS2AUX_init_call_step = prove
  (`FLOOKUP (pan_state_code s) start =
@@ -3994,7 +3994,7 @@ let PPASS2AUX_init_call_step = prove
   STRIP_TAC THEN
    SUBGOAL_THEN `pan_state_code (s':(A,FFI)pan_state) = pan_state_code (s:(A,FFI)pan_state)` ASSUME_TAC THENL
     [FIRST_X_ASSUM(MP_TAC o MATCH_MP evaluate_invariants) THEN
-     REWRITE_TAC[pan_state_INFO.ri_accfupds; K_THM] THEN MESON_TAC[];
+     REWRITE_TAC[pan_state_INFO.ri_accfupds; K_THM] THEN SMT_TAC[];
      ALL_TAC] THEN
    NAMED_CASES_ON "pan_evaluate (panLang_Call NONE start' [], pan_state_clock_fupd (combin_K n) s')"
      ["r t"] THEN
@@ -4010,7 +4010,7 @@ let PPASS2AUX_init_call_step = prove
    REWRITE_TAC[PPASS2AUX_evaluate_Seq] THEN CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
    ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
    ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
-   NAMED_CASES_ON "r" ["";"r1"] THENL [ASM_MESON_TAC[]; ALL_TAC] THEN CAKE_REWRITE_TAC[] THEN
+   NAMED_CASES_ON "r" ["";"r1"] THENL [ASM_SMT_TAC[]; ALL_TAC] THEN CAKE_REWRITE_TAC[] THEN
    NAMED_CASES_ON "r1" ["";"";"";"";"retv";"eid exn";"ffi_out"] THEN CAKE_REWRITE_TAC[] THEN
    GVS[pan_empty_locals_def; pan_state_INFO.ri_accfupds; K_THM; distinctness "option";
        injectivity "option"; injectivity "pan_result"]);;
@@ -4020,7 +4020,7 @@ let PPASS2AUX_exists_shift = prove
            ==> ((?k. P (f k)) <=> (?k. P (g k)))`,
   REPEAT STRIP_TAC THEN EQ_TAC THEN STRIP_TAC THENL
    [UNDISCH_TAC `(P:B->bool) ((f:num->B) k)` THEN
-    STRUCT_CASES_TAC(SPEC `k:num` num_CASES) THEN ASM_MESON_TAC[];
+    STRUCT_CASES_TAC(SPEC `k:num` num_CASES) THEN ASM_SMT_TAC[];
     EXISTS_TAC `SUC k` THEN ASM_REWRITE_TAC[]]);;
 
 let PPASS2AUX_some_shift = prove
@@ -4037,14 +4037,14 @@ let PPASS2AUX_some_shift = prove
    [UNDISCH_TAC `(E:num->((A)pan_result)option#(A,FFI)pan_state) k = (r,t)` THEN
     STRUCT_CASES_TAC(SPEC `k:num` num_CASES) THENL
      [DISCH_THEN(MP_TAC o AP_TERM `FST:((A)pan_result)option#(A,FFI)pan_state->((A)pan_result)option`) THEN
-      REWRITE_TAC[FST] THEN ASM_MESON_TAC[];
+      REWRITE_TAC[FST] THEN ASM_SMT_TAC[];
       DISCH_TAC THEN
       MAP_EVERY EXISTS_TAC [`n:num`; `SND ((E':num->((A)pan_result)option#(A,FFI)pan_state) n)`;
                             `r:((A)pan_result)option`; `outcome:outcome`] THEN
-      ASM_MESON_TAC[PAIR; FST; SND]];
+      ASM_SMT_TAC[PAIR; FST; SND]];
     MAP_EVERY EXISTS_TAC [`SUC k`; `SND ((E:num->((A)pan_result)option#(A,FFI)pan_state) (SUC k))`;
                           `r:((A)pan_result)option`; `outcome:outcome`] THEN
-    ASM_MESON_TAC[PAIR; FST; SND]]);;
+    ASM_SMT_TAC[PAIR; FST; SND]]);;
 
 let semantics_init_call = prove
  (`FLOOKUP (pan_state_code s) start =
@@ -4210,7 +4210,7 @@ let PPASS2AUX_some_cong = prove
                           `r:((A)pan_result)option`; `outcome:outcome`];
     MAP_EVERY EXISTS_TAC [`k:num`; `SND ((E:num->((A)pan_result)option#(A,FFI)pan_state) k)`;
                           `r:((A)pan_result)option`; `outcome:outcome`]] THEN
-  ASM_MESON_TAC[PAIR; FST; SND]);;
+  ASM_SMT_TAC[PAIR; FST; SND]);;
 
 let PPASS2AUX_call_none_locals = prove
  (`FST (pan_evaluate (panLang_Call NONE f [],
@@ -4379,7 +4379,7 @@ let PPASS2AUX_evaluate_decls_transfer = prove
                              evaluate_decls_functions_wf)) THEN
     ASM_REWRITE_TAC[] THEN
     UNDISCH_TAC `ALL (\d. is_function d \/ is_exn_decl d) (ds:((A)decl)list)` THEN
-    MATCH_MP_TAC(REWRITE_RULE[IMP_CONJ] ALL_IMP) THEN MESON_TAC[];
+    MATCH_MP_TAC(REWRITE_RULE[IMP_CONJ] ALL_IMP) THEN SMT_TAC[];
     FIRST_X_ASSUM(MP_TAC o check (fun th ->
       can (find_term ((=) `FLOOKUP (pan_state_eshapes (s0:(A,FFI)pan_state))`)) (concl th))) THEN
     REWRITE_TAC[GSYM ALL_MEM; FORALL_PAIR_THM] THEN CAKE_REWRITE_TAC[] THEN REWRITE_TAC[]]);;
@@ -4472,13 +4472,13 @@ let PPASS2AUX_ctsd_target = prove
    [MATCH_MP_TAC PPASS2AUX_evaluate_decls_transfer THEN
     EXISTS_TAC `pan_state_structs_fupd (combin_K []) (s:(A,FFI)pan_state)` THEN
     REWRITE_TAC[pan_state_INFO.ri_accfupds; K_THM] THEN
-    ASM_REWRITE_TAC[injectivity "option"] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[injectivity "option"] THEN SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `ALL (\d. is_function d \/ is_decl d \/ is_exn_decl d)
                     (pan_globals_compile_top (code:((A)decl)list) start)` ASSUME_TAC THENL
    [UNDISCH_TAC `ALL (\d. is_function d \/ is_exn_decl d)
                      (pan_globals_compile_top (code:((A)decl)list) start)` THEN
-    MATCH_MP_TAC(REWRITE_RULE[IMP_CONJ] ALL_IMP) THEN MESON_TAC[];
+    MATCH_MP_TAC(REWRITE_RULE[IMP_CONJ] ALL_IMP) THEN SMT_TAC[];
     ALL_TAC] THEN
   ASM_SIMP_TAC[PPASS2AUX_semantics_decls_nonames] THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[pan_state_INFO.ri_accfupds; K_THM] THEN ASM_REWRITE_TAC[] THEN
@@ -4492,11 +4492,11 @@ let PPASS2AUX_evaluate_decls_append_SOME = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[evaluate_decls_append] THEN
   QCASES_ON "evaluate_decls (s:(A,FFI)pan_state) l1" THEN ASM_REWRITE_TAC[] THEN
   CAKE_REWRITE_TAC[] THEN REWRITE_TAC[distinctness "option"; injectivity "option"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let PPASS2AUX_ALL_FILTER_SELF = prove
  (`!P l:A list. ALL P (FILTER P l)`,
-  REWRITE_TAC[GSYM ALL_MEM; MEM_FILTER] THEN MESON_TAC[]);;
+  REWRITE_TAC[GSYM ALL_MEM; MEM_FILTER] THEN SMT_TAC[]);;
 
 (* the source declarations in resorted order: exceptions, globals, functions *)
 
@@ -4607,7 +4607,7 @@ let PPASS2AUX_MAP_FST_functions_fperm = prove
 
 let PPASS2AUX_MEM_fperm_name = prove
  (`!f g k l. MEM k (MAP (fperm_name f g) l) <=> MEM (fperm_name f g k) (l:mlstring list)`,
-  REWRITE_TAC[MEM_MAP] THEN MESON_TAC[fperm_name_cancel]);;
+  REWRITE_TAC[MEM_MAP] THEN SMT_TAC[fperm_name_cancel]);;
 
 (* the code of the target state when the new main function starts *)
 
@@ -4653,7 +4653,7 @@ let PPASS2AUX_ctsd_code = prove
                     start = NONE` SUBST1_TAC THENL
      [EXPAND_TAC "L0" THEN
       REWRITE_TAC[ALOOKUP_NONE; PPASS2AUX_MAP_FST_functions_fperm; PPASS2AUX_MEM_fperm_name] THEN
-      REWRITE_TAC[fperm_name_def] THEN ASM_MESON_TAC[new_main_name_correct];
+      REWRITE_TAC[fperm_name_def] THEN ASM_SMT_TAC[new_main_name_correct];
       REWRITE_TAC[OPTION_MAP_DEF; option_CASE; FLOOKUP_UPDATE; FLOOKUP_EMPTY]];
     SUBGOAL_THEN `ALOOKUP (L0:(mlstring#(mlstring#shape)list#(A)panLang_prog#shape)list) nm =
                   SOME ([],fperm start nm body,rshape)` SUBST1_TAC THENL
@@ -4993,11 +4993,11 @@ let ALL_DISTINCT_compile_top = prove
        REWRITE_TAC[FST] THEN MATCH_MP_TAC ALOOKUP_MEM THEN ASM_REWRITE_TAC[];
        ALL_TAC] THEN
      SUBGOAL_THEN `~MEM (new_main_name (code:((A)decl)list)) (MAP FST (functions code))`
-       ASSUME_TAC THENL [MESON_TAC[new_main_name_correct]; ALL_TAC] THEN
+       ASSUME_TAC THENL [SMT_TAC[new_main_name_correct]; ALL_TAC] THEN
      REWRITE_TAC[functions_fperm_decs; MAP_MAP_o; o_DEF; PPASS2AUX_FST_fperm4;
                  resort_decls_preserve_functions] THEN
      REWRITE_TAC[MEM_MAP; fperm_name_def; NOT_EXISTS_THM] THEN
      X_GEN_TAC `p:mlstring#(mlstring#shape)list#(A)panLang_prog#shape` THEN
-     REPEAT COND_CASES_TAC THEN ASM_MESON_TAC[MEM_MAP];
+     REPEAT COND_CASES_TAC THEN ASM_SMT_TAC[MEM_MAP];
      MATCH_MP_TAC ALL_DISTINCT_fperm_decs THEN
      ASM_REWRITE_TAC[resort_decls_preserve_functions]]);;

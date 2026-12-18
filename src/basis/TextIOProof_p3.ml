@@ -400,7 +400,7 @@ let BAS6PAUX_isSuffix_chr = prove
   ASM_CASES_TAC `l:char list = []` THEN ASM_REWRITE_TAC[LENGTH] THEN
   CONV_TAC NUM_REDUCE_CONV THEN
   SUBGOAL_THEN `1 <= LENGTH (l:char list)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[LENGTH_EQ_NIL; ARITH_RULE `1 <= n <=> ~(n = 0)`]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LENGTH_EQ_NIL; ARITH_RULE `1 <= n <=> ~(n = 0)`]; ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN
   MP_TAC(ISPECL [`0`; `LENGTH (l:char list) - 1`]
     (INST [`[c:char]`,`s1:char list`; `l:char list`,`s2:char list`; `1`,`n:num`]
@@ -409,7 +409,7 @@ let BAS6PAUX_isSuffix_chr = prove
   SUBGOAL_THEN `LENGTH (l:char list) - 1 < LENGTH l` ASSUME_TAC THENL
    [ASM_ARITH_TAC; ALL_TAC] THEN
   ASM_SIMP_TAC[SEG1; LENGTH; ARITH_RULE `0 < SUC 0`; EL; HD; CONS_11; LAST_EL] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let exists_chr_isSuffix = prove
  (`!(P:B) l.
@@ -435,7 +435,7 @@ let not_exists_chr_not_isSuffix = prove
   MP_TAC(ISPECL [`c:char`; `l:char list`] MEM_LAST_NOT_NIL) THEN
   ASM_REWRITE_TAC[GSYM LENGTH_EQ_NIL] THEN
   UNDISCH_TAC `~EX ((=) (c:char)) l` THEN REWRITE_TAC[GSYM EX_MEM] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let isSuffix_char_strlen_gt_0 = prove
  (`!(P:B) l. isSuffix (chr_to_str (c:char)) (implode l) ==> 0 < LENGTH l`,
@@ -468,7 +468,7 @@ let isSuffix_char_implode_strcat = prove
   (* last character (BAS6PAUX_isSuffix_chr, LAST_APPEND)                     *)
   REPEAT STRIP_TAC THEN REWRITE_TAC[BAS6PAUX_isSuffix_chr; LAST_APPEND; APPEND_EQ_NIL] THEN
   SUBGOAL_THEN `~(r:char list = [])` (fun th -> REWRITE_TAC[th]) THEN
-  ASM_MESON_TAC[LENGTH; LT_REFL]);;
+  ASM_SMT_TAC[LENGTH; LT_REFL]);;
 
 (* a byte is the code of a character exactly when the character is CHR of   *)
 (* the byte (HOL4's steps: chr_eq_ord_o_w8_eq, CHR_w2n_n2w_ORD_simp)         *)
@@ -489,7 +489,7 @@ let exists_eq_o_map = prove
   QCASES_ON "l" THENL
    [RFS[ARITH_LIN_ss; EX];
     QCASES_ON "((=) (((word:num->byte) o ORD) x)) h" THENL
-     [RFS[ARITH_LIN_ss; EX] THEN DISJ1_TAC THEN ASM_MESON_TAC[CHR_w2n_n2w_ORD_simp; o_THM];
+     [RFS[ARITH_LIN_ss; EX] THEN DISJ1_TAC THEN ASM_SMT_TAC[CHR_w2n_n2w_ORD_simp; o_THM];
       RFS[ARITH_LIN_ss; EX] THEN EQ_TAC THENL
        [STRIP_TAC THEN DISJ2_TAC THEN RFS[ARITH_LIN_ss];
         STRIP_TAC THEN IMP_RES_TAC chr_eq_ord_o_w8_eq THEN RFS[ARITH_LIN_ss; o_THM]]]]);;
@@ -722,7 +722,7 @@ let LENGTH_dropUntil = prove
      (~EX P ls ==> LENGTH (dropUntil P ls) = 0) /\
      LENGTH (dropUntil P ls) <= LENGTH ls`,
   REPEAT STRIP_TAC THENL
-   [ASM_MESON_TAC[dropUntil_length_gt_0];
+   [ASM_SMT_TAC[dropUntil_length_gt_0];
     POP_ASSUM MP_TAC THEN SPEC_TAC(`ls:A list`,`ls:A list`) THEN
     LIST_INDUCT_TAC THEN FS[dropUntil_def; EX; LENGTH];
     REWRITE_TAC[LENGTH_dropUntil_leq]]);;
@@ -786,10 +786,10 @@ let BAS6PAUX_FIELDS_EX = prove
   ASM_REWRITE_TAC[takeUntil_def; dropUntil_def; EX; NULL; TL] THEN
   ASM_CASES_TAC `EX (P:char->bool) t` THEN ASM_REWRITE_TAC[] THENL
    [SUBGOAL_THEN `~NULL (dropUntil (P:char->bool) t)` (fun th -> REWRITE_TAC[th]) THEN
-    ASM_MESON_TAC[LENGTH_dropUntil; NULL_EQ; LENGTH; LT_REFL];
+    ASM_SMT_TAC[LENGTH_dropUntil; NULL_EQ; LENGTH; LT_REFL];
     SUBGOAL_THEN `NULL (dropUntil (P:char->bool) t) /\ takeUntil P t = t`
       (fun th -> REWRITE_TAC[th]) THEN
-    ASM_MESON_TAC[LENGTH_dropUntil; NULL_EQ; LENGTH_EQ_NIL; takeUntil_not_exists]]);;
+    ASM_SMT_TAC[LENGTH_dropUntil; NULL_EQ; LENGTH_EQ_NIL; takeUntil_not_exists]]);;
 
 let FIELDS_takeUntil = prove
  (`!l. LENGTH (takeUntil ((=) (CHR 10)) l) < LENGTH l ==>
@@ -844,7 +844,7 @@ let splitlines_takeUntil_exists2 = prove
   POP_ASSUM SUBST1_TAC THEN
   SUBGOAL_THEN `LENGTH (takeUntil ((=) (CHR 10)) l) < LENGTH l`
     (fun th -> REWRITE_TAC[MATCH_MP BAS6PAUX_TL_DROP th]) THEN
-  ASM_MESON_TAC[LENGTH_takeUntil_exists]);;
+  ASM_SMT_TAC[LENGTH_takeUntil_exists]);;
 
 let splitlines_not_exists = prove
  (`!l. ~EX ((=) (CHR 10)) l /\ ~NULL l ==> splitlines l = [l]`,
@@ -872,7 +872,7 @@ let splitlines_append_exists_l = prove
   REWRITE_TAC[MATCH_MP takeUntil_append_exists_l
                 (ASSUME `EX ((=) (CHR 10)) (l:char list)`)] THEN
   SUBGOAL_THEN `LENGTH (takeUntil ((=) (CHR 10)) l) < LENGTH l` ASSUME_TAC THENL
-   [ASM_MESON_TAC[LENGTH_takeUntil_exists]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LENGTH_takeUntil_exists]; ALL_TAC] THEN
   FIRST_ASSUM(fun th -> REWRITE_TAC[MATCH_MP DROP_APPEND1 (MATCH_MP LT_IMP_LE th)]) THEN
   SUBGOAL_THEN `0 < LENGTH (DROP (LENGTH (takeUntil ((=) (CHR 10)) l)) (l:char list))`
     ASSUME_TAC THENL [REWRITE_TAC[LENGTH_DROP] THEN ASM_ARITH_TAC; ALL_TAC] THEN
@@ -911,14 +911,14 @@ let splitlines_append_not_exists_l = prove
     DISCH_THEN SUBST1_TAC THEN
     SUBGOAL_THEN `LENGTH (takeUntil ((=) (CHR 10)) r) < LENGTH (r:char list)`
       (fun th -> REWRITE_TAC[MATCH_MP BAS6PAUX_TL_DROP th]) THEN
-    ASM_MESON_TAC[LENGTH_takeUntil_exists];
+    ASM_SMT_TAC[LENGTH_takeUntil_exists];
     ALL_TAC] THEN
   SUBGOAL_THEN `~EX ((=) (CHR 10)) (APPEND l r)` ASSUME_TAC THENL
    [ASM_REWRITE_TAC[EXISTS_APPEND]; ALL_TAC] THEN
   MP_TAC(SPEC `APPEND l r:char list` splitlines_not_exists) THEN ASM_REWRITE_TAC[] THEN
   DISCH_THEN SUBST1_TAC THEN
   SUBGOAL_THEN `takeUntil ((=) (CHR 10)) (r:char list) = r` SUBST1_TAC THENL
-   [ASM_MESON_TAC[takeUntil_not_exists]; ALL_TAC] THEN
+   [ASM_SMT_TAC[takeUntil_not_exists]; ALL_TAC] THEN
   SIMP[DROP_LENGTH_TOO_LONG; ARITH_RULE `n <= SUC n`; splitlines_nil]);;
 
 let LENGTH_splitlines = prove

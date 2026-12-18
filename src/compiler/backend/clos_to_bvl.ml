@@ -201,14 +201,14 @@ let build_aux_MOVE = prove
      build_aux n xs aux = (n1,aux1) <=>
      ?aux2. build_aux n xs [] = (n1,aux2) /\ aux1 = APPEND aux2 aux`,
   LIST_INDUCT_TAC THENL
-   [REWRITE_TAC[build_aux_def; PAIR_EQ] THEN MESON_TAC[APPEND];
+   [REWRITE_TAC[build_aux_def; PAIR_EQ] THEN SMT_TAC[APPEND];
     ONCE_REWRITE_TAC[build_aux_def] THEN
     FIRST_X_ASSUM(fun th -> ONCE_REWRITE_TAC[th]) THEN
-    MESON_TAC[CLOS2AUX_APPEND_SNOC_CONS]]);;
+    SMT_TAC[CLOS2AUX_APPEND_SNOC_CONS]]);;
 
 let build_aux_acc = prove
  (`!k n aux. ?aux1. SND (build_aux n k aux) = APPEND aux1 aux`,
-  MESON_TAC[build_aux_MOVE; SND; PAIR]);;
+  SMT_TAC[build_aux_MOVE; SND; PAIR]);;
 
 let build_aux_MEM = prove
  (`!c n aux n7 aux7.
@@ -720,7 +720,7 @@ let pair_lem2 = prove
 let CLOS2AUX_BUILD_AUX_APPEND = prove
  (`!n xs aux n1 aux1.
      build_aux n xs aux = (n1,aux1) ==> ?ys. aux1 = APPEND ys aux`,
-  REPEAT GEN_TAC THEN ONCE_REWRITE_TAC[build_aux_MOVE] THEN MESON_TAC[]);;
+  REPEAT GEN_TAC THEN ONCE_REWRITE_TAC[build_aux_MOVE] THEN SMT_TAC[]);;
 
 let compile_exps_acc = prove
  (CASE_TERM
@@ -730,20 +730,20 @@ let compile_exps_acc = prove
   let other_tac =
     REWRITE_TAC[clos_to_bvl_compile_exps_def] THEN GVS[] THEN
     REPEAT (PAIRARG_TAC THEN GVS[]) THEN
-    TRY ARITH_TAC THEN TRY (MESON_TAC[APPEND; APPEND_ASSOC]) in
+    TRY ARITH_TAC THEN TRY (SMT_TAC[APPEND; APPEND_ASSOC]) in
   let letrec_tac =
     CASES_ON `fns:(num#clos_exp)list` THEN
     REWRITE_TAC[clos_to_bvl_compile_exps_def] THEN GVS[] THEN
     CASES_ON `a0:num#clos_exp` THEN CASES_ON `a1:(num#clos_exp)list` THEN
     GVS[] THENL
      [REPEAT (PAIRARG_TAC THEN GVS[]) THEN CLOS2AUX_INST_TAC THEN GVS[] THEN
-      MESON_TAC[APPEND; APPEND_ASSOC];
+      SMT_TAC[APPEND; APPEND_ASSOC];
       CLOS2AUX_SPLIT_PAIR_TAC THEN FS[] THEN RVEQ_TAC THEN CLOS2AUX_SPLIT_PAIR_TAC THEN
       FIRST_X_ASSUM(fun ih -> FIRST_ASSUM(fun ba -> MP_TAC(MATCH_MP ih ba))) THEN
       DISCH_TAC THEN
       FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP CLOS2AUX_BUILD_AUX_APPEND) THEN
       CLOS2AUX_SPLIT_PAIR_TAC THEN
-      REWRITE_TAC[LENGTH; ONE] THEN ASM_MESON_TAC[APPEND; APPEND_ASSOC]] in
+      REWRITE_TAC[LENGTH; ONE] THEN ASM_SMT_TAC[APPEND; APPEND_ASSOC]] in
   MATCH_MP_TAC clos_to_bvl_compile_exps_ind THEN REPEAT CONJ_TAC THEN
   REPEAT STRIP_TAC THEN
   (fun g -> if CLOS2AUX_CONST_IN "clos_Letrec" (snd g) then letrec_tac g
@@ -765,7 +765,7 @@ let clos_to_bvl_compile_exps_SING = prove
   DISCH_THEN(MP_TAC o MATCH_MP clos_to_bvl_compile_exps_LENGTH) THEN
   STRUCT_CASES_TAC(ISPEC `c:bvl_exp list` list_CASES) THEN
   REWRITE_TAC[LENGTH; NOT_SUC; SUC_INJ; LENGTH_EQ_NIL; CONS_11] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let compile_exps_CONS = prove
  (CASE_TERM
@@ -846,7 +846,7 @@ let code_split_LENGTH = prove
      (xs,ys) = code_split ts1 ts2 (ts3:A list)
      ==> LENGTH xs + LENGTH ys = LENGTH ts1 + LENGTH ts2 + LENGTH ts3`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[code_split_def; PAIR_EQ; LENGTH] THENL
-   [MESON_TAC[ADD_CLAUSES]; ALL_TAC] THEN
+   [SMT_TAC[ADD_CLAUSES]; ALL_TAC] THEN
   REPEAT STRIP_TAC THEN FIRST_X_ASSUM(MP_TAC o SPECL
     [`CONS (h:A) ts3`; `ts2:A list`; `xs:A list`; `ys:A list`]) THEN
   ASM_REWRITE_TAC[LENGTH] THEN ARITH_TAC);;

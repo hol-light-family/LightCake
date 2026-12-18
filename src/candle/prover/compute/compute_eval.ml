@@ -175,19 +175,19 @@ let mapOption_CONG = prove
   REWRITE_TAC[compute_mapOption_def] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[MEM]) THEN
   SUBGOAL_THEN `(f:A->(B)option) h = g h` SUBST1_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `compute_mapOption (f:A->(B)option) t = compute_mapOption g t`
-    SUBST1_TAC THENL [ASM_MESON_TAC[]; REWRITE_TAC[]]);;
+    SUBST1_TAC THENL [ASM_SMT_TAC[]; REWRITE_TAC[]]);;
 
 let mapOption_LENGTH = prove
  (`!xs ys (f:A->(B)option).
      compute_mapOption f xs = SOME ys ==> LENGTH xs = LENGTH ys`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[compute_mapOption_def] THEN
   REPEAT GEN_TAC THENL
-   [MESON_TAC[injectivity "option"; LENGTH]; ALL_TAC] THEN
+   [SMT_TAC[injectivity "option"; LENGTH]; ALL_TAC] THEN
   REPEAT (TOP_CASE_TAC THEN REWRITE_TAC[distinctness "option"]) THEN
   REWRITE_TAC[injectivity "option"] THEN DISCH_THEN(SUBST1_TAC o SYM) THEN
-  REWRITE_TAC[LENGTH; SUC_INJ] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[LENGTH; SUC_INJ] THEN ASM_SMT_TAC[]);;
 
 (* HOL4: Termination wf_rel_tac measure term_size_alt (with                *)
 (* list_dest_comb_term_size and list_term_size_MEM)                         *)
@@ -356,9 +356,9 @@ let map_CONG = prove
   REWRITE_TAC[compute_map_def] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[MEM]) THEN
   SUBGOAL_THEN `(f:A->S->(B,E)exc#S) h = g h` SUBST1_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `compute_map (f:A->S->(B,E)exc#S) t = compute_map g t`
-    SUBST1_TAC THENL [ASM_MESON_TAC[]; REWRITE_TAC[]]);;
+    SUBST1_TAC THENL [ASM_SMT_TAC[]; REWRITE_TAC[]]);;
 
 let map_LENGTH = prove
  (`!xs (f:A->S->(B,E)exc#S) ys s s'.
@@ -368,7 +368,7 @@ let map_LENGTH = prove
   REWRITE_TAC[compute_map_def; ml_monadBase_st_ex_bind_success;
               ml_monadBase_st_ex_return_success; injectivity "exc"] THEN
   REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[LENGTH; SUC_INJ] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let map_thm = prove
  (`!xs (f:A->S->(B,E)exc#S) ys s s'.
@@ -382,7 +382,7 @@ let map_thm = prove
   FIRST_X_ASSUM(fun ih -> FIRST_ASSUM(MP_TAC o MATCH_MP ih)) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[SUC_INJ] THEN
   GEN_TAC THEN STRUCT_CASES_TAC (SPEC `n:num` num_CASES) THEN
-  REWRITE_TAC[EL; HD; TL; LT_SUC] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[EL; HD; TL; LT_SUC] THEN ASM_SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Interpreter for compute values                                            *)
@@ -424,7 +424,7 @@ let compute_subst_ind = cake_ind "compute_subst";;
 let subst_empty = prove
  (`!x. compute_subst [] x = x`,
   SUBGOAL_THEN `!xs x. xs = [] ==> compute_subst xs x = x`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC compute_subst_ind THEN REPEAT STRIP_TAC THEN
   FIRST_X_ASSUM SUBST_ALL_TAC THEN
   RULE_ASSUM_TAC(REWRITE_RULE[FILTER]) THEN

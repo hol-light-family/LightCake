@@ -125,12 +125,12 @@ let WPROOF2AUX_wc_IH_TAC (f:string) : tactic =
 let WPROOF2AUX_wc_labels_rel_app1 = prove
  (`!xs ys (zs:A list). labels_rel xs zs ==> labels_rel (APPEND xs ys) zs`,
   REWRITE_TAC[labels_rel_def; ALL_DISTINCT_APPEND; SUBSET; IN_SET_OF_LIST; MEM_APPEND] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let WPROOF2AUX_wc_labels_rel_app2 = prove
  (`!xs ys (zs:A list). labels_rel ys zs ==> labels_rel (APPEND xs ys) zs`,
   REWRITE_TAC[labels_rel_def; ALL_DISTINCT_APPEND; SUBSET; IN_SET_OF_LIST; MEM_APPEND] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* close a leaf of a labels_rel induction                                    *)
 let WPROOF2AUX_wc_LABELS_FIN_TAC : tactic =
@@ -141,7 +141,7 @@ let WPROOF2AUX_wc_LABELS_FIN_TAC : tactic =
          MATCH_MP_TAC labels_rel_CONS THEN ASM_REWRITE_TAC[labels_rel_refl] THEN NO_TAC;
          MATCH_MP_TAC WPROOF2AUX_wc_labels_rel_app1 THEN ASM_REWRITE_TAC[] THEN NO_TAC;
          MATCH_MP_TAC WPROOF2AUX_wc_labels_rel_app2 THEN ASM_REWRITE_TAC[] THEN NO_TAC;
-         FIRST_ASSUM MATCH_MP_TAC THEN MESON_TAC[PAIR]];;
+         FIRST_ASSUM MATCH_MP_TAC THEN SMT_TAC[PAIR]];;
 
 let extract_labels_const_fp_loop = prove
  (`!p (cs:(A word)spt) p1 cs1.
@@ -162,11 +162,11 @@ let extract_labels_const_fp = prove
               (wordConvs_extract_labels (const_fp (p:(A)wl_prog)))`,
   REWRITE_TAC[const_fp_def] THEN
   MP_TAC(ISPECL [`p:(A)wl_prog`; `LN:(A word)spt`] extract_labels_const_fp_loop) THEN
-  MESON_TAC[PAIR]);;
+  SMT_TAC[PAIR]);;
 
 let labels_rel_append_imp = prove
  (`labels_rel (APPEND Y X) (Z:(num#num)list) ==> labels_rel (APPEND X Y) Z`,
-  MESON_TAC[PERM_APPEND; labels_rel_TRANS; PERM_IMP_labels_rel]);;
+  SMT_TAC[PERM_APPEND; labels_rel_TRANS; PERM_IMP_labels_rel]);;
 
 (* ------------------------------------------------------------------------- *)
 (* HOL4 try_cancel_labels_rel_append (an ML tactic) is not ported: the     *)
@@ -201,13 +201,13 @@ let WPROOF2AUX_el_cfl_FST = prove
  (`!p (cs:(A word)spt).
      labels_rel (wordConvs_extract_labels p)
                 (wordConvs_extract_labels (FST (const_fp_loop p cs)))`,
-  MESON_TAC[extract_labels_const_fp_loop; PAIR]);;
+  SMT_TAC[extract_labels_const_fp_loop; PAIR]);;
 
 let WPROOF2AUX_el_cfl_NIL = prove
  (`!p (cs:(A word)spt).
      wordConvs_extract_labels p = [] ==>
      wordConvs_extract_labels (FST (const_fp_loop p cs)) = []`,
-  MESON_TAC[WPROOF2AUX_el_cfl_FST; WPROOF2AUX_labels_rel_NIL]);;
+  SMT_TAC[WPROOF2AUX_el_cfl_FST; WPROOF2AUX_labels_rel_NIL]);;
 
 let WPROOF2AUX_labels_rel_mid1 = prove
  (`!a b c d:A list.
@@ -278,7 +278,7 @@ let WPROOF2AUX_hoist_branch = prove
   STRIP_TAC THENL
    [DISJ1_TAC THEN CONJ_TAC THENL [FIRST_ASSUM ACCEPT_TAC; ALL_TAC];
     DISJ2_TAC THEN CONJ_TAC THENL [FIRST_ASSUM ACCEPT_TAC; ALL_TAC];
-    ASM_MESON_TAC[]] THEN
+    ASM_SMT_TAC[]] THEN
   FIRST_X_ASSUM(fun th -> if is_forall(concl th) then REWRITE_TAC[th] else failwith "") THEN
   REWRITE_TAC[wordConvs_extract_labels_def] THEN
   ASM_SIMP_TAC[WPROOF2AUX_el_cfl_NIL; APPEND_NIL] THEN
@@ -340,7 +340,7 @@ let WPROOF2AUX_is_simple_el = prove
 let WPROOF2AUX_dest_If_cases = prove
  (`!p:(A)wl_prog. dest_If p = NONE \/ ?c l r q1 q2. p = wl_If c l r q1 q2`,
   GEN_TAC THEN STRUCT_CASES_TAC (ISPEC `p:(A)wl_prog` (nchotomy_of_type `:(A)wl_prog`)) THEN
-  REWRITE_TAC[dest_If_def; distinctness "wl_prog"; injectivity "wl_prog"] THEN MESON_TAC[]);;
+  REWRITE_TAC[dest_If_def; distinctness "wl_prog"; injectivity "wl_prog"] THEN SMT_TAC[]);;
 
 let labels_rel_hoist2 = prove
  (`!N p1 interm dummy (p2:(A)wl_prog) (s:B).
@@ -446,14 +446,14 @@ let labels_rel_simp_duplicate_if = prove
   ASM_REWRITE_TAC[wordConvs_extract_labels_def]);;
 let WPROOF2AUX_FORALL_PAIR_EQ_IMP = prove
  (`!(t:A#B) (Q:A->B->bool). (!x y. t = (x,y) ==> Q x y) <=> Q (FST t) (SND t)`,
-  REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ] THEN SMT_TAC[]);;
 
 (* the same when the second component is a constant: the simplifier unwinds *)
 (* a boolean antecedent ~b of the induction hypotheses into b = F            *)
 let WPROOF2AUX_FORALL_PAIR_EQ_IMP_SND = prove
  (`!(t:A#B) (Q:A->bool) (c:B). (!x. t = (x,c) ==> Q x) <=> (SND t = c ==> Q (FST t))`,
   REPEAT GEN_TAC THEN
-  SUBST1_TAC(SYM(ISPEC `t:A#B` PAIR)) THEN REWRITE_TAC[PAIR_EQ; FST; SND] THEN MESON_TAC[]);;
+  SUBST1_TAC(SYM(ISPEC `t:A#B` PAIR)) THEN REWRITE_TAC[PAIR_EQ; FST; SND] THEN SMT_TAC[]);;
 
 let WPROOF2AUX_push_out_if_aux_labels = prove
  (`!p:(A)wl_prog.
@@ -545,11 +545,11 @@ let WPROOF2AUX_every_inst_cfl = prove
   REWRITE_TAC[every_inst_def; every_inst_drop_consts; every_inst_SmartSeq] THEN
   CAKE_REWRITE_TAC[] THEN
   REPEAT STRIP_TAC THEN RES_TAC THEN RES_TAC THEN ASM_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[PAIR]);;
+  ASM_SMT_TAC[PAIR]);;
 
 let every_inst_const_fp = prove
  (`!prog:(A)wl_prog. every_inst P prog ==> every_inst P (const_fp prog)`,
-  REWRITE_TAC[const_fp_def] THEN MESON_TAC[WPROOF2AUX_every_inst_cfl; PAIR]);;
+  REWRITE_TAC[const_fp_def] THEN SMT_TAC[WPROOF2AUX_every_inst_cfl; PAIR]);;
 let try_if_hoist2_no_inst = prove
  (`!N p1 interm dummy (p2:(A)wl_prog) (s:B).
      try_if_hoist2 N p1 interm dummy p2 = SOME p3 ==>
@@ -573,7 +573,7 @@ let try_if_hoist2_no_inst = prove
     CAKE_REWRITE_TAC[dest_If_def; LET_DEF; LET_END_DEF] THEN
     REPEAT COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT; option_INJ] THENL
      [FIRST_X_ASSUM(MP_TAC o SPECL [`a0:(A)wl_prog`; `a1:(A)wl_prog`]) THEN
-      ASM_REWRITE_TAC[every_inst_def] THEN MESON_TAC[];
+      ASM_REWRITE_TAC[every_inst_def] THEN SMT_TAC[];
       DISCH_THEN(SUBST1_TAC o SYM) THEN REWRITE_TAC[every_inst_def] THEN
       REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN MATCH_MP_TAC every_inst_const_fp THEN
       ASM_REWRITE_TAC[every_inst_def]];
@@ -608,7 +608,7 @@ let simp_duplicate_if_no_inst = prove
     (SPEC `simp_duplicate_if (a1:(A)wl_prog)` WPROOF2AUX_dest_If_cases) THEN
   CAKE_REWRITE_TAC[dest_If_def; LET_DEF; LET_END_DEF] THEN
   DISCH_THEN(MP_TAC o MATCH_MP try_if_hoist2_no_inst) THEN
-  ASM_MESON_TAC[every_inst_def]);;
+  ASM_SMT_TAC[every_inst_def]);;
 let simp_push_out_if_no_inst = prove
  (`!p:(A)wl_prog. every_inst P p ==> every_inst P (push_out_if p)`,
   REWRITE_TAC[push_out_if_def] THEN
@@ -681,11 +681,11 @@ let not_created_subprogs_const_fp_loop = prove
               not_created_subprogs_SmartSeq] THEN
   CAKE_REWRITE_TAC[] THEN
   REPEAT STRIP_TAC THEN RES_TAC THEN RES_TAC THEN ASM_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[PAIR]);;
+  ASM_SMT_TAC[PAIR]);;
 
 let not_created_subprogs_const_fp = prove
  (`not_created_subprogs P (p:(A)wl_prog) ==> not_created_subprogs P (const_fp p)`,
-  REWRITE_TAC[const_fp_def] THEN MESON_TAC[not_created_subprogs_const_fp_loop; PAIR]);;
+  REWRITE_TAC[const_fp_def] THEN SMT_TAC[not_created_subprogs_const_fp_loop; PAIR]);;
 
 let not_created_subprogs_hoist2 = prove
  (`!N p1 interm dummy (p2:(A)wl_prog).
@@ -708,7 +708,7 @@ let not_created_subprogs_hoist2 = prove
     CAKE_REWRITE_TAC[dest_If_def; LET_DEF; LET_END_DEF] THEN
     REPEAT COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT; option_INJ] THENL
      [FIRST_X_ASSUM(MP_TAC o SPECL [`a0:(A)wl_prog`; `a1:(A)wl_prog`]) THEN
-      ASM_REWRITE_TAC[not_created_subprogs_def] THEN MESON_TAC[];
+      ASM_REWRITE_TAC[not_created_subprogs_def] THEN SMT_TAC[];
       DISCH_THEN(SUBST1_TAC o SYM) THEN REWRITE_TAC[not_created_subprogs_def] THEN
       REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN MATCH_MP_TAC not_created_subprogs_const_fp THEN
       ASM_REWRITE_TAC[not_created_subprogs_def]];
@@ -744,7 +744,7 @@ let not_created_subprogs_simp_duplicate_if = prove
     (SPEC `simp_duplicate_if (a1:(A)wl_prog)` WPROOF2AUX_dest_If_cases) THEN
   CAKE_REWRITE_TAC[dest_If_def; LET_DEF; LET_END_DEF] THEN
   DISCH_THEN(MP_TAC o MATCH_MP not_created_subprogs_hoist2) THEN
-  ASM_MESON_TAC[not_created_subprogs_def]);;
+  ASM_SMT_TAC[not_created_subprogs_def]);;
 
 let WPROOF2AUX_ncs_push_out_if_aux = prove
  (`!p:(A)wl_prog.
@@ -819,7 +819,7 @@ let word_get_code_labels_const_fp_loop = prove
  (`!p (l:(A word)spt).
      wordConvs_get_code_labels (FST (const_fp_loop p l)) SUBSET
      wordConvs_get_code_labels p`,
-  MESON_TAC[WPROOF2AUX_gcl_cfl; PAIR]);;
+  SMT_TAC[WPROOF2AUX_gcl_cfl; PAIR]);;
 
 let word_good_handlers_SmartSeq = prove
  (`good_handlers n (SmartSeq p q:(A)wl_prog) <=>
@@ -844,12 +844,12 @@ let WPROOF2AUX_gh_cfl = prove
   REWRITE_TAC[good_handlers_def; word_good_handlers_SmartSeq;
               word_good_handlers_drop_consts] THEN
   CAKE_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN RES_TAC THEN RES_TAC THEN
-  ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[PAIR]);;
+  ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[PAIR]);;
 
 let word_good_handlers_const_fp_loop = prove
  (`!p (l:(A word)spt).
      good_handlers n p ==> good_handlers n (FST (const_fp_loop p l))`,
-  MESON_TAC[WPROOF2AUX_gh_cfl; PAIR]);;
+  SMT_TAC[WPROOF2AUX_gh_cfl; PAIR]);;
 
 let word_get_code_labels_Seq_assoc = prove
  (`!p1 p2:(A)wl_prog.
@@ -896,7 +896,7 @@ let word_good_handlers_try_if_hoist2 = prove
     CAKE_REWRITE_TAC[dest_If_def; LET_DEF; LET_END_DEF] THEN
     REPEAT COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT; option_INJ] THENL
      [FIRST_X_ASSUM(MP_TAC o SPECL [`a0:(A)wl_prog`; `a1:(A)wl_prog`]) THEN
-      ASM_REWRITE_TAC[good_handlers_def] THEN MESON_TAC[];
+      ASM_REWRITE_TAC[good_handlers_def] THEN SMT_TAC[];
       DISCH_THEN(SUBST1_TAC o SYM) THEN REWRITE_TAC[good_handlers_def; const_fp_def] THEN
       REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
       MATCH_MP_TAC word_good_handlers_const_fp_loop THEN
@@ -932,7 +932,7 @@ let word_good_handlers_simp_duplicate_if = prove
     (SPEC `simp_duplicate_if (a1:(A)wl_prog)` WPROOF2AUX_dest_If_cases) THEN
   CAKE_REWRITE_TAC[dest_If_def; LET_DEF; LET_END_DEF] THEN
   DISCH_THEN(MP_TAC o MATCH_MP word_good_handlers_try_if_hoist2) THEN
-  ASM_MESON_TAC[good_handlers_def]);;
+  ASM_SMT_TAC[good_handlers_def]);;
 
 let word_good_handlers_simp_push_out_if = prove
  (`!p:(A)wl_prog. good_handlers n p ==> good_handlers n (push_out_if p)`,
@@ -1076,7 +1076,7 @@ let WPROOF2AUX_list_cases3 = prove
   STRUCT_CASES_TAC(ISPEC `t:(A)list` list_CASES) THEN
   REWRITE_TAC[NOT_CONS_NIL; CONS_11] THEN
   STRUCT_CASES_TAC(ISPEC `t':(A)list` list_CASES) THEN
-  REWRITE_TAC[NOT_CONS_NIL; CONS_11] THEN MESON_TAC[]);;
+  REWRITE_TAC[NOT_CONS_NIL; CONS_11] THEN SMT_TAC[]);;
 
 (* split the argument list of the wl_Op in the goal into the shapes of the  *)
 (* clauses of inst_select_exp_def                                            *)
@@ -1372,7 +1372,7 @@ let fake_seq_no_labs = prove
   MP_TAC(ISPEC `\p:(A)wl_prog. wordConvs_extract_labels p = []`
                WPROOF2AUX_fake_seq_closed) THEN
   ANTS_TAC THENL [BETA_TAC THEN WPROOF2AUX_MSI_TAC[wordConvs_extract_labels_def; APPEND];
-                  MESON_TAC[]]);;
+                  SMT_TAC[]]);;
 
 let fake_seq_get_code_labels = prove
  (`!ls. wordConvs_get_code_labels
@@ -1380,51 +1380,51 @@ let fake_seq_get_code_labels = prove
   MP_TAC(ISPEC `\p:(A)wl_prog. wordConvs_get_code_labels p = {}`
                WPROOF2AUX_fake_seq_closed) THEN
   ANTS_TAC THENL [BETA_TAC THEN WPROOF2AUX_MSI_TAC[wordConvs_get_code_labels_def; UNION_EMPTY];
-                  MESON_TAC[]]);;
+                  SMT_TAC[]]);;
 
 let fake_seq_good_handlers = prove
  (`!ls. good_handlers n (ITLIST wl_Seq (MAP (\r. fake_move r) ls) wl_Skip:(A)wl_prog)`,
   MP_TAC(ISPEC `good_handlers n:(A)wl_prog->bool` WPROOF2AUX_fake_seq_closed) THEN
-  ANTS_TAC THENL [WPROOF2AUX_MSI_TAC[good_handlers_def]; MESON_TAC[]]);;
+  ANTS_TAC THENL [WPROOF2AUX_MSI_TAC[good_handlers_def]; SMT_TAC[]]);;
 
 let fake_seq_flat_exp_conventions = prove
  (`!ls. flat_exp_conventions (ITLIST wl_Seq (MAP (\r. fake_move r) ls) wl_Skip:(A)wl_prog)`,
   MP_TAC(ISPEC `flat_exp_conventions:(A)wl_prog->bool` WPROOF2AUX_fake_seq_closed) THEN
-  ANTS_TAC THENL [WPROOF2AUX_MSI_TAC[flat_exp_conventions_def]; MESON_TAC[]]);;
+  ANTS_TAC THENL [WPROOF2AUX_MSI_TAC[flat_exp_conventions_def]; SMT_TAC[]]);;
 
 let fake_seq_wf_cutsets = prove
  (`!ls. wf_cutsets (ITLIST wl_Seq (MAP (\r. fake_move r) ls) wl_Skip:(A)wl_prog)`,
   MP_TAC(ISPEC `wf_cutsets:(A)wl_prog->bool` WPROOF2AUX_fake_seq_closed) THEN
-  ANTS_TAC THENL [WPROOF2AUX_MSI_TAC[wf_cutsets_def]; MESON_TAC[]]);;
+  ANTS_TAC THENL [WPROOF2AUX_MSI_TAC[wf_cutsets_def]; SMT_TAC[]]);;
 
 let ssa_reconcile_no_labs = prove
  (`wordConvs_extract_labels (ssa_reconcile cur_ssa tgt_ssa (ns:B spt):(A)wl_prog) = []`,
   MP_TAC(ISPEC `\p:(A)wl_prog. wordConvs_extract_labels p = []`
                WPROOF2AUX_ssa_reconcile_closed) THEN
   ANTS_TAC THENL [BETA_TAC THEN WPROOF2AUX_MSI_TAC[wordConvs_extract_labels_def];
-                  MESON_TAC[]]);;
+                  SMT_TAC[]]);;
 
 let ssa_reconcile_get_code_labels = prove
  (`wordConvs_get_code_labels (ssa_reconcile cur_ssa tgt_ssa (ns:B spt):(A)wl_prog) = {}`,
   MP_TAC(ISPEC `\p:(A)wl_prog. wordConvs_get_code_labels p = {}`
                WPROOF2AUX_ssa_reconcile_closed) THEN
   ANTS_TAC THENL [BETA_TAC THEN WPROOF2AUX_MSI_TAC[wordConvs_get_code_labels_def];
-                  MESON_TAC[]]);;
+                  SMT_TAC[]]);;
 
 let ssa_reconcile_good_handlers = prove
  (`good_handlers n (ssa_reconcile cur_ssa tgt_ssa (ns:B spt):(A)wl_prog)`,
   MP_TAC(ISPEC `good_handlers n:(A)wl_prog->bool` WPROOF2AUX_ssa_reconcile_closed) THEN
-  ANTS_TAC THENL [WPROOF2AUX_MSI_TAC[good_handlers_def]; MESON_TAC[]]);;
+  ANTS_TAC THENL [WPROOF2AUX_MSI_TAC[good_handlers_def]; SMT_TAC[]]);;
 
 let ssa_reconcile_flat_exp_conventions = prove
  (`flat_exp_conventions (ssa_reconcile cur_ssa tgt_ssa (ns:B spt):(A)wl_prog)`,
   MP_TAC(ISPEC `flat_exp_conventions:(A)wl_prog->bool` WPROOF2AUX_ssa_reconcile_closed) THEN
-  ANTS_TAC THENL [WPROOF2AUX_MSI_TAC[flat_exp_conventions_def]; MESON_TAC[]]);;
+  ANTS_TAC THENL [WPROOF2AUX_MSI_TAC[flat_exp_conventions_def]; SMT_TAC[]]);;
 
 let ssa_reconcile_wf_cutsets = prove
  (`wf_cutsets (ssa_reconcile cur_ssa tgt_ssa (ns:B spt):(A)wl_prog)`,
   MP_TAC(ISPEC `wf_cutsets:(A)wl_prog->bool` WPROOF2AUX_ssa_reconcile_closed) THEN
-  ANTS_TAC THENL [WPROOF2AUX_MSI_TAC[wf_cutsets_def]; MESON_TAC[]]);;
+  ANTS_TAC THENL [WPROOF2AUX_MSI_TAC[wf_cutsets_def]; SMT_TAC[]]);;
 
 let loop_setup_no_labs = prove
  (`loop_setup names exit_names ssa na = (setup_prog:(A)wl_prog,ssa',na') ==>
@@ -1432,7 +1432,7 @@ let loop_setup_no_labs = prove
   MP_TAC(ISPEC `\p:(A)wl_prog. wordConvs_extract_labels p = []`
                WPROOF2AUX_loop_setup_closed_eq) THEN
   ANTS_TAC THENL [BETA_TAC THEN WPROOF2AUX_MSI_TAC[wordConvs_extract_labels_def; APPEND];
-                  MESON_TAC[]]);;
+                  SMT_TAC[]]);;
 
 let loop_setup_get_code_labels = prove
  (`loop_setup names exit_names ssa na = (setup_prog:(A)wl_prog,ssa',na') ==>
@@ -1440,25 +1440,25 @@ let loop_setup_get_code_labels = prove
   MP_TAC(ISPEC `\p:(A)wl_prog. wordConvs_get_code_labels p = {}`
                WPROOF2AUX_loop_setup_closed_eq) THEN
   ANTS_TAC THENL [BETA_TAC THEN WPROOF2AUX_MSI_TAC[wordConvs_get_code_labels_def; UNION_EMPTY];
-                  MESON_TAC[]]);;
+                  SMT_TAC[]]);;
 
 let loop_setup_good_handlers = prove
  (`loop_setup names exit_names ssa na = (setup_prog:(A)wl_prog,ssa',na') ==>
    good_handlers n setup_prog`,
   MP_TAC(ISPEC `good_handlers n:(A)wl_prog->bool` WPROOF2AUX_loop_setup_closed_eq) THEN
-  ANTS_TAC THENL [WPROOF2AUX_MSI_TAC[good_handlers_def]; MESON_TAC[]]);;
+  ANTS_TAC THENL [WPROOF2AUX_MSI_TAC[good_handlers_def]; SMT_TAC[]]);;
 
 let loop_setup_flat_exp_conventions = prove
  (`loop_setup names exit_names ssa na = (setup_prog:(A)wl_prog,ssa',na') ==>
    flat_exp_conventions setup_prog`,
   MP_TAC(ISPEC `flat_exp_conventions:(A)wl_prog->bool` WPROOF2AUX_loop_setup_closed_eq) THEN
-  ANTS_TAC THENL [WPROOF2AUX_MSI_TAC[flat_exp_conventions_def]; MESON_TAC[]]);;
+  ANTS_TAC THENL [WPROOF2AUX_MSI_TAC[flat_exp_conventions_def]; SMT_TAC[]]);;
 
 let loop_setup_wf_cutsets = prove
  (`loop_setup names exit_names ssa na = (setup_prog:(A)wl_prog,ssa',na') ==>
    wf_cutsets setup_prog`,
   MP_TAC(ISPEC `wf_cutsets:(A)wl_prog->bool` WPROOF2AUX_loop_setup_closed_eq) THEN
-  ANTS_TAC THENL [WPROOF2AUX_MSI_TAC[wf_cutsets_def]; MESON_TAC[]]);;
+  ANTS_TAC THENL [WPROOF2AUX_MSI_TAC[wf_cutsets_def]; SMT_TAC[]]);;
 (* WF induction on the program for a goal                                    *)
 (* !prog ssa na lt. R prog (FST (ssa_cc_trans prog ssa na lt)): split the    *)
 (* program, instantiate the induction hypothesis for its subprograms and    *)
@@ -1555,7 +1555,7 @@ let WPROOF2AUX_ncs_pieces () =
 
 let ssa_cc_trans_inst_not_created_subprogs = prove
  (`ssa_cc_trans_inst (i:(A)inst) ssa na = (i',ssa',na') ==> not_created_subprogs P i'`,
-  MESON_TAC[FST; hd (WPROOF2AUX_ncs_pieces ())]);;
+  SMT_TAC[FST; hd (WPROOF2AUX_ncs_pieces ())]);;
 
 let fake_moves_not_created_subprogs = prove
  (`fake_moves prio ls nL nR n = (prog1:(A)wl_prog, prog2, n', ssa, ssa') ==>
@@ -1567,14 +1567,14 @@ let fake_moves_not_created_subprogs = prove
 let fake_seq_not_created_subprogs = prove
  (`!ls. not_created_subprogs P (ITLIST wl_Seq (MAP (\r. fake_move r) ls) wl_Skip:(A)wl_prog)`,
   MP_TAC(ISPEC `not_created_subprogs (P:(A)wl_prog->bool)` WPROOF2AUX_fake_seq_closed) THEN
-  ANTS_TAC THENL [WPROOF2AUX_MSI_TAC[not_created_subprogs_def]; MESON_TAC[]]);;
+  ANTS_TAC THENL [WPROOF2AUX_MSI_TAC[not_created_subprogs_def]; SMT_TAC[]]);;
 
 let loop_setup_not_created_subprogs = prove
  (`loop_setup names exit_names ssa na = (setup_prog:(A)wl_prog,ssa',na') ==>
    not_created_subprogs P setup_prog`,
   MP_TAC(ISPEC `not_created_subprogs (P:(A)wl_prog->bool)`
                WPROOF2AUX_loop_setup_closed_eq) THEN
-  ANTS_TAC THENL [WPROOF2AUX_MSI_TAC[not_created_subprogs_def]; MESON_TAC[]]);;
+  ANTS_TAC THENL [WPROOF2AUX_MSI_TAC[not_created_subprogs_def]; SMT_TAC[]]);;
 
 let WPROOF2AUX_ncs_sct = prove
  (`!prog ssa na lt.
@@ -1587,7 +1587,7 @@ let ssa_cc_trans_not_created_subprogs = prove
  (`not_created_subprogs P (prog:(A)wl_prog) /\
    ssa_cc_trans prog ssa n lt = (prog', ssa', na) ==>
    not_created_subprogs P prog'`,
-  MESON_TAC[WPROOF2AUX_ncs_sct; FST]);;
+  SMT_TAC[WPROOF2AUX_ncs_sct; FST]);;
 
 let setup_ssa_not_created_subprogs = prove
  (`not_created_subprogs P (prog:(A)wl_prog) /\
@@ -1624,7 +1624,7 @@ let word_get_code_labels_ssa_cc_trans = prove
  (`!(x:(A)wl_prog) y z lt a b c.
      ssa_cc_trans x y z lt = (a,b,c) ==>
      wordConvs_get_code_labels a = wordConvs_get_code_labels x`,
-  MESON_TAC[WPROOF2AUX_gcl_sct; FST]);;
+  SMT_TAC[WPROOF2AUX_gcl_sct; FST]);;
 
 let word_get_code_labels_full_ssa_cc_trans = prove
  (`!m p:(A)wl_prog.
@@ -1651,7 +1651,7 @@ let word_good_handlers_ssa_cc_trans = prove
  (`!(x:(A)wl_prog) y z lt a b c.
      ssa_cc_trans x y z lt = (a,b,c) ==>
      (good_handlers n a <=> good_handlers n x)`,
-  MESON_TAC[WPROOF2AUX_gh_sct; FST]);;
+  SMT_TAC[WPROOF2AUX_gh_sct; FST]);;
 
 let word_good_handlers_full_ssa_cc_trans = prove
  (`!m p:(A)wl_prog.
@@ -1664,7 +1664,7 @@ let word_good_handlers_full_ssa_cc_trans = prove
 let rec WPROOF2AUX_FEC_SPLIT_TAC : tactic = fun g ->
   (REWRITE_TAC[flat_exp_conventions_def; distinctness "wl_exp"; injectivity "wl_exp";
                distinctness "binop"; NOT_CONS_NIL; CONS_11] THEN
-   FIRST [MESON_TAC[] THEN NO_TAC;
+   FIRST [SMT_TAC[] THEN NO_TAC;
           (fun (asl,w as g) ->
              let t = find_term (fun t -> is_comb t &&
                         (try fst(dest_const(rator t)) = "flat_exp_conventions"
@@ -1690,7 +1690,7 @@ let WPROOF2AUX_fec_Set = prove
  (`flat_exp_conventions (wl_Set n exp:(A)wl_prog) <=> ?r. exp = wl_Var r`,
   CASES_ON `exp:(A)wl_exp` THEN
   REWRITE_TAC[flat_exp_conventions_def; distinctness "wl_exp"; injectivity "wl_exp"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let ssa_cc_trans_flat_exp_conventions = prove
  (`!prog:(A)wl_prog ssa na lt.
@@ -1701,7 +1701,7 @@ let ssa_cc_trans_flat_exp_conventions = prove
       ssa_cc_trans_exp_def; MAP; WPROOF2AUX_lnvrm_FST] @
      WPROOF2AUX_sct_pieces `flat_exp_conventions:(A)wl_prog->bool`
                            [flat_exp_conventions_def]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let full_ssa_cc_trans_flat_exp_conventions = prove
  (`!prog:(A)wl_prog n.
@@ -1907,7 +1907,7 @@ let WPROOF2AUX_cseInst_cases = prove
   REWRITE_TAC[word_cseInst_def; add_to_data_def; add_to_data_const_def;
               LET_DEF; LET_END_DEF] THEN
   REPEAT (FIRST [COND_CASES_TAC; TOP_CASE_TAC]) THEN REWRITE_TAC[SND] THEN
-  MESON_TAC[WPROOF2AUX_atda_cases; WPROOF2AUX_atla_cases]);;
+  SMT_TAC[WPROOF2AUX_atda_cases; WPROOF2AUX_atla_cases]);;
 
 (* split the instruction results of word_cse in the goal                     *)
 
@@ -1948,7 +1948,7 @@ let WPROOF2AUX_cse_el = prove
 let word_cse_extract_labels = prove
  (`!p:(A)wl_prog d d1 p1.
      word_cse d p = (d1,p1) ==> wordConvs_extract_labels p1 = wordConvs_extract_labels p`,
-  MESON_TAC[WPROOF2AUX_cse_el; SND]);;
+  SMT_TAC[WPROOF2AUX_cse_el; SND]);;
 
 let extract_labels_word_common_subexp_elim = prove
  (`wordConvs_extract_labels (word_common_subexp_elim (p:(A)wl_prog)) =
@@ -1993,7 +1993,7 @@ let word_cse_get_code_labels = prove
  (`!p data data' (q:(A)wl_prog).
      word_cse data p = (data',q) ==>
      wordConvs_get_code_labels q SUBSET wordConvs_get_code_labels p`,
-  MESON_TAC[WPROOF2AUX_cse_gcl; SND]);;
+  SMT_TAC[WPROOF2AUX_cse_gcl; SND]);;
 
 let word_get_code_labels_word_common_subexp_elim = prove
  (`wordConvs_get_code_labels (word_common_subexp_elim (p:(A)wl_prog)) SUBSET
@@ -2010,7 +2010,7 @@ let WPROOF2AUX_cse_fec = prove
 let word_cse_flat_exp_conventions = prove
  (`!p data data' (q:(A)wl_prog).
      flat_exp_conventions p /\ word_cse data p = (data',q) ==> flat_exp_conventions q`,
-  MESON_TAC[WPROOF2AUX_cse_fec; SND]);;
+  SMT_TAC[WPROOF2AUX_cse_fec; SND]);;
 
 let flat_exp_conventions_word_common_subexp_elim = prove
  (`flat_exp_conventions (p:(A)wl_prog) ==>
@@ -2026,7 +2026,7 @@ let WPROOF2AUX_cse_wf_cutsets = prove
 let word_cse_wf_cutsets = prove
  (`!p data data' (q:(A)wl_prog).
      wf_cutsets p /\ word_cse data p = (data',q) ==> wf_cutsets q`,
-  MESON_TAC[WPROOF2AUX_cse_wf_cutsets; SND]);;
+  SMT_TAC[WPROOF2AUX_cse_wf_cutsets; SND]);;
 
 let wf_cutsets_word_common_subexp_elim = prove
  (`wf_cutsets (p:(A)wl_prog) ==> wf_cutsets (word_common_subexp_elim p)`,
@@ -2044,7 +2044,7 @@ let WPROOF2AUX_cpi_cases = prove
   MATCH_MP_TAC copy_prop_inst_ind THEN REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN
   REWRITE_TAC[copy_prop_inst_def; LET_DEF; LET_END_DEF] THEN
   CAKE_REWRITE_TAC[pair_CASE_def; FST; SND] THEN
-  REPEAT COND_CASES_TAC THEN REWRITE_TAC[FST; SND] THEN MESON_TAC[]);;
+  REPEAT COND_CASES_TAC THEN REWRITE_TAC[FST; SND] THEN SMT_TAC[]);;
 
 (* split the copy_prop_inst results in the goal                              *)
 
@@ -2081,7 +2081,7 @@ let WPROOF2AUX_cpi_dtr = prove
   CAKE_REWRITE_TAC[pair_CASE_def; FST; SND] THEN
   REPEAT COND_CASES_TAC THEN
   ASM_REWRITE_TAC[FST; SND; every_inst_def; distinct_tar_reg_def; injectivity "reg_imm"] THEN
-  CAKE_REWRITE_TAC[distinct_tar_reg_def] THEN ASM_MESON_TAC[]);;
+  CAKE_REWRITE_TAC[distinct_tar_reg_def] THEN ASM_SMT_TAC[]);;
 
 let every_inst_distinct_tar_reg_copy_prop_aux = prove
  (`!p:(A)wl_prog cs.
@@ -2090,7 +2090,7 @@ let every_inst_distinct_tar_reg_copy_prop_aux = prove
   WPROOF2AUX_PROG_STEP_TAC [copy_prop_prog_def] THEN
   WPROOF2AUX_SCT_FIN_IMP_TAC [every_inst_def; distinct_tar_reg_def; WPROOF2AUX_cpi_dtr;
                               injectivity "reg_imm"] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let every_inst_distinct_tar_reg_copy_prop = prove
  (`every_inst distinct_tar_reg (p:(A)wl_prog) ==>
@@ -2116,7 +2116,7 @@ let flat_exp_conventions_copy_prop_aux = prove
   CAKE_REWRITE_TAC[] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[distinctness "wl_exp"; injectivity "wl_exp";
                               distinctness "binop"; NOT_CONS_NIL; CONS_11]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let flat_exp_conventions_copy_prop = prove
  (`flat_exp_conventions (p:(A)wl_prog) ==> flat_exp_conventions (copy_prop p)`,
@@ -2136,7 +2136,7 @@ let copy_prop_prog_not_alloc_var_aux2 = prove
         lookup x (copy_state_to_eq (remove_eqs cs yy)) = NONE`,
   SPEC_TAC(`yy:num list`,`yy:num list`) THEN LIST_INDUCT_TAC THEN
   REWRITE_TAC[remove_eqs_def] THENL
-   [MESON_TAC[];
+   [SMT_TAC[];
     REPEAT STRIP_TAC THEN FIRST_X_ASSUM(MATCH_MP_TAC o REWRITE_RULE[IMP_IMP]) THEN
     ASM_REWRITE_TAC[] THEN
     REPEAT STRIP_TAC THEN
@@ -2156,7 +2156,7 @@ let WPROOF2AUX_nav_set_eq = prove
   REWRITE_TAC[set_eq_def] THEN
   REPEAT (FIRST [COND_CASES_TAC; TOP_CASE_TAC]) THEN
   ASM_SIMP_TAC[copy_state_INFO.ri_accessors; lookup_insert] THEN
-  REPEAT COND_CASES_TAC THEN ASM_MESON_TAC[]);;
+  REPEAT COND_CASES_TAC THEN ASM_SMT_TAC[]);;
 
 let WPROOF2AUX_nav_set_store_eq = prove
  (`!cs s y. (!v. ~is_alloc_var v ==> lookup v (copy_state_to_eq cs) = NONE) ==>
@@ -2167,7 +2167,7 @@ let WPROOF2AUX_nav_set_store_eq = prove
   REPEAT (FIRST [COND_CASES_TAC; TOP_CASE_TAC]) THEN
   ASM_SIMP_TAC[copy_state_INFO.ri_accessors; copy_state_INFO.ri_accfupds;
                lookup_insert; WPROOF2AUX_nav_empty] THEN
-  REPEAT COND_CASES_TAC THEN ASM_MESON_TAC[]);;
+  REPEAT COND_CASES_TAC THEN ASM_SMT_TAC[]);;
 
 let WPROOF2AUX_nav_merge_eqs = prove
  (`!cs ds. (!v. ~is_alloc_var v ==> lookup v (copy_state_to_eq cs) = NONE) ==>
@@ -2198,7 +2198,7 @@ let WPROOF2AUX_nav_cpi = prove
   REWRITE_TAC[copy_prop_inst_def; LET_DEF; LET_END_DEF] THEN
   CAKE_REWRITE_TAC[pair_CASE_def; FST; SND] THEN
   REPEAT COND_CASES_TAC THEN REWRITE_TAC[FST; SND] THEN
-  MESON_TAC[GEN_ALL copy_prop_prog_not_alloc_var_aux1;
+  SMT_TAC[GEN_ALL copy_prop_prog_not_alloc_var_aux1;
             GEN_ALL copy_prop_prog_not_alloc_var_aux2]);;
 
 let copy_prop_prog_not_alloc_var = prove
@@ -2212,7 +2212,7 @@ let copy_prop_prog_not_alloc_var = prove
   REPEAT (FIRST [COND_CASES_TAC; TOP_CASE_TAC] THEN
           CAKE_REWRITE_TAC[pair_CASE_def; FST; SND]) THEN
   RULE_ASSUM_TAC(fun th -> if is_forall(concl th) then norm th else th) THEN
-  ASM_MESON_TAC[norm copy_prop_prog_not_alloc_var_aux1;
+  ASM_SMT_TAC[norm copy_prop_prog_not_alloc_var_aux1;
                 norm copy_prop_prog_not_alloc_var_aux2; WPROOF2AUX_nav_empty;
                 norm WPROOF2AUX_nav_set_eq; norm WPROOF2AUX_nav_set_store_eq;
                 norm WPROOF2AUX_nav_merge_eqs; norm WPROOF2AUX_nav_copy_prop_move;
@@ -2301,12 +2301,12 @@ let pre_alloc_conventions_copy_prop_aux = prove
      pre_alloc_conventions p ==>
      pre_alloc_conventions (FST (copy_prop_prog p cs))`,
   REWRITE_TAC[pre_alloc_conventions_def] THEN
-  MESON_TAC[WPROOF2AUX_cp_esv; WPROOF2AUX_cp_cac]);;
+  SMT_TAC[WPROOF2AUX_cp_esv; WPROOF2AUX_cp_cac]);;
 
 let pre_alloc_conventions_copy_prop = prove
  (`pre_alloc_conventions (p:(A)wl_prog) ==> pre_alloc_conventions (copy_prop p)`,
   REWRITE_TAC[copy_prop_def] THEN
-  MESON_TAC[pre_alloc_conventions_copy_prop_aux; WPROOF2AUX_nav_empty]);;
+  SMT_TAC[pre_alloc_conventions_copy_prop_aux; WPROOF2AUX_nav_empty]);;
 
 let WPROOF2AUX_cpi_fiol = prove
  (`!(i:(A)inst) cs.
@@ -2318,7 +2318,7 @@ let WPROOF2AUX_cpi_fiol = prove
   REPEAT COND_CASES_TAC THEN
   ASM_REWRITE_TAC[FST; SND; full_inst_ok_less_def; inst_ok_less_def;
                   injectivity "reg_imm"; distinctness "reg_imm"] THEN
-  CAKE_REWRITE_TAC[inst_ok_less_def] THEN ASM_MESON_TAC[]);;
+  CAKE_REWRITE_TAC[inst_ok_less_def] THEN ASM_SMT_TAC[]);;
 
 (* split variables of expression types until the rewrites ths and the       *)
 (* closing tactic fin apply                                                  *)
@@ -2477,7 +2477,7 @@ let WPROOF2AUX_dest_Seq_Move_SOME = prove
      (p = wl_Move n l /\ rest = wl_Skip) \/ p = wl_Seq (wl_Move n l) rest`,
   MATCH_MP_TAC dest_Seq_Move_ind THEN REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN
   REWRITE_TAC[dest_Seq_Move_def; option_DISTINCT; option_INJ; PAIR_EQ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* the shapes of SimpSeq p1 p2                                                *)
 
@@ -2597,7 +2597,7 @@ let word_get_code_labels_remove_unreach = prove
 let word_good_handlers_SimpSeq = prove
  (`good_handlers n ps /\ good_handlers n qs ==> good_handlers n (SimpSeq ps qs:(A)wl_prog)`,
   MP_TAC(ISPEC `good_handlers n:(A)wl_prog->bool` WPROOF2AUX_SimpSeq_closed) THEN
-  REWRITE_TAC[good_handlers_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[good_handlers_def] THEN SMT_TAC[]);;
 
 let word_good_handlers_Seq_assoc_right = prove
  (`good_handlers n ps /\ good_handlers n qs ==>
@@ -2615,7 +2615,7 @@ let SimpSeq_not_created_subprogs = prove
  (`not_created_subprogs P ps /\ not_created_subprogs P qs ==>
    not_created_subprogs P (SimpSeq ps qs:(A)wl_prog)`,
   MP_TAC(ISPEC `not_created_subprogs P:(A)wl_prog->bool` WPROOF2AUX_SimpSeq_closed) THEN
-  REWRITE_TAC[not_created_subprogs_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[not_created_subprogs_def] THEN SMT_TAC[]);;
 
 let wordConvsProof_Seq_assoc_right_not_created_subprogs = prove
  (`not_created_subprogs P ps /\ not_created_subprogs P qs ==>
@@ -2647,7 +2647,7 @@ let WPROOF2AUX_lr_SimpSeq = prove
   REPEAT GEN_TAC THEN
   MP_TAC(ISPECL [`p1:(A)wl_prog`; `p2:(A)wl_prog`] WPROOF2AUX_SimpSeq_el) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[labels_rel_refl] THEN
-  MESON_TAC[WPROOF2AUX_wc_labels_rel_app1; WPROOF2AUX_wc_labels_rel_app2; labels_rel_refl]);;
+  SMT_TAC[WPROOF2AUX_wc_labels_rel_app1; WPROOF2AUX_wc_labels_rel_app2; labels_rel_refl]);;
 
 (* the labels of Seq_assoc_right p1 p2 are related to those of p1 and p2    *)
 
@@ -2695,7 +2695,7 @@ let extract_labels_Seq_assoc_right_lemma = prove
      set_of_list (wordConvs_extract_labels p2)`,
   REPEAT GEN_TAC THEN
   MP_TAC(ISPECL [`p1:(A)wl_prog`; `p2:(A)wl_prog`] WPROOF2AUX_lr_sar) THEN
-  REWRITE_TAC[labels_rel_def; SET_OF_LIST_APPEND] THEN MESON_TAC[]);;
+  REWRITE_TAC[labels_rel_def; SET_OF_LIST_APPEND] THEN SMT_TAC[]);;
 
 let extract_labels_remove_unreach = prove
  (`set_of_list (wordConvs_extract_labels (remove_unreach (p:(A)wl_prog))) SUBSET
@@ -2711,19 +2711,19 @@ let MEM_extract_labels_Seq_assoc_right_lemma = prove
      MEM x (wordConvs_extract_labels p1) \/ MEM x (wordConvs_extract_labels p2)`,
   REPEAT GEN_TAC THEN
   MP_TAC(ISPECL [`p1:(A)wl_prog`; `p2:(A)wl_prog`] extract_labels_Seq_assoc_right_lemma) THEN
-  REWRITE_TAC[SUBSET; IN_UNION; IN_SET_OF_LIST] THEN MESON_TAC[]);;
+  REWRITE_TAC[SUBSET; IN_UNION; IN_SET_OF_LIST] THEN SMT_TAC[]);;
 
 let wordConvsProof_helper = prove
  (`!p1 p2:(A)wl_prog x.
      ~(MEM x (wordConvs_extract_labels p1) \/ MEM x (wordConvs_extract_labels p2)) ==>
      ~MEM x (wordConvs_extract_labels (Seq_assoc_right p1 p2))`,
-  MESON_TAC[MEM_extract_labels_Seq_assoc_right_lemma]);;
+  SMT_TAC[MEM_extract_labels_Seq_assoc_right_lemma]);;
 
 let ALL_DISTINCT_extract_labels_Seq_assoc_right_lemma = prove
  (`!p1 p2:(A)wl_prog.
      ALL_DISTINCT (APPEND (wordConvs_extract_labels p1) (wordConvs_extract_labels p2)) ==>
      ALL_DISTINCT (wordConvs_extract_labels (Seq_assoc_right p1 p2))`,
-  MESON_TAC[WPROOF2AUX_lr_sar; labels_rel_def]);;
+  SMT_TAC[WPROOF2AUX_lr_sar; labels_rel_def]);;
 
 let ALL_DISTINCT_extract_labels_remove_unreach = prove
  (`ALL_DISTINCT (wordConvs_extract_labels (p:(A)wl_prog)) ==>
@@ -2731,7 +2731,7 @@ let ALL_DISTINCT_extract_labels_remove_unreach = prove
   REWRITE_TAC[remove_unreach_def] THEN
   MP_TAC(ISPECL [`p:(A)wl_prog`; `wl_Skip:(A)wl_prog`] WPROOF2AUX_lr_sar) THEN
   REWRITE_TAC[labels_rel_def; wordConvs_extract_labels_def; APPEND_NIL] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let labels_rel_remove_unreach = prove
  (`labels_rel (wordConvs_extract_labels (q:(A)wl_prog))
@@ -2781,7 +2781,7 @@ let every_stack_var_is_stack_var_remove_unreach = prove
 let pre_alloc_conventions_remove_unreach = prove
  (`pre_alloc_conventions (p:(A)wl_prog) ==> pre_alloc_conventions (remove_unreach p)`,
   REWRITE_TAC[pre_alloc_conventions_def] THEN
-  MESON_TAC[call_arg_convention_remove_unreach; every_stack_var_is_stack_var_remove_unreach]);;
+  SMT_TAC[call_arg_convention_remove_unreach; every_stack_var_is_stack_var_remove_unreach]);;
 
 let WPROOF2AUX_fiol_SimpSeq = prove
  (`!p1 p2:(A)wl_prog.
@@ -2805,7 +2805,7 @@ let full_inst_ok_less_remove_unreach = prove
 let wf_cutsets_SimpSeq = prove
  (`wf_cutsets p1 /\ wf_cutsets p2 ==> wf_cutsets (SimpSeq p1 p2:(A)wl_prog)`,
   MP_TAC(ISPEC `wf_cutsets:(A)wl_prog->bool` WPROOF2AUX_SimpSeq_closed) THEN
-  REWRITE_TAC[wf_cutsets_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[wf_cutsets_def] THEN SMT_TAC[]);;
 
 let wf_cutsets_Seq_assoc_right_lemma = prove
  (`!p1 p2:(A)wl_prog.
@@ -2820,7 +2820,7 @@ let wf_cutsets_remove_unreach = prove
 let every_inst_SimpSeq = prove
  (`every_inst P p1 /\ every_inst P p2 ==> every_inst P (SimpSeq p1 p2:(A)wl_prog)`,
   MP_TAC(ISPEC `every_inst P:(A)wl_prog->bool` WPROOF2AUX_SimpSeq_closed) THEN
-  REWRITE_TAC[every_inst_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[every_inst_def] THEN SMT_TAC[]);;
 
 let every_inst_Seq_assoc_right_lemma = prove
  (`!p1 p2:(A)wl_prog.
@@ -2836,7 +2836,7 @@ let flat_exp_conventions_SimpSeq = prove
  (`flat_exp_conventions p1 /\ flat_exp_conventions p2 ==>
    flat_exp_conventions (SimpSeq p1 p2:(A)wl_prog)`,
   MP_TAC(ISPEC `flat_exp_conventions:(A)wl_prog->bool` WPROOF2AUX_SimpSeq_closed) THEN
-  REWRITE_TAC[flat_exp_conventions_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[flat_exp_conventions_def] THEN SMT_TAC[]);;
 
 let flat_exp_conventions_Seq_assoc_right_lemma = prove
  (`!p1 p2:(A)wl_prog.
@@ -2868,7 +2868,7 @@ let WPROOF2AUX_oracle_colour_ok_SOME = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[oracle_colour_ok_def; LET_DEF; LET_END_DEF] THEN
   TOP_CASE_TAC THEN REWRITE_TAC[option_DISTINCT] THEN
   REPEAT COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT; option_INJ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let WPROOF2AUX_word_alloc_cases = prove
  (`!fc (c:(A)asm_config) alg k prog col_opt.
@@ -2879,8 +2879,8 @@ let WPROOF2AUX_word_alloc_cases = prove
                   prog (get_forced (c:(A)asm_config) prog [])`
                (nchotomy_of_type `:((A)wl_prog)option`)) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[pair_CASE_def] THENL
-   [TOP_CASE_TAC THEN MESON_TAC[];
-    FIRST_ASSUM(MP_TAC o MATCH_MP WPROOF2AUX_oracle_colour_ok_SOME) THEN MESON_TAC[]]);;
+   [TOP_CASE_TAC THEN SMT_TAC[];
+    FIRST_ASSUM(MP_TAC o MATCH_MP WPROOF2AUX_oracle_colour_ok_SOME) THEN SMT_TAC[]]);;
 
 let word_alloc_lab_pres = prove
  (`wordConvs_extract_labels (prog:(A)wl_prog) =
@@ -2899,7 +2899,7 @@ let word_alloc_flat_exp_conventions_lem = prove
   CAKE_REWRITE_TAC[] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[distinctness "wl_exp"; injectivity "wl_exp";
                               distinctness "binop"; NOT_CONS_NIL; CONS_11]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let word_alloc_flat_exp_conventions = prove
  (`!fc c alg k prog:(A)wl_prog col_opt.
@@ -3101,7 +3101,7 @@ let word_good_handlers_word_to_word_incr_helper = prove
     SPEC_TAC(`full_compile_single tra reg_count1 ralg (asm_c:(A)asm_config) ((p1,p1',p2),h')`,
              `x:num#num#(A)wl_prog`) THEN
     REWRITE_TAC[FORALL_PAIR_THM; FST; SND] THEN CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     FIRST_X_ASSUM(MATCH_MP_TAC o REWRITE_RULE[IMP_IMP]) THEN ASM_REWRITE_TAC[]]);;
 
 let word_good_handlers_word_to_word_incr = prove

@@ -56,20 +56,20 @@ let GC_ABSORB_R = prove
  (`!A B s. (A STAR cf_GC STAR B) s ==> (A STAR cf_GC) s`,
   REPEAT GEN_TAC THEN
   SUBGOAL_THEN `A STAR cf_GC STAR B = A STAR B STAR cf_GC` SUBST1_TAC THENL
-   [MESON_TAC[STAR_COMM; STAR_ASSOC];
+   [SMT_TAC[STAR_COMM; STAR_ASSOC];
     REWRITE_TAC[ml_monad_translator_GC_ABSORB_L]]);;
 
 let REF_EXISTS_LOC = prove
  (`(cf_REF rv v STAR H) s ==> ?l. rv = Loc T l`,
   REWRITE_TAC[cf_REF_def; SEP_CLAUSES; SEP_EXISTS_THM; GSYM STAR_ASSOC;
     cf_HCOND_EXTRACT] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let ARRAY_EXISTS_LOC = prove
  (`(cf_ARRAY rv v STAR H) s ==> ?l. rv = Loc T l`,
   REWRITE_TAC[cf_ARRAY_def; SEP_CLAUSES; SEP_EXISTS_THM; GSYM STAR_ASSOC;
     cf_HCOND_EXTRACT] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let UNIQUE_CELLS = prove
  (`!p (s:(FFI)state) l xv xv' H H'.
@@ -77,7 +77,7 @@ let UNIQUE_CELLS = prove
      xv' = xv`,
   REPEAT STRIP_TAC THEN
   REPEAT(FIRST_X_ASSUM(ASSUME_TAC o MATCH_MP st2heap_CELL_MEM)) THEN
-  ASM_MESON_TAC[store2heap_IN_unique_key]);;
+  ASM_SMT_TAC[store2heap_IN_unique_key]);;
 
 (* HOL4's list_dest, dest_pure_fact (from cfLetAutoLib), PURE_FACTS_FIRST_CONV, *)
 (* EXTRACT_PURE_FACTS_CONV and EXTRACT_PURE_FACTS_TAC are SML functions of   *)
@@ -811,7 +811,7 @@ let MON1AUX_RECCLOSURE_TAC : tactic =
     MP_TAC(MATCH_MP MON1AUX_do_opapp_Recclosure (CONJ th th')))) THEN
   DISCH_TAC THEN ASM_REWRITE_TAC[injectivity "result"; CONS_11; RIGHT_EXISTS_AND_THM;
     UNWIND_THM1; injectivity "option"; PAIR_EQ] THEN
-  ASM_MESON_TAC[];;
+  ASM_SMT_TAC[];;
 
 let EvalM_Recclosure_ALT = prove
  (CASE_TERM `!(H:(REFS->hprop)#((FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list)))
@@ -928,7 +928,7 @@ let MON1AUX_EvalM_mono = prove
     (H:(REFS->hprop)#((FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list))).
      EvalM ro env st exp P H /\ (!st2 res. P st (st2,res) ==> Q st (st2,res)) ==>
      EvalM ro env st exp Q H`,
-  REWRITE_TAC[EvalM_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[EvalM_def] THEN SMT_TAC[]);;
 
 let EvalM_FUN_FORALL = prove
  (`(!x. EvalM ro env st exp (PURE ((P:X->A->v->bool) x) f) H) ==>
@@ -949,7 +949,7 @@ let EvalM_FUN_FORALL = prove
     `s2:(FFI)state`; `res:(v list,v)result`; `s2':(FFI)state`; `res':(v list,v)result`]
     MON1AUX_evaluate_det) THEN
   ASM_REWRITE_TAC[distinctness "result"; injectivity "result"; CONS_11] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let EvalM_FUN_FORALL_EQ = prove
  (`(!x. EvalM ro env st exp (PURE ((P:X->A->v->bool) x) f) H) =
@@ -958,7 +958,7 @@ let EvalM_FUN_FORALL_EQ = prove
   EQ_TAC THEN REWRITE_TAC[EvalM_FUN_FORALL] THEN REPEAT STRIP_TAC THEN
   MATCH_MP_TAC MON1AUX_EvalM_mono THEN
   EXISTS_TAC `PURE (FUN_FORALL x. (P:X->A->v->bool) x) f:REFS->REFS#(v list,v)result->bool` THEN
-  ASM_REWRITE_TAC[PURE_def; FUN_FORALL] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[PURE_def; FUN_FORALL] THEN SMT_TAC[]);;
 
 let MON1AUX_ArrowP_mono = prove
  (`!ro (H:(REFS->hprop)#((FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list)))
@@ -1027,7 +1027,7 @@ let M_FUN_FORALL_PUSH1 = prove
     DISCH_THEN(SUBST1_TAC o CONJUNCT1) THEN ASM_REWRITE_TAC[];
     DISCH_TAC THEN X_GEN_TAC `y:X` THEN MATCH_MP_TAC MON1AUX_ArrowP_mono THEN
     EXISTS_TAC `PURE (FUN_FORALL x. (b:X->B->v->bool) x):B->REFS->REFS#(v list,v)result->bool` THEN
-    ASM_REWRITE_TAC[PURE_def; FUN_FORALL] THEN MESON_TAC[]]);;
+    ASM_REWRITE_TAC[PURE_def; FUN_FORALL] THEN SMT_TAC[]]);;
 
 (* HOL4's M_FUN_FORALL_PUSH2, M_FUN_FORALL_PUSH3 and FUN_EXISTS_Eq are SML    *)
 (* values of the script (MON1AUX_ here; FUN_EXISTS_Eq is ml_translator.ml's   *)
@@ -1039,7 +1039,7 @@ let MON1AUX_M_FUN_FORALL_PUSH2 = prove
      (ArrowP ro (H:(REFS->hprop)#((FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list)))
         (PURE (FUN_EXISTS x. a x)) b)`,
   REWRITE_TAC[ArrowP_def; FUN_EQ_THM; FUN_FORALL; FUN_EXISTS; PURE_def] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let MON1AUX_M_FUN_FORALL_PUSH3 = prove
  (`!ro H (a:A->REFS->REFS#(v list,v)result->bool) (b:B->REFS->REFS#(v list,v)result->bool).
@@ -1213,7 +1213,7 @@ let EvalM_If = prove
   REWRITE_TAC[ml_CONTAINER_def] THEN REPEAT STRIP_TAC THEN
   REWRITE_TAC[EvalM_def] THEN X_GEN_TAC `s:(FFI)state` THEN DISCH_TAC THEN
   SUBGOAL_THEN `ml_Eval env x1 (ml_BOOL b1)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_SMT_TAC[]; ALL_TAC] THEN
   MP_TAC(ISPECL [`ro:bool`; `env:v sem_env`; `st:REFS`; `x1:exp`; `ml_BOOL b1`;
     `H:(REFS->hprop)#((FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list))`;
     `s:(FFI)state`] MON1AUX_Eval_then_EvalM) THEN
@@ -1226,7 +1226,7 @@ let EvalM_If = prove
                   ((a:C->REFS->REFS#(v list,v)result->bool) (if b1 then b2 else b3))
                   (H:(REFS->hprop)#((FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list)))`
     MP_TAC THENL
-   [ASM_CASES_TAC `b1:bool` THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [ASM_CASES_TAC `b1:bool` THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   REWRITE_TAC[EvalM_def] THEN
   DISCH_THEN(fun th -> FIRST_ASSUM(MP_TAC o MATCH_MP th)) THEN
   DISCH_THEN(X_CHOOSE_THEN `s3:(FFI)state` (X_CHOOSE_THEN `res3:(v list,v)result`
@@ -1421,7 +1421,7 @@ let EvalM_handle = prove
       (fun th -> REWRITE_TAC[MATCH_MP MON1AUX_MONAD_eq th]) THENL
      [USE_THEN "HF2" MATCH_MP_TAC THEN ASM_REWRITE_TAC[PAIR_EQ; distinctness "exc"];
       ASM_REWRITE_TAC[MON1AUX_MONAD_THM; PAIR_EQ; injectivity "exc"; RIGHT_EXISTS_AND_THM;
-        UNWIND_THM1] THEN ASM_MESON_TAC[]];
+        UNWIND_THM1] THEN ASM_SMT_TAC[]];
     (* an exception *)
     ASM_CASES_TAC `(CORRECT_CONS:E->bool) e` THENL
      [(* handled *)
@@ -1480,10 +1480,10 @@ let EvalM_handle = prove
                        REFS->(A,E)exc#REFS) x1 x2 st = x1 st`
         (fun th -> REWRITE_TAC[MATCH_MP MON1AUX_MONAD_eq th]) THENL
        [USE_THEN "HF2" MATCH_MP_TAC THEN
-        ASM_REWRITE_TAC[PAIR_EQ; injectivity "exc"] THEN ASM_MESON_TAC[];
+        ASM_REWRITE_TAC[PAIR_EQ; injectivity "exc"] THEN ASM_SMT_TAC[];
         ASM_REWRITE_TAC[MON1AUX_MONAD_THM; PAIR_EQ; injectivity "exc";
           distinctness "exc"; RIGHT_EXISTS_AND_THM; UNWIND_THM1] THEN
-        ASM_MESON_TAC[]]]]);;
+        ASM_SMT_TAC[]]]]);;
 
 let ZIP3_def = cake_def
   `(ZIP3 ([]:A list,[]:B list,[]:C list) = []) /\
@@ -1610,7 +1610,7 @@ let EvalM_raise = prove
     FIRST_ASSUM(ASSUME_TAC o MATCH_MP LIST_REL_LENGTH) THEN
     RULE_ASSUM_TAC(REWRITE_RULE[LENGTH_REVERSE]) THEN
     SUBGOAL_THEN `LENGTH (vs:v list) = arity` ASSUME_TAC THENL
-     [ASM_MESON_TAC[]; ALL_TAC] THEN
+     [ASM_SMT_TAC[]; ALL_TAC] THEN
     ASM_REWRITE_TAC[LENGTH_REVERSE] THEN
     SUBGOAL_THEN `LENGTH (EVAL_CONDS:(v->bool)list) = LENGTH (REVERSE vs:v list)` ASSUME_TAC
     THENL [ASM_REWRITE_TAC[LENGTH_REVERSE]; ALL_TAC] THEN
@@ -1699,7 +1699,7 @@ let MON1AUX_evaluate_Opassign = prove
 let MON1AUX_REF_IN_LENGTH = prove
  (`!l v H p (s:(FFI)state).
      (cf_REF (Loc T l) v STAR H) (st2heap p s) ==> l < LENGTH (state_refs s)`,
-  MESON_TAC[st2heap_REF_MEM; store2heap_IN_LENGTH]);;
+  SMT_TAC[st2heap_REF_MEM; store2heap_IN_LENGTH]);;
 
 let MON1AUX_store_assign_REF = prove
  (`!l v H p (s:(FFI)state) xv junk.
@@ -1777,9 +1777,9 @@ let EvalM_write_heap = prove
     SIMP[] THEN ASM_REWRITE_TAC[] THEN SIMP[];
     REWRITE_TAC[MON1AUX_MONAD_THM; PAIR_EQ; injectivity "exc"; distinctness "exc";
       injectivity "result"; distinctness "result"; CONS_11; RIGHT_EXISTS_AND_THM;
-      UNWIND_THM1; UNIT_TYPE_def] THEN MESON_TAC[];
+      UNWIND_THM1; UNIT_TYPE_def] THEN SMT_TAC[];
     REWRITE_TAC[REFS_PRED_FRAME_def] THEN SIMP[] THEN CONJ_TAC THENL
-     [MESON_TAC[]; ALL_TAC] THEN
+     [SMT_TAC[]; ALL_TAC] THEN
     X_GEN_TAC `F':hprop` THEN USE_THEN "GET" (fun th -> REWRITE_TAC[th]) THEN
     USE_THEN "HSET" (fun th -> REWRITE_TAC[th]) THEN
     REWRITE_TAC[REF_REL_def; SEP_CLAUSES; SEP_EXISTS_THM] THEN
@@ -1871,7 +1871,7 @@ let STATE_REFS_LENGTH = prove
   REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
   EXISTS_TAC `STATE_REF (A:A->v->bool) h h' STAR H` THEN
   FIRST_X_ASSUM(MP_TAC o check (fun th -> not (is_forall (concl th)))) THEN
-  MATCH_MP_TAC EQ_IMP THEN AP_THM_TAC THEN MESON_TAC[STAR_ASSOC; STAR_COMM]);;
+  MATCH_MP_TAC EQ_IMP THEN AP_THM_TAC THEN SMT_TAC[STAR_ASSOC; STAR_COMM]);;
 
 let valid_state_refs_reduction = prove
  (`(STATE_REFS (A:A->v->bool) (CONS rv ptrs) refs STAR H STAR cf_GC) s ==>
@@ -1934,7 +1934,7 @@ let EvalM_ref_bind = prove
                     st3 (s3:(FFI)state)` MP_TAC THENL
      [MON1AUX_FRAME_IMP_TAC; ALL_TAC] THEN
     REWRITE_TAC[REFS_PRED_def] THEN DISCH_THEN(MP_TAC o MATCH_MP STATE_REFS_LENGTH) THEN
-    REWRITE_TAC[LENGTH] THEN MESON_TAC[];
+    REWRITE_TAC[LENGTH] THEN SMT_TAC[];
     ALL_TAC] THEN
   MAP_EVERY EXISTS_TAC [`s3:(FFI)state`; `res3:(v list,v)result`; `TL (st3:(A)list)`;
     `ck1:num`] THEN
@@ -2184,7 +2184,7 @@ let MON1AUX_STATE_REFS_REF = prove
 let MON1AUX_STATE_REFS_LENGTH = prove
  (`!(A:A->v->bool) ptrs state H (s:heap).
      (STATE_REFS A ptrs state STAR H) s ==> LENGTH ptrs = LENGTH state`,
-  MESON_TAC[STATE_REFS_LENGTH]);;
+  SMT_TAC[STATE_REFS_LENGTH]);;
 
 let UPDATE_STATE_REFS = prove
  (`!ptrs2 l ptrs1 x res (TYPE:A->v->bool) junk refs p (s:(FFI)state).
@@ -2194,7 +2194,7 @@ let UPDATE_STATE_REFS = prove
        (ref_assign (LENGTH ptrs2) x refs,
         state_refs_fupd (combin_K (LUPDATE (Refv res) l (APPEND (state_refs s) junk))) s)`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN REWRITE_TAC[REFS_PRED_FRAME_def] THEN SIMP[] THEN
-  CONJ_TAC THENL [MESON_TAC[]; ALL_TAC] THEN
+  CONJ_TAC THENL [SMT_TAC[]; ALL_TAC] THEN
   X_GEN_TAC `F1:hprop` THEN REWRITE_TAC[STATE_REFS_DECOMPOSE] THEN
   DISCH_THEN(X_CHOOSE_THEN `refs1:(A)list` (X_CHOOSE_THEN `y:A`
     (X_CHOOSE_THEN `refs2:(A)list` STRIP_ASSUME_TAC))) THEN
@@ -2277,7 +2277,7 @@ let EvalM_Mref_assign = prove
     REWRITE_TAC[MON1AUX_MONAD_THM] THEN ASM_SIMP_TAC[ml_monadBase_Mref_assign_eq] THEN
     REWRITE_TAC[PAIR_EQ; injectivity "exc"; distinctness "exc";
       injectivity "result"; distinctness "result"; CONS_11; RIGHT_EXISTS_AND_THM;
-      UNWIND_THM1; UNIT_TYPE_def] THEN MESON_TAC[];
+      UNWIND_THM1; UNIT_TYPE_def] THEN SMT_TAC[];
     MATCH_MP_TAC(GEN_ALL UPDATE_STATE_REFS) THEN ASM_REWRITE_TAC[]]);;
 
 (* Allocation of the initial store for dynamic references *)
@@ -2432,7 +2432,7 @@ let MON1AUX_ck_same = prove
  (`!(s:(FFI)state) env e r.
      (!ck. evaluate (state_clock_fupd (combin_K ck) s) env [e] = (state_clock_fupd (combin_K ck) s,r)) ==>
      !ck. ?ck1. evaluate (state_clock_fupd (combin_K ck1) s) env [e] = (state_clock_fupd (combin_K ck) s,r)`,
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let MON1AUX_ck_final = prove
  (`!(s:(FFI)state) env e refs' r.
@@ -2448,7 +2448,7 @@ let MON1AUX_ck_Handle_Rval = prove
                  (state_clock_fupd (combin_K ck) s1,Rval vs)) ==>
      !ck. ?ck1. evaluate (state_clock_fupd (combin_K ck1) s) env [Handle e pes] =
                 (state_clock_fupd (combin_K ck) s1,Rval vs)`,
-  MESON_TAC[MON1AUX_evaluate_Handle_Rval]);;
+  SMT_TAC[MON1AUX_evaluate_Handle_Rval]);;
 
 let MON1AUX_ck_Handle_Subscript = prove
  (`!(s:(FFI)state) env e rexp s1 s2 ev.
@@ -2730,7 +2730,7 @@ let MON1AUX_RARRAY_lookups = prove
 let MON1AUX_ARRAY_IN_LENGTH = prove
  (`!l av H p (s:(FFI)state).
      (cf_ARRAY (Loc T l) av STAR H) (st2heap p s) ==> l < LENGTH (state_refs s)`,
-  MESON_TAC[st2heap_ARRAY_MEM; store2heap_IN_LENGTH]);;
+  SMT_TAC[st2heap_ARRAY_MEM; store2heap_IN_LENGTH]);;
 
 let MON1AUX_ARRAY_update_frame = prove
  (`!l av av' G p (s:(FFI)state) junk.
@@ -2745,11 +2745,11 @@ let MON1AUX_ARRAY_update_frame = prove
 
 let HPROP_TO_GC_R = prove
  (`(A STAR B) (s:heap) ==> (A STAR cf_GC) s`,
-  REWRITE_TAC[STAR_def] THEN MESON_TAC[SAT_GC]);;
+  REWRITE_TAC[STAR_def] THEN SMT_TAC[SAT_GC]);;
 
 let HPROP_TO_GC_L = prove
  (`(A STAR B) (s:heap) ==> (cf_GC STAR B) s`,
-  REWRITE_TAC[STAR_def] THEN MESON_TAC[SAT_GC]);;
+  REWRITE_TAC[STAR_def] THEN SMT_TAC[SAT_GC]);;
 
 let MON1AUX_store2heap_ARRAY_SAT = prove
  (`!l av. cf_ARRAY (Loc T l) av (store2heap_aux l [Varray av])`,
@@ -2785,7 +2785,7 @@ let MON1AUX_EvalM_Marray_length_gen = prove
   DISCH_THEN(X_CHOOSE_TAC `ck1:num` o REWRITE_RULE[s_with_same_clock] o
     SPEC `state_clock (s:(FFI)state)`) THEN
   SUBGOAL_THEN `LENGTH ((get_arr:REFS->A list) st) = LENGTH (av:v list)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[LIST_REL_LENGTH]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LIST_REL_LENGTH]; ALL_TAC] THEN
   MAP_EVERY EXISTS_TAC [`s:(FFI)state`;
     `Rval [Litv (IntLit (&(LENGTH (av:v list))))]:(v list,v)result`; `st:REFS`; `ck1:num`] THEN
   ASM_REWRITE_TAC[REFS_PRED_FRAME_same] THEN
@@ -2822,7 +2822,7 @@ let MON1AUX_EvalM_Marray_sub_gen = prove
   DISCH_THEN(X_CHOOSE_TAC `ck1:num` o REWRITE_RULE[state_update_clock_id] o
     SPEC `state_clock (s:(FFI)state)`) THEN
   SUBGOAL_THEN `LENGTH ((get_arr:REFS->A list) st) = LENGTH (av:v list)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[LIST_REL_LENGTH]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LIST_REL_LENGTH]; ALL_TAC] THEN
   MAP_EVERY EXISTS_TAC
    [`state_refs_fupd (combin_K (APPEND (state_refs s) junk)) (s:(FFI)state)`;
     `if n < LENGTH (av:v list) then Rval [EL n av]:(v list,v)result
@@ -2837,7 +2837,7 @@ let MON1AUX_EvalM_Marray_sub_gen = prove
       ALL_TAC]] THEN
   REWRITE_TAC[PAIR_EQ; injectivity "exc"; distinctness "exc"; injectivity "result";
     distinctness "result"; CONS_11; RIGHT_EXISTS_AND_THM; UNWIND_THM1] THEN
-  ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[LIST_REL_EL_EQN]);;
+  ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[LIST_REL_EL_EQN]);;
 
 let MON1AUX_EvalM_Marray_sub_handle_gen = prove
  (`!ro env X nexp rexp n (TYPE:A->v->bool) (EXC_TYPE:E->v->bool) (get_arr:REFS->A list) e st
@@ -2864,7 +2864,7 @@ let MON1AUX_EvalM_Marray_sub_handle_gen = prove
   DISCH_THEN(X_CHOOSE_THEN `nv:v` (X_CHOOSE_THEN `junk:(v store_v)list` STRIP_ASSUME_TAC)) THEN
   FIRST_X_ASSUM(SUBST_ALL_TAC o check (fun th -> lhs(concl th) = `nv:v`)) THEN
   SUBGOAL_THEN `LENGTH ((get_arr:REFS->A list) st) = LENGTH (av:v list)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[LIST_REL_LENGTH]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LIST_REL_LENGTH]; ALL_TAC] THEN
   ASM_CASES_TAC `n < LENGTH (av:v list)` THEN
   MP_TAC(ISPECL [`s:(FFI)state`; `env:v sem_env`; `X:exp`; `nexp:exp`; `n:num`;
     `state_refs_fupd (combin_K (APPEND (state_refs s) junk)) (s:(FFI)state)`; `l1:num`; `av:v list`]
@@ -2888,7 +2888,7 @@ let MON1AUX_EvalM_Marray_sub_handle_gen = prove
      [MATCH_MP_TAC ml_monadBase_Msub_eq THEN ASM_REWRITE_TAC[]; ALL_TAC] THEN
     REWRITE_TAC[PAIR_EQ; injectivity "exc"; distinctness "exc"; injectivity "result";
       distinctness "result"; CONS_11; RIGHT_EXISTS_AND_THM; UNWIND_THM1] THEN
-    ASM_MESON_TAC[LIST_REL_EL_EQN];
+    ASM_SMT_TAC[LIST_REL_EL_EQN];
     FIRST_X_ASSUM(MP_TAC o
       SPEC `state_refs_fupd (combin_K (APPEND (state_refs s) junk)) (s:(FFI)state)` o
       MATCH_MP MON1AUX_Eval_evaluate o
@@ -2954,7 +2954,7 @@ let MON1AUX_EvalM_Marray_update_gen = prove
   RULE_ASSUM_TAC(REWRITE_RULE[state_INFO.ri_accfupds; K_THM; MON1AUX_refs_fupd_fupd;
     GSYM APPEND_ASSOC]) THEN
   SUBGOAL_THEN `LENGTH ((get_arr:REFS->A list) st) = LENGTH (av:v list)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[LIST_REL_LENGTH]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LIST_REL_LENGTH]; ALL_TAC] THEN
   MP_TAC(ISPECL [`s:(FFI)state`; `env:v sem_env`; `X:exp`; `nexp:exp`; `xexp:exp`; `n:num`;
     `xv:v`; `state_refs_fupd (combin_K (APPEND (state_refs s) junk1)) (s:(FFI)state)`;
     `state_refs_fupd (combin_K (APPEND (state_refs s) (APPEND junk1 junk2))) (s:(FFI)state)`;
@@ -2975,7 +2975,7 @@ let MON1AUX_EvalM_Marray_update_gen = prove
     CAKE_REWRITE_TAC[] THEN
     REWRITE_TAC[PAIR_EQ; injectivity "exc"; distinctness "exc"; injectivity "result";
       distinctness "result"; CONS_11; RIGHT_EXISTS_AND_THM; UNWIND_THM1; UNIT_TYPE_def] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     MAP_EVERY EXISTS_TAC
      [`state_refs_fupd (combin_K (APPEND (state_refs s) (APPEND junk1 junk2))) (s:(FFI)state)`;
       `Rerr (Rraise (Conv (SOME (ExnStamp 3)) [])):(v list,v)result`; `st:REFS`; `ck1:num`] THEN
@@ -3028,7 +3028,7 @@ let MON1AUX_EvalM_Marray_update_handle_gen = prove
   RULE_ASSUM_TAC(REWRITE_RULE[state_INFO.ri_accfupds; K_THM; MON1AUX_refs_fupd_fupd;
     GSYM APPEND_ASSOC]) THEN
   SUBGOAL_THEN `LENGTH ((get_arr:REFS->A list) st) = LENGTH (av:v list)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[LIST_REL_LENGTH]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LIST_REL_LENGTH]; ALL_TAC] THEN
   MP_TAC(ISPECL [`s:(FFI)state`; `env:v sem_env`; `X:exp`; `nexp:exp`; `xexp:exp`; `n:num`;
     `xv:v`; `state_refs_fupd (combin_K (APPEND (state_refs s) junk1)) (s:(FFI)state)`;
     `state_refs_fupd (combin_K (APPEND (state_refs s) (APPEND junk1 junk2))) (s:(FFI)state)`;
@@ -3057,7 +3057,7 @@ let MON1AUX_EvalM_Marray_update_handle_gen = prove
     CAKE_REWRITE_TAC[] THEN
     REWRITE_TAC[PAIR_EQ; injectivity "exc"; distinctness "exc"; injectivity "result";
       distinctness "result"; CONS_11; RIGHT_EXISTS_AND_THM; UNWIND_THM1; UNIT_TYPE_def] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     FIRST_X_ASSUM(MP_TAC o
       SPEC `state_refs_fupd (combin_K (APPEND (state_refs s) (APPEND junk1 junk2))) (s:(FFI)state)` o
       MATCH_MP MON1AUX_Eval_evaluate o
@@ -3106,7 +3106,7 @@ let MON1AUX_RARRAY_update_frame = prove
         state_refs_fupd (combin_K (LUPDATE (Varray (LUPDATE xv n av)) l1
           (APPEND (state_refs s) junk))) s)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN REWRITE_TAC[REFS_PRED_FRAME_def] THEN SIMP[] THEN
-  CONJ_TAC THENL [MESON_TAC[]; ALL_TAC] THEN
+  CONJ_TAC THENL [SMT_TAC[]; ALL_TAC] THEN
   X_GEN_TAC `F1:hprop` THEN ASM_REWRITE_TAC[] THEN REWRITE_TAC[GSYM STAR_ASSOC] THEN
   DISCH_THEN(MP_TAC o MATCH_MP MON1AUX_RARRAY_open) THEN
   DISCH_THEN(X_CHOOSE_THEN `l0':num` (X_CHOOSE_THEN `l1':num` (X_CHOOSE_THEN `av':v list`
@@ -3117,13 +3117,13 @@ let MON1AUX_RARRAY_update_frame = prove
    [FIRST_ASSUM(MP_TAC o CONJUNCT1 o SPEC `[]:(v store_v)list` o
       MATCH_MP MON1AUX_RARRAY_lookups) THEN
     ASM_REWRITE_TAC[APPEND_NIL; injectivity "option"; injectivity "store_v";
-      injectivity "v"] THEN MESON_TAC[];
+      injectivity "v"] THEN SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `av':v list = av` SUBST_ALL_TAC THENL
    [FIRST_ASSUM(MP_TAC o CONJUNCT2 o SPEC `[]:(v store_v)list` o
       MATCH_MP MON1AUX_RARRAY_lookups) THEN
     ASM_REWRITE_TAC[APPEND_NIL; injectivity "option"; injectivity "store_v"] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN
    `(cf_ARRAY (Loc T l1) av STAR
@@ -3152,7 +3152,7 @@ let MON1AUX_ARRAY_REL_update_frame = prove
         state_refs_fupd (combin_K (LUPDATE (Varray (LUPDATE xv n av)) l1
           (APPEND (state_refs s) junk))) s)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN REWRITE_TAC[REFS_PRED_FRAME_def] THEN SIMP[] THEN
-  CONJ_TAC THENL [MESON_TAC[]; ALL_TAC] THEN
+  CONJ_TAC THENL [SMT_TAC[]; ALL_TAC] THEN
   X_GEN_TAC `F1:hprop` THEN ASM_REWRITE_TAC[] THEN REWRITE_TAC[GSYM STAR_ASSOC] THEN
   DISCH_THEN(MP_TAC o MATCH_MP MON1AUX_ARRAY_open) THEN
   DISCH_THEN(X_CHOOSE_THEN `l1':num` (X_CHOOSE_THEN `av':v list` STRIP_ASSUME_TAC)) THEN
@@ -3162,7 +3162,7 @@ let MON1AUX_ARRAY_REL_update_frame = prove
    [FIRST_ASSUM(MP_TAC o SPEC `[]:(v store_v)list` o
       MATCH_MP MON1AUX_store_lookup_ARRAY_junk) THEN
     ASM_REWRITE_TAC[APPEND_NIL; injectivity "option"; injectivity "store_v"] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     ALL_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`LUPDATE xv n (av:v list)`; `junk:(v store_v)list`] o
     MATCH_MP MON1AUX_ARRAY_update_frame o
@@ -3189,7 +3189,7 @@ let MON1AUX_RARRAY_alloc_frame = prove
           (APPEND (APPEND (state_refs s) junk) [Varray (REPLICATE n xv)]))) s)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN REWRITE_TAC[REFS_PRED_FRAME_def] THEN SIMP[] THEN
   REWRITE_TAC[GSYM LENGTH_APPEND] THEN
-  CONJ_TAC THENL [MESON_TAC[]; ALL_TAC] THEN
+  CONJ_TAC THENL [SMT_TAC[]; ALL_TAC] THEN
   X_GEN_TAC `F1:hprop` THEN ASM_REWRITE_TAC[] THEN REWRITE_TAC[GSYM STAR_ASSOC] THEN
   DISCH_THEN(MP_TAC o MATCH_MP MON1AUX_RARRAY_open) THEN
   DISCH_THEN(X_CHOOSE_THEN `l0':num` (X_CHOOSE_THEN `l1:num` (X_CHOOSE_THEN `av:v list`
@@ -3434,7 +3434,7 @@ let EvalM_R_Marray_alloc = prove
   ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
    [REWRITE_TAC[MON1AUX_MONAD_THM; ml_monadBase_Marray_alloc_def; PAIR_EQ; injectivity "exc";
       distinctness "exc"; injectivity "result"; distinctness "result"; CONS_11;
-      RIGHT_EXISTS_AND_THM; UNWIND_THM1; UNIT_TYPE_def] THEN MESON_TAC[];
+      RIGHT_EXISTS_AND_THM; UNWIND_THM1; UNIT_TYPE_def] THEN SMT_TAC[];
     MATCH_MP_TAC MON1AUX_RARRAY_alloc_frame THEN ASM_REWRITE_TAC[]]);;
 
 (* Fixed-size arrays *)
@@ -3670,7 +3670,7 @@ let MON1AUX_Mat_INR_match = prove
       vars' = vars` (LABEL_TAC "uniq") THENL
    [MP_TAC(ISPECL [`(name,vars,x,t):(mlstring,mlstring)id#mlstring list#exp#stamp`;
       `ps:((mlstring,mlstring)id#mlstring list#exp#stamp)list`] MEM_APPEND_DECOMPOSE) THEN
-    ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_MESON_TAC[TR2AUX_Mat_cases_stamp];
+    ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_SMT_TAC[TR2AUX_Mat_cases_stamp];
     ALL_TAC] THEN
   CONJ_TAC THENL
    [REWRITE_TAC[can_pmatch_all_EVERY; MAP_MAP_o] THEN
@@ -3719,7 +3719,7 @@ let MON1AUX_Mat_INR_match = prove
     REPEAT CONJ_TAC THEN TRY(FIRST_ASSUM ACCEPT_TAC) THENL
      [USE_THEN "dec" SUBST1_TAC THEN REWRITE_TAC[APPEND_EQ_NIL; NOT_CONS_NIL];
       USE_THEN "dec" SUBST1_TAC THEN
-      REWRITE_TAC[SUBSET; IN_SET_OF_LIST; MEM_APPEND] THEN MESON_TAC[]];
+      REWRITE_TAC[SUBSET; IN_SET_OF_LIST; MEM_APPEND] THEN SMT_TAC[]];
     ALL_TAC] THEN
   MP_TAC(ISPECL [`s:(FFI)state`; `env:v sem_env`; `Conv (SOME t) vals`;
     `Pcon (SOME name) (MAP Pvar vars)`; `x:exp`;
@@ -3858,7 +3858,7 @@ let REFS_PRED_FRAME_partial_frame_rule = prove
       REWRITE_TAC[st2heap_def; IN_UNION; Mem_NOT_IN_ffi2heap; state_INFO.ri_accfupds;
         K_THM] THEN
       ASM_SIMP_TAC[LENGTH_Mem_IN_store2heap];
-      ASM_MESON_TAC[store2heap_IN_EL; store2heap_IN_LENGTH]];
+      ASM_SMT_TAC[store2heap_IN_EL; store2heap_IN_LENGTH]];
     ALL_TAC] THEN
   SUBGOAL_THEN `LENGTH (state_refs (s:(FFI)state)) <= LENGTH (refs':(v store_v)list)`
     ASSUME_TAC THENL
@@ -3905,14 +3905,14 @@ let evaluate_handle_mult_Rval = prove
      evaluate s env [exp1] = (s2,Rval res) ==>
      evaluate s env [handle_mult cons_names exp1 ename] = (s2,Rval res)`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[handle_mult_def] THEN
-  MESON_TAC[MON1AUX_evaluate_Handle_Rval]);;
+  SMT_TAC[MON1AUX_evaluate_Handle_Rval]);;
 
 let evaluate_handle_mult_Rabort = prove
  (`!cons_names exp1 ename res (s:(FFI)state) s2 env.
      evaluate s env [exp1] = (s2,Rerr (Rabort res)) ==>
      evaluate s env [handle_mult cons_names exp1 ename] = (s2,Rerr (Rabort res))`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[handle_mult_def] THEN
-  MESON_TAC[MON1AUX_evaluate_Handle_Rabort]);;
+  SMT_TAC[MON1AUX_evaluate_Handle_Rabort]);;
 
 (* EvalM_to_EvalSt *)
 
@@ -3924,13 +3924,13 @@ let evaluate_handle_all_Rval = prove
  (`!exp1 ename res (s:(FFI)state) s2 env.
      evaluate s env [exp1] = (s2,Rval res) ==>
      evaluate s env [handle_all exp1 ename] = (s2,Rval res)`,
-  REWRITE_TAC[handle_all_def] THEN MESON_TAC[MON1AUX_evaluate_Handle_Rval]);;
+  REWRITE_TAC[handle_all_def] THEN SMT_TAC[MON1AUX_evaluate_Handle_Rval]);;
 
 let evaluate_handle_all_Rabort = prove
  (`!exp1 ename res (s:(FFI)state) s2 env.
      evaluate s env [exp1] = (s2,Rerr (Rabort res)) ==>
      evaluate s env [handle_all exp1 ename] = (s2,Rerr (Rabort res))`,
-  REWRITE_TAC[handle_all_def] THEN MESON_TAC[MON1AUX_evaluate_Handle_Rabort]);;
+  REWRITE_TAC[handle_all_def] THEN SMT_TAC[MON1AUX_evaluate_Handle_Rabort]);;
 
 let MON1AUX_evaluate_Con_one = prove
  (`!(s:(FFI)state) env cn e s1 r stamp.
@@ -4107,7 +4107,7 @@ let evaluate_Var_same_state = prove
  (`evaluate (s1:(FFI)state) env [Var (Short name)] = (s2,res) <=>
    evaluate s1 env [Var (Short name)] = (s2,res) /\ s2 = s1`,
   REWRITE_TAC[evaluate_def] THEN TOP_CASE_TAC THEN REWRITE_TAC[PAIR_EQ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let MON1AUX_alloc_heap = prove
  (`!(G:hprop) (Hn:hprop) p (s:(FFI)state) junk newcells.
@@ -4171,7 +4171,7 @@ let MON1AUX_EvalSt_alloc_gen = prove
   REWRITE_TAC[] THEN DISCH_THEN(X_CHOOSE_THEN `refs2:(v store_v)list` SUBST_ALL_TAC) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[state_INFO.ri_accfupds; K_THM; MON1AUX_refs_fupd_fupd]) THEN
   REWRITE_TAC[state_INFO.ri_accfupds; K_THM; MON1AUX_refs_fupd_fupd] THEN
-  CONJ_TAC THENL [MESON_TAC[]; ALL_TAC] THEN
+  CONJ_TAC THENL [SMT_TAC[]; ALL_TAC] THEN
   X_GEN_TAC `F':hprop` THEN DISCH_TAC THEN
   REMOVE_THEN "fr" (MP_TAC o SPEC `F' STAR cf_GC`) THEN ANTS_TAC THENL
    [MP_TAC(ISPECL [`(H:REFS->hprop) st STAR F'`; `(NH:v->REFS->hprop) lv st`;
@@ -4359,7 +4359,7 @@ let nsLookup_write_simp = prove
   REWRITE_TAC[ml_write_def] THEN SIMP[] THEN COND_CASES_TAC THENL
    [FIRST_X_ASSUM SUBST_ALL_TAC THEN REWRITE_TAC[nsLookup_nsBind];
     MATCH_MP_TAC(CONJUNCT2 nsLookup_nsBind) THEN
-    REWRITE_TAC[injectivity "id"] THEN ASM_MESON_TAC[]]);;
+    REWRITE_TAC[injectivity "id"] THEN ASM_SMT_TAC[]]);;
 
 let sem_env_same_components = prove
  (`sem_env_REC (sem_env_v env) (sem_env_c env) = (env:v sem_env)`,

@@ -160,14 +160,14 @@ let FLATP2AUX_same_type_mix = prove
   STRUCT_CASES_TAC (ISPEC `s1:stamp` (cases "stamp")) THEN
   STRUCT_CASES_TAC (ISPEC `s2:stamp` (cases "stamp")) THEN
   REWRITE_TAC[same_type_def; distinctness "stamp"; injectivity "stamp"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let FLATP2AUX_same_type_sym = prove
  (`!s1 s2. same_type s1 s2 <=> same_type s2 s1`,
   REPEAT GEN_TAC THEN
   STRUCT_CASES_TAC (ISPEC `s1:stamp` (cases "stamp")) THEN
   STRUCT_CASES_TAC (ISPEC `s2:stamp` (cases "stamp")) THEN
-  REWRITE_TAC[same_type_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[same_type_def] THEN SMT_TAC[]);;
 
 (* HOL4 line 3003 (semanticPrimitives' same_type, flatSem's ctor_same_type) *)
 let genv_c_ok_extend = prove
@@ -204,7 +204,7 @@ let genv_c_ok_extend = prove
     MP_TAC(ISPEC `cn:ctor_id#type_id` PAIR_SURJECTIVE) THEN
     STRIP_TAC THEN ASM_REWRITE_TAC[flat_ctor_same_type_def; SND] THEN
     STRUCT_CASES_TAC (ISPEC `stamp:stamp` (cases "stamp")) THEN
-    REWRITE_TAC[same_type_def] THEN MESON_TAC[];
+    REWRITE_TAC[same_type_def] THEN SMT_TAC[];
     ALL_TAC] THEN
   REPEAT CONJ_TAC THENL
    [USE_THEN "bools" MP_TAC THEN
@@ -239,7 +239,7 @@ let genv_c_ok_extend = prove
       ASM_REWRITE_TAC[SND] THEN STRIP_TAC THEN
       FIRST_X_ASSUM(MP_TAC o SPECL [`(x2,t2):ctor_id#type_id`; `l2:num`;
                                     `stamp2:stamp`]) THEN
-      ASM_REWRITE_TAC[SND] THEN MESON_TAC[];
+      ASM_REWRITE_TAC[SND] THEN SMT_TAC[];
       MATCH_MP_TAC FLATP2AUX_same_type_mix THEN
       REMOVE_THEN "c0" (MP_TAC o SPECL [`(x1,t1):ctor_id#type_id`; `l1:num`;
                                          `stamp1:stamp`]) THEN
@@ -249,7 +249,7 @@ let genv_c_ok_extend = prove
       ASM_REWRITE_TAC[SND] THEN STRIP_TAC THEN
       FIRST_X_ASSUM(MP_TAC o SPECL [`(x1,t1):ctor_id#type_id`; `l1:num`;
                                     `stamp1:stamp`]) THEN
-      ASM_REWRITE_TAC[SND] THEN MESON_TAC[];
+      ASM_REWRITE_TAC[SND] THEN SMT_TAC[];
       REMOVE_THEN "same" (MP_TAC o SPECL [`(x1,t1):ctor_id#type_id`;
         `(x2,t2):ctor_id#type_id`; `l1:num`; `l2:num`; `stamp1:stamp`; `stamp2:stamp`]) THEN
       ASM_REWRITE_TAC[ctor_same_type_def; option_CASE; flat_ctor_same_type_def]];
@@ -291,7 +291,7 @@ let genv_c_tys_ok_extend = prove
   SUBGOAL_THEN `FLOOKUP (tys:(num,(ctor_id # num)list)fmap) ty_id = NONE`
     (fun th -> REWRITE_TAC[th; option_CASE] THEN ASM_REWRITE_TAC[]) THEN
   REWRITE_TAC[flookup_thm] THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[flookup_thm; IN_DISJOINT]) THEN ASM_MESON_TAC[]);;
+  RULE_ASSUM_TAC(REWRITE_RULE[flookup_thm; IN_DISJOINT]) THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 3070 *)
 let source_to_flatProof_maybe_all_list_SOME = prove
@@ -305,7 +305,7 @@ let some_f_inj_eq = prove
      INJ (f:A->B) UNIV UNIV /\ y = f x ==> (some x. y = f x) = SOME x`,
   REWRITE_TAC[INJ; IN_UNIV] THEN REPEAT STRIP_TAC THEN
   ASM_REWRITE_TAC[some_DEF] THEN COND_CASES_TAC THENL
-   [AP_TERM_TAC THEN ASM_MESON_TAC[]; ASM_MESON_TAC[]]);;
+   [AP_TERM_TAC THEN ASM_SMT_TAC[]; ASM_SMT_TAC[]]);;
 
 let FLATP2AUX_v_to_word8_SOME = prove
  (`!v w. v_to_word8 v = SOME w <=> v = Litv (Word8 w)`,
@@ -327,7 +327,7 @@ let FLATP2AUX_v_to_word8_ALL2 = prove
   STRUCT_CASES_TAC (ISPEC `bytes:(8 word)list` list_CASES) THEN
   REWRITE_TAC[ALL2; MAP; NOT_CONS_NIL; CONS_11; FLATP2AUX_v_to_word8_SOME] THEN
   STRIP_TAC THEN FIRST_X_ASSUM(SUBST_ALL_TAC o check (is_var o lhs o concl)) THEN
-  ASM_MESON_TAC[v_rel_eqns; o_THM]);;
+  ASM_SMT_TAC[v_rel_eqns; o_THM]);;
 
 let FLATP2AUX_v_to_word64_ALL2 = prove
  (`!xs vs2 words genv.
@@ -339,13 +339,13 @@ let FLATP2AUX_v_to_word64_ALL2 = prove
   STRUCT_CASES_TAC (ISPEC `words:(64 word)list` list_CASES) THEN
   REWRITE_TAC[ALL2; MAP; NOT_CONS_NIL; CONS_11; FLATP2AUX_v_to_word64_SOME] THEN
   STRIP_TAC THEN FIRST_X_ASSUM(SUBST_ALL_TAC o check (is_var o lhs o concl)) THEN
-  ASM_MESON_TAC[v_rel_eqns; o_THM]);;
+  ASM_SMT_TAC[v_rel_eqns; o_THM]);;
 
 let FLATP2AUX_INJ_MAP = prove
  (`!f:A->B. (!x y. f x = f y ==> x = y) ==> INJ (MAP f) UNIV UNIV`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[INJ; IN_UNIV] THEN
   REPEAT STRIP_TAC THEN MATCH_MP_TAC INJ_MAP_EQ THEN
-  EXISTS_TAC `f:A->B` THEN ASM_REWRITE_TAC[INJ; IN_UNIV] THEN ASM_MESON_TAC[]);;
+  EXISTS_TAC `f:A->B` THEN ASM_REWRITE_TAC[INJ; IN_UNIV] THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 3090 *)
 let v_to_word8_list_rel = prove
@@ -360,7 +360,7 @@ let v_to_word8_list_rel = prove
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
   FIRST_X_ASSUM(ASSUME_TAC o MATCH_MP source_to_flatProof_maybe_all_list_SOME) THEN
   SUBGOAL_THEN `vs2 = MAP (flat_Litv o Word8) bytes` SUBST_ALL_TAC THENL
-   [ASM_MESON_TAC[FLATP2AUX_v_to_word8_ALL2]; ALL_TAC] THEN
+   [ASM_SMT_TAC[FLATP2AUX_v_to_word8_ALL2]; ALL_TAC] THEN
   ASM_REWRITE_TAC[flat_v_to_bytes_def; option_INJ] THEN
   MATCH_MP_TAC(REWRITE_RULE[] (ISPECL [`MAP (flat_Litv o Word8)`;
     `MAP (flat_Litv o Word8) bytes`; `bytes:(8 word)list`] some_f_inj_eq)) THEN
@@ -380,7 +380,7 @@ let v_to_word64_list_rel = prove
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
   FIRST_X_ASSUM(ASSUME_TAC o MATCH_MP source_to_flatProof_maybe_all_list_SOME) THEN
   SUBGOAL_THEN `vs2 = MAP (flat_Litv o Word64) words` SUBST_ALL_TAC THENL
-   [ASM_MESON_TAC[FLATP2AUX_v_to_word64_ALL2]; ALL_TAC] THEN
+   [ASM_SMT_TAC[FLATP2AUX_v_to_word64_ALL2]; ALL_TAC] THEN
   ASM_REWRITE_TAC[flat_v_to_words_def; option_INJ] THEN
   MATCH_MP_TAC(REWRITE_RULE[] (ISPECL [`MAP (flat_Litv o Word64)`;
     `MAP (flat_Litv o Word64) words`; `words:(64 word)list`] some_f_inj_eq)) THEN
@@ -432,7 +432,7 @@ let src_orac_env_invs_lookup_env = prove
   MP_TAC(ISPEC `a'':source_to_flat_config#C` PAIR_SURJECTIVE) THEN
   DISCH_THEN(X_CHOOSE_THEN `c':source_to_flat_config` (X_CHOOSE_THEN `x:C` SUBST_ALL_TAC)) THEN
   CAKE_REWRITE_TAC[] THEN DISCH_THEN SUBST_ALL_TAC THEN
-  MAP_EVERY EXISTS_TAC [`c:source_to_flat_config`; `x:C`] THEN ASM_MESON_TAC[]);;
+  MAP_EVERY EXISTS_TAC [`c:source_to_flat_config`; `x:C`] THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 3171 *)
 let source_to_flatProof_FST_SND_EQ_CASE = prove
@@ -540,7 +540,7 @@ let FLATP2AUX_orac_rel_SOME = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[orac_rel_def] THEN CAKE_REWRITE_TAC[] THEN
   CASES_ON `interp:(v->(source_to_flat_config#C)option)option` THEN
   CAKE_REWRITE_TAC[] THEN CASES_ON `es0:eval_state` THEN CAKE_REWRITE_TAC[] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let FLATP2AUX_flat_do_eval_SOME = prove
  (`!v1 v2 bs ws (ec:(C)install_config) st decs st'.
@@ -562,7 +562,7 @@ let FLATP2AUX_ALL2_6 = prove
      ?b1 b2 b3 b4 b5 b6. l = [b1;b2;b3;b4;b5;b6] /\ R a1 b1 /\ R a2 b2 /\ R a3 b3 /\
                          R a4 b4 /\ R a5 b5 /\ R a6 b6`,
   REPEAT GEN_TAC THEN REWRITE_TAC[LIST_REL_CONS1; LIST_REL_NIL] THEN EQ_TAC THENL
-   [STRIP_TAC THEN ASM_REWRITE_TAC[CONS_11] THEN ASM_MESON_TAC[];
+   [STRIP_TAC THEN ASM_REWRITE_TAC[CONS_11] THEN ASM_SMT_TAC[];
     STRIP_TAC THEN ASM_REWRITE_TAC[] THEN SIMP[CONS_11]]);;
 
 let FLATP2AUX_subspt_insert = prove
@@ -570,8 +570,8 @@ let FLATP2AUX_subspt_insert = prove
   REWRITE_TAC[subspt_lookup; lookup_insert; SUBSET; IN_COUNT] THEN
   REPEAT STRIP_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
   FIRST_X_ASSUM SUBST_ALL_TAC THEN
-  SUBGOAL_THEN `(n:num) IN domain (t:A spt)` (fun th -> ASM_MESON_TAC[th; LT_REFL]) THEN
-  REWRITE_TAC[domain_lookup] THEN ASM_MESON_TAC[]);;
+  SUBGOAL_THEN `(n:num) IN domain (t:A spt)` (fun th -> ASM_SMT_TAC[th; LT_REFL]) THEN
+  REWRITE_TAC[domain_lookup] THEN ASM_SMT_TAC[]);;
 
 let FLATP2AUX_ALL_DISJOINT_4 = prove
  (`!a f b d x f' d'.
@@ -683,7 +683,7 @@ X_GEN_TAC `vs':flat_v list` THEN REPEAT GEN_TAC THEN
   FLATP2AUX_INV_TAC "inv" THEN
   SUBGOAL_THEN `?es0. state_eval_state (s:(FFI)state) = SOME es0` STRIP_ASSUME_TAC THENL
    [USE_THEN "ev" MP_TAC THEN CASES_ON `state_eval_state (s:(FFI)state)` THEN
-    REWRITE_TAC[FLATP2AUX_do_eval_NONE; distinctness "option"] THEN MESON_TAC[];
+    REWRITE_TAC[FLATP2AUX_do_eval_NONE; distinctness "option"] THEN SMT_TAC[];
     ALL_TAC] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[ASSUME `state_eval_state (s:(FFI)state) = SOME es0`]) THEN
   REWRITE_TAC[ASSUME `state_eval_state (s:(FFI)state) = SOME es0`] THEN
@@ -825,7 +825,7 @@ X_GEN_TAC `vs':flat_v list` THEN REPEAT GEN_TAC THEN
       REWRITE_TAC[src_orac_step_invs_def] THEN CAKE_REWRITE_TAC[] THEN
       SIMP_NOASM[add_env_generation_def; shift_seq_def; LET_DEF; LET_END_DEF; o_THM] THEN
       STRIP_TAC THEN REPEAT CONJ_TAC THEN
-      REWRITE_TAC[ARITH_RULE `SUC k + 1 = SUC (k + 1)`] THEN ASM_MESON_TAC[];
+      REWRITE_TAC[ARITH_RULE `SUC k + 1 = SUC (k + 1)`] THEN ASM_SMT_TAC[];
       REWRITE_TAC[src_orac_env_invs_def] THEN CAKE_REWRITE_TAC[] THEN
       FLATP2AUX_LREWRITE_TAC ["nc"] [injectivity "option"; UNWIND_THM1] THEN
       USE_THEN "s_inc" (fun th -> USE_THEN "esi" (fun th2 ->
@@ -981,7 +981,7 @@ REPEAT GEN_TAC THEN
     STRIP_ASSUME_TAC THENL
    [USE_THEN "cs" MP_TAC THEN CASES_ON `state_eval_state (prev_st:(FFI)state)` THEN
     CAKE_REWRITE_TAC[] THEN CASES_ON `a:eval_state` THEN CAKE_REWRITE_TAC[] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     ALL_TAC] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[ASSUME
     `state_eval_state (prev_st:(FFI)state) = SOME (EvalOracle s0)`]) THEN
@@ -1000,7 +1000,7 @@ REPEAT GEN_TAC THEN
   SUBGOAL_THEN `?dec. (interp:(v->(source_to_flat_config#C)option)option) = SOME dec`
     (X_CHOOSE_THEN `dec:v->(source_to_flat_config#C)option` SUBST_ALL_TAC) THENL
    [USE_THEN "b_src_orac" (MP_TAC o MATCH_MP step_1 o CONJUNCT1 o
-                           REWRITE_RULE[src_orac_invs_def]) THEN MESON_TAC[];
+                           REWRITE_RULE[src_orac_invs_def]) THEN SMT_TAC[];
     ALL_TAC] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[add_env_generation_def; eval_oracle_state_INFO.ri_accfupds;
                               K_THM]) THEN
@@ -1110,7 +1110,7 @@ let alloc_tags1_imp = prove
     `tag_list:(num#num)list`] THEN
   REWRITE_TAC[alloc_tags1_def] THEN
   MP_TAC(ISPEC `alloc_tags1 ctors` (prove(`!x:A#B#C. ?a b c. x = (a,b,c)`,
-    REWRITE_TAC[FORALL_PAIR_THM] THEN MESON_TAC[]))) THEN
+    REWRITE_TAC[FORALL_PAIR_THM] THEN SMT_TAC[]))) THEN
   DISCH_THEN(X_CHOOSE_THEN `ns0:(modN,conN,num)namespace` (X_CHOOSE_THEN `cids:num spt`
     (X_CHOOSE_THEN `tl0:(num#num)list` (LABEL_TAC "at")))) THEN
   FLATP2AUX_LREWRITE_TAC ["at"] [] THEN CAKE_REWRITE_TAC[] THEN
@@ -1168,7 +1168,7 @@ let source_to_flatProof_ALOOKUP_MAP_3 = prove
   COND_CASES_TAC THENL
    [FIRST_X_ASSUM(SUBST_ALL_TAC o SYM o check (fun th -> concl th = `a:A = x`)) THEN
     FLATP2AUX_LREWRITE_TAC ["fab"] [OPTION_MAP_DEF; SND];
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 let FLATP2AUX_s_rel_weak = prove
  (`!genv genv' (s:(FFI)state) (s1:(C,FFI)flat_state).
@@ -1234,7 +1234,7 @@ let FLATP2AUX_genv_alloc_type = prove
                 (!x a. ~(((x, NONE), a) IN FDOM (c_ext:((ctor_id#type_id)#num,stamp)fmap)))`
     (CONJUNCTS_THEN2 (LABEL_TAC "c1") (LABEL_TAC "c2")) THENL
    [CONJ_TAC THEN REPEAT GEN_TAC THEN DISCH_THEN(fun th -> USE_THEN "cd" (MP_TAC o C MATCH_MP th)) THEN
-    REWRITE_TAC[PAIR_EQ; injectivity "option"; distinctness "option"] THEN MESON_TAC[];
+    REWRITE_TAC[PAIR_EQ; injectivity "option"; distinctness "option"] THEN SMT_TAC[];
     ALL_TAC] THEN
   REWRITE_TAC[genv_allocated_idxs_def; EXTENSION; IN_UNION; IN_SING; IN_ELIM_THM;
     FORALL_PAIR_THM; PAIR_EQ] THEN
@@ -1291,7 +1291,7 @@ let FLATP2AUX_idx_range_type = prove
     REPEAT(CHANGED_TAC(REWRITE_TAC[LUPDATE_compute] THEN CONV_TAC NUM_REDUCE_CONV)) THEN
     REWRITE_TAC[SING_SUBSET; idx_block_def; IN_UNION; IN_ELIM_THM; PAIR_EQ;
                 distinctness "idx_types"] THEN
-    USE_THEN "lt" MP_TAC THEN MESON_TAC[LE_REFL];
+    USE_THEN "lt" MP_TAC THEN SMT_TAC[LE_REFL];
     MAP_EVERY X_GEN_TAC [`cn:mlstring`; `t:num`] THEN DISCH_THEN(LABEL_TAC "ge") THEN
     DISCH_THEN(DISJ_CASES_THEN2 (LABEL_TAC "inr") (LABEL_TAC "inx") o
                MATCH_MP FMAPAUX_IN_FRANGE_FUNION) THENL
@@ -1323,7 +1323,7 @@ let FLATP2AUX_MEM_ALL_DISTINCT_FST = prove
   MP_TAC(ISPECL [`l:(A#B)list`; `k:A`; `v:B`] ALOOKUP_ALL_DISTINCT_MEM) THEN
   MP_TAC(ISPECL [`l:(A#B)list`; `k:A`; `v':B`] ALOOKUP_ALL_DISTINCT_MEM) THEN
   ASM_REWRITE_TAC[] THEN DISCH_THEN SUBST1_TAC THEN
-  REWRITE_TAC[injectivity "option"] THEN MESON_TAC[]);;
+  REWRITE_TAC[injectivity "option"] THEN SMT_TAC[]);;
 
 let FLATP2AUX_genv_c_ok_type = prove
  (`!c (t:num) nts (cn_tags:(mlstring#num#num)list).
@@ -1383,7 +1383,7 @@ let FLATP2AUX_FDOM_type_ext = prove
   DISCH_THEN(DISJ_CASES_THEN2 (fun th -> REWRITE_TAC[th])
     (X_CHOOSE_THEN `s:stamp` (fun th -> REWRITE_TAC[th; distinctness "option"] THEN
        MP_TAC(MATCH_MP FLATP2AUX_FLOOKUP_type_ext th)))) THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let FLATP2AUX_genv_c_tys_ok_type = prove
  (`!c tys (t:num) nts (cn_tags:(mlstring#num#num)list).
@@ -1404,7 +1404,7 @@ let FLATP2AUX_genv_c_tys_ok_type = prove
     REWRITE_TAC[alist_to_fmap_thm; FLOOKUP_UPDATE; FLOOKUP_EMPTY; MEM_MAP; MEM_REVERSE] THEN
     EXISTS_TAC `(c0:mlstring),(tag:num),(ar:num)` THEN FLATP2AUX_LREWRITE_TAC ["mem"] [SND];
     REWRITE_TAC[FDOM_alist_to_fmap; MAP; set_of_list; IN_DISJOINT; IN_INSERT; NOT_IN_EMPTY] THEN
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 let FLATP2AUX_MAP_FST_cn_tag = prove
  (`!(l:(mlstring#num#num)list). MAP FST (MAP (\(cn,tag,arity). (cn,tag)) l) = MAP FST l`,
@@ -1510,7 +1510,7 @@ let FLATP2AUX_FLOOKUP_type_ext_MEM = prove
       REWRITE_TAC[FUN_EQ_THM; FORALL_PAIR_THM; o_THM];
       ALL_TAC] THEN
     MATCH_MP_TAC ALL_DISTINCT_MAP_INJ THEN ASM_REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     REWRITE_TAC[MEM_MAP; EXISTS_PAIR_THM] THEN
     MAP_EVERY EXISTS_TAC [`c0:mlstring`; `tag:num`; `ar:num`] THEN ASM_REWRITE_TAC[]]);;
 
@@ -1538,8 +1538,8 @@ let FLATP2AUX_idx_range_type_fresh = prove
               distinctness "idx_types"] THEN
   USE_THEN "lt" (fun th -> REWRITE_TAC[th; LE_REFL]) THEN
   DISCH_TAC THEN REPEAT CONJ_TAC THENL
-   [REPEAT GEN_TAC THEN POP_ASSUM MP_TAC THEN USE_THEN "lt" MP_TAC THEN MESON_TAC[LE_REFL];
-    POP_ASSUM MP_TAC THEN USE_THEN "lt" MP_TAC THEN MESON_TAC[LE_REFL];
+   [REPEAT GEN_TAC THEN POP_ASSUM MP_TAC THEN USE_THEN "lt" MP_TAC THEN SMT_TAC[LE_REFL];
+    POP_ASSUM MP_TAC THEN USE_THEN "lt" MP_TAC THEN SMT_TAC[LE_REFL];
     GEN_TAC THEN USE_THEN "ts" (MP_TAC o SPECL [`cn:mlstring`; `nts:num`]) THEN
     REWRITE_TAC[GE; LE_REFL]]);;
 
@@ -1567,7 +1567,7 @@ let alloc_tags_invariant = prove
 (REPEAT GEN_TAC THEN DISCH_THEN(FLATP2AUX_LABEL_CONJS ["at"; "inv"; "gei"; "dist"; "tlt"]) THEN
   REMOVE_THEN "at" (MP_TAC o REWRITE_RULE[alloc_tags_def]) THEN
   MP_TAC(ISPEC `alloc_tags1 (REVERSE (ctors:(mlstring # ast_t list) list))`
-    (prove(`!x:A#B#C. ?a b c. x = (a,b,c)`, REWRITE_TAC[FORALL_PAIR_THM] THEN MESON_TAC[]))) THEN
+    (prove(`!x:A#B#C. ?a b c. x = (a,b,c)`, REWRITE_TAC[FORALL_PAIR_THM] THEN SMT_TAC[]))) THEN
   DISCH_THEN(X_CHOOSE_THEN `con_ns:(modN,conN,num)namespace` (X_CHOOSE_THEN `cid_spt:num spt`
     (X_CHOOSE_THEN `tag_list:(num#num)list` (LABEL_TAC "a1")))) THEN
   FLATP2AUX_LREWRITE_TAC ["a1"] [] THEN CAKE_REWRITE_TAC[] THEN
@@ -1611,10 +1611,10 @@ let alloc_tags_invariant = prove
     FLATP2AUX_LREWRITE_TAC ["idx_range"; "tlt'"] [] THEN
     REPEAT CONJ_TAC THENL
      [REWRITE_TAC[FDOM_alist_to_fmap; MAP; set_of_list];
-      GEN_TAC THEN DISCH_THEN(MP_TAC o MATCH_MP FLATP2AUX_FDOM_type_ext) THEN MESON_TAC[];
+      GEN_TAC THEN DISCH_THEN(MP_TAC o MATCH_MP FLATP2AUX_FDOM_type_ext) THEN SMT_TAC[];
       GEN_TAC THEN REWRITE_TAC[FRANGE_FLOOKUP] THEN
       DISCH_THEN(X_CHOOSE_THEN `k:(ctor_id#type_id)#num`
-        (MP_TAC o MATCH_MP FLATP2AUX_FLOOKUP_type_ext)) THEN MESON_TAC[]]]);
+        (MP_TAC o MATCH_MP FLATP2AUX_FLOOKUP_type_ext)) THEN SMT_TAC[]]]);
    (MATCH_MP_TAC FLATP2AUX_global_env_inv_type THEN REWRITE_TAC[global_env_INFO.ri_accessors] THEN
   FLATP2AUX_LREWRITE_TAC ["rel0"; "distc"] [] THEN CONJ_TAC THENL
    [MAP_EVERY X_GEN_TAC [`c0:mlstring`; `tag:num`; `ar:num`] THEN DISCH_TAC THEN
@@ -1652,7 +1652,7 @@ let build_tdefs_no_mod = prove
   ONCE_REWRITE_TAC[SWAP_FORALL_THM] THEN LIST_INDUCT_TAC THEN
   REWRITE_TAC[build_tdefs_def; nsDomMod_alist_to_ns] THEN
   MP_TAC(ISPEC `h:(tvarN list # typeN # (conN # ast_t list) list)` (prove
-   (`!x:A#B#C. ?a b c. x = (a,b,c)`, REWRITE_TAC[FORALL_PAIR_THM] THEN MESON_TAC[]))) THEN
+   (`!x:A#B#C. ?a b c. x = (a,b,c)`, REWRITE_TAC[FORALL_PAIR_THM] THEN SMT_TAC[]))) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[build_tdefs_def] THEN
   GEN_TAC THEN MATCH_MP_TAC EQ_TRANS THEN
   EXISTS_TAC `nsDomMod (alist_to_ns (REVERSE (build_constrs idx c)):(modN,conN,num # stamp)namespace)` THEN
@@ -1682,7 +1682,7 @@ let nsLookup_nsBind_If = prove
      nsLookup (nsBind (n:B) (v:C) (e:(A,B,C)namespace)) nm =
    (if nm = Short n then SOME v else nsLookup e nm)`,
   REPEAT GEN_TAC THEN CASES_ON `e:(A,B,C)namespace` THEN CASES_ON `nm:(A,B)id` THEN
-  SIMP_NOASM[nsBind_def; nsLookup_def; ALOOKUP_THM] THEN MESON_TAC[]);;
+  SIMP_NOASM[nsBind_def; nsLookup_def; ALOOKUP_THM] THEN SMT_TAC[]);;
 
 (* HOL4 line 3721 *)
 let invariant_IMP_s_rel = prove
@@ -1770,7 +1770,7 @@ let FLATP2AUX_eval_ref_inv_cons = prove
   LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN
   REWRITE_TAC[eval_ref_inv_def; TAKE_def; TAKE_nil; ARITH_RULE `~(1 = 0)`; SUB_REFL;
               NOT_CONS_NIL; CONS_11; ARITH_RULE `1 - 1 = 0`] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4 line 4050 *)
 let declare_env_store_env_id = prove
@@ -1811,7 +1811,7 @@ REPEAT GEN_TAC THEN
     CASES_ON `a:eval_state` THEN CAKE_REWRITE_TAC[] THEN
     REWRITE_TAC[orac_rel_def] THEN CAKE_REWRITE_TAC[] THEN
     CASES_ON `interp:(v->(source_to_flat_config#C)option)option` THEN
-    CAKE_REWRITE_TAC[] THEN MESON_TAC[];
+    CAKE_REWRITE_TAC[] THEN SMT_TAC[];
     ALL_TAC] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[ASSUME
     `state_eval_state (st:(FFI)state) = SOME (EvalOracle es)`]) THEN
@@ -1819,7 +1819,7 @@ REPEAT GEN_TAC THEN
   SUBGOAL_THEN `?dec. (interp:(v->(source_to_flat_config#C)option)option) = SOME dec`
     (X_CHOOSE_THEN `dec:v->(source_to_flat_config#C)option` SUBST_ALL_TAC) THENL
    [USE_THEN "src_orac" (MP_TAC o MATCH_MP step_1 o CONJUNCT1 o
-                         REWRITE_RULE[src_orac_invs_def]) THEN MESON_TAC[];
+                         REWRITE_RULE[src_orac_invs_def]) THEN SMT_TAC[];
     ALL_TAC] THEN
   REMOVE_THEN "de" (MP_TAC o REWRITE_RULE[declare_env_def]) THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[oEL_THM] THEN COND_CASES_TAC THEN CAKE_REWRITE_TAC[] THEN
@@ -1883,10 +1883,10 @@ REPEAT GEN_TAC THEN
       USE_THEN "globals" ACCEPT_TAC;
       USE_THEN "eval_ref" ACCEPT_TAC;
       USE_THEN "env_gen_inv" MP_TAC THEN
-      SIMP_NOASM[env_gen_inv_def; SUBSET; IN_COUNT] THEN MESON_TAC[ARITH_RULE `x < n ==> x < n + 1`];
+      SIMP_NOASM[env_gen_inv_def; SUBSET; IN_COUNT] THEN SMT_TAC[ARITH_RULE `x < n ==> x < n + 1`];
       USE_THEN "fin_idx" ACCEPT_TAC];
     (* globals *)
-    USE_THEN "gl" (fun th -> MESON_TAC[th]);
+    USE_THEN "gl" (fun th -> SMT_TAC[th]);
     (* v_rel *)
     FLATP2AUX_LREWRITE_TAC ["eg1"; "eg3"] [nat_to_v_def] THEN
     SIMP_NOASM[v_rel_eqns; ALL2];
@@ -1897,7 +1897,7 @@ REPEAT GEN_TAC THEN
                   (SOME (EvalOracle es))` THEN REWRITE_TAC[OPTREL_THM; subspt_refl];
       REWRITE_TAC[eval_state_call_rel_def] THEN CAKE_REWRITE_TAC[] THEN
       SIMP_NOASM[LENGTH_LUPDATE; EL_LUPDATE] THEN
-      MESON_TAC[ARITH_RULE `i < n ==> ~(i = n)`]]]);;
+      SMT_TAC[ARITH_RULE `i < n ==> ~(i = n)`]]]);;
 
 let FLATP2AUX_LENGTH_6 = prove
  (`!l:A list. LENGTH l = 6 <=> ?a1 a2 a3 a4 a5 a6. l = [a1;a2;a3;a4;a5;a6]`,
@@ -1968,7 +1968,7 @@ let compile_decs_future_rel = prove
   CASES_ON `src_orac_next_cfg (interp:(v->(source_to_flat_config#C)option)option)
               eval_state` THEN CAKE_REWRITE_TAC[] THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN EXISTS_TAC `gen_final:(source_to_flat_environment)spt` THEN
-  ASM_MESON_TAC[subspt_trans]);;
+  ASM_SMT_TAC[subspt_trans]);;
 
 (* HOL4 line 4737 *)
 let env_gen_future_rel_forward = prove
@@ -1984,7 +1984,7 @@ let env_gen_future_rel_forward = prove
   CASES_ON `src_orac_next_cfg (interp:(v->(source_to_flat_config#C)option)option)
               eval_state2` THEN
   CAKE_REWRITE_TAC[] THEN REWRITE_TAC[OPTREL_THM] THEN
-  REWRITE_TAC[subspt_lookup] THEN MESON_TAC[]);;
+  REWRITE_TAC[subspt_lookup] THEN SMT_TAC[]);;
 
 (* HOL4 lines 4751-5231: the Resume blocks cons_decs, Dlet, Dletrec, Dtype, *)
 (* Dtabbrev, Denv, Dexn, Dmod, Dlocal and Finalise compile_correct           *)
@@ -2121,7 +2121,7 @@ let FLATP2AUX_ALOOKUP_MAP2_Local = prove
   X_GEN_TAC `x:mlstring` THEN DISCH_TAC THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`t':(tra)list`; `x:mlstring`]) THEN
   ASM_REWRITE_TAC[] THEN COND_CASES_TAC THEN
-  ASM_REWRITE_TAC[distinctness "option"; injectivity "option"] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[distinctness "option"; injectivity "option"] THEN SMT_TAC[]);;
 let FLATP2AUX_nsLookup_nsAppend_alist = prove
  (CASE_TERM `!(l:(B#C)list) (e:(A,B,C)namespace) (id:(A,B)id).
      nsLookup (nsAppend (alist_to_ns l) e) id =
@@ -2277,7 +2277,7 @@ let FLATP2AUX_MAP_compile_funs = prove
   GEN_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN
   REWRITE_TAC[MAP; source_to_flat_compile_exp_def] THEN GEN_TAC THEN
   MP_TAC(ISPEC `h:varN#varN#exp` (prove(`!x:A#B#C. ?a b c. x = (a,b,c)`,
-    REWRITE_TAC[FORALL_PAIR_THM] THEN MESON_TAC[]))) THEN
+    REWRITE_TAC[FORALL_PAIR_THM] THEN SMT_TAC[]))) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[source_to_flat_compile_exp_def; MAP] THEN
   CAKE_REWRITE_TAC[] THEN ASM_REWRITE_TAC[]);;
 
@@ -2295,11 +2295,11 @@ let FLATP2AUX_env_rel_map = prove
     ALL_TAC] THEN
   REPEAT GEN_TAC THEN
   MP_TAC(ISPEC `h:varN#varN#exp` (prove(`!x:A#B#C. ?a b c. x = (a,b,c)`,
-    REWRITE_TAC[FORALL_PAIR_THM] THEN MESON_TAC[]))) THEN
+    REWRITE_TAC[FORALL_PAIR_THM] THEN SMT_TAC[]))) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[FST] THEN CAKE_REWRITE_TAC[] THEN DISCH_TAC THEN
   REWRITE_TAC[GSYM FLATP2AUX_nsBind_alist] THEN
   MATCH_MP_TAC(el 9 (CONJUNCTS source_to_flatProof_v_rel_rules)) THEN
-  CONJ_TAC THENL [FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]; ASM_MESON_TAC[]]);;
+  CONJ_TAC THENL [FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]; ASM_SMT_TAC[]]);;
 
 let FLATP2AUX_MAP_FST_rec = prove
  (CASE_TERM `!(funs:(varN#varN#exp)list) (R:varN->A).
@@ -2442,7 +2442,7 @@ let FLATP2AUX_lift_env_props = prove
     STRIP_TAC THEN CONJ_TAC THEN GEN_TAC THEN CASES_ON `x:(modN,varN)id` THEN
     TRY(CASES_ON `x:(modN,conN)id`) THEN CAKE_REWRITE_TAC[] THEN
     REWRITE_TAC[distinctness "option"] THEN COND_CASES_TAC THEN
-    REWRITE_TAC[distinctness "option"] THEN ASM_MESON_TAC[]]);;
+    REWRITE_TAC[distinctness "option"] THEN ASM_SMT_TAC[]]);;
 let FLATP2AUX_simple_dlet_SOME = prove
  (`!p e pv vn. simple_dlet p e = SOME (pv, vn) <=> p = Pvar pv /\ e = Var vn`,
   REPEAT GEN_TAC THEN CASES_ON `p:pat` THEN REWRITE_TAC[simple_dlet_def] THEN
@@ -2456,13 +2456,13 @@ let FLATP2AUX_result_rel_Rerr = prove
                   (Rerr e:(A,v)result) r
                 ==> ?e'. r = Rerr e'`,
   REPEAT GEN_TAC THEN CASES_ON `e:(v)error_result` THEN
-  REWRITE_TAC[result_rel_eqns] THEN MESON_TAC[]);;
+  REWRITE_TAC[result_rel_eqns] THEN SMT_TAC[]);;
 
 let FLATP2AUX_result_rel_Rval = prove
  (`!f genv v r. source_to_flatProof_result_rel (f:global_env->A->B->bool) genv
                   (Rval v:(A,v)result) r
                 ==> ?v'. r = Rval v' /\ f genv v v'`,
-  REWRITE_TAC[result_rel_eqns] THEN MESON_TAC[]);;
+  REWRITE_TAC[result_rel_eqns] THEN SMT_TAC[]);;
 
 let FLATP2AUX_env_all_rel_nil = prove
  (`!genv comp_map (env:v sem_env).
@@ -2521,7 +2521,7 @@ let FLATP2AUX_env_rel_dom_alist = prove
  (`!genv (l:(varN#v)list) env'.
      source_to_flatProof_env_rel genv (alist_to_ns l) env' ==> MAP FST l = MAP FST env'`,
   REPEAT GEN_TAC THEN DISCH_THEN(MP_TAC o MATCH_MP env_rel_dom) THEN
-  REWRITE_TAC[alist_to_ns_def; injectivity "namespace"] THEN MESON_TAC[]);;
+  REWRITE_TAC[alist_to_ns_def; injectivity "namespace"] THEN SMT_TAC[]);;
 
 let FLATP2AUX_MAP2_REPLICATE = prove
  (`!(f:A->B->C) c l. MAP2 f (REPLICATE (LENGTH l) c) l = MAP (f c) l`,
@@ -2567,7 +2567,7 @@ let FLATP2AUX_genv_alloc_exn = prove
   SIMP_NOASM[FDOM_FUNION; FDOM_FUPDATE; FDOM_FEMPTY; IN_UNION; IN_INSERT; NOT_IN_EMPTY;
              PAIR_EQ; distinctness "option"] THEN
   REPEAT GEN_TAC THEN CASES_ON `p2:idx_types` THEN REWRITE_TAC[distinctness "idx_types"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let FLATP2AUX_FRANGE_FUNION_UPDATE = prove
  (`!(c:(A,B)fmap) k v x. x IN FRANGE (FUNION c (FEMPTY |+ (k, v))) ==> x IN FRANGE c \/ x = v`,
@@ -2577,8 +2577,8 @@ let FLATP2AUX_FRANGE_FUNION_UPDATE = prove
   DISCH_THEN(DISJ_CASES_THEN2 SUBST1_TAC
     (X_CHOOSE_THEN `y:B` (fun th -> SUBST1_TAC th THEN ASSUME_TAC th))) THEN
   CAKE_REWRITE_TAC[] THENL
-   [COND_CASES_TAC THEN REWRITE_TAC[distinctness "option"; injectivity "option"] THEN MESON_TAC[];
-    REWRITE_TAC[injectivity "option"] THEN ASM_MESON_TAC[]]);;
+   [COND_CASES_TAC THEN REWRITE_TAC[distinctness "option"; injectivity "option"] THEN SMT_TAC[];
+    REWRITE_TAC[injectivity "option"] THEN ASM_SMT_TAC[]]);;
 
 let FLATP2AUX_idx_range_exn = prove
  (`!interp genv nts nes ev idx end_idx os a.
@@ -2611,7 +2611,7 @@ let FLATP2AUX_idx_range_exn = prove
     REPEAT(CHANGED_TAC(REWRITE_TAC[LUPDATE_compute] THEN CONV_TAC NUM_REDUCE_CONV)) THEN
     REWRITE_TAC[SING_SUBSET; idx_block_def; IN_UNION; IN_ELIM_THM; PAIR_EQ;
                 distinctness "idx_types"] THEN
-    USE_THEN "lt" MP_TAC THEN MESON_TAC[LE_REFL];
+    USE_THEN "lt" MP_TAC THEN SMT_TAC[LE_REFL];
     MAP_EVERY X_GEN_TAC [`cn:mlstring`; `t:num`] THEN DISCH_THEN(LABEL_TAC "ge") THEN
     DISCH_THEN(DISJ_CASES_THEN2 (LABEL_TAC "inr") (LABEL_TAC "eqs") o
                MATCH_MP FLATP2AUX_FRANGE_FUNION_UPDATE) THENL
@@ -2646,7 +2646,7 @@ let FLATP2AUX_genv_c_ok_exn = prove
     DISCH_TAC THEN REWRITE_TAC[distinctness "stamp"] THEN
     DISCH_THEN(SUBST_ALL_TAC o SYM) THEN
     FIRST_X_ASSUM(MP_TAC o check (is_neg o concl)) THEN
-    REWRITE_TAC[FRANGE_FLOOKUP] THEN ASM_MESON_TAC[]]);;
+    REWRITE_TAC[FRANGE_FLOOKUP] THEN ASM_SMT_TAC[]]);;
 let FLATP2AUX_genv_c_tys_ok_exn = prove
  (`!c tys e a s.
      genv_c_tys_ok c tys ==> genv_c_tys_ok (FUNION c (FEMPTY |+ (((e, NONE), a), s))) tys`,
@@ -2668,7 +2668,7 @@ let FLATP2AUX_env_domain_eq_sing = prove
   SIMP_NOASM[nsLookup_nsSing; nsLookupMod_nsSing; nsLookup_nsEmpty] THEN
   X_GEN_TAC `x:modN list` THEN STRUCT_CASES_TAC(ISPEC `x:modN list` list_CASES) THEN
   REWRITE_TAC[nsLookupMod_nsEmpty; nsLookupMod_def; nsEmpty_def; distinctness "option"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 
 let FLATP2AUX_alloc_tags_SUC = prove
@@ -2725,7 +2725,7 @@ let FLATP2AUX_dtype_ind = prove
     ALL_TAC]) THEN
   (POP_ASSUM(LABEL_TAC "ih") THEN
   MP_TAC(ISPEC `h:tvarN list # mlstring # (mlstring # ast_t list) list`
-    (prove(`!x:A#B#C. ?a b c. x = (a,b,c)`, REWRITE_TAC[FORALL_PAIR_THM] THEN MESON_TAC[]))) THEN
+    (prove(`!x:A#B#C. ?a b c. x = (a,b,c)`, REWRITE_TAC[FORALL_PAIR_THM] THEN SMT_TAC[]))) THEN
   DISCH_THEN(X_CHOOSE_THEN `tvs:tvarN list` (X_CHOOSE_THEN `tn:mlstring`
     (X_CHOOSE_THEN `ctors:(mlstring # ast_t list) list` SUBST_ALL_TAC))) THEN
   MAP_EVERY X_GEN_TAC [`idx:next_indices`; `st:(FFI)state`; `genv:global_env`] THEN
@@ -2844,7 +2844,7 @@ let FLATP2AUX_idx_range_var_fresh = prove
     DISCH_THEN(MP_TAC o SPEC `(next_indices_vidx idx, Idx_Var)`) THEN
     REWRITE_TAC[idx_block_def; genv_allocated_idxs_def; IN_UNION; IN_ELIM_THM; PAIR_EQ;
                 distinctness "idx_types"] THEN
-    POP_ASSUM MP_TAC THEN USE_THEN "lt" MP_TAC THEN MESON_TAC[LE_REFL]]);;
+    POP_ASSUM MP_TAC THEN USE_THEN "lt" MP_TAC THEN SMT_TAC[LE_REFL]]);;
 
 let FLATP2AUX_idx_range_var = prove
  (`!interp genv nts nes ev ev' idx end_idx os x.
@@ -2880,7 +2880,7 @@ let FLATP2AUX_idx_range_var = prove
   REPEAT(CHANGED_TAC(REWRITE_TAC[LUPDATE_compute] THEN CONV_TAC NUM_REDUCE_CONV)) THEN
   REWRITE_TAC[SING_SUBSET; idx_block_def; IN_UNION; IN_ELIM_THM; PAIR_EQ;
               distinctness "idx_types"] THEN
-  USE_THEN "lt" MP_TAC THEN MESON_TAC[LE_REFL]);;
+  USE_THEN "lt" MP_TAC THEN SMT_TAC[LE_REFL]);;
 
 let FLATP2AUX_subglobals_LUPDATE_NONE = prove
  (`!(g:(A option)list) i x.
@@ -2900,7 +2900,7 @@ let FLATP2AUX_env_domain_eq_sing_v = prove
   SIMP_NOASM[nsLookup_nsSing; nsLookupMod_nsSing; nsLookup_nsEmpty] THEN
   X_GEN_TAC `x':modN list` THEN STRUCT_CASES_TAC(ISPEC `x':modN list` list_CASES) THEN
   REWRITE_TAC[nsLookupMod_nsEmpty; nsLookupMod_def; nsEmpty_def; distinctness "option"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 let FLATP2AUX_eval_ref_inv_LUPDATE = prove
  (`!gs rs i (x:flat_v option).
      eval_ref_inv (TAKE 1 gs) (TAKE 1 rs) /\ ~(i = 0)
@@ -3041,7 +3041,7 @@ let FLATP2AUX_astOp_Src = prove
  (`!op x. astOp_to_flatOp op = Src x ==> x = op`,
   GEN_TAC THEN CASES_ON `op:op` THEN REWRITE_TAC[astOp_to_flatOp_def] THEN
   CAKE_REWRITE_TAC[] THEN REWRITE_TAC[injectivity "flat_op"; distinctness "flat_op"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 let FLATP2AUX_astOp_simple = prove
  (`!op. getOpClass op = Simple
         ==> ~(astOp_to_flatOp op = Src Opapp) /\ ~(astOp_to_flatOp op = Src Eval) /\
@@ -3080,7 +3080,7 @@ let FLATP2AUX_App_simple = prove
    [DISCH_THEN(SUBST_ALL_TAC o SYM o CONJUNCT2) THEN USE_THEN "nte" MP_TAC THEN REWRITE_TAC[];
     ALL_TAC] THEN
   MP_TAC(ISPEC `res:((v store_v)list # (FFI)ffi_state) # (v,v)result`
-    (prove(`!x:(A#B)#C. ?a b c. x = ((a,b),c)`, REWRITE_TAC[FORALL_PAIR_THM] THEN MESON_TAC[]))) THEN
+    (prove(`!x:(A#B)#C. ?a b c. x = ((a,b),c)`, REWRITE_TAC[FORALL_PAIR_THM] THEN SMT_TAC[]))) THEN
   DISCH_THEN(X_CHOOSE_THEN `refs':(v store_v)list` (X_CHOOSE_THEN `ffi':(FFI)ffi_state`
     (X_CHOOSE_THEN `r0:(v,v)result` SUBST_ALL_TAC))) THEN
   CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN
@@ -3114,7 +3114,7 @@ let FLATP2AUX_App_simple = prove
    [REWRITE_TAC[source_to_flatProof_s_rel_cases; state_INFO.ri_accfupds; K_THM] THEN
     USE_THEN "srf2" (MP_TAC o REWRITE_RULE[FST]) THEN USE_THEN "sff2" (MP_TAC o REWRITE_RULE[SND]) THEN
     USE_THEN "fda" (MP_TAC o MATCH_MP flat_do_app_const) THEN
-    FLATP2AUX_LREWRITE_TAC ["nn2"; "scl"] [] THEN MESON_TAC[];
+    FLATP2AUX_LREWRITE_TAC ["nn2"; "scl"] [] THEN SMT_TAC[];
     ALL_TAC] THEN
   FLATP2AUX_LREWRITE_TAC ["sr2"] [] THEN
   REWRITE_TAC[source_to_flatProof_invariant_def; state_INFO.ri_accfupds] THEN
@@ -3281,7 +3281,7 @@ let FLATP2AUX_dest_thunk_not_sing = prove
 let FLATP2AUX_v_rel_flat_Loc = prove
  (`!genv x b n. source_to_flatProof_v_rel genv x (flat_Loc b n) ==> ?n'. x = Loc b n' /\ n = n' + 1`,
   REPEAT GEN_TAC THEN ONCE_REWRITE_TAC[source_to_flatProof_v_rel_cases] THEN
-  REWRITE_TAC[distinctness "flat_v"; injectivity "flat_v"] THEN MESON_TAC[]);;
+  REWRITE_TAC[distinctness "flat_v"; injectivity "flat_v"] THEN SMT_TAC[]);;
 let FLATP2AUX_store_lookup_TL = prove
  (`!(refs':(A store_v)list) n. ~NULL refs' ==>
      store_lookup (n + 1) refs' = store_lookup n (TL refs')`,
@@ -3313,18 +3313,18 @@ let FLATP2AUX_dest_thunk_rel1 = prove
     CASES_ON `m:thunk_mode` THEN CAKE_REWRITE_TAC[] THEN BOOL_CASES_TAC `b:bool` THEN
     REWRITE_TAC[distinctness "dest_thunk_ret"; injectivity "dest_thunk_ret";
                 distinctness "flat_dest_thunk_ret"; injectivity "flat_dest_thunk_ret"] THEN
-    REPEAT STRIP_TAC THEN ASM_MESON_TAC[];
+    REPEAT STRIP_TAC THEN ASM_SMT_TAC[];
     ALL_TAC]) THEN
   (POP_ASSUM(LABEL_TAC "nl") THEN
   SUBGOAL_THEN `flat_dest_thunk [x':flat_v] refs' = flat_NotThunk` (LABEL_TAC "fn") THENL
    [USE_THEN "nl" MP_TAC THEN CASES_ON `x':flat_v` THEN
     REWRITE_TAC[flat_dest_thunk_def; injectivity "flat_v"; distinctness "flat_v"] THEN
-    CAKE_REWRITE_TAC[] THEN MESON_TAC[];
+    CAKE_REWRITE_TAC[] THEN SMT_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `dest_thunk [x:v] refs = NotThunk` (LABEL_TAC "sn") THENL
    [USE_THEN "nl" MP_TAC THEN USE_THEN "vr" MP_TAC THEN CASES_ON `x:v` THEN
     REWRITE_TAC[dest_thunk_def] THEN CAKE_REWRITE_TAC[] THEN
-    REWRITE_TAC[v_rel_eqns] THEN MESON_TAC[];
+    REWRITE_TAC[v_rel_eqns] THEN SMT_TAC[];
     ALL_TAC] THEN
   FLATP2AUX_LREWRITE_TAC ["fn"; "sn"] [distinctness "dest_thunk_ret"]));;
 
@@ -3401,7 +3401,7 @@ let FLATP2AUX_update_thunk_rel = prove
    [ALL_TAC;
     POP_ASSUM MP_TAC THEN CASES_ON `x:v` THEN REWRITE_TAC[update_thunk_def] THEN
     CAKE_REWRITE_TAC[] THEN REWRITE_TAC[distinctness "option"; injectivity "v"] THEN
-    MESON_TAC[]] THEN
+    SMT_TAC[]] THEN
   POP_ASSUM(FLATP2AUX_CHOOSE_THEN [`b:bool`; `n:num`] SUBST_ALL_TAC) THEN
   USE_THEN "xr" (SUBST_ALL_TAC o REWRITE_RULE[v_rel_eqns]) THEN
   BOOL_CASES_TAC `b:bool` THEN REWRITE_TAC[update_thunk_def; flat_update_thunk_def] THEN
@@ -3632,7 +3632,7 @@ let FLATP2AUX_cc_seq = prove
       ALL_TAC] THEN
     SUBGOAL_THEN `~(r2 = Rerr (Rabort Rtype_error):(v list,v)result)` (LABEL_TAC "nte2") THENL
      [DISCH_THEN SUBST_ALL_TAC THEN USE_THEN "nte" MP_TAC THEN USE_THEN "ev'" MP_TAC THEN
-      CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[];
+      CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[];
       ALL_TAC] THEN
     FLATP2AUX_IH_TAC "ih2'" [("s'",`st2:(FFI)state`); ("r",`r2:(v list,v)result`);
       ("genv",`genv1:global_env`); ("s_i1",`s1_i1:(C,FFI)flat_state`)] THEN
@@ -3754,7 +3754,7 @@ let FLATP2AUX_cc_Handle = prove
   SUBGOAL_THEN `~(r1 = Rerr (Rabort Rtype_error):(v list,v)result)` (LABEL_TAC "nte1") THENL
    [DISCH_THEN SUBST_ALL_TAC THEN USE_THEN "ev'" MP_TAC THEN
     CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN
-    USE_THEN "nte" MP_TAC THEN MESON_TAC[];
+    USE_THEN "nte" MP_TAC THEN SMT_TAC[];
     ALL_TAC] THEN
   FLATP2AUX_IH_TAC "ih1" [("s'",`st1:(FFI)state`); ("r",`r1:(v list,v)result`)] THEN
   ANTS_TAC THENL [FLATP2AUX_ANTS_TAC THEN REWRITE_TAC[source_to_flat_compile_exp_def]; ALL_TAC] THEN
@@ -3782,7 +3782,7 @@ let FLATP2AUX_cc_Handle = prove
       SUBST_ALL_TAC)) THEN
     CAKE_REWRITE_TAC[] THEN COND_CASES_TAC THENL
      [ALL_TAC;
-      REWRITE_TAC[PAIR_EQ] THEN USE_THEN "nte" MP_TAC THEN MESON_TAC[]] THEN
+      REWRITE_TAC[PAIR_EQ] THEN USE_THEN "nte" MP_TAC THEN SMT_TAC[]] THEN
     DISCH_THEN(LABEL_TAC "evm") THEN
     USE_THEN "na1" (MP_TAC o REWRITE_RULE[source_to_flatProof_abort_simps]) THEN
     DISCH_THEN(FLATP2AUX_LABEL_CONJS ["i1"; "eg1"; "of1"; "sc1"; "sy1"; "sg1"]) THEN
@@ -3830,7 +3830,7 @@ let FLATP2AUX_cc_Con = prove
   REMOVE_THEN "esi" SUBST_ALL_TAC THEN
   USE_THEN "ev" (MP_TAC o REWRITE_RULE[full_evaluate_def]) THEN
   COND_CASES_TAC THENL
-   [POP_ASSUM(LABEL_TAC "dcc"); REWRITE_TAC[PAIR_EQ] THEN USE_THEN "nte" MP_TAC THEN MESON_TAC[]] THEN
+   [POP_ASSUM(LABEL_TAC "dcc"); REWRITE_TAC[PAIR_EQ] THEN USE_THEN "nte" MP_TAC THEN SMT_TAC[]] THEN
   USE_THEN "dcc" (fun c -> USE_THEN "ih0" (fun th -> LABEL_TAC "ih1" (MATCH_MP th c))) THEN
   FLATP2AUX_PAIR_TAC `evaluate (st:(FFI)state) env (REVERSE es)` `st1:(FFI)state`
     `r1:(v list,v)result` "ev1" THEN
@@ -3838,7 +3838,7 @@ let FLATP2AUX_cc_Con = prove
   SUBGOAL_THEN `~(r1 = Rerr (Rabort Rtype_error):(v list,v)result)` (LABEL_TAC "nte1") THENL
    [DISCH_THEN SUBST_ALL_TAC THEN USE_THEN "ev'" MP_TAC THEN
     CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN
-    USE_THEN "nte" MP_TAC THEN MESON_TAC[];
+    USE_THEN "nte" MP_TAC THEN SMT_TAC[];
     ALL_TAC] THEN
   FLATP2AUX_IH_TAC "ih1" [("s'",`st1:(FFI)state`); ("r",`r1:(v list,v)result`)] THEN
   ANTS_TAC THENL [FLATP2AUX_ANTS_TAC; ALL_TAC] THEN
@@ -3922,7 +3922,7 @@ let FLATP2AUX_cc_Var = prove
   USE_THEN "ev" (MP_TAC o REWRITE_RULE[full_evaluate_def]) THEN
   FLATP2AUX_OPTION_CASES_TAC `nsLookup (sem_env_v (env:v sem_env)) n` `v:v` "lkv" THEN
   CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THENL
-   [USE_THEN "nte" MP_TAC THEN MESON_TAC[]; ALL_TAC] THEN
+   [USE_THEN "nte" MP_TAC THEN SMT_TAC[]; ALL_TAC] THEN
   DISCH_THEN(CONJUNCTS_THEN2 SUBST_ALL_TAC (SUBST_ALL_TAC o SYM)) THEN
   USE_THEN "ear" (MP_TAC o REWRITE_RULE[env_all_rel_cases]) THEN
   DISCH_THEN(FLATP2AUX_CHOOSE_THEN [`evl:(modN,varN,v)namespace`; `env0:v sem_env`;
@@ -3962,7 +3962,7 @@ let FLATP2AUX_cc_Var = prove
     DISCH_THEN(X_CHOOSE_THEN `n':num` (X_CHOOSE_THEN `v':flat_v` (X_CHOOSE_THEN `tr:tra`
       (FLATP2AUX_LABEL_CONJS ["glk"; "nlt"; "gel"; "vr"])))) THEN
     FLATP2AUX_LREWRITE_TAC ["glk"] [THE_DEF; compile_var_def] THEN
-    CONJ_TAC THENL [ALL_TAC; MESON_TAC[]] THEN
+    CONJ_TAC THENL [ALL_TAC; SMT_TAC[]] THEN
     MAP_EVERY EXISTS_TAC [`s_i1:(C,FFI)flat_state`; `Rval [v']:(flat_v list,flat_v)result`;
                           `genv:global_env`] THEN
     USE_THEN "inv" (ASSUME_TAC o MATCH_MP invariant_globals) THEN
@@ -4121,7 +4121,7 @@ let FLATP2AUX_cc_Log = prove
   SUBGOAL_THEN `~(r1 = Rerr (Rabort Rtype_error):(v list,v)result)` (LABEL_TAC "nte1") THENL
    [DISCH_THEN SUBST_ALL_TAC THEN USE_THEN "ev'" MP_TAC THEN
     CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN
-    USE_THEN "nte" MP_TAC THEN MESON_TAC[];
+    USE_THEN "nte" MP_TAC THEN SMT_TAC[];
     ALL_TAC] THEN
   FLATP2AUX_IH_TAC "ih1" [("s'",`st1:(FFI)state`); ("r",`r1:(v list,v)result`)] THEN
   ANTS_TAC THENL [FLATP2AUX_ANTS_TAC THEN REWRITE_TAC[source_to_flat_compile_exp_def]; ALL_TAC] THEN
@@ -4170,7 +4170,7 @@ let FLATP2AUX_cc_Log = prove
     ASM_CASES_TAC `x1 = Boolv F` THENL
      [ALL_TAC;
       ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN
-      USE_THEN "nte" MP_TAC THEN MESON_TAC[]]] THEN
+      USE_THEN "nte" MP_TAC THEN SMT_TAC[]]] THEN
   FIRST_X_ASSUM SUBST_ALL_TAC THEN
   USE_THEN "cok1" (fun c -> USE_THEN "xr1" (fun xr ->
     SUBST_ALL_TAC (REWRITE_RULE[MATCH_MP v_rel_Bool_eqn c] xr))) THEN
@@ -4230,7 +4230,7 @@ let FLATP2AUX_cc_If = prove
   SUBGOAL_THEN `~(r1 = Rerr (Rabort Rtype_error):(v list,v)result)` (LABEL_TAC "nte1") THENL
    [DISCH_THEN SUBST_ALL_TAC THEN USE_THEN "ev'" MP_TAC THEN
     CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN
-    USE_THEN "nte" MP_TAC THEN MESON_TAC[];
+    USE_THEN "nte" MP_TAC THEN SMT_TAC[];
     ALL_TAC] THEN
   FLATP2AUX_IH_TAC "ih1" [("s'",`st1:(FFI)state`); ("r",`r1:(v list,v)result`)] THEN
   ANTS_TAC THENL [FLATP2AUX_ANTS_TAC THEN REWRITE_TAC[source_to_flat_compile_exp_def]; ALL_TAC] THEN
@@ -4278,7 +4278,7 @@ let FLATP2AUX_cc_If = prove
     ASM_CASES_TAC `x1 = Boolv F` THENL
      [ALL_TAC;
       ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN
-      USE_THEN "nte" MP_TAC THEN MESON_TAC[]]] THEN
+      USE_THEN "nte" MP_TAC THEN SMT_TAC[]]] THEN
   FIRST_X_ASSUM SUBST_ALL_TAC THEN
   USE_THEN "cok1" (fun c -> USE_THEN "xr1" (fun xr ->
     SUBST_ALL_TAC (REWRITE_RULE[MATCH_MP v_rel_Bool_eqn c] xr))) THEN
@@ -4324,7 +4324,7 @@ let FLATP2AUX_cc_Mat = prove
   SUBGOAL_THEN `~(r1 = Rerr (Rabort Rtype_error):(v list,v)result)` (LABEL_TAC "nte1") THENL
    [DISCH_THEN SUBST_ALL_TAC THEN USE_THEN "ev'" MP_TAC THEN
     CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN
-    USE_THEN "nte" MP_TAC THEN MESON_TAC[];
+    USE_THEN "nte" MP_TAC THEN SMT_TAC[];
     ALL_TAC] THEN
   FLATP2AUX_IH_TAC "ih1" [("s'",`st1:(FFI)state`); ("r",`r1:(v list,v)result`)] THEN
   ANTS_TAC THENL [FLATP2AUX_ANTS_TAC THEN REWRITE_TAC[source_to_flat_compile_exp_def]; ALL_TAC] THEN
@@ -4354,7 +4354,7 @@ let FLATP2AUX_cc_Mat = prove
     (CONJUNCTS_THEN2 SUBST_ALL_TAC (CONJUNCTS_THEN2 (LABEL_TAC "xr1") SUBST_ALL_TAC)))) THEN
   CAKE_REWRITE_TAC[] THEN REWRITE_TAC[HD] THEN COND_CASES_TAC THENL
    [POP_ASSUM(LABEL_TAC "cpa");
-    REWRITE_TAC[PAIR_EQ] THEN USE_THEN "nte" MP_TAC THEN MESON_TAC[]] THEN
+    REWRITE_TAC[PAIR_EQ] THEN USE_THEN "nte" MP_TAC THEN SMT_TAC[]] THEN
   DISCH_THEN(LABEL_TAC "evm") THEN
   FLATP2AUX_SUBGOAL {|env_all_rel genv1 comp_map env env_i1 locals|} (LABEL_TAC "ear1") THENL
    [MATCH_MP_TAC env_all_rel_weak THEN EXISTS_TAC `genv:global_env` THEN
@@ -4400,7 +4400,7 @@ let FLATP2AUX_cc_Let = prove
   SUBGOAL_THEN `~(r1 = Rerr (Rabort Rtype_error):(v list,v)result)` (LABEL_TAC "nte1") THENL
    [DISCH_THEN SUBST_ALL_TAC THEN USE_THEN "ev'" MP_TAC THEN
     CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN
-    USE_THEN "nte" MP_TAC THEN MESON_TAC[];
+    USE_THEN "nte" MP_TAC THEN SMT_TAC[];
     ALL_TAC] THEN
   REWRITE_TAC[source_to_flat_compile_exp_def] THEN
   CASES_ON `xo:(varN)option` THEN REWRITE_TAC[source_to_flat_compile_exp_def] THENL
@@ -4489,7 +4489,7 @@ let FLATP2AUX_cc_Letrec = prove
   REMOVE_THEN "esi" SUBST_ALL_TAC THEN
   USE_THEN "ev" (MP_TAC o REWRITE_RULE[full_evaluate_def]) THEN
   COND_CASES_TAC THENL
-   [POP_ASSUM(LABEL_TAC "dist"); REWRITE_TAC[PAIR_EQ] THEN USE_THEN "nte" MP_TAC THEN MESON_TAC[]] THEN
+   [POP_ASSUM(LABEL_TAC "dist"); REWRITE_TAC[PAIR_EQ] THEN USE_THEN "nte" MP_TAC THEN SMT_TAC[]] THEN
   DISCH_THEN(LABEL_TAC "ev'") THEN
   USE_THEN "dist" (fun d -> USE_THEN "ih0" (fun ih -> LABEL_TAC "ih1" (MATCH_MP ih d))) THEN
   REWRITE_TAC[source_to_flat_compile_exp_def] THEN CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
@@ -4523,7 +4523,7 @@ let FLATP2AUX_cc_pattern = prove
   REMOVE_THEN "pesi" SUBST_ALL_TAC THEN
   USE_THEN "ev" (MP_TAC o REWRITE_RULE[full_evaluate_def]) THEN
   COND_CASES_TAC THENL
-   [POP_ASSUM(LABEL_TAC "dist"); REWRITE_TAC[PAIR_EQ] THEN USE_THEN "nte" MP_TAC THEN MESON_TAC[]] THEN
+   [POP_ASSUM(LABEL_TAC "dist"); REWRITE_TAC[PAIR_EQ] THEN USE_THEN "nte" MP_TAC THEN SMT_TAC[]] THEN
   MP_TAC(ISPECL [`interp:(v->(source_to_flat_config#C)option)option`; `v:v`;
     `g:dec list->dec list`; `gen:environment_generation_store`; `genv:global_env`;
     `idxs:next_indices#next_indices#(num#idx_types->bool)`; `st:(FFI)state`;
@@ -4542,7 +4542,7 @@ let FLATP2AUX_cc_pattern = prove
       (CONJUNCTS_THEN2 (LABEL_TAC "m1") (LABEL_TAC "m2")))))) THENL
    [(* type error *)
     FLATP2AUX_LREWRITE_TAC ["mte"] [] THEN CAKE_REWRITE_TAC[] THEN
-    REWRITE_TAC[PAIR_EQ] THEN USE_THEN "nte" MP_TAC THEN MESON_TAC[];
+    REWRITE_TAC[PAIR_EQ] THEN USE_THEN "nte" MP_TAC THEN SMT_TAC[];
     (* no match *)
     FLATP2AUX_LREWRITE_TAC ["nm1"] [] THEN CAKE_REWRITE_TAC[] THEN DISCH_TAC THEN
     USE_THEN "nm2" (fun th -> REWRITE_TAC[MATCH_MP (CONJUNCT1 (SPEC_ALL
@@ -4658,7 +4658,7 @@ let FLATP2AUX_cc_cons_decs = prove
   SUBGOAL_THEN `~(r1 = Rerr (Rabort Rtype_error):(v sem_env,v)result)` (LABEL_TAC "nte1") THENL
    [DISCH_THEN SUBST_ALL_TAC THEN USE_THEN "ev'" MP_TAC THEN
     CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN
-    USE_THEN "nte" MP_TAC THEN MESON_TAC[];
+    USE_THEN "nte" MP_TAC THEN SMT_TAC[];
     ALL_TAC] THEN
   FLATP2AUX_IH_TAC "ih1" [("s'",`st1:(FFI)state`); ("r",`r1:(v sem_env,v)result`);
     ("idx'",`idx1:next_indices`); ("comp_map'",`cm1:source_to_flat_environment`);
@@ -4862,7 +4862,7 @@ let FLATP2AUX_cc_Dlocal = prove
   SUBGOAL_THEN `~(r1 = Rerr (Rabort Rtype_error):(v sem_env,v)result)` (LABEL_TAC "nte1") THENL
    [DISCH_THEN SUBST_ALL_TAC THEN USE_THEN "ev'" MP_TAC THEN
     CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN
-    USE_THEN "nte" MP_TAC THEN MESON_TAC[];
+    USE_THEN "nte" MP_TAC THEN SMT_TAC[];
     ALL_TAC] THEN
   FLATP2AUX_IH_TAC "ih1" [("s'",`st1:(FFI)state`); ("r",`r1:(v sem_env,v)result`);
     ("idx'",`idx1:next_indices`); ("comp_map'",`cm1:source_to_flat_environment`);
@@ -5141,7 +5141,7 @@ let FLATP2AUX_cc_Dletrec = prove
   MAP_EVERY (fun l -> REMOVE_THEN l (SUBST_ALL_TAC o SYM)) ["e1"; "e2"; "e3"; "e4"; "e5"] THEN
   USE_THEN "ev" (MP_TAC o REWRITE_RULE[full_evaluate_def]) THEN
   COND_CASES_TAC THENL
-   [POP_ASSUM(LABEL_TAC "dist"); REWRITE_TAC[PAIR_EQ] THEN USE_THEN "nte" MP_TAC THEN MESON_TAC[]] THEN
+   [POP_ASSUM(LABEL_TAC "dist"); REWRITE_TAC[PAIR_EQ] THEN USE_THEN "nte" MP_TAC THEN SMT_TAC[]] THEN
   REWRITE_TAC[PAIR_EQ] THEN
   DISCH_THEN(CONJUNCTS_THEN2 (SUBST_ALL_TAC o SYM) (SUBST_ALL_TAC o SYM)) THEN
   REWRITE_TAC[FLATP2AUX_flat_decs_sing; flat_evaluate_def; compile_funs_dom2] THEN
@@ -5206,7 +5206,7 @@ let FLATP2AUX_cc_Dexn = prove
     REWRITE_TAC[idx_block_def; genv_allocated_idxs_def; IN_UNION; IN_ELIM_THM; PAIR_EQ;
                 distinctness "idx_types"] THEN
     USE_THEN "ip" (MP_TAC o REWRITE_RULE[idx_prev_def]) THEN SIMP_NOASM[] THEN
-    ASM_MESON_TAC[LE_REFL; ARITH_RULE `e + 1 <= x ==> e < x`];
+    ASM_SMT_TAC[LE_REFL; ARITH_RULE `e + 1 <= x ==> e < x`];
     ALL_TAC]) THEN
   (MAP_EVERY EXISTS_TAC [`s_i1:(C,FFI)flat_state`;
     `global_env_c_fupd (combin_K (FUNION (global_env_c genv)
@@ -5253,7 +5253,7 @@ let FLATP2AUX_cc_Dtype = prove
   MAP_EVERY (fun l -> REMOVE_THEN l (SUBST_ALL_TAC o SYM)) ["e1"; "e2"; "e3"; "e4"; "e5"] THEN
   USE_THEN "ev" (MP_TAC o REWRITE_RULE[full_evaluate_def]) THEN
   COND_CASES_TAC THENL
-   [POP_ASSUM(LABEL_TAC "dall"); REWRITE_TAC[PAIR_EQ] THEN USE_THEN "nte" MP_TAC THEN MESON_TAC[]] THEN
+   [POP_ASSUM(LABEL_TAC "dall"); REWRITE_TAC[PAIR_EQ] THEN USE_THEN "nte" MP_TAC THEN SMT_TAC[]] THEN
   REWRITE_TAC[PAIR_EQ] THEN
   DISCH_THEN(CONJUNCTS_THEN2 (SUBST_ALL_TAC o SYM) (SUBST_ALL_TAC o SYM)) THEN
   MP_TAC(ISPECL [`interp:(v->(source_to_flat_config#C)option)option`;
@@ -5303,7 +5303,7 @@ let FLATP2AUX_cc_Denv = prove
     CASES_ON `a:eval_state` THEN CAKE_REWRITE_TAC[] THEN
     REWRITE_TAC[orac_rel_def] THEN CAKE_REWRITE_TAC[] THEN
     CASES_ON `interp:(v->(source_to_flat_config#C)option)option` THEN
-    CAKE_REWRITE_TAC[] THEN MESON_TAC[];
+    CAKE_REWRITE_TAC[] THEN SMT_TAC[];
     ALL_TAC] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[ASSUME
     `state_eval_state (st:(FFI)state) = SOME (EvalOracle es)`]) THEN
@@ -5334,7 +5334,7 @@ let FLATP2AUX_cc_Denv = prove
        ASSUME `fin_idx_match (LENGTH (flat_state_globals (s_i1:(C,FFI)flat_state))) end_idx
                  (src_orac_next_cfg (SOME (dec:v->(source_to_flat_config#C)option))
                     (SOME (EvalOracle es)))`])) THEN
-    FLATP2AUX_LREWRITE_TAC ["globals"] [] THEN MESON_TAC[];
+    FLATP2AUX_LREWRITE_TAC ["globals"] [] THEN SMT_TAC[];
     ALL_TAC] THEN
   MP_TAC(SPECL [`s_i1:(C,FFI)flat_state`; `next_indices_vidx idx`;
     `environment_generation_store_generation gen`; `environment_generation_store_next gen`]
@@ -5405,7 +5405,7 @@ let FLATP2AUX_cc_Denv = prove
     REWRITE_TAC[EL; HD; distinctness "option"];
     USE_THEN "env_gen_inv" MP_TAC THEN
     SIMP_NOASM[env_gen_inv_def; SUBSET; IN_COUNT; domain_insert; IN_INSERT] THEN
-    MESON_TAC[ARITH_RULE `x < n ==> x < n + 1`; ARITH_RULE `n < n + 1`];
+    SMT_TAC[ARITH_RULE `x < n ==> x < n + 1`; ARITH_RULE `n < n + 1`];
     FLATP2AUX_LREWRITE_TAC ["fin_idx"] [LENGTH_LUPDATE]]);
     (REWRITE_TAC[orac_forward_rel_def; orac_config_envs_subspt_def; FLATP2AUX_invs_envs] THEN
   CONJ_TAC THENL
@@ -5413,7 +5413,7 @@ let FLATP2AUX_cc_Denv = prove
                 (SOME (EvalOracle es))` THEN REWRITE_TAC[OPTREL_THM; subspt_refl];
     REWRITE_TAC[eval_state_call_rel_def] THEN CAKE_REWRITE_TAC[] THEN
     SIMP_NOASM[LENGTH_LUPDATE; EL_LUPDATE] THEN
-    MESON_TAC[ARITH_RULE `i < n ==> ~(i = n)`]])];
+    SMT_TAC[ARITH_RULE `i < n ==> ~(i = n)`]])];
    (X_GEN_TAC `envr:v sem_env` THEN DISCH_THEN(SUBST_ALL_TAC o SYM) THEN
   REPEAT CONJ_TAC THENL
    [REWRITE_TAC[FLATP2AUX_nsBind_nsEmpty_sing; FLATP2AUX_env_domain_eq_sing_v];
@@ -5522,7 +5522,7 @@ let FLATP2AUX_cc_App = prove
     USE_THEN "nte" MP_TAC THEN REWRITE_TAC[];
     ALL_TAC] THEN
   MP_TAC(ISPEC `ddd:v sem_env # dec list # (eval_state)option`
-    (prove(`!x:A#B#C. ?a b c. x = (a,b,c)`, REWRITE_TAC[FORALL_PAIR_THM] THEN MESON_TAC[]))) THEN
+    (prove(`!x:A#B#C. ?a b c. x = (a,b,c)`, REWRITE_TAC[FORALL_PAIR_THM] THEN SMT_TAC[]))) THEN
   DISCH_THEN(X_CHOOSE_THEN `env1:v sem_env` (X_CHOOSE_THEN `decs:dec list`
     (X_CHOOSE_THEN `es1:(eval_state)option` SUBST_ALL_TAC))) THEN
   CAKE_REWRITE_TAC[] THEN DISCH_THEN(LABEL_TAC "evx") THEN
@@ -6152,7 +6152,7 @@ let FLATP2AUX_init_genv_c_lookup = prove
       PAIR_EQ; option_INJ; option_DISTINCT; ARITH_EQ]; ALL_TAC] THEN
   MP_TAC(ISPEC `ALOOKUP (REVERSE init_genv_els) k` (cases "option")) THEN STRIP_TAC THEN
   ASM_REWRITE_TAC[option_CASE; option_DISTINCT; option_INJ] THEN
-  ASM_MESON_TAC[ALOOKUP_MEM; ALOOKUP_ALL_DISTINCT_MEM; MEM_REVERSE; option_INJ;
+  ASM_SMT_TAC[ALOOKUP_MEM; ALOOKUP_ALL_DISTINCT_MEM; MEM_REVERSE; option_INJ;
     option_DISTINCT]);;
 
 (* HOL4 line 5263 *)
@@ -6320,7 +6320,7 @@ let FLATP2AUX_EL_init_globs = prove
  (`!i n (v:flat_v).
      i < SUC n /\ ~(EL i (CONS (SOME v) (REPLICATE n NONE)) = NONE) ==> i = 0`,
   INDUCT_TAC THEN REWRITE_TAC[EL; TL; NOT_SUC; LT_SUC] THEN
-  MESON_TAC[EL_REPLICATE]);;
+  SMT_TAC[EL_REPLICATE]);;
 
 let FLATP2AUX_genv_allocated_init = prove
  (`!(v:flat_v) n x.
@@ -6336,8 +6336,8 @@ let FLATP2AUX_genv_allocated_init = prove
     FST; PAIR_MAP_THM; I_THM; MEM; PAIR_EQ; option_INJ; option_DISTINCT; bool_id_def;
     list_id_def; LENGTH; LENGTH_REPLICATE] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[PAIR_EQ; distinctness "idx_types"] THEN
-  FIRST [MATCH_MP_TAC FLATP2AUX_EL_init_globs THEN ASM_MESON_TAC[];
-         MESON_TAC[ARITH_RULE `0 < 2 /\ 1 < 2 /\ 0 < 4 /\ 1 < 4 /\ 2 < 4 /\ 3 < 4`]]);;
+  FIRST [MATCH_MP_TAC FLATP2AUX_EL_init_globs THEN ASM_SMT_TAC[];
+         SMT_TAC[ARITH_RULE `0 < 2 /\ 1 < 2 /\ 0 < 4 /\ 1 < 4 /\ 2 < 4 /\ 3 < 4`]]);;
 
 let FLATP2AUX_init_disjoint = prove
  (`!a b (v:flat_v) n.
@@ -6376,7 +6376,7 @@ let FLATP2AUX_compile_prog_cfg = prove
   CONJ_TAC THENL [ASM_MESON_TAC[compile_decs_idx_prev]; ALL_TAC] THEN
   REWRITE_TAC[env_store_inv_def; environment_store_INFO.ri_accessors; domain_insert] THEN
   REWRITE_TAC[INSERT_SUBSET; pred_set_count_DEF; IN_ELIM_THM; SUBSET] THEN
-  MESON_TAC[ARITH_RULE `m < n ==> m < n + 1`; ARITH_RULE `n < n + 1`]);;
+  SMT_TAC[ARITH_RULE `m < n ==> m < n + 1`; ARITH_RULE `n < n + 1`]);;
 
 (* HOL4 line 5365 *)
 let invariant_begin_alloc_blanks = prove
@@ -6474,7 +6474,7 @@ let invariant_begin_alloc_blanks = prove
     (* orac_rel *)
     USE_THEN "orac" ACCEPT_TAC;
     (* eval_ref_inv *)
-    SIMP_TAC[eval_ref_inv_def; TAKE1; NOT_CONS_NIL; EL; HD] THEN MESON_TAC[];
+    SIMP_TAC[eval_ref_inv_def; TAKE1; NOT_CONS_NIL; EL; HD] THEN SMT_TAC[];
     (* env_gen_inv *)
     REWRITE_TAC[env_gen_inv_def; environment_generation_store_INFO.ri_accessors; domain_def;
       EMPTY_SUBSET];
@@ -6650,7 +6650,7 @@ let compile_prog_correct = prove
   USE_THEN "one" (fun th -> REWRITE_TAC[MATCH_MP FLATP2AUX_compile_prog_prefix th]) THEN
   USE_THEN "vidx0" (fun th -> REWRITE_TAC[th; SUB_0]) THEN
   FLATP2AUX_LREWRITE_TAC ["fev"; "srel"] [] THEN
-  CONJ_TAC THENL [USE_THEN "rval" (fun th -> MESON_TAC[th]); ALL_TAC] THEN
+  CONJ_TAC THENL [USE_THEN "rval" (fun th -> SMT_TAC[th]); ALL_TAC] THEN
   X_GEN_TAC `err:(v)error_result` THEN DISCH_TAC THEN
   USE_THEN "rerr" (fun th -> FIRST_ASSUM(fun eq -> MP_TAC(MATCH_MP th eq))) THEN
   DISCH_THEN(X_CHOOSE_THEN `err1:(flat_v)error_result` STRIP_ASSUME_TAC) THEN
@@ -6666,7 +6666,7 @@ let compile_prog_correct = prove
 let SND_eq = prove
  (`!x y.
      SND (x:A#B) = y <=> ?a. x = (a,y)`,
-  REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ] THEN SMT_TAC[]);;
 
 (* local helper for compile_prog_semantics: compile_prog_correct for each *)
 (* clock, stated on the ffi states and the aborts of both sides *)
@@ -6749,7 +6749,7 @@ let FLATP2AUX_ab_cases = prove
   DISCH_THEN(DISJ_CASES_THEN2 (X_CHOOSE_THEN `x:flat_v` SUBST1_TAC)
     (X_CHOOSE_THEN `b:abort` SUBST1_TAC)) THEN
   REWRITE_TAC[distinctness "error_result"; injectivity "error_result"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4 line 5485 *)
 let source_to_flatProof_compile_prog_semantics = prove
@@ -6887,7 +6887,7 @@ let compile_flat_correct = prove
                 flat_semantics ec1 ffi (remove_flat_prog prog)` ASSUME_TAC THENL
    [MATCH_MP_TAC flat_remove_semantics THEN ASM_REWRITE_TAC[]; ALL_TAC] THEN
   FIRST_ASSUM SUBST1_TAC THEN MATCH_MP_TAC (GEN_ALL compile_decs_semantics) THEN
-  EXISTS_TAC `cfg:flat_pattern_config` THEN ASM_MESON_TAC[]);;
+  EXISTS_TAC `cfg:flat_pattern_config` THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 5606 *)
 let precondition_def = cake_def
@@ -6954,7 +6954,7 @@ let FLATP2AUX_ITLIST_Let = prove
              flat_elist_globals xs = EMPTY_BAG /\ flat_set_globals b = EMPTY_BAG)`,
   GEN_TAC THEN LIST_INDUCT_TAC THEN
   ASM_REWRITE_TAC[ITLIST; ALL; flat_esgc_free_def; flat_set_globals_def; BAG_UNION_EMPTY] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let FLATP2AUX_elist_globals_REVERSE = prove
  (`!l. flat_elist_globals (REVERSE l) = EMPTY_BAG <=> flat_elist_globals l = EMPTY_BAG`,
@@ -6963,7 +6963,7 @@ let FLATP2AUX_elist_globals_REVERSE = prove
 let FLATP2AUX_list_cases2 = prove
  (`!l:A list. l = [] \/ (?a. l = [a]) \/ (?a b r. l = CONS a (CONS b r))`,
   GEN_TAC THEN STRUCT_CASES_TAC(ISPEC `l:A list` list_CASES) THEN
-  REWRITE_TAC[NOT_CONS_NIL; CONS_11] THEN MESON_TAC[list_CASES]);;
+  REWRITE_TAC[NOT_CONS_NIL; CONS_11] THEN SMT_TAC[list_CASES]);;
 
 (* HOL4 line 5639 *)
 let source_to_flatProof_compile_exp_esgc_free = prove
@@ -6996,7 +6996,7 @@ let source_to_flatProof_compile_exp_esgc_free = prove
     FLATP2AUX_SUBGOAL "ALL flat_esgc_free (source_to_flat_compile_exps t env es) /\\
                 flat_elist_globals (source_to_flat_compile_exps t env es) = EMPTY_BAG"
       STRIP_ASSUME_TAC THENL
-     [MP_TAC(ISPEC `es:exp list` FLATP2AUX_list_cases2) THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+     [MP_TAC(ISPEC `es:exp list` FLATP2AUX_list_cases2) THEN ASM_SMT_TAC[]; ALL_TAC] THEN
     ASM_CASES_TAC `opn = AallocEmpty` THEN ASM_REWRITE_TAC[] THENL
      [ASM_REWRITE_TAC[FLATP2AUX_ITLIST_Let; EVERY_REVERSE; FLATP2AUX_elist_globals_REVERSE;
         flat_esgc_free_def; flat_set_globals_def; ALL; BAG_UNION_EMPTY; flat_op_gbag_def];
@@ -7061,7 +7061,7 @@ let source_to_flatProof_compile_decs_esgc_free = prove
   STRIP_TAC THEN RVEQ_TAC THEN
   REWRITE_TAC[ALL; ALL_APPEND; flat_esgc_free_def; MAP; env_id_tuple_def;
     make_varls_esgc_free; source_to_flatProof_compile_exp_esgc_free] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* the source_to_flat compiler produces things which are esgc_free *)
 
@@ -7095,7 +7095,7 @@ let source_to_flatProof_compile_esgc_free = prove
   CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN CAKE_REWRITE_TAC[] THEN
   MATCH_MP_TAC compile_flat_esgc_free THEN
   MAP_EVERY EXISTS_TAC [`source_to_flat_config_pattern_cfg c1`; `p1:flat_exp list`] THEN
-  REWRITE_TAC[] THEN ASM_MESON_TAC[source_to_flatProof_compile_prog_esgc_free]);;
+  REWRITE_TAC[] THEN ASM_SMT_TAC[source_to_flatProof_compile_prog_esgc_free]);;
 
 (* HOL4 line 5753 *)
 let inc_compile_prog_esgc_free = prove
@@ -7270,7 +7270,7 @@ let compile_flat_BAG_ALL_DISTINCT = prove
  (`!p cfg.
      BAG_ALL_DISTINCT (flat_elist_globals p)
    ==> BAG_ALL_DISTINCT (flat_elist_globals (compile_flat cfg p))`,
-  MESON_TAC[BAG_ALL_DISTINCT_SUB_BAG; compile_flat_sub_bag]);;
+  SMT_TAC[BAG_ALL_DISTINCT_SUB_BAG; compile_flat_sub_bag]);;
 
 (* HOL4 line 5889 *)
 let compile_globals_BAG_ALL_DISTINCT = prove
@@ -7325,7 +7325,7 @@ let inc_compile_globals_BAG_ALL_DISTINCT = prove
 let SUB_BAG_IMP = prove
  (`!B1 B2 x.
      SUB_BAG B1 (B2:A->num) ==> BAG_IN x B1 ==> BAG_IN x B2`,
-  REWRITE_TAC[SUB_BAG; BAG_IN] THEN MESON_TAC[]);;
+  REWRITE_TAC[SUB_BAG; BAG_IN] THEN SMT_TAC[]);;
 
 (* local helpers for monotonic_globals_state_co_compile: the globals set *)
 (* by the compiled programs lie between the vidx counters *)
@@ -7405,9 +7405,9 @@ let monotonic_globals_state_co_compile = prove
   CONJ_TAC THENL
    [REWRITE_TAC[IN_INSERT; IN_IMAGE; IN_SET_OF_BAG] THEN
     FIRST_ASSUM(ASSUME_TAC o MATCH_MP FLATP2AUX_compile_globals_bound) THEN
-    GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[LT_SUC; LT_0] THEN ASM_MESON_TAC[];
+    GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[LT_SUC; LT_0] THEN ASM_SMT_TAC[];
     REWRITE_TAC[FORALL_PAIR_THM] THEN CONV_TAC(TOP_DEPTH_CONV GEN_BETA_CONV) THEN
     REPEAT GEN_TAC THEN
     DISCH_THEN(STRIP_ASSUME_TAC o MATCH_MP FLATP2AUX_inc_compile_globals_bound) THEN
     ASM_REWRITE_TAC[LE_SUC; o_THM; SND; IN_IMAGE; IN_SET_OF_BAG] THEN
-    REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[LE_SUC; LT_SUC] THEN ASM_MESON_TAC[]]);;
+    REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[LE_SUC; LT_SUC] THEN ASM_SMT_TAC[]]);;

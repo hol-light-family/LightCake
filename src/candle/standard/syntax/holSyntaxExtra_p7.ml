@@ -45,7 +45,7 @@ let updates_ALL_DISTINCT = prove
   CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
   REWRITE_TAC[MAP_APPEND; ALL_DISTINCT_APPEND; MAP; ALL_DISTINCT; MEM; APPEND;
               FDOM_alist_to_fmap; IN_SET_OF_LIST; CSYNAUX_P7_MAP_FST_consts] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let extends_ALL_DISTINCT = prove
  (`!ctxt1 ctxt2. ctxt2 extends ctxt1
@@ -58,7 +58,7 @@ let extends_ALL_DISTINCT = prove
       extends_ind);
     MP_TAC(ISPEC `\ctxt. ALL_DISTINCT (MAP FST (FLAT (MAP consts_of_upd ctxt)))`
       extends_ind)] THEN
-  REWRITE_TAC[] THEN ANTS_TAC THEN ASM_MESON_TAC[updates_ALL_DISTINCT]);;
+  REWRITE_TAC[] THEN ANTS_TAC THEN ASM_SMT_TAC[updates_ALL_DISTINCT]);;
 
 let init_ALL_DISTINCT = prove
  (`ALL_DISTINCT (MAP FST (FLAT (MAP consts_of_upd init_ctxt))) /\
@@ -79,7 +79,7 @@ let updates_DISJOINT = prove
   CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
   REWRITE_TAC[FDOM_alist_to_fmap; MAP; CSYNAUX_P7_MAP_FST_consts; set_of_list;
               IN_DISJOINT; IN_INSERT; NOT_IN_EMPTY; IN_SET_OF_LIST] THEN
-  MESON_TAC[IN_SET_OF_LIST]);;
+  SMT_TAC[IN_SET_OF_LIST]);;
 
 let updates_upd_ALL_DISTINCT = prove
  (`!upd ctxt. upd updates ctxt
@@ -89,7 +89,7 @@ let updates_upd_ALL_DISTINCT = prove
   REWRITE_TAC[types_of_upd_def; consts_of_upd_def] THEN
   CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
   REWRITE_TAC[MAP; ALL_DISTINCT; MEM; CSYNAUX_P7_MAP_FST_consts] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let updates_upd_DISJOINT = prove
  (`!upd ctxt. upd updates ctxt
@@ -97,7 +97,7 @@ let updates_upd_DISJOINT = prove
                   (set_of_list (MAP FST (FLAT (MAP types_of_upd ctxt)))) /\
          DISJOINT (set_of_list (MAP FST (consts_of_upd upd)))
                   (set_of_list (MAP FST (FLAT (MAP consts_of_upd ctxt))))`,
-  REWRITE_TAC[GSYM FDOM_alist_to_fmap] THEN MESON_TAC[updates_DISJOINT]);;
+  REWRITE_TAC[GSYM FDOM_alist_to_fmap] THEN SMT_TAC[updates_DISJOINT]);;
 
 (* signature extensions preserve ok *)
 
@@ -107,7 +107,7 @@ let type_ok_extend = prove
      type_ok tyenv t
      ==> type_ok tyenv' t`,
   MATCH_MP_TAC type_ind THEN REWRITE_TAC[type_ok_def; GSYM ALL_MEM] THEN
-  REPEAT STRIP_TAC THENL [ASM_MESON_TAC[FLOOKUP_SUBMAP]; ASM_MESON_TAC[]]);;
+  REPEAT STRIP_TAC THENL [ASM_SMT_TAC[FLOOKUP_SUBMAP]; ASM_SMT_TAC[]]);;
 
 (* HOL4: term_ok_extend *)
 let hol_term_ok_extend = prove
@@ -116,7 +116,7 @@ let hol_term_ok_extend = prove
      hol_term_ok (tyenv,tmenv) t
      ==> hol_term_ok (tyenv',tmenv') t`,
   MATCH_MP_TAC hol_term_INDUCT THEN REWRITE_TAC[hol_term_ok_def] THEN
-  REPEAT STRIP_TAC THEN ASM_MESON_TAC[type_ok_extend; FLOOKUP_SUBMAP]);;
+  REPEAT STRIP_TAC THEN ASM_SMT_TAC[type_ok_extend; FLOOKUP_SUBMAP]);;
 
 (* an update extends both maps of the signature *)
 let CSYNAUX_P7_SUBMAP_updates = prove
@@ -127,7 +127,7 @@ let CSYNAUX_P7_SUBMAP_updates = prove
          alist_to_fmap (FLAT (MAP consts_of_upd (CONS upd ctxt)))`,
   REPEAT GEN_TAC THEN DISCH_THEN(MP_TAC o MATCH_MP updates_DISJOINT) THEN
   REWRITE_TAC[MAP; FLAT; alist_to_fmap_APPEND] THEN
-  MESON_TAC[SUBMAP_FUNION_ID]);;
+  SMT_TAC[SUBMAP_FUNION_ID]);;
 
 let term_ok_updates = prove
  (`!upd ctxt. upd updates ctxt
@@ -145,7 +145,7 @@ let term_ok_updates = prove
                                              (CONS upd ctxt))))))
                tm`,
   REPEAT GEN_TAC THEN DISCH_THEN(MP_TAC o MATCH_MP CSYNAUX_P7_SUBMAP_updates) THEN
-  REWRITE_TAC[FST] THEN MESON_TAC[hol_term_ok_extend]);;
+  REWRITE_TAC[FST] THEN SMT_TAC[hol_term_ok_extend]);;
 
 let is_std_sig_extend = prove
  (`!tyenv tmenv tyenv' tmenv'.
@@ -272,7 +272,7 @@ let CSYNAUX_P7_updates_new_ok = prove
     CONJ_TAC THENL
      [REWRITE_TAC[MEM_MAP; EXISTS_PAIR_THM] THEN CONV_TAC(TOP_DEPTH_CONV GEN_BETA_CONV) THEN
       REWRITE_TAC[PAIR_EQ] THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
-      FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[];
+      FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[];
       ALL_TAC] THEN
     GEN_TAC THEN DISCH_THEN SUBST1_TAC THEN
     SUBGOAL_THEN
@@ -294,7 +294,7 @@ let CSYNAUX_P7_updates_new_ok = prove
         RULE_ASSUM_TAC(REWRITE_RULE[FDOM_alist_to_fmap; IN_SET_OF_LIST]) THEN
         ASM_REWRITE_TAC[FDOM_alist_to_fmap; CSYNAUX_P7_MAP_FST_consts; IN_DISJOINT;
                         IN_SET_OF_LIST] THEN
-        ASM_MESON_TAC[];
+        ASM_SMT_TAC[];
         REPEAT GEN_TAC THEN DISCH_THEN(fun th -> USE_THEN "IL" (MP_TAC o C MATCH_MP th)) THEN
         REWRITE_TAC[LEFT_IMP_EXISTS_THM] THEN
         MAP_EVERY X_GEN_TAC [`n:mlstring`; `t:hol_term`] THEN
@@ -306,7 +306,7 @@ let CSYNAUX_P7_updates_new_ok = prove
       MATCH_MP_TAC VSUBST_HAS_TYPE THEN ASM_REWRITE_TAC[] THEN
       REPEAT GEN_TAC THEN DISCH_THEN(fun th -> USE_THEN "IL" (MP_TAC o C MATCH_MP th)) THEN
       STRIP_TAC THEN ASM_REWRITE_TAC[injectivity "hol_term"; CSYNAUX_P3_has_type_Const] THEN
-      MESON_TAC[]];
+      SMT_TAC[]];
     (* TypeDefn *)
     MAP_EVERY X_GEN_TAC [`abs_name:mlstring`; `ctxt:update list`; `name:mlstring`;
                          `pred:hol_term`; `rep_name:mlstring`; `witness:hol_term`] THEN
@@ -319,7 +319,7 @@ let CSYNAUX_P7_updates_new_ok = prove
                   type_ok (alist_to_fmap (FLAT (MAP types_of_upd ctxt))) dty`
       STRIP_ASSUME_TAC THENL
      [SUBGOAL_THEN `typeof pred = Tyapp (implode "fun") [dty; Tyapp (implode "bool") []]`
-        ASSUME_TAC THENL [ASM_MESON_TAC[WELLTYPED_LEMMA]; ALL_TAC] THEN
+        ASSUME_TAC THENL [ASM_SMT_TAC[WELLTYPED_LEMMA]; ALL_TAC] THEN
       ASM_REWRITE_TAC[] THEN
       MP_TAC(ISPECL [`(alist_to_fmap (FLAT (MAP types_of_upd ctxt)),
                        alist_to_fmap (FLAT (MAP consts_of_upd ctxt)))`; `pred:hol_term`]
@@ -332,7 +332,7 @@ let CSYNAUX_P7_updates_new_ok = prove
     SUBGOAL_THEN `~(name = implode "fun") /\ ~(name = implode "bool")` STRIP_ASSUME_TAC THENL
      [UNDISCH_TAC `is_std_sig (alist_to_fmap (FLAT (MAP types_of_upd ctxt)),
                                alist_to_fmap (FLAT (MAP consts_of_upd ctxt)))` THEN
-      REWRITE_TAC[is_std_sig_def; FST; SND; flookup_thm] THEN ASM_MESON_TAC[];
+      REWRITE_TAC[is_std_sig_def; FST; SND; flookup_thm] THEN ASM_SMT_TAC[];
       ALL_TAC] THEN
     SUBGOAL_THEN
      `alist_to_fmap (FLAT (MAP types_of_upd ctxt)) SUBMAP
@@ -346,7 +346,7 @@ let CSYNAUX_P7_updates_new_ok = prove
        [MATCH_MP_TAC SUBMAP_FUPDATE_EXTENDED THEN ASM_REWRITE_TAC[];
         MATCH_MP_TAC(CONJUNCT2 SUBMAP_FUNION_ID) THEN
         REWRITE_TAC[FDOM_FUPDATE; FDOM_FEMPTY; IN_DISJOINT; IN_INSERT; NOT_IN_EMPTY] THEN
-        ASM_MESON_TAC[]];
+        ASM_SMT_TAC[]];
       ALL_TAC] THEN
     SUBGOAL_THEN
      `is_std_sig (alist_to_fmap (FLAT (MAP types_of_upd ctxt)) |+ (name,LENGTH (tvars pred)),
@@ -411,7 +411,7 @@ let CSYNAUX_P7_updates_new_ok = prove
         MAP_EVERY EXISTS_TAC [`alist_to_fmap (FLAT (MAP types_of_upd ctxt))`;
                               `alist_to_fmap (FLAT (MAP consts_of_upd ctxt))`] THEN
         ASM_REWRITE_TAC[];
-        ASM_MESON_TAC[term_ok_welltyped]];
+        ASM_SMT_TAC[term_ok_welltyped]];
       ALL_TAC] THEN
     GEN_TAC THEN DISCH_THEN(DISJ_CASES_THEN SUBST1_TAC) THEN
     ASM_SIMP_TAC[term_ok_equation; EQUATION_HAS_TYPE_BOOL; hol_term_ok_def;
@@ -419,7 +419,7 @@ let CSYNAUX_P7_updates_new_ok = prove
                  CONS_11; is_instance_refl; FST; SND; injectivity "option"] THEN
     REWRITE_TAC[equation_def; typeof_def; codomain_def; WELLTYPED_CLAUSES;
                 injectivity "hol_type"; CONS_11; UNWIND_THM1; is_instance_refl] THEN
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 let updates_theory_ok = prove
  (`!upd ctxt. upd updates ctxt
@@ -451,7 +451,7 @@ let extends_theory_ok = prove
                  alist_to_fmap (FLAT (MAP consts_of_upd ctxt2))),
                 set_of_list (FLAT (MAP (\upd. APPEND (axexts_of_upd upd)
                                                      (conexts_of_upd upd)) ctxt2)))`,
-  MATCH_MP_TAC extends_ind THEN MESON_TAC[updates_theory_ok]);;
+  MATCH_MP_TAC extends_ind THEN SMT_TAC[updates_theory_ok]);;
 
 (* init_ctxt ok *)
 
@@ -478,7 +478,7 @@ let is_std_sig_extends = prove
          ==> is_std_sig (alist_to_fmap (FLAT (MAP types_of_upd ctxt2)),
                          alist_to_fmap (FLAT (MAP consts_of_upd ctxt2)))`,
   MATCH_MP_TAC extends_ind THEN
-  MESON_TAC[is_std_sig_extend; CSYNAUX_P7_SUBMAP_updates]);;
+  SMT_TAC[is_std_sig_extend; CSYNAUX_P7_SUBMAP_updates]);;
 
 (* recover constant definition as a special case of specification *)
 
@@ -504,7 +504,7 @@ let ConstDef_updates = prove
                 type_ok (alist_to_fmap (FLAT (MAP types_of_upd ctxt))) (typeof tm)`
     STRIP_ASSUME_TAC THENL
    [CONJ_TAC THENL
-     [ASM_MESON_TAC[term_ok_welltyped];
+     [ASM_SMT_TAC[term_ok_welltyped];
       MP_TAC(ISPECL [`(alist_to_fmap (FLAT (MAP types_of_upd ctxt)),
                        alist_to_fmap (FLAT (MAP consts_of_upd ctxt)))`; `tm:hol_term`]
              term_ok_type_ok) THEN
@@ -519,7 +519,7 @@ let ConstDef_updates = prove
     UNDISCH_TAC `CLOSED tm` THEN
     REWRITE_TAC[CLOSED_def; vfree_in_equation; VFREE_IN_def; distinctness "hol_term";
                 injectivity "hol_term"; PAIR_EQ] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     GEN_TAC THEN DISCH_THEN SUBST1_TAC THEN ASM_REWRITE_TAC[]]);;
 
 (* lookups in extended contexts *)
@@ -543,7 +543,7 @@ let FLOOKUP_tmsof_updates = prove
   SUBGOAL_THEN `FLOOKUP (alist_to_fmap (consts_of_upd upd)) name = NONE`
     (fun th -> ASM_REWRITE_TAC[th; option_CASE]) THEN
   REWRITE_TAC[flookup_thm] THEN RULE_ASSUM_TAC(REWRITE_RULE[IN_DISJOINT; flookup_thm]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let FLOOKUP_tysof_updates = prove
  (`!upd ctxt. upd updates ctxt
@@ -564,7 +564,7 @@ let FLOOKUP_tysof_updates = prove
   SUBGOAL_THEN `FLOOKUP (alist_to_fmap (types_of_upd upd)) name = NONE`
     (fun th -> ASM_REWRITE_TAC[th; option_CASE]) THEN
   REWRITE_TAC[flookup_thm] THEN RULE_ASSUM_TAC(REWRITE_RULE[IN_DISJOINT; flookup_thm]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let FLOOKUP_tysof_extends = prove
  (`!ctxt2 ctxt1. ctxt1 extends ctxt2
@@ -573,7 +573,7 @@ let FLOOKUP_tysof_extends = prove
          ==> FLOOKUP (FST (alist_to_fmap (FLAT (MAP types_of_upd ctxt1)),
                            alist_to_fmap (FLAT (MAP consts_of_upd ctxt1)))) k = SOME v`,
   MATCH_MP_TAC extends_ind THEN REWRITE_TAC[FST] THEN
-  MESON_TAC[REWRITE_RULE[FST] FLOOKUP_tysof_updates]);;
+  SMT_TAC[REWRITE_RULE[FST] FLOOKUP_tysof_updates]);;
 
 let FLOOKUP_tmsof_extends = prove
  (`!ctxt2 ctxt1. ctxt1 extends ctxt2
@@ -582,7 +582,7 @@ let FLOOKUP_tmsof_extends = prove
          ==> FLOOKUP (SND (alist_to_fmap (FLAT (MAP types_of_upd ctxt1)),
                            alist_to_fmap (FLAT (MAP consts_of_upd ctxt1)))) k = SOME v`,
   MATCH_MP_TAC extends_ind THEN REWRITE_TAC[SND] THEN
-  MESON_TAC[REWRITE_RULE[FST; SND] FLOOKUP_tmsof_updates]);;
+  SMT_TAC[REWRITE_RULE[FST; SND] FLOOKUP_tmsof_updates]);;
 
 let extends_sub = prove
  (`!ctxt2 ctxt1. ctxt2 extends ctxt1
@@ -600,7 +600,7 @@ let extends_sub = prove
     FIRST_X_ASSUM SUBST_ALL_TAC THEN
     FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP CSYNAUX_P7_SUBMAP_updates) THEN
     ASM_REWRITE_TAC[MAP; FLAT; SET_OF_LIST_APPEND] THEN SET_TAC[];
-    MESON_TAC[SUBMAP_TRANS; SUBSET_TRANS]]);;
+    SMT_TAC[SUBMAP_TRANS; SUBSET_TRANS]]);;
 
 (* proofs still work in extended contexts *)
 
@@ -609,7 +609,7 @@ let CSYNAUX_P7_type_ok_upd = prove
  (`!upd ctxt ty. upd updates ctxt /\
                  type_ok (alist_to_fmap (FLAT (MAP types_of_upd ctxt))) ty
                  ==> type_ok (alist_to_fmap (FLAT (MAP types_of_upd (CONS upd ctxt)))) ty`,
-  MESON_TAC[type_ok_extend; CSYNAUX_P7_SUBMAP_updates]);;
+  SMT_TAC[type_ok_extend; CSYNAUX_P7_SUBMAP_updates]);;
 
 let CSYNAUX_P7_term_ok_upd = prove
  (`!upd ctxt tm. upd updates ctxt /\
@@ -617,7 +617,7 @@ let CSYNAUX_P7_term_ok_upd = prove
                               alist_to_fmap (FLAT (MAP consts_of_upd ctxt))) tm
                  ==> hol_term_ok (alist_to_fmap (FLAT (MAP types_of_upd (CONS upd ctxt))),
                                   alist_to_fmap (FLAT (MAP consts_of_upd (CONS upd ctxt)))) tm`,
-  MESON_TAC[hol_term_ok_extend; CSYNAUX_P7_SUBMAP_updates]);;
+  SMT_TAC[hol_term_ok_extend; CSYNAUX_P7_SUBMAP_updates]);;
 
 let update_extension = prove
  (`!lhs tm.
@@ -669,12 +669,12 @@ let update_extension = prove
     (* INST *)
     MATCH_MP_TAC proves_INST THEN CONJ_TAC THENL
      [RULE_ASSUM_TAC(REWRITE_RULE[FST]) THEN REWRITE_TAC[FST] THEN
-      ASM_MESON_TAC[CSYNAUX_P7_term_ok_upd];
+      ASM_SMT_TAC[CSYNAUX_P7_term_ok_upd];
       FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[]];
     (* INST_TYPE *)
     MATCH_MP_TAC proves_INST_TYPE THEN CONJ_TAC THENL
      [RULE_ASSUM_TAC(REWRITE_RULE[FST; GSYM ALL_MEM]) THEN REWRITE_TAC[FST; GSYM ALL_MEM] THEN
-      ASM_MESON_TAC[CSYNAUX_P7_type_ok_upd];
+      ASM_SMT_TAC[CSYNAUX_P7_type_ok_upd];
       FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[]];
     (* MK_COMB *)
     MATCH_MP_TAC proves_MK_COMB THEN ASM_REWRITE_TAC[] THEN
@@ -692,7 +692,7 @@ let update_extension = prove
                alist_to_fmap (FLAT (MAP consts_of_upd ctxt0))),
               set_of_list (FLAT (MAP (\upd. APPEND (axexts_of_upd upd)
                                                    (conexts_of_upd upd)) ctxt0)))` THEN
-      REWRITE_TAC[SND; MAP; FLAT; SET_OF_LIST_APPEND; IN_UNION] THEN MESON_TAC[]]]);;
+      REWRITE_TAC[SND; MAP; FLAT; SET_OF_LIST_APPEND; IN_UNION] THEN SMT_TAC[]]]);;
 
 let updates_proves = prove
  (`!upd ctxt. upd updates ctxt
@@ -727,6 +727,6 @@ let extends_proves = prove
   REWRITE_TAC[extends_def] THEN MATCH_MP_TAC RTC_INDUCT THEN REPEAT CONJ_TAC THENL
    [REPEAT GEN_TAC THEN REWRITE_TAC[] THEN
     DISCH_THEN(X_CHOOSE_THEN `upd:update` STRIP_ASSUME_TAC) THEN
-    FIRST_X_ASSUM SUBST_ALL_TAC THEN ASM_MESON_TAC[updates_proves];
-    MESON_TAC[];
-    MESON_TAC[]]);;
+    FIRST_X_ASSUM SUBST_ALL_TAC THEN ASM_SMT_TAC[updates_proves];
+    SMT_TAC[];
+    SMT_TAC[]]);;

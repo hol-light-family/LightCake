@@ -156,14 +156,14 @@ let IL1AUX_FREE_MAP = prove
   LIST_INDUCT_TAC THEN REWRITE_TAC[MAP; MEM; CONS_11] THEN
   DISCH_TAC THEN X_GEN_TAC `m:num` THEN CONJ_TAC THENL
    [SUBGOAL_THEN `?a b. h = (a:num,b:clos_exp)` STRIP_ASSUME_TAC THENL
-     [MESON_TAC[PAIR]; ALL_TAC] THEN
+     [SMT_TAC[PAIR]; ALL_TAC] THEN
     FIRST_X_ASSUM (MP_TAC o SPECL [`a:num`; `b:clos_exp`]) THEN
     ASM_REWRITE_TAC[] THEN
     SUBGOAL_THEN `?e0 vs0. free_sing b = (e0,vs0)` STRIP_ASSUME_TAC THENL
-     [MESON_TAC[PAIR]; ALL_TAC] THEN
+     [SMT_TAC[PAIR]; ALL_TAC] THEN
     ASM_REWRITE_TAC[] THEN SIMP[HD];
     FIRST_X_ASSUM (MP_TAC o check (is_imp o concl)) THEN
-    ANTS_TAC THENL [ASM_MESON_TAC[]; DISCH_THEN (fun th -> REWRITE_TAC[th])]]);;
+    ANTS_TAC THENL [ASM_SMT_TAC[]; DISCH_THEN (fun th -> REWRITE_TAC[th])]]);;
 
 let free_sing_eq = prove
  (CASE_TERM
@@ -190,7 +190,7 @@ let free_SING = prove
   REPEAT STRIP_TAC THEN IMP_RES_TAC free_LENGTH THEN
   POP_ASSUM MP_TAC THEN SPEC_TAC(`ys:clos_exp list`,`ys:clos_exp list`) THEN
   LIST_INDUCT_TAC THEN REWRITE_TAC[LENGTH; NOT_SUC; SUC_INJ; LENGTH_EQ_NIL] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let LENGTH_FST_free = prove
  (`!fns. LENGTH (FST (clos_call_free fns)) = LENGTH fns`,
@@ -224,7 +224,7 @@ let closed_eq = prove
 
 let clos_call_EL_MEM_LEMMA = prove
  (`!xs i (x:A). i < LENGTH xs /\ x = EL i xs ==> MEM x xs`,
-  MESON_TAC[MEM_EL]);;
+  SMT_TAC[MEM_EL]);;
 
 let insert_each_def = cake_def_wf
   `MEASURE (\x:num # num # (num_set # A). FST (SND x))` TERM_TAC
@@ -496,7 +496,7 @@ let calls_sing = prove
   REPEAT STRIP_TAC THEN IMP_RES_TAC calls_length THEN
   POP_ASSUM MP_TAC THEN SPEC_TAC(`ys:clos_exp list`,`ys:clos_exp list`) THEN
   LIST_INDUCT_TAC THEN REWRITE_TAC[LENGTH; NOT_SUC; SUC_INJ; LENGTH_EQ_NIL] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4: compile_LENGTH *)
 

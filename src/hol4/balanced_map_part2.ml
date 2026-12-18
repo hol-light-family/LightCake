@@ -370,7 +370,7 @@ let LIBXAUX_ko_insert = prove
   ASM_SIMP_TAC[key_ordered_to_fmap] THEN
   UNDISCH_TAC `FDOM (to_fmap (cmp:K->K->ordering) (t':(K,V)balanced_map)) SUBSET
                key_set cmp kk INSERT FDOM (to_fmap cmp (t:(K,V)balanced_map))` THEN
-  REWRITE_TAC[SUBSET; IN_INSERT] THEN ASM_MESON_TAC[key_set_cmp_thm]);;
+  REWRITE_TAC[SUBSET; IN_INSERT] THEN ASM_SMT_TAC[key_set_cmp_thm]);;
 
 let LIBXAUX_ko_sub = prove
  (`!(cmp:K->K->ordering) a (t:(K,V)balanced_map) (t':(K,V)balanced_map) res.
@@ -399,7 +399,7 @@ let LIBXAUX_balanceL_ins = prove
   SUBGOAL_THEN
    `balanced_map_size' (l':(K,V)balanced_map) = balanced_map_size' l \/
     balanced_map_size' l' = balanced_map_size' (l:(K,V)balanced_map) + 1`
-  (DISJ_CASES_THEN SUBST1_TAC) THENL [ASM_ARITH_TAC; MESON_TAC[]; MESON_TAC[]]);;
+  (DISJ_CASES_THEN SUBST1_TAC) THENL [ASM_ARITH_TAC; SMT_TAC[]; SMT_TAC[]]);;
 
 let LIBXAUX_balanceR_ins = prove
  (`!(cmp:K->K->ordering) s k' (v':V) l r r'.
@@ -419,7 +419,7 @@ let LIBXAUX_balanceR_ins = prove
   SUBGOAL_THEN
    `balanced_map_size' (r':(K,V)balanced_map) = balanced_map_size' r \/
     balanced_map_size' r' = balanced_map_size' (r:(K,V)balanced_map) + 1`
-  (DISJ_CASES_THEN SUBST1_TAC) THENL [ASM_ARITH_TAC; MESON_TAC[]; MESON_TAC[]]);;
+  (DISJ_CASES_THEN SUBST1_TAC) THENL [ASM_ARITH_TAC; SMT_TAC[]; SMT_TAC[]]);;
 
 let LIBXAUX_balanceR_del = prove
  (`!(cmp:K->K->ordering) s k' (v':V) l r l'.
@@ -439,7 +439,7 @@ let LIBXAUX_balanceR_del = prove
   SUBGOAL_THEN
    `balanced_map_size' (l':(K,V)balanced_map) = balanced_map_size' l \/
     balanced_map_size' l' = balanced_map_size' (l:(K,V)balanced_map) - 1`
-  (DISJ_CASES_THEN SUBST1_TAC) THENL [ASM_ARITH_TAC; MESON_TAC[]; MESON_TAC[]]);;
+  (DISJ_CASES_THEN SUBST1_TAC) THENL [ASM_ARITH_TAC; SMT_TAC[]; SMT_TAC[]]);;
 
 let LIBXAUX_balanceL_del = prove
  (`!(cmp:K->K->ordering) s k' (v':V) l r r'.
@@ -459,7 +459,7 @@ let LIBXAUX_balanceL_del = prove
   SUBGOAL_THEN
    `balanced_map_size' (r':(K,V)balanced_map) = balanced_map_size' r \/
     balanced_map_size' r' = balanced_map_size' (r:(K,V)balanced_map) - 1`
-  (DISJ_CASES_THEN SUBST1_TAC) THENL [ASM_ARITH_TAC; MESON_TAC[]; MESON_TAC[]]);;
+  (DISJ_CASES_THEN SUBST1_TAC) THENL [ASM_ARITH_TAC; SMT_TAC[]; SMT_TAC[]]);;
 (* HOL4: insertR_thm, insertMax_thm, insertMin_thm *)
 
 let LIBXAUX_INV_BIN_TAC =
@@ -495,7 +495,7 @@ let insertR_thm = prove
                   ~(key_set cmp k IN FDOM (to_fmap cmp (r:(K,V)balanced_map)))`
       STRIP_ASSUME_TAC THENL
      [ASM_SIMP_TAC[key_set_eq] THEN
-      ASM_MESON_TAC[LBMAPAUX_good_cmp; distinctness "ordering"];
+      ASM_SMT_TAC[LBMAPAUX_good_cmp; distinctness "ordering"];
       ALL_TAC] THEN
     ASM_REWRITE_TAC[] THEN
     MP_TAC(ISPECL [`cmp:K->K->ordering`; `s:num`; `k':K`; `v':V`;
@@ -511,7 +511,7 @@ let insertR_thm = prove
       ALL_TAC] THEN
     DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN ASM_REWRITE_TAC[] THEN
     COND_CASES_TAC THEN ASM_REWRITE_TAC[FUNION_FUPDATE_1] THEN
-    MATCH_MP_TAC FUPDATE_COMMUTES THEN ASM_MESON_TAC[];
+    MATCH_MP_TAC FUPDATE_COMMUTES THEN ASM_SMT_TAC[];
     (* EQUAL *)
     SUBGOAL_THEN `key_set (cmp:K->K->ordering) k = key_set cmp k'` ASSUME_TAC THENL
      [ASM_SIMP_TAC[key_set_eq]; ALL_TAC] THEN
@@ -521,7 +521,7 @@ let insertR_thm = prove
                   ~(key_set cmp k IN FDOM (to_fmap cmp (l:(K,V)balanced_map)))`
       STRIP_ASSUME_TAC THENL
      [ASM_SIMP_TAC[key_set_eq] THEN
-      ASM_MESON_TAC[LBMAPAUX_good_cmp; distinctness "ordering"];
+      ASM_SMT_TAC[LBMAPAUX_good_cmp; distinctness "ordering"];
       ALL_TAC] THEN
     ASM_REWRITE_TAC[] THEN
     MP_TAC(ISPECL [`cmp:K->K->ordering`; `s:num`; `k':K`; `v':V`;
@@ -537,7 +537,7 @@ let insertR_thm = prove
       ALL_TAC] THEN
     DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN ASM_REWRITE_TAC[] THEN
     COND_CASES_TAC THEN ASM_REWRITE_TAC[FUNION_FUPDATE_2] THEN
-    MATCH_MP_TAC FUPDATE_COMMUTES THEN ASM_MESON_TAC[]]);;
+    MATCH_MP_TAC FUPDATE_COMMUTES THEN ASM_SMT_TAC[]]);;
 let insertMax_thm = prove
  (`!(t:(K,V)balanced_map) (cmp:K->K->ordering) k v.
      good_cmp cmp /\ balanced_map_invariant cmp t /\
@@ -555,14 +555,14 @@ let insertMax_thm = prove
   FIRST_X_ASSUM(MP_TAC o SPECL [`cmp:K->K->ordering`; `k:K`; `v:V`]) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
   SUBGOAL_THEN `(cmp:K->K->ordering) k' k = LESS` ASSUME_TAC THENL
-   [ASM_MESON_TAC[key_set_cmp_thm; LBMAPAUX_good_cmp]; ALL_TAC] THEN
+   [ASM_SMT_TAC[key_set_cmp_thm; LBMAPAUX_good_cmp]; ALL_TAC] THEN
   SUBGOAL_THEN
    `~(key_set (cmp:K->K->ordering) k IN FDOM (to_fmap cmp (l:(K,V)balanced_map))) /\
     ~(key_set cmp k IN FDOM (to_fmap cmp (r:(K,V)balanced_map))) /\
     ~(key_set cmp k = key_set cmp k')`
   STRIP_ASSUME_TAC THENL
    [ASM_SIMP_TAC[key_set_eq] THEN
-    ASM_MESON_TAC[key_set_cmp_thm; LBMAPAUX_good_cmp; distinctness "ordering"];
+    ASM_SMT_TAC[key_set_cmp_thm; LBMAPAUX_good_cmp; distinctness "ordering"];
     ALL_TAC] THEN
   REWRITE_TAC[insertMax_def] THEN
   MP_TAC(ISPECL [`cmp:K->K->ordering`; `s:num`; `k':K`; `v':V`;
@@ -576,7 +576,7 @@ let insertMax_thm = prove
     ALL_TAC] THEN
   DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN
   ASM_REWRITE_TAC[FUNION_FUPDATE_2] THEN
-  MATCH_MP_TAC FUPDATE_COMMUTES THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC FUPDATE_COMMUTES THEN ASM_SMT_TAC[]);;
 
 let insertMin_thm = prove
  (`!(t:(K,V)balanced_map) (cmp:K->K->ordering) k v.
@@ -595,14 +595,14 @@ let insertMin_thm = prove
   FIRST_X_ASSUM(MP_TAC o SPECL [`cmp:K->K->ordering`; `k:K`; `v:V`]) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
   SUBGOAL_THEN `(cmp:K->K->ordering) k' k = GREATER` ASSUME_TAC THENL
-   [ASM_MESON_TAC[key_set_cmp_thm; LBMAPAUX_good_cmp]; ALL_TAC] THEN
+   [ASM_SMT_TAC[key_set_cmp_thm; LBMAPAUX_good_cmp]; ALL_TAC] THEN
   SUBGOAL_THEN
    `~(key_set (cmp:K->K->ordering) k IN FDOM (to_fmap cmp (l:(K,V)balanced_map))) /\
     ~(key_set cmp k IN FDOM (to_fmap cmp (r:(K,V)balanced_map))) /\
     ~(key_set cmp k = key_set cmp k')`
   STRIP_ASSUME_TAC THENL
    [ASM_SIMP_TAC[key_set_eq] THEN
-    ASM_MESON_TAC[key_set_cmp_thm; LBMAPAUX_good_cmp; distinctness "ordering"];
+    ASM_SMT_TAC[key_set_cmp_thm; LBMAPAUX_good_cmp; distinctness "ordering"];
     ALL_TAC] THEN
   REWRITE_TAC[insertMin_def] THEN
   MP_TAC(ISPECL [`cmp:K->K->ordering`; `s:num`; `k':K`; `v':V`;
@@ -616,7 +616,7 @@ let insertMin_thm = prove
     ALL_TAC] THEN
   DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN
   ASM_REWRITE_TAC[FUNION_FUPDATE_1] THEN
-  MATCH_MP_TAC FUPDATE_COMMUTES THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC FUPDATE_COMMUTES THEN ASM_SMT_TAC[]);;
 
 (* ========================================================================= *)
 (* HOL4 balanced_mapScript.sml lines 1703-2126: deleteFindMin,               *)
@@ -728,14 +728,14 @@ let LIBXAUX_B_del_left = prove
                 LIBXAUX_B_inv_bin) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
   SUBGOAL_THEN `(cmp:K->K->ordering) k0 k = GREATER` ASSUME_TAC THENL
-   [ASM_MESON_TAC[LBMAPAUX_good_cmp]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LBMAPAUX_good_cmp]; ALL_TAC] THEN
   SUBGOAL_THEN `~(key_set (cmp:K->K->ordering) k0 = key_set cmp k)`
     ASSUME_TAC THENL
    [ASM_SIMP_TAC[key_set_eq; ordering_eq_dec]; ALL_TAC] THEN
   SUBGOAL_THEN
    `~(key_set (cmp:K->K->ordering) k IN FDOM (to_fmap cmp (r:(K,V)balanced_map)))`
     ASSUME_TAC THENL
-   [ASM_MESON_TAC[LBMAPAUX_key_ordered_FDOM; ordering_distinct]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LBMAPAUX_key_ordered_FDOM; ordering_distinct]; ALL_TAC] THEN
   SUBGOAL_THEN `key_ordered (cmp:K->K->ordering) k0 (l':(K,V)balanced_map) GREATER`
     ASSUME_TAC THENL
    [MATCH_MP_TAC LIBXAUX_ko_sub THEN EXISTS_TAC `l:(K,V)balanced_map` THEN
@@ -747,7 +747,7 @@ let LIBXAUX_B_del_left = prove
                    `l':(K,V)balanced_map`; `key_set (cmp:K->K->ordering) k`]
                   LIBXAUX_B_size_domsub) THEN
     ASM_REWRITE_TAC[] THEN DISCH_THEN SUBST1_TAC THEN
-    COND_CASES_TAC THEN ASM_MESON_TAC[almost_balancedR_thm]; ALL_TAC] THEN
+    COND_CASES_TAC THEN ASM_SMT_TAC[almost_balancedR_thm]; ALL_TAC] THEN
   MP_TAC(ISPECL [`k0:K`; `x:V`; `l':(K,V)balanced_map`; `r:(K,V)balanced_map`;
                  `cmp:K->K->ordering`] balanceR_thm) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_REWRITE_TAC[to_fmap_def] THEN
@@ -770,14 +770,14 @@ let LIBXAUX_B_del_right = prove
                 LIBXAUX_B_inv_bin) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
   SUBGOAL_THEN `(cmp:K->K->ordering) k0 k = LESS` ASSUME_TAC THENL
-   [ASM_MESON_TAC[LBMAPAUX_good_cmp]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LBMAPAUX_good_cmp]; ALL_TAC] THEN
   SUBGOAL_THEN `~(key_set (cmp:K->K->ordering) k0 = key_set cmp k)`
     ASSUME_TAC THENL
    [ASM_SIMP_TAC[key_set_eq; ordering_eq_dec]; ALL_TAC] THEN
   SUBGOAL_THEN
    `~(key_set (cmp:K->K->ordering) k IN FDOM (to_fmap cmp (l:(K,V)balanced_map)))`
     ASSUME_TAC THENL
-   [ASM_MESON_TAC[LBMAPAUX_key_ordered_FDOM; ordering_distinct]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LBMAPAUX_key_ordered_FDOM; ordering_distinct]; ALL_TAC] THEN
   SUBGOAL_THEN `key_ordered (cmp:K->K->ordering) k0 (r':(K,V)balanced_map) LESS`
     ASSUME_TAC THENL
    [MATCH_MP_TAC LIBXAUX_ko_sub THEN EXISTS_TAC `r:(K,V)balanced_map` THEN
@@ -789,7 +789,7 @@ let LIBXAUX_B_del_right = prove
                    `r':(K,V)balanced_map`; `key_set (cmp:K->K->ordering) k`]
                   LIBXAUX_B_size_domsub) THEN
     ASM_REWRITE_TAC[] THEN DISCH_THEN SUBST1_TAC THEN
-    COND_CASES_TAC THEN ASM_MESON_TAC[almost_balancedL_thm]; ALL_TAC] THEN
+    COND_CASES_TAC THEN ASM_SMT_TAC[almost_balancedL_thm]; ALL_TAC] THEN
   MP_TAC(ISPECL [`k0:K`; `x:V`; `l:(K,V)balanced_map`; `r':(K,V)balanced_map`;
                  `cmp:K->K->ordering`] balanceL_thm) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_REWRITE_TAC[to_fmap_def] THEN
@@ -816,9 +816,9 @@ let LIBXAUX_B_deleteFindMin_step = prove
     ASSUME_TAC THENL
    [ASM_REWRITE_TAC[FDOM_FLOOKUP; option_DISTINCT]; ALL_TAC] THEN
   SUBGOAL_THEN `(cmp:K->K->ordering) k0 k = GREATER` ASSUME_TAC THENL
-   [ASM_MESON_TAC[LBMAPAUX_key_ordered_FDOM]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LBMAPAUX_key_ordered_FDOM]; ALL_TAC] THEN
   SUBGOAL_THEN `(cmp:K->K->ordering) k k0 = LESS` ASSUME_TAC THENL
-   [ASM_MESON_TAC[LBMAPAUX_good_cmp]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LBMAPAUX_good_cmp]; ALL_TAC] THEN
   SUBGOAL_THEN `~(key_set (cmp:K->K->ordering) k0 = key_set cmp k)`
     ASSUME_TAC THENL
    [ASM_SIMP_TAC[key_set_eq; ordering_eq_dec]; ALL_TAC] THEN
@@ -856,9 +856,9 @@ let LIBXAUX_B_deleteFindMax_step = prove
     ASSUME_TAC THENL
    [ASM_REWRITE_TAC[FDOM_FLOOKUP; option_DISTINCT]; ALL_TAC] THEN
   SUBGOAL_THEN `(cmp:K->K->ordering) k0 k = LESS` ASSUME_TAC THENL
-   [ASM_MESON_TAC[LBMAPAUX_key_ordered_FDOM]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LBMAPAUX_key_ordered_FDOM]; ALL_TAC] THEN
   SUBGOAL_THEN `(cmp:K->K->ordering) k k0 = GREATER` ASSUME_TAC THENL
-   [ASM_MESON_TAC[LBMAPAUX_good_cmp]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LBMAPAUX_good_cmp]; ALL_TAC] THEN
   SUBGOAL_THEN `~(key_set (cmp:K->K->ordering) k0 = key_set cmp k)`
     ASSUME_TAC THENL
    [ASM_SIMP_TAC[key_set_eq; ordering_eq_dec]; ALL_TAC] THEN
@@ -925,7 +925,7 @@ let deleteFindMin = prove
                                (SUBST_ALL_TAC o SYM)) THEN
     FIRST_X_ASSUM(MP_TAC o SPECL [`l':(K,V)balanced_map`; `k:K`; `v:V`]) THEN
     ANTS_TAC THENL
-     [ASM_REWRITE_TAC[null_def] THEN ASM_MESON_TAC[LIBXAUX_B_inv_sub];
+     [ASM_REWRITE_TAC[null_def] THEN ASM_SMT_TAC[LIBXAUX_B_inv_sub];
       ALL_TAC] THEN
     STRIP_TAC THEN MATCH_MP_TAC LIBXAUX_B_deleteFindMin_step THEN
     ASM_REWRITE_TAC[];
@@ -968,7 +968,7 @@ let deleteFindMax = prove
                                (SUBST_ALL_TAC o SYM)) THEN
     FIRST_X_ASSUM(MP_TAC o SPECL [`r':(K,V)balanced_map`; `k:K`; `v:V`]) THEN
     ANTS_TAC THENL
-     [ASM_REWRITE_TAC[null_def] THEN ASM_MESON_TAC[LIBXAUX_B_inv_sub];
+     [ASM_REWRITE_TAC[null_def] THEN ASM_SMT_TAC[LIBXAUX_B_inv_sub];
       ALL_TAC] THEN
     STRIP_TAC THEN MATCH_MP_TAC LIBXAUX_B_deleteFindMax_step THEN
     ASM_REWRITE_TAC[];
@@ -1024,7 +1024,7 @@ let LIBXAUX_B_ko_cmp2_r = prove
   FIRST_X_ASSUM(MP_TAC o SPECL [`key_set (cmp:K->K->ordering) k1`;
                                 `key_set (cmp:K->K->ordering) k`]) THEN
   ASM_SIMP_TAC[key_set_cmp_thm; key_set_cmp2_thm] THEN
-  ASM_MESON_TAC[LBMAPAUX_good_cmp]);;
+  ASM_SMT_TAC[LBMAPAUX_good_cmp]);;
 
 let LIBXAUX_B_glue_max = prove
  (`!(cmp:K->K->ordering) (l:(K,V)balanced_map) r km m l'.
@@ -1055,7 +1055,7 @@ let LIBXAUX_B_glue_max = prove
                      `l':(K,V)balanced_map`; `key_set (cmp:K->K->ordering) km`]
                     LIBXAUX_B_size_domsub) THEN
       ASM_REWRITE_TAC[] THEN DISCH_THEN SUBST1_TAC THEN
-      ASM_MESON_TAC[almost_balancedR_thm]];
+      ASM_SMT_TAC[almost_balancedR_thm]];
     ALL_TAC] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   MATCH_MP_TAC LIBXAUX_B_FUNION_DOMSUB_FUPDATE_1 THEN ASM_REWRITE_TAC[]);;
@@ -1091,11 +1091,11 @@ let LIBXAUX_B_glue_min = prove
                    `r':(K,V)balanced_map`; `key_set (cmp:K->K->ordering) km`]
                   LIBXAUX_B_size_domsub) THEN
     ASM_REWRITE_TAC[] THEN DISCH_THEN SUBST1_TAC THEN
-    ASM_MESON_TAC[almost_balancedL_thm];
+    ASM_SMT_TAC[almost_balancedL_thm];
     ALL_TAC] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   MATCH_MP_TAC LIBXAUX_B_FUNION_DOMSUB_FUPDATE_2 THEN ASM_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[LBMAPAUX_key_ordered_FDOM; LBMAPAUX_good_cmp; ordering_distinct]);;
+  ASM_SMT_TAC[LBMAPAUX_key_ordered_FDOM; LBMAPAUX_good_cmp; ordering_distinct]);;
 
 let glue_thm = prove
  (`!(cmp:K->K->ordering) (l:(K,V)balanced_map) r.
@@ -1153,8 +1153,8 @@ let LIBXAUX_B_inv_cmp2 = prove
   DISCH_THEN(X_CHOOSE_THEN `k1:K` SUBST_ALL_TAC) THEN
   ASM_SIMP_TAC[key_set_cmp2_thm] THEN
   SUBGOAL_THEN `(cmp:K->K->ordering) k k1 = GREATER /\ cmp k k2 = LESS`
-    STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
-  ASM_MESON_TAC[LBMAPAUX_good_cmp]);;
+    STRIP_ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
+  ASM_SMT_TAC[LBMAPAUX_good_cmp]);;
 
 let delete_thm = prove
  (`!(cmp:K->K->ordering) k (t:(K,V)balanced_map).
@@ -1216,7 +1216,7 @@ let balanced_map_lookup_delete = prove
   ASM_REWRITE_TAC[LIBXAUX_B_DRESTRICT_DELETE] THEN STRIP_TAC THEN
   ASM_SIMP_TAC[lookup_thm; DOMSUB_FLOOKUP_THM; key_set_eq] THEN
   SUBGOAL_THEN `(cmp:K->K->ordering) k' k = EQUAL <=> cmp k k' = EQUAL`
-    SUBST1_TAC THENL [ASM_MESON_TAC[LBMAPAUX_good_cmp]; REWRITE_TAC[]]);;
+    SUBST1_TAC THENL [ASM_SMT_TAC[LBMAPAUX_good_cmp]; REWRITE_TAC[]]);;
 
 (* ========================================================================= *)
 (* HOL4 balanced_mapScript.sml lines 2127-2215: restrict_set,                *)
@@ -1248,7 +1248,7 @@ let LIBXAUX_FMAP_EXT_KEYS = prove
   ASM_CASES_TAC `?k. (x:K->bool) = key_set cmp k` THENL
    [FIRST_X_ASSUM(CHOOSE_THEN SUBST1_TAC) THEN ASM_REWRITE_TAC[];
     SUBGOAL_THEN `~((x:K->bool) IN FDOM (m1:(K->bool,V)fmap)) /\ ~(x IN FDOM (m2:(K->bool,V)fmap))`
-      MP_TAC THENL [ASM_MESON_TAC[]; REWRITE_TAC[GSYM flookup_thm]] THEN
+      MP_TAC THENL [ASM_SMT_TAC[]; REWRITE_TAC[GSYM flookup_thm]] THEN
     SIMP_TAC[]]);;
 
 let LIBXAUX_restrict_set_cmp = prove
@@ -1259,7 +1259,7 @@ let LIBXAUX_restrict_set_cmp = prove
   MAP_EVERY (fun t -> STRUCT_CASES_TAC(ISPEC t (cases "option")))
     [`lo:K option`; `hi:K option`] THEN
   REWRITE_TAC[option_compare_def; option_cmp2_def] THEN
-  ASM_MESON_TAC[LBMAPAUX_good_cmp]);;
+  ASM_SMT_TAC[LBMAPAUX_good_cmp]);;
 
 let LIBXAUX_FLOOKUP_restrict = prove
  (`!(cmp:K->K->ordering) lo hi (m:(K->bool,V)fmap) k.
@@ -1268,11 +1268,11 @@ let LIBXAUX_FLOOKUP_restrict = prove
          if k IN restrict_set cmp lo hi then FLOOKUP m (key_set cmp k) else NONE`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[restrict_domain_def; FLOOKUP_DRESTRICT] THEN
   AP_THM_TAC THEN AP_THM_TAC THEN AP_TERM_TAC THEN REWRITE_TAC[IN_IMAGE] THEN
-  EQ_TAC THENL [ALL_TAC; MESON_TAC[]] THEN
+  EQ_TAC THENL [ALL_TAC; SMT_TAC[]] THEN
   DISCH_THEN(X_CHOOSE_THEN `k2:K` STRIP_ASSUME_TAC) THEN
   MP_TAC(ISPECL [`cmp:K->K->ordering`; `lo:K option`; `hi:K option`; `k:K`; `k2:K`]
          LIBXAUX_restrict_set_cmp) THEN
-  ASM_MESON_TAC[key_set_eq]);;
+  ASM_SMT_TAC[key_set_eq]);;
 
 let LIBXAUX_FLOOKUP_UPDATE_key = prove
  (`!(cmp:K->K->ordering) (m:(K->bool,V)fmap) k1 v k.
@@ -1301,7 +1301,7 @@ let LIBXAUX_lookup_ko = prove
      ~(cmp a k = res)
      ==> balanced_map_lookup cmp k t = NONE`,
   REPEAT STRIP_TAC THEN ASM_SIMP_TAC[lookup_thm] THEN
-  MATCH_MP_TAC LBMAPAUX_ko_NONE THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC LBMAPAUX_ko_NONE THEN ASM_SMT_TAC[]);;
 
 let LIBXAUX_lookup_bounded = prove
  (`!(t:(K,V)balanced_map) (cmp:K->K->ordering) lo hi k.
@@ -1312,8 +1312,8 @@ let LIBXAUX_lookup_bounded = prove
   REPEAT STRIP_TAC THEN
   MP_TAC(ISPECL [`cmp:K->K->ordering`; `k:K`; `a1:K`] LBMAPAUX_cmp_cases) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_REWRITE_TAC[ordering_case_def] THEN
-  TRY(FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[] THEN NO_TAC) THEN
-  ASM_MESON_TAC[LIBXAUX_restrict_set_cmp]);;
+  TRY(FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[] THEN NO_TAC) THEN
+  ASM_SMT_TAC[LIBXAUX_restrict_set_cmp]);;
 
 (* the ranges of restrict_set *)
 
@@ -1335,7 +1335,7 @@ let LIBXAUX_range_lt = prove
   REPEAT GEN_TAC THEN
   MAP_EVERY (fun t -> STRUCT_CASES_TAC(ISPEC t (cases "option")))
     [`blo:K option`; `bhi:K option`] THEN
-  REWRITE_TAC[LIBXAUX_IN_restrict_set] THEN ASM_MESON_TAC[LBMAPAUX_good_cmp]);;
+  REWRITE_TAC[LIBXAUX_IN_restrict_set] THEN ASM_SMT_TAC[LBMAPAUX_good_cmp]);;
 
 let LIBXAUX_range_gt = prove
  (`!(cmp:K->K->ordering) blo bhi kx k.
@@ -1344,7 +1344,7 @@ let LIBXAUX_range_gt = prove
   REPEAT GEN_TAC THEN
   MAP_EVERY (fun t -> STRUCT_CASES_TAC(ISPEC t (cases "option")))
     [`blo:K option`; `bhi:K option`] THEN
-  REWRITE_TAC[LIBXAUX_IN_restrict_set] THEN ASM_MESON_TAC[LBMAPAUX_good_cmp]);;
+  REWRITE_TAC[LIBXAUX_IN_restrict_set] THEN ASM_SMT_TAC[LBMAPAUX_good_cmp]);;
 
 let LIBXAUX_range_bound = prove
  (`(!(cmp:K->K->ordering) lo hi k.
@@ -1362,7 +1362,7 @@ let LIBXAUX_bounded_root = prove
       bounded_root cmp lk hk (Bin s k v l r) <=> k IN restrict_set cmp lk hk)`,
   REWRITE_TAC[bounded_root_def; distinctness "balanced_map";
               injectivity "balanced_map"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let LIBXAUX_SUBMAP_Bin = prove
  (`!(cmp:K->K->ordering) s k (v:V) l r.
@@ -1379,9 +1379,9 @@ let LIBXAUX_SUBMAP_Bin = prove
   CONJ_TAC THEN MAP_EVERY X_GEN_TAC [`x:K->bool`; `y:V`] THEN DISCH_TAC THEN
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP FMAPAUX_FLOOKUP_SOME_FDOM) THEN
   SUBGOAL_THEN `~(key_set (cmp:K->K->ordering) k = x)` (fun th -> REWRITE_TAC[th]) THENL
-   [DISCH_THEN SUBST_ALL_TAC THEN ASM_MESON_TAC[];
+   [DISCH_THEN SUBST_ALL_TAC THEN ASM_SMT_TAC[];
     ASM_REWRITE_TAC[option_CASE];
-    DISCH_THEN SUBST_ALL_TAC THEN ASM_MESON_TAC[];
+    DISCH_THEN SUBST_ALL_TAC THEN ASM_SMT_TAC[];
     SUBGOAL_THEN `FLOOKUP (to_fmap (cmp:K->K->ordering) (l:(K,V)balanced_map)) x = NONE`
       SUBST1_TAC THENL
      [REWRITE_TAC[flookup_thm] THEN ASM SET_TAC[]; ASM_REWRITE_TAC[option_CASE]]]);;
@@ -1401,7 +1401,7 @@ let LIBXAUX_GC_TAC : tactic =
     else is_eq tm && type_of (lhs tm) = `:ordering` in
   FIRST_ASSUM(fun th -> MP_TAC(MATCH_MP LBMAPAUX_good_cmp th)) THEN
   REPEAT(FIRST_X_ASSUM(fun th -> if is_ord (concl th) then MP_TAC th else NO_TAC)) THEN
-  MESON_TAC[distinctness "ordering"; ordering_nchotomy];;
+  SMT_TAC[distinctness "ordering"; ordering_nchotomy];;
 
 (* the subtrees that trim_help_greater, trim_help_lesser, trim_help_middle   *)
 (* return                                                                     *)
@@ -1551,7 +1551,7 @@ let trim_thm = prove
   ASM_REWRITE_TAC[] THEN MATCH_MP_TAC LIBXAUX_FMAP_EXT_KEYS THEN
   EXISTS_TAC `cmp:K->K->ordering` THEN
   REWRITE_TAC[LIBXAUX_FDOM_restrict; IN_INTER] THEN
-  REPEAT CONJ_TAC THENL [MESON_TAC[to_fmap_key_set]; MESON_TAC[to_fmap_key_set]; ALL_TAC] THEN
+  REPEAT CONJ_TAC THENL [SMT_TAC[to_fmap_key_set]; SMT_TAC[to_fmap_key_set]; ALL_TAC] THEN
   X_GEN_TAC `k0:K` THEN
   ASM_SIMP_TAC[LIBXAUX_FLOOKUP_restrict; LIBXAUX_FLOOKUP_to_fmap] THEN
   COND_CASES_TAC THEN ASM_SIMP_TAC[]);;
@@ -1623,7 +1623,7 @@ let LIBXAUX_ko_NOTIN = prove
   REPEAT STRIP_TAC THEN
   MP_TAC(ISPECL [`cmp:K->K->ordering`; `k:K`; `k:K`; `t:(K,V)balanced_map`; `res:ordering`]
          LBMAPAUX_key_ordered_FDOM) THEN
-  ASM_MESON_TAC[LBMAPAUX_good_cmp]);;
+  ASM_SMT_TAC[LBMAPAUX_good_cmp]);;
 
 let LIBXAUX_ko_DISJOINT = prove
  (`!(cmp:K->K->ordering) k (l:(K,V)balanced_map) (r:(K,V)balanced_map).
@@ -1657,7 +1657,7 @@ let LIBXAUX_FCARD_JOIN = prove
   MP_TAC(ISPECL [`to_fmap (cmp:K->K->ordering) (l:(K,V)balanced_map)`;
                  `to_fmap (cmp:K->K->ordering) (r:(K,V)balanced_map)`]
          LBMAPAUX_FCARD_DISJOINT_UNION) THEN
-  ANTS_TAC THENL [ASM_MESON_TAC[LIBXAUX_ko_DISJOINT]; ARITH_TAC]);;
+  ANTS_TAC THENL [ASM_SMT_TAC[LIBXAUX_ko_DISJOINT]; ARITH_TAC]);;
 
 let LIBXAUX_ko_JOIN = prove
  (`!(cmp:K->K->ordering) a k (l:(K,V)balanced_map) (r:(K,V)balanced_map)
@@ -1713,7 +1713,7 @@ let link_thm = prove
                    (Bin sR kz z lz rz:(K,V)balanced_map) LESS`) THEN
   REWRITE_TAC[key_ordered_def] THEN STRIP_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `(cmp:K->K->ordering) kz k = GREATER /\ cmp ky k = LESS`
-    STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[LBMAPAUX_good_cmp]; ALL_TAC] THEN
+    STRIP_ASSUME_TAC THENL [ASM_SMT_TAC[LBMAPAUX_good_cmp]; ALL_TAC] THEN
   MAP_EVERY (fun t -> MP_TAC(MATCH_MP structure_size_thm
      (ASSUME (mk_comb(`balanced_map_invariant (cmp:K->K->ordering):(K,V)balanced_map->bool`, t)))))
    [`ly:(K,V)balanced_map`; `ry:(K,V)balanced_map`;
@@ -1804,10 +1804,10 @@ let link_thm = prove
     DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN
     ASM_REWRITE_TAC[LIBXAUX_to_fmap_Bin] THEN
     MATCH_MP_TAC LIBXAUX_FUNION_LINK_R THEN CONJ_TAC THENL
-     [ASM_SIMP_TAC[key_set_eq] THEN ASM_MESON_TAC[LBMAPAUX_good_cmp; distinctness "ordering"];
+     [ASM_SIMP_TAC[key_set_eq] THEN ASM_SMT_TAC[LBMAPAUX_good_cmp; distinctness "ordering"];
       MATCH_MP_TAC LBMAPAUX_ko_NONE THEN
       MAP_EVERY EXISTS_TAC [`ky:K`; `GREATER`] THEN
-      ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[LBMAPAUX_good_cmp; distinctness "ordering"]];
+      ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[LBMAPAUX_good_cmp; distinctness "ordering"]];
     ALL_TAC] THEN
   REWRITE_TAC[bin_def; balanced_map_invariant_def; to_fmap_def; key_ordered_def;
               balanced_map_size'_def; structure_size_def] THEN
@@ -1841,7 +1841,7 @@ let LIBXAUX_FCARD_UNION = prove
      ==> FCARD (FUNION (to_fmap cmp l) (to_fmap cmp r)) =
          FCARD (to_fmap cmp l) + FCARD (to_fmap cmp r)`,
   REPEAT STRIP_TAC THEN MATCH_MP_TAC LBMAPAUX_FCARD_DISJOINT_UNION THEN
-  ASM_MESON_TAC[LIBXAUX_ko_DISJOINT]);;
+  ASM_SMT_TAC[LIBXAUX_ko_DISJOINT]);;
 
 let link2_thm = prove
  (`!l r (cmp:K->K->ordering) (k:K).
@@ -1853,9 +1853,9 @@ let link2_thm = prove
          FUNION (to_fmap cmp l) (to_fmap cmp r)`,
   MATCH_MP_TAC balanced_map_link2_ind THEN REPEAT CONJ_TAC THENL
    [REWRITE_TAC[balanced_map_link2_def; CONJUNCT1 to_fmap_def; FUNION_FEMPTY_2] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     REWRITE_TAC[balanced_map_link2_def; CONJUNCT1 to_fmap_def; FUNION_FEMPTY_1] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     ALL_TAC] THEN
   MAP_EVERY X_GEN_TAC
    [`sL:num`; `kx:K`; `x:V`; `lx:(K,V)balanced_map`; `rx:(K,V)balanced_map`;
@@ -1994,7 +1994,7 @@ let LIBXAUX_PW_TAC : tactic =
   REWRITE_TAC[LIBXAUX_FDOM_restrict; FDOM_FUNION; FDOM_FUPDATE; FDOM_FEMPTY;
               IN_INTER; IN_UNION; IN_INSERT; NOT_IN_EMPTY] THEN
   REPEAT CONJ_TAC THENL
-   [MESON_TAC[to_fmap_key_set]; MESON_TAC[to_fmap_key_set]; ALL_TAC] THEN
+   [SMT_TAC[to_fmap_key_set]; SMT_TAC[to_fmap_key_set]; ALL_TAC] THEN
   X_GEN_TAC `k0:K`;;
 
 let LIBXAUX_PW_REWRITE_TAC : tactic =
@@ -2190,7 +2190,7 @@ let LIBXAUX_bounded_restrict_id = prove
      ==> restrict_domain cmp blo bhi (to_fmap cmp t) = to_fmap cmp t`,
   REPEAT STRIP_TAC THEN LIBXAUX_PW_TAC THEN LIBXAUX_PW_REWRITE_TAC THEN
   COND_CASES_TAC THEN REWRITE_TAC[] THEN CONV_TAC SYM_CONV THEN
-  MATCH_MP_TAC LIBXAUX_lookup_bounded THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC LIBXAUX_lookup_bounded THEN ASM_SMT_TAC[]);;
 
 let LIBXAUX_ko_restrict_lt = prove
  (`!(cmp:K->K->ordering) lo kx (t:(K,V)balanced_map) m.
@@ -2231,7 +2231,7 @@ let LIBXAUX_range_lt2 = prove
   REPEAT GEN_TAC THEN
   MAP_EVERY (fun t -> STRUCT_CASES_TAC(ISPEC t (cases "option")))
     [`blo:K option`; `bhi:K option`] THEN
-  REWRITE_TAC[LIBXAUX_IN_restrict_set] THEN ASM_MESON_TAC[LBMAPAUX_good_cmp]);;
+  REWRITE_TAC[LIBXAUX_IN_restrict_set] THEN ASM_SMT_TAC[LBMAPAUX_good_cmp]);;
 
 let LIBXAUX_range_gt2 = prove
  (`!(cmp:K->K->ordering) blo bhi kx k.
@@ -2240,7 +2240,7 @@ let LIBXAUX_range_gt2 = prove
   REPEAT GEN_TAC THEN
   MAP_EVERY (fun t -> STRUCT_CASES_TAC(ISPEC t (cases "option")))
     [`blo:K option`; `bhi:K option`] THEN
-  REWRITE_TAC[LIBXAUX_IN_restrict_set] THEN ASM_MESON_TAC[LBMAPAUX_good_cmp]);;
+  REWRITE_TAC[LIBXAUX_IN_restrict_set] THEN ASM_SMT_TAC[LBMAPAUX_good_cmp]);;
 
 let LIBXAUX_lookup_EQUAL = prove
  (`!(cmp:K->K->ordering) (t:(K,V)balanced_map) k1 k2.
@@ -2557,7 +2557,7 @@ let LIBXAUX_PW2_TAC : tactic =
               LIBXAUX_FDOM_FMERGE_WITH_KEY;
               IN_INTER; IN_UNION; IN_INSERT; NOT_IN_EMPTY] THEN
   REPEAT CONJ_TAC THENL
-   [MESON_TAC[to_fmap_key_set]; MESON_TAC[to_fmap_key_set]; ALL_TAC] THEN
+   [SMT_TAC[to_fmap_key_set]; SMT_TAC[to_fmap_key_set]; ALL_TAC] THEN
   X_GEN_TAC `k0:K`;;
 
 let LIBXAUX_PW_REWRITE2_TAC : tactic =
@@ -2878,7 +2878,7 @@ let lookup_unionWith = prove
 
 let LIBXAUX_A_GC_TAC (ths:thm list) : tactic =
   FIRST_ASSUM(fun th -> MP_TAC(MATCH_MP LBMAPAUX_good_cmp th)) THEN
-  MESON_TAC ths;;
+  SMT_TAC ths;;
 
 let LIBXAUX_A_KSE_TAC : tactic =
   FIRST_ASSUM(fun th -> REWRITE_TAC[MATCH_MP key_set_eq th]);;
@@ -2898,7 +2898,7 @@ let LIBXAUX_A_IN_lift_key = prove
      (ks,v) IN lift_key cmp s <=> ?k. (k,v) IN s /\ ks = key_set cmp k`,
   REWRITE_TAC[lift_key_def; IN_IMAGE; EXISTS_PAIR_THM] THEN
   CONV_TAC(TOP_DEPTH_CONV GEN_BETA_CONV) THEN
-  REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[]);;
 
 let LIBXAUX_A_lift_key_INSERT = prove
  (`!(cmp:K->K->ordering) k (v:V) s.
@@ -2911,7 +2911,7 @@ let LIBXAUX_A_ko_FLOOKUP = prove
      good_cmp cmp /\ key_ordered cmp k t res /\
      FLOOKUP (to_fmap cmp t) (key_set cmp k') = SOME v
      ==> cmp k k' = res`,
-  MESON_TAC[LBMAPAUX_key_ordered_FDOM; flookup_thm]);;
+  SMT_TAC[LBMAPAUX_key_ordered_FDOM; flookup_thm]);;
 
 (* The finite map of a tree with the invariant, entry by entry. *)
 
@@ -2939,7 +2939,7 @@ let LIBXAUX_A_FLOOKUP_Bin = prove
    [UNDISCH_TAC `DISJOINT (FDOM (to_fmap cmp (l:(K,V)balanced_map)))
                           (FDOM (to_fmap cmp (r:(K,V)balanced_map)))` THEN
     REWRITE_TAC[DISJOINT; EXTENSION; IN_INTER; NOT_IN_EMPTY; FDOM_FLOOKUP] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     ALL_TAC] THEN
   MP_TAC(ISPEC `FLOOKUP (to_fmap cmp (l:(K,V)balanced_map)) x`
            (cases "option")) THEN
@@ -3047,7 +3047,7 @@ let LIBXAUX_A_toAscList_helper = prove
       ASM_REWRITE_TAC[];
       FIRST_X_ASSUM(X_CHOOSE_THEN `k1':K` STRIP_ASSUME_TAC) THEN
       SUBGOAL_THEN `(cmp:K->K->ordering) k k1' = LESS` MP_TAC THENL
-       [ASM_MESON_TAC[]; ALL_TAC] THEN
+       [ASM_SMT_TAC[]; ALL_TAC] THEN
       UNDISCH_TAC `(cmp:K->K->ordering) k1' k1 = EQUAL` THEN
       LIBXAUX_A_GC_TAC[]];
     ALL_TAC] THEN
@@ -3069,7 +3069,7 @@ let LIBXAUX_A_toAscList_helper = prove
         ASM_REWRITE_TAC[];
         ALL_TAC] THEN
       SUBGOAL_THEN `(cmp:K->K->ordering) k k1 = LESS \/ k1 = k` MP_TAC THENL
-       [ASM_MESON_TAC[]; ALL_TAC] THEN
+       [ASM_SMT_TAC[]; ALL_TAC] THEN
       LIBXAUX_A_GC_TAC[]];
     ALL_TAC] THEN
   STRIP_TAC THEN
@@ -3116,11 +3116,11 @@ let MAP_FST_toAscList = prove
     ?v:V. (ks,v) IN lift_key cmp (set_of_list (toAscList t))`
   SUBST1_TAC THENL
    [ASM_REWRITE_TAC[IN_SET_OF_LIST; MEM_pair_fmap_to_alist_FLOOKUP] THEN
-    MESON_TAC[flookup_thm];
+    SMT_TAC[flookup_thm];
     ALL_TAC] THEN
   REWRITE_TAC[LIBXAUX_A_IN_lift_key; IN_IMAGE; IN_SET_OF_LIST; MEM_MAP;
               EXISTS_PAIR_THM; FST] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let MEM_toAscList = prove
  (`!(cmp:K->K->ordering) (t:(K,V)balanced_map) k v.
@@ -3167,7 +3167,7 @@ let ALOOKUP_toAscList = prove
              REWRITE_RULE[EXTENSION] o CONJUNCT2) THEN
   ASM_REWRITE_TAC[LIBXAUX_A_IN_lift_key; IN_SET_OF_LIST;
                   MEM_pair_fmap_to_alist_FLOOKUP] THEN
-  LIBXAUX_A_KSE_TAC THEN ASM_REWRITE_TAC[] THEN MESON_TAC[]);;
+  LIBXAUX_A_KSE_TAC THEN ASM_REWRITE_TAC[] THEN SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* every and exists (HOL4 every_thm and exists_thm).                         *)
@@ -3372,7 +3372,7 @@ let filterWithKey_thm = prove
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   MATCH_MP_TAC LIBXAUX_FMAP_EXT_KEYS THEN EXISTS_TAC `cmp:K->K->ordering` THEN
   REWRITE_TAC[FDOM_FDIFF] THEN
-  REPEAT CONJ_TAC THENL [MESON_TAC[to_fmap_key_set]; MESON_TAC[to_fmap_key_set]; ALL_TAC] THEN
+  REPEAT CONJ_TAC THENL [SMT_TAC[to_fmap_key_set]; SMT_TAC[to_fmap_key_set]; ALL_TAC] THEN
   X_GEN_TAC `k0:K` THEN ASM_SIMP_TAC[LIBXAUX_FLOOKUP_to_fmap; FLOOKUP_FDIFF] THEN
   REWRITE_TAC[IN_ELIM_THM] THEN
   SUBGOAL_THEN

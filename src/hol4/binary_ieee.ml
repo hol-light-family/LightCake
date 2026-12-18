@@ -120,7 +120,7 @@ let float_is_finite_thm = prove
   GEN_TAC THEN REWRITE_TAC[float_is_finite_def] THEN
   STRUCT_CASES_TAC(ISPEC `float_value (f:(T,W)float)` float_value_nchotomy) THEN
   REWRITE_TAC[float_value_CASE; float_value_distinct; float_value_11] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4 is_integral is HOL Light's integer (the same definition)            *)
 
@@ -738,7 +738,7 @@ let LIEEEAUX_WORD_NOT_NE = prove
 
 let LIEEEAUX_WORD_NEG_1 = prove
  (`word_neg (word 1):N word = word_UINT_MAX`,
-  MESON_TAC[VAL_EQ_MAX_MASK; VAL_WORD_UINT_MAX]);;
+  SMT_TAC[VAL_EQ_MAX_MASK; VAL_WORD_UINT_MAX]);;
 
 let LIEEEAUX_WORD_UINT_MAX_SUB_1_EQ_0 = prove
  (`word_sub word_UINT_MAX (word 1) = (word 0:N word) <=> dimindex(:N) = 1`,
@@ -754,7 +754,7 @@ let LIEEEAUX_WORD_FINITE = prove
   EXISTS_TAC `IMAGE (word:num->N word) {n | n < 2 EXP dimindex(:N)}` THEN
   SIMP_TAC[FINITE_IMAGE; FINITE_NUMSEG_LT] THEN
   REWRITE_TAC[SUBSET; IN_IMAGE; IN_ELIM_THM] THEN
-  MESON_TAC[WORD_VAL; VAL_BOUND]);;
+  SMT_TAC[WORD_VAL; VAL_BOUND]);;
 
 (* the quiet NaN chosen by float_some_qnan exists                            *)
 
@@ -934,7 +934,7 @@ let zero_properties = prove
    ~float_is_infinite (float_minus_zero(:T#W))`,
   REWRITE_TAC(LIEEE_FLOAT_TESTS @ [float_values; float_value_CASE;
     float_components]) THEN
-  MESON_TAC[integer; REAL_ABS_NUM]);;
+  SMT_TAC[integer; REAL_ABS_NUM]);;
 
 let zeroes_are_finite_floats = prove
  (`float_is_finite (float_plus_zero(:T#W)) /\
@@ -1041,7 +1041,7 @@ let float_cases = prove
  (`!x:(T,W)float.
      float_is_nan x \/ float_is_infinite x \/ float_is_normal x \/
      float_is_subnormal x \/ float_is_zero x`,
-  MESON_TAC[float_cases_finite; float_is_finite]);;
+  SMT_TAC[float_cases_finite; float_is_finite]);;
 
 let float_is_distinct = prove
  (`!x:(T,W)float.
@@ -1077,7 +1077,7 @@ let float_infinities = prove
 let float_infinities_distinct = prove
  (`!x:(T,W)float.
      ~(x = float_plus_infinity(:T#W) /\ x = float_minus_infinity(:T#W))`,
-  MESON_TAC[float_distinct]);;
+  SMT_TAC[float_distinct]);;
 
 let NMUL_EQ_2 = prove
  (`!m n. m * n = 2 <=> m = 1 /\ n = 2 \/ m = 2 /\ n = 1`,
@@ -1099,7 +1099,7 @@ let LIEEE_INTEGER_TWO_DIV_POW = prove
    [FIRST_X_ASSUM(DISJ_CASES_THEN SUBST1_TAC o
       MATCH_MP (ARITH_RULE `k <= 1 ==> k = 0 \/ k = 1`)) THEN
     CONV_TAC REAL_RAT_REDUCE_CONV THEN REWRITE_TAC[integer] THEN
-    MESON_TAC[REAL_ABS_NUM];
+    SMT_TAC[REAL_ABS_NUM];
     ALL_TAC] THEN
   REWRITE_TAC[integer] THEN
   SUBGOAL_THEN `&0 < &2 / &2 pow k /\ &2 / &2 pow k < &1` MP_TAC THENL
@@ -1186,7 +1186,7 @@ let float_negate_negate = prove
 
 let float_negate_11 = prove
  (`!f1 f2:(T,W)float. float_negate f1 = float_negate f2 <=> f1 = f2`,
-  MESON_TAC[float_negate_negate]);;
+  SMT_TAC[float_negate_negate]);;
 
 let float_negate = prove
  (`!a:(T,W)float r.
@@ -1211,7 +1211,7 @@ let float_is_zero_float_value_EQ0 = prove
 let float_is_zero_float_is_finite = prove
  (`!f:(T,W)float. float_is_zero f ==> float_is_finite f`,
   REWRITE_TAC[float_is_zero_float_value_EQ0; float_is_finite_thm] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let float_is_zero_float_negate = prove
  (`!f:(T,W)float. float_is_zero (float_negate f) <=> float_is_zero f`,
@@ -1242,7 +1242,7 @@ let float_to_real_float_abs = prove
 
 let float_is_finite_float_value = prove
  (`!f:(T,W)float. float_is_finite f ==> float_value f = Float (float_to_real f)`,
-  REWRITE_TAC[float_is_finite_Exponent; float_value_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[float_is_finite_Exponent; float_value_def] THEN SMT_TAC[]);;
 
 let sign_float_abs = prove
  (`!f:(T,W)float. --(&1) pow val (float_Sign (float_abs f)) = &1`,
@@ -1294,7 +1294,7 @@ let is_closestP_finite_float_exists = prove
    [REWRITE_TAC[GSYM MEMBER_NOT_EMPTY] THEN
     EXISTS_TAC `float_plus_zero(:T#W)` THEN
     REWRITE_TAC[IN; zeroes_are_finite_floats];
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 let is_closest_float_is_finite_0 = prove
  (`!f:(T,W)float.
@@ -1323,7 +1323,7 @@ let ULP_positive = prove
 
 let ULP_nonzero = prove
  (`!e:W word. ~(ULP (e,(:T)) = &0)`,
-  MESON_TAC[ULP_positive; REAL_LT_REFL]);;
+  SMT_TAC[ULP_positive; REAL_LT_REFL]);;
 
 let ulp_positive = prove
  (`&0 < ulp(:T#W) /\ &0 <= ulp(:T#W) /\ ~(ulp(:T#W) < &0) /\
@@ -1570,7 +1570,7 @@ let float_sets = prove
    float_is_infinite = {float_minus_infinity(:T#W), float_plus_infinity(:T#W)}`,
   REWRITE_TAC[EXTENSION; IN_INSERT; NOT_IN_EMPTY] THEN REWRITE_TAC[IN] THEN
   REWRITE_TAC[float_is_zero_to_real; float_to_real_EQ0; float_infinities] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4 writes -1w for the all-ones exponent                                 *)
 
@@ -2078,11 +2078,11 @@ let LIEEE_N_INJ = prove
   ASM_CASES_TAC `e1 = 0` THEN ASM_CASES_TAC `e2 = 0` THEN
   ASM_REWRITE_TAC[] THENL
    [ARITH_TAC;
-    ASM_MESON_TAC[];
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
+    ASM_SMT_TAC[];
     STRIP_TAC THEN
     MP_TAC(ARITH_RULE `e1 < e2 \/ e2 < e1 \/ e1 = e2:num`) THEN
-    STRIP_TAC THENL [ASM_MESON_TAC[]; ASM_MESON_TAC[]; ALL_TAC] THEN
+    STRIP_TAC THENL [ASM_SMT_TAC[]; ASM_SMT_TAC[]; ALL_TAC] THEN
     FIRST_X_ASSUM SUBST_ALL_TAC THEN
     FIRST_X_ASSUM(MP_TAC o check (is_eq o concl)) THEN
     REWRITE_TAC[EQ_MULT_LCANCEL; EXP_EQ_0; ARITH_EQ] THEN ARITH_TAC]);;
@@ -2116,9 +2116,9 @@ let float_to_real_eq = prove
      float_to_real x = float_to_real y <=>
      x = y \/ float_is_zero x /\ float_is_zero y`,
   REPEAT GEN_TAC THEN EQ_TAC THENL
-   [ALL_TAC; MESON_TAC[float_is_zero_to_real]] THEN
+   [ALL_TAC; SMT_TAC[float_is_zero_to_real]] THEN
   ASM_CASES_TAC `float_to_real (x:(T,W)float) = &0` THENL
-   [ASM_MESON_TAC[float_is_zero_to_real]; ALL_TAC] THEN
+   [ASM_SMT_TAC[float_is_zero_to_real]; ALL_TAC] THEN
   DISCH_TAC THEN DISJ1_TAC THEN
   MP_TAC(ISPECL
    [`&2 pow ((2 EXP (dimindex(:W) - 1) - 1) + dimindex(:T))`;
@@ -2199,7 +2199,7 @@ let LIEEE_IS_CLOSEST_FLOAT = prove
    [DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC (MP_TAC o SPEC `a:(T,W)float`)) THEN
     ASM_REWRITE_TAC[REAL_SUB_REFL; REAL_ABS_0] THEN
     REWRITE_TAC[REAL_ARITH `abs(x - y) <= &0 <=> x = y`; float_to_real_eq] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     DISCH_THEN SUBST1_TAC THEN
     ASM_REWRITE_TAC[REAL_SUB_REFL; REAL_ABS_0; REAL_ABS_POS]]);;
 
@@ -2218,7 +2218,7 @@ let LIEEE_ROUND_FINITE_FLOAT = prove
   STRIP_ASSUME_TAC THENL [ASM_REAL_ARITH_TAC; ALL_TAC] THEN
   ASM_REWRITE_TAC[closest_such_def] THEN
   MATCH_MP_TAC SELECT_UNIQUE THEN
-  ASM_SIMP_TAC[LIEEE_IS_CLOSEST_FLOAT] THEN MESON_TAC[]);;
+  ASM_SIMP_TAC[LIEEE_IS_CLOSEST_FLOAT] THEN SMT_TAC[]);;
 
 let LIEEE_FLOAT_ROUND_FINITE_FLOAT = prove
  (`!a:(T,W)float b.
@@ -2317,11 +2317,11 @@ let INT_FLOOR = prove
       X_GEN_TAC `j:int` THEN REWRITE_TAC[INT_LT_DISCRETE; int_le] THEN
       REWRITE_TAC[int_add_th; int_of_num_th] THEN ASM_REAL_ARITH_TAC];
     ALL_TAC] THEN
-  ASM_MESON_TAC[LIEEE_FLOOR_UNIQUE]);;
+  ASM_SMT_TAC[LIEEE_FLOOR_UNIQUE]);;
 
 let INT_FLOOR_BOUNDS = prove
  (`!r. real_of_int (INT_FLOOR r) <= r /\ r < real_of_int (INT_FLOOR r + &1)`,
-  MESON_TAC[INT_FLOOR]);;
+  SMT_TAC[INT_FLOOR]);;
 
 let INT_CEILING = prove
  (`!r i. INT_CEILING r = i <=>
@@ -2356,7 +2356,7 @@ let INT_CEILING = prove
 
 let INT_CEILING_BOUNDS = prove
  (`!r. real_of_int (INT_CEILING r - &1) < r /\ r <= real_of_int (INT_CEILING r)`,
-  MESON_TAC[INT_CEILING]);;
+  SMT_TAC[INT_CEILING]);;
 
 (* next_hi, next_lo and float_ulp                                            *)
 
@@ -2426,11 +2426,11 @@ let next_lohi = prove
 
 let next_hi_11 = prove
  (`!f g:(T,W)float. next_hi f = next_hi g <=> f = g`,
-  MESON_TAC[next_lohi]);;
+  SMT_TAC[next_lohi]);;
 
 let next_lo_11 = prove
  (`!f g:(T,W)float. next_lo f = next_lo g <=> f = g`,
-  MESON_TAC[next_hilo]);;
+  SMT_TAC[next_hilo]);;
 
 let next_hi_idem = prove
  (`!f:(T,W)float. ~(next_hi f = f)`,
@@ -2444,7 +2444,7 @@ let next_hi_idem = prove
 
 let next_lo_idem = prove
  (`!f:(T,W)float. ~(next_lo f = f)`,
-  MESON_TAC[next_hilo; next_hi_idem]);;
+  SMT_TAC[next_hilo; next_hi_idem]);;
 
 let next_hi_Sign = prove
  (`!f:(T,W)float. float_Sign (next_hi f) = float_Sign f`,
@@ -2479,15 +2479,15 @@ let float_ulp_GT0 = prove
 
 let float_ulp_EQ0 = prove
  (`!f:(T,W)float. ~(float_ulp f = &0)`,
-  MESON_TAC[float_ulp_GT0; REAL_LT_REFL]);;
+  SMT_TAC[float_ulp_GT0; REAL_LT_REFL]);;
 
 let abs_float_ulp = prove
  (`!f:(T,W)float. abs (float_ulp f) = float_ulp f`,
-  MESON_TAC[float_ulp_GT0; REAL_ARITH `&0 < x ==> abs x = x`]);;
+  SMT_TAC[float_ulp_GT0; REAL_ARITH `&0 < x ==> abs x = x`]);;
 
 let abs_ULP = prove
  (`!x:W word y:T->bool. abs (ULP (x,y)) = ULP (x,y)`,
-  MESON_TAC[ULP_positive; REAL_ARITH `&0 < x ==> abs x = x`]);;
+  SMT_TAC[ULP_positive; REAL_ARITH `&0 < x ==> abs x = x`]);;
 
 let abs_ulp = prove
  (`abs (ulp(:T#W)) = ulp(:T#W)`,

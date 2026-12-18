@@ -610,7 +610,7 @@ let mk_single_app_evaluate = prove
     FS[partially_evaluates_to_def] THENL
      [FIRST_X_ASSUM DRULE THEN REPEAT(DISCH_THEN DRULE) THEN RFS[]; ALL_TAC] THEN
     DISJ2_TAC THEN
-    REPLICATE_TAC 4 (TOP_CASE_TAC THEN RFS[]) THEN ASM_METIS_TAC[];
+    REPLICATE_TAC 4 (TOP_CASE_TAC THEN RFS[]) THEN ASM_SMT_TAC[];
     (* Lit *)
     RFS[mk_single_app_def] THEN HOL4_RVEQ_TAC THEN
     RFS[partially_evaluates_to_def; evaluate_inr] THEN
@@ -1493,7 +1493,7 @@ let lprefix_mono_lprefix = prove
   RW[] THEN HOL4_INDUCT_ON "k" THEN RFS[] THEN
   FIRST_X_ASSUM(QSPEC_THEN "i + k" ASSUME_TAC) THEN
   RFS[ADD1] THEN
-  ASM_METIS_TAC[LPREFIX_TRANS]);;
+  ASM_SMT_TAC[LPREFIX_TRANS]);;
 
 (* HOL4 [local] *)
 let gify = prove
@@ -1509,7 +1509,7 @@ let gify = prove
     (* HOL4's arithmetic normal form; here the same step by arithmetic       *)
     REWRITE_TAC[ADD1] THEN ASM_ARITH_TAC) THEN
   RFS[LESS_EQ_EXISTS] THEN
-  ASM_METIS_TAC[ADD_SYM]);;
+  ASM_SMT_TAC[ADD_SYM]);;
 
 let lprefix_lub_unskip = prove
  (`(!i. LPREFIX ((f:num->(A)llist) i) (f (i + 1))) /\
@@ -1517,7 +1517,7 @@ let lprefix_lub_unskip = prove
    lprefix_lub (IMAGE (\i. f i) (:num)) l
    ==>
    lprefix_lub (IMAGE (\i. f (g i)) (:num)) l`,
-  RW[lprefix_lub_def] THENL [ASM_METIS_TAC[]; ALL_TAC] THEN
+  RW[lprefix_lub_def] THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   LAST_X_ASSUM MATCH_MP_TAC THEN REPEAT STRIP_TAC THEN HOL4_RVEQ_TAC THEN
   (* HOL4's script names the variable of the IMAGE i; the port's is x *)
   DRULE gify THEN
@@ -1525,7 +1525,7 @@ let lprefix_lub_unskip = prove
   DRULE lprefix_mono_lprefix THEN
   DISCH_THEN(QSPECL_THEN ["x"; "k"] ASSUME_TAC) THEN
   MATCH_MP_TAC(GEN_ALL LPREFIX_TRANS) THEN ASM_EXISTS_TAC THEN SIMP[] THEN
-  ASM_METIS_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let mk_tailrec_closure_sound_basic = prove
  (`!fv env. mk_tailrec_closure (Recclosure env [(fname,farg,fbody)] fname) = SOME fv
@@ -1578,7 +1578,7 @@ let mk_tailrec_closure_sound_basic = prove
             state_clock_fupd (combin_K (state_clock (state_clock_fupd (combin_K i) st) + 1))
               (state_clock_fupd (combin_K i) st)"
          (SIMP[state_component_equality]) THEN
-       ASM_METIS_TAC[io_events_mono_def; evaluate_add_to_clock_io_events_mono]) THEN
+       ASM_SMT_TAC[io_events_mono_def; evaluate_add_to_clock_io_events_mono]) THEN
     (* HOL4's GEN_ALL (the quantifier order of its qspecl_then below) *)
     DRULE(kit_hol4_gen_all lprefix_lub_unskip) THEN
     SIMP[SIMPR `(==>)`; lprefix_lub_def] THEN
@@ -1608,7 +1608,7 @@ let mk_tailrec_closure_sound_basic = prove
       UNABBREV_ALL_TAC THEN
       RFS[] THEN HOL4_RVEQ_TAC THEN DISCH_THEN DRULE THEN
       SIMP[evaluate_ck_def; build_rec_env_def] THEN
-      ASM_METIS_TAC[FST];
+      ASM_SMT_TAC[FST];
       POP_ASSUM(QSPECL_THEN ["l"; "\\ck. ck + 3"] MP_TAC) THEN
       SIMP[ARITH_ss] THEN
       ANTS_TAC THENL [SIMP[ETA_THM]; ALL_TAC] THEN
@@ -1658,7 +1658,7 @@ let mk_tailrec_closure_sound = prove
      /\ ~(fname = farg)
      /\ cfApp_app (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list)) fv [x] H Q
      ==> cfApp_app p (Recclosure env [(fname,farg,fbody)] fname) [x] H Q`,
-  ASM_METIS_TAC[mk_tailrec_closure_sound_basic; cfApp_app_def]);;
+  ASM_SMT_TAC[mk_tailrec_closure_sound_basic; cfApp_app_def]);;
 
 let some_tailrec_clos_def = cake_def (cfDiv_tailrec_subst
   `some_tailrec_clos env = Recclosure env tailrec_clos (implode "tailrec")`);;
@@ -1698,7 +1698,7 @@ let lprefix_mono_lprefix = prove
   RW[] THEN HOL4_INDUCT_ON "k" THEN RFS[] THEN
   FIRST_X_ASSUM(QSPEC_THEN "i + k" ASSUME_TAC) THEN
   RFS[ADD1] THEN
-  ASM_METIS_TAC[LPREFIX_TRANS]);;
+  ASM_SMT_TAC[LPREFIX_TRANS]);;
 
 (* HOL4 [local]: a second copy of the theorem above, as in HOL4 *)
 let gify = prove
@@ -1714,7 +1714,7 @@ let gify = prove
     (* HOL4's arithmetic normal form; here the same step by arithmetic       *)
     REWRITE_TAC[ADD1] THEN ASM_ARITH_TAC) THEN
   RFS[LESS_EQ_EXISTS] THEN
-  ASM_METIS_TAC[ADD_SYM]);;
+  ASM_SMT_TAC[ADD_SYM]);;
 
 let lprefix_lub_skip = prove
  (`(!i. LPREFIX ((f:num->(A)llist) i) (f (i + 1))) /\
@@ -1729,11 +1729,11 @@ let lprefix_lub_skip = prove
     DRULE lprefix_mono_lprefix THEN
     DISCH_THEN(QSPECL_THEN ["x"; "k"] ASSUME_TAC) THEN
     MATCH_MP_TAC(GEN_ALL LPREFIX_TRANS) THEN ASM_EXISTS_TAC THEN SIMP[] THEN
-    ASM_METIS_TAC[];
+    ASM_SMT_TAC[];
     ALL_TAC] THEN
   LAST_X_ASSUM MATCH_MP_TAC THEN
   REPEAT STRIP_TAC THEN
-  FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_METIS_TAC[]);;
+  FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]);;
 
 let SUM_GENLIST_SUC = prove
  (`SUM (list_of_seq f (SUC n)) = f n + SUM (list_of_seq f n)`,
@@ -1864,7 +1864,7 @@ let tailrec_POSTd = prove
       QUNABBREV_TAC "assert_Hs" THEN RFS[] THEN
       LAST_X_ASSUM (QSPEC_THEN "i" MP_TAC) THEN
       RW[] THEN RFS[] THEN RFS[STAR_def; set_sep_one_def; SPLIT_def; EXTENSION] THEN
-      MATCH_MP_TAC FFI_full_IN_st2heap_IMP THEN ASM_METIS_TAC[];
+      MATCH_MP_TAC FFI_full_IN_st2heap_IMP THEN ASM_SMT_TAC[];
       ALL_TAC] THEN
     SIMP[ONCE evaluate_def; ABBR "body"; evaluate_ck_def] THEN
     SIMP[ONCE evaluate_def; ABBR "nth_env"] THEN
@@ -1927,7 +1927,7 @@ let tailrec_POSTd = prove
     MATCH_MP_TAC SUM_GENLIST_LESS_EQ THEN RFS[ARITH_ss];
     ALL_TAC] THEN
   QPAT_X_ASSUM "lprefix_lub _ io" MP_TAC THEN
-  MATCH_MP_TAC (METIS[]
+  MATCH_MP_TAC (SMT[]
     `!(x:num->(io_event)llist) y (u:num->bool) io.
        x = y ==> lprefix_lub (IMAGE x u) io ==> lprefix_lub (IMAGE y u) io`) THEN
   RFS[FUN_EQ_THM] THEN RW[] THEN
@@ -2032,7 +2032,7 @@ let app_opapp_intro = prove
   SIMP[ARITH_ss] THEN
   QREFINE_TAC "SUC _" THEN
   SIMP[ARITH_ss] THEN
-  ASM_METIS_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let IMP_app_POSTd_old = prove
  (`mk_stepfun_closure env fname farg fbody = SOME stepv /\

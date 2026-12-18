@@ -28,19 +28,19 @@ let path_rep_bijections_thm = prove
 
 let toPath_11 = prove
  (`!r r':A#(B#A)llist. toPath r = toPath r' <=> r = r'`,
-  MESON_TAC[path_rep_bijections_thm]);;
+  SMT_TAC[path_rep_bijections_thm]);;
 
 let fromPath_11 = prove
  (`!a a':(A,B)path. fromPath a = fromPath a' <=> a = a'`,
-  MESON_TAC[path_rep_bijections_thm]);;
+  SMT_TAC[path_rep_bijections_thm]);;
 
 let fromPath_onto = prove
  (`!r:A#(B#A)llist. ?a:(A,B)path. r = fromPath a`,
-  MESON_TAC[path_rep_bijections_thm]);;
+  SMT_TAC[path_rep_bijections_thm]);;
 
 let toPath_onto = prove
  (`!a:(A,B)path. ?r:A#(B#A)llist. a = toPath r`,
-  MESON_TAC[path_rep_bijections_thm]);;
+  SMT_TAC[path_rep_bijections_thm]);;
 
 let path_first_def = new_definition
   `path_first (p:(A,B)path) = FST (fromPath p)`;;
@@ -87,11 +87,11 @@ let path_cases = prove
 
 let FORALL_path = prove
  (`!P. (!p:(A,B)path. P p) <=> (!x. P (stopped_at x)) /\ (!x r p. P (pcons x r p))`,
-  MESON_TAC[path_cases]);;
+  SMT_TAC[path_cases]);;
 
 let EXISTS_path = prove
  (`!P. (?p:(A,B)path. P p) <=> (?x. P (stopped_at x)) \/ (?x r p. P (pcons x r p))`,
-  MESON_TAC[path_cases]);;
+  SMT_TAC[path_cases]);;
 
 let first_thm = prove
  (`(!x:A. path_first (stopped_at x:(A,B)path) = x) /\
@@ -114,8 +114,8 @@ let okpath_co_ind = prove
   EXISTS_TAC `P:(A,B)path->bool` THEN ASM_REWRITE_TAC[] THEN
   X_GEN_TAC `q:(A,B)path` THEN DISCH_TAC THEN
   MP_TAC(ISPEC `q:(A,B)path` path_cases) THEN STRIP_TAC THENL
-   [DISJ1_TAC THEN ASM_MESON_TAC[];
-    DISJ2_TAC THEN ASM_MESON_TAC[]]);;
+   [DISJ1_TAC THEN ASM_SMT_TAC[];
+    DISJ2_TAC THEN ASM_SMT_TAC[]]);;
 
 let okpath_cases = prove
  (`!R (p:(A,B)path).
@@ -127,7 +127,7 @@ let okpath_cases = prove
     DISCH_THEN(X_CHOOSE_THEN `P:(A,B)path->bool` STRIP_ASSUME_TAC) THEN
     FIRST_ASSUM(fun th -> MP_TAC(MATCH_MP th (ASSUME `(P:(A,B)path->bool) p`))) THEN
     STRIP_TAC THENL
-     [DISJ1_TAC THEN ASM_MESON_TAC[];
+     [DISJ1_TAC THEN ASM_SMT_TAC[];
       DISJ2_TAC THEN MAP_EVERY EXISTS_TAC [`x:A`; `r:B`; `q':(A,B)path`] THEN
       ASM_REWRITE_TAC[] THEN EXISTS_TAC `P:(A,B)path->bool` THEN
       ASM_REWRITE_TAC[]];
@@ -155,7 +155,7 @@ let okpath_thm = prove
        (!(x:A) (r:B) p. okpath R (pcons x r p) <=> R x r (path_first p) /\ okpath R p)`,
   GEN_TAC THEN CONJ_TAC THEN REPEAT GEN_TAC THENL
    [ONCE_REWRITE_TAC[okpath_cases]; GEN_REWRITE_TAC LAND_CONV [okpath_cases]] THEN
-  REWRITE_TAC[stopped_at_not_pcons; pcons_11; stopped_at_11] THEN MESON_TAC[]);;
+  REWRITE_TAC[stopped_at_not_pcons; pcons_11; stopped_at_11] THEN SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* The HOL4 [simp] theorems of this file (HOL4 also adds                     *)

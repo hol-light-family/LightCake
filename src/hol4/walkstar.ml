@@ -113,7 +113,7 @@ let LUNIFAUX_walkstar_exists_s = prove
   DISCH_TAC THEN CASES_ON `walk (s:(num,A term_term)fmap) x` THEN
   REWRITE_TAC[term_term_CASE; term_term_11] THEN
   CONJ_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
-  ASM_MESON_TAC[walkstar_th1; walkstar_th2]);;
+  ASM_SMT_TAC[walkstar_th1; walkstar_th2]);;
 
 let walkstar_def = new_specification ["walkstar"]
  (prove
@@ -123,7 +123,7 @@ let walkstar_def = new_specification ["walkstar"]
          Pair t1 t2 -> Pair (walkstar s t1) (walkstar s t2) | w -> w)`,
     MP_TAC(REWRITE_RULE[GSYM RIGHT_EXISTS_IMP_THM; SKOLEM_THM]
              LUNIFAUX_walkstar_exists_s) THEN
-    MATCH_MP_TAC MONO_EXISTS THEN MESON_TAC[]));;
+    MATCH_MP_TAC MONO_EXISTS THEN SMT_TAC[]));;
 
 let walkstar_ind = prove
  (`!s:(num,A term_term)fmap. wfs s ==>
@@ -137,7 +137,7 @@ let walkstar_ind = prove
   DISCH_THEN MATCH_MP_TAC THEN X_GEN_TAC `t:A term_term` THEN
   DISCH_THEN(fun ih -> FIRST_X_ASSUM MATCH_MP_TAC THEN ASSUME_TAC ih) THEN
   CONJ_TAC THEN REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
-  ASM_MESON_TAC[walkstar_th1; walkstar_th2]);;
+  ASM_SMT_TAC[walkstar_th1; walkstar_th2]);;
 
 let walkstar_thm = prove
  (CASE_TERM `!(s:(num,A term_term)fmap) v t1 t2 c. wfs s ==>
@@ -173,7 +173,7 @@ let vwalk_EQ_var_vR = prove
   X_GEN_TAC `u:num` THEN DISCH_TAC THEN MAP_EVERY X_GEN_TAC [`v1:num`; `v2:num`] THEN
   STRIP_TAC THEN
   SUBGOAL_THEN `?y. subst_vR (s:(num,A term_term)fmap) y u` MP_TAC THENL
-   [ASM_MESON_TAC[TC_CASES_L]; ALL_TAC] THEN
+   [ASM_SMT_TAC[TC_CASES_L]; ALL_TAC] THEN
   REWRITE_TAC[subst_vR_def] THEN
   CASES_ON `FLOOKUP (s:(num,A term_term)fmap) u` THEN REWRITE_TAC[option_CASE] THEN
   UNDISCH_TAC `vwalk (s:(num,A term_term)fmap) u = term_Var v1` THEN
@@ -220,7 +220,7 @@ let LUNIFAUX_vR_CASES = prove
   CASES_ON `a:A term_term` THEN
   RULE_ASSUM_TAC(REWRITE_RULE[term_vars_def; IN_SING; NOT_IN_EMPTY; IN_UNION]) THEN
   ASM_REWRITE_TAC[term_term_distinct; term_term_11; option_INJ] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let vwalk_EQ_const_vR = prove
  (`!(s:(num,A term_term)fmap) v u.
@@ -246,19 +246,19 @@ let vwalk_EQ_pair_vR = prove
    [UNDISCH_TAC `vwalk (s:(num,A term_term)fmap) y = Pair t1 t2` THEN
     ASM_SIMP_TAC[NOT_FDOM_vwalk; term_term_distinct];
     SUBGOAL_THEN `t1':A term_term = t1 /\ t2':A term_term = t2`
-      STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[term_term_11]; ALL_TAC] THEN
-    ASM_MESON_TAC[RTC_REFL];
+      STRIP_ASSUME_TAC THENL [ASM_SMT_TAC[term_term_11]; ALL_TAC] THEN
+    ASM_SMT_TAC[RTC_REFL];
     SUBGOAL_THEN `t1':A term_term = t1 /\ t2':A term_term = t2`
-      STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[term_term_11]; ALL_TAC] THEN
-    ASM_MESON_TAC[RTC_REFL];
+      STRIP_ASSUME_TAC THENL [ASM_SMT_TAC[term_term_11]; ALL_TAC] THEN
+    ASM_SMT_TAC[RTC_REFL];
     FIRST_X_ASSUM(MATCH_MP_TAC o check (is_forall o concl)) THEN
-    ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[];
+    ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[];
     SUBGOAL_THEN `t1':A term_term = t1 /\ t2':A term_term = t2`
-      STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[term_term_11]; ALL_TAC] THEN
-    ASM_MESON_TAC[RTC_INC_TC];
+      STRIP_ASSUME_TAC THENL [ASM_SMT_TAC[term_term_11]; ALL_TAC] THEN
+    ASM_SMT_TAC[RTC_INC_TC];
     SUBGOAL_THEN `t1':A term_term = t1 /\ t2':A term_term = t2`
-      STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[term_term_11]; ALL_TAC] THEN
-    ASM_MESON_TAC[RTC_INC_TC]]);;
+      STRIP_ASSUME_TAC THENL [ASM_SMT_TAC[term_term_11]; ALL_TAC] THEN
+    ASM_SMT_TAC[RTC_INC_TC]]);;
 
 let TC_vR_vars_walkstar = prove
  (`!(s:(num,A term_term)fmap) u t v.
@@ -268,7 +268,7 @@ let TC_vR_vars_walkstar = prove
    `!s:(num,A term_term)fmap. wfs s ==>
      !t v u. TC (subst_vR s) v u /\ ~(v IN FDOM s) /\ u IN term_vars t
              ==> v IN term_vars (walkstar s t)`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   GEN_TAC THEN DISCH_TAC THEN
   FIRST_ASSUM(MATCH_MP_TAC o MATCH_MP walkstar_ind) THEN
   X_GEN_TAC `t:A term_term` THEN STRIP_TAC THEN
@@ -289,18 +289,18 @@ let TC_vR_vars_walkstar = prove
       DISCH_THEN(MP_TAC o SPECL [`a0:A term_term`; `a1:A term_term`]) THEN
       ASM_REWRITE_TAC[RTC; RC_EXPLICIT] THEN
       DISCH_THEN(X_CHOOSE_THEN `w:num` STRIP_ASSUME_TAC) THEN
-      ASM_MESON_TAC[NOT_FDOM_walkstar];
+      ASM_SMT_TAC[NOT_FDOM_walkstar];
       MP_TAC(SPECL [`s:(num,A term_term)fmap`; `v:num`; `a:num`]
                    vwalk_EQ_const_vR) THEN
-      ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]];
-    ASM_MESON_TAC[]]);;
+      ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]];
+    ASM_SMT_TAC[]]);;
 
 let walkstar_SUBMAP = prove
  (`!(s:(num,A term_term)fmap) sx t.
      s SUBMAP sx /\ wfs sx ==> walkstar sx t = walkstar sx (walkstar s t)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `wfs (s:(num,A term_term)fmap)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[wfs_SUBMAP]; ALL_TAC] THEN
+   [ASM_SMT_TAC[wfs_SUBMAP]; ALL_TAC] THEN
   SPEC_TAC(`t:A term_term`,`t:A term_term`) THEN
   MATCH_MP_TAC(MATCH_MP walkstar_ind (ASSUME `wfs (s:(num,A term_term)fmap)`)) THEN
   X_GEN_TAC `t:A term_term` THEN STRIP_TAC THEN
@@ -311,13 +311,13 @@ let walkstar_SUBMAP = prove
     ASM_REWRITE_TAC[] THEN
     CASES_ON `vwalk (s:(num,A term_term)fmap) a` THEN
     ASM_SIMP_TAC[term_term_CASE; walkstar_thm; term_term_11] THEN
-    ASM_MESON_TAC[];
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[];
+    ASM_SMT_TAC[]]);;
 
 let walkstar_idempotent = prove
  (`!s:(num,A term_term)fmap.
      wfs s ==> !t. walkstar s t = walkstar s (walkstar s t)`,
-  MESON_TAC[walkstar_SUBMAP; SUBMAP_REFL]);;
+  SMT_TAC[walkstar_SUBMAP; SUBMAP_REFL]);;
 
 let walkstar_subterm_idem = prove
  (`!(s:(num,A term_term)fmap) t1 t1a t1d.
@@ -327,7 +327,7 @@ let walkstar_subterm_idem = prove
   FIRST_ASSUM(MP_TAC o SPEC `t1:A term_term` o MATCH_MP walkstar_idempotent) THEN
   ASM_REWRITE_TAC[] THEN
   FIRST_ASSUM(fun th -> REWRITE_TAC[MATCH_MP walkstar_thm th]) THEN
-  REWRITE_TAC[term_term_11] THEN MESON_TAC[]);;
+  REWRITE_TAC[term_term_11] THEN SMT_TAC[]);;
 
 let walkstar_walk = prove
  (`!(s:(num,A term_term)fmap) t.
@@ -338,7 +338,7 @@ let walkstar_walk = prove
   ASM_SIMP_TAC[walkstar_thm; term_term_CASE] THEN
   SUBGOAL_THEN `vwalk (s:(num,A term_term)fmap) a' = term_Var a'`
     (fun th -> REWRITE_TAC[th; term_term_CASE]) THEN
-  ASM_MESON_TAC[vwalk_to_var; NOT_FDOM_vwalk]);;
+  ASM_SMT_TAC[vwalk_to_var; NOT_FDOM_vwalk]);;
 
 let walkstar_to_var = prove
  (`!(s:(num,A term_term)fmap) t v.
@@ -349,7 +349,7 @@ let walkstar_to_var = prove
   ASM_SIMP_TAC[walkstar_thm; term_term_distinct; term_term_11] THEN
   CASES_ON `vwalk (s:(num,A term_term)fmap) a` THEN
   REWRITE_TAC[term_term_CASE; term_term_distinct; term_term_11] THEN
-  ASM_MESON_TAC[vwalk_to_var]);;
+  ASM_SMT_TAC[vwalk_to_var]);;
 
 (* ------------------------------------------------------------------------- *)
 (* The direct version of walkstar that does the walk itself.                 *)
@@ -407,8 +407,8 @@ let apply_ts_ind = prove
   RULE_ASSUM_TAC(REWRITE_RULE[walk_walk_thm; term_term_11]) THENL
    [USE_THEN "vlem" MATCH_MP_TAC THEN
     MAP_EVERY X_GEN_TAC [`t1:A term_term`; `t2:A term_term`] THEN
-    DISCH_TAC THEN ASM_MESON_TAC[];
-    USE_THEN "pair" MATCH_MP_TAC THEN ASM_MESON_TAC[];
+    DISCH_TAC THEN ASM_SMT_TAC[];
+    USE_THEN "pair" MATCH_MP_TAC THEN ASM_SMT_TAC[];
     USE_THEN "const" MATCH_ACCEPT_TAC]);;
 
 let vars_walkstar = prove
@@ -425,7 +425,7 @@ let vars_walkstar = prove
         `term_vars (a:A term_term) IN FRANGE (term_vars o_f (s:(num,A term_term)fmap))`
         MP_TAC THENL
        [MATCH_MP_TAC o_f_FRANGE THEN REWRITE_TAC[FRANGE_FLOOKUP] THEN
-        ASM_MESON_TAC[];
+        ASM_SMT_TAC[];
         FIRST_X_ASSUM(MP_TAC o SPEC `a:A term_term`) THEN ASM_REWRITE_TAC[] THEN
         SET_TAC[]]];
     SET_TAC[];
@@ -444,9 +444,9 @@ let LUNIFAUX_oc_pair = prove
      walkstar_oc s (Pair t1 t2) v <=> walkstar_oc s t1 v \/ walkstar_oc s t2 v`,
   REPEAT GEN_TAC THEN EQ_TAC THENL
    [GEN_REWRITE_TAC LAND_CONV [walkstar_oc_cases] THEN
-    REWRITE_TAC[term_vars_def; IN_UNION] THEN MESON_TAC[walkstar_oc_rules];
+    REWRITE_TAC[term_vars_def; IN_UNION] THEN SMT_TAC[walkstar_oc_rules];
     DISCH_THEN(DISJ_CASES_THEN (MP_TAC o ONCE_REWRITE_RULE[walkstar_oc_cases])) THEN
-    MESON_TAC[walkstar_oc_rules; term_vars_def; IN_UNION]]);;
+    SMT_TAC[walkstar_oc_rules; term_vars_def; IN_UNION]]);;
 
 let LUNIFAUX_oc_const = prove
  (`!(s:(num,A term_term)fmap) c v. ~walkstar_oc s (Const c) v`,
@@ -476,11 +476,11 @@ let LUNIFAUX_oc_var1 = prove
     ASM_REWRITE_TAC[term_term_CASE] THENL
      [SUBGOAL_THEN `vwalk (s:(num,A term_term)fmap) a = term_Var a`
         ASSUME_TAC THENL
-       [ASM_MESON_TAC[vwalk_to_var; NOT_FDOM_vwalk]; ALL_TAC] THEN
+       [ASM_SMT_TAC[vwalk_to_var; NOT_FDOM_vwalk]; ALL_TAC] THEN
       FIRST_X_ASSUM(MP_TAC o SPEC `a:num`) THEN
       ASM_REWRITE_TAC[term_term_CASE];
-      ASM_MESON_TAC[LUNIFAUX_oc_pair];
-      ASM_MESON_TAC[LUNIFAUX_oc_const]]]);;
+      ASM_SMT_TAC[LUNIFAUX_oc_pair];
+      ASM_SMT_TAC[LUNIFAUX_oc_const]]]);;
 
 let LUNIFAUX_oc_var2 = prove
  (CASE_TERM `!s:(num,A term_term)fmap. wfs s ==>
@@ -497,7 +497,7 @@ let LUNIFAUX_oc_var2 = prove
   MAP_EVERY EXISTS_TAC [`v:num`; `vwalk (s:(num,A term_term)fmap) v`] THEN
   ASM_REWRITE_TAC[term_vars_def; IN_SING; LUNIFAUX_oc_pair] THEN
   USE_THEN "r1" MATCH_MP_TAC THEN
-  ASM_REWRITE_TAC[term_vars_def; IN_SING] THEN ASM_MESON_TAC[vwalk_to_var]);;
+  ASM_REWRITE_TAC[term_vars_def; IN_SING] THEN ASM_SMT_TAC[vwalk_to_var]);;
 
 let oc_thm = prove
  (CASE_TERM `!(s:(num,A term_term)fmap) v x t1 t2 c.
@@ -516,7 +516,7 @@ let oc_thm = prove
     DISCH_THEN(MP_TAC o SPECL [`term_Var v:A term_term`; `x:num`]) THEN
     ASM_REWRITE_TAC[] THEN DISCH_THEN(MP_TAC o SPEC `v:num`) THEN
     REWRITE_TAC[];
-    ASM_MESON_TAC[LUNIFAUX_oc_var2]]);;
+    ASM_SMT_TAC[LUNIFAUX_oc_var2]]);;
 
 let oc_walking = prove
  (CASE_TERM `!(s:(num,A term_term)fmap) t v. wfs s ==>
@@ -530,7 +530,7 @@ let oc_walking = prove
 
 let oc_NOTIN_FDOM = prove
  (`!s:(num,A term_term)fmap. wfs s ==> !t v. walkstar_oc s t v ==> ~(v IN FDOM s)`,
-  GEN_TAC THEN DISCH_TAC THEN MATCH_MP_TAC walkstar_oc_ind THEN MESON_TAC[]);;
+  GEN_TAC THEN DISCH_TAC THEN MATCH_MP_TAC walkstar_oc_ind THEN SMT_TAC[]);;
 
 let oc_eq_vars_walkstar = prove
  (`!(s:(num,A term_term)fmap) t v.

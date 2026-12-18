@@ -669,7 +669,7 @@ let do_if_either_or = prove
  (`!v e1 e2 e. flat_do_if v e1 e2 = SOME e ==> e = e1 \/ e = e2`,
   REPEAT GEN_TAC THEN REWRITE_TAC[flat_do_if_def] THEN
   REPEAT COND_CASES_TAC THEN REWRITE_TAC[option_INJ; option_DISTINCT] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* the rules: exception constructors; constructors; tuples *)
 
@@ -1210,7 +1210,7 @@ let flat_fix_clock_evaluate = prove
      flat_fix_clock s (evaluate_dec s d) = evaluate_dec s d /\
      flat_fix_clock s (flat_evaluate_decs s ds) = flat_evaluate_decs s ds`,
   REPEAT GEN_TAC THEN REPEAT CONJ_TAC THEN MATCH_MP_TAC FLATSEMAUX_fix_clock_id THEN
-  MESON_TAC[flat_evaluate_clock; PAIR]);;
+  SMT_TAC[flat_evaluate_clock; PAIR]);;
 
 (* HOL4 rebinds evaluate_def and evaluate_ind to the versions without       *)
 (* fix_clock                                                                 *)

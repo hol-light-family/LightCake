@@ -73,7 +73,7 @@ let SPTAUX_bit_induction = prove
        ==> !n. P n`,
   GEN_TAC THEN STRIP_TAC THEN MATCH_MP_TAC num_WF THEN X_GEN_TAC `n:num` THEN
   REPEAT_TCL STRIP_THM_THEN SUBST1_TAC (SPEC `n:num` SPTAUX_bit_cases) THEN
-  ASM_MESON_TAC[ARITH_RULE `m < 2 * m + 1 /\ m < 2 * m + 2`]);;
+  ASM_SMT_TAC[ARITH_RULE `m < 2 * m + 1 /\ m < 2 * m + 2`]);;
 
 let SPTAUX_BIT_RW = prove
  (`(!m. ~(2 * m + 1 = 0)) /\ (!m. ~(2 * m + 2 = 0)) /\
@@ -122,7 +122,7 @@ let lookup_ind = prove
        ==> !k t. P k t`,
   GEN_TAC THEN STRIP_TAC THEN MATCH_MP_TAC num_WF THEN
   X_GEN_TAC `k:num` THEN DISCH_TAC THEN MATCH_MP_TAC spt_INDUCT THEN
-  ASM_MESON_TAC[SPTAUX_DIV2_LT]);;
+  ASM_SMT_TAC[SPTAUX_DIV2_LT]);;
 
 let lookup_rwts = prove
  (`lookup k (LN:A spt) = NONE /\
@@ -298,7 +298,7 @@ let wf_union = prove
   SPTAUX_CASES_TAC `m2:A spt` THEN
   RULE_ASSUM_TAC(REWRITE_RULE[sptree_wf_def]) THEN
   ASM_SIMP_TAC[sptree_union_def; spt_CASE; sptree_wf_def; isEmpty_union] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4: optcase_lemma *)
 
@@ -424,7 +424,7 @@ let lookup_inter_eq = prove
                   SPTAUX_lookup_mk_BN; SPTAUX_lookup_mk_BS; option_CASE;
                   SPTAUX_optcase_NONE; option_DISTINCT; SPTAUX_lookup_cond;
                   option_INJ; COND_ID] THEN
-  REPEAT COND_CASES_TAC THEN ASM_MESON_TAC[]);;
+  REPEAT COND_CASES_TAC THEN ASM_SMT_TAC[]);;
 
 let lookup_inter_EQ = prove
  (`((lookup x (sptree_inter t1 t2) = SOME (y:A)) <=>
@@ -575,44 +575,44 @@ let domain_lookup = prove
   SPTAUX_BITS_TAC `k:num` THEN
   ASM_REWRITE_TAC[SPTAUX_domain_bits; lookup_rwts; SPTAUX_lookup_bits;
                   option_DISTINCT; option_INJ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 let lookup_inter_alt = prove
  (`lookup x (sptree_inter t1 t2) =
    if x IN domain (t2:B spt) then lookup x (t1:A spt) else NONE`,
   REWRITE_TAC[lookup_inter; domain_lookup] THEN
   SPTAUX_CASES_TAC `lookup x (t2:B spt)` THEN
   SPTAUX_CASES_TAC `lookup x (t1:A spt)` THEN
-  REWRITE_TAC[option_CASE; option_DISTINCT; option_INJ] THEN MESON_TAC[]);;
+  REWRITE_TAC[option_CASE; option_DISTINCT; option_INJ] THEN SMT_TAC[]);;
 
 let lookup_NONE_domain = prove
  (`(lookup k t = NONE) <=> ~(k IN domain (t:A spt))`,
   REWRITE_TAC[domain_lookup] THEN SPTAUX_CASES_TAC `lookup k (t:A spt)` THEN
-  REWRITE_TAC[option_DISTINCT; option_INJ] THEN MESON_TAC[]);;
+  REWRITE_TAC[option_DISTINCT; option_INJ] THEN SMT_TAC[]);;
 
 let domain_union = prove
  (`domain (sptree_union t1 t2) = domain t1 UNION domain (t2:A spt)`,
   REWRITE_TAC[EXTENSION; domain_lookup; lookup_union; IN_UNION] THEN
   X_GEN_TAC `k:num` THEN SPTAUX_CASES_TAC `lookup k (t1:A spt)` THEN
-  REWRITE_TAC[option_CASE; option_DISTINCT; option_INJ] THEN MESON_TAC[]);;
+  REWRITE_TAC[option_CASE; option_DISTINCT; option_INJ] THEN SMT_TAC[]);;
 
 let domain_inter = prove
  (`domain (sptree_inter t1 t2) = domain (t1:A spt) INTER domain (t2:B spt)`,
   REWRITE_TAC[EXTENSION; domain_lookup; lookup_inter; IN_INTER] THEN
   X_GEN_TAC `k:num` THEN SPTAUX_CASES_TAC `lookup k (t1:A spt)` THEN
   SPTAUX_CASES_TAC `lookup k (t2:B spt)` THEN
-  REWRITE_TAC[option_CASE; option_DISTINCT; option_INJ] THEN MESON_TAC[]);;
+  REWRITE_TAC[option_CASE; option_DISTINCT; option_INJ] THEN SMT_TAC[]);;
 
 let domain_insert = prove
  (`domain (insert k (v:A) t) = k INSERT domain t`,
   REWRITE_TAC[EXTENSION; domain_lookup; lookup_insert; IN_INSERT] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let domain_difference = prove
  (`!t1 t2. domain (difference t1 t2) =
            domain (t1:A spt) DIFF domain (t2:B spt)`,
   REWRITE_TAC[EXTENSION; domain_lookup; lookup_difference; IN_DIFF] THEN
   REPEAT GEN_TAC THEN SPTAUX_CASES_TAC `lookup x (t2:B spt)` THEN
-  REWRITE_TAC[option_DISTINCT; option_INJ] THEN MESON_TAC[]);;
+  REWRITE_TAC[option_DISTINCT; option_INJ] THEN SMT_TAC[]);;
 
 let domain_sing = prove
  (`domain (insert k (v:A) LN) = {k}`,
@@ -623,7 +623,7 @@ let domain_fromList = prove
   REWRITE_TAC[EXTENSION; domain_lookup; lookup_fromList; pred_set_count_DEF;
               IN_ELIM_THM] THEN
   GEN_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[option_DISTINCT] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 let SPTAUX_card_images = prove
  (`!s t. FINITE s /\ FINITE t
          ==> CARD (IMAGE (\n. 2 * n + 2) s UNION IMAGE (\n. 2 * n + 1) t) =
@@ -666,7 +666,7 @@ let lookup_delete = prove
 let domain_delete = prove
  (`domain (delete k (t:A spt)) = domain t DELETE k`,
   REWRITE_TAC[EXTENSION; domain_lookup; lookup_delete; IN_DELETE] THEN
-  MESON_TAC[option_DISTINCT]);;
+  SMT_TAC[option_DISTINCT]);;
 
 (* ------------------------------------------------------------------------- *)
 (* foldi, spt_acc, mapi                                                      *)
@@ -742,10 +742,10 @@ let SPTAUX_foldi_thm = REWRITE_RULE[LET_DEF; LET_END_DEF] foldi_def;;
 
 let SPTAUX_EXISTS_BITS = prove
  (`!P. (?n. P n) <=> P 0 \/ (?m. P (2 * m + 1)) \/ (?m. P (2 * m + 2))`,
-  GEN_TAC THEN EQ_TAC THENL [ALL_TAC; MESON_TAC[]] THEN
+  GEN_TAC THEN EQ_TAC THENL [ALL_TAC; SMT_TAC[]] THEN
   DISCH_THEN(X_CHOOSE_THEN `n:num` MP_TAC) THEN
   REPEAT_TCL STRIP_THM_THEN SUBST1_TAC (SPEC `n:num` SPTAUX_bit_cases) THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let SPTAUX_OFFSET_RW = prove
  (`(!i c. i + c * 0 = i) /\
@@ -770,7 +770,7 @@ let SPTAUX_offset_lookup = prove
   GEN_REWRITE_TAC LAND_CONV [SPTAUX_EXISTS_BITS] THEN
   REWRITE_TAC[lookup_rwts; SPTAUX_lookup_bits; SPTAUX_OFFSET_RW;
               option_DISTINCT; option_INJ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let SPTAUX_offset_domain = prove
  (`(!i c. IMAGE (\n. i + c * n) (domain (LN:A spt)) = {}) /\
@@ -790,7 +790,7 @@ let SPTAUX_offset_domain = prove
   X_GEN_TAC `k:num` THEN
   GEN_REWRITE_TAC LAND_CONV [SPTAUX_EXISTS_BITS] THEN
   REWRITE_TAC[SPTAUX_domain_bits; SPTAUX_OFFSET_RW] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let SPTAUX_UNION_RW = prove
  (`(!a s1 s2:num->bool. (a UNION s1) UNION s2 = a UNION (s1 UNION s2)) /\
@@ -863,7 +863,7 @@ let SPTAUX_MEM_foldi = prove
   MATCH_MP_TAC spt_INDUCT THEN REPEAT STRIP_TAC THEN
   ASM_REWRITE_TAC[SPTAUX_foldi_thm; MEM; SPTAUX_offset_lookup; SPTAUX_lrlemma1;
                   SPTAUX_lrlemma2; PAIR_EQ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let MEM_toAList = prove
  (`!t:A spt k v. MEM (k,v) (toAList t) <=> (lookup k t = SOME v)`,
@@ -876,14 +876,14 @@ let SPTAUX_ALOOKUP_MEM = prove
  (`!l:(A#B)list k v. ALOOKUP l k = SOME v ==> MEM (k,v) l`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[ALOOKUP_DEF; MEM; option_DISTINCT] THEN
   REPEAT GEN_TAC THEN COND_CASES_TAC THEN REWRITE_TAC[option_INJ] THENL
-   [ASM_MESON_TAC[PAIR]; ASM_MESON_TAC[]]);;
+   [ASM_SMT_TAC[PAIR]; ASM_SMT_TAC[]]);;
 
 let SPTAUX_ALOOKUP_FAILS = prove
  (`!l:(A#B)list x. ALOOKUP l x = NONE <=> !y. ~MEM (x,y) l`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[ALOOKUP_DEF; MEM] THEN
   REPEAT GEN_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[option_DISTINCT] THENL
-   [ASM_MESON_TAC[PAIR]; ALL_TAC] THEN
-  EQ_TAC THEN REPEAT STRIP_TAC THEN ASM_MESON_TAC[FST]);;
+   [ASM_SMT_TAC[PAIR]; ALL_TAC] THEN
+  EQ_TAC THEN REPEAT STRIP_TAC THEN ASM_SMT_TAC[FST]);;
 
 let ALOOKUP_toAList = prove
  (`!t:A spt x. ALOOKUP (toAList t) x = lookup x t`,
@@ -891,7 +891,7 @@ let ALOOKUP_toAList = prove
    [ASM_REWRITE_TAC[SPTAUX_ALOOKUP_FAILS; MEM_toAList; option_DISTINCT];
     ALL_TAC] THEN
   SPTAUX_CASES_TAC `ALOOKUP (toAList (t:A spt)) x` THENL
-   [ASM_MESON_TAC[SPTAUX_ALOOKUP_FAILS; MEM_toAList];
+   [ASM_SMT_TAC[SPTAUX_ALOOKUP_FAILS; MEM_toAList];
     ASM_MESON_TAC[SPTAUX_ALOOKUP_MEM; MEM_toAList]]);;
 
 let insert_union = prove
@@ -906,7 +906,7 @@ let domain_empty = prove
   MATCH_MP_TAC spt_INDUCT THEN
   REWRITE_TAC[sptree_wf_def; domain_def; spt_distinct; NOT_INSERT_EMPTY;
               EMPTY_UNION; IMAGE_EQ_EMPTY] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4 derives LENGTH_toAList from ALL_DISTINCT_MAP_FST_toAList; here the  *)
 (* length comes first and the distinctness follows by counting.             *)
@@ -935,7 +935,7 @@ let set_MAP_FST_toAList_domain = prove
  (`set_of_list (MAP FST (toAList t)) = domain (t:A spt)`,
   REWRITE_TAC[EXTENSION; IN_SET_OF_LIST; MEM_MAP; EXISTS_PAIR_THM;
               MEM_toAList; domain_lookup] THEN
-  MESON_TAC[FST]);;
+  SMT_TAC[FST]);;
 
 let ALL_DISTINCT_MAP_FST_toAList = prove
  (`!t:A spt. ALL_DISTINCT (MAP FST (toAList t))`,
@@ -989,7 +989,7 @@ let size_zero_empty = prove
   MATCH_MP_TAC spt_INDUCT THEN
   ASM_REWRITE_TAC[sptree_size_def; domain_def; ADD_EQ_0; ARITH;
                   NOT_INSERT_EMPTY; EMPTY_UNION; IMAGE_EQ_EMPTY] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let isEmpty_toListA = prove
  (`!t:A spt acc. sptree_wf t ==> ((t = LN) <=> (toListA acc t = acc))`,
@@ -1018,7 +1018,7 @@ let SPTAUX_EXISTS_lookup = prove
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN
   GEN_REWRITE_TAC LAND_CONV [SPTAUX_EXISTS_BITS] THEN
   REWRITE_TAC[lookup_rwts; SPTAUX_lookup_bits; option_DISTINCT; option_INJ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4: MEM_toListA (local) *)
 
@@ -1027,7 +1027,7 @@ let SPTAUX_MEM_toListA = prove
                    (MEM x acc \/ ?k. lookup k t = SOME x)`,
   MATCH_MP_TAC spt_INDUCT THEN REPEAT STRIP_TAC THEN
   ASM_REWRITE_TAC[toListA_def; MEM; SPTAUX_EXISTS_lookup] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let MEM_toList = prove
  (`!x (t:A spt). MEM x (toList t) <=> ?k. lookup k t = SOME x`,
@@ -1039,7 +1039,7 @@ let MEM_toList = prove
 
 let SPTAUX_FORALL_BITS = prove
  (`!P. (!n. P n) <=> P 0 /\ (!m. P (2 * m + 1)) /\ (!m. P (2 * m + 2))`,
-  GEN_TAC THEN EQ_TAC THENL [MESON_TAC[]; ALL_TAC] THEN
+  GEN_TAC THEN EQ_TAC THENL [SMT_TAC[]; ALL_TAC] THEN
   STRIP_TAC THEN X_GEN_TAC `n:num` THEN
   REPEAT_TCL STRIP_THM_THEN SUBST1_TAC (SPEC `n:num` SPTAUX_bit_cases) THEN
   ASM_REWRITE_TAC[]);;
@@ -1049,7 +1049,7 @@ let SPTAUX_lookup_NONE_LN = prove
                       ((!n. NONE = lookup n t) <=> t = LN))`,
   REPEAT STRIP_TAC THEN ASM_SIMP_TAC[domain_empty] THEN
   REWRITE_TAC[EXTENSION; NOT_IN_EMPTY; GSYM lookup_NONE_domain] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let spt_eq_thm = prove
  (`!t1 t2:A spt. sptree_wf t1 /\ sptree_wf t2 ==>
@@ -1060,7 +1060,7 @@ let spt_eq_thm = prove
   REWRITE_TAC[spt_distinct; spt_inject] THEN
   ONCE_REWRITE_TAC[SPTAUX_FORALL_BITS] THEN
   REWRITE_TAC[lookup_rwts; SPTAUX_lookup_bits; option_DISTINCT; option_INJ] THEN
-  ASM_SIMP_TAC[SPTAUX_lookup_NONE_LN] THEN ASM_MESON_TAC[]);;
+  ASM_SIMP_TAC[SPTAUX_lookup_NONE_LN] THEN ASM_SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* mk_wf                                                                     *)
@@ -1096,7 +1096,7 @@ let domain_mk_wf = prove
 
 let mk_wf_eq = prove
  (`!t1 t2:A spt. (mk_wf t1 = mk_wf t2) <=> !x. lookup x t1 = lookup x t2`,
-  MESON_TAC[spt_eq_thm; wf_mk_wf; lookup_mk_wf]);;
+  SMT_TAC[spt_eq_thm; wf_mk_wf; lookup_mk_wf]);;
 
 (* the theorem inter_eq (the constant inter_eq is inter_eq_def) *)
 
@@ -1104,14 +1104,14 @@ let inter_eq = prove
  (`!t1:A spt t2:B spt t3 t4:C spt.
      (sptree_inter t1 t2 = sptree_inter t3 t4) <=>
      !x. lookup x (sptree_inter t1 t2) = lookup x (sptree_inter t3 t4)`,
-  MESON_TAC[spt_eq_thm; wf_inter]);;
+  SMT_TAC[spt_eq_thm; wf_inter]);;
 
 let union_mk_wf = prove
  (`!t1 t2:A spt. sptree_union (mk_wf t1) (mk_wf t2) = mk_wf (sptree_union t1 t2)`,
   REPEAT GEN_TAC THEN
   SUBGOAL_THEN `sptree_union (mk_wf t1) (mk_wf t2) =
                 mk_wf (sptree_union (mk_wf t1) (mk_wf (t2:A spt)))` SUBST1_TAC THENL
-   [MESON_TAC[wf_union; wf_mk_wf; wf_mk_id]; ALL_TAC] THEN
+   [SMT_TAC[wf_union; wf_mk_wf; wf_mk_id]; ALL_TAC] THEN
   REWRITE_TAC[mk_wf_eq; lookup_union; lookup_mk_wf]);;
 
 let inter_mk_wf = prove
@@ -1120,7 +1120,7 @@ let inter_mk_wf = prove
   SUBGOAL_THEN `sptree_inter (mk_wf t1) (mk_wf t2) =
                 mk_wf (sptree_inter (mk_wf (t1:A spt)) (mk_wf (t2:B spt)))`
     SUBST1_TAC THENL
-   [MESON_TAC[wf_inter; wf_mk_wf; wf_mk_id]; ALL_TAC] THEN
+   [SMT_TAC[wf_inter; wf_mk_wf; wf_mk_id]; ALL_TAC] THEN
   REWRITE_TAC[mk_wf_eq; lookup_inter; lookup_mk_wf]);;
 
 let insert_mk_wf = prove
@@ -1128,7 +1128,7 @@ let insert_mk_wf = prove
   REPEAT GEN_TAC THEN
   SUBGOAL_THEN `insert x v (mk_wf t) = mk_wf (insert x (v:A) (mk_wf t))`
     SUBST1_TAC THENL
-   [MESON_TAC[wf_insert; wf_mk_wf; wf_mk_id]; ALL_TAC] THEN
+   [SMT_TAC[wf_insert; wf_mk_wf; wf_mk_id]; ALL_TAC] THEN
   REWRITE_TAC[mk_wf_eq; lookup_insert; lookup_mk_wf]);;
 
 let delete_mk_wf = prove
@@ -1136,7 +1136,7 @@ let delete_mk_wf = prove
   REPEAT GEN_TAC THEN
   SUBGOAL_THEN `delete x (mk_wf t) = mk_wf (delete x (mk_wf (t:A spt)))`
     SUBST1_TAC THENL
-   [MESON_TAC[wf_delete; wf_mk_wf; wf_mk_id]; ALL_TAC] THEN
+   [SMT_TAC[wf_delete; wf_mk_wf; wf_mk_id]; ALL_TAC] THEN
   REWRITE_TAC[mk_wf_eq; lookup_delete; lookup_mk_wf]);;
 
 let union_LN = prove
@@ -1180,7 +1180,7 @@ let lookup_fromAList = prove
   LIST_INDUCT_TAC THEN REWRITE_TAC[fromAList_def; ALOOKUP_DEF; lookup_rwts] THEN
   SPTAUX_CASES_TAC `h:num#A` THEN
   ASM_REWRITE_TAC[fromAList_def; ALOOKUP_THM; lookup_insert] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let domain_fromAList = prove
  (`!ls:(num#A)list. domain (fromAList ls) = set_of_list (MAP FST ls)`,
@@ -1200,7 +1200,7 @@ let wf_fromAList = prove
 
 let fromAList_toAList = prove
  (`!t:A spt. sptree_wf t ==> (fromAList (toAList t) = t)`,
-  MESON_TAC[wf_fromAList; lookup_fromAList_toAList; spt_eq_thm]);;
+  SMT_TAC[wf_fromAList; lookup_fromAList_toAList; spt_eq_thm]);;
 
 let union_insert_LN = prove
  (`!x (y:A) t2. sptree_union (insert x y LN) t2 = insert x y t2`,
@@ -1281,7 +1281,7 @@ let insert_insert = prove
   SPTAUX_BITS_TAC `x2:num` THEN SPTAUX_CASES_TAC `t:A spt` THEN
   ASM_REWRITE_TAC[SPTAUX_insert_bits; SPTAUX_BIT_RW] THEN
   REPEAT COND_CASES_TAC THEN ASM_REWRITE_TAC[SPTAUX_insert_bits] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let insert_shadow = prove
  (`!t a (b:A) c. insert a b (insert a c t) = insert a b t`,
@@ -1353,7 +1353,7 @@ let subspt_lookup = prove
   ASM_REWRITE_TAC[lookup_rwts; SPTAUX_lookup_bits; SPTAUX_lookup_gen_bits;
                   option_DISTINCT; option_INJ; spt_center_def;
                   FORALL_UNWIND_THM1; FORALL_UNWIND_THM2] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let subspt_domain = prove
  (`!t1 (t2:1 spt). subspt t1 t2 <=> domain t1 SUBSET domain t2`,
@@ -1367,7 +1367,7 @@ let subspt_def = prove
      !k. k IN domain sp1 ==> k IN domain sp2 /\
          (lookup k sp2 = lookup k sp1)`,
   REWRITE_TAC[subspt_lookup; domain_lookup] THEN
-  MESON_TAC[option_INJ]);;
+  SMT_TAC[option_INJ]);;
 
 let subspt_refl = prove
  (`subspt sp (sp:A spt)`,
@@ -1375,7 +1375,7 @@ let subspt_refl = prove
 
 let subspt_trans = prove
  (`subspt sp1 sp2 /\ subspt sp2 sp3 ==> subspt sp1 (sp3:A spt)`,
-  REWRITE_TAC[subspt_lookup] THEN MESON_TAC[]);;
+  REWRITE_TAC[subspt_lookup] THEN SMT_TAC[]);;
 
 let subspt_LN = prove
  (`(subspt LN (sp:A spt) <=> T) /\ (subspt sp (LN:A spt) <=> (domain sp = {}))`,
@@ -1390,13 +1390,13 @@ let subspt_union = prove
 let subspt_FOLDL_union = prove
  (`!ls t:A spt. subspt t (FOLDL sptree_union t ls)`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[FOLDL; subspt_refl] THEN
-  ASM_MESON_TAC[subspt_union; subspt_trans]);;
+  ASM_SMT_TAC[subspt_union; subspt_trans]);;
 
 let domain_mapi = prove
  (`domain (mapi (f:num->A->B) x) = domain x`,
   REWRITE_TAC[domain_lookup; EXTENSION; lookup_mapi] THEN GEN_TAC THEN
   SPTAUX_CASES_TAC `lookup x' (x:A spt)` THEN
-  REWRITE_TAC[OPTION_MAP_DEF; option_DISTINCT; option_INJ] THEN MESON_TAC[]);;
+  REWRITE_TAC[OPTION_MAP_DEF; option_DISTINCT; option_INJ] THEN SMT_TAC[]);;
 
 let lookup_FOLDL_union = prove
  (`lookup k (FOLDL sptree_union t ls) =
@@ -1417,7 +1417,7 @@ let domain_eq = prove
  (`!t1:A spt t2:B spt.
      (domain t1 = domain t2) <=>
      !k. (lookup k t1 = NONE) <=> (lookup k t2 = NONE)`,
-  REWRITE_TAC[EXTENSION; lookup_NONE_domain] THEN MESON_TAC[]);;
+  REWRITE_TAC[EXTENSION; lookup_NONE_domain] THEN SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* filter_v, mapi, and further lemmas                                        *)
@@ -1507,14 +1507,14 @@ let num_set_domain_eq = prove
    [FIRST_X_ASSUM(MP_TAC o SPEC `n:num`) THEN
     SPTAUX_CASES_TAC `lookup n (t1:1 spt)` THEN
     SPTAUX_CASES_TAC `lookup n (t2:1 spt)` THEN
-    REWRITE_TAC[option_DISTINCT; option_INJ] THEN MESON_TAC[one];
+    REWRITE_TAC[option_DISTINCT; option_INJ] THEN SMT_TAC[one];
     ASM_REWRITE_TAC[]]);;
 
 let union_num_set_sym = prove
  (`!(t1:1 spt) t2. sptree_union t1 t2 = sptree_union t2 t1`,
   MATCH_MP_TAC spt_INDUCT THEN REPEAT STRIP_TAC THEN
   SPTAUX_CASES_TAC `t2:1 spt` THEN
-  ASM_REWRITE_TAC[sptree_union_def; spt_CASE; spt_inject] THEN MESON_TAC[one]);;
+  ASM_REWRITE_TAC[sptree_union_def; spt_CASE; spt_inject] THEN SMT_TAC[one]);;
 
 let union_disjoint_sym = prove
  (`!t1 t2:A spt.
@@ -1526,7 +1526,7 @@ let union_disjoint_sym = prove
     IN_INTER; NOT_IN_EMPTY; domain_lookup]) THEN
   SPTAUX_CASES_TAC `lookup n (t1:A spt)` THEN
   SPTAUX_CASES_TAC `lookup n (t2:A spt)` THEN
-  REWRITE_TAC[option_CASE; option_DISTINCT; option_INJ] THEN MESON_TAC[]);;
+  REWRITE_TAC[option_CASE; option_DISTINCT; option_INJ] THEN SMT_TAC[]);;
 
 let difference_sub = prove
  (`(difference a b = LN) ==> (domain (a:A spt) SUBSET domain (b:B spt))`,
@@ -1545,7 +1545,7 @@ let delete_fail = prove
  (`!n t:A spt. sptree_wf t ==> (~(n IN domain t) <=> (delete n t = t))`,
   REPEAT STRIP_TAC THEN EQ_TAC THENL
    [DISCH_TAC THEN ASM_SIMP_TAC[spt_eq_thm; wf_delete; lookup_delete] THEN
-    GEN_TAC THEN COND_CASES_TAC THEN ASM_MESON_TAC[lookup_NONE_domain];
+    GEN_TAC THEN COND_CASES_TAC THEN ASM_SMT_TAC[lookup_NONE_domain];
     DISCH_THEN(MP_TAC o AP_TERM `domain:A spt->num->bool`) THEN
     REWRITE_TAC[domain_delete] THEN SET_TAC[]]);;
 
@@ -1553,7 +1553,7 @@ let size_delete = prove
  (`!n t:A spt. sptree_size (delete n t) =
                if lookup n t = NONE then sptree_size t else sptree_size t - 1`,
   REWRITE_TAC[size_domain; domain_delete; lookup_NONE_domain] THEN
-  SIMP_TAC[CARD_DELETE; FINITE_domain] THEN MESON_TAC[]);;
+  SIMP_TAC[CARD_DELETE; FINITE_domain] THEN SMT_TAC[]);;
 
 let lookup_fromList_outside = prove
  (`!k. LENGTH args <= k ==> (lookup k (fromList (args:A list)) = NONE)`,
@@ -1570,7 +1570,7 @@ let IMP_size_LESS_size = prove
   REPEAT STRIP_TAC THEN REWRITE_TAC[size_domain] THEN
   MATCH_MP_TAC CARD_PSUBSET THEN REWRITE_TAC[FINITE_domain; PSUBSET] THEN
   ASM_REWRITE_TAC[] THEN UNDISCH_TAC `subspt (x:A spt) y` THEN
-  REWRITE_TAC[subspt_def; SUBSET] THEN MESON_TAC[]);;
+  REWRITE_TAC[subspt_def; SUBSET] THEN SMT_TAC[]);;
 
 let size_diff_less = prove
  (`!x:A spt y:B spt z:C spt t.
@@ -1612,7 +1612,7 @@ let domain_list_insert = prove
  (`!xs x t. x IN domain (list_insert xs t) <=> MEM x xs \/ x IN domain t`,
   LIST_INDUCT_TAC THEN
   ASM_REWRITE_TAC[list_insert_def; MEM; domain_insert; IN_INSERT] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let domain_FOLDR_delete = prove
  (`!ls live:A spt.
@@ -1625,7 +1625,7 @@ let lookup_list_to_num_set = prove
  (`!xs. lookup x (list_to_num_set xs) = if MEM x xs then SOME one else NONE`,
   LIST_INDUCT_TAC THEN
   ASM_REWRITE_TAC[list_to_num_set_def; lookup_rwts; MEM; lookup_insert] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let list_to_num_set_append = prove
  (`!l1 l2. list_to_num_set (APPEND l1 l2) =
@@ -1645,7 +1645,7 @@ let lookup_map_K = prove
   REWRITE_TAC[lookup_map; domain_lookup] THEN REPEAT GEN_TAC THEN
   SPTAUX_CASES_TAC `lookup n (t:A spt)` THEN
   REWRITE_TAC[OPTION_MAP_DEF; K_THM; option_DISTINCT; option_INJ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let alist_insert_def = cake_def
   `(alist_insert [] xs t = t:A spt) /\
@@ -1785,7 +1785,7 @@ let alist_insert_pull_insert = prove
   MATCH_MP_TAC alist_insert_ind THEN
   REWRITE_TAC[alist_insert_def; MEM; DE_MORGAN_THM] THEN
   REPEAT STRIP_TAC THEN ASM_SIMP_TAC[] THEN
-  MATCH_MP_TAC insert_swap THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC insert_swap THEN ASM_SMT_TAC[]);;
 
 let alist_insert_REVERSE = prove
  (`!xs ys (s:A spt).
@@ -1847,7 +1847,7 @@ let SPTAUX_delete_delete_lt = prove
   TRY(FIRST_ASSUM CONTR_TAC) THEN
   ASM_SIMP_TAC[delete_def; SPTAUX_BIT_RW; SPTAUX_delete_mk_BN;
                SPTAUX_delete_mk_BS] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let delete_delete = prove
  (`!f:A spt n k.
@@ -1860,7 +1860,7 @@ let delete_delete = prove
    [MATCH_MP_TAC SPTAUX_delete_delete_lt THEN ASM_REWRITE_TAC[];
     CONV_TAC SYM_CONV THEN MATCH_MP_TAC SPTAUX_delete_delete_lt THEN
     ASM_REWRITE_TAC[];
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 let list_size_APPEND = prove
  (`list_size (f:A->num) (APPEND xs ys) = list_size f xs + list_size f ys`,
@@ -1987,7 +1987,7 @@ let spts_to_alist_aux_size = prove
    [REWRITE_TAC[SPTAUX_spts_to_alist_aux_thm; PAIR_EQ] THEN
     REPEAT GEN_TAC THEN STRIP_TAC THEN RVEQ_TAC THEN
     REWRITE_TAC[SPTAUX_SUM_MAP_APPEND; SPTAUX_SUM_MAP_REVERSE; MAP; SUM] THEN
-    CONJ_TAC THENL [ARITH_TAC; MESON_TAC[]];
+    CONJ_TAC THENL [ARITH_TAC; SMT_TAC[]];
     ALL_TAC] THEN
   MP_TAC(ISPEC `h:num#A spt` PAIR_SURJECTIVE) THEN
   DISCH_THEN(X_CHOOSE_THEN `a:num` (X_CHOOSE_THEN `b:A spt` SUBST1_TAC)) THEN
@@ -1997,7 +1997,7 @@ let spts_to_alist_aux_size = prove
   ASM_REWRITE_TAC[SPTAUX_SUM_add_pause; MAP; SUM; o_THM; SND; spt_size_def] THEN
   (SUBGOAL_THEN `spt_size (combin_K 0) (spt_left (b:A spt)) +
                  spt_size (combin_K 0) (spt_right b) < spt_size (combin_K 0) b \/ b = LN`
-     MP_TAC THENL [ASM_MESON_TAC[SPTAUX_spt_size_left_right]; ALL_TAC]) THEN
+     MP_TAC THENL [ASM_SMT_TAC[SPTAUX_spt_size_left_right]; ALL_TAC]) THEN
   ASM_CASES_TAC `repeat2:bool` THEN ASM_CASES_TAC `repeat:bool` THEN
   ASM_REWRITE_TAC[spt_distinct] THEN ARITH_TAC);;
 
@@ -2110,7 +2110,7 @@ let SPTAUX_EXISTS_lookup_P = prove
   GEN_REWRITE_TAC LAND_CONV [SPTAUX_EXISTS_BITS] THEN
   REWRITE_TAC[lookup_rwts; SPTAUX_lookup_bits; option_DISTINCT; option_INJ;
               UNWIND_THM1; UNWIND_THM2] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let domain_spt_fold_union = prove
  (`!tree:(A spt)spt y.
@@ -2120,7 +2120,7 @@ let domain_spt_fold_union = prove
   MATCH_MP_TAC spt_INDUCT THEN REPEAT STRIP_TAC THEN
   ASM_REWRITE_TAC[spt_fold_def; domain_union] THEN
   REWRITE_TAC[EXTENSION; IN_UNION; IN_ELIM_THM] THEN X_GEN_TAC `n:num` THEN
-  REWRITE_TAC[SPTAUX_EXISTS_lookup_P] THEN MESON_TAC[]);;
+  REWRITE_TAC[SPTAUX_EXISTS_lookup_P] THEN SMT_TAC[]);;
 
 let SPTAUX_closure_spt_size = prove
  (`!(reachable:1 spt) (tree:(1 spt)spt).
@@ -2137,7 +2137,7 @@ let SPTAUX_closure_spt_size = prove
    `t IN domain (spt_fold sptree_union LN (sptree_inter (tree:(1 spt)spt) (reachable:1 spt)))` THEN
   REWRITE_TAC[domain_spt_fold_union; domain_def; IN_UNION; NOT_IN_EMPTY;
               IN_ELIM_THM; lookup_inter_EQ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let closure_spt_def = cake_def_wf
   `MEASURE (\p:(1 spt)#((1 spt)spt).
@@ -2198,7 +2198,7 @@ let wf_num_set_tree_union = prove
   RULE_ASSUM_TAC(REWRITE_RULE[sptree_wf_def]) THEN
   ASM_SIMP_TAC[num_set_tree_union_def; spt_CASE; sptree_wf_def;
                num_set_tree_union_empty] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let domain_num_set_tree_union = prove
  (`!t1 t2. domain (num_set_tree_union t1 t2) = domain t1 UNION domain t2`,
@@ -2212,7 +2212,7 @@ let num_set_tree_union_sym = prove
   MATCH_MP_TAC spt_INDUCT THEN REPEAT STRIP_TAC THEN
   SPTAUX_CASES_TAC `t2:(1 spt)spt` THEN
   ASM_REWRITE_TAC[num_set_tree_union_def; spt_CASE] THEN
-  MESON_TAC[union_num_set_sym]);;
+  SMT_TAC[union_num_set_sym]);;
 
 let lookup_num_set_tree_union = prove
  (`!t1 t2 n.
@@ -2237,7 +2237,7 @@ let SPTAUX_FORALL_lookup_P = prove
   GEN_REWRITE_TAC LAND_CONV [SPTAUX_FORALL_BITS] THEN
   REWRITE_TAC[lookup_rwts; SPTAUX_lookup_bits; option_DISTINCT; option_INJ;
               FORALL_UNWIND_THM1; FORALL_UNWIND_THM2] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let wf_spt_fold_union = prove
  (`!tree:(A spt)spt y.
@@ -2245,7 +2245,7 @@ let wf_spt_fold_union = prove
      ==> sptree_wf (spt_fold sptree_union y tree)`,
   MATCH_MP_TAC spt_INDUCT THEN
   REWRITE_TAC[spt_fold_def; SPTAUX_FORALL_lookup_P] THEN
-  REPEAT STRIP_TAC THEN ASM_MESON_TAC[wf_union]);;
+  REPEAT STRIP_TAC THEN ASM_SMT_TAC[wf_union]);;
 
 let wf_closure_spt = prove
  (`!reachable tree.
@@ -2261,26 +2261,26 @@ let wf_closure_spt = prove
   ASM_REWRITE_TAC[] THEN DISCH_THEN MATCH_MP_TAC THEN
   ASM_REWRITE_TAC[] THEN MATCH_MP_TAC wf_union THEN ASM_REWRITE_TAC[] THEN
   MATCH_MP_TAC wf_spt_fold_union THEN REWRITE_TAC[wf_LN; lookup_inter_EQ] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let adjacent_domain = prove
  (`!tree x y. is_adjacent tree x y ==> x IN domain tree`,
-  REWRITE_TAC[is_adjacent_def; domain_lookup] THEN MESON_TAC[]);;
+  REWRITE_TAC[is_adjacent_def; domain_lookup] THEN SMT_TAC[]);;
 
 let reachable_domain = prove
  (`!tree x y. is_reachable tree x y ==> (x = y \/ x IN domain tree)`,
   GEN_TAC THEN REWRITE_TAC[is_reachable_def] THEN
-  MATCH_MP_TAC RTC_INDUCT_L THEN MESON_TAC[adjacent_domain]);;
+  MATCH_MP_TAC RTC_INDUCT_L THEN SMT_TAC[adjacent_domain]);;
 
 let reachable_LHS_NOTIN = prove
  (`!tree n x. is_reachable tree n x /\ ~(n IN domain tree) ==> n = x`,
   REWRITE_TAC[is_reachable_def] THEN ONCE_REWRITE_TAC[RTC_CASES_R] THEN
-  MESON_TAC[adjacent_domain]);;
+  SMT_TAC[adjacent_domain]);;
 
 let rtc_is_adjacent = prove
  (`(!k. k IN t ==> !n. (is_adjacent fullTree k n ==> n IN t)) ==>
    !x y. RTC (is_adjacent fullTree) x y ==> x IN t ==> y IN t`,
-  DISCH_TAC THEN MATCH_MP_TAC RTC_INDUCT_L THEN ASM_MESON_TAC[]);;
+  DISCH_TAC THEN MATCH_MP_TAC RTC_INDUCT_L THEN ASM_SMT_TAC[]);;
 
 let is_adjacent_num_set_tree_union = prove
  (`!t1 t2 n m. is_adjacent t1 n m ==> is_adjacent (num_set_tree_union t1 t2) n m`,
@@ -2307,11 +2307,11 @@ let closure_spt_lemma = prove
   REWRITE_TAC[LET_DEF; LET_END_DEF] THEN COND_CASES_TAC THENL
    [STRIP_TAC THEN FIRST_X_ASSUM(SUBST_ALL_TAC o SYM) THEN
     REWRITE_TAC[EXTENSION; IN_ELIM_THM] THEN X_GEN_TAC `a:num` THEN
-    EQ_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    EQ_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     SUBGOAL_THEN
      `!x y. RTC (is_adjacent tree) x y ==> x IN domain (reachable:1 spt)
             ==> y IN domain reachable`
-     (fun th -> ASM_MESON_TAC[th; is_reachable_def; SUBSET]) THEN
+     (fun th -> ASM_SMT_TAC[th; is_reachable_def; SUBSET]) THEN
     MATCH_MP_TAC rtc_is_adjacent THEN
     UNDISCH_TAC
      `subspt (spt_fold sptree_union LN (sptree_inter (tree:(1 spt)spt) (reachable:1 spt)))
@@ -2319,7 +2319,7 @@ let closure_spt_lemma = prove
     REWRITE_TAC[subspt_domain; SUBSET; domain_spt_fold_union; domain_def;
                 IN_UNION; NOT_IN_EMPTY; IN_ELIM_THM; is_adjacent_def;
                 lookup_inter_alt] THEN
-    REWRITE_TAC[domain_lookup] THEN MESON_TAC[];
+    REWRITE_TAC[domain_lookup] THEN SMT_TAC[];
     ALL_TAC] THEN
   STRIP_TAC THEN
   FIRST_X_ASSUM(MP_TAC o SPECL
@@ -2329,14 +2329,14 @@ let closure_spt_lemma = prove
   ASM_REWRITE_TAC[domain_union] THEN CONJ_TAC THENL
    [ASM SET_TAC[]; ALL_TAC] THEN
   X_GEN_TAC `k:num` THEN REWRITE_TAC[IN_UNION] THEN
-  STRIP_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  STRIP_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   UNDISCH_TAC
    `k IN domain (spt_fold sptree_union LN (sptree_inter (tree:(1 spt)spt) (reachable:1 spt)))` THEN
   REWRITE_TAC[domain_spt_fold_union; domain_def; IN_UNION; NOT_IN_EMPTY;
               IN_ELIM_THM; lookup_inter_alt] THEN
   STRIP_TAC THEN
   SUBGOAL_THEN `k' IN domain (reachable:1 spt)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[option_DISTINCT]; ALL_TAC] THEN
+   [ASM_SMT_TAC[option_DISTINCT]; ALL_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o SPEC `k':num` o check (is_forall o concl)) THEN
   ASM_REWRITE_TAC[] THEN MATCH_MP_TAC MONO_EXISTS THEN
   X_GEN_TAC `n:num` THEN STRIP_TAC THEN ASM_REWRITE_TAC[is_reachable_def] THEN
@@ -2344,7 +2344,7 @@ let closure_spt_lemma = prove
   ASM_REWRITE_TAC[GSYM is_reachable_def; is_adjacent_def] THEN
   EXISTS_TAC `aSet:1 spt` THEN
   RULE_ASSUM_TAC(REWRITE_RULE[domain_lookup; EXISTS_ONE_THM]) THEN
-  ASM_MESON_TAC[option_DISTINCT]);;
+  ASM_SMT_TAC[option_DISTINCT]);;
 
 let closure_spt_thm = prove
  (`!tree start.
@@ -2352,7 +2352,7 @@ let closure_spt_thm = prove
      {a | ?n. n IN domain start /\ is_reachable tree n a}`,
   REPEAT GEN_TAC THEN MATCH_MP_TAC closure_spt_lemma THEN
   EXISTS_TAC `start:1 spt` THEN REWRITE_TAC[SUBSET_REFL] THEN
-  MESON_TAC[is_reachable_def; RTC_REFL]);;
+  SMT_TAC[is_reachable_def; RTC_REFL]);;
 
 (* ------------------------------------------------------------------------- *)
 (* The HOL4 [simp] theorems of sptree, for SIMP/FS/GVS/RW; isEmpty_def      *)

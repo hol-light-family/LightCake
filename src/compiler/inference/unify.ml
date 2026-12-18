@@ -71,7 +71,7 @@ let encode_infer_t_11 = prove
   ASM_SIMP_TAC[encode_infer_t_def; injectivity "term_term"; distinctness "term_term";
                injectivity "atom"; distinctness "atom"; injectivity "infer_t";
                distinctness "infer_t"; CONS_11; NOT_CONS_NIL] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 let _ = cake_add_simps [encode_infer_t_11];;
 
 (* HOL4's decode_infer_t_def is the list of clauses completed by TFL (the    *)
@@ -153,7 +153,7 @@ let encode_eq_var = prove
   REPEAT GEN_TAC THEN CASES_ON `i:infer_t` THEN
   REWRITE_TAC[encode_infer_t_def; term_term_11; term_term_distinct;
               injectivity "infer_t"; distinctness "infer_t"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 let _ = cake_add_simps [encode_eq_var];;
 
 (* HOL4 has this local theorem twice (lines 98 and 2030)                     *)
@@ -265,7 +265,7 @@ let encode_vwalk = prove
   FIRST_ASSUM(MATCH_MP_TAC o MATCH_MP t_vwalk_ind) THEN
   X_GEN_TAC `u:num` THEN DISCH_TAC THEN
   SUBGOAL_THEN `wfs (encode_infer_t o_f (s:(num,infer_t)fmap))` ASSUME_TAC THENL
-   [ASM_MESON_TAC[t_wfs_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[t_wfs_def]; ALL_TAC] THEN
   FIRST_ASSUM(fun th -> GEN_REWRITE_TAC LAND_CONV [MATCH_MP vwalk_def th]) THEN
   FIRST_ASSUM(fun th ->
     GEN_REWRITE_TAC (RAND_CONV o RAND_CONV) [MATCH_MP t_vwalk_eqn th]) THEN
@@ -274,7 +274,7 @@ let encode_vwalk = prove
   ASM_REWRITE_TAC[OPTION_MAP_DEF; option_CASE; encode_infer_t_def] THEN
   CASES_ON `a:infer_t` THEN
   REWRITE_TAC[encode_infer_t_def; case_def "term_term"; case_def "infer_t"] THEN
-  FIRST_X_ASSUM MATCH_MP_TAC THEN MESON_TAC[]);;
+  FIRST_X_ASSUM MATCH_MP_TAC THEN SMT_TAC[]);;
 let t_oc_eqn_help = prove
  (`!l v (s:(num,infer_t)fmap).
      walkstar_oc (encode_infer_t o_f s) (encode_infer_ts l) v <=>
@@ -290,7 +290,7 @@ let t_oc_eqn = prove
            | Infer_Tvar_db n -> F`,
   GEN_TAC THEN DISCH_TAC THEN
   SUBGOAL_THEN `wfs (encode_infer_t o_f (s:(num,infer_t)fmap))` ASSUME_TAC THENL
-   [ASM_MESON_TAC[t_wfs_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[t_wfs_def]; ALL_TAC] THEN
   REPEAT GEN_TAC THEN REWRITE_TAC[t_oc_def] THEN
   FIRST_ASSUM(fun th -> GEN_REWRITE_TAC LAND_CONV [MATCH_MP oc_walking th]) THEN
   REWRITE_TAC[t_walk_def] THEN
@@ -342,7 +342,7 @@ let encode_pair_cases = prove
          ?tc ts. t2 = Pair (Const (TC_tag tc)) (encode_infer_ts ts)`,
   GEN_TAC THEN CASES_ON `t:infer_t` THEN
   REWRITE_TAC[encode_infer_t_def; term_term_distinct; term_term_11] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* the pairs of terms that unify meets when it unifies two encoded types:    *)
 (* the substitutions it builds are encoded ones                              *)
@@ -359,7 +359,7 @@ let TYSYS2AUX_encode_ts_cases = prove
  (`!ts. encode_infer_ts ts = Const Null_tag \/
         ?t ts'. ts = CONS t ts' /\
                 encode_infer_ts ts = Pair (encode_infer_t t) (encode_infer_ts ts')`,
-  LIST_INDUCT_TAC THEN REWRITE_TAC[encode_infer_t_def; CONS_11] THEN MESON_TAC[]);;
+  LIST_INDUCT_TAC THEN REWRITE_TAC[encode_infer_t_def; CONS_11] THEN SMT_TAC[]);;
 
 let TYSYS2AUX_good_thms = prove
  (`(!a b. TYSYS2AUX_good (encode_infer_t a) (encode_infer_t b)) /\
@@ -367,7 +367,7 @@ let TYSYS2AUX_good_thms = prove
    (!c1 c2 ts1 ts2. TYSYS2AUX_good (Pair (Const c1) (encode_infer_ts ts1))
                                    (Pair (Const c2) (encode_infer_ts ts2))) /\
    (!ts1 ts2. TYSYS2AUX_good (encode_infer_ts ts1) (encode_infer_ts ts2))`,
-  REWRITE_TAC[TYSYS2AUX_good_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[TYSYS2AUX_good_def] THEN SMT_TAC[]);;
 
 let TYSYS2AUX_good_walk = prove
  (`!(s0:(num,infer_t)fmap) t1 t2. t_wfs s0 /\ TYSYS2AUX_good t1 t2 ==>
@@ -383,7 +383,7 @@ let TYSYS2AUX_good_walk = prove
   DISCH_THEN(REPEAT_TCL DISJ_CASES_THEN
     (REPEAT_TCL CHOOSE_THEN (CONJUNCTS_THEN SUBST1_TAC))) THENL
    [ASM_SIMP_TAC[encode_walk] THEN REPEAT CONJ_TAC THENL
-     [MESON_TAC[]; MESON_TAC[]; ALL_TAC] THEN
+     [SMT_TAC[]; SMT_TAC[]; ALL_TAC] THEN
     REPEAT GEN_TAC THEN
     DISCH_THEN(CONJUNCTS_THEN (STRIP_ASSUME_TAC o MATCH_MP encode_pair_cases)) THEN
     ASM_REWRITE_TAC[TYSYS2AUX_good_thms];
@@ -436,7 +436,7 @@ let TYSYS2AUX_unify_encodable = prove
     REMOVE_THEN "ih2" (MP_TAC o SPECL [`a0:atom term_term`; `a1:atom term_term`;
                                     `a0':atom term_term`; `a1':atom term_term`]) THEN
     ASM_REWRITE_TAC[] THEN
-    ANTS_TAC THENL [MESON_TAC[]; ALL_TAC] THEN
+    ANTS_TAC THENL [SMT_TAC[]; ALL_TAC] THEN
     DISCH_THEN(MP_TAC o SPEC `a:(num,atom term_term)fmap`) THEN
     ASM_REWRITE_TAC[] THEN
     DISCH_THEN(X_CHOOSE_THEN `s1:(num,infer_t)fmap` SUBST_ALL_TAC) THEN
@@ -446,14 +446,14 @@ let TYSYS2AUX_unify_encodable = prove
     ASM_REWRITE_TAC[] THEN
     SUBGOAL_THEN `wfs (encode_infer_t o_f (s1:(num,infer_t)fmap))` ASSUME_TAC THENL
      [ASM_MESON_TAC[unify_unifier]; ALL_TAC] THEN
-    ASM_REWRITE_TAC[] THEN ANTS_TAC THENL [MESON_TAC[]; ALL_TAC] THEN
+    ASM_REWRITE_TAC[] THEN ANTS_TAC THENL [SMT_TAC[]; ALL_TAC] THEN
     DISCH_THEN MATCH_MP_TAC THEN ASM_REWRITE_TAC[];
     ALL_TAC; ALL_TAC] THEN
   TRY COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT; option_INJ] THEN
   DISCH_THEN(SUBST1_TAC o SYM) THEN
   TRY(EXISTS_TAC `s0:(num,infer_t)fmap` THEN REFL_TAC) THEN
   MATCH_MP_TAC TYSYS2AUX_encodable_FUPDATE THEN
-  ASM_MESON_TAC[encode_infer_t_def]);;
+  ASM_SMT_TAC[encode_infer_t_def]);;
 let TYSYS2AUX_decode_encodable = prove
  (`!sx:(num,atom term_term)fmap. (?s1:(num,infer_t)fmap. sx = encode_infer_t o_f s1)
      ==> encode_infer_t o_f (decode_infer_t o_f sx) = sx`,
@@ -499,7 +499,7 @@ let TYSYS2AUX_unify_good = prove
   REPEAT STRIP_TAC THEN
   MP_TAC(SPECL [`encode_infer_t o_f (s0:(num,infer_t)fmap)`; `t1:atom term_term`;
                 `t2:atom term_term`] TYSYS2AUX_unify_encodable) THEN
-  ANTS_TAC THENL [ASM_MESON_TAC[t_wfs_def]; ALL_TAC] THEN
+  ANTS_TAC THENL [ASM_SMT_TAC[t_wfs_def]; ALL_TAC] THEN
   CASES_ON `unifDef_unify (encode_infer_t o_f (s0:(num,infer_t)fmap)) t1 t2` THEN
   REWRITE_TAC[OPTION_MAP_DEF; option_INJ] THEN
   DISCH_THEN(MP_TAC o SPEC `a:(num,atom term_term)fmap`) THEN REWRITE_TAC[] THEN
@@ -526,7 +526,7 @@ let encode_unify_lemma = prove
   REPEAT GEN_TAC THEN
   DISCH_THEN(CONJUNCTS_THEN2 SUBST1_TAC (CONJUNCTS_THEN2 MP_TAC ASSUME_TAC)) THEN
   SUBGOAL_THEN `wfs (encode_infer_t o_f (s':(num,infer_t)fmap))` ASSUME_TAC THENL
-   [ASM_MESON_TAC[t_wfs_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[t_wfs_def]; ALL_TAC] THEN
   REWRITE_TAC[t_unify_def] THEN
   DISCH_THEN(REPEAT_TCL DISJ_CASES_THEN
     (REPEAT_TCL CHOOSE_THEN (REPEAT_TCL CONJUNCTS_THEN SUBST1_TAC))) THEN
@@ -540,11 +540,11 @@ let encode_unify = prove
      t1 = encode_infer_t t1' /\ t2 = encode_infer_t t2' /\
      t_wfs s'
      ==> unifDef_unify s t1 t2 = OPTION_MAP ((o_f) encode_infer_t) (t_unify s' t1' t2')`,
-  MESON_TAC[encode_unify_lemma]);;
+  SMT_TAC[encode_unify_lemma]);;
 
 let wfs_unify = prove
  (`!(s:(num,A term_term)fmap) t1 t2 s'. wfs s /\ unifDef_unify s t1 t2 = SOME s' ==> wfs s'`,
-  MESON_TAC[unify_unifier]);;
+  SMT_TAC[unify_unifier]);;
 
 let TYSYS2AUX_unify_Const_Pair = prove
  (`!(s:(num,A term_term)fmap) c a b. wfs s ==>
@@ -573,7 +573,7 @@ let ts_unify_thm = prove
                 `encode_infer_t h`; `encode_infer_t h'`]
                TYSYS2AUX_unify_encodable) THEN
   ANTS_TAC THENL
-   [ASM_REWRITE_TAC[TYSYS2AUX_good_thms] THEN MESON_TAC[]; ALL_TAC] THEN
+   [ASM_REWRITE_TAC[TYSYS2AUX_good_thms] THEN SMT_TAC[]; ALL_TAC] THEN
   CASES_ON `unifDef_unify (encode_infer_t o_f (s:(num,infer_t)fmap)) (encode_infer_t h)
                   (encode_infer_t h')` THEN
   REWRITE_TAC[OPTION_MAP_DEF; OPTION_BIND_DEF; option_CASE] THEN
@@ -581,7 +581,7 @@ let ts_unify_thm = prove
              C MATCH_MP (REFL `SOME (a:(num,atom term_term)fmap)`)) THEN
   REWRITE_TAC[TYSYS2AUX_decode_o_f_encode] THEN
   FIRST_X_ASSUM MATCH_MP_TAC THEN
-  REWRITE_TAC[t_wfs_def] THEN ASM_MESON_TAC[wfs_unify]);;
+  REWRITE_TAC[t_wfs_def] THEN ASM_SMT_TAC[wfs_unify]);;
 let t_unify_eqn = prove
  (CASE_TERM `!t1 t2 (s:(num,infer_t)fmap).
      t_wfs s ==>
@@ -665,7 +665,7 @@ let t_unify_ind = prove
          `encode_infer_t o_f (us:(num,infer_t)fmap)`]) THEN
       ASM_SIMP_TAC[encode_walk; encode_infer_t_def; TYSYS2AUX_unify_Const] THEN
       DISCH_THEN(MP_TAC o SPEC `us:(num,infer_t)fmap`) THEN REWRITE_TAC[] THEN
-      DISCH_THEN(MATCH_MP_TAC o CONJUNCT1 o CONJUNCT2) THEN MESON_TAC[];
+      DISCH_THEN(MATCH_MP_TAC o CONJUNCT1 o CONJUNCT2) THEN SMT_TAC[];
       MAP_EVERY X_GEN_TAC [`c:atom`; `u1:infer_t list`; `u2:infer_t list`] THEN
       DISCH_THEN(CONJUNCTS_THEN SUBST_ALL_TAC) THEN
       REMOVE_THEN "ih1" (MP_TAC o SPECL
@@ -686,7 +686,7 @@ let t_unify_ind = prove
                       `encode_infer_t v1`; `encode_infer_t v2`]
                      TYSYS2AUX_unify_encodable) THEN
         ANTS_TAC THENL
-         [ASM_REWRITE_TAC[TYSYS2AUX_good_thms] THEN MESON_TAC[]; ALL_TAC] THEN
+         [ASM_REWRITE_TAC[TYSYS2AUX_good_thms] THEN SMT_TAC[]; ALL_TAC] THEN
         CASES_ON `unifDef_unify (encode_infer_t o_f (us:(num,infer_t)fmap))
                         (encode_infer_t v1) (encode_infer_t v2)` THEN
         REWRITE_TAC[OPTION_MAP_DEF; option_DISTINCT; option_INJ] THEN
@@ -695,14 +695,14 @@ let t_unify_ind = prove
         REWRITE_TAC[TYSYS2AUX_decode_o_f_encode] THEN
         DISCH_THEN(SUBST1_TAC o SYM) THEN
         SUBGOAL_THEN `wfs (encode_infer_t o_f (s1:(num,infer_t)fmap))` ASSUME_TAC THENL
-         [ASM_MESON_TAC[wfs_unify]; ALL_TAC] THEN
+         [ASM_SMT_TAC[wfs_unify]; ALL_TAC] THEN
         REMOVE_THEN "ih1" (MP_TAC o SPECL
           [`encode_infer_t v1`; `encode_infer_ts u1'`;
            `encode_infer_t v2`; `encode_infer_ts u2'`;
            `encode_infer_t o_f (s1:(num,infer_t)fmap)`]) THEN
         ASM_REWRITE_TAC[encode_infer_t_def; walk_walk_thm] THEN
         DISCH_THEN(MP_TAC o SPEC `s1:(num,infer_t)fmap`) THEN REWRITE_TAC[] THEN
-        DISCH_THEN(MATCH_MP_TAC o CONJUNCT2 o CONJUNCT2) THEN MESON_TAC[];
+        DISCH_THEN(MATCH_MP_TAC o CONJUNCT2 o CONJUNCT2) THEN SMT_TAC[];
         MAP_EVERY X_GEN_TAC [`v1:infer_t`; `u1':infer_t list`; `v2:infer_t`;
                              `u2':infer_t list`] THEN
         DISCH_THEN(CONJUNCTS_THEN SUBST_ALL_TAC) THEN
@@ -711,7 +711,7 @@ let t_unify_ind = prove
            `encode_infer_t v2`; `encode_infer_ts u2'`]) THEN
         ASM_REWRITE_TAC[encode_infer_t_def; walk_walk_thm] THEN
         DISCH_THEN(MP_TAC o SPEC `us:(num,infer_t)fmap`) THEN REWRITE_TAC[] THEN
-        DISCH_THEN(MATCH_MP_TAC o CONJUNCT1) THEN MESON_TAC[]]];
+        DISCH_THEN(MATCH_MP_TAC o CONJUNCT1) THEN SMT_TAC[]]];
     ALL_TAC] THEN
   CONJ_TAC THEN REPEAT STRIP_TAC THENL
    [REMOVE_THEN "Q" (MP_TAC o SPECL
@@ -722,7 +722,7 @@ let t_unify_ind = prove
        `encode_infer_ts ts1`; `encode_infer_ts ts2`])] THEN
   FIRST_ASSUM(fun th -> REWRITE_TAC[REWRITE_RULE[t_wfs_def] th]) THEN
   DISCH_THEN(MP_TAC o SPEC `s:(num,infer_t)fmap`) THEN REWRITE_TAC[] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 let apply_subst_t_def = cake_def
   `apply_subst_t (s:(num,infer_t)fmap) t =
      decode_infer_t (subst_APPLY (encode_infer_t o_f s) (encode_infer_t t))`;;
@@ -794,7 +794,7 @@ let t_walkstar_ind = prove
       (!u. x = encode_infer_t u ==> P u) /\
       (!tag us. x = Pair (Const (TC_tag tag)) (encode_infer_ts us) ==> ALL P us) /\
       (!u us. x = Pair (encode_infer_t u) (encode_infer_ts us) ==> ALL P (CONS u us))`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   FIRST_ASSUM(MATCH_MP_TAC o MATCH_MP walkstar_ind) THEN
   X_GEN_TAC `x:atom term_term` THEN
   DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "l") (LABEL_TAC "r")) THEN
@@ -808,21 +808,21 @@ let t_walkstar_ind = prove
     ASM_SIMP_TAC[encode_walk; encode_infer_t_def] THEN
     DISCH_THEN(MP_TAC o CONJUNCT1 o CONJUNCT2) THEN
     DISCH_THEN(MP_TAC o SPECL [`tt:num`; `ts:infer_t list`]) THEN
-    REWRITE_TAC[GSYM ALL_MEM] THEN ASM_MESON_TAC[];
+    REWRITE_TAC[GSYM ALL_MEM] THEN ASM_SMT_TAC[];
     MAP_EVERY X_GEN_TAC [`tag:num`; `us:infer_t list`] THEN
     DISCH_THEN SUBST_ALL_TAC THEN
     REMOVE_THEN "r" (MP_TAC o SPECL
       [`Const (TC_tag tag):atom term_term`; `encode_infer_ts us`]) THEN
     REWRITE_TAC[walk_walk_thm] THEN
     STRUCT_CASES_TAC(ISPEC `us:infer_t list` list_CASES) THEN
-    REWRITE_TAC[ALL; encode_infer_t_def] THEN MESON_TAC[];
+    REWRITE_TAC[ALL; encode_infer_t_def] THEN SMT_TAC[];
     MAP_EVERY X_GEN_TAC [`u:infer_t`; `us:infer_t list`] THEN
     DISCH_THEN SUBST_ALL_TAC THEN
     REMOVE_THEN "l" (MP_TAC o SPECL [`encode_infer_t u`; `encode_infer_ts us`]) THEN
     REMOVE_THEN "r" (MP_TAC o SPECL [`encode_infer_t u`; `encode_infer_ts us`]) THEN
     REWRITE_TAC[walk_walk_thm] THEN
     STRUCT_CASES_TAC(ISPEC `us:infer_t list` list_CASES) THEN
-    REWRITE_TAC[ALL; encode_infer_t_def] THEN MESON_TAC[]]);;
+    REWRITE_TAC[ALL; encode_infer_t_def] THEN SMT_TAC[]]);;
 let t_collapse_def = cake_def
   `t_collapse (s:(num,infer_t)fmap) =
      decode_infer_t o_f collapse (encode_infer_t o_f s)`;;
@@ -848,7 +848,7 @@ let TYSYS2AUX_SUBMAP_encode = prove
     REWRITE_TAC[OPTION_MAP_DEF; option_DISTINCT; option_INJ; encode_infer_t_11];
     CASES_ON `FLOOKUP (s1:(num,infer_t)fmap) x` THEN
     RULE_ASSUM_TAC(REWRITE_RULE[OPTION_MAP_DEF; option_DISTINCT; option_INJ]) THEN
-    RES_TAC THEN ASM_REWRITE_TAC[OPTION_MAP_DEF] THEN ASM_MESON_TAC[]]);;
+    RES_TAC THEN ASM_REWRITE_TAC[OPTION_MAP_DEF] THEN ASM_SMT_TAC[]]);;
 
 let t_unify_unifier = prove
  (`!(s:(num,infer_t)fmap) t1 t2 sx.
@@ -893,14 +893,14 @@ let t_unify_strongind' = prove
    [USE_THEN "H0" MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
     REPEAT STRIP_TAC THEN
     USE_THEN "ih" (MATCH_MP_TAC o REWRITE_RULE[IMP_IMP] o SPEC_ALL) THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     USE_THEN "H1" MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN CONJ_TAC THEN
     REPEAT STRIP_TAC THENL
      [USE_THEN "ih" (MATCH_MP_TAC o CONJUNCT1 o REWRITE_RULE[IMP_IMP; FORALL_AND_THM;
                                         TAUT `a ==> b /\ c <=> (a ==> b) /\ (a ==> c)`]);
       USE_THEN "ih" (MATCH_MP_TAC o CONJUNCT2 o REWRITE_RULE[IMP_IMP; FORALL_AND_THM;
                                         TAUT `a ==> b /\ c <=> (a ==> b) /\ (a ==> c)`])] THEN
-    ASM_MESON_TAC[t_unify_unifier]]);;
+    ASM_SMT_TAC[t_unify_unifier]]);;
 
 let t_unify_strongind = prove
  (`!(P0:(num,infer_t)fmap->infer_t->infer_t->bool)
@@ -924,7 +924,7 @@ let t_unify_strongind = prove
      (!s t1 t2. t_wfs s ==> P0 s t1 t2) /\
      (!s ts1 ts2. t_wfs s ==> P1 s ts1 ts2)`,
   REPEAT GEN_TAC THEN DISCH_THEN(MP_TAC o MATCH_MP t_unify_strongind') THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let encode_walkstar = prove
  (`!(s:(num,infer_t)fmap) t.
@@ -957,7 +957,7 @@ let t_walkstar_FEMPTY = prove
 
 let t_wfs_SUBMAP = prove
  (`!s1 s2:(num,infer_t)fmap. t_wfs s2 /\ s1 SUBMAP s2 ==> t_wfs s1`,
-  REWRITE_TAC[t_wfs_def; GSYM TYSYS2AUX_SUBMAP_encode] THEN MESON_TAC[wfs_SUBMAP]);;
+  REWRITE_TAC[t_wfs_def; GSYM TYSYS2AUX_SUBMAP_encode] THEN SMT_TAC[wfs_SUBMAP]);;
 
 let t_walkstar_SUBMAP = prove
  (`!s1 s2:(num,infer_t)fmap t.
@@ -965,7 +965,7 @@ let t_walkstar_SUBMAP = prove
      ==> t_walkstar s2 t = t_walkstar s2 (t_walkstar s1 t)`,
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `t_wfs (s1:(num,infer_t)fmap)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[t_wfs_SUBMAP]; ALL_TAC] THEN
+   [ASM_SMT_TAC[t_wfs_SUBMAP]; ALL_TAC] THEN
   GEN_REWRITE_TAC RAND_CONV [t_walkstar_def] THEN
   FIRST_ASSUM(fun th -> REWRITE_TAC[GSYM(MATCH_MP encode_walkstar th)]) THEN
   GEN_REWRITE_TAC LAND_CONV [t_walkstar_def] THEN
@@ -994,7 +994,7 @@ let TYSYS2AUX_FRANGE_encode = prove
      FRANGE (encode_infer_t o_f s) = IMAGE encode_infer_t (FRANGE s)`,
   REWRITE_TAC[EXTENSION; IN_IMAGE; FRANGE_FLOOKUP; TYSYS2AUX_FLOOKUP_encode;
               OPTION_MAP_EQ_SOME] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let t_rangevars_eqn = prove
  (`!s:(num,infer_t)fmap. t_rangevars s = UNIONS (IMAGE t_vars (FRANGE s))`,
@@ -1034,12 +1034,12 @@ let t_walkstar_vars_notin = prove
   CASES_ON `t_walk (s:(num,infer_t)fmap) t` THEN
   REWRITE_TAC[case_def "infer_t"; t_vars_eqn; NOT_IN_EMPTY; IN_SING] THENL
    [REWRITE_TAC[IN_UNIONS; IN_SET_OF_LIST; MEM_MAP] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     DISCH_THEN SUBST_ALL_TAC THEN
     UNDISCH_TAC `t_walk (s:(num,infer_t)fmap) t = Infer_Tuvar a` THEN
     CASES_ON `t:infer_t` THEN
     REWRITE_TAC[t_walk_eqn; distinctness "infer_t"; injectivity "infer_t"] THEN
-    ASM_MESON_TAC[t_vwalk_to_var]]);;
+    ASM_SMT_TAC[t_vwalk_to_var]]);;
 let TYSYS2AUX_t_vars_o = prove
  (`term_vars o encode_infer_t = t_vars`,
   REWRITE_TAC[FUN_EQ_THM; o_THM; t_vars_def]);;
@@ -1067,7 +1067,7 @@ let t_walkstar_idempotent = prove
 let t_unify_apply = prove
  (`!(s1:(num,infer_t)fmap) s2 t1 t2.
      t_wfs s1 /\ t_unify s1 t1 t2 = SOME s2 ==> t_walkstar s2 t1 = t_walkstar s2 t2`,
-  MESON_TAC[t_unify_unifier]);;
+  SMT_TAC[t_unify_unifier]);;
 
 let t_unify_apply2 = prove
  (`!(s1:(num,infer_t)fmap) s2 t1' t2' t1 t2.
@@ -1075,7 +1075,7 @@ let t_unify_apply2 = prove
      ==> t_walkstar s2 t1 = t_walkstar s2 t2`,
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `t_wfs (s2:(num,infer_t)fmap) /\ s1 SUBMAP s2` STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[t_unify_unifier]; ALL_TAC] THEN
+   [ASM_SMT_TAC[t_unify_unifier]; ALL_TAC] THEN
   MP_TAC(SPECL [`s1:(num,infer_t)fmap`; `s2:(num,infer_t)fmap`] t_walkstar_SUBMAP) THEN
   ASM_REWRITE_TAC[] THEN DISCH_THEN(fun th -> ONCE_REWRITE_TAC[th]) THEN
   ASM_REWRITE_TAC[]);;
@@ -1083,7 +1083,7 @@ let t_unify_apply2 = prove
 let t_unify_wfs = prove
  (`!(s1:(num,infer_t)fmap) t1 t2 s2.
      t_wfs s1 /\ t_unify s1 t1 t2 = SOME s2 ==> t_wfs s2`,
-  MESON_TAC[t_unify_unifier]);;
+  SMT_TAC[t_unify_unifier]);;
 
 let finite_t_rangevars = prove
  (`!t:(num,infer_t)fmap. FINITE (t_rangevars t)`,
@@ -1115,7 +1115,7 @@ let no_vars_lem = prove
      MEM e l /\ set_of_list (MAP f l) = {{}} ==> f e = {}`,
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `(f:A->B->bool) e IN set_of_list (MAP f l)` MP_TAC THENL
-   [REWRITE_TAC[IN_SET_OF_LIST; MEM_MAP] THEN ASM_MESON_TAC[];
+   [REWRITE_TAC[IN_SET_OF_LIST; MEM_MAP] THEN ASM_SMT_TAC[];
     ASM_REWRITE_TAC[IN_SING]]);;
 
 let TYSYS2AUX_FLOOKUP_FUPDATE_LIST_disjoint = prove
@@ -1163,7 +1163,7 @@ let no_vars_extend_subst_vwalk = prove
     ALL_TAC] THEN
   REMOVE_THEN "ih" (MP_TAC o SPECL [`Infer_Tuvar a'`; `a':num`]) THEN
   ASM_REWRITE_TAC[] THEN DISCH_THEN MATCH_MP_TAC THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 let no_vars_extend_subst = prove
  (`!s:(num,infer_t)fmap. t_wfs s ==>
      !t s'. t_wfs (s |++ s') /\
@@ -1186,7 +1186,7 @@ let no_vars_extend_subst = prove
     USE_THEN "ih" (MP_TAC o SPECL [`ts:infer_t list`; `tc:num`; `a:infer_t`]) THEN
     ANTS_TAC THENL [ASM_REWRITE_TAC[]; ALL_TAC] THEN
     DISCH_THEN(MP_TAC o SPEC `s':(num#infer_t)list`) THEN
-    ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+    ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
     REWRITE_TAC[];
     ALL_TAC] THEN
   MP_TAC(SPEC `(s:(num,infer_t)fmap) |++ s'` t_walkstar_eqn) THEN
@@ -1225,7 +1225,7 @@ let t_walk_vwalk_id = prove
   CASES_ON `a:infer_t` THEN REWRITE_TAC[case_def "infer_t"; t_walk_eqn] THEN
   FIRST_X_ASSUM(K ALL_TAC) THEN
   FIRST_X_ASSUM(MATCH_MP_TAC o REWRITE_RULE[IMP_IMP]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let t_walk_walk_id = prove
  (`!(s:(num,infer_t)fmap) h. t_wfs s ==> t_walk s (t_walk s h) = t_walk s h`,
@@ -1242,7 +1242,7 @@ let eqs_t_unify = prove
                  `encode_infer_t t2`; `encode_infer_t o_f (s2:(num,infer_t)fmap)`]
                 eqs_unify) THEN
   ASM_REWRITE_TAC[GSYM t_wfs_def] THEN ASM_SIMP_TAC[encode_walkstar] THEN
-  STRIP_TAC THEN ASM_REWRITE_TAC[OPTION_MAP_DEF] THEN MESON_TAC[]);;
+  STRIP_TAC THEN ASM_REWRITE_TAC[OPTION_MAP_DEF] THEN SMT_TAC[]);;
 
 let t_unify_mgu = prove
  (`!(s:(num,infer_t)fmap) t1 t2 sx s2.
@@ -1251,7 +1251,7 @@ let t_unify_mgu = prove
      ==> !t. t_walkstar s2 (t_walkstar sx t) = t_walkstar s2 (t_walkstar s t)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `t_wfs (sx:(num,infer_t)fmap)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[t_unify_wfs]; ALL_TAC] THEN
+   [ASM_SMT_TAC[t_unify_wfs]; ALL_TAC] THEN
   MP_TAC(SPECL [`encode_infer_t o_f (s:(num,infer_t)fmap)`; `encode_infer_t t1`;
                 `encode_infer_t t2`; `s:(num,infer_t)fmap`; `t1:infer_t`; `t2:infer_t`]
                encode_unify) THEN
@@ -1288,15 +1288,15 @@ let t_compat_def = cake_def
 
 let t_compat_refl = prove
  (`!s:(num,infer_t)fmap. t_wfs s ==> t_compat s s`,
-  REWRITE_TAC[t_compat_def] THEN MESON_TAC[t_walkstar_SUBMAP; SUBMAP_REFL]);;
+  REWRITE_TAC[t_compat_def] THEN SMT_TAC[t_walkstar_SUBMAP; SUBMAP_REFL]);;
 
 let t_compat_trans = prove
  (`!a b c:(num,infer_t)fmap. t_compat a b /\ t_compat b c ==> t_compat a c`,
-  REWRITE_TAC[t_compat_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[t_compat_def] THEN SMT_TAC[]);;
 
 let SUBMAP_t_compat = prove
  (`!(s:(num,infer_t)fmap) s'. t_wfs s' /\ s SUBMAP s' ==> t_compat s s'`,
-  REWRITE_TAC[t_compat_def] THEN MESON_TAC[t_wfs_SUBMAP; t_walkstar_SUBMAP]);;
+  REWRITE_TAC[t_compat_def] THEN SMT_TAC[t_wfs_SUBMAP; t_walkstar_SUBMAP]);;
 
 let t_compat_eqs_t_unify = prove
  (`!(s:(num,infer_t)fmap) t1 t2 sx.
@@ -1307,7 +1307,7 @@ let t_compat_eqs_t_unify = prove
                 `t2:infer_t`] eqs_t_unify) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN EXISTS_TAC `sx':(num,infer_t)fmap` THEN
   ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
-   [ASM_MESON_TAC[t_unify_wfs]; ALL_TAC] THEN
+   [ASM_SMT_TAC[t_unify_wfs]; ALL_TAC] THEN
   MP_TAC(SPECL [`s:(num,infer_t)fmap`; `t1:infer_t`; `t2:infer_t`;
                 `sx':(num,infer_t)fmap`; `sx:(num,infer_t)fmap`] t_unify_mgu) THEN
   ASM_REWRITE_TAC[]);;

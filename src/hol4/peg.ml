@@ -88,7 +88,7 @@ let resultmap_EQ_Success = prove
   GEN_TAC THEN GEN_TAC THEN
   STRUCT_CASES_TAC(ISPEC `r:(A,C,E)pegresult` pegresult_nchotomy) THEN
   REWRITE_TAC[resultmap_def; pegresult_distinct; pegresult_inject] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let resultmap_EQ_Failure = prove
  (`!(f:C->D) (r:(A,C,E)pegresult) fl fe.
@@ -97,7 +97,7 @@ let resultmap_EQ_Failure = prove
   GEN_TAC THEN GEN_TAC THEN
   STRUCT_CASES_TAC(ISPEC `r:(A,C,E)pegresult` pegresult_nchotomy) THEN
   REWRITE_TAC[resultmap_def; pegresult_distinct; pegresult_inject] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let resultmap_I = prove
  (`!r:(A,C,E)pegresult. resultmap I r = r`,
@@ -280,7 +280,7 @@ let peg_eval_strongind' = prove
    peg_eval_strongind) THEN
   CONV_TAC(DEPTH_CONV BETA_CONV) THEN REWRITE_TAC[FST; SND] THEN
   ANTS_TAC THENL
-   [REPEAT CONJ_TAC THEN ASM_MESON_TAC[];
+   [REPEAT CONJ_TAC THEN ASM_SMT_TAC[];
     REWRITE_TAC[FORALL_PAIR_THM] THEN SIMP_TAC[]]);;
 
 let UNCURRY_Failure_EQ_Success = prove
@@ -292,40 +292,40 @@ let UNCURRY_Failure_EQ_Success = prove
 let LPARSEAUX_isPREFIX_APPEND = prove
  (`!(l1:A list) l2. isPREFIX l1 l2 <=> ?s. l2 = APPEND l1 s`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[isPREFIX; APPEND] THENL
-   [MESON_TAC[]; ALL_TAC] THEN
+   [SMT_TAC[]; ALL_TAC] THEN
   LIST_INDUCT_TAC THEN
   ASM_REWRITE_TAC[list_CASE; GSYM NOT_CONS_NIL; CONS_11] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let peg_IS_PREFIX_MEM = prove
  (`!(l1:A list) l2 e. isPREFIX l1 l2 /\ MEM e l1 ==> MEM e l2`,
   REWRITE_TAC[LPARSEAUX_isPREFIX_APPEND] THEN
-  MESON_TAC[MEM_APPEND]);;
+  SMT_TAC[MEM_APPEND]);;
 
 let LPARSEAUX_IS_SUFFIX_APPEND = prove
  (`!(l1:A list) l2. IS_SUFFIX l1 l2 <=> ?p. l1 = APPEND p l2`,
   REWRITE_TAC[IS_SUFFIX_DEF; LPARSEAUX_isPREFIX_APPEND] THEN
   REPEAT GEN_TAC THEN EQ_TAC THEN STRIP_TAC THENL
    [FIRST_X_ASSUM(MP_TAC o AP_TERM `REVERSE:A list->A list`) THEN
-    REWRITE_TAC[REVERSE_REVERSE; REVERSE_APPEND] THEN MESON_TAC[];
+    REWRITE_TAC[REVERSE_REVERSE; REVERSE_APPEND] THEN SMT_TAC[];
     EXISTS_TAC `REVERSE (p:A list)` THEN
     ASM_REWRITE_TAC[REVERSE_APPEND]]);;
 
 let LPARSEAUX_IS_SUFFIX_REFL = prove
  (`!l:A list. IS_SUFFIX l l`,
-  REWRITE_TAC[LPARSEAUX_IS_SUFFIX_APPEND] THEN MESON_TAC[APPEND]);;
+  REWRITE_TAC[LPARSEAUX_IS_SUFFIX_APPEND] THEN SMT_TAC[APPEND]);;
 
 let LPARSEAUX_IS_SUFFIX_CONS = prove
  (`!(h:A) t. IS_SUFFIX (CONS h t) t`,
-  REWRITE_TAC[LPARSEAUX_IS_SUFFIX_APPEND] THEN MESON_TAC[APPEND]);;
+  REWRITE_TAC[LPARSEAUX_IS_SUFFIX_APPEND] THEN SMT_TAC[APPEND]);;
 
 let LPARSEAUX_IS_SUFFIX_TRANS = prove
  (`!(l1:A list) l2 l3. IS_SUFFIX l1 l2 /\ IS_SUFFIX l2 l3 ==> IS_SUFFIX l1 l3`,
-  REWRITE_TAC[LPARSEAUX_IS_SUFFIX_APPEND] THEN MESON_TAC[APPEND_ASSOC]);;
+  REWRITE_TAC[LPARSEAUX_IS_SUFFIX_APPEND] THEN SMT_TAC[APPEND_ASSOC]);;
 
 let LPARSEAUX_IS_SUFFIX_MEM = prove
  (`!(l1:A list) l2 x. IS_SUFFIX l1 l2 /\ MEM x l2 ==> MEM x l1`,
-  REWRITE_TAC[LPARSEAUX_IS_SUFFIX_APPEND] THEN MESON_TAC[MEM_APPEND]);;
+  REWRITE_TAC[LPARSEAUX_IS_SUFFIX_APPEND] THEN SMT_TAC[MEM_APPEND]);;
 
 let LPARSEAUX_IS_SUFFIX_LENGTH = prove
  (`!(l1:A list) l2. IS_SUFFIX l1 l2 ==> LENGTH l2 <= LENGTH l1`,
@@ -357,7 +357,7 @@ let LPARSEAUX_UNCURRY_Failure_MAXerr = prove
        (Failure fl fe:(A,C,E)pegresult) <=>
      (if locsle fl1 fl2 then fl = fl2 /\ fe = fe2 else fl = fl1 /\ fe = fe1)`,
   REPEAT GEN_TAC THEN REWRITE_TAC[MAXerr_def] THEN COND_CASES_TAC THEN
-  REWRITE_TAC[UNCURRY_DEF; pegresult_inject] THEN MESON_TAC[]);;
+  REWRITE_TAC[UNCURRY_DEF; pegresult_inject] THEN SMT_TAC[]);;
 
 let LPARSEAUX_UNCURRY_Failure_MAXerr_Success = prove
  (`!fl1 (fe1:E) fl2 fe2 (s:A) (r:C) eo.
@@ -389,14 +389,14 @@ let peg_eval_suffix = prove
        (!fl fe. sr = Failure fl fe /\ ~(fl = Locs EOFpt EOFpt)
                 ==> MEM fl (MAP SND s0))) /\
     (!s0 e s rl err. peg_eval_list G (s0,e) (s,rl,err) ==> IS_SUFFIX s0 s)`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC peg_eval_strongind' THEN
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN
   TRY(DISCH_THEN STRIP_ASSUME_TAC) THEN
   RULE_ASSUM_TAC(REWRITE_RULE LPARSEAUX_RESULT_RWS) THEN
   REWRITE_TAC LPARSEAUX_RESULT_RWS THEN
   REPEAT STRIP_TAC THEN RVEQ_TAC THEN
-  ASM_MESON_TAC[LPARSEAUX_IS_SUFFIX_REFL; LPARSEAUX_IS_SUFFIX_CONS;
+  ASM_SMT_TAC[LPARSEAUX_IS_SUFFIX_REFL; LPARSEAUX_IS_SUFFIX_CONS;
                 LPARSEAUX_IS_SUFFIX_TRANS; LPARSEAUX_IS_SUFFIX_MEM_MAP;
                 LPARSEAUX_sloc_MEM; MAP; MEM]);;
 
@@ -451,7 +451,7 @@ let peg_deterministic = prove
                 ==> !sr'. peg_eval G (s0,e) sr' <=> sr' = sr) /\
      (!s0 e s rl err. peg_eval_list G (s0,e) (s,rl,err)
                 ==> !srl'. peg_eval_list G (s0,e) srl' <=> srl' = (s,rl,err))`,
-  MESON_TAC[LPARSEAUX_peg_eval_unique]);;
+  SMT_TAC[LPARSEAUX_peg_eval_unique]);;
 
 let LPARSEAUX_CONS_NEQ = prove
  (`!(h:A) t. ~(CONS h t = t)`,
@@ -464,7 +464,7 @@ let LPARSEAUX_PEG_INV_TAC : tactic =
               pegresult_inject; NOT_CONS_NIL; GSYM NOT_CONS_NIL; CONS_11] THEN
   REWRITE_TAC[RIGHT_EXISTS_AND_THM; LEFT_EXISTS_AND_THM; UNWIND_THM1;
               UNWIND_THM2; GSYM CONJ_ASSOC] THEN
-  MESON_TAC[];;
+  SMT_TAC[];;
 
 let peg_eval_rpt = prove
  (`!(G:(A,B,C,E)peg) i0 s f x.
@@ -556,7 +556,7 @@ let LPARSEAUX_peg_eval_suffix_cases = prove
      peg_eval G (s0,e) (peg_Success s c eo) ==> s0 = s \/ LENGTH s < LENGTH s0`,
   REPEAT STRIP_TAC THEN
   FIRST_ASSUM(MP_TAC o MATCH_MP (CONJUNCT1 (SPEC_ALL peg_eval_suffix))) THEN
-  MESON_TAC[LPARSEAUX_IS_SUFFIX_LENGTH; LPARSEAUX_IS_SUFFIX_LENGTH_EQ;
+  SMT_TAC[LPARSEAUX_IS_SUFFIX_LENGTH; LPARSEAUX_IS_SUFFIX_LENGTH_EQ;
             ARITH_RULE `a <= b ==> a = b \/ a < b`]);;
 
 let LPARSEAUX_peg_eval_list_suffix_cases = prove
@@ -565,20 +565,20 @@ let LPARSEAUX_peg_eval_list_suffix_cases = prove
   REPEAT STRIP_TAC THEN
   FIRST_ASSUM(MP_TAC o MATCH_MP
     (CONJUNCT2(CONJUNCT2 (SPEC_ALL peg_eval_suffix)))) THEN
-  MESON_TAC[LPARSEAUX_IS_SUFFIX_LENGTH; LPARSEAUX_IS_SUFFIX_LENGTH_EQ;
+  SMT_TAC[LPARSEAUX_IS_SUFFIX_LENGTH; LPARSEAUX_IS_SUFFIX_LENGTH_EQ;
             ARITH_RULE `a <= b ==> a = b \/ a < b`]);;
 
 let peg_eval_suffix' = prove
  (`!(G:(A,B,C,E)peg) s0 e s c eo.
      peg_eval G (s0,e) (peg_Success s c eo)
      ==> s0 = s \/ IS_SUFFIX s0 s /\ LENGTH s < LENGTH s0`,
-  MESON_TAC[LPARSEAUX_peg_eval_suffix_cases; peg_eval_suffix]);;
+  SMT_TAC[LPARSEAUX_peg_eval_suffix_cases; peg_eval_suffix]);;
 
 let peg_eval_list_suffix' = prove
  (`!(G:(A,B,C,E)peg) s0 e s rl err.
      peg_eval_list G (s0, e) (s,rl,err)
      ==> s0 = s \/ IS_SUFFIX s0 s /\ LENGTH s < LENGTH s0`,
-  MESON_TAC[LPARSEAUX_peg_eval_list_suffix_cases; peg_eval_suffix]);;
+  SMT_TAC[LPARSEAUX_peg_eval_list_suffix_cases; peg_eval_suffix]);;
 
 let FORALL_result = prove
  (`!P:(A,C,E)pegresult->bool.
@@ -590,14 +590,14 @@ let FORALL_result = prove
 let EXISTS_result = prove
  (`!P:(A,C,E)pegresult->bool.
      (?r. P r) <=> (?a c eo. P (peg_Success a c eo)) \/ (?fl fe. P (Failure fl fe))`,
-  GEN_TAC THEN EQ_TAC THENL [ALL_TAC; MESON_TAC[]] THEN
+  GEN_TAC THEN EQ_TAC THENL [ALL_TAC; SMT_TAC[]] THEN
   DISCH_THEN(X_CHOOSE_THEN `r:(A,C,E)pegresult` MP_TAC) THEN
   STRUCT_CASES_TAC(ISPEC `r:(A,C,E)pegresult` pegresult_nchotomy) THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let LPARSEAUX_CONS_NEQ' = prove
  (`!(h:A) t. ~(t = CONS h t)`,
-  MESON_TAC[LPARSEAUX_CONS_NEQ]);;
+  SMT_TAC[LPARSEAUX_CONS_NEQ]);;
 
 let LPARSEAUX_isFailure_resultmap = prove
  (`!(f:C->D) (r:(A,C,E)pegresult). isFailure (resultmap f r) <=> isFailure r`,
@@ -609,13 +609,13 @@ let LPARSEAUX_isSuccess_EXISTS = prove
  (`!r:(A,C,E)pegresult. isSuccess r <=> ?a c eo. r = peg_Success a c eo`,
   GEN_TAC THEN STRUCT_CASES_TAC(ISPEC `r:(A,C,E)pegresult` pegresult_nchotomy) THEN
   REWRITE_TAC[isSuccess_def; pegresult_distinct; pegresult_inject] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let LPARSEAUX_isFailure_EXISTS = prove
  (`!r:(A,C,E)pegresult. isFailure r <=> ?fl fe. r = Failure fl fe`,
   GEN_TAC THEN STRUCT_CASES_TAC(ISPEC `r:(A,C,E)pegresult` pegresult_nchotomy) THEN
   REWRITE_TAC[isFailure_def; pegresult_distinct; pegresult_inject] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let LPARSEAUX_ADD_SUFFIX_TAC : tactic =
   ASSUM_LIST(fun ths -> MAP_EVERY (fun th ->
@@ -655,7 +655,7 @@ let LPARSEAUX_lemma4_1a0 = prove
   REPEAT STRIP_TAC THEN LPARSEAUX_STRIP_EX_TAC THEN RVEQ_TAC THEN
   RULE_ASSUM_TAC(REWRITE_RULE LPARSEAUX_L41_RWS) THEN
   TRY LPARSEAUX_F_TAC THEN LPARSEAUX_ADD_SUFFIX_TAC THEN
-  ASM_MESON_TAC[peg0_rules; LT_REFL; LT_TRANS]);;
+  ASM_SMT_TAC[peg0_rules; LT_REFL; LT_TRANS]);;
 
 let lemma4_1a = prove
  (`!G:(A,B,C,E)peg.
@@ -669,7 +669,7 @@ let lemma4_1a = prove
         peg_eval_list G (s0,e) (s,rl,err) /\ LENGTH s < LENGTH s0
         ==> peggt0 G e)`,
   GEN_TAC THEN MP_TAC(SPEC `G:(A,B,C,E)peg` LPARSEAUX_lemma4_1a0) THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Well-formed expressions and grammars; totality of evaluation.             *)
@@ -693,19 +693,19 @@ let wfpeg_strongind = derive_strong_induction(wfpeg_rules,wfpeg_ind);;
 
 let wfpeg__empty = prove
  (`!(G:(A,B,C,E)peg) c. wfpeg G (empty c)`,
-  MESON_TAC[wfpeg_rules]);;
+  SMT_TAC[wfpeg_rules]);;
 
 let wfpeg__any = prove
  (`!(G:(A,B,C,E)peg) f. wfpeg G (peg_any f)`,
-  MESON_TAC[wfpeg_rules]);;
+  SMT_TAC[wfpeg_rules]);;
 
 let wfpeg_tok = prove
  (`!(G:(A,B,C,E)peg) t f. wfpeg G (peg_tok t f)`,
-  MESON_TAC[wfpeg_rules]);;
+  SMT_TAC[wfpeg_rules]);;
 
 let wfpeg__error = prove
  (`!(G:(A,B,C,E)peg) e. wfpeg G (peg_error e)`,
-  MESON_TAC[wfpeg_rules]);;
+  SMT_TAC[wfpeg_rules]);;
 
 let subexprs_def = cake_def
  `(subexprs (peg_any (f1:A#locs->C)) = {peg_any f1}:((A,B,C,E)pegsym)->bool) /\
@@ -731,7 +731,7 @@ let peg_Gexprs_def = new_definition
 let start_IN_Gexprs = prove
  (`!G:(A,B,C,E)peg. peg_start G IN Gexprs G`,
   REWRITE_TAC[peg_Gexprs_def; IN_UNIONS; IN_IMAGE; IN_INSERT] THEN
-  MESON_TAC[subexprs_included]);;
+  SMT_TAC[subexprs_included]);;
 
 let wfG_def = new_definition
   `wfG (G:(A,B,C,E)peg) <=> !e. e IN Gexprs G ==> wfpeg G e`;;
@@ -744,12 +744,12 @@ let IN_subexprs_TRANS = prove
   REPEAT STRIP_TAC THEN RVEQ_TAC THEN
   RULE_ASSUM_TAC(REWRITE_RULE[subexprs_def; IN_INSERT; IN_UNION;
                               NOT_IN_EMPTY]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let peg_Gexprs_subexprs = prove
  (`!(G:(A,B,C,E)peg) e. e IN Gexprs G ==> subexprs e SUBSET Gexprs G`,
   REWRITE_TAC[peg_Gexprs_def; SUBSET; IN_UNIONS; IN_IMAGE] THEN
-  MESON_TAC[IN_subexprs_TRANS]);;
+  SMT_TAC[IN_subexprs_TRANS]);;
 
 let IN_Gexprs_E = prove
  (`!(G:(A,B,C,E)peg).
@@ -760,7 +760,7 @@ let IN_Gexprs_E = prove
      (!e f3. peg_rpt e f3 IN Gexprs G ==> e IN Gexprs G)`,
   REPEAT STRIP_TAC THEN FIRST_X_ASSUM(MP_TAC o MATCH_MP peg_Gexprs_subexprs) THEN
   REWRITE_TAC[subexprs_def; SUBSET; IN_INSERT; IN_UNION] THEN
-  MESON_TAC[subexprs_included]);;
+  SMT_TAC[subexprs_included]);;
 
 (* HOL4: reducing_peg_eval_makes_list (local) *)
 
@@ -789,7 +789,7 @@ let LPARSEAUX_reducing_peg_eval_makes_list = prove
                  `a0:(A#locs)list`; `a1:C`; `a2:(locs#E)option`]
                 LPARSEAUX_peg_eval_suffix_cases) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THENL
-   [RVEQ_TAC THEN ASM_MESON_TAC[lemma4_1a]; ALL_TAC] THEN
+   [RVEQ_TAC THEN ASM_SMT_TAC[lemma4_1a]; ALL_TAC] THEN
   REMOVE_THEN "ih" (MP_TAC o SPEC `a0:(A#locs)list`) THEN
   ASM_REWRITE_TAC[] THEN ANTS_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
   DISCH_THEN(X_CHOOSE_THEN `s':(A#locs)list` (X_CHOOSE_THEN `rl:C list`
@@ -806,7 +806,7 @@ let LPARSEAUX_rules_IN_Gexprs = prove
      n IN FDOM (peg_rules G) ==> FAPPLY (peg_rules G) n IN Gexprs G`,
   REWRITE_TAC[peg_Gexprs_def; IN_UNIONS; IN_IMAGE; IN_INSERT; FRANGE_DEF;
               IN_ELIM_THM] THEN
-  MESON_TAC[subexprs_included]);;
+  SMT_TAC[subexprs_included]);;
 
 let LPARSEAUX_RESULT_CASES_TAC (tm:term) =
   STRUCT_CASES_TAC(ISPEC tm pegresult_nchotomy);;
@@ -819,7 +819,7 @@ let peg_eval_total = prove
   SUBGOAL_THEN
    `!e. wfpeg (G:(A,B,C,E)peg) e ==> e IN Gexprs G
         ==> ?r. peg_eval G (s,e) r`
-   (fun th -> ASM_MESON_TAC[th]) THEN
+   (fun th -> ASM_SMT_TAC[th]) THEN
   MATCH_MP_TAC wfpeg_ind THEN REPEAT CONJ_TAC THENL
    [(* nt *)
     REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC MP_TAC) THEN
@@ -828,38 +828,38 @@ let peg_eval_total = prove
     DISCH_TAC THEN EXISTS_TAC `resultmap (f:C->C) (r:((A#locs)list,C,E)pegresult)` THEN
     MATCH_MP_TAC peg_eval_nt THEN ASM_REWRITE_TAC[];
     (* empty *)
-    MESON_TAC[LPARSEAUX_peg_eval_empty_rule];
+    SMT_TAC[LPARSEAUX_peg_eval_empty_rule];
     (* any *)
     REPEAT STRIP_TAC THEN
     STRUCT_CASES_TAC(ISPEC `s:(A#locs)list` list_CASES) THEN
-    MESON_TAC[peg_eval_any_success; peg_eval_any_failure];
+    SMT_TAC[peg_eval_any_success; peg_eval_any_failure];
     (* tok *)
     REPEAT STRIP_TAC THEN
     STRUCT_CASES_TAC(ISPEC `s:(A#locs)list` list_CASES) THENL
-     [MESON_TAC[peg_eval_tok_failureEOF]; ALL_TAC] THEN
+     [SMT_TAC[peg_eval_tok_failureEOF]; ALL_TAC] THEN
     ASM_CASES_TAC `(t:A->bool) (FST (h:A#locs))` THEN
-    ASM_MESON_TAC[peg_eval_tok_success; peg_eval_tok_failureF];
+    ASM_SMT_TAC[peg_eval_tok_success; peg_eval_tok_failureF];
     (* error *)
-    MESON_TAC[peg_eval_error];
+    SMT_TAC[peg_eval_error];
     (* not *)
     REPEAT GEN_TAC THEN DISCH_THEN(LABEL_TAC "ihe") THEN DISCH_TAC THEN
     REMOVE_THEN "ihe" MP_TAC THEN ANTS_TAC THENL
-     [ASM_MESON_TAC[IN_Gexprs_E]; ALL_TAC] THEN
+     [ASM_SMT_TAC[IN_Gexprs_E]; ALL_TAC] THEN
     DISCH_THEN(X_CHOOSE_THEN `r:((A#locs)list,C,E)pegresult` ASSUME_TAC) THEN
     ASM_CASES_TAC `isSuccess (r:((A#locs)list,C,E)pegresult)` THEN
-    ASM_MESON_TAC[peg_eval_not_success; peg_eval_not_failure;
+    ASM_SMT_TAC[peg_eval_not_success; peg_eval_not_failure;
                   LPARSEAUX_isSuccess_isFailure];
     (* seq *)
     REPEAT GEN_TAC THEN
     DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "ih1") (LABEL_TAC "ih2")) THEN
     DISCH_TAC THEN
     SUBGOAL_THEN `e1 IN Gexprs (G:(A,B,C,E)peg) /\ e2 IN Gexprs G`
-      STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[IN_Gexprs_E]; ALL_TAC] THEN
+      STRIP_ASSUME_TAC THENL [ASM_SMT_TAC[IN_Gexprs_E]; ALL_TAC] THEN
     REMOVE_THEN "ih1" MP_TAC THEN ASM_REWRITE_TAC[] THEN
     DISCH_THEN(X_CHOOSE_THEN `r1:((A#locs)list,C,E)pegresult` MP_TAC) THEN
     LPARSEAUX_RESULT_CASES_TAC `r1:((A#locs)list,C,E)pegresult` THEN
     DISCH_TAC THENL
-     [ALL_TAC; ASM_MESON_TAC[peg_eval_seq_fail1]] THEN
+     [ALL_TAC; ASM_SMT_TAC[peg_eval_seq_fail1]] THEN
     SUBGOAL_THEN `?r2. peg_eval (G:(A,B,C,E)peg) (a0,e2) r2` MP_TAC THENL
      [MP_TAC(ISPECL [`G:(A,B,C,E)peg`; `s:(A#locs)list`; `e1:(A,B,C,E)pegsym`;
                      `a0:(A#locs)list`; `a1:C`; `a2:(locs#E)option`]
@@ -867,7 +867,7 @@ let peg_eval_total = prove
       ASM_REWRITE_TAC[] THEN STRIP_TAC THENL
        [FIRST_X_ASSUM(SUBST_ALL_TAC o SYM) THEN
         SUBGOAL_THEN `peg0 (G:(A,B,C,E)peg) e1` ASSUME_TAC THENL
-         [ASM_MESON_TAC[lemma4_1a]; ALL_TAC] THEN
+         [ASM_SMT_TAC[lemma4_1a]; ALL_TAC] THEN
         REMOVE_THEN "ih2" MP_TAC THEN ASM_REWRITE_TAC[];
         USE_THEN "ih" (MP_TAC o SPEC `a0:(A#locs)list`) THEN
         ANTS_TAC THENL [ASM_REWRITE_TAC[]; ALL_TAC] THEN
@@ -883,7 +883,7 @@ let peg_eval_total = prove
     DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "ih1") (LABEL_TAC "ih2")) THEN
     DISCH_TAC THEN
     SUBGOAL_THEN `e1 IN Gexprs (G:(A,B,C,E)peg) /\ e2 IN Gexprs G`
-      STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[IN_Gexprs_E]; ALL_TAC] THEN
+      STRIP_ASSUME_TAC THENL [ASM_SMT_TAC[IN_Gexprs_E]; ALL_TAC] THEN
     REMOVE_THEN "ih1" MP_TAC THEN ASM_REWRITE_TAC[] THEN
     DISCH_THEN(X_CHOOSE_THEN `r1:((A#locs)list,C,E)pegresult` MP_TAC) THEN
     REMOVE_THEN "ih2" MP_TAC THEN ASM_REWRITE_TAC[] THEN
@@ -898,18 +898,18 @@ let peg_eval_total = prove
     DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "ihe") ASSUME_TAC) THEN
     DISCH_TAC THEN
     SUBGOAL_THEN `e IN Gexprs (G:(A,B,C,E)peg)` ASSUME_TAC THENL
-     [ASM_MESON_TAC[IN_Gexprs_E]; ALL_TAC] THEN
+     [ASM_SMT_TAC[IN_Gexprs_E]; ALL_TAC] THEN
     REMOVE_THEN "ihe" MP_TAC THEN ASM_REWRITE_TAC[] THEN
     DISCH_THEN(X_CHOOSE_THEN `r:((A#locs)list,C,E)pegresult` MP_TAC) THEN
     LPARSEAUX_RESULT_CASES_TAC `r:((A#locs)list,C,E)pegresult` THEN
     DISCH_TAC THENL
      [ALL_TAC;
-      ASM_MESON_TAC[peg_eval_list_nil; LPARSEAUX_peg_eval_rpt_rule]] THEN
+      ASM_SMT_TAC[peg_eval_list_nil; LPARSEAUX_peg_eval_rpt_rule]] THEN
     MP_TAC(ISPECL [`G:(A,B,C,E)peg`; `s:(A#locs)list`; `e:(A,B,C,E)pegsym`;
                    `a0:(A#locs)list`; `a1:C`; `a2:(locs#E)option`]
                   LPARSEAUX_peg_eval_suffix_cases) THEN
     ASM_REWRITE_TAC[] THEN STRIP_TAC THENL
-     [FIRST_X_ASSUM(SUBST_ALL_TAC o SYM) THEN ASM_MESON_TAC[lemma4_1a];
+     [FIRST_X_ASSUM(SUBST_ALL_TAC o SYM) THEN ASM_SMT_TAC[lemma4_1a];
       ALL_TAC] THEN
     MP_TAC(ISPECL [`G:(A,B,C,E)peg`; `e:(A,B,C,E)pegsym`;
                    `LENGTH (s:(A#locs)list)`; `a0:(A#locs)list`]
@@ -977,7 +977,7 @@ let peg_eval_tok_SOME = prove
   REPEAT GEN_TAC THEN GEN_REWRITE_TAC LAND_CONV [peg_eval_cases] THEN
   REWRITE_TAC[PAIR_EQ; pegsym_distinct; pegsym_inject; pegresult_distinct;
               pegresult_inject; EXISTS_PAIR_THM; FORALL_PAIR_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let peg_eval_empty = prove
  (`!(G:(A,B,C,E)peg) i r x.
@@ -987,7 +987,7 @@ let peg_eval_empty = prove
 let LPARSEAUX_Success_EQ_resultmap = prove
  (`!(f:C->D) (r:(A,C,E)pegresult) a x eo.
      peg_Success a x eo = resultmap f r <=> ?x0. r = peg_Success a x0 eo /\ x = f x0`,
-  MESON_TAC[resultmap_EQ_Success]);;
+  SMT_TAC[resultmap_EQ_Success]);;
 
 let peg_eval_NT_SOME = prove
  (`!(G:(A,B,C,E)peg) i0 N f i r eo.
@@ -999,13 +999,13 @@ let peg_eval_NT_SOME = prove
               pegresult_inject] THEN
   REWRITE_TAC[RIGHT_EXISTS_AND_THM; LEFT_EXISTS_AND_THM; UNWIND_THM1;
               UNWIND_THM2; GSYM CONJ_ASSOC] THEN
-  REWRITE_TAC[LPARSEAUX_Success_EQ_resultmap] THEN MESON_TAC[]);;
+  REWRITE_TAC[LPARSEAUX_Success_EQ_resultmap] THEN SMT_TAC[]);;
 
 let LPARSEAUX_EXISTS_Success = prove
  (`!(P:(A,C,E)pegresult->bool) Q.
      (?sr. P sr /\ (?a c eo. sr = peg_Success a c eo) /\ Q sr) <=>
      (?a c eo. P (peg_Success a c eo) /\ Q (peg_Success a c eo))`,
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let peg_eval_choice = prove
  (`!(G:(A,B,C,E)peg) i0 s1 s2 f x.
@@ -1026,7 +1026,7 @@ let peg_eval_choice = prove
   REWRITE_TAC[RIGHT_EXISTS_AND_THM; LEFT_EXISTS_AND_THM; UNWIND_THM1;
               UNWIND_THM2; GSYM CONJ_ASSOC] THEN
   REWRITE_TAC[LPARSEAUX_EXISTS_Success; resultmap_def; o_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let peg_peg_eval_choicel_NIL = prove
  (`!(G:(A,B,C,E)peg) i0 x.
@@ -1039,7 +1039,7 @@ let peg_peg_eval_choicel_NIL = prove
               UNWIND_THM2; GSYM CONJ_ASSOC] THEN
   REWRITE_TAC[peg_eval_empty; UNWIND_THM1; UNWIND_THM2; isSuccess_def;
               isFailure_def] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let peg_peg_eval_choicel_CONS = prove
  (CASE_TERM
@@ -1060,14 +1060,14 @@ let peg_peg_eval_choicel_CONS = prove
   REWRITE_TAC[EXISTS_result; pegresult_CASE; LPARSEAUX_isSuccess_EXISTS;
               LPARSEAUX_EXISTS_Success; resultmap_def; o_THM; sum_CASE;
               I_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let LPARSEAUX_PEG0_TAC : tactic =
   REPEAT GEN_TAC THEN GEN_REWRITE_TAC LAND_CONV [peg0_cases] THEN
   REWRITE_TAC[pegsym_distinct; pegsym_inject] THEN
   REWRITE_TAC[RIGHT_EXISTS_AND_THM; LEFT_EXISTS_AND_THM; UNWIND_THM1;
               UNWIND_THM2; GSYM CONJ_ASSOC; EXISTS_REFL] THEN
-  MESON_TAC[];;
+  SMT_TAC[];;
 
 let pegfail_empty = prove
  (`!(G:(A,B,C,E)peg) r. pegfail G (empty r) <=> F`,
@@ -1129,7 +1129,7 @@ let LPARSEAUX_CASES_TAC (cth:thm) : tactic =
   REWRITE_TAC[pegsym_distinct; pegsym_inject] THEN
   REWRITE_TAC[RIGHT_EXISTS_AND_THM; LEFT_EXISTS_AND_THM; UNWIND_THM1;
               UNWIND_THM2; GSYM CONJ_ASSOC; EXISTS_REFL] THEN
-  MESON_TAC[];;
+  SMT_TAC[];;
 
 let LPARSEAUX_peg0_clauses = prove
  (`!G:(A,B,C,E)peg.
@@ -1199,7 +1199,7 @@ let LPARSEAUX_wfpeg_clauses = prove
   REWRITE_TAC[pegsym_distinct; pegsym_inject] THEN
   REWRITE_TAC[RIGHT_EXISTS_AND_THM; LEFT_EXISTS_AND_THM; UNWIND_THM1;
               UNWIND_THM2; GSYM CONJ_ASSOC; EXISTS_REFL] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let LPARSEAUX_wfpeg_nt = prove
  (`!(G:(A,B,C,E)peg) n f.
@@ -1209,7 +1209,7 @@ let LPARSEAUX_wfpeg_nt = prove
   REWRITE_TAC[pegsym_distinct; pegsym_inject] THEN
   REWRITE_TAC[RIGHT_EXISTS_AND_THM; LEFT_EXISTS_AND_THM; UNWIND_THM1;
               UNWIND_THM2; GSYM CONJ_ASSOC; EXISTS_REFL] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let LPARSEAUX_ALLWF = prove
  (`!(G:(A,B,C,E)peg) c f1 t f2 err s f e e1 e2 f3 f4 f5.
@@ -1233,7 +1233,7 @@ let LPARSEAUX_ALLWF = prove
   REWRITE_TAC[TAUT `(a \/ b ==> c) <=> (a ==> c) /\ (b ==> c)`;
               FORALL_AND_THM; FORALL_UNWIND_THM2] THEN
   REWRITE_TAC[LPARSEAUX_wfpeg_clauses] THEN
-  MESON_TAC[subexprs_included]);;
+  SMT_TAC[subexprs_included]);;
 
 let LPARSEAUX_FORALL_GEXPRS = prove
  (`!(G:(A,B,C,E)peg) P.
@@ -1243,4 +1243,4 @@ let LPARSEAUX_FORALL_GEXPRS = prove
           !e. e IN subexprs (FAPPLY (peg_rules G) n) ==> P e)`,
   REWRITE_TAC[peg_Gexprs_def; IN_UNIONS; IN_IMAGE; IN_INSERT; FRANGE_DEF;
               IN_ELIM_THM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;

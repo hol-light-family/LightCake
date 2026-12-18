@@ -41,7 +41,7 @@ let bytes_in_memory_SUBSET = prove
  (`!p:A word.
      dm SUBSET dm2 /\ bytes_in_memory p xs m dm ==> bytes_in_memory p xs m dm2`,
   SPEC_TAC(`xs:byte list`,`xs:byte list`) THEN LIST_INDUCT_TAC THEN
-  REWRITE_TAC[bytes_in_memory_def; SUBSET] THEN ASM_MESON_TAC[SUBSET]);;
+  REWRITE_TAC[bytes_in_memory_def; SUBSET] THEN ASM_SMT_TAC[SUBSET]);;
 
 let bytes_in_memory_DIFF = prove
  (`!p:A word.
@@ -52,7 +52,7 @@ let bytes_in_memory_DIFF = prove
   EXISTS_TAC `dm2:A word->bool` THEN ASM_REWRITE_TAC[IN_DIFF] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[DISJOINT; EXTENSION; IN_INTER; IN_ELIM_THM;
                               NOT_IN_EMPTY]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let ffi_entry_pcs_disjoint_def = cake_def
   `ffi_entry_pcs_disjoint (mc:(A,B,C)machine_config) (s1:(A)asm_state) len <=>
@@ -342,7 +342,7 @@ let next_interference_intro = prove
    next_interference mc ffi ms = SOME res`,
   REWRITE_TAC[next_interference_def] THEN DISCH_TAC THEN
   LABPROPSAUX_SOME_INTRO_TAC THEN REWRITE_TAC[injectivity "option"; option_DISTINCT] THEN
-  ASM_MESON_TAC[find_next_interference_unique]);;
+  ASM_SMT_TAC[find_next_interference_unique]);;
 
 let next_interference_shift = prove
  (`(!k. find_next_interference (mc1:(A,B,C)machine_config) (ffi1:(FFI)ffi_state)
@@ -375,7 +375,7 @@ let next_interference_const = prove
    machine_config_ptr_reg mc' = machine_config_ptr_reg mc`,
   REWRITE_TAC[next_interference_def] THEN LABPROPSAUX_SOME_INTRO_TAC THEN
   REWRITE_TAC[injectivity "option"; option_DISTINCT] THEN
-  MESON_TAC[find_next_interference_const]);;
+  SMT_TAC[find_next_interference_const]);;
 
 let interference_app_seq_EQ = prove
  (`next_interference (mc1:(A,B,C)machine_config) (ffi1:(FFI)ffi_state) (ms1:B) =
@@ -456,7 +456,7 @@ let interference_pos_head = prove
        ASSUME `(P:(A,B)interference_app->bool) app0`; ASSUME `0 < n`])) THEN
     ASM_REWRITE_TAC[interference_count_def; LT_REFL];
     DISCH_THEN(MP_TAC o SPEC `0`) THEN REWRITE_TAC[interference_count_def] THEN
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 let interference_pos_tail_hit = prove
  (`next_interference (mc:(A,B,C)machine_config) (ffi:(FFI)ffi_state) (ms:B) =
@@ -478,12 +478,12 @@ let interference_pos_tail_hit = prove
     CONJ_TAC THENL
      [X_GEN_TAC `x:num` THEN STRIP_TAC THEN
       MATCH_MP_TAC(GEN_ALL interference_pos_unique) THEN ASM_MESON_TAC[];
-      ASM_MESON_TAC[]];
+      ASM_SMT_TAC[]];
     DISCH_TAC THEN LABPROPSAUX_SOME_INTRO_TAC THEN
     REWRITE_TAC[OPTION_MAP_DEF; option_DISTINCT] THEN
     X_GEN_TAC `m:num` THEN STRIP_TAC THEN
     FIRST_X_ASSUM(MP_TAC o SPEC `SUC m`) THEN
-    ASM_REWRITE_TAC[ARITH_RULE `1 + m = SUC k <=> m = k`] THEN ASM_MESON_TAC[]]);;
+    ASM_REWRITE_TAC[ARITH_RULE `1 + m = SUC k <=> m = k`] THEN ASM_SMT_TAC[]]);;
 
 let interference_pos_tail_miss = prove
  (`next_interference (mc:(A,B,C)machine_config) (ffi:(FFI)ffi_state) (ms:B) =
@@ -498,7 +498,7 @@ let interference_pos_tail_miss = prove
    [X_GEN_TAC `n:num` THEN
     STRUCT_CASES_TAC(SPEC `n:num` num_CASES) THENL
      [ASM_REWRITE_TAC[interference_app_seq_def; injectivity "option"; PAIR_EQ] THEN
-      ASM_MESON_TAC[];
+      ASM_SMT_TAC[];
       ALL_TAC] THEN
     ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
     LABPROPSAUX_SOME_INTRO_TAC THEN
@@ -506,11 +506,11 @@ let interference_pos_tail_miss = prove
     CONJ_TAC THENL
      [X_GEN_TAC `x:num` THEN STRIP_TAC THEN
       MATCH_MP_TAC(GEN_ALL interference_pos_unique) THEN ASM_MESON_TAC[];
-      ASM_MESON_TAC[]];
+      ASM_SMT_TAC[]];
     DISCH_TAC THEN LABPROPSAUX_SOME_INTRO_TAC THEN
     REWRITE_TAC[OPTION_MAP_DEF; option_DISTINCT] THEN
     X_GEN_TAC `m:num` THEN STRIP_TAC THEN
-    FIRST_X_ASSUM(MP_TAC o SPEC `SUC m`) THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]]);;
+    FIRST_X_ASSUM(MP_TAC o SPEC `SUC m`) THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]]);;
 
 (* rewrite with the assumptions and thl and reduce case constants, until  *)
 (* nothing changes                                                          *)
@@ -790,7 +790,7 @@ let next_interference_SharedMem = prove
   CASES_ON `op:shmem_op` THEN REWRITE_TAC[distinctness "shmem_op"] THEN STRIP_TAC THENL
    [MATCH_MP_TAC(GEN_ALL next_interference_MappedRead);
     MATCH_MP_TAC(GEN_ALL next_interference_MappedWrite)] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* helpers for evaluate_EQ_evaluate_lemma: the encoded instruction at a pc *)
 (* inside it, and one step of target_evaluate and find_next_interference   *)
@@ -849,7 +849,7 @@ let LABPROPSAUX_EQ_PRELIM_TAC : tactic =
   SUBGOAL_THEN `!i ms. target_proj (machine_config_target c) dm
                          (machine_config_next_interfer (c:(A,B,C)machine_config) i ms) =
                        target_proj (machine_config_target c) dm (ms:B)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[interference_ok_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[interference_ok_def]; ALL_TAC] THEN
   (* the bytes outside dm are not changed by the first step *)
   SUBGOAL_THEN `!x. ~(x IN machine_config_prog_addresses c) ==>
                     target_get_byte (machine_config_target c)
@@ -946,8 +946,8 @@ let evaluate_EQ_evaluate_lemma = prove
     SUBGOAL_THEN `target_state_ok (machine_config_target c)
                     (machine_config_next_interfer (c:(A,B,C)machine_config) 0
                       (target_next (machine_config_target c) ms1))` ASSUME_TAC THENL
-     [ASM_MESON_TAC[]; ALL_TAC] THEN
-    ASM_MESON_TAC[]
+     [ASM_SMT_TAC[]; ALL_TAC] THEN
+    ASM_SMT_TAC[]
   ;
     X_GEN_TAC `n:num` THEN DISCH_THEN(LABEL_TAC "ih") THEN REPEAT GEN_TAC THEN
     STRIP_TAC THEN LABPROPSAUX_EQ_PRELIM_TAC THEN
@@ -1001,7 +1001,7 @@ let evaluate_EQ_evaluate_lemma = prove
         X_GEN_TAC `j:num` THEN DISCH_TAC THEN CONJ_TAC THENL
          [REWRITE_TAC[FUN_EQ_THM] THEN REPEAT GEN_TAC THEN BETA_TAC THEN
           COND_CASES_TAC THEN REWRITE_TAC[] THEN ASM_ARITH_TAC;
-          BETA_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]];
+          BETA_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]];
         (* the asserts2 of the remaining steps *)
         FIRST_X_ASSUM(MP_TAC o
           check (fun th -> try fst(dest_const(fst(strip_comb(concl th)))) =
@@ -1026,7 +1026,7 @@ let evaluate_EQ_evaluate_lemma = prove
         EXISTS_TAC `x:num` THEN ASM_REWRITE_TAC[] THEN
         MATCH_MP_TAC bytes_in_memory_change_mem THEN
         EXISTS_TAC `target_get_byte (machine_config_target (c:(A,B,C)machine_config)) ms1` THEN
-        CONJ_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN X_GEN_TAC `j:num` THEN DISCH_TAC THEN
+        CONJ_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN X_GEN_TAC `j:num` THEN DISCH_TAC THEN
         CONV_TAC SYM_CONV THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
         REWRITE_TAC[all_pcs_thm; IN_ELIM_THM] THEN EXISTS_TAC `j:num` THEN
         ASM_REWRITE_TAC[EXP; MULT_CLAUSES]];
@@ -1043,14 +1043,14 @@ let evaluate_EQ_evaluate_lemma = prove
     MP_TAC(SPECL [`c:(A,B,C)machine_config`; `io:(FFI)ffi_state`; `ms1:B`; `kk + n + 1`]
       LABPROPSAUX_target_step) THEN
     ANTS_TAC THENL
-     [ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]; DISCH_THEN(fun th -> REWRITE_TAC[th])]
+     [ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]; DISCH_THEN(fun th -> REWRITE_TAC[th])]
   ]);;
 
 (* HOL4 [local] *)
 
 let enc_ok_not_empty = prove
  (`enc_ok (c:(A)asm_config) /\ asm_ok w c ==> ~(asm_config_encode c w = [])`,
-  REWRITE_TAC[enc_ok_def] THEN MESON_TAC[LENGTH_EQ_NIL]);;
+  REWRITE_TAC[enc_ok_def] THEN SMT_TAC[LENGTH_EQ_NIL]);;
 
 let asm_step_IMP_evaluate_step_find_next = prove
  (`!(c:(A,B,C)machine_config) (s1:(A)asm_state) (ms1:B) (io:(FFI)ffi_state) i.
@@ -1130,7 +1130,7 @@ let asm_step_IMP_evaluate_step_find_next = prove
       ASM_REWRITE_TAC[];
       ASM_REWRITE_TAC[];
       ASM_REWRITE_TAC[];
-      REWRITE_TAC[target_state_rel_def] THEN MESON_TAC[];
+      REWRITE_TAC[target_state_rel_def] THEN SMT_TAC[];
       MAP_EVERY X_GEN_TAC [`m1:B`; `m2:B`] THEN DISCH_TAC THEN
       FIRST_ASSUM(MP_TAC o SPECL [`m1:B`; `m2:B`; `s1:(A)asm_state`] o
         check (fun th -> is_forall(concl th) &&
@@ -1212,7 +1212,7 @@ let asm_step_IMP_evaluate_step = prove
   REPEAT STRIP_TAC THEN
   MP_TAC(SPECL [`c:(A,B,C)machine_config`; `s1:(A)asm_state`; `ms1:B`;
                 `io:(FFI)ffi_state`; `i:(A)asm`] asm_step_IMP_evaluate_step_find_next) THEN
-  ASM_REWRITE_TAC[] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[] THEN SMT_TAC[]);;
 
 (* basic properties *)
 
@@ -1231,13 +1231,13 @@ let target_evaluate_add_clock = prove
    [(* unfold only the run with clock 0 (it times out) *)
     REPEAT GEN_TAC THEN
     GEN_REWRITE_TAC (LAND_CONV o LAND_CONV o LAND_CONV) [target_evaluate_def] THEN
-    REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[];
+    REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[];
     ALL_TAC] THEN
   REPEAT GEN_TAC THEN REWRITE_TAC[ADD_CLAUSES] THEN
   ONCE_REWRITE_TAC[target_evaluate_def] THEN
   REWRITE_TAC[NOT_SUC; SUC_SUB1; apply_oracle_def] THEN
   CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
-  REPEAT TOP_CASE_TAC THEN ASM_MESON_TAC[]);;
+  REPEAT TOP_CASE_TAC THEN ASM_SMT_TAC[]);;
 
 (* a call_FFI that returns only extends the io_events *)
 
@@ -1251,7 +1251,7 @@ let target_evaluate_io_events_mono = prove
    `!k (mc_conf:(A,B,C)machine_config) (ffi:(FFI)ffi_state) (ms:B).
       ffi_state_io_events ffi <<=
       ffi_state_io_events (SND (SND (target_evaluate mc_conf ffi k ms)))`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   INDUCT_TAC THENL
    [ONCE_REWRITE_TAC[target_evaluate_def] THEN REWRITE_TAC[SND; IS_PREFIX_REFL];
     ALL_TAC] THEN
@@ -1273,7 +1273,7 @@ let target_evaluate_add_clock_io_events_mono = prove
       k <= k' ==>
       ffi_state_io_events (SND (SND (target_evaluate mc_conf ffi k ms))) <<=
       ffi_state_io_events (SND (SND (target_evaluate mc_conf ffi k' ms)))`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   INDUCT_TAC THENL
    [REPEAT STRIP_TAC THEN GEN_REWRITE_TAC (LAND_CONV o RAND_CONV o RAND_CONV o RAND_CONV)
       [target_evaluate_def] THEN
@@ -1324,7 +1324,7 @@ let machine_sem_total = prove
       (fun th -> REWRITE_TAC[GSYM th; PAIR]) THEN
     MP_TAC(ISPEC `FST (target_evaluate (mc:(A,B,C)machine_config) (st:(FFI)ffi_state) k
                          (ms:B))` (cases "machine_result")) THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     MATCH_MP_TAC build_lprefix_lub_thm THEN
     SUBGOAL_THEN
      `IMAGE (\k. llist_fromList (ffi_state_io_events (SND (SND
@@ -1332,7 +1332,7 @@ let machine_sem_total = prove
       IMAGE llist_fromList
         (IMAGE (\k. ffi_state_io_events (SND (SND (target_evaluate mc st k ms)))) (:num))`
     SUBST1_TAC THENL
-     [REWRITE_TAC[EXTENSION; IN_IMAGE; IN_UNIV] THEN MESON_TAC[]; ALL_TAC] THEN
+     [REWRITE_TAC[EXTENSION; IN_IMAGE; IN_UNIV] THEN SMT_TAC[]; ALL_TAC] THEN
     MATCH_MP_TAC prefix_chain_lprefix_chain THEN
     REWRITE_TAC[prefix_chain_def; FORALL_IN_IMAGE_2; IN_UNIV] THEN
     MAP_EVERY X_GEN_TAC [`k1:num`; `k2:num`] THEN
@@ -1362,19 +1362,19 @@ let LABPROPSAUX_target_evaluate_det = prove
                 `SND (SND (target_evaluate (mc:(A,B,C)machine_config) (st:(FFI)ffi_state)
                              k2 (ms:B)))`] target_evaluate_add_clock) THEN
   ASM_REWRITE_TAC[PAIR] THEN REWRITE_TAC[ISPECL [`k2:num`; `k1:num`] ADD_SYM] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* the cases of machine_sem_unique: a diverging run against another     *)
 (* behaviour, or two runs that stop                                      *)
 
 let LABPROPSAUX_MSEM_TAC : tactic = fun (asl,w as g) ->
   if exists (fun (_,th) -> is_forall (concl th)) asl then
-    ASM_MESON_TAC[unique_lprefix_lub; PAIR_EQ; FST; distinctness "machine_result"] g
+    ASM_SMT_TAC[unique_lprefix_lub; PAIR_EQ; FST; distinctness "machine_result"] g
   else
     (MP_TAC(INST [`k:num`,`k1:num`; `k':num`,`k2:num`; `ffi:(FFI)ffi_state`,`st:(FFI)ffi_state`]
               LABPROPSAUX_target_evaluate_det) THEN
      ASM_REWRITE_TAC[FST; distinctness "machine_result"] THEN
-     ASM_MESON_TAC[PAIR_EQ; FST; distinctness "machine_result";
+     ASM_SMT_TAC[PAIR_EQ; FST; distinctness "machine_result";
                    injectivity "machine_result"]) g;;
 
 let machine_sem_unique = prove
@@ -1402,7 +1402,7 @@ let read_ffi_bytearray_IMP_SUBSET_prog_addresses = prove
     ALL_TAC] THEN
   REPEAT(TOP_CASE_TAC THEN REWRITE_TAC[option_DISTINCT; injectivity "option"]) THEN
   DISCH_THEN(SUBST1_TAC o SYM) THEN REWRITE_TAC[LENGTH; all_words_def; INSERT_SUBSET] THEN
-  CONJ_TAC THENL [ASM_MESON_TAC[option_DISTINCT]; ASM_MESON_TAC[]]);;
+  CONJ_TAC THENL [ASM_SMT_TAC[option_DISTINCT]; ASM_SMT_TAC[]]);;
 
 let encoder_correct_asm_step_target_state_rel = prove
  (`encoder_correct (t:(A,B,C)target) /\ target_state_rel t s1 (ms:B) /\
@@ -1466,7 +1466,7 @@ let encoder_correct_asm_step_target_state_rel = prove
                  `target_next (t:(A,B,C)target)`,`f:B->B`]
       (INST_TYPE [`:B`,`:A`] FUNPOW_refl_trans_chain)) THEN
     REWRITE_TAC[transitive_DEF; reflexive_DEF] THEN CONV_TAC(DEPTH_CONV BETA_CONV) THEN
-    ANTS_TAC THENL [MESON_TAC[]; ALL_TAC] THEN
+    ANTS_TAC THENL [SMT_TAC[]; ALL_TAC] THEN
     DISCH_THEN(MP_TAC o SPECL [`j:num`; `ms:B`]) THEN ANTS_TAC THENL
      [X_GEN_TAC `j':num` THEN DISCH_TAC THEN FIRST_X_ASSUM(MP_TAC o SPEC `j':num`) THEN
       REWRITE_TAC[I_O_ID; o_DEF] THEN CONV_TAC(DEPTH_CONV BETA_CONV) THEN
@@ -1529,7 +1529,7 @@ let ffi_interfer_ok_post_ffi_asm = prove
   ASM_REWRITE_TAC[] THEN CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN STRIP_TAC THEN
   REWRITE_TAC[target_state_rel_def; post_ffi_asm_def] THEN SIMP[] THEN
   REPEAT STRIP_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let ccache_interfer_ok_post_ccache_asm = prove
  (CASE_TERM `ccache_interfer_ok pc (mc_conf:(A,B,C)machine_config) /\
@@ -1551,4 +1551,4 @@ let ccache_interfer_ok_post_ccache_asm = prove
   ASM_REWRITE_TAC[] THEN CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN STRIP_TAC THEN
   REWRITE_TAC[target_state_rel_def; post_ccache_asm_def] THEN SIMP[] THEN
   REPEAT STRIP_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;

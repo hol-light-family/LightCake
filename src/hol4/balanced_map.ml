@@ -52,20 +52,20 @@ let key_set_equiv = prove
 let key_set_nonempty = prove
  (`!(cmp:A->A->ordering) k. good_cmp cmp ==> ~(key_set cmp k = {})`,
   REWRITE_TAC[EXTENSION; NOT_IN_EMPTY; NOT_FORALL_THM] THEN
-  MESON_TAC[key_set_equiv]);;
+  SMT_TAC[key_set_equiv]);;
 
 let key_set_partition = prove
  (`!(cmp:A->A->ordering) k1 k2.
      good_cmp cmp /\ ~(key_set cmp k1 = key_set cmp k2)
      ==> DISJOINT (key_set cmp k1) (key_set cmp k2)`,
   REWRITE_TAC[DISJOINT; EXTENSION; IN_INTER; NOT_IN_EMPTY] THEN
-  MESON_TAC[key_set_equiv]);;
+  SMT_TAC[key_set_equiv]);;
 
 let key_set_eq = prove
  (`!(cmp:A->A->ordering) k1 k2.
      good_cmp cmp ==> (key_set cmp k1 = key_set cmp k2 <=> cmp k1 k2 = EQUAL)`,
   REWRITE_TAC[key_set_def; EXTENSION; IN_ELIM_THM; good_cmp_def] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let key_set_cmp_def = new_definition
   `key_set_cmp (cmp:A->A->ordering) k ks res <=>
@@ -80,7 +80,7 @@ let key_set_cmp_thm = prove
    [DISCH_THEN MATCH_MP_TAC THEN ASM_REWRITE_TAC[]; ALL_TAC] THEN
   DISCH_THEN(SUBST1_TAC o SYM) THEN X_GEN_TAC `k'':A` THEN DISCH_TAC THEN
   MP_TAC(ISPEC `(cmp:A->A->ordering) k k'` ordering_nchotomy) THEN
-  REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 let key_set_cmp2_def = new_definition
   `key_set_cmp2 (cmp:A->A->ordering) ks1 ks2 res <=>
@@ -97,7 +97,7 @@ let key_set_cmp2_thm = prove
   DISCH_THEN(SUBST1_TAC o SYM) THEN
   MAP_EVERY X_GEN_TAC [`k1:A`; `k2:A`] THEN STRIP_TAC THEN
   MP_TAC(ISPEC `(cmp:A->A->ordering) k k'` ordering_nchotomy) THEN
-  REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* The datatype and the operations.                                          *)
@@ -355,7 +355,7 @@ let LBMAPAUX_good_cmp = prove
          (!x y z. cmp x y = GREATER /\ cmp y z = GREATER ==> cmp x z = GREATER)`,
   GEN_TAC THEN REWRITE_TAC[good_cmp_def] THEN STRIP_TAC THEN
   MATCH_MP_TAC(TAUT `(a /\ b /\ c) /\ (a /\ b /\ c ==> d) ==> a /\ b /\ c /\ d`) THEN
-  CONJ_TAC THENL [ASM_MESON_TAC[]; STRIP_TAC] THEN
+  CONJ_TAC THENL [ASM_SMT_TAC[]; STRIP_TAC] THEN
   ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
 
 let to_fmap_key_set = prove
@@ -364,7 +364,7 @@ let to_fmap_key_set = prove
   GEN_TAC THEN GEN_TAC THEN MATCH_MP_TAC balanced_map_INDUCT THEN
   REWRITE_TAC[to_fmap_def; FDOM_FEMPTY; NOT_IN_EMPTY; FDOM_FUPDATE;
               FDOM_FUNION; IN_INSERT; IN_UNION] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let key_ordered_to_fmap = prove
  (`!(cmp:K->K->ordering) k (t:(K,V)balanced_map) res.
@@ -381,7 +381,7 @@ let LBMAPAUX_key_ordered_FDOM = prove
      good_cmp cmp /\ key_ordered cmp k t res /\
      key_set cmp k' IN FDOM (to_fmap cmp t)
      ==> cmp k k' = res`,
-  MESON_TAC[key_ordered_to_fmap; key_set_cmp_thm]);;
+  SMT_TAC[key_ordered_to_fmap; key_set_cmp_thm]);;
 
 let invariant_eq = prove
  (`(!cmp:K->K->ordering.
@@ -428,7 +428,7 @@ let inv_props = prove
      ==> DISJOINT (FDOM (to_fmap cmp l)) (FDOM (to_fmap cmp r)) /\
          (!x. key_set cmp x IN FDOM (to_fmap cmp l) ==> cmp k x = GREATER) /\
          (!x. key_set cmp x IN FDOM (to_fmap cmp r) ==> cmp k x = LESS)`,
-  REWRITE_TAC[invariant_eq] THEN MESON_TAC[LBMAPAUX_key_ordered_FDOM]);;
+  REWRITE_TAC[invariant_eq] THEN SMT_TAC[LBMAPAUX_key_ordered_FDOM]);;
 
 let structure_size_thm = prove
  (`!(cmp:K->K->ordering) (t:(K,V)balanced_map).
@@ -463,7 +463,7 @@ let size_thm = prove
  (`!(cmp:K->K->ordering) (t:(K,V)balanced_map).
      good_cmp cmp /\ balanced_map_invariant cmp t
      ==> balanced_map_size' t = FCARD (to_fmap cmp t)`,
-  MESON_TAC[structure_size_thm; structure_size_to_fmap]);;
+  SMT_TAC[structure_size_thm; structure_size_to_fmap]);;
 
 let null_thm = prove
  (`!(cmp:K->K->ordering) (t:(K,V)balanced_map).
@@ -480,7 +480,7 @@ let LBMAPAUX_cmp_cases = prove
   REPEAT GEN_TAC THEN DISCH_TAC THEN
   MP_TAC(ISPEC `(cmp:A->A->ordering) x y` ordering_nchotomy) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[ordering_eq_dec] THEN
-  ASM_MESON_TAC[LBMAPAUX_good_cmp]);;
+  ASM_SMT_TAC[LBMAPAUX_good_cmp]);;
 
 let lookup_thm = prove
  (`!(cmp:K->K->ordering) k (t:(K,V)balanced_map).
@@ -685,20 +685,20 @@ let LBMAPAUX_cmp_trans = prove
   REPEAT GEN_TAC THEN
   MP_TAC(ISPEC `res:ordering` ordering_nchotomy) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[LBMAPAUX_good_cmp]);;
+  ASM_SMT_TAC[LBMAPAUX_good_cmp]);;
 
 let LBMAPAUX_key_ordered_trans = prove
  (`!(cmp:K->K->ordering) k1 k2 (t:(K,V)balanced_map) res.
      good_cmp cmp /\ cmp k1 k2 = res /\ key_ordered cmp k2 t res
      ==> key_ordered cmp k1 t res`,
   GEN_TAC THEN GEN_TAC THEN GEN_TAC THEN MATCH_MP_TAC balanced_map_INDUCT THEN
-  REWRITE_TAC[key_ordered_def] THEN MESON_TAC[LBMAPAUX_cmp_trans]);;
+  REWRITE_TAC[key_ordered_def] THEN SMT_TAC[LBMAPAUX_cmp_trans]);;
 
 let LBMAPAUX_ko_NONE = prove
  (`!(cmp:K->K->ordering) a (t:(K,V)balanced_map) res c.
      good_cmp cmp /\ key_ordered cmp a t res /\ ~(cmp a c = res)
      ==> FLOOKUP (to_fmap cmp t) (key_set cmp c) = NONE`,
-  REWRITE_TAC[flookup_thm] THEN MESON_TAC[LBMAPAUX_key_ordered_FDOM]);;
+  REWRITE_TAC[flookup_thm] THEN SMT_TAC[LBMAPAUX_key_ordered_FDOM]);;
 
 let LBMAPAUX_FMAP_TAC (keys:term list) (neqs:thm list) (ths:thm list) : tactic =
   let rws = option_CASE :: neqs @ map GSYM neqs @ ths in
@@ -756,14 +756,14 @@ let singleR_thm = prove
                     balanced_map_size' (b0:(K,V)balanced_map) + 1`
     SUBST_ALL_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
   SUBGOAL_THEN `(cmp:K->K->ordering) k' k = LESS` ASSUME_TAC THENL
-   [ASM_MESON_TAC[LBMAPAUX_good_cmp]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LBMAPAUX_good_cmp]; ALL_TAC] THEN
   MP_TAC(ISPECL [`balanced_map_size' (b:(K,V)balanced_map)`;
                  `balanced_map_size' (b0:(K,V)balanced_map)`;
                  `balanced_map_size' (r:(K,V)balanced_map)`] balanced_lem3) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   REPEAT CONJ_TAC THENL
    [ARITH_TAC;
-    ASM_MESON_TAC[LBMAPAUX_key_ordered_trans];
+    ASM_SMT_TAC[LBMAPAUX_key_ordered_trans];
     ARITH_TAC;
     ALL_TAC] THEN
   SUBGOAL_THEN `~(key_set (cmp:K->K->ordering) k = key_set cmp k')` ASSUME_TAC THENL
@@ -772,7 +772,7 @@ let singleR_thm = prove
                   (key_set cmp k) = NONE` ASSUME_TAC THENL
    [MATCH_MP_TAC LBMAPAUX_ko_NONE THEN
     MAP_EVERY EXISTS_TAC [`k:K`; `GREATER`] THEN
-    ASM_MESON_TAC[LBMAPAUX_good_cmp; ordering_eq_dec]; ALL_TAC] THEN
+    ASM_SMT_TAC[LBMAPAUX_good_cmp; ordering_eq_dec]; ALL_TAC] THEN
   LBMAPAUX_FMAP_TAC [`key_set (cmp:K->K->ordering) k'`;
                      `key_set (cmp:K->K->ordering) k`]
     [ASSUME `~(key_set (cmp:K->K->ordering) k = key_set cmp k')`] []);;
@@ -819,7 +819,7 @@ let doubleR_thm = prove
     SUBST_ALL_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
   SUBGOAL_THEN `(cmp:K->K->ordering) k3 k' = GREATER /\ cmp k3 k = LESS /\
                 cmp k' k = LESS` STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[LBMAPAUX_good_cmp]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LBMAPAUX_good_cmp]; ALL_TAC] THEN
   MP_TAC(ISPECL [`balanced_map_size' (b:(K,V)balanced_map)`;
                  `balanced_map_size' (b1:(K,V)balanced_map)`;
                  `balanced_map_size' (b2:(K,V)balanced_map)`;
@@ -827,15 +827,15 @@ let doubleR_thm = prove
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   REPEAT CONJ_TAC THENL
    [ARITH_TAC;
-    ASM_MESON_TAC[LBMAPAUX_key_ordered_trans];
-    ASM_MESON_TAC[LBMAPAUX_key_ordered_trans];
+    ASM_SMT_TAC[LBMAPAUX_key_ordered_trans];
+    ASM_SMT_TAC[LBMAPAUX_key_ordered_trans];
     ARITH_TAC;
     ARITH_TAC;
     ALL_TAC] THEN
   SUBGOAL_THEN `~(key_set (cmp:K->K->ordering) k = key_set cmp k') /\
                 ~(key_set cmp k = key_set cmp k3) /\
                 ~(key_set cmp k' = key_set cmp k3)` STRIP_ASSUME_TAC THENL
-   [ASM_SIMP_TAC[key_set_eq] THEN ASM_MESON_TAC[LBMAPAUX_good_cmp; ordering_eq_dec];
+   [ASM_SIMP_TAC[key_set_eq] THEN ASM_SMT_TAC[LBMAPAUX_good_cmp; ordering_eq_dec];
     ALL_TAC] THEN
   SUBGOAL_THEN
    `FLOOKUP (to_fmap (cmp:K->K->ordering) (b:(K,V)balanced_map)) (key_set cmp k3) = NONE /\
@@ -846,7 +846,7 @@ let doubleR_thm = prove
      [MAP_EVERY EXISTS_TAC [`k':K`; `GREATER`];
       MAP_EVERY EXISTS_TAC [`k:K`; `GREATER`];
       MAP_EVERY EXISTS_TAC [`k:K`; `GREATER`]] THEN
-    ASM_MESON_TAC[LBMAPAUX_good_cmp; ordering_eq_dec]; ALL_TAC] THEN
+    ASM_SMT_TAC[LBMAPAUX_good_cmp; ordering_eq_dec]; ALL_TAC] THEN
   LBMAPAUX_FMAP_TAC [`key_set (cmp:K->K->ordering) k3`;
                      `key_set (cmp:K->K->ordering) k'`;
                      `key_set (cmp:K->K->ordering) k`]
@@ -953,7 +953,7 @@ let balanceL_thm = prove
   ASM_SIMP_TAC[rotateR_thm; balanced_map_invariant_def; to_fmap_def] THEN
   LBMAPAUX_ALL_SS_TAC THEN
   REWRITE_TAC[CONJ_ASSOC] THEN (CONJ_TAC THENL [ARITH_TAC; ALL_TAC]) THEN
-  ASM_MESON_TAC[balanced_lem1; balanced_lem2]);;
+  ASM_SMT_TAC[balanced_lem1; balanced_lem2]);;
 
 let singleL_thm = prove
  (`!k (v:V) l (cmp:K->K->ordering) n k' v' b b0.
@@ -980,7 +980,7 @@ let singleL_thm = prove
                     balanced_map_size' (b0:(K,V)balanced_map) + 1`
     SUBST_ALL_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
   SUBGOAL_THEN `(cmp:K->K->ordering) k' k = GREATER` ASSUME_TAC THENL
-   [ASM_MESON_TAC[LBMAPAUX_good_cmp]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LBMAPAUX_good_cmp]; ALL_TAC] THEN
   MP_TAC(ISPECL [`balanced_map_size' (b:(K,V)balanced_map)`;
                  `balanced_map_size' (b0:(K,V)balanced_map)`;
                  `balanced_map_size' (l:(K,V)balanced_map)`] balanced_lem6) THEN
@@ -992,7 +992,7 @@ let singleL_thm = prove
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   REPEAT CONJ_TAC THENL
    [ARITH_TAC;
-    ASM_MESON_TAC[LBMAPAUX_key_ordered_trans];
+    ASM_SMT_TAC[LBMAPAUX_key_ordered_trans];
     ARITH_TAC;
     ALL_TAC] THEN
   SUBGOAL_THEN `~(key_set (cmp:K->K->ordering) k = key_set cmp k')` ASSUME_TAC THENL
@@ -1048,7 +1048,7 @@ let doubleL_thm = prove
     SUBST_ALL_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
   SUBGOAL_THEN `(cmp:K->K->ordering) k3 k = GREATER /\ cmp k3 k' = LESS /\
                 cmp k' k = GREATER` STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[LBMAPAUX_good_cmp]; ALL_TAC] THEN
+   [ASM_SMT_TAC[LBMAPAUX_good_cmp]; ALL_TAC] THEN
   MP_TAC(ISPECL [`balanced_map_size' (b:(K,V)balanced_map)`;
                  `balanced_map_size' (b0:(K,V)balanced_map)`;
                  `balanced_map_size' (b2:(K,V)balanced_map)`;
@@ -1065,15 +1065,15 @@ let doubleL_thm = prove
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   REPEAT CONJ_TAC THENL
    [ARITH_TAC;
-    ASM_MESON_TAC[LBMAPAUX_key_ordered_trans];
-    ASM_MESON_TAC[LBMAPAUX_key_ordered_trans];
+    ASM_SMT_TAC[LBMAPAUX_key_ordered_trans];
+    ASM_SMT_TAC[LBMAPAUX_key_ordered_trans];
     ARITH_TAC;
     ARITH_TAC;
     ALL_TAC] THEN
   SUBGOAL_THEN `~(key_set (cmp:K->K->ordering) k = key_set cmp k') /\
                 ~(key_set cmp k = key_set cmp k3) /\
                 ~(key_set cmp k' = key_set cmp k3)` STRIP_ASSUME_TAC THENL
-   [ASM_SIMP_TAC[key_set_eq] THEN ASM_MESON_TAC[LBMAPAUX_good_cmp; ordering_eq_dec];
+   [ASM_SIMP_TAC[key_set_eq] THEN ASM_SMT_TAC[LBMAPAUX_good_cmp; ordering_eq_dec];
     ALL_TAC] THEN
   SUBGOAL_THEN
    `FLOOKUP (to_fmap (cmp:K->K->ordering) (l:(K,V)balanced_map)) (key_set cmp k3) = NONE /\
@@ -1084,7 +1084,7 @@ let doubleL_thm = prove
      [MAP_EVERY EXISTS_TAC [`k:K`; `GREATER`];
       MAP_EVERY EXISTS_TAC [`k:K`; `GREATER`];
       MAP_EVERY EXISTS_TAC [`k':K`; `GREATER`]] THEN
-    ASM_MESON_TAC[LBMAPAUX_good_cmp; ordering_eq_dec]; ALL_TAC] THEN
+    ASM_SMT_TAC[LBMAPAUX_good_cmp; ordering_eq_dec]; ALL_TAC] THEN
   LBMAPAUX_FMAP_TAC [`key_set (cmp:K->K->ordering) k3`;
                      `key_set (cmp:K->K->ordering) k'`;
                      `key_set (cmp:K->K->ordering) k`]
@@ -1168,7 +1168,7 @@ let balanceR_thm = prove
   ASM_SIMP_TAC[rotateL_thm; balanced_map_invariant_def; to_fmap_def] THEN
   LBMAPAUX_ALL_SS_TAC THEN
   REWRITE_TAC[CONJ_ASSOC] THEN (CONJ_TAC THENL [ARITH_TAC; ALL_TAC]) THEN
-  ASM_MESON_TAC[balanced_lem1; balanced_lem5]);;
+  ASM_SMT_TAC[balanced_lem1; balanced_lem5]);;
 
 let LBMAPAUX_key_ordered_eq = prove
  (`!(cmp:K->K->ordering) k1 k2 (t:(K,V)balanced_map) res.
@@ -1178,7 +1178,7 @@ let LBMAPAUX_key_ordered_eq = prove
   REWRITE_TAC[key_ordered_def] THEN REPEAT STRIP_TAC THEN
   ASM_SIMP_TAC[] THEN
   MP_TAC(ISPEC `res:ordering` ordering_nchotomy) THEN STRIP_TAC THEN
-  FIRST_X_ASSUM SUBST_ALL_TAC THEN ASM_MESON_TAC[LBMAPAUX_good_cmp]);;
+  FIRST_X_ASSUM SUBST_ALL_TAC THEN ASM_SMT_TAC[LBMAPAUX_good_cmp]);;
 
 let LBMAPAUX_ko_update = prove
  (`!(cmp:K->K->ordering) a k (t:(K,V)balanced_map) (t':(K,V)balanced_map) res.
@@ -1224,7 +1224,7 @@ let insert_thm = prove
        [MATCH_MP_TAC LBMAPAUX_ko_update THEN
         MAP_EVERY EXISTS_TAC [`k:K`; `l:(K,V)balanced_map`] THEN
         ASM_REWRITE_TAC[FDOM_FUPDATE];
-        COND_CASES_TAC THEN ASM_MESON_TAC[almost_balancedL_thm; ADD_SYM]];
+        COND_CASES_TAC THEN ASM_SMT_TAC[almost_balancedL_thm; ADD_SYM]];
       ALL_TAC] THEN
     DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN
     ASM_REWRITE_TAC[to_fmap_def; FUNION_FUPDATE_1] THEN
@@ -1234,7 +1234,7 @@ let insert_thm = prove
     SUBGOAL_THEN `key_set (cmp:K->K->ordering) k' = key_set cmp k` SUBST1_TAC THENL
      [ASM_SIMP_TAC[key_set_eq]; ALL_TAC] THEN
     ASM_REWRITE_TAC[FUPDATE_EQ] THEN
-    ASM_MESON_TAC[LBMAPAUX_key_ordered_eq];
+    ASM_SMT_TAC[LBMAPAUX_key_ordered_eq];
     (* GREATER *)
     MP_TAC(ISPECL [`k':K`; `v':V`; `l:(K,V)balanced_map`;
                    `balanced_map_insert (cmp:K->K->ordering) k (v:V) r`;
@@ -1244,7 +1244,7 @@ let insert_thm = prove
        [MATCH_MP_TAC LBMAPAUX_ko_update THEN
         MAP_EVERY EXISTS_TAC [`k:K`; `r:(K,V)balanced_map`] THEN
         ASM_REWRITE_TAC[FDOM_FUPDATE];
-        COND_CASES_TAC THEN ASM_MESON_TAC[almost_balancedR_thm; ADD_SYM]];
+        COND_CASES_TAC THEN ASM_SMT_TAC[almost_balancedR_thm; ADD_SYM]];
       ALL_TAC] THEN
     DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN
     SUBGOAL_THEN `~(key_set (cmp:K->K->ordering) k IN FDOM (to_fmap cmp (l:(K,V)balanced_map)))`
@@ -1267,4 +1267,4 @@ let balanced_map_lookup_insert = prove
                 insert_thm) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
   ASM_SIMP_TAC[lookup_thm; FLOOKUP_UPDATE; key_set_eq] THEN
-  ASM_MESON_TAC[LBMAPAUX_good_cmp]);;
+  ASM_SMT_TAC[LBMAPAUX_good_cmp]);;

@@ -146,7 +146,7 @@ let compile_inc_ALL_DISTINCT = prove
  (`!(cs:(num#bvi_exp)spt) prog cs1 prog1.
      bvi_inline_compile_inc cs prog = (cs1,prog1) /\ ALL_DISTINCT (MAP FST prog) ==>
      ALL_DISTINCT (MAP FST prog1)`,
-  MESON_TAC[compile_inc_MAP_FST]);;
+  SMT_TAC[compile_inc_MAP_FST]);;
 
 let BVLPROPSAUX_BI_LABELS_RWS =
   [bvi_get_code_labels_def; MAP; set_of_list; UNIONS_INSERT; UNIONS_0; UNION_EMPTY];;
@@ -201,7 +201,7 @@ let lookup_cache_code_labels = prove
   REWRITE_TAC[cache_code_labels_def; SUBSET; IN_UNIONS; IN_SET_OF_LIST; MEM_MAP; o_THM] THEN
   REPEAT STRIP_TAC THEN EXISTS_TAC `bvi_get_code_labels body` THEN ASM_REWRITE_TAC[] THEN
   EXISTS_TAC `(arity:num,body:bvi_exp)` THEN REWRITE_TAC[SND; MEM_toList] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let cache_code_labels_insert = prove
  (`!name arity body (cs:(num#bvi_exp)spt).
@@ -216,9 +216,9 @@ let cache_code_labels_insert = prove
    [DISJ1_TAC THEN UNDISCH_TAC `(x:num) IN t` THEN
     UNDISCH_TAC `t = bvi_get_code_labels (SND (y:num#bvi_exp))` THEN
     FIRST_X_ASSUM(SUBST1_TAC o SYM o check (fun th -> concl th = `(arity:num,body:bvi_exp) = y`)) THEN
-    REWRITE_TAC[SND] THEN MESON_TAC[];
+    REWRITE_TAC[SND] THEN SMT_TAC[];
     DISJ2_TAC THEN EXISTS_TAC `t:num->bool` THEN ASM_REWRITE_TAC[] THEN
-    EXISTS_TAC `y:num#bvi_exp` THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]]);;
+    EXISTS_TAC `y:num#bvi_exp` THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]]);;
 
 (* HOL4 [simp] *)
 let bvi_mk_tick_get_code_labels = prove
@@ -242,7 +242,7 @@ let inline_exp_code_labels = prove
       (!opt h. opt = SOME h ==>
                bvi_get_code_labels (inline_exp cs h) SUBSET
                bvi_get_code_labels h UNION cache_code_labels cs)`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   GEN_TAC THEN MATCH_MP_TAC bvi_exp_INDUCT THEN
   REWRITE_TAC[option_DISTINCT; option_INJ] THEN REPEAT CONJ_TAC THEN REPEAT STRIP_TAC THEN
   ONCE_REWRITE_TAC[inline_exp_def] THEN REWRITE_TAC[LET_DEF; LET_END_DEF] THEN
@@ -446,10 +446,10 @@ let exp_rel_mono = prove
   TRY (FIRST_ASSUM ACCEPT_TAC) THEN
   TRY (FIRST_X_ASSUM MATCH_MP_TAC THEN FIRST_ASSUM ACCEPT_TAC) THEN
   TRY (FIRST_X_ASSUM(MP_TAC o check (fun th -> BVLPROPSAUX_has_const "ALL2" (concl th))) THEN
-       MATCH_MP_TAC MONO_ALL2 THEN ASM_MESON_TAC[] THEN NO_TAC) THEN
+       MATCH_MP_TAC MONO_ALL2 THEN ASM_SMT_TAC[] THEN NO_TAC) THEN
   TRY (FIRST_X_ASSUM(MP_TAC o check (fun th -> BVLPROPSAUX_has_const "OPTREL" (concl th))) THEN
-       MATCH_MP_TAC OPTREL_MONO THEN ASM_MESON_TAC[] THEN NO_TAC) THEN
-  ASM_MESON_TAC[subspt_lookup]);;
+       MATCH_MP_TAC OPTREL_MONO THEN ASM_SMT_TAC[] THEN NO_TAC) THEN
+  ASM_SMT_TAC[subspt_lookup]);;
 
 let exp_rel_mono_list = prove
  (`!(c:(num#bvi_exp)spt) c1 xs ys.
@@ -457,7 +457,7 @@ let exp_rel_mono_list = prove
      ALL2 (bvi_inlineProof_exp_rel c1) xs ys`,
   REPEAT STRIP_TAC THEN
   UNDISCH_TAC `ALL2 (bvi_inlineProof_exp_rel (c:(num#bvi_exp)spt)) xs ys` THEN
-  MATCH_MP_TAC MONO_ALL2 THEN ASM_MESON_TAC[exp_rel_mono]);;
+  MATCH_MP_TAC MONO_ALL2 THEN ASM_SMT_TAC[exp_rel_mono]);;
 
 (* HOL4 [local] *)
 let exp_rel_evaluate_mono = prove
@@ -471,7 +471,7 @@ let exp_rel_evaluate_mono = prove
       ALL2 (bvi_inlineProof_exp_rel (bvi_state_code t1)) xs ys)`,
   CONJ_TAC THEN REPEAT STRIP_TAC THEN
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP evaluate_code_mono) THEN
-  ASM_MESON_TAC[exp_rel_mono; exp_rel_mono_list]);;
+  ASM_SMT_TAC[exp_rel_mono; exp_rel_mono_list]);;
 
 (* HOL4 [simp] *)
 let bvi_inlineProof_exp_rel_refl = prove
@@ -500,7 +500,7 @@ let inline_call_none_exp_rel = prove
   DISCH_THEN(X_CHOOSE_THEN `arity:num` (X_CHOOSE_THEN `body:bvi_exp` SUBST_ALL_TAC)) THEN
   CAKE_REWRITE_TAC[] THEN COND_CASES_TAC THENL
    [MATCH_MP_TAC bvi_inlineProof_exp_rel_inline THEN EXISTS_TAC `arity:num` THEN
-    ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[subspt_lookup];
+    ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[subspt_lookup];
     MATCH_MP_TAC bvi_inlineProof_exp_rel_Call THEN ASM_REWRITE_TAC[OPTREL_THM]]);;
 
 let inline_exp_rel = prove
@@ -663,7 +663,7 @@ let in_state_rel_find_code = prove
   FIRST_X_ASSUM(MP_TAC o C MATCH_MP (ASSUME
     `lookup a (bvi_state_code (s:((num#bvi_exp)spt#C,FFI)bvi_state)) = SOME (arity,e)`)) THEN
   STRIP_TAC THEN EXISTS_TAC `e2:bvi_exp` THEN ASM_REWRITE_TAC[] THEN
-  CAKE_REWRITE_TAC[] THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
+  CAKE_REWRITE_TAC[] THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]);;
 
 let inline_all_ALOOKUP = prove
  (`!prog (cs:(num#bvi_exp)spt) old_target final_cache out k wanted_arity wanted_body.
@@ -917,7 +917,7 @@ let BVLPROPSAUX_bi_in_cc_SOME = prove
   DISCH_THEN(X_CHOOSE_THEN `d1:((64)word)list` (X_CHOOSE_THEN
     `c1:C` SUBST1_TAC)) THEN
   CAKE_REWRITE_TAC[] THEN REWRITE_TAC[injectivity "option"; PAIR_EQ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* local helper: the inlining relation after an Install *)
 let BVLPROPSAUX_bi_in_state_rel_install = prove
@@ -1012,7 +1012,7 @@ let BVLPROPSAUX_bi_in_do_install = prove
     DISCH_THEN(X_CHOOSE_THEN `c1p:(num#bvi_exp)spt#C` (X_CHOOSE_THEN
       `pr1:(num#num#bvi_exp)list` ASSUME_TAC)) THEN
     SUBGOAL_THEN `c1p = (cs1:(num#bvi_exp)spt,cfg1:C)` SUBST_ALL_TAC THENL
-     [ASM_MESON_TAC[FST]; ALL_TAC] THEN
+     [ASM_SMT_TAC[FST]; ALL_TAC] THEN
     ASM_REWRITE_TAC[bvi_inlineProof_in_co_def] THEN BETA_TAC THEN ASM_REWRITE_TAC[] THEN
     CAKE_REWRITE_TAC[] THEN
     MP_TAC(ISPEC `inline_all (cs1:(num#bvi_exp)spt) pr1` PAIR_SURJECTIVE) THEN
@@ -1442,7 +1442,7 @@ let BVLPROPSAUX_BI_IH1_TAC : tactic = fun (asl,w as g) ->
         else ACCEPT_TAC (MATCH_MP exp_rel_mono_list (CONJ er sth))) THEN
       MAP_EVERY MP_TAC tmonos THEN
       REWRITE_TAC[bvi_dec_clock_code; bvi_state_INFO.ri_accfupds; K_THM] THEN
-      MESON_TAC[GEN_ALL subspt_trans; subspt_refl] in
+      SMT_TAC[GEN_ALL subspt_trans; subspt_refl] in
     MP_TAC inst THEN ANTS_TAC THENL
      [REPEAT CONJ_TAC THENL
        [ACCEPT_TAC rel;
@@ -1761,7 +1761,7 @@ let BVLPROPSAUX_bi_clock_size_ind = prove
     ALL_TAC] THEN
   REWRITE_TAC[WF_IND] THEN
   DISCH_THEN(MP_TAC o SPEC `\p:bvi_exp list # (C,FFI)bvi_state. P (FST p) (SND p):bool`) THEN
-  REWRITE_TAC[FORALL_PAIR_THM] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[FORALL_PAIR_THM] THEN ASM_SMT_TAC[]);;
 
 let BVLPROPSAUX_rt_exps_SING = prove
  (`!x. [remove_ticks_exp x] = remove_ticks_exps [x]`,
@@ -1812,7 +1812,7 @@ let BVLPROPSAUX_bi_find_code_rel = prove
                          (cases "option")) THEN
   REWRITE_TAC[OPTION_MAP_DEF; option_DISTINCT; option_INJ] THEN
   STRUCT_CASES_TAC(ISPEC `a:bvl_v list # bvi_exp` PAIR_SURJECTIVE) THEN
-  REWRITE_TAC[PAIR_MAP_THM; I_THM; PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[PAIR_MAP_THM; I_THM; PAIR_EQ] THEN SMT_TAC[]);;
 
 (* local tactics for evaluate_remove_ticks_mutual (as for                  *)
 (* bvl_inlineProof's evaluate_remove_ticks): split the target evaluation,  *)
@@ -1993,7 +1993,7 @@ let BVLPROPSAUX_rsr_do_app_Rval = prove
     DISCH_THEN(X_CHOOSE_THEN `v1:bvl_v` (X_CHOOSE_THEN `s2:(C,FFI)bvi_state`
       SUBST_ALL_TAC)) THEN
     ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
-    ASM_REWRITE_TAC[injectivity "result"; PAIR_EQ] THEN MESON_TAC[];
+    ASM_REWRITE_TAC[injectivity "result"; PAIR_EQ] THEN SMT_TAC[];
     ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
     ASM_REWRITE_TAC BVLPROPSAUX_bvi_eval_simps]);;
 
@@ -2013,7 +2013,7 @@ let BVLPROPSAUX_rsr_do_app_Rerr = prove
     ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
     ASM_REWRITE_TAC BVLPROPSAUX_bvi_eval_simps;
     ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
-    ASM_REWRITE_TAC BVLPROPSAUX_bvi_eval_simps THEN MESON_TAC[]]);;
+    ASM_REWRITE_TAC BVLPROPSAUX_bvi_eval_simps THEN SMT_TAC[]]);;
 
 let BVLPROPSAUX_BRT_st_of th = BVLPROPSAUX_bi_ev_state (lhs (concl th));;
 
@@ -2211,7 +2211,7 @@ let evaluate_remove_ticks_mutual = prove
             bvi_evaluate (es,env,bvi_state_clock_fupd (combin_K (bvi_state_clock s + extra)) s) =
               (res,s1) /\ remove_state_rel s1 t1)`,
   REWRITE_TAC[GSYM bvi_inc_clock_def; BVLPROPSAUX_rt_exps_SING] THEN
-  MESON_TAC[BVLPROPSAUX_bi_rt_sim]);;
+  SMT_TAC[BVLPROPSAUX_bi_rt_sim]);;
 
 let bvi_inlineProof_evaluate_remove_ticks = prove
  (`!k es env (t:(C,FFI)bvi_state) s res t1.
@@ -2220,7 +2220,7 @@ let bvi_inlineProof_evaluate_remove_ticks = prove
      ?extra s1.
        bvi_evaluate (es,env,bvi_state_clock_fupd (combin_K (bvi_state_clock s + extra)) s) =
          (res,s1) /\ remove_state_rel s1 t1`,
-  REWRITE_TAC[GSYM bvi_inc_clock_def] THEN MESON_TAC[BVLPROPSAUX_bi_rt_sim]);;
+  REWRITE_TAC[GSYM bvi_inc_clock_def] THEN SMT_TAC[BVLPROPSAUX_bi_rt_sim]);;
 
 (* the oracle combinators of compile_inc *)
 let BVLPROPSAUX_bi_PAIR_INLINE_TAC : tactic = fun (asl,w as g) ->
@@ -2418,7 +2418,7 @@ let semantics_error_cases = prove
   REPEAT GEN_TAC THEN DISCH_THEN(MP_TAC o MATCH_MP semantics_not_Fail_cond) THEN
   REWRITE_TAC[NOT_EXISTS_THM] THEN REPEAT STRIP_TAC THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`j:num`; `e:(exn_or_ret)error_result`]) THEN
-  ASM_REWRITE_TAC[FST] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[FST] THEN SMT_TAC[]);;
 
 (* HOL4 [local] *)
 let semantics_terminate_unique = prove
@@ -2445,7 +2445,7 @@ let semantics_terminate_unique = prove
   DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[PAIR_EQ] THEN
   DISCH_THEN(CONJUNCTS_THEN2 (SUBST1_TAC o SYM)
     (MP_TAC o AP_TERM `bvi_state_ffi:(C,FFI)bvi_state->(FFI)ffi_state`)) THEN
-  REWRITE_TAC[bvi_inc_clock_ffi] THEN MESON_TAC[]);;
+  REWRITE_TAC[bvi_inc_clock_ffi] THEN SMT_TAC[]);;
 
 (* HOL4 [local] *)
 let semantics_no_type_error = prove
@@ -2484,7 +2484,7 @@ let BVLPROPSAUX_bi_init_io_chain = prove
   REWRITE_TAC[SET_RULE `IMAGE (\k. (g:B->C) ((f:A->B) k)) s = IMAGE g (IMAGE f s)`] THEN
   MATCH_MP_TAC prefix_chain_lprefix_chain THEN
   REWRITE_TAC[prefix_chain_def; IMP_CONJ; RIGHT_FORALL_IMP_THM; FORALL_IN_IMAGE; IN_UNIV] THEN
-  MESON_TAC[BVLPROPSAUX_bi_init_io_mono; LE_CASES]);;
+  SMT_TAC[BVLPROPSAUX_bi_init_io_mono; LE_CASES]);;
 
 (* the run of the start call; the configuration type is taken from the oracle *)
 let BVLPROPSAUX_bi_ev (p:term) (oo:term) (c:term) (k:term) =
@@ -2558,7 +2558,7 @@ let BVLPROPSAUX_bi_semantics_back = prove
       ASM_REWRITE_TAC[];
       SUBGOAL_THEN (mk_neg(mk_eq(rv, tmo))) ASSUME_TAC THENL
        [DISCH_THEN SUBST_ALL_TAC THEN
-        RULE_ASSUM_TAC(CAKE_REWRITE_RULE[]) THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+        RULE_ASSUM_TAC(CAKE_REWRITE_RULE[]) THEN ASM_SMT_TAC[]; ALL_TAC] THEN
       BVLPROPSAUX_bi_RUN_TAC pp2 oo2 cc2 `k:num` r0 t1 THEN
       BVLPROPSAUX_bi_LAB_MP_TAC "sim" [`k:num`; r0; t1] THEN
       DISCH_THEN(X_CHOOSE_THEN `ck:num` (X_CHOOSE_THEN `s2:(D,FFI)bvi_state`

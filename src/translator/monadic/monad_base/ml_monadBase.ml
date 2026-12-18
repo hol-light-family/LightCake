@@ -92,7 +92,7 @@ let MONADAUX_ADMISSIBLE_st_ex_bind = prove
         admissible (<<) (\f (y,x). p f x) (\(y,x). s x) (\f (y,x). h f x y)
         ==> admissible (<<) p s (\f x. st_ex_bind (o1 f x) (h f x))`,
   REWRITE_TAC[admissible; FORALL_PAIR_THM] THEN REPEAT STRIP_TAC THEN
-  BINOP_TAC THENL [ASM_MESON_TAC[]; REWRITE_TAC[FUN_EQ_THM] THEN ASM_MESON_TAC[]]);;
+  BINOP_TAC THENL [ASM_SMT_TAC[]; REWRITE_TAC[FUN_EQ_THM] THEN ASM_SMT_TAC[]]);;
 
 let () = cake_register_admissible "st_ex_bind" MONADAUX_ADMISSIBLE_st_ex_bind;;
 
@@ -336,7 +336,7 @@ let ml_monadBase_Mset_ref_def = cake_def
 let ml_monadBase_st_ex_return_success = prove
  (`!(v:B) (st:A) (r:(B,C)exc) st'.
      st_ex_return v st = (r,st') <=> r = M_success v /\ st' = st`,
-  RW[st_ex_return_def] THEN METIS_TAC[]);;
+  RW[st_ex_return_def] THEN SMT_TAC[]);;
 
 let ml_monadBase_st_ex_bind_success = prove
  (`!(f:A->(B,C)exc#A) (g:B->A->(D,C)exc#A) st st' v.
@@ -368,7 +368,7 @@ let otherwise_eq = prove
                  y s'' = (M_failure e,s') /\
                  r = M_failure e)`,
   REPEAT GEN_TAC THEN CASES_ON `r:(B,C)exc` THEN
-  RW[otherwise_success; otherwise_failure] THEN METIS_TAC[]);;
+  RW[otherwise_success; otherwise_failure] THEN SMT_TAC[]);;
 
 let can_success = prove
  (`!(f:X->A->(B,C)exc#A) x s e s'. ml_monadBase_can f x s = (M_failure e,s') <=> F`,
@@ -379,7 +379,7 @@ let ml_monadBase_Marray_length_success = prove
  (`!(get_arr:S->A list) s (r:(num,E)exc) s'.
      Marray_length get_arr s = (r,s') <=>
      r = M_success (LENGTH (get_arr s)) /\ s' = s`,
-  RW[ml_monadBase_Marray_length_def] THEN METIS_TAC[]);;
+  RW[ml_monadBase_Marray_length_def] THEN SMT_TAC[]);;
 
 let ml_monadBase_Marray_sub_success = prove
  (`!(get_arr:S->A list) (e:E) n s v s'.
@@ -388,7 +388,7 @@ let ml_monadBase_Marray_sub_success = prove
   RW[ml_monadBase_Marray_sub_def] THEN
   CASES_ON `n < LENGTH ((get_arr:S->A list) s)` THEN
   FS[ml_monadBase_Msub_eq; ml_monadBase_Msub_exn_eq; GE; GSYM NOT_LT] THEN
-  METIS_TAC[]);;
+  SMT_TAC[]);;
 
 let ml_monadBase_Marray_sub_failure = prove
  (`!(get_arr:S->A list) (e:E) n s e' s'.
@@ -397,7 +397,7 @@ let ml_monadBase_Marray_sub_failure = prove
   RW[ml_monadBase_Marray_sub_def] THEN
   CASES_ON `n < LENGTH ((get_arr:S->A list) s)` THEN
   FS[ml_monadBase_Msub_eq; ml_monadBase_Msub_exn_eq; GE; GSYM NOT_LT] THEN
-  METIS_TAC[]);;
+  SMT_TAC[]);;
 
 let ml_monadBase_Marray_sub_eq = prove
  (`!(get_arr:S->A list) (e:E) n s r s'.
@@ -408,7 +408,7 @@ let ml_monadBase_Marray_sub_eq = prove
   CASES_ON `n < LENGTH ((get_arr:S->A list) s)` THEN
   FS[ml_monadBase_Marray_sub_success; ml_monadBase_Marray_sub_failure; GE;
      GSYM NOT_LT] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let ml_monadBase_Marray_update_success = prove
  (`!(get_arr:S->A list) (set_arr:A list->S->S) (e:E) n x s s' v.
@@ -417,7 +417,7 @@ let ml_monadBase_Marray_update_success = prove
   RW[ml_monadBase_Marray_update_def] THEN
   CASES_ON `n < LENGTH ((get_arr:S->A list) s)` THEN
   FS[ml_monadBase_Mupdate_eq; ml_monadBase_Mupdate_exn_eq; GE; GSYM NOT_LT] THEN
-  MESON_TAC[one]);;
+  SMT_TAC[one]);;
 
 let ml_monadBase_Marray_update_failure = prove
  (`!(get_arr:S->A list) (set_arr:A list->S->S) (e:E) e' n x s s'.
@@ -426,7 +426,7 @@ let ml_monadBase_Marray_update_failure = prove
   RW[ml_monadBase_Marray_update_def] THEN
   CASES_ON `n < LENGTH ((get_arr:S->A list) s)` THEN
   FS[ml_monadBase_Mupdate_eq; ml_monadBase_Mupdate_exn_eq; GE; GSYM NOT_LT] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let ml_monadBase_Marray_update_eq = prove
  (`!(get_arr:S->A list) (set_arr:A list->S->S) (e:E) n x s r s'.
@@ -441,13 +441,13 @@ let ml_monadBase_Marray_update_eq = prove
   CASES_ON `n < LENGTH ((get_arr:S->A list) s)` THEN
   FS[ml_monadBase_Marray_update_success; ml_monadBase_Marray_update_failure; GE;
      GSYM NOT_LT] THEN
-  MESON_TAC[one]);;
+  SMT_TAC[one]);;
 
 let ml_monadBase_Marray_alloc_success = prove
  (`!(set_arr:A list->S->S) n x s (r:(1,E)exc) s'.
      Marray_alloc set_arr n x s = (r,s') <=>
      r = M_success one /\ s' = set_arr (REPLICATE n x) s`,
-  RW[ml_monadBase_Marray_alloc_def] THEN MESON_TAC[]);;
+  RW[ml_monadBase_Marray_alloc_def] THEN SMT_TAC[]);;
 
 (* HOL4 LIST_CONJ is end_itlist CONJ *)
 let monad_eqs = end_itlist CONJ

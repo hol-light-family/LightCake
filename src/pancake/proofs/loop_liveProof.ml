@@ -34,7 +34,7 @@ type_invention_error := true;;
 
 let subspt_IMP_domain = prove
  (`subspt (l1:A spt) l2 ==> domain l1 SUBSET domain l2`,
-  REWRITE_TAC[subspt_def; SUBSET] THEN MESON_TAC[]);;
+  REWRITE_TAC[subspt_def; SUBSET] THEN SMT_TAC[]);;
 
 let subspt_inter_domain_cut = prove
  (`!(X:B spt) (m1:A spt) m2.
@@ -43,7 +43,7 @@ let subspt_inter_domain_cut = prove
   REWRITE_TAC[SUBSET; subspt_lookup; lookup_inter_alt] THEN
   REPEAT STRIP_TAC THEN
   FIRST_X_ASSUM(MP_TAC o SPEC `x:num`) THEN ASM_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[domain_lookup]);;
+  ASM_SMT_TAC[domain_lookup]);;
 
 (* HOL4 names the variables A B C D; here they are a b c d *)
 
@@ -53,7 +53,7 @@ let subspt_inter_union_R = prove
   REWRITE_TAC[subspt_lookup; lookup_inter_alt; domain_union; IN_UNION] THEN
   REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
   POP_ASSUM MP_TAC THEN REPEAT COND_CASES_TAC THEN ASM_REWRITE_TAC[option_DISTINCT] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let PLOOPAUX_vars_of_exp_list_clauses = prove
  (`(!l. vars_of_exp_list ([]:((A)loop_exp)list) l = l) /\
@@ -82,7 +82,7 @@ let PLOOPAUX_vars_of_exp_acc = prove
 let vars_of_exp_acc = prove
  (`!(exp:(A)loop_exp) l.
      domain (vars_of_exp exp l) = domain (sptree_union (vars_of_exp exp LN) l)`,
-  REWRITE_TAC[domain_union] THEN MESON_TAC[PLOOPAUX_vars_of_exp_acc]);;
+  REWRITE_TAC[domain_union] THEN SMT_TAC[PLOOPAUX_vars_of_exp_acc]);;
 
 let PLOOPAUX_vars_of_exp_mono = prove
  (`(!(exp:(A)loop_exp) (l:num_set). subspt l (vars_of_exp exp l)) /\
@@ -90,7 +90,7 @@ let PLOOPAUX_vars_of_exp_mono = prove
   MATCH_MP_TAC loop_exp_INDUCT THEN
   REWRITE_TAC[PLOOPAUX_vars_of_exp_rws; subspt_insert; subspt_refl] THEN
   REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[subspt_trans]);;
+  ASM_SMT_TAC[subspt_trans]);;
 
 let vars_of_exp_mono = prove
  (`!(exp:(A)loop_exp) (l:num_set). subspt l (vars_of_exp exp l)`,
@@ -106,7 +106,7 @@ let PLOOPAUX_the_words_mono = prove
   RULE_ASSUM_TAC(REWRITE_RULE[option_INJ]) THEN RVEQ_TAC THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`f:(A)loop_exp->((A)word_loc)option`;
                                 `g:(A)loop_exp->((A)word_loc)option`]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let PLOOPAUX_eval_lemma' = prove
  (`!(s:(A,FFI)loop_state) exp w.
@@ -116,8 +116,8 @@ let PLOOPAUX_eval_lemma' = prove
   REWRITE_TAC[loop_eval_def; loop_mem_load_def; loop_state_INFO.ri_accfupds; K_THM] THEN
   REWRITE_TAC[case_eq "option"; case_eq "word_loc"; case_eq "prod"; PAIR_EQ;
               option_DISTINCT] THEN
-  REPEAT STRIP_TAC THEN RVEQ_TAC THEN TRY (ASM_MESON_TAC[subspt_lookup] THEN NO_TAC) THEN
-  ASM_MESON_TAC[PLOOPAUX_the_words_mono]);;
+  REPEAT STRIP_TAC THEN RVEQ_TAC THEN TRY (ASM_SMT_TAC[subspt_lookup] THEN NO_TAC) THEN
+  ASM_SMT_TAC[PLOOPAUX_the_words_mono]);;
 
 let eval_lemma' = prove
  (`!(s:(A,FFI)loop_state) exp w (l:B).
@@ -131,7 +131,7 @@ let PLOOPAUX_subspt_inter_mono = prove
   REWRITE_TAC[SUBSET; subspt_lookup; lookup_inter_alt] THEN
   REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
   POP_ASSUM MP_TAC THEN COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let PLOOPAUX_vars_of_exp_sub = prove
  (`!(e:(A)loop_exp) l.
@@ -148,7 +148,7 @@ let PLOOPAUX_vars_of_exp_list_MEM = prove
   GEN_REWRITE_TAC (RAND_CONV o RAND_CONV) [CONJUNCT1 PLOOPAUX_vars_of_exp_acc] THEN
   STRIP_TAC THENL
    [ASM_REWRITE_TAC[] THEN SET_TAC[];
-    ASM_MESON_TAC[SUBSET_UNION; SUBSET_TRANS]]);;
+    ASM_SMT_TAC[SUBSET_UNION; SUBSET_TRANS]]);;
 
 let PLOOPAUX_eval_lemma = prove
  (`!(s:(A,FFI)loop_state) exp w.
@@ -164,9 +164,9 @@ let PLOOPAUX_eval_lemma = prove
    [(* Var *)
     RULE_ASSUM_TAC(REWRITE_RULE[subspt_lookup; lookup_inter_alt; domain_insert;
                                 IN_INSERT]) THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     (* Load *)
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     (* Op *)
     MP_TAC(ISPECL [`wexps:((A)loop_exp)list`; `loop_eval (s:(A,FFI)loop_state)`;
                    `loop_eval (loop_state_locals_fupd (combin_K locals) (s:(A,FFI)loop_state))`]
@@ -179,7 +179,7 @@ let PLOOPAUX_eval_lemma = prove
                            `loop_state_locals (s:(A,FFI)loop_state)`]
                      PLOOPAUX_subspt_inter_mono) THEN
       ASM_SIMP_TAC[PLOOPAUX_vars_of_exp_list_MEM];
-      ASM_MESON_TAC[]];
+      ASM_SMT_TAC[]];
     (* Shift *)
     SUBGOAL_THEN
      `subspt (sptree_inter (loop_state_locals (s:(A,FFI)loop_state))
@@ -216,13 +216,13 @@ let loop_liveProof_domain_list_delete = prove
 
 let dom_vars_of_exp_in = prove
  (`v IN domain (l:num_set) ==> v IN domain (vars_of_exp (x:(A)loop_exp) l)`,
-  MESON_TAC[PLOOPAUX_vars_of_exp_sub; SUBSET]);;
+  SMT_TAC[PLOOPAUX_vars_of_exp_sub; SUBSET]);;
 
 let PLOOPAUX_subspt_inter_lookup = prove
  (`!(m:A spt) (X:B spt) n k v.
      subspt (sptree_inter m X) n /\ k IN domain X /\ lookup k m = SOME v ==>
      lookup k n = SOME v`,
-  REWRITE_TAC[subspt_lookup; lookup_inter_alt] THEN MESON_TAC[]);;
+  REWRITE_TAC[subspt_lookup; lookup_inter_alt] THEN SMT_TAC[]);;
 
 let get_vars_subspt = prove
  (`!rhss ws (s:(A,FFI)loop_state) (extra:num_set) locals.
@@ -235,7 +235,7 @@ let get_vars_subspt = prove
   RULE_ASSUM_TAC(REWRITE_RULE[option_INJ]) THEN RVEQ_TAC THEN
   SUBGOAL_THEN `h IN domain (list_insert t (insert h one (extra:num_set)))` ASSUME_TAC
   THENL [REWRITE_TAC[domain_list_insert; domain_insert; IN_INSERT]; ALL_TAC] THEN
-  ASM_MESON_TAC[PLOOPAUX_subspt_inter_lookup]);;
+  ASM_SMT_TAC[PLOOPAUX_subspt_inter_lookup]);;
 
 (* ------------------------------------------------------------------------- *)
 (* compile_correct.  The postcondition (the case expression of HOL4's        *)
@@ -286,7 +286,7 @@ let PLOOPAUX_live_post_thm = prove
   STRUCT_CASES_TAC (ISPEC `oEL n (lt:(num_set#num_set)list)` (cases "option")) THEN
   REWRITE_TAC[case_def "option"; option_DISTINCT; option_INJ] THEN
   TRY (PAIR_CASES_ON `a:num_set#num_set`) THEN
-  REWRITE_TAC[case_def "prod"; PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[case_def "prod"; PAIR_EQ] THEN SMT_TAC[]);;
 
 let PLOOPAUX_live_P_def = new_definition
  `PLOOPAUX_live_P (prog:(A)loop_prog) (s:(A,FFI)loop_state) <=>
@@ -312,7 +312,7 @@ let PLOOPAUX_live_Skip = prove
 let PLOOPAUX_live_Fail = prove
  (`!s:(A,FFI)loop_state. PLOOPAUX_live_P loop_Fail s`,
   REWRITE_TAC[PLOOPAUX_live_P_def; PLOOPAUX_eval_clause "loop_Fail"; PAIR_EQ] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let PLOOPAUX_live_Tick = prove
  (`!s:(A,FFI)loop_state. PLOOPAUX_live_P loop_Tick s`,
@@ -386,7 +386,7 @@ let PLOOPAUX_subspt_inter_insert_out = prove
   REWRITE_TAC[subspt_lookup; lookup_inter_alt; lookup_insert; domain_lookup] THEN
   REPEAT STRIP_TAC THEN POP_ASSUM MP_TAC THEN
   REPEAT COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT] THEN
-  ASM_MESON_TAC[option_DISTINCT]);;
+  ASM_SMT_TAC[option_DISTINCT]);;
 
 let PLOOPAUX_IN_domain_rws = prove
  (`(!k v (t:A spt) x. x IN domain (insert k v t) <=> x = k \/ x IN domain t) /\
@@ -394,7 +394,7 @@ let PLOOPAUX_IN_domain_rws = prove
    (!(a:A spt) (b:B spt) x. x IN domain (sptree_inter a b) <=> x IN domain a /\ x IN domain b) /\
    (!(a:A spt) b x. x IN domain (sptree_union a b) <=> x IN domain a \/ x IN domain b)`,
   REWRITE_TAC[domain_insert; domain_delete; domain_inter; domain_union; IN_INSERT;
-              IN_DELETE; IN_INTER; IN_UNION] THEN MESON_TAC[]);;
+              IN_DELETE; IN_INTER; IN_UNION] THEN SMT_TAC[]);;
 
 let PLOOPAUX_vars_of_exp_in = REWRITE_RULE[SUBSET] PLOOPAUX_vars_of_exp_sub;;
 
@@ -489,7 +489,7 @@ let PLOOPAUX_LOOKUP_TAC : tactic = fun (asl,w as g) ->
   let cands = mapfilter (fun (_,th) -> parts (concl th)) asl in
   FIRST (map (fun (m,x) ->
      MATCH_MP_TAC (ISPECL [m; x] PLOOPAUX_subspt_inter_lookup) THEN
-     ASM_REWRITE_TAC PLOOPAUX_DOM_RWS THEN ASM_MESON_TAC PLOOPAUX_DOM_FACTS) cands) g;;
+     ASM_REWRITE_TAC PLOOPAUX_DOM_RWS THEN ASM_SMT_TAC PLOOPAUX_DOM_FACTS) cands) g;;
 
 let PLOOPAUX_cut_res_live = prove
  (`!(lo:num_set) (L:num_set) (l0:num_set) lt r (t:(A,FFI)loop_state) nl res s1.
@@ -502,15 +502,15 @@ let PLOOPAUX_cut_res_live = prove
   REPEAT GEN_TAC THEN ASM_CASES_TAC `r:((A)loop_result)option = NONE` THENL
   [ALL_TAC;
    ASM_REWRITE_TAC[cut_res_def; PAIR_EQ] THEN STRIP_TAC THEN RVEQ_TAC THEN
-   EXISTS_TAC `nl:((A)word_loc)spt` THEN ASM_MESON_TAC[PLOOPAUX_live_post_not_NONE]] THEN
+   EXISTS_TAC `nl:((A)word_loc)spt` THEN ASM_SMT_TAC[PLOOPAUX_live_post_not_NONE]] THEN
   ASM_REWRITE_TAC[cut_res_def; cut_state_def; PLOOPAUX_live_post_thm] THEN
   COND_CASES_TAC THEN REWRITE_TAC[case_def "option"; PAIR_EQ] THENL
-  [ALL_TAC; MESON_TAC PLOOPAUX_result_rws] THEN
+  [ALL_TAC; SMT_TAC PLOOPAUX_result_rws] THEN
   STRIP_TAC THEN
   SUBGOAL_THEN `domain (L:num_set) SUBSET domain (nl:((A)word_loc)spt)` ASSUME_TAC THENL
   [MATCH_MP_TAC(ISPECL [`L:num_set`; `loop_state_locals (t:(A,FFI)loop_state)`]
                   subspt_inter_domain_cut) THEN
-   ASM_MESON_TAC[SUBSET_TRANS]; ALL_TAC] THEN
+   ASM_SMT_TAC[SUBSET_TRANS]; ALL_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o check (is_cond o lhs o concl)) THEN SIMP[] THEN
   COND_CASES_TAC THEN REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN RVEQ_TAC THENL
   [EXISTS_TAC `LN:((A)word_loc)spt` THEN SIMP[PLOOPAUX_live_post_thm];
@@ -520,7 +520,7 @@ let PLOOPAUX_cut_res_live = prove
      can (find_term ((=) `L:num_set`)) c) ths)) THEN
    REWRITE_TAC[SUBSET; IN_INTER; subspt_lookup; lookup_inter_alt] THEN
    REPEAT DISCH_TAC THEN REPEAT GEN_TAC THEN
-   REPEAT COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT] THEN ASM_MESON_TAC[]]);;
+   REPEAT COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT] THEN ASM_SMT_TAC[]]);;
 
 let PLOOPAUX_live_Seq = prove
  (`!c1 c2 (s:(A,FFI)loop_state).
@@ -552,7 +552,7 @@ let PLOOPAUX_live_Seq = prove
      `nl1:((A)word_loc)spt` THEN
    EXISTS_TAC `nl1:((A)word_loc)spt` THEN
    ASM_REWRITE_TAC[PLOOPAUX_eval_clause "loop_Seq"; case_def "prod"] THEN
-   ASM_MESON_TAC[PLOOPAUX_live_post_not_NONE]]);;
+   ASM_SMT_TAC[PLOOPAUX_live_post_not_NONE]]);;
 
 (* for the assumptions lookup k (loop_state_locals s) = v, add              *)
 (* lookup k loc = v when PLOOPAUX_LOOKUP_TAC proves it                      *)
@@ -596,7 +596,7 @@ let PLOOPAUX_live_If = prove
   DISCH_THEN(MP_TAC o SPECL [`sptree_inter (l0:num_set) (live_out:num_set)`; `l0:num_set`;
                              `lt:(num_set#num_set)list`; `nl:((A)word_loc)spt`]) THEN
   ASM_REWRITE_TAC PLOOPAUX_DOM_RWS THEN
-  (ANTS_TAC THENL [MESON_TAC[]; ALL_TAC]) THEN
+  (ANTS_TAC THENL [SMT_TAC[]; ALL_TAC]) THEN
   DISCH_THEN(X_CHOOSE_THEN `nl2:((A)word_loc)spt` STRIP_ASSUME_TAC) THEN
   EXISTS_TAC `nl2:((A)word_loc)spt` THEN
   ASM_REWRITE_TAC[PLOOPAUX_eval_clause "loop_If"; get_var_imm_def] THEN
@@ -608,7 +608,7 @@ let PLOOPAUX_subspt_inter_insert = prove
      subspt (sptree_inter (insert v x m) l0) (insert v x n)`,
   REWRITE_TAC[SUBSET; IN_DELETE; subspt_lookup; lookup_inter_alt; lookup_insert] THEN
   REPEAT STRIP_TAC THEN POP_ASSUM MP_TAC THEN
-  REPEAT COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT] THEN ASM_MESON_TAC[]);;
+  REPEAT COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT] THEN ASM_SMT_TAC[]);;
 
 (* subspt (inter (insert v x m) l0) (insert v x n) from an assumption       *)
 (* subspt (sptree_inter m X) n, with domain l0 DELETE v SUBSET domain X by   *)
@@ -665,7 +665,7 @@ let PLOOPAUX_subspt_insert_step = prove
      subspt (sptree_inter (insert v x m) l0) (insert v x n)`,
   REWRITE_TAC[subspt_lookup; lookup_inter_alt; lookup_insert; domain_delete; IN_DELETE] THEN
   REPEAT STRIP_TAC THEN POP_ASSUM MP_TAC THEN
-  REPEAT COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT] THEN ASM_MESON_TAC[]);;
+  REPEAT COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT] THEN ASM_SMT_TAC[]);;
 
 let PLOOPAUX_LIVE_FIN_TAC : tactic =
   SIMP[PLOOPAUX_live_post_thm; record_fupdselfid "loop_state"] THEN REPEAT CONJ_TAC THEN
@@ -780,7 +780,7 @@ let PLOOPAUX_subspt_cut = prove
      subspt (sptree_inter (sptree_inter m C) l0) (sptree_inter n (sptree_inter C l0))`,
   REWRITE_TAC[SUBSET; subspt_lookup; lookup_inter_alt; domain_inter; IN_INTER] THEN
   REPEAT STRIP_TAC THEN POP_ASSUM MP_TAC THEN
-  REPEAT COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT] THEN ASM_MESON_TAC[]);;
+  REPEAT COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT] THEN ASM_SMT_TAC[]);;
 
 let PLOOPAUX_CUT_FIN_TAC : tactic =
   SIMP[PLOOPAUX_live_post_thm] THEN MATCH_MP_TAC PLOOPAUX_subspt_cut THEN
@@ -789,7 +789,7 @@ let PLOOPAUX_CUT_FIN_TAC : tactic =
     if not (fst(dest_const(fst(strip_comb(concl th)))) = "subspt") then failwith "" else
     EXISTS_TAC x THEN CONJ_TAC THENL
      [ACCEPT_TAC th;
-      REWRITE_TAC PLOOPAUX_DOM_RWS THEN ASM_MESON_TAC PLOOPAUX_DOM_FACTS]);;
+      REWRITE_TAC PLOOPAUX_DOM_RWS THEN ASM_SMT_TAC PLOOPAUX_DOM_FACTS]);;
 
 let PLOOPAUX_live_FFI = prove
  (`!ffi_index ptr1 len1 ptr2 len2 cutset (s:(A,FFI)loop_state).
@@ -854,7 +854,7 @@ let PLOOPAUX_cut_res_NONE_cases = prove
   COND_CASES_TAC THEN REWRITE_TAC[case_def "option"; PAIR_EQ] THENL
    [SIMP[] THEN COND_CASES_TAC THEN REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN
     RVEQ_TAC THEN SIMP[];
-    MESON_TAC[]]);;
+    SMT_TAC[]]);;
 
 let PLOOPAUX_cut_res_NONE_eq = prove
  (`!(L:num_set) (s:(A,FFI)loop_state).
@@ -897,7 +897,7 @@ let PLOOPAUX_subspt_loop_entry = prove
      subspt (sptree_inter (sptree_inter m li) X) (sptree_inter n L1)`,
   REWRITE_TAC[SUBSET; subspt_lookup; lookup_inter_alt; IN_INTER] THEN
   REPEAT STRIP_TAC THEN POP_ASSUM MP_TAC THEN
-  REPEAT COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT] THEN ASM_MESON_TAC[]);;
+  REPEAT COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT] THEN ASM_SMT_TAC[]);;
 
 let PLOOPAUX_is_P_var_ih tm =
   is_forall tm &&
@@ -950,13 +950,13 @@ let PLOOPAUX_live_Loop_core = prove
    MP_TAC(ISPECL [`li:num_set`; `body:(A)loop_prog`; `lo:num_set`; `s:(A,FFI)loop_state`;
                   `p0:((A)loop_result)option`; `p1:(A,FFI)loop_state`]
                  PLOOPAUX_loop_cut_not_NONE) THEN
-   ASM_REWRITE_TAC[option_DISTINCT] THEN ASM_MESON_TAC[PAIR_EQ];
+   ASM_REWRITE_TAC[option_DISTINCT] THEN ASM_SMT_TAC[PAIR_EQ];
    (* the clock runs out at the cut *)
    RVEQ_TAC THEN
    SUBGOAL_THEN `domain (L1:num_set) SUBSET domain (locals:((A)word_loc)spt)` ASSUME_TAC
    THENL
    [MATCH_MP_TAC(ISPECL [`L1:num_set`; `loop_state_locals (s:(A,FFI)loop_state)`]
-                   subspt_inter_domain_cut) THEN ASM_MESON_TAC[SUBSET_TRANS]; ALL_TAC] THEN
+                   subspt_inter_domain_cut) THEN ASM_SMT_TAC[SUBSET_TRANS]; ALL_TAC] THEN
    MP_TAC(ISPECL [`li:num_set`; `body:(A)loop_prog`; `lo:num_set`; `s:(A,FFI)loop_state`;
                   `SOME loop_TimeOut:((A)loop_result)option`;
                   `loop_state_locals_fupd (combin_K LN) (s:(A,FFI)loop_state)`]
@@ -964,7 +964,7 @@ let PLOOPAUX_live_Loop_core = prove
    ASM_REWRITE_TAC[option_DISTINCT] THEN DISCH_TAC THEN
    SUBGOAL_THEN `res = SOME loop_TimeOut:((A)loop_result)option /\
                  s1 = loop_state_locals_fupd (combin_K LN) (s:(A,FFI)loop_state)`
-     STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[PAIR_EQ]; ALL_TAC] THEN
+     STRIP_ASSUME_TAC THENL [ASM_SMT_TAC[PAIR_EQ]; ALL_TAC] THEN
    RVEQ_TAC THEN
    MP_TAC(ISPECL [`L1:num_set`; `loop_state_locals_fupd (combin_K locals) (s:(A,FFI)loop_state)`]
                  PLOOPAUX_cut_res_NONE_eq) THEN
@@ -981,7 +981,7 @@ let PLOOPAUX_live_Loop_core = prove
    SUBGOAL_THEN `domain (L1:num_set) SUBSET domain (locals:((A)word_loc)spt)` ASSUME_TAC
    THENL
    [MATCH_MP_TAC(ISPECL [`L1:num_set`; `loop_state_locals (s:(A,FFI)loop_state)`]
-                   subspt_inter_domain_cut) THEN ASM_MESON_TAC[SUBSET_TRANS]; ALL_TAC] THEN
+                   subspt_inter_domain_cut) THEN ASM_SMT_TAC[SUBSET_TRANS]; ALL_TAC] THEN
    ABBREV_TAC `s2 = loop_dec_clock (loop_state_locals_fupd
                       (combin_K (sptree_inter (loop_state_locals s) (li:num_set))) (s:(A,FFI)loop_state))` THEN
    SUBGOAL_THEN
@@ -1050,7 +1050,7 @@ let PLOOPAUX_live_Loop_core = prove
     ASM_REWRITE_TAC[] THEN DISCH_TAC THEN
     SUBGOAL_THEN `subspt (sptree_inter (loop_state_locals (p1:(A,FFI)loop_state)) (L1:num_set))
                          (nl1:((A)word_loc)spt)` ASSUME_TAC THENL
-    [ASM_MESON_TAC[]; ALL_TAC] THEN
+    [ASM_SMT_TAC[]; ALL_TAC] THEN
     PLOOPAUX_P_SPEC_TAC `PLOOPAUX_live_P (loop_Loop li body lo) (p1:(A,FFI)loop_state)`
       [`res:((A)loop_result)option`; `s1:(A,FFI)loop_state`; `lt:(num_set#num_set)list`;
        `nl1:((A)word_loc)spt`;
@@ -1065,7 +1065,7 @@ let PLOOPAUX_live_Loop_core = prove
                                  PLOOPAUX_result_rws)) THEN
     SUBGOAL_THEN `subspt (sptree_inter (loop_state_locals (p1:(A,FFI)loop_state)) (BRK:num_set))
                          (nl1:((A)word_loc)spt)` ASSUME_TAC THENL
-    [ASM_MESON_TAC[]; ALL_TAC] THEN
+    [ASM_SMT_TAC[]; ALL_TAC] THEN
     MP_TAC(ISPECL [`lo:num_set`; `sptree_inter (lo:num_set) (l0:num_set)`; `l0:num_set`;
                    `lt:(num_set#num_set)list`; `NONE:((A)loop_result)option`;
                    `p1:(A,FFI)loop_state`; `nl1:((A)word_loc)spt`;
@@ -1075,15 +1075,15 @@ let PLOOPAUX_live_Loop_core = prove
     ASM_REWRITE_TAC[PLOOPAUX_live_post_thm] THEN
     ANTS_TAC THENL
      [REPEAT CONJ_TAC THENL
-       [REWRITE_TAC[SUBSET; domain_inter; IN_INTER] THEN MESON_TAC[];
-        REWRITE_TAC[SUBSET; domain_inter; IN_INTER] THEN MESON_TAC[];
+       [REWRITE_TAC[SUBSET; domain_inter; IN_INTER] THEN SMT_TAC[];
+        REWRITE_TAC[SUBSET; domain_inter; IN_INTER] THEN SMT_TAC[];
         PLOOPAUX_SUBSPT_TAC];
       DISCH_THEN ACCEPT_TAC];
     ALL_TAC] THEN
   (* the other results leave the loop *)
   SUBGOAL_THEN `res = loop_exit_loop (p0:((A)loop_result)option) /\
                 (s1:(A,FFI)loop_state) = p1` STRIP_ASSUME_TAC THENL
-  [ASM_MESON_TAC[PAIR_EQ]; ALL_TAC] THEN
+  [ASM_SMT_TAC[PAIR_EQ]; ALL_TAC] THEN
   EXISTS_TAC `nl1:((A)word_loc)spt` THEN ASM_REWRITE_TAC[] THEN
   CONJ_TAC THENL
   [FIRST_X_ASSUM(MATCH_MP_TAC o check (fun th -> is_imp (concl th) &&
@@ -1148,7 +1148,7 @@ let PLOOPAUX_get_vars_dom = prove
                  PLOOPAUX_subspt_inter_mono) THEN
   ASM_REWRITE_TAC[] THEN
   REWRITE_TAC[SUBSET; domain_list_insert; domain_def; NOT_IN_EMPTY] THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[SUBSET; IN_SET_OF_LIST]) THEN ASM_MESON_TAC[]);;
+  RULE_ASSUM_TAC(REWRITE_RULE[SUBSET; IN_SET_OF_LIST]) THEN ASM_SMT_TAC[]);;
 
 let PLOOPAUX_live_post_mono = prove
  (`!lt (l0:num_set) (L:num_set) res (t:(A,FFI)loop_state) nl.
@@ -1158,7 +1158,7 @@ let PLOOPAUX_live_post_mono = prove
   [ASM_REWRITE_TAC[PLOOPAUX_live_post_thm] THEN STRIP_TAC THEN
    MATCH_MP_TAC(ISPECL [`l0:num_set`; `loop_state_locals (t:(A,FFI)loop_state)`]
                   PLOOPAUX_subspt_inter_mono) THEN ASM_REWRITE_TAC[];
-   ASM_MESON_TAC[PLOOPAUX_live_post_not_NONE]]);;
+   ASM_SMT_TAC[PLOOPAUX_live_post_not_NONE]]);;
 
 let PLOOPAUX_get_vars_dom_imp = REWRITE_RULE[IMP_CONJ] PLOOPAUX_get_vars_dom;;
 
@@ -1189,7 +1189,7 @@ let PLOOPAUX_CALL_GV_TAC : tactic = fun (asl,w as g) ->
      TRY (fun g ->
           (MP_TAC(SPECL [x;n] (MATCH_MP PLOOPAUX_get_vars_dom_imp gv)) THEN
            ANTS_TAC THENL
-            [REWRITE_TAC (PLOOPAUX_domain_args :: PLOOPAUX_DOM_RWS) THEN MESON_TAC[];
+            [REWRITE_TAC (PLOOPAUX_domain_args :: PLOOPAUX_DOM_RWS) THEN SMT_TAC[];
              DISCH_THEN(ASSUME_TAC o C MP sp)]) g)) pairs g;;
 
 let PLOOPAUX_live_Call_NONE = prove
@@ -1217,7 +1217,7 @@ let PLOOPAUX_cut_res_sub_NONE = prove
   REWRITE_TAC PLOOPAUX_result_rws THEN STRIP_TAC THEN RVEQ_TAC THEN
   SUBGOAL_THEN `domain (L':num_set) SUBSET domain (locals:((A)word_loc)spt)` ASSUME_TAC THENL
   [MATCH_MP_TAC(ISPECL [`L':num_set`; `loop_state_locals (s:(A,FFI)loop_state)`]
-                  subspt_inter_domain_cut) THEN ASM_MESON_TAC[SUBSET_TRANS]; ALL_TAC] THEN
+                  subspt_inter_domain_cut) THEN ASM_SMT_TAC[SUBSET_TRANS]; ALL_TAC] THEN
   MP_TAC(ISPECL [`L':num_set`; `loop_state_locals_fupd (combin_K locals) (s:(A,FFI)loop_state)`]
                 PLOOPAUX_cut_res_NONE_eq) THEN
   SIMP[loop_dec_clock_def]);;
@@ -1233,7 +1233,7 @@ let PLOOPAUX_cut_res_sub_TO = prove
   REWRITE_TAC PLOOPAUX_result_rws THEN STRIP_TAC THEN RVEQ_TAC THEN
   SUBGOAL_THEN `domain (L':num_set) SUBSET domain (locals:((A)word_loc)spt)` ASSUME_TAC THENL
   [MATCH_MP_TAC(ISPECL [`L':num_set`; `loop_state_locals (s:(A,FFI)loop_state)`]
-                  subspt_inter_domain_cut) THEN ASM_MESON_TAC[SUBSET_TRANS]; ALL_TAC] THEN
+                  subspt_inter_domain_cut) THEN ASM_SMT_TAC[SUBSET_TRANS]; ALL_TAC] THEN
   MP_TAC(ISPECL [`L':num_set`; `loop_state_locals_fupd (combin_K locals) (s:(A,FFI)loop_state)`]
                 PLOOPAUX_cut_res_NONE_eq) THEN
   SIMP[]);;
@@ -1245,7 +1245,7 @@ let PLOOPAUX_subspt_entry2 = prove
      subspt (sptree_inter (sptree_inter m live) Y) (sptree_inter n L')`,
   REWRITE_TAC[SUBSET; subspt_lookup; lookup_inter_alt; IN_INTER] THEN
   REPEAT STRIP_TAC THEN POP_ASSUM MP_TAC THEN
-  REPEAT COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT] THEN ASM_MESON_TAC[]);;
+  REPEAT COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT] THEN ASM_SMT_TAC[]);;
 
 let PLOOPAUX_cut_res_sub_NONE_imp = REWRITE_RULE[IMP_CONJ] PLOOPAUX_cut_res_sub_NONE;;
 let PLOOPAUX_cut_res_sub_TO_imp = REWRITE_RULE[IMP_CONJ] PLOOPAUX_cut_res_sub_TO;;
@@ -1262,7 +1262,7 @@ let PLOOPAUX_CALL_CUT_TAC (L':term) (loc:term) : tactic = fun (asl,w as g) ->
     let q = fst(dest_pair(rhs(concl th))) in
     let lem = if is_const q then PLOOPAUX_cut_res_sub_NONE_imp else PLOOPAUX_cut_res_sub_TO_imp in
     MP_TAC(SPECL [L'; loc] (MATCH_MP lem th)) THEN
-    ANTS_TAC THENL [REWRITE_TAC PLOOPAUX_DOM_RWS THEN MESON_TAC[]; ALL_TAC] THEN
+    ANTS_TAC THENL [REWRITE_TAC PLOOPAUX_DOM_RWS THEN SMT_TAC[]; ALL_TAC] THEN
     ANTS_TAC THENL [PLOOPAUX_SUBSPT_TAC; DISCH_TAC] THEN
     (if is_const q then
        MP_TAC(MATCH_MP PLOOPAUX_cut_res_NONE_cases th) THEN
@@ -1282,9 +1282,9 @@ let PLOOPAUX_ENTRY2_TAC : tactic =
     let x = rand(rand(rator c)) in
     EXISTS_TAC x THEN REPEAT CONJ_TAC THENL
      [ACCEPT_TAC th;
-      REWRITE_TAC PLOOPAUX_DOM_RWS THEN ASM_MESON_TAC PLOOPAUX_DOM_FACTS;
+      REWRITE_TAC PLOOPAUX_DOM_RWS THEN ASM_SMT_TAC PLOOPAUX_DOM_FACTS;
       REWRITE_TAC (PLOOPAUX_domain_args :: PLOOPAUX_DOM_RWS) THEN
-      ASM_MESON_TAC PLOOPAUX_DOM_FACTS]);;
+      ASM_SMT_TAC PLOOPAUX_DOM_FACTS]);;
 
 let PLOOPAUX_CALL_FIN_TAC : tactic =
   SIMP[PLOOPAUX_live_post_thm; record_fupdselfid "loop_state"] THEN
@@ -1373,7 +1373,7 @@ let PLOOPAUX_CALL_HANDLER_TAC (newl:term) : tactic =
   DISCH_THEN(MP_TAC o SPECL [`sptree_inter (l0:num_set) (lo:num_set)`; `l0:num_set`;
                              `lt:(num_set#num_set)list`; `nl:((A)word_loc)spt`]) THEN
   ASM_REWRITE_TAC PLOOPAUX_DOM_RWS THEN
-  ANTS_TAC THENL [MESON_TAC[]; ALL_TAC] THEN
+  ANTS_TAC THENL [SMT_TAC[]; ALL_TAC] THEN
   ANTS_TAC THENL
    [MATCH_MP_TAC PLOOPAUX_live_post_mono THEN EXISTS_TAC `l0:num_set` THEN
     ASM_REWRITE_TAC[domain_inter; INTER_SUBSET];
@@ -1476,7 +1476,7 @@ let PLOOPAUX_live_Call = prove
   PAIR_CASES_ON `a:num#(A)loop_prog#(A)loop_prog#num_set` THEN
   REWRITE_TAC[option_INJ; option_DISTINCT; PAIR_EQ] THEN STRIP_TAC THEN
   MATCH_MP_TAC PLOOPAUX_live_Call_SOME_SOME THEN CONJ_TAC THEN REPEAT STRIP_TAC THEN
-  FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_MESON_TAC[]);;
+  FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]);;
 
 (* the induction *)
 
@@ -1599,10 +1599,10 @@ let PLOOPAUX_mark_eq = prove
    ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN
    ASM_CASES_TAC `p0'':((A)loop_result)option = NONE` THENL
    [POP_ASSUM SUBST_ALL_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE PLOOPAUX_result_rws) THEN
-    ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+    ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
    ASM_CASES_TAC `p0'':((A)loop_result)option = SOME (loopSem_Continue 0)` THENL
    [POP_ASSUM SUBST_ALL_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE PLOOPAUX_result_rws) THEN
-    ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+    ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
    ASM_CASES_TAC `p0'':((A)loop_result)option = SOME (loopSem_Break 0)` THENL
    [POP_ASSUM SUBST_ALL_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE PLOOPAUX_result_rws) THEN
     ASM_REWRITE_TAC[]; ALL_TAC] THEN
@@ -1663,7 +1663,7 @@ let comp_correct = prove
   REWRITE_TAC[case_def "option"; option_DISTINCT; option_INJ] THEN
   STRUCT_CASES_TAC (ISPEC `a:(A)loop_result` (cases "loop_result")) THEN
   REWRITE_TAC[case_def "loop_result"; distinctness "loop_result"; injectivity "loop_result"] THEN
-  MESON_TAC[record_fupdselfid "loop_state"]);;
+  SMT_TAC[record_fupdselfid "loop_state"]);;
 
 let loop_liveProof_optimise_correct = prove
  (`loop_evaluate (prog,(s:(A,FFI)loop_state)) = (res,s1) /\

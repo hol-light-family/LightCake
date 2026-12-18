@@ -94,7 +94,7 @@ let BKP2AUX_compile_clos_conf = prove
 let BKP2AUX_oracle_monotonic_init_subset = prove
  (`!(f:A->B->bool) R St St' co.
      St' SUBSET St /\ oracle_monotonic f R St co ==> oracle_monotonic f R St' co`,
-  REWRITE_TAC[oracle_monotonic_def; SUBSET] THEN MESON_TAC[]);;
+  REWRITE_TAC[oracle_monotonic_def; SUBSET] THEN SMT_TAC[]);;
 
 (* the BVL program of to_bvl *)
 let BKP2AUX_to_bvl_prog = prove
@@ -133,7 +133,7 @@ let monotonic_labels_bvl = prove
   [UNDISCH_TAC `backend_config_ok (asm_conf:(A)asm_config) c` THEN
    REWRITE_TAC[backend_config_ok_def] THEN STRIP_TAC THEN
    RULE_ASSUM_TAC(REWRITE_RULE[FST]) THEN ASM_REWRITE_TAC[] THEN
-   CONJ_TAC THENL [ASM_MESON_TAC[FST]; ASM_ARITH_TAC];
+   CONJ_TAC THENL [ASM_SMT_TAC[FST]; ASM_ARITH_TAC];
    DISCH_TAC] THEN
   MATCH_MP_TAC (ISPEC `(<):num->num->bool` oracle_monotonic_rel_mono) THEN
   CONJ_TAC THENL [REWRITE_TAC[] THEN ARITH_TAC; ALL_TAC] THEN
@@ -164,11 +164,11 @@ let monotonic_labels_bvl = prove
   REWRITE_TAC[GSYM CONJ_ASSOC] THEN REPEAT CONJ_TAC THEN
   FIRST [REWRITE_TAC[num_stubs_def] THEN ARITH_TAC;
          REWRITE_TAC[SUBSET; IN_SET_OF_LIST; toAList_domain; IN_COUNT] THEN
-         MESON_TAC[domain_init_code_lt_num_stubs; ARITH_RULE `x < n ==> x < m + n:num`]]);;
+         SMT_TAC[domain_init_code_lt_num_stubs; ARITH_RULE `x < n ==> x < m + n:num`]]);;
 
 let BKP2AUX_ile_0 = prove
  (`good_dimindex (:A) ==> word_ile (word_neg (word 8)) (word 0:A word) /\ word_ile (word 0:A word) (word 8)`,
-  REWRITE_TAC[good_dimindex_def] THEN MESON_TAC[bounds_lem]);;
+  REWRITE_TAC[good_dimindex_def] THEN SMT_TAC[bounds_lem]);;
 
 (* the data_to_word configuration of a backend_config_ok configuration    *)
 (* already has the floating-point flags of the target                      *)
@@ -211,8 +211,8 @@ let BKP2AUX_labels_transfer = prove
                 set_of_list (wordConvs_extract_labels (p2:(A)wl_prog))` THEN
    UNDISCH_TAC `ALL (\(l1,l2). l1 = p1 /\ ~(l2 = 0) /\ ~(l2 = 1))
                   (wordConvs_extract_labels (p2:(A)wl_prog))` THEN
-   ASM_REWRITE_TAC[GSYM ALL_MEM; SUBSET; IN_SET_OF_LIST] THEN MESON_TAC[];
-   ASM_MESON_TAC[];
+   ASM_REWRITE_TAC[GSYM ALL_MEM; SUBSET; IN_SET_OF_LIST] THEN SMT_TAC[];
+   ASM_SMT_TAC[];
    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[]]);;
 
 (* properties of the programs of the wordLang oracle used for the code of *)
@@ -274,7 +274,7 @@ let BKP2AUX_word_oracle_full = prove
   ANTS_TAC THENL
   [ASM_REWRITE_TAC[] THEN EXPAND_TAC "pp0" THEN REWRITE_TAC[ALL_MAP] THEN
    REWRITE_TAC[GSYM ALL_MEM; FORALL_PAIR_THM; o_THM; data_to_word_compile_part_def] THEN
-   CONV_TAC(TOP_DEPTH_CONV GEN_BETA_CONV) THEN MESON_TAC[comp_no_share_inst; PAIR];
+   CONV_TAC(TOP_DEPTH_CONV GEN_BETA_CONV) THEN SMT_TAC[comp_no_share_inst; PAIR];
    STRIP_TAC] THEN
   SUBGOAL_THEN `MAP FST (pp:(num#num#(A)wl_prog)list) = MAP FST (z:(num#num#bvi_exp)list)` ASSUME_TAC THENL
   [ASM_REWRITE_TAC[] THEN EXPAND_TAC "pp0" THEN
@@ -301,7 +301,7 @@ let BKP2AUX_word_oracle_full = prove
   [FIRST_X_ASSUM(MP_TAC o check (fun th -> BKP2AUX_mentions "flat_exp_conventions" (concl th))) THEN
    ASM_REWRITE_TAC[] THEN MATCH_MP_TAC MONO_ALL THEN REWRITE_TAC[FORALL_PAIR_THM] THEN
    CONV_TAC(TOP_DEPTH_CONV GEN_BETA_CONV) THEN
-   REWRITE_TAC[ARITH_RULE `a - (5 + b) = a - (b + 5)`] THEN MESON_TAC[];
+   REWRITE_TAC[ARITH_RULE `a - (5 + b) = a - (b + 5)`] THEN SMT_TAC[];
    EXPAND_TAC "pp" THEN MATCH_MP_TAC word_good_handlers_word_to_word_incr THEN
    EXPAND_TAC "pp0" THEN REWRITE_TAC[data_to_word_good_handlers_incr];
    MATCH_MP_TAC BKP2AUX_labels_transfer THEN EXISTS_TAC `pp0:(num#num#(A)wl_prog)list` THEN
@@ -622,7 +622,7 @@ let to_lab_good_code_lemma = prove
    REWRITE_TAC[stack_to_lab_compile_def] THEN CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
    REWRITE_TAC[EVERY_sec_ends_with_label_MAP_prog_to_section];
    MATCH_MP_TAC stack_to_lab_stack_good_handler_labels THEN
-   ASM_MESON_TAC[word_to_stack_good_handler_labels; data_to_word_good_handlers]]);;
+   ASM_SMT_TAC[word_to_stack_good_handler_labels; data_to_word_good_handlers]]);;
 
 (* HOL4 line 2670: data_to_word_orac_eq |> SPEC_ALL |> Q.GEN `f4` |>       *)
 (* Q.ISPEC (SND o SND o SND o SND o SND o config_tuple2) |> GEN_ALL (derived *)
@@ -712,9 +712,9 @@ let PERM_toAList_fromAList = prove
   GEN_TAC THEN DISCH_TAC THEN MATCH_MP_TAC PERM_ALL_DISTINCT THEN REPEAT CONJ_TAC THENL
   [MATCH_MP_TAC (ISPEC `FST:num#A->num` ALL_DISTINCT_MAP) THEN
    REWRITE_TAC[ALL_DISTINCT_MAP_FST_toAList];
-   ASM_MESON_TAC[ALL_DISTINCT_MAP];
+   ASM_SMT_TAC[ALL_DISTINCT_MAP];
    REWRITE_TAC[FORALL_PAIR_THM; MEM_toAList; lookup_fromAList] THEN
-   ASM_MESON_TAC[MEM_ALOOKUP]]);;
+   ASM_SMT_TAC[MEM_ALOOKUP]]);;
 
 (* the frame size computed by compile_prog does not depend on the bitmaps *)
 let BKP2AUX_compile_prog_frame = prove
@@ -723,7 +723,7 @@ let BKP2AUX_compile_prog_frame = prove
      ==> FST (SND (word_to_stack_compile_prog ac perf p n k bm2)) = f`,
   REPEAT GEN_TAC THEN REWRITE_TAC[word_to_stack_compile_prog_def] THEN
   CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
-  REPEAT BACKDEFAUX_PAIRARG_TAC THEN REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[]);;
+  REPEAT BACKDEFAUX_PAIRARG_TAC THEN REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[]);;
 
 (* HOL4 line 2788 (the ZIP zips lists of equal lengths) *)
 let compile_word_to_stack_sfs_aux = prove
@@ -822,7 +822,7 @@ let IMP_is_safe_for_space = prove
   ANTS_TAC THENL [ASM_REWRITE_TAC[]; DISCH_THEN SUBST1_TAC] THEN
   CONV_TAC(TOP_DEPTH_CONV BETA_CONV) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[ARITH_RULE `!a b. a - (5 + b) = (a - b) - 5`]) THEN
-  MATCH_MP_TAC compile_word_to_stack_sfs_aux THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC compile_word_to_stack_sfs_aux THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 2871 *)
 let backendProof_read_limits_def = cake_def
@@ -841,15 +841,15 @@ let FST_SND_EQ = prove
  (`!x y z.
      (FST x = y /\ SND x = z <=> x = (y:A,z:B)) /\
    (SND x = z /\ FST x = y <=> x = (y,z))`,
-  REPEAT GEN_TAC THEN CASES_ON `x:A#B` THEN REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[]);;
+  REPEAT GEN_TAC THEN CASES_ON `x:A#B` THEN REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[]);;
 
 (* HOL4 line 2887 *)
 let PERMUTE_IMP_LINV = prove
  (`!f.
      BIJ (f:A->A) UNIV UNIV ==> !x y. y = LINV f UNIV x <=> x = f y`,
   REPEAT STRIP_TAC THEN EQ_TAC THEN STRIP_TAC THENL
-  [ASM_MESON_TAC[BIJ_LINV_INV; IN_UNIV];
-   ASM_MESON_TAC[LINV_DEF; BIJ_DEF; IN_UNIV]]);;
+  [ASM_SMT_TAC[BIJ_LINV_INV; IN_UNIV];
+   ASM_SMT_TAC[LINV_DEF; BIJ_DEF; IN_UNIV]]);;
 
 (* inc_compile_prog keeps the pattern configuration *)
 let BKP2AUX_inc_compile_prog_pattern_cfg = prove
@@ -882,7 +882,7 @@ let state_co_inc_compile_has_flat_comp = prove
                        (FST:source_to_flat_config#(flat_exp)list->source_to_flat_config)`) THEN
   REWRITE_TAC[o_THM; BKP2AUX_inc_compile_prog_pattern_cfg] THEN
   DISCH_THEN(SUBST1_TAC o SYM) THEN
-  ASM_MESON_TAC[cake_orac_config_eqs]);;
+  ASM_SMT_TAC[cake_orac_config_eqs]);;
 
 (* HOL4 line 2910 *)
 let add_eval_state_def = cake_def
@@ -1053,7 +1053,7 @@ let backend_from_flat_tuple_cc_eq_compile_inc_progs = prove
    SPEC_TAC(`inc_compile_prog env_id (backend_config_source_conf c') (source_to_source_compile decs)`,
             `q:source_to_flat_config#(flat_exp)list`) THEN
    REWRITE_TAC[FORALL_PAIR_THM] THEN CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN
-   ASM_MESON_TAC[];
+   ASM_SMT_TAC[];
    ALL_TAC] THEN
   REWRITE_TAC[backend_from_flat_tuple_cc_def; pure_cc_def; compile_common_inc_def;
               known_cc_eq_state_cc_inc; full_cc_def; config_tuple1_def; config_tuple2_def] THEN
@@ -1090,7 +1090,7 @@ let backend_from_flat_tuple_cc_eq_compile_inc_progs = prove
   REPEAT (CHANGED_TAC (REWRITE_TAC[OPTION_MAP_DEF; PAIR_MAP_THM; I_THM] THEN
      CONV_TAC(TOP_DEPTH_CONV GEN_BETA_CONV) THEN TRY (CAKE_REWRITE_TAC[]))) THEN
   REWRITE_TAC[injectivity "option"; PAIR_EQ] THEN
-  CONV_TAC SYM_CONV THEN MATCH_MP_TAC known_compile_inc_retreive_spt THEN ASM_MESON_TAC[]);;
+  CONV_TAC SYM_CONV THEN MATCH_MP_TAC known_compile_inc_retreive_spt THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 3033 *)
 let compile_inc_progs_src_env = prove
@@ -1099,7 +1099,7 @@ let compile_inc_progs_src_env = prove
      FST env_decs /\
    backend_progs_source_prog (SND (compile_inc_progs T asm_conf c env_decs)) = SND env_decs`,
   REPEAT GEN_TAC THEN MATCH_MP_TAC compile_inc_progs_src_env_tup THEN
-  MESON_TAC[PAIR]);;
+  SMT_TAC[PAIR]);;
 
 (* HOL4 line 3040 *)
 let cake_orac_cfg_f_eq_I = prove
@@ -1122,7 +1122,7 @@ let config_wf_abs_conc = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[opt_eval_config_wf_def; INJ_IFF; IN_UNIV] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[v_fun_abs_def; some_DEF; UNWIND_THM2] THEN
   COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN AP_TERM_TAC THEN
-  MATCH_MP_TAC SELECT_UNIQUE THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC SELECT_UNIQUE THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 3061 *)
 let cake_orac_extended_wf = prove
@@ -1139,7 +1139,7 @@ let cake_orac_extended_wf = prove
   REWRITE_TAC[cake_orac_SUC2] THEN
   SUBGOAL_THEN `?cfg ps. cake_orac (asm_conf:(A)asm_config) c' syntax I I i =
                          (cfg:backend_config, ps:(A)backend_progs)`
-   STRIP_ASSUME_TAC THENL [MESON_TAC[PAIR]; ALL_TAC] THEN
+   STRIP_ASSUME_TAC THENL [SMT_TAC[PAIR]; ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[PAIR_MAP_THM; I_THM] THEN CONV_TAC(TOP_DEPTH_CONV GEN_BETA_CONV) THEN
   REWRITE_TAC[mk_compiler_fun_from_ci_def] THEN
@@ -1209,7 +1209,7 @@ let cake_orac_eq_get_oracle = prove
     REWRITE_TAC[FORALL_OPTION_THM; FORALL_PAIR_THM] THEN
     REWRITE_TAC[OPTION_MAP_DEF; OPTION_BIND_DEF] THEN CONV_TAC(TOP_DEPTH_CONV GEN_BETA_CONV) THEN
     CAKE_REWRITE_TAC[] THEN REWRITE_TAC[injectivity "option"; distinctness "option"; PAIR_EQ] THEN
-    MESON_TAC[]];
+    SMT_TAC[]];
    ALL_TAC] THEN
   REWRITE_TAC[FORALL_PAIR_THM] THEN REPEAT GEN_TAC THEN CAKE_REWRITE_TAC[] THEN STRIP_TAC THEN
   EXISTS_TAC `cake_configs (asm_conf:(A)asm_config) c' syntax i` THEN CONJ_TAC THENL
@@ -1257,7 +1257,7 @@ let step_invs_cake_orac = prove
    USE_THEN "h" (MP_TAC o SPECL [`cake_orac (asm_conf:(A)asm_config) c' syn I I k`; `k:num`;
                                  `env_id:num#num`; `state_v:v`; `decs:dec list`]) THEN
    FIRST_X_ASSUM(fun th -> REWRITE_TAC[th]) THEN
-   STRIP_TAC THEN ASM_REWRITE_TAC[injectivity "option"] THEN MESON_TAC[PAIR];
+   STRIP_TAC THEN ASM_REWRITE_TAC[injectivity "option"] THEN SMT_TAC[PAIR];
    ALL_TAC] THEN
   REPEAT GEN_TAC THEN DISCH_TAC THEN
   USE_THEN "h" (MP_TAC o SPECL [`cake_orac (asm_conf:(A)asm_config) c' syn I I k`; `k:num`;
@@ -1272,7 +1272,7 @@ let step_invs_cake_orac = prove
   REWRITE_TAC[cake_orac_SUC2] THEN
   SUBGOAL_THEN `?cfg ps. cake_orac (asm_conf:(A)asm_config) c' syn I I k =
                          (cfg:backend_config, ps:(A)backend_progs)`
-   STRIP_ASSUME_TAC THENL [MESON_TAC[PAIR]; ALL_TAC] THEN
+   STRIP_ASSUME_TAC THENL [SMT_TAC[PAIR]; ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[I_THM; BKP2AUX_compile_inc_progs_source_conf]);;
 
@@ -1304,7 +1304,7 @@ let eval_oracle_semantics_prog_intro = prove
         (~semantics_prog (state_eval_state_fupd (combin_K (put_oracle ci orac)) s1) env decs Fail
          ==> semantics_prog (state_eval_state_fupd (combin_K (put_oracle ci orac)) s1) env decs res)
         ==> semantics_prog s1 env decs res`,
-  MESON_TAC[semantics_prog_deterministic; semantics_prog_total; oracle_semantics_prog]);;
+  SMT_TAC[semantics_prog_deterministic; semantics_prog_total; oracle_semantics_prog]);;
 
 (* HOL4 line 3187 *)
 let source_to_source_semantics_prog_oracle_intro = prove
@@ -1340,9 +1340,9 @@ let source_to_source_semantics_prog_oracle_intro = prove
                (s0:(FFI)state)`,`s:(FFI)state`]
         source_to_sourceProof_compile_semantics_oracle)) THEN
    ANTS_TAC THENL
-   [ASM_REWRITE_TAC[is_insert_oracle_def] THEN SIMP[] THEN MESON_TAC[];
+   [ASM_REWRITE_TAC[is_insert_oracle_def] THEN SIMP[] THEN SMT_TAC[];
     SIMP[adjust_oracle_insert_gen_oracle; I_O_ID]];
-   ASM_MESON_TAC[semantics_prog_deterministic; semantics_prog_total]]);;
+   ASM_SMT_TAC[semantics_prog_deterministic; semantics_prog_total]]);;
 
 (* source_to_flat's configuration after the primitive types program,     *)
 (* computed (HOL4: prim_src_config_eq, by EVAL)                              *)
@@ -1572,7 +1572,7 @@ let source_eval_to_flat_semantics = prove
               init_eval_state_ok_def] THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[FLATP2AUX_init_genv_els_eval; ALL] THEN CAKE_REWRITE_TAC[] THEN
   CONV_TAC NUM_REDUCE_CONV;
-   ASM_MESON_TAC[source_to_source_semantics_prog_equiv]];
+   ASM_SMT_TAC[source_to_source_semantics_prog_equiv]];
    REWRITE_TAC[add_eval_state_def] THEN RULE_ASSUM_TAC(REWRITE_RULE[add_eval_state_def; THE_DEF]) THEN
   MATCH_MP_TAC (ISPEC `a:(backend_config)compiler_instance` eval_oracle_semantics_prog_intro) THEN
   EXISTS_TAC `orac:num->(num#num)#v#dec list` THEN
@@ -1589,7 +1589,7 @@ let source_eval_to_flat_semantics = prove
      [REWRITE_TAC[precond_eval_state_def; (record_info "state").ri_accfupds; K_THM] THEN
   CAKE_REWRITE_TAC[mk_init_eval_state_def] THEN REWRITE_TAC[GSYM mk_init_eval_state_def] THEN
       CONJ_TAC THENL
-  [EXPAND_TAC "orac" THEN MATCH_MP_TAC cake_orac_extended_wf THEN ASM_MESON_TAC[];
+  [EXPAND_TAC "orac" THEN MATCH_MP_TAC cake_orac_extended_wf THEN ASM_SMT_TAC[];
    ALL_TAC] THEN
       FIRST_ASSUM(fun th -> let l,r = dest_eq (concl th) in
    if r = `orac:num->(num#num)#v#dec list` then
@@ -1647,7 +1647,7 @@ let source_eval_to_flat_semantics = prove
    ALL_TAC] THEN
   SUBGOAL_THEN `init_global_env_inv init_genv (source_to_flat_config_mod_env prim_src_config)
                   (env:(v)sem_env)` ASSUME_TAC THENL
-  [ASM_MESON_TAC[BKP2AUX_prim_env_facts]; ALL_TAC] THEN
+  [ASM_SMT_TAC[BKP2AUX_prim_env_facts]; ALL_TAC] THEN
   ASM_REWRITE_TAC[BKP2AUX_prim_src_facts] THEN
   REWRITE_TAC[FLATP2AUX_init_genv_els_eval; ALL] THEN CAKE_REWRITE_TAC[] THEN
   ASM_REWRITE_TAC[] THEN CONV_TAC NUM_REDUCE_CONV THEN
@@ -1677,7 +1677,7 @@ let source_eval_to_flat_semantics = prove
   REWRITE_TAC[FST; SND] THEN
   BKP2AUX_HDTM_ASSUM "opt_eval_config_wf" (fun th -> REWRITE_TAC[MATCH_MP config_wf_abs_conc th]) THEN
   REWRITE_TAC[IN_UNIV; OPTION_MAP_DEF; injectivity "option"; config_tuple1_def] THEN
-  MESON_TAC[FST];
+  SMT_TAC[FST];
        FIRST_ASSUM(fun th -> let l,r = dest_eq (concl th) in
    if r = `orac:num->(num#num)#v#dec list` then
      let co = find_term (fun t -> try let h,args = strip_comb t in
@@ -1693,8 +1693,8 @@ let source_eval_to_flat_semantics = prove
    else failwith "") THEN
         FIRST_X_ASSUM(fun th -> if lhs(concl th) = `syn:num->(num#num)#dec list` then
             RULE_ASSUM_TAC(REWRITE_RULE[GSYM th]) else failwith "") THEN
-        EXPAND_TAC "orac" THEN MATCH_MP_TAC BKP2AUX_orac_rel_lemma THEN ASM_MESON_TAC[];
-       EXPAND_TAC "orac" THEN MATCH_MP_TAC BKP2AUX_next_cfg_lemma THEN ASM_MESON_TAC[]]]]);;
+        EXPAND_TAC "orac" THEN MATCH_MP_TAC BKP2AUX_orac_rel_lemma THEN ASM_SMT_TAC[];
+       EXPAND_TAC "orac" THEN MATCH_MP_TAC BKP2AUX_next_cfg_lemma THEN ASM_SMT_TAC[]]]]);;
 
 (* HOL4 line 3401 *)
 let flat_semantics = prove
@@ -1718,14 +1718,14 @@ let pad_code_no_share_mem_inst = prove
  (`!sec_list nop.
      no_share_mem_inst (sec_list:((A)sec)list)
    ==> no_share_mem_inst (pad_code nop sec_list)`,
-  MESON_TAC[code_similar_IMP_both_no_share_mem; code_similar_pad_code; code_similar_refl]);;
+  SMT_TAC[code_similar_IMP_both_no_share_mem; code_similar_pad_code; code_similar_refl]);;
 
 (* HOL4 line 3430 *)
 let enc_sec_list_no_share_mem_inst = prove
  (`!code enc.
      no_share_mem_inst (code:((A)sec)list)
    ==> no_share_mem_inst (enc_sec_list enc code)`,
-  MESON_TAC[code_similar_IMP_both_no_share_mem; code_similar_sym;
+  SMT_TAC[code_similar_IMP_both_no_share_mem; code_similar_sym;
             code_similar_enc_sec_list; code_similar_refl]);;
 
 (* HOL4 line 3441 *)
@@ -1734,13 +1734,13 @@ let enc_secs_again_no_share_mem_inst = prove
      enc_secs_again pos labs ffi_names enc (sec_list:((A)sec)list) = (code,done) /\
      no_share_mem_inst sec_list
      ==> no_share_mem_inst code`,
-  MESON_TAC[code_similar_IMP_both_no_share_mem; enc_secs_again_IMP_similar]);;
+  SMT_TAC[code_similar_IMP_both_no_share_mem; enc_secs_again_IMP_similar]);;
 
 (* HOL4 line 3453 *)
 let upd_lab_len_no_share_mem_inst = prove
  (`!pos sec_list. no_share_mem_inst (sec_list:((A)sec)list)
          ==> no_share_mem_inst (upd_lab_len pos sec_list)`,
-  MESON_TAC[code_similar_IMP_both_no_share_mem; code_similar_sym;
+  SMT_TAC[code_similar_IMP_both_no_share_mem; code_similar_sym;
             code_similar_upd_lab_len; code_similar_refl]);;
 
 (* HOL4 line 3465 *)
@@ -1758,22 +1758,22 @@ let remove_labels_loop_no_share_mem_inst = prove
    REWRITE_TAC[distinctness "option"; injectivity "option"; PAIR_EQ] THEN
    STRIP_TAC THEN RVEQ_TAC THEN
    MATCH_MP_TAC pad_code_no_share_mem_inst THEN
-   ASM_MESON_TAC[enc_secs_again_no_share_mem_inst; upd_lab_len_no_share_mem_inst];
+   ASM_SMT_TAC[enc_secs_again_no_share_mem_inst; upd_lab_len_no_share_mem_inst];
    COND_CASES_TAC THEN REWRITE_TAC[distinctness "option"] THEN STRIP_TAC THEN
    FIRST_X_ASSUM(MP_TAC o SPECL [`p2:bool`; `p1:((A)sec)list`]) THEN
    ASM_REWRITE_TAC[] THEN DISCH_THEN MATCH_MP_TAC THEN
-   ASM_MESON_TAC[enc_secs_again_no_share_mem_inst]]);;
+   ASM_SMT_TAC[enc_secs_again_no_share_mem_inst]]);;
 
 (* mmio_pcs_min_index of ExtCall names followed by SharedMem names *)
 let BKP2AUX_mmio_APPEND = prove
  (`!ffis l. ALL (\x. ?s. x = ExtCall s) ffis /\ ALL (\x. ?op. x = SharedMem op) l
             ==> mmio_pcs_min_index (APPEND ffis l) = SOME (LENGTH ffis)`,
-  REWRITE_TAC[Sh_not_Ext] THEN MESON_TAC[mmio_pcs_min_index_APPEND_thm]);;
+  REWRITE_TAC[Sh_not_Ext] THEN SMT_TAC[mmio_pcs_min_index_APPEND_thm]);;
 
 let BKP2AUX_mmio_ALL = prove
  (`!ffis. ALL (\x. ?s. x = ExtCall s) ffis
           ==> mmio_pcs_min_index ffis = SOME (LENGTH ffis)`,
-  MESON_TAC[BKP2AUX_mmio_APPEND; APPEND_NIL; ALL]);;
+  SMT_TAC[BKP2AUX_mmio_APPEND; APPEND_NIL; ALL]);;
 
 (* HOL4 line 3500 *)
 let compile_lab_IMP_mmio_pcs_min_index = prove
@@ -1788,7 +1788,7 @@ let compile_lab_IMP_mmio_pcs_min_index = prove
   EVERY_CASE_TAC THEN REWRITE_TAC[distinctness "option"; injectivity "option"; PAIR_EQ] THEN
   REPEAT STRIP_TAC THEN RVEQ_TAC THEN SIMP[] THEN
   FIRST_X_ASSUM(STRIP_ASSUME_TAC o MATCH_MP get_shmem_info_MappedRead_or_MappedWrite) THEN
-  ASM_REWRITE_TAC[APPEND] THEN ASM_MESON_TAC[BKP2AUX_mmio_APPEND; find_ffi_names_EVERY]);;
+  ASM_REWRITE_TAC[APPEND] THEN ASM_SMT_TAC[BKP2AUX_mmio_APPEND; find_ffi_names_EVERY]);;
 
 (* HOL4 line 3520 *)
 let compile_lab_no_share_mem_IMP_mmio_pcs_min_index = prove
@@ -1811,7 +1811,7 @@ let compile_lab_no_share_mem_IMP_mmio_pcs_min_index = prove
   ASM_SIMP_TAC[no_share_mem_IMP_get_shmem_info; PAIR_EQ] THEN
   DISCH_THEN(CONJUNCTS_THEN (SUBST1_TAC o SYM)) THEN
   REWRITE_TAC[APPEND_NIL; LENGTH; ADD_CLAUSES] THEN
-  ASM_MESON_TAC[BKP2AUX_mmio_ALL; find_ffi_names_EVERY]);;
+  ASM_SMT_TAC[BKP2AUX_mmio_ALL; find_ffi_names_EVERY]);;
 
 (* the intermediate programs and configurations of compile *)
 let BKP2AUX_compile_phases = prove
@@ -1857,7 +1857,7 @@ let BKP2AUX_compile_phases = prove
   DISCH_THEN(MP_TAC o MATCH_MP attach_bitmaps_SOME) THEN STRIP_TAC THEN
   FIRST_X_ASSUM(STRIP_ASSUME_TAC o REWRITE_RULE[PAIR_EQ]) THEN RVEQ_TAC THEN SIMP[] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[(record_info "backend_config").ri_accfupds; K_THM]) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* the semantics of the flatLang program is that of the dataLang program *)
 let BKP2AUX_flat_to_data = prove
@@ -1923,7 +1923,7 @@ let BKP2AUX_flat_to_data = prove
    UNDISCH_TAC `backend_config_ok (asm_conf:(A)asm_config) c` THEN
    REWRITE_TAC[backend_config_ok_def] THEN STRIP_TAC THEN
    ASM_SIMP_TAC[ARITH_RULE `0 < n ==> 1 <= n`] THEN
-   MESON_TAC[];
+   SMT_TAC[];
    DISCH_TAC] THEN
   MP_TAC(ISPECL [`ffi:(FFI)ffi_state`; `backend_config_clos_conf c`;
                  `cake_orac (asm_conf:(A)asm_config) c' syn (SND o config_tuple1)
@@ -1956,10 +1956,10 @@ let BKP2AUX_flat_to_data = prove
   [ASM_REWRITE_TAC[cake_orac_0; config_tuple2_def] THEN
    REPEAT CONJ_TAC THENL
    [SIMP[] THEN MESON_TAC[];
-    ASM_MESON_TAC[cake_orac_bvl_ALL_DISTINCT];
-    ASM_MESON_TAC[compile_all_distinct_locs];
-    ASM_MESON_TAC[is_state_oracle_tailrec_cake_orac];
-    ASM_MESON_TAC[is_state_oracle_tmc_cake_orac]];
+    ASM_SMT_TAC[cake_orac_bvl_ALL_DISTINCT];
+    ASM_SMT_TAC[compile_all_distinct_locs];
+    ASM_SMT_TAC[is_state_oracle_tailrec_cake_orac];
+    ASM_SMT_TAC[is_state_oracle_tmc_cake_orac]];
    ALL_TAC] THEN
   ANTS_TAC THENL
   [USE_THEN "cb" (fun th -> REWRITE_TAC[th]) THEN USE_THEN "fc" (fun th -> REWRITE_TAC[th]) THEN
@@ -2005,14 +2005,14 @@ let BKP2AUX_compose = prove
   SUBGOAL_THEN `~(W = Fail)` ASSUME_TAC THENL
   [UNDISCH_TAC `W IN extend_with_resource_limit' b1 {D}` THEN
    REWRITE_TAC[extend_with_resource_limit'_def] THEN COND_CASES_TAC THEN
-   REWRITE_TAC[IN_SING] THEN ASM_MESON_TAC[BKP2AUX_ewrl_not_fail];
+   REWRITE_TAC[IN_SING] THEN ASM_SMT_TAC[BKP2AUX_ewrl_not_fail];
    ALL_TAC] THEN
   SUBGOAL_THEN `S IN extend_with_resource_limit' b2 {W}` ASSUME_TAC THENL
-  [ASM_MESON_TAC[]; ALL_TAC] THEN
+  [ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `~(S = Fail)` ASSUME_TAC THENL
   [UNDISCH_TAC `S IN extend_with_resource_limit' b2 {W}` THEN
    REWRITE_TAC[extend_with_resource_limit'_def] THEN COND_CASES_TAC THEN
-   REWRITE_TAC[IN_SING] THEN ASM_MESON_TAC[BKP2AUX_ewrl_not_fail];
+   REWRITE_TAC[IN_SING] THEN ASM_SMT_TAC[BKP2AUX_ewrl_not_fail];
    ALL_TAC] THEN
   UNDISCH_TAC `implements' T M {L}` THEN
   ASM_SIMP_TAC[implements'_def; extend_with_resource_limit'_def; IN_SING] THEN
@@ -2021,21 +2021,21 @@ let BKP2AUX_compose = prove
   UNDISCH_TAC `W IN extend_with_resource_limit' b1 {D}` THEN
   UNDISCH_TAC `S IN extend_with_resource_limit' b2 {W}` THEN
   ASM_CASES_TAC `b1:bool` THENL
-  [SUBGOAL_THEN `b2:bool` ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
-   ASM_REWRITE_TAC[extend_with_resource_limit'_def; IN_SING] THEN MESON_TAC[];
+  [SUBGOAL_THEN `b2:bool` ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
+   ASM_REWRITE_TAC[extend_with_resource_limit'_def; IN_SING] THEN SMT_TAC[];
    ASM_REWRITE_TAC[extend_with_resource_limit'_def; IN_SING] THEN
    ASM_CASES_TAC `b2:bool` THEN ASM_REWRITE_TAC[IN_SING] THENL
-   [MESON_TAC[];
+   [SMT_TAC[];
     REPEAT STRIP_TAC THEN
     MP_TAC(ISPECL [`{W:behaviour}`; `extend_with_resource_limit {D}`] SEMPROPSAUX_extend_mono) THEN
     ASM_REWRITE_TAC[SING_SUBSET] THEN
     MP_TAC(ISPEC `{D:behaviour}` SEMPROPSAUX_extend_extend) THEN
-    REWRITE_TAC[SUBSET] THEN ASM_MESON_TAC[]]]);;
+    REWRITE_TAC[SUBSET] THEN ASM_SMT_TAC[]]]);;
 
 let BKP2AUX_compile_no_stubs_nsm = prove
  (`!f jump (offset:A word#A word) sp (prog:(num#(A)stack_prog)list).
      ALL (\(a,p). no_shmemop p) prog ==> no_share_mem_inst (compile_no_stubs f jump offset sp prog)`,
-  MESON_TAC[compile_no_stubs_no_share_mem_inst]);;
+  SMT_TAC[compile_no_stubs_no_share_mem_inst]);;
 let BKP2AUX_cwts_nsm = prove
  (`!ac perf k (prog:(num#num#(A)wl_prog)list) bs.
      ALL (\(n,m,pp). no_share_inst pp) prog
@@ -2087,7 +2087,7 @@ let BKP2AUX_lab_oracle_no_share = prove
    MATCH_MP_TAC full_compile_single_no_share_inst THEN REWRITE_TAC[FST] THEN
   SPEC_TAC(`x:num#num#data_prog`,`x:num#num#data_prog`) THEN
   REWRITE_TAC[FORALL_PAIR_THM; data_to_word_compile_part_def] THEN
-  MESON_TAC[comp_no_share_inst; PAIR];
+  SMT_TAC[comp_no_share_inst; PAIR];
    ALL_TAC] THEN
   BKP2AUX_GEN_CONST_TAC "cake_orac" 6 THEN
   X_GEN_TAC `w:(num#lab_to_target_config)#(num#num#(A)wl_prog)list` THEN
@@ -2102,7 +2102,7 @@ let BKP2AUX_data_names = prove
        ==> ALL (\n. ~(n = 0) /\ ~(n = 1) /\ ~(n = 2) /\ ~(n = 4)) l /\
            (!e. e < 62 ==> ~MEM e l)`,
   REWRITE_TAC[GSYM ALL_MEM; data_num_stubs_def; word_num_stubs_def; stack_num_stubs_def] THEN
-  CONV_TAC NUM_REDUCE_CONV THEN MESON_TAC[ARITH_RULE `62 <= n ==> ~(n = 0) /\ ~(n = 1) /\ ~(n = 2) /\ ~(n = 4)`;
+  CONV_TAC NUM_REDUCE_CONV THEN SMT_TAC[ARITH_RULE `62 <= n ==> ~(n = 0) /\ ~(n = 1) /\ ~(n = 2) /\ ~(n = 4)`;
                                           ARITH_RULE `e < 62 ==> ~(62 <= e)`]);;
 
 (* syntactic properties of the initial labLang program *)
@@ -2143,7 +2143,7 @@ let BKP2AUX_syntax_p7 = prove
    [BKP2AUX_ASSUM_MENTIONS "flat_exp_conventions" MP_TAC THEN MATCH_MP_TAC MONO_ALL THEN
     REWRITE_TAC[FORALL_PAIR_THM] THEN REPEAT GEN_TAC THEN
     ASM_REWRITE_TAC[IN_INSERT; NOT_IN_EMPTY; ARITH_RULE `a - (5 + b) = a - (b + 5)`] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     UNDISCH_TAC `LENGTH (asm_config_avoid_regs (asm_conf:(A)asm_config)) + 13 <=
                  asm_config_reg_count asm_conf` THEN ARITH_TAC];
    DISCH_TAC] THEN
@@ -2176,7 +2176,7 @@ let BKP2AUX_p7_no_share = prove
      data_to_word_compile dc wc ac p_data = (col,p_word) /\
      word_to_stack_compile ac F p_word = (bm,wc',fs,p_stack)
      ==> no_share_mem_inst (stack_to_lab_compile sc dc' mh sp off p_stack)`,
-  MESON_TAC[compile_no_share_mem_inst; compile_no_shmemop; compile_no_share_inst]);;
+  SMT_TAC[compile_no_share_mem_inst; compile_no_shmemop; compile_no_share_inst]);;
 
 (* the lab_to_target step of the backend correctness proof *)
 let BKP2AUX_lab_step = prove
@@ -2241,7 +2241,7 @@ let BKP2AUX_lab_step = prove
         (LENGTH (asm_config_avoid_regs (target_config (machine_config_target (mc:(A,B,C)machine_config)))) + 3))
        (asm_config_addr_offset (target_config (machine_config_target (mc:(A,B,C)machine_config)))) p_stack` THEN
   SUBGOAL_THEN `no_share_mem_inst (p7:((A)sec)list)` ASSUME_TAC THENL
-  [EXPAND_TAC "p7" THEN MATCH_MP_TAC BKP2AUX_p7_no_share THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+  [EXPAND_TAC "p7" THEN MATCH_MP_TAC BKP2AUX_p7_no_share THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   SUBGOAL_THEN `mmio_pcs_min_index (machine_config_ffi_names (mc:(A,B,C)machine_config)) =
                 SOME (LENGTH (machine_config_ffi_names mc))` ASSUME_TAC THENL
   [MP_TAC(ISPECL [`target_config (machine_config_target (mc:(A,B,C)machine_config))`; `backend_config_lab_conf c`; `filter_skip (p7:((A)sec)list)`;
@@ -2251,7 +2251,7 @@ let BKP2AUX_lab_step = prove
    [ASM_REWRITE_TAC[no_share_mem_filter_skip; GSYM lab_to_target_compile_def] THEN
     BKP2AUX_HDTM_ASSUM "backend_config_ok" (MP_TAC o REWRITE_RULE[backend_config_ok_def]) THEN
     SIMP[];
-    ASM_REWRITE_TAC[injectivity "option"] THEN MESON_TAC[]];
+    ASM_REWRITE_TAC[injectivity "option"] THEN SMT_TAC[]];
    ALL_TAC] THEN
   MP_TAC(ISPECL [`mc:(A,B,C)machine_config`; `p7:((A)sec)list`; `cake_orac (target_config (machine_config_target (mc:(A,B,C)machine_config))) c' syn
                    (SND o SND o SND o SND o SND o SND o config_tuple2)
@@ -2283,16 +2283,16 @@ let BKP2AUX_lab_step = prove
                    (\ps. backend_progs_lab_prog ps) k`,`q:lab_to_target_config#((A)sec)list`) THEN
     REWRITE_TAC[FORALL_PAIR_THM] THEN CAKE_REWRITE_TAC[] THEN
     REPEAT GEN_TAC THEN DISCH_THEN(MP_TAC o SPECL [`p1:lab_to_target_config`; `p2:((A)sec)list`;
-       `mc:(A,B,C)machine_config`]) THEN ASM_REWRITE_TAC[] THEN MESON_TAC[];
+       `mc:(A,B,C)machine_config`]) THEN ASM_REWRITE_TAC[] THEN SMT_TAC[];
     REWRITE_TAC[cake_orac_0; config_tuple2_def; o_THM] THEN CAKE_REWRITE_TAC[] THEN
     ASM_REWRITE_TAC[] THEN
     UNDISCH_TAC `lab_to_target_compile (target_config (machine_config_target (mc:(A,B,C)machine_config))) (backend_config_lab_conf c) p7 = SOME (bytes,lc)` THEN
     REWRITE_TAC[lab_to_target_compile_def] THEN
     DISCH_THEN(MP_TAC o MATCH_MP compile_lab_LENGTH) THEN ASM_REWRITE_TAC[ADD_CLAUSES]];
-   MATCH_MP_TAC to_lab_good_code_lemma THEN ASM_MESON_TAC[];
+   MATCH_MP_TAC to_lab_good_code_lemma THEN ASM_SMT_TAC[];
    REWRITE_TAC[no_install_or_no_share_mem_def] THEN DISJ1_TAC THEN ASM_REWRITE_TAC[] THEN
    FIRST_ASSUM(MP_TAC o MATCH_MP mmio_pcs_min_index_is_SOME) THEN
-   REWRITE_TAC[GSYM ALL_EL] THEN MESON_TAC[];
+   REWRITE_TAC[GSYM ALL_EL] THEN SMT_TAC[];
    GEN_TAC THEN DISCH_TAC THEN
    UNDISCH_TAC `OPTION_ALL (ALL (\x. ?s. x = ExtCall s))
                   (lab_to_target_config_ffi_names (backend_config_lab_conf c))` THEN
@@ -2402,7 +2402,7 @@ let BKP2AUX_heap_addresses = prove
    SUBGOAL_THEN `A0 <= V /\ V < B` STRIP_ASSUME_TAC THENL
    [RULE_ASSUM_TAC(REWRITE_RULE[ASSUME `val (w:A word) = V * k`]) THEN
     CONJ_TAC THENL
-    [ASM_MESON_TAC[LE_MULT_RCANCEL]; ASM_MESON_TAC[LT_MULT_RCANCEL]];
+    [ASM_SMT_TAC[LE_MULT_RCANCEL]; ASM_SMT_TAC[LT_MULT_RCANCEL]];
     ALL_TAC] THEN
    CONJ_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
    SUBGOAL_THEN `A0 * k + (V - A0) * k = V * k` SUBST1_TAC THENL
@@ -2541,8 +2541,8 @@ let BKP2AUX_stack_step = prove
                   `SND o SND o SND o SND o SND o SND o config_tuple2`] stack_to_lab_orac_eq_std_sym) THEN
    ASM_REWRITE_TAC[] THEN DISCH_THEN ACCEPT_TAC;
    ASM_REWRITE_TAC[IN_SET_OF_LIST];
-   REWRITE_TAC[IN_SET_OF_LIST] THEN MESON_TAC[target_io_regs_callee_saved];
-   REWRITE_TAC[IN_SET_OF_LIST] THEN MESON_TAC[target_cc_regs_callee_saved];
+   REWRITE_TAC[IN_SET_OF_LIST] THEN SMT_TAC[target_io_regs_callee_saved];
+   REWRITE_TAC[IN_SET_OF_LIST] THEN SMT_TAC[target_cc_regs_callee_saved];
    (* byte_aligned_MOD at the good_dimindex assumption (ASM_MESON_TAC: 12 s each) *)
    FIRST_ASSUM(fun th -> MESON_TAC[MATCH_MP byte_aligned_MOD th]);
    FIRST_ASSUM(fun th -> MESON_TAC[MATCH_MP byte_aligned_MOD th]);
@@ -2639,7 +2639,7 @@ let BKP2AUX_word_oracle_props = prove
   ANTS_TAC THENL
   [ASM_REWRITE_TAC[] THEN EXPAND_TAC "pp0" THEN REWRITE_TAC[ALL_MAP] THEN
    REWRITE_TAC[GSYM ALL_MEM; FORALL_PAIR_THM; o_THM; data_to_word_compile_part_def] THEN
-   CONV_TAC(TOP_DEPTH_CONV GEN_BETA_CONV) THEN MESON_TAC[comp_no_share_inst; PAIR];
+   CONV_TAC(TOP_DEPTH_CONV GEN_BETA_CONV) THEN SMT_TAC[comp_no_share_inst; PAIR];
    STRIP_TAC] THEN
   SUBGOAL_THEN `MAP FST (pp:(num#num#(A)wl_prog)list) = MAP FST (y:(num#num#data_prog)list)` ASSUME_TAC THENL
   [ASM_REWRITE_TAC[] THEN EXPAND_TAC "pp0" THEN
@@ -2693,7 +2693,7 @@ let BKP2AUX_word_stub_names = prove
     stack_num_stubs_def] THEN
   CONV_TAC NUM_REDUCE_CONV THEN
   FIRST_X_ASSUM(MP_TAC o CONJUNCT2 o MATCH_MP BKP2AUX_data_names) THEN
-  MESON_TAC[ARITH_RULE `5 < 62 /\ 6 < 62`]);;
+  SMT_TAC[ARITH_RULE `5 < 62 /\ 6 < 62`]);;
 
 (* the word_to_stack step of the backend correctness proof *)
 let BKP2AUX_word_step = prove
@@ -2790,7 +2790,7 @@ let BKP2AUX_word_step = prove
   CONJ_TAC THENL
   [FIRST_X_ASSUM(MP_TAC o check (fun th -> BKP2AUX_mentions "list_CASE" (concl th))) THEN
    SPEC_TAC(`bitmaps:(A word)list`,`l:(A word)list`) THEN
-   LIST_INDUCT_TAC THEN CAKE_REWRITE_TAC[TL; CONS_11] THEN MESON_TAC[];
+   LIST_INDUCT_TAC THEN CAKE_REWRITE_TAC[TL; CONS_11] THEN SMT_TAC[];
    ALL_TAC] THEN
   CONJ_TAC THENL
   [X_GEN_TAC `n:num` THEN
@@ -2806,7 +2806,7 @@ let BKP2AUX_word_step = prove
    FIRST_X_ASSUM(MP_TAC o check (fun th -> BKP2AUX_mentions "cake_orac" (concl th) &&
                                            is_eq (concl th))) THEN
    REWRITE_TAC[cake_orac_0; config_tuple2_def; o_THM; PAIR_EQ] THEN
-   ASM_MESON_TAC[];
+   ASM_SMT_TAC[];
    ALL_TAC] THEN
   SUBGOAL_THEN `stack_to_lab_config_perf_calls (backend_config_stack_conf c) = F` ASSUME_TAC THENL
   [ASM_REWRITE_TAC[]; ALL_TAC] THEN
@@ -2831,7 +2831,7 @@ let BKP2AUX_PAIR_SPLIT_TAC name n a b : tactic =
      let ty1,ty2 = dest_type (type_of t) |> (fun (_,l) -> hd l, hd (tl l)) in
      let va = mk_var(a,ty1) and vb = mk_var(b,ty2) in
      SUBGOAL_THEN (list_mk_exists([va;vb], mk_eq(t, mk_pair(va,vb)))) STRIP_ASSUME_TAC THENL
-     [MESON_TAC[PAIR]; ALL_TAC]);;
+     [SMT_TAC[PAIR]; ALL_TAC]);;
 
 let BKP2AUX_ALOOKUP_compile_part = prove
  (`!(dc:data_to_word_config) (p:(num#num#data_prog)list) n.
@@ -2867,7 +2867,7 @@ let BKP2AUX_code_rel = prove
     FIRST_X_ASSUM(MP_TAC o MATCH_MP ALOOKUP_MEM) THEN
     UNDISCH_TAC `ALL (\n. data_num_stubs <= n) (MAP FST (p_data:(num#num#data_prog)list))` THEN
     REWRITE_TAC[GSYM ALL_MEM; MEM_MAP; EXISTS_PAIR_THM] THEN
-    MESON_TAC[FST; NOT_LE];
+    SMT_TAC[FST; NOT_LE];
     ASM_REWRITE_TAC[option_CASE; BKP2AUX_ALOOKUP_compile_part; OPTION_MAP_DEF] THEN
     CONV_TAC(TOP_DEPTH_CONV GEN_BETA_CONV) THEN REWRITE_TAC[]]]);;
 
@@ -2881,11 +2881,11 @@ let BKP2AUX_names_regs = prove
   REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC ASSUME_TAC) THEN
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP BIJ_LINV_BIJ) THEN
   SUBGOAL_THEN `INJ (tlookup f) (:num) (:num) /\ INJ (LINV (tlookup f) (:num)) (:num) (:num)`
-    STRIP_ASSUME_TAC THENL [ASM_MESON_TAC[BIJ]; ALL_TAC] THEN
+    STRIP_ASSUME_TAC THENL [ASM_SMT_TAC[BIJ]; ALL_TAC] THEN
   SUBGOAL_THEN `!x. LINV (tlookup f) (:num) (tlookup f x) = x` ASSUME_TAC THENL
-  [ASM_MESON_TAC[LINV_DEF; IN_UNIV]; ALL_TAC] THEN
+  [ASM_SMT_TAC[LINV_DEF; IN_UNIV]; ALL_TAC] THEN
   SUBGOAL_THEN `!x y. tlookup f x = tlookup f y <=> x = y` ASSUME_TAC THENL
-  [UNDISCH_TAC `INJ (tlookup f) (:num) (:num)` THEN REWRITE_TAC[INJ; IN_UNIV] THEN MESON_TAC[];
+  [UNDISCH_TAC `INJ (tlookup f) (:num) (:num)` THEN REWRITE_TAC[INJ; IN_UNIV] THEN SMT_TAC[];
    ALL_TAC] THEN
   FIRST_ASSUM(fun th -> GEN_REWRITE_TAC (LAND_CONV o RAND_CONV) [GSYM (SPEC `i:num` th)]) THEN
   ASM_SIMP_TAC[FLOOKUP_MAP_KEYS_MAPPED] THEN
@@ -2968,7 +2968,7 @@ let BKP2AUX_limits = prove
   REWRITE_TAC[theWord_def; bytes_in_word_def; GSYM WORD_MUL] THEN
   SUBGOAL_THEN `val (word (hl * dimindex (:A) DIV 8):A word) = hl * dimindex (:A) DIV 8`
     SUBST1_TAC THENL
-  [MATCH_MP_TAC VAL_WORD_EQ THEN ASM_MESON_TAC[dimword_def]; ALL_TAC] THEN
+  [MATCH_MP_TAC VAL_WORD_EQ THEN ASM_SMT_TAC[dimword_def]; ALL_TAC] THEN
   SUBGOAL_THEN `~(dimindex (:A) DIV 8 = 0)` ASSUME_TAC THENL
   [UNDISCH_TAC `good_dimindex (:A)` THEN REWRITE_TAC[good_dimindex_def] THEN
    STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CONV_TAC NUM_REDUCE_CONV; ALL_TAC] THEN
@@ -3013,7 +3013,7 @@ let BKP2AUX_cc_eq = prove
   FIRST_ASSUM(fun th -> REWRITE_TAC[MATCH_MP BKP2AUX_ensure_fp_id th]) THEN
   X_GEN_TAC `cfg:num#lab_to_target_config` THEN X_GEN_TAC `progs:(num#num#data_prog)list` THEN
   SUBGOAL_THEN `?a b. cfg = (a:num,b:lab_to_target_config)` STRIP_ASSUME_TAC THENL
-  [MESON_TAC[PAIR]; ALL_TAC] THEN
+  [SMT_TAC[PAIR]; ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN BETA_TAC THEN
   REWRITE_TAC[word_to_stackProof_make_init_def; (record_info "wl_state").ri_accessors] THEN
   CONV_TAC(TOP_DEPTH_CONV GEN_BETA_CONV) THEN
@@ -3072,7 +3072,7 @@ let BKP2AUX_ALL_FST = prove
  (`!(P:A->bool) (l:(A#B)list). ALL P (MAP FST l) ==> ALL (\(n,x). P n) l`,
   GEN_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[ALL; MAP] THEN
   STRUCT_CASES_TAC (ISPEC `h:A#B` PAIR_SURJECTIVE) THEN
-  CONV_TAC(TOP_DEPTH_CONV GEN_BETA_CONV) THEN REWRITE_TAC[FST] THEN ASM_MESON_TAC[]);;
+  CONV_TAC(TOP_DEPTH_CONV GEN_BETA_CONV) THEN REWRITE_TAC[FST] THEN ASM_SMT_TAC[]);;
 (* the data_to_word step of the backend correctness proof *)
 let BKP2AUX_data_step = prove
  (`!asm_conf c prog bytes bitmaps c' syn p_data col p_word p_stack
@@ -3276,7 +3276,7 @@ let BKP2AUX_bvl_to_bvi_start = prove
   REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN
   FIRST_X_ASSUM(MP_TAC o check (fun th -> BKP2AUX_mentions "bvl_to_bvi_compile_prog" (concl th))) THEN
   REWRITE_TAC[bvl_to_bvi_compile_prog_def] THEN CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
-  BACKDEFAUX_PAIRARG_TAC THEN REWRITE_TAC[PAIR_EQ] THEN ASM_MESON_TAC[]);;
+  BACKDEFAUX_PAIRARG_TAC THEN REWRITE_TAC[PAIR_EQ] THEN ASM_SMT_TAC[]);;
 let BKP2AUX_to_word_progs = prove
  (`!(asm_conf:(A)asm_config) c prog sc' p_flat cc' p_bvl names1 s p_bvi l bl n1 n2 n3 names2 col p_word.
   source_to_flat_compile (backend_config_source_conf c) (source_to_source_compile prog) =
@@ -3370,7 +3370,7 @@ let compile_correct' = prove
              (semantics_prog s env prog)`,
     (REPEAT GEN_TAC THEN DISCH_TAC THEN
   SUBGOAL_THEN `?s0 env. THE (prim_sem_env (ffi:(FFI)ffi_state)) = (s0,env)` STRIP_ASSUME_TAC THENL
-  [MESON_TAC[PAIR]; ALL_TAC] THEN
+  [SMT_TAC[PAIR]; ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN STRIP_TAC) THEN
   (SUBGOAL_THEN `target_config (machine_config_target (mc:(A,B,C)machine_config)) = asm_conf` ASSUME_TAC THENL
   [BKP2AUX_HDTM_ASSUM "mc_init_ok" (fun th -> REWRITE_TAC[REWRITE_RULE[mc_init_ok_def] th]); ALL_TAC] THEN
@@ -3391,7 +3391,7 @@ let compile_correct' = prove
     `p_flat:flat_exp list`; `ffi:(FFI)ffi_state`] source_eval_to_flat_semantics) THEN
   ANTS_TAC THENL
   [ASM_REWRITE_TAC[] THEN
-   CONJ_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+   CONJ_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
    BKP2AUX_HDTM_ASSUM "backend_config_ok" (fun th -> REWRITE_TAC[REWRITE_RULE[backend_config_ok_def] th]);
    ALL_TAC] THEN
   DISCH_THEN(X_CHOOSE_TAC `syn:num->(num#num)#dec list`) THEN
@@ -3407,7 +3407,7 @@ let compile_correct' = prove
   SUBGOAL_THEN `semantics_prog (add_eval_state (ev:((backend_config)compiler_instance)option) (s0:(FFI)state)) env prog = {sem2}` SUBST1_TAC THENL
   [REWRITE_TAC[EXTENSION; IN_SING; IN] THEN
    FIRST_ASSUM(MP_TAC o check (fun th -> BKP2AUX_head_is "semantics_prog" (concl th))) THEN
-   MESON_TAC[semantics_prog_deterministic];
+   SMT_TAC[semantics_prog_deterministic];
    ALL_TAC]) THEN
   (MP_TAC(ISPECL [`asm_conf:(A)asm_config`; `c:backend_config`; `prog:dec list`; `bytes:byte list`;
     `bitmaps:(A word)list`; `c':backend_config`; `syn:num->(num#num)#dec list`; `ffi:(FFI)ffi_state`;
@@ -3685,7 +3685,7 @@ let backendProof_compile_correct = prove
   REPEAT GEN_TAC THEN DISCH_TAC THEN
   MP_TAC(SPEC_ALL compile_correct_no_eval) THEN ASM_REWRITE_TAC[] THEN
   SUBGOAL_THEN `?s0 env. THE (prim_sem_env (ffi:(FFI)ffi_state)) = (s0,env)`
-   STRIP_ASSUME_TAC THENL [MESON_TAC[PAIR]; ALL_TAC] THEN
+   STRIP_ASSUME_TAC THENL [SMT_TAC[PAIR]; ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
   DISCH_THEN(fun th -> DISCH_THEN(MP_TAC o MATCH_MP th)) THEN
   MATCH_MP_TAC(SET_RULE `(t:behaviour->bool) SUBSET u ==> s SUBSET t ==> s SUBSET u`) THEN
@@ -3696,7 +3696,7 @@ let semantics_prog_sing = prove
  (`!s env prog.
      ?x. semantics_prog (s:(FFI)state) env prog = {x}`,
   REWRITE_TAC[EXTENSION; IN_SING] THEN REWRITE_TAC[IN] THEN
-  MESON_TAC[semantics_prog_total; semantics_prog_deterministic]);;
+  SMT_TAC[semantics_prog_total; semantics_prog_deterministic]);;
 
 (* HOL4 line 4459 *)
 let compile_correct_is_safe_for_space = prove
@@ -3718,7 +3718,7 @@ let compile_correct_is_safe_for_space = prove
   REPEAT GEN_TAC THEN REPEAT DISCH_TAC THEN
   MP_TAC(SPEC_ALL compile_correct_no_eval) THEN ASM_REWRITE_TAC[] THEN
   SUBGOAL_THEN `?s0 env. THE (prim_sem_env (ffi:(FFI)ffi_state)) = (s0,env)`
-   STRIP_ASSUME_TAC THENL [MESON_TAC[PAIR]; ALL_TAC] THEN
+   STRIP_ASSUME_TAC THENL [SMT_TAC[PAIR]; ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
   DISCH_THEN(fun th -> DISCH_THEN(MP_TAC o MATCH_MP th)) THEN
   ASM_REWRITE_TAC[extend_with_resource_limit'_def] THEN
@@ -3726,7 +3726,7 @@ let compile_correct_is_safe_for_space = prove
     (ISPECL [`s0:(FFI)state`; `env:(v)sem_env`; `prog:dec list`] semantics_prog_sing) THEN
   X_CHOOSE_TAC `y:behaviour`
     (INST [`ffi:(FFI)ffi_state`,`st:(FFI)ffi_state`] machine_sem_total) THEN
-  REWRITE_TAC[SUBSET; EXTENSION; IN_SING] THEN REWRITE_TAC[IN] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[SUBSET; EXTENSION; IN_SING] THEN REWRITE_TAC[IN] THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 4482 (the EvalOracle case is unspecified, as in HOL4) *)
 let the_EvalDecs_def = cake_def
@@ -3751,7 +3751,7 @@ let compile_correct_eval = prove
   REPEAT GEN_TAC THEN DISCH_TAC THEN
   MP_TAC(SPEC_ALL compile_correct') THEN ASM_REWRITE_TAC[] THEN
   SUBGOAL_THEN `?s0 env. THE (prim_sem_env (ffi:(FFI)ffi_state)) = (s0,env)`
-   STRIP_ASSUME_TAC THENL [MESON_TAC[PAIR]; ALL_TAC] THEN
+   STRIP_ASSUME_TAC THENL [SMT_TAC[PAIR]; ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
   DISCH_THEN(fun th -> DISCH_THEN(MP_TAC o MATCH_MP th)) THEN
   MATCH_MP_TAC(SET_RULE `(t:behaviour->bool) SUBSET u ==> s SUBSET t ==> s SUBSET u`) THEN

@@ -65,7 +65,7 @@ let bvl_do_app_split_list = prove
      vs = [] /\ bvl_do_app op [] s = res \/
      (?v vs1. vs = CONS v vs1 /\ bvl_do_app op (CONS v vs1) s = res)`,
   REPEAT GEN_TAC THEN STRUCT_CASES_TAC (ISPEC `vs:bvl_v list` list_CASES) THEN
-  REWRITE_TAC[NOT_CONS_NIL; CONS_11] THEN MESON_TAC[]);;
+  REWRITE_TAC[NOT_CONS_NIL; CONS_11] THEN SMT_TAC[]);;
 
 (* HOL4 [local] *)
 let bvl_pair_lam_lem = prove
@@ -174,7 +174,7 @@ let bvl_do_app_with_code_err = prove
   REPEAT (TOP_CASE_TAC ORELSE COND_CASES_TAC) THEN
   REWRITE_TAC[injectivity "result"; distinctness "result"; PAIR_EQ] THEN
   REPEAT STRIP_TAC THEN RVEQ_TAC THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4 [simp] *)
 let bvl_initial_state_simp = prove
@@ -222,7 +222,7 @@ let find_code_EVERY_IMP = prove
   REWRITE_TAC[option_DISTINCT; option_INJ; PAIR_EQ] THEN
   DISCH_THEN(CONJUNCTS_THEN2 (SUBST1_TAC o SYM) (K ALL_TAC)) THEN
   REWRITE_TAC[GSYM ALL_MEM] THEN
-  ASM_MESON_TAC[MEM_FRONT_NOT_NIL]);;
+  ASM_SMT_TAC[MEM_FRONT_NOT_NIL]);;
 
 let bvl_do_app_err = prove
  (`!op vs (s:(C,FFI)bvl_state) e.
@@ -234,7 +234,7 @@ let bvl_do_app_err = prove
   REPEAT (TOP_CASE_TAC ORELSE COND_CASES_TAC) THEN
   REWRITE_TAC[injectivity "result"; distinctness "result"; PAIR_EQ;
               distinctness "clos_op"; injectivity "clos_op"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Local helpers for proofs by induction on bvl_evaluate.                    *)
@@ -323,7 +323,7 @@ let BVLPROPSAUX_match_Rval = prove
   REWRITE_TAC[FORALL_PAIR_THM] THEN REPEAT GEN_TAC THEN
   CASES_ON `p1:(A,B)result` THEN
   REWRITE_TAC[pair_CASE; case_def "result"; PAIR_EQ; injectivity "result";
-              distinctness "result"] THEN MESON_TAC[]);;
+              distinctness "result"] THEN SMT_TAC[]);;
 
 (* HOL4: evaluate_LENGTH (the variable names are HOL4's) *)
 let bvl_evaluate_LENGTH = prove
@@ -332,12 +332,12 @@ let bvl_evaluate_LENGTH = prove
        (Rval res,s1) -> LENGTH xs = LENGTH res
      | _ -> T`,
   REWRITE_TAC[BVLPROPSAUX_match_Rval] THEN
-  MESON_TAC[BVLPROPSAUX_evaluate_LENGTH_imp]);;
+  SMT_TAC[BVLPROPSAUX_evaluate_LENGTH_imp]);;
 
 let bvl_evaluate_IMP_LENGTH = prove
  (`!xs (s:bvl_v list) (env:(C,FFI)bvl_state) res s1.
      bvl_evaluate (xs,s,env) = (Rval res,s1) ==> LENGTH xs = LENGTH res`,
-  MESON_TAC[BVLPROPSAUX_evaluate_LENGTH_imp]);;
+  SMT_TAC[BVLPROPSAUX_evaluate_LENGTH_imp]);;
 
 let bvl_evaluate_CONS = prove
  (CASE_TERM `!x xs env (s:(C,FFI)bvl_state).
@@ -481,7 +481,7 @@ let BVLPROPSAUX_evaluate_code_lemma = prove
   RULE_ASSUM_TAC(REWRITE_RULE[bvl_dec_clock_def; bvl_state_INFO.ri_accfupds; K_THM]) THEN
   ASM_REWRITE_TAC[bvl_dec_clock_def; bvl_state_INFO.ri_accfupds; K_THM;
                   BVLPROPSAUX_code_inv_refl] THEN
-  ASM_MESON_TAC[BVLPROPSAUX_code_inv_trans; BVLPROPSAUX_code_inv_refl]);;
+  ASM_SMT_TAC[BVLPROPSAUX_code_inv_trans; BVLPROPSAUX_code_inv_refl]);;
 
 let bvl_evaluate_code = prove
  (`!xs env (s1:(C,FFI)bvl_state) vs s2.
@@ -491,7 +491,7 @@ let bvl_evaluate_code = prove
          FOLDL sptree_union (bvl_state_code s1)
                (MAP (fromAList o SND) (list_of_seq (bvl_state_compile_oracle s1) n))`,
   REWRITE_TAC[GSYM BVLPROPSAUX_code_inv_def] THEN
-  MESON_TAC[BVLPROPSAUX_evaluate_code_lemma]);;
+  SMT_TAC[BVLPROPSAUX_evaluate_code_lemma]);;
 
 let bvl_evaluate_mono = prove
  (`!xs env (s1:(C,FFI)bvl_state) vs s2.
@@ -807,7 +807,7 @@ let BVLPROPSAUX_do_app_inc = prove
   REWRITE_TAC[map_result_def] THEN
   CASES_ON `a:bvl_v#(C,FFI)bvl_state` THEN
   REWRITE_TAC[pair_CASE; injectivity "result"; PAIR_EQ; bvl_inc_clock_def] THEN
-  MESON_TAC[ADD_SYM]);;
+  SMT_TAC[ADD_SYM]);;
 
 let BVLPROPSAUX_AC_thl =
   [BVLPROPSAUX_do_app_inc; bvl_dec_clock_1_inc_clock2; bvl_dec_clock_inc_clock;
@@ -856,7 +856,7 @@ let bvl_do_app_io_events_mono = prove
   REWRITE_TAC[injectivity "result"; distinctness "result"; PAIR_EQ] THEN
   DISCH_THEN(SUBST1_TAC o SYM o CONJUNCT2) THEN
   REWRITE_TAC[bvl_state_INFO.ri_accfupds; K_THM; IS_PREFIX_REFL] THEN
-  ASM_MESON_TAC[SEM2AUX_call_FFI_io_events]);;
+  ASM_SMT_TAC[SEM2AUX_call_FFI_io_events]);;
 
 let bvl_evaluate_io_events_mono = prove
  (`!exps env (s1:(C,FFI)bvl_state) res s2.
@@ -868,7 +868,7 @@ let bvl_evaluate_io_events_mono = prove
   IMP_RES_TAC bvl_do_app_io_events_mono THEN
   RULE_ASSUM_TAC(REWRITE_RULE[bvl_dec_clock_ffi; bvl_state_INFO.ri_accfupds]) THEN
   ASM_REWRITE_TAC[IS_PREFIX_REFL; bvl_dec_clock_ffi; bvl_state_INFO.ri_accfupds] THEN
-  ASM_MESON_TAC[isPREFIX_TRANS; IS_PREFIX_REFL]);;
+  ASM_SMT_TAC[isPREFIX_TRANS; IS_PREFIX_REFL]);;
 
 (* local helpers for evaluate_add_to_clock_io_events_mono *)
 
@@ -877,7 +877,7 @@ let BVLPROPSAUX_add_clock_imp = prove
      bvl_evaluate (exps,env,s1) = (res,s2) ==>
      ~(res = Rerr (Rabort Rtimeout_error)) ==>
      !ck. bvl_evaluate (exps,env,bvl_inc_clock ck s1) = (res,bvl_inc_clock ck s2)`,
-  MESON_TAC[bvl_evaluate_add_clock]);;
+  SMT_TAC[bvl_evaluate_add_clock]);;
 
 (* split the first evaluate or do_app of the original run (no inc_clock)   *)
 (* by its result, an error into timeout or not; for an evaluate that does  *)
@@ -1052,7 +1052,7 @@ let bvl_evaluate_add_to_clock_io_events_mono = prove
     (X_CHOOSE_THEN `s2:(C,FFI)bvl_state` ASSUME_TAC)) THEN
   ASM_REWRITE_TAC[SND] THEN
   ASM_CASES_TAC `r1 = Rerr (Rabort Rtimeout_error):(bvl_v list,bvl_v)result` THENL
-   [FIRST_X_ASSUM SUBST_ALL_TAC THEN ASM_MESON_TAC[BVLPROPSAUX_atc_TO];
+   [FIRST_X_ASSUM SUBST_ALL_TAC THEN ASM_SMT_TAC[BVLPROPSAUX_atc_TO];
     MP_TAC(ISPECL [`exps:bvl_exp list`; `env:bvl_v list`; `s:(C,FFI)bvl_state`;
                    `r1:(bvl_v list,bvl_v)result`; `s1:(C,FFI)bvl_state`]
                   bvl_evaluate_add_clock) THEN
@@ -1081,7 +1081,7 @@ let bvl_evaluate_genlist_vars = prove
       n + skip <= LENGTH env ==>
       bvl_evaluate (list_of_seq (\arg. bvl_Var (arg + skip)) n,env,st) =
       (Rval (TAKE n (DROP skip env)),st)`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   INDUCT_TAC THEN REPEAT STRIP_TAC THENL
    [REWRITE_TAC[list_of_seq; bvl_evaluate_def; TAKE]; ALL_TAC] THEN
   REWRITE_TAC[GENLIST_CONS; o_DEF] THEN
@@ -1107,7 +1107,7 @@ let evaluate_var_reverse = prove
      bvl_evaluate (REVERSE (MAP bvl_Var xs),env,st) = (Rval (REVERSE ys),st)`,
   LIST_INDUCT_TAC THEN REPEAT GEN_TAC THEN
   REWRITE_TAC[MAP; REVERSE; bvl_evaluate_def; PAIR_EQ; injectivity "result"] THENL
-   [MESON_TAC[REVERSE]; ALL_TAC] THEN
+   [SMT_TAC[REVERSE]; ALL_TAC] THEN
   ONCE_REWRITE_TAC[bvl_evaluate_CONS] THEN REWRITE_TAC[bvl_evaluate_def] THEN
   COND_CASES_TAC THEN
   REWRITE_TAC[pair_CASE; case_def "result"; PAIR_EQ; distinctness "result"] THEN
@@ -1155,7 +1155,7 @@ let do_build_SUBSET = prove
       bvl_do_build m n parts refs = (q,rs) ==> FDOM refs SUBSET FDOM rs`
    (fun th -> MESON_TAC[th]) THEN
   LIST_INDUCT_TAC THEN REPEAT GEN_TAC THEN REWRITE_TAC[bvl_do_build_def] THENL
-   [REWRITE_TAC[PAIR_EQ] THEN MESON_TAC[SUBSET_REFL]; ALL_TAC] THEN
+   [REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[SUBSET_REFL]; ALL_TAC] THEN
   MP_TAC(ISPEC `bvl_do_part m h (refs:(num,(bvl_v)bvl_ref)fmap)` PAIR_SURJECTIVE) THEN
   DISCH_THEN(X_CHOOSE_THEN `x:bvl_v` (X_CHOOSE_THEN `refs1:(num,(bvl_v)bvl_ref)fmap`
     ASSUME_TAC)) THEN
@@ -1176,7 +1176,7 @@ let bvl_do_app_refs_SUBSET = prove
   DISCH_THEN(SUBST1_TAC o SYM o CONJUNCT2) THEN
   REWRITE_TAC[bvl_state_INFO.ri_accfupds; K_THM; SUBSET_REFL; FDOM_FUPDATE] THEN
   TRY (SET_TAC[]) THEN
-  ASM_MESON_TAC[do_build_SUBSET; bvl_do_build_const_def]);;
+  ASM_SMT_TAC[do_build_SUBSET; bvl_do_build_const_def]);;
 
 (* a local helper: evaluate_refs_SUBSET_lemma in implication form *)
 let BVLPROPSAUX_refs_SUBSET = prove
@@ -1189,20 +1189,20 @@ let BVLPROPSAUX_refs_SUBSET = prove
   IMP_RES_TAC bvl_do_app_refs_SUBSET THEN
   RULE_ASSUM_TAC(REWRITE_RULE[bvl_dec_clock_refs; bvl_state_INFO.ri_accfupds]) THEN
   ASM_REWRITE_TAC[SUBSET_REFL; bvl_dec_clock_refs; bvl_state_INFO.ri_accfupds] THEN
-  ASM_MESON_TAC[SUBSET_TRANS; SUBSET_REFL]);;
+  ASM_SMT_TAC[SUBSET_TRANS; SUBSET_REFL]);;
 
 (* HOL4 [local] *)
 let evaluate_refs_SUBSET_lemma = prove
  (`!xs env (s:(C,FFI)bvl_state).
      FDOM (bvl_state_refs s) SUBSET
      FDOM (bvl_state_refs (SND (bvl_evaluate (xs,env,s))))`,
-  MESON_TAC[BVLPROPSAUX_refs_SUBSET; PAIR; SND]);;
+  SMT_TAC[BVLPROPSAUX_refs_SUBSET; PAIR; SND]);;
 
 let bvl_evaluate_refs_SUBSET = prove
  (`!xs env (s:(C,FFI)bvl_state) res t.
      bvl_evaluate (xs,env,s) = (res,t) ==>
      FDOM (bvl_state_refs s) SUBSET FDOM (bvl_state_refs t)`,
-  MESON_TAC[evaluate_refs_SUBSET_lemma; SND]);;
+  SMT_TAC[evaluate_refs_SUBSET_lemma; SND]);;
 
 let bvl_get_vars_def = cake_def
   `(bvl_get_vars [] (env:A list) = SOME []) /\
@@ -1239,7 +1239,7 @@ let evaluate_Var_list = prove
   ASM_REWRITE_TAC[pair_CASE; case_def "result"; case_def "option"; HD; LENGTH;
                   PAIR_EQ; injectivity "result"; distinctness "result";
                   injectivity "option"] THEN
-  ASM_MESON_TAC[LENGTH]);;
+  ASM_SMT_TAC[LENGTH]);;
 
 (* HOL4 [simp]; Termination WF_REL_TAC `measure (exp1_size o SND)` *)
 let bVarBound_def = cake_def_wf

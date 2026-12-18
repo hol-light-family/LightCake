@@ -102,18 +102,18 @@ let _ = cake_add_simps [implode_explode];;
 
 let explode_11 = prove
  (`!s1 s2. (explode s1 = explode s2) <=> (s1 = s2)`,
-  MESON_TAC[implode_explode]);;
+  SMT_TAC[implode_explode]);;
 let _ = cake_add_simps [explode_11];;
 
 let implode_BIJ = prove
  (`BIJ implode (UNIV:string->bool) (UNIV:mlstring->bool)`,
   REWRITE_TAC[BIJ; INJ; SURJ; IN_UNIV] THEN
-  MESON_TAC[explode_implode; implode_explode]);;
+  SMT_TAC[explode_implode; implode_explode]);;
 
 let explode_BIJ = prove
  (`BIJ explode (UNIV:mlstring->bool) (UNIV:string->bool)`,
   REWRITE_TAC[BIJ; INJ; SURJ; IN_UNIV] THEN
-  MESON_TAC[explode_implode; implode_explode]);;
+  SMT_TAC[explode_implode; implode_explode]);;
 
 let LENGTH_explode = prove
  (`LENGTH (explode s) = strlen s`,
@@ -817,7 +817,7 @@ let isPrefix_def = cake_def
 
 let exists_mlstring = prove
  (`(?x:mlstring. P x) <=> (?s. P (implode s))`,
-  MESON_TAC[cases "mlstring"]);;
+  SMT_TAC[cases "mlstring"]);;
 
 let isprefix_thm_aux = prove
  (`!ys xs zs.
@@ -843,14 +843,14 @@ let isprefix_thm = prove
   COND_CASES_TAC THENL
    [MP_TAC(SPECL [`a:string`; `[]:string`; `a':string`] isprefix_thm_aux) THEN
     ASM_REWRITE_TAC[APPEND; LENGTH];
-    ASM_MESON_TAC[IS_PREFIX_LENGTH]]);;
+    ASM_SMT_TAC[IS_PREFIX_LENGTH]]);;
 
 let isprefix_strcat = prove
  (`!s1 s2. isPrefix s1 s2 <=> ?s3. s2 = strcat s1 s3`,
   REPEAT GEN_TAC THEN
   REWRITE_TAC[isprefix_thm; strcat_thm; isPREFIX_STRCAT; exists_mlstring] THEN
   REWRITE_TAC[explode_thm] THEN
-  MESON_TAC[implode_explode; explode_implode]);;
+  SMT_TAC[implode_explode; explode_implode]);;
 
 let isSuffix_def = cake_def
   `isSuffix s1 s2 <=>
@@ -909,7 +909,7 @@ let isSubstring_aux_lemma = prove
     COND_CASES_TAC THEN REWRITE_TAC[] THEN
     DISJ_CASES_THEN2 SUBST_ALL_TAC (X_CHOOSE_THEN `k:num` SUBST_ALL_TAC)
       (SPEC `m:num` num_CASES) THENL
-     [ASM_MESON_TAC[ADD_CLAUSES];
+     [ASM_SMT_TAC[ADD_CLAUSES];
       EXISTS_TAC `k:num` THEN CONJ_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
       UNDISCH_TAC `isStringThere_aux s1 s2 0 (SUC k + i) lens1` THEN
       REWRITE_TAC[ARITH_RULE `SUC k + i = k + i + 1`]]]);;
@@ -920,7 +920,7 @@ let isSubstring_SEG = prove
   REWRITE_TAC[isSubstring_def; strlen_def] THEN
   ASM_CASES_TAC `LENGTH (s1:string) <= LENGTH (s2:string)` THEN
   ASM_REWRITE_TAC[] THENL
-   [ALL_TAC; ASM_MESON_TAC[ARITH_RULE `i + a <= b ==> a <= b`]] THEN
+   [ALL_TAC; ASM_SMT_TAC[ARITH_RULE `i + a <= b ==> a <= b`]] THEN
   ASM_CASES_TAC `s1:string = []` THENL
    [FIRST_X_ASSUM SUBST_ALL_TAC THEN
     REWRITE_TAC[LENGTH; SUB_0; GSYM ADD1; isSubstring_aux_def;
@@ -1132,20 +1132,20 @@ let string_lt_take_mono = prove
   MATCH_MP_TAC string_lt_ind THEN REWRITE_TAC[string_lt_def] THEN
   REPEAT STRIP_TAC THEN REWRITE_TAC[TAKE_DEF] THEN
   COND_CASES_TAC THEN ASM_REWRITE_TAC[string_lt_def; CONS_11] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let string_lt_remove_take = prove
  (`!s1 s2 x. string_lt (TAKE x s1) (TAKE x s2) ==> string_lt s1 s2`,
   MATCH_MP_TAC string_lt_ind THEN REWRITE_TAC[string_lt_def; TAKE_DEF] THEN
   REPEAT GEN_TAC THEN DISCH_TAC THEN GEN_TAC THEN
-  COND_CASES_TAC THEN ASM_REWRITE_TAC[string_lt_def] THEN ASM_MESON_TAC[]);;
+  COND_CASES_TAC THEN ASM_REWRITE_TAC[string_lt_def] THEN ASM_SMT_TAC[]);;
 
 let string_prefix_le = prove
  (`!s1 s2. s1 <<= s2 ==> string_le s1 s2`,
   MATCH_MP_TAC string_lt_ind THEN
   REWRITE_TAC[string_lt_def; string_le_def; isPREFIX; isPREFIX_NILR;
               list_CASE; CONS_11] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let take_prefix = prove
  (`!l (s:A list). TAKE l s <<= s`,
@@ -1167,7 +1167,7 @@ let PURE1AUX_compare_explode = prove
   ASM_CASES_TAC `LENGTH (u:string) < LENGTH (v:string)` THEN
   ASM_REWRITE_TAC[TAKE_LENGTH_ID] THENL
    [SUBGOAL_THEN `~(u:string = v)` (fun th -> REWRITE_TAC[th]) THENL
-     [ASM_MESON_TAC[LT_REFL]; ALL_TAC] THEN
+     [ASM_SMT_TAC[LT_REFL]; ALL_TAC] THEN
     SUBGOAL_THEN `(u = TAKE (LENGTH u) (v:string) \/
                    string_lt u (TAKE (LENGTH u) v)) <=> string_lt u v`
      MP_TAC THENL
@@ -1176,18 +1176,18 @@ let PURE1AUX_compare_explode = prove
          [MP_TAC(ISPECL [`LENGTH (u:string)`; `v:string`] take_prefix) THEN
           FIRST_X_ASSUM(SUBST1_TAC o SYM) THEN
           DISCH_THEN(MP_TAC o MATCH_MP string_prefix_le) THEN
-          REWRITE_TAC[string_le_def] THEN ASM_MESON_TAC[LT_REFL];
+          REWRITE_TAC[string_le_def] THEN ASM_SMT_TAC[LT_REFL];
           MATCH_MP_TAC string_lt_remove_take THEN
           EXISTS_TAC `LENGTH (u:string)` THEN ASM_REWRITE_TAC[TAKE_LENGTH_ID]];
         DISCH_THEN(MP_TAC o SPEC `LENGTH (u:string)` o
                    MATCH_MP string_lt_take_mono) THEN
-        REWRITE_TAC[TAKE_LENGTH_ID] THEN MESON_TAC[]];
+        REWRITE_TAC[TAKE_LENGTH_ID] THEN SMT_TAC[]];
       DISCH_THEN(SUBST1_TAC o SYM) THEN COND_CASES_TAC THEN REWRITE_TAC[]];
     ALL_TAC] THEN
   ASM_CASES_TAC `LENGTH (v:string) < LENGTH (u:string)` THEN
   ASM_REWRITE_TAC[TAKE_LENGTH_ID] THENL
    [SUBGOAL_THEN `~(u:string = v)` (fun th -> REWRITE_TAC[th]) THENL
-     [ASM_MESON_TAC[LT_REFL]; ALL_TAC] THEN
+     [ASM_SMT_TAC[LT_REFL]; ALL_TAC] THEN
     SUBGOAL_THEN `(~(TAKE (LENGTH v) u = (v:string)) /\
                    string_lt (TAKE (LENGTH v) u) v) <=> string_lt u v`
      MP_TAC THENL
@@ -1198,12 +1198,12 @@ let PURE1AUX_compare_explode = prove
         FIRST_ASSUM(MP_TAC o SPEC `LENGTH (v:string)` o
                     MATCH_MP string_lt_take_mono) THEN
         REWRITE_TAC[TAKE_LENGTH_ID] THEN STRIP_TAC THENL
-         [ASM_MESON_TAC[string_lt_nonrefl]; ALL_TAC] THEN
+         [ASM_SMT_TAC[string_lt_nonrefl]; ALL_TAC] THEN
         MP_TAC(ISPECL [`LENGTH (v:string)`; `u:string`] take_prefix) THEN
         ASM_REWRITE_TAC[] THEN
         DISCH_THEN(MP_TAC o MATCH_MP string_prefix_le) THEN
         REWRITE_TAC[string_le_def] THEN
-        ASM_MESON_TAC[string_lt_antisym; LT_REFL]];
+        ASM_SMT_TAC[string_lt_antisym; LT_REFL]];
       DISCH_THEN(SUBST1_TAC o SYM) THEN COND_CASES_TAC THEN REWRITE_TAC[]];
     ALL_TAC] THEN
   SUBGOAL_THEN `LENGTH (u:string) = LENGTH (v:string)` ASSUME_TAC THENL
@@ -1220,14 +1220,14 @@ let mlstring_lt_inv_image = prove
               PURE1AUX_compare_explode] THEN
   REPEAT GEN_TAC THEN
   REPEAT COND_CASES_TAC THEN ASM_REWRITE_TAC[distinctness "ordering"] THEN
-  ASM_MESON_TAC[string_lt_nonrefl]);;
+  ASM_SMT_TAC[string_lt_nonrefl]);;
 
 let TotOrd_compare = prove
  (`TotOrd mlstring_compare`,
   REWRITE_TAC[TotOrd; PURE1AUX_compare_explode] THEN REPEAT CONJ_TAC THEN
   REPEAT GEN_TAC THEN REPEAT COND_CASES_TAC THEN
   ASM_REWRITE_TAC[distinctness "ordering"; explode_11] THEN
-  ASM_MESON_TAC[explode_11; string_lt_antisym; string_lt_cases;
+  ASM_SMT_TAC[explode_11; string_lt_antisym; string_lt_cases;
                 string_lt_trans; string_lt_nonrefl]);;
 
 let good_cmp_compare = prove
@@ -1237,48 +1237,48 @@ let good_cmp_compare = prove
 let mlstring_lt_antisym = prove
  (`!s t. ~(mlstring_lt s t /\ mlstring_lt t s)`,
   REWRITE_TAC[mlstring_lt_def] THEN
-  MESON_TAC[TotOrd_compare; TotOrd; distinctness "ordering"]);;
+  SMT_TAC[TotOrd_compare; TotOrd; distinctness "ordering"]);;
 
 let mlstring_lt_cases = prove
  (`!s t. (s = t) \/ mlstring_lt s t \/ mlstring_lt t s`,
   REWRITE_TAC[mlstring_lt_def] THEN
-  MESON_TAC[TotOrd_compare; TotOrd; cases "ordering"]);;
+  SMT_TAC[TotOrd_compare; TotOrd; cases "ordering"]);;
 
 let mlstring_lt_nonrefl = prove
  (`!s. ~(mlstring_lt s s)`,
   REWRITE_TAC[mlstring_lt_def] THEN
-  MESON_TAC[TotOrd_compare; TotOrd; distinctness "ordering"]);;
+  SMT_TAC[TotOrd_compare; TotOrd; distinctness "ordering"]);;
 
 let mlstring_lt_trans = prove
  (`!s1 s2 s3. mlstring_lt s1 s2 /\ mlstring_lt s2 s3 ==> mlstring_lt s1 s3`,
-  REWRITE_TAC[mlstring_lt_def] THEN MESON_TAC[TotOrd_compare; TotOrd]);;
+  REWRITE_TAC[mlstring_lt_def] THEN SMT_TAC[TotOrd_compare; TotOrd]);;
 
 let mlstring_le_thm = prove
  (`!s1 s2. mlstring_le s1 s2 <=> (s1 = s2) \/ mlstring_lt s1 s2`,
   REWRITE_TAC[mlstring_le_def; mlstring_lt_def] THEN
-  MESON_TAC[TotOrd_compare; TotOrd; distinctness "ordering"; cases "ordering"]);;
+  SMT_TAC[TotOrd_compare; TotOrd; distinctness "ordering"; cases "ordering"]);;
 
 let mlstring_gt_thm = prove
  (`!s1 s2. mlstring_gt s1 s2 <=> mlstring_lt s2 s1`,
   REWRITE_TAC[mlstring_gt_def; mlstring_lt_def] THEN
-  MESON_TAC[TotOrd_compare; TotOrd]);;
+  SMT_TAC[TotOrd_compare; TotOrd]);;
 
 let mlstring_ge_thm = prove
  (`!s1 s2. mlstring_ge s1 s2 <=> mlstring_le s2 s1`,
   REWRITE_TAC[mlstring_ge_def; mlstring_le_def] THEN
-  MESON_TAC[TotOrd_compare; TotOrd]);;
+  SMT_TAC[TotOrd_compare; TotOrd]);;
 
 let transitive_mlstring_le = prove
  (`transitive mlstring_le`,
   REWRITE_TAC[transitive_DEF; mlstring_le_thm; mlstring_lt_inv_image;
               inv_image_THM] THEN
-  MESON_TAC[string_lt_trans]);;
+  SMT_TAC[string_lt_trans]);;
 
 let antisymmetric_mlstring_le = prove
  (`antisymmetric mlstring_le`,
   REWRITE_TAC[antisymmetric_DEF; mlstring_le_thm; mlstring_lt_inv_image;
               inv_image_THM] THEN
-  MESON_TAC[string_lt_antisym]);;
+  SMT_TAC[string_lt_antisym]);;
 
 let char_lt_total = prove
  (`!(c1:char) c2. ~(char_lt c1 c2) /\ ~(char_lt c2 c1) ==> c1 = c2`,
@@ -1286,16 +1286,16 @@ let char_lt_total = prove
 
 let string_lt_total = prove
  (`!(s1:string) s2. ~(string_lt s1 s2) /\ ~(string_lt s2 s1) ==> s1 = s2`,
-  MESON_TAC[string_lt_cases]);;
+  SMT_TAC[string_lt_cases]);;
 
 let total_mlstring_le = prove
  (`total mlstring_le`,
-  REWRITE_TAC[total_DEF; mlstring_le_thm] THEN MESON_TAC[mlstring_lt_cases]);;
+  REWRITE_TAC[total_DEF; mlstring_le_thm] THEN SMT_TAC[mlstring_lt_cases]);;
 
 let transitive_mlstring_lt = prove
  (`transitive mlstring_lt`,
   REWRITE_TAC[mlstring_lt_inv_image] THEN MATCH_MP_TAC transitive_inv_image THEN
-  REWRITE_TAC[transitive_DEF] THEN MESON_TAC[string_lt_trans]);;
+  REWRITE_TAC[transitive_DEF] THEN SMT_TAC[string_lt_trans]);;
 
 let strlit_le_strlit = prove
  (`mlstring_le (implode s1) (implode s2) <=> string_le s1 s2`,
@@ -1308,7 +1308,7 @@ let irreflexive_mlstring_lt = prove
 
 let trichotomous_mlstring_lt = prove
  (`trichotomous mlstring_lt`,
-  REWRITE_TAC[trichotomous_DEF] THEN MESON_TAC[mlstring_lt_cases]);;
+  REWRITE_TAC[trichotomous_DEF] THEN SMT_TAC[mlstring_lt_cases]);;
 
 let StrongLinearOrder_mlstring_lt = prove
  (`StrongLinearOrder mlstring_lt`,
@@ -1324,7 +1324,7 @@ let fast_lt_trans = prove
   REWRITE_TAC[fast_lt_def] THEN REPEAT GEN_TAC THEN
   ASM_CASES_TAC `strlen s1 = strlen s2` THEN
   ASM_CASES_TAC `strlen s2 = strlen s3` THEN ASM_REWRITE_TAC[] THENL
-   [MESON_TAC[mlstring_lt_trans];
+   [SMT_TAC[mlstring_lt_trans];
     ARITH_TAC;
     ARITH_TAC;
     ASM_CASES_TAC `strlen s1 = strlen s3` THEN ASM_REWRITE_TAC[] THEN
@@ -1352,23 +1352,23 @@ let fast_ge_thm = prove
 
 let transitive_fast_le = prove
  (`transitive fast_le`,
-  REWRITE_TAC[transitive_DEF; fast_le_thm] THEN MESON_TAC[fast_lt_trans]);;
+  REWRITE_TAC[transitive_DEF; fast_le_thm] THEN SMT_TAC[fast_lt_trans]);;
 
 let antisymmetric_fast_le = prove
  (`antisymmetric fast_le`,
   REWRITE_TAC[antisymmetric_DEF; fast_le_thm] THEN
-  MESON_TAC[fast_lt_trans; fast_lt_nonrefl]);;
+  SMT_TAC[fast_lt_trans; fast_lt_nonrefl]);;
 
 let total_fast_le = prove
  (`total fast_le`,
   REWRITE_TAC[total_DEF; fast_le_def] THEN REPEAT GEN_TAC THEN
   ASM_CASES_TAC `strlen x = strlen y` THEN ASM_REWRITE_TAC[] THENL
-   [MP_TAC total_mlstring_le THEN REWRITE_TAC[total_DEF] THEN MESON_TAC[];
+   [MP_TAC total_mlstring_le THEN REWRITE_TAC[total_DEF] THEN SMT_TAC[];
     ASM_ARITH_TAC]);;
 
 let transitive_fast_lt = prove
  (`transitive fast_lt`,
-  REWRITE_TAC[transitive_DEF] THEN MESON_TAC[fast_lt_trans]);;
+  REWRITE_TAC[transitive_DEF] THEN SMT_TAC[fast_lt_trans]);;
 
 let irreflexive_fast_lt = prove
  (`irreflexive fast_lt`,
@@ -1378,7 +1378,7 @@ let trichotomous_fast_lt = prove
  (`trichotomous fast_lt`,
   REWRITE_TAC[trichotomous_DEF; fast_lt_def] THEN REPEAT GEN_TAC THEN
   ASM_CASES_TAC `strlen a = strlen b` THEN ASM_REWRITE_TAC[] THENL
-   [MESON_TAC[mlstring_lt_cases]; ASM_ARITH_TAC]);;
+   [SMT_TAC[mlstring_lt_cases]; ASM_ARITH_TAC]);;
 
 let StrongLinearOrder_fast_lt = prove
  (`StrongLinearOrder fast_lt`,
@@ -1479,14 +1479,14 @@ let escape_char_def = cake_def
 let ALL_DISTINCT_MAP_implode = prove
  (`ALL_DISTINCT ls ==> ALL_DISTINCT (MAP implode ls)`,
   DISCH_TAC THEN MATCH_MP_TAC ALL_DISTINCT_MAP_INJ THEN
-  ASM_REWRITE_TAC[injectivity "mlstring"] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[injectivity "mlstring"] THEN SMT_TAC[]);;
 let _ = cake_add_simps [ALL_DISTINCT_MAP_implode];;
 
 let ALL_DISTINCT_MAP_explode = prove
  (`!ls. ALL_DISTINCT (MAP explode ls) <=> ALL_DISTINCT ls`,
   GEN_TAC THEN EQ_TAC THENL [MATCH_ACCEPT_TAC ALL_DISTINCT_MAP; ALL_TAC] THEN
   DISCH_TAC THEN MATCH_MP_TAC ALL_DISTINCT_MAP_INJ THEN
-  ASM_REWRITE_TAC[explode_11] THEN MESON_TAC[]);;
+  ASM_REWRITE_TAC[explode_11] THEN SMT_TAC[]);;
 let _ = cake_add_simps [ALL_DISTINCT_MAP_explode];;
 
 (* optimising mlstring app_list *)

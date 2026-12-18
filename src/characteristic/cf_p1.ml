@@ -94,7 +94,7 @@ let cf_Fun_body_exp_size = prove
 let is_bound_Fun_unfold = prove
  (`!opt e. is_bound_Fun opt e ==> (?n body. e = Fun n body)`,
   GEN_TAC THEN GEN_TAC THEN QCASES_ON "opt" THEN QCASES_ON "e" THEN
-  REWRITE_TAC[is_bound_Fun_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[is_bound_Fun_def] THEN SMT_TAC[]);;
 
 (* [Fun_params]: walk down successive lambdas and return the list of        *)
 (* parameters                                                                *)
@@ -178,7 +178,7 @@ let letrec_pull_params_nonnil_params = prove
   LIST_INDUCT_TAC THEN REWRITE_TAC[letrec_pull_params_def; MEM] THEN
   PAIR_CASES_ON `h:A#mlstring#exp` THEN REPEAT GEN_TAC THEN
   REWRITE_TAC[letrec_pull_params_def; MEM] THEN TOP_CASE_TAC THEN
-  REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN ASM_MESON_TAC[NOT_CONS_NIL]);;
+  REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN ASM_SMT_TAC[NOT_CONS_NIL]);;
 
 (* helper: find_recfun_def unfolded on [] and on CONS *)
 let CF2BAUX_find_recfun_thm = prove
@@ -298,7 +298,7 @@ let CF2BAUX_app_Fun_next = prove
   GVS[POSTv_Val; POSTv_Exn; POSTv_FFIDiv; POSTv_Div; SEP_EXISTS_THM; cond_STAR] THEN
   GVS[set_sep_cond_def; evaluate_to_heap_def; evaluate_ck_def; evaluate_def;
       st2heap_clock] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let app_one_naryClosure = prove
  (`!(p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list)) env n ns x xs body H Q.
@@ -312,7 +312,7 @@ let app_one_naryClosure = prove
   MAP_EVERY EXISTS_TAC [`Closure env n (naryFun (CONS a0 a1) body)`; `x:v`] THEN
   ASM_REWRITE_TAC[GSYM naryClosure_def] THEN
   REWRITE_TAC[naryClosure_def; naryFun_def; do_opapp_def] THEN CAKE_REWRITE_TAC[] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let CF2BAUX_curried_naryClosure = prove
  (`!(p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list)) ns env body.
@@ -342,7 +342,7 @@ let CF2BAUX_curried_naryClosure = prove
     REPEAT STRIP_TAC THEN MATCH_MP_TAC CF2BAUX_app_Fun_next THEN
     MAP_EVERY EXISTS_TAC [`Closure env h (Fun a0 (naryFun a1 body))`; `x:v`] THEN
     ASM_REWRITE_TAC[GSYM LENGTH_EQ_NIL; NOT_SUC; do_opapp_def] THEN CAKE_REWRITE_TAC[] THEN
-    MESON_TAC[];
+    SMT_TAC[];
     MAP_EVERY EXISTS_TAC [`state_clock (st:(FFI)state)`; `st:(FFI)state`] THEN
     REWRITE_TAC[evaluate_ck_def; evaluate_def; with_clock_self]]);;
 
@@ -373,7 +373,7 @@ let do_opapp_naryRecclosure = prove
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP find_recfun_letrec_pull_params) THEN
   REWRITE_TAC[naryRecclosure_def; letrec_pull_params_cancel; do_opapp_def] THEN
   CAKE_REWRITE_TAC[] THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[option_DISTINCT] THEN
-  CAKE_REWRITE_TAC[option_INJ; PAIR_EQ] THEN MESON_TAC[]);;
+  CAKE_REWRITE_TAC[option_INJ; PAIR_EQ] THEN SMT_TAC[]);;
 
 let app_one_naryRecclosure = prove
  (`!(p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list)) funs f n ns body x xs
@@ -403,7 +403,7 @@ let curried_naryRecclosure = prove
   REPEAT GEN_TAC THEN REPEAT DISCH_TAC THEN FIRST_X_ASSUM SUBST_ALL_TAC THEN
   QCASES_ON "ns" THENL
    [FIRST_ASSUM(MP_TAC o MATCH_MP ALOOKUP_MEM o REWRITE_RULE[find_recfun_ALOOKUP]) THEN
-    MESON_TAC[letrec_pull_params_nonnil_params];
+    SMT_TAC[letrec_pull_params_nonnil_params];
     ALL_TAC] THEN
   QCASES_ON "a1" THEN REWRITE_TAC[LENGTH] THENL
    [GEN_REWRITE_TAC I [cf_curried_def] THEN CAKE_REWRITE_TAC[]; ALL_TAC] THEN
@@ -427,7 +427,7 @@ let curried_naryRecclosure = prove
     MATCH_MP_TAC (REWRITE_RULE[IMP_IMP] curried_naryClosure) THEN
     REWRITE_TAC[NOT_CONS_NIL; LENGTH];
     REPEAT STRIP_TAC THEN MATCH_MP_TAC (REWRITE_RULE[IMP_IMP] app_one_naryRecclosure) THEN
-    ASM_REWRITE_TAC[NOT_CONS_NIL; GSYM LENGTH_EQ_NIL; NOT_SUC] THEN ASM_MESON_TAC[];
+    ASM_REWRITE_TAC[NOT_CONS_NIL; GSYM LENGTH_EQ_NIL; NOT_SUC] THEN ASM_SMT_TAC[];
     MAP_EVERY EXISTS_TAC [`state_clock (st:(FFI)state)`; `st:(FFI)state`] THEN
     REWRITE_TAC[evaluate_ck_def; evaluate_def; with_clock_self; naryClosure_def]]);;
 
@@ -673,7 +673,7 @@ let v_of_pat_NONE_extend_insts = prove
   ASM_REWRITE_TAC[option_INJ; option_DISTINCT; PAIR_EQ; EXISTS_PAIR_THM;
                   UNWIND_THM1; RIGHT_EXISTS_AND_THM; GSYM CONJ_ASSOC] THEN
   TRY DISJ1_TAC THEN TRY (FIRST_X_ASSUM (MATCH_MP_TAC o REWRITE_RULE[IMP_IMP])) THEN
-  TRY ASM_ARITH_TAC THEN MESON_TAC[]);;
+  TRY ASM_ARITH_TAC THEN SMT_TAC[]);;
 
 let v_of_pat_remove_rest_insts = prove
  (`(!pat envC insts wildcards v rest (wildcards_rest:v list).
@@ -712,7 +712,7 @@ let v_of_pat_insts_unique = prove
          v_of_pat_list envC pats insts' wildcards' = SOME (vs,rest,wildcards_rest) <=>
          insts' = insts /\ wildcards' = wildcards))`,
   MATCH_MP_TAC v_of_pat_ind THEN REWRITE_TAC[v_of_pat_def] THEN
-  REPEAT STRIP_TAC THEN GVS(all_case_eqs()) THEN MESON_TAC[]);;
+  REPEAT STRIP_TAC THEN GVS(all_case_eqs()) THEN SMT_TAC[]);;
 
 (* [v_of_pat_norest]: Wrapper that checks that there are no remaining      *)
 (* instantiations and wildcards instantiations                              *)
@@ -826,10 +826,10 @@ let v_of_pat_pmatch = prove
       Match (APPEND (ZIP (pats_bindings pats) (REVERSE insts)) env_v))`,
   MATCH_MP_TAC pmatch_ind THEN REWRITE_TAC[v_of_pat_def; pat_bindings_def] THEN
   REPEAT STRIP_TAC THEN GVS(all_case_eqs()) THEN
-  FIRST [MATCH_MP_TAC CF2BAUX_pmatch_list_cons THEN ASM_MESON_TAC[];
+  FIRST [MATCH_MP_TAC CF2BAUX_pmatch_list_cons THEN ASM_SMT_TAC[];
          ONCE_REWRITE_TAC[pmatch_def] THEN IMP_RES_TAC v_of_pat_list_length THEN
          ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[same_type_EQ_same_ctor; same_ctor_REFL] THEN
-         ASM_MESON_TAC[]]);;
+         ASM_SMT_TAC[]]);;
 
 let v_of_pat_norest_pmatch = prove
  (`!envC s pat v env_v insts wildcards.
@@ -838,7 +838,7 @@ let v_of_pat_norest_pmatch = prove
      Match (APPEND (ZIP (pat_bindings pat) (REVERSE insts)) env_v)`,
   REWRITE_TAC[v_of_pat_norest_def] THEN REPEAT STRIP_TAC THEN
   GVS(all_case_eqs()) THEN MATCH_MP_TAC (CONJUNCT1 v_of_pat_pmatch) THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let pmatch_v_of_pat = prove
  (`(!envC s pat v env_v env_v'.
@@ -874,7 +874,7 @@ let pmatch_v_of_pat = prove
    QEXISTS_TAC "insts" THEN QEXISTS_TAC "wildcards" THEN ASM_REWRITE_TAC[] THEN
    CAKE_REWRITE_TAC[];
    (* Ptannot *)
-   ASM_MESON_TAC[];
+   ASM_SMT_TAC[];
    (* [] *)
    MAP_EVERY EXISTS_TAC [`[]:v list`; `[]:v list`] THEN REWRITE_TAC[REVERSE; ZIP; APPEND];
    (* CONS *)

@@ -76,7 +76,7 @@ let bvl_constProof_env_rel_LOOKUP_SOME = prove
   CASES_ON `ax:(bvl_exp option) list` THEN TRY (CASES_ON `a0:bvl_exp option`) THEN
   CASES_ON `env2:bvl_v list` THEN CASES_ON `n:num` THEN
   FS[bvl_constProof_env_rel_def; oEL_def; EL; HD; TL; DROP; SUC_SUB1] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let bvl_constProof_evaluate_delete_var_Rerr_SING = prove
  (`!x (s:(C,FFI)bvl_state) r e env2.
@@ -144,7 +144,7 @@ let evaluate_EQ_NIL = prove
 (* HOL4 [local] *)
 let dest_simple_eq = prove
  (`!h y. dest_simple h = SOME y <=> h = bvl_Op (IntOp (clos_Const y)) []`,
-  MATCH_MP_TAC dest_simple_ind THEN RW[NULL_EQ] THEN MESON_TAC[]);;
+  MATCH_MP_TAC dest_simple_ind THEN RW[NULL_EQ] THEN SMT_TAC[]);;
 
 (* HOL4 [local] *)
 let case_op_const_eq = prove
@@ -152,7 +152,7 @@ let case_op_const_eq = prove
      (?op x1 n2. x = (op,x1,n2) /\
                  exp = bvl_Op op [x1; bvl_Op (IntOp (clos_Const n2)) []])`,
   REPEAT GEN_TAC THEN REWRITE_TAC[case_op_const_pmatch] THEN EVERY_CASE_TAC THEN
-  SIMP[] THEN MESON_TAC[]);;
+  SIMP[] THEN SMT_TAC[]);;
 
 (* HOL4 [local].  The SmartOp theorems evaluate both sides symbolically:   *)
 (* the evaluations of the source and the target are unfolded and their     *)
@@ -211,7 +211,7 @@ let bvl_constProof_SmartOp_thm = prove
      bvl_evaluate ([bvl_const_SmartOp op xs],env,s) = (res,s2)`,
   REPEAT GEN_TAC THEN REWRITE_TAC[bvl_const_SmartOp_def] THEN REPEAT TOP_CASE_TAC THEN
   SIMP[SmartOp1_thm] THEN STRIP_TAC THEN CASES_ON `SmartOp_flip op a0 a0'` THEN
-  CASES_ON `y:bvl_exp#bvl_exp` THEN ASM_MESON_TAC[SmartOp_flip_thm; SmartOp2_thm]);;
+  CASES_ON `y:bvl_exp#bvl_exp` THEN ASM_SMT_TAC[SmartOp_flip_thm; SmartOp2_thm]);;
 
 (* helpers kept for bvl_handleProof and bvl_inlineProof (not used here)    *)
 
@@ -276,7 +276,7 @@ let bvl_constProof_evaluate_env_rel = prove
    [(* CONS *) gen;
     (* Var *) var;
     (* If *)
-    gen THEN IMP_RES_TAC (MESON[] `!x y:bvl_exp. x = y ==> [x] = [y]`) THEN
+    gen THEN IMP_RES_TAC (SMT[] `!x y:bvl_exp. x = y ==> [x] = [y]`) THEN
     RULE_ASSUM_TAC(REWRITE_RULE[bvl_const_compile_HD_SING]) THEN
     GVS[bvl_evaluate_def; bvl_const_compile_HD_SING] THEN FS[bvl_Bool_def];
     (* Let *)
@@ -297,7 +297,7 @@ let bvl_constProof_compile_thm = prove
  (`!xs env (s1:(C,FFI)bvl_state) res s2 (ys:A).
      bvl_evaluate (xs,env,s1) = (res,s2) /\ ~(res = Rerr (Rabort Rtype_error)) ==>
      bvl_evaluate (bvl_const_compile [] xs,env,s1) = (res,s2)`,
-  MESON_TAC[bvl_constProof_evaluate_env_rel; bvl_constProof_env_rel_def]);;
+  SMT_TAC[bvl_constProof_evaluate_env_rel; bvl_constProof_env_rel_def]);;
 
 let bvl_constProof_evaluate_compile_exp = prove
  (`!d env (s:(C,FFI)bvl_state) r t.
@@ -368,7 +368,7 @@ let bvl_constProof_compile_code_labels = prove
       UNIONS (set_of_list (MAP (bvl_get_code_labels o THE) (FILTER IS_SOME env)))`
     MP_TAC THENL
      [REWRITE_TAC[oEL_EQ_EL; SUBSET; IN_UNIONS; IN_SET_OF_LIST; MEM_MAP; MEM_FILTER] THEN
-      MESON_TAC[MEM_EL; IS_SOME_DEF; THE_DEF; o_THM];
+      SMT_TAC[MEM_EL; IS_SOME_DEF; THE_DEF; o_THM];
       REPEAT TOP_CASE_TAC THEN FS rws] in
   MATCH_MP_TAC bvl_const_compile_ind THEN REPEAT STRIP_TAC THEN
   REWRITE_TAC[bvl_const_compile_def; LET_DEF; LET_END_DEF] THEN BETA_TAC THEN
@@ -383,7 +383,7 @@ let bvl_constProof_compile_code_labels = prove
                      (FILTER IS_SOME (bvl_const_extract_list ys)))) = {}` ASSUME_TAC THENL
      [REWRITE_TAC[EMPTY_UNIONS; IN_SET_OF_LIST; MEM_MAP; MEM_FILTER; IS_SOME_EXISTS] THEN
       REPEAT STRIP_TAC THEN GVS[o_THM; THE_DEF] THEN
-      ASM_MESON_TAC[MEM_extract_list_code_labels];
+      ASM_SMT_TAC[MEM_extract_list_code_labels];
       FIRST_X_ASSUM (MP_TAC o SPEC `bvl_const_compile env xs`) THEN
       FS[MAP_MAP_o; o_DEF; delete_var_code_labels; ETA_AX] THEN ASM SET_TAC[]];
     (* Handle *) ASM SET_TAC[];

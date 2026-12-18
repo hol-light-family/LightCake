@@ -154,7 +154,7 @@ let CSYNAUX_LLEX_MONO = prove
   DISCH_TAC THEN SPEC_TAC(`y:A list`,`y:A list`) THEN
   SPEC_TAC(`x:A list`,`x:A list`) THEN
   LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN
-  REWRITE_TAC[LLEX_def; list_CASE; NOT_CONS_NIL] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[LLEX_def; list_CASE; NOT_CONS_NIL] THEN ASM_SMT_TAC[]);;
 
 let () = monotonicity_theorems :=
   [CSYNAUX_LEX_MONO; CSYNAUX_LLEX_MONO] @ !monotonicity_theorems;;
@@ -299,12 +299,12 @@ let PRIMED_NAME_EXISTS = prove
   MATCH_MP_TAC FINITE_SUBSET THEN
   EXISTS_TAC `{x | VFREE_IN (hol_Var (implode x) ty) t}` THEN
   REWRITE_TAC[VFREE_IN_FINITE_ALT; SUBSET; IN_IMAGE; IN_UNIV; IN_ELIM_THM] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4: LEAST_EXISTS [local] *)
 let hol_LEAST_EXISTS = prove
  (`(?n:num. P n) ==> ?k. P k /\ !m. m < k ==> ~(P m)`,
-  MESON_TAC[num_WOP]);;
+  SMT_TAC[num_WOP]);;
 
 let VARIANT_PRIMES_def = new_specification ["VARIANT_PRIMES"]
  (prove
@@ -324,7 +324,7 @@ let VARIANT_def = cake_def
 
 let VARIANT_THM = prove
  (`!t x ty. ~VFREE_IN (hol_Var (VARIANT t x ty) ty) t`,
-  MESON_TAC[VARIANT_def; VARIANT_PRIMES_def]);;
+  SMT_TAC[VARIANT_def; VARIANT_PRIMES_def]);;
 
 (* Substitution for type variables in a type. *)
 
@@ -389,7 +389,7 @@ let SIZEOF_VSUBST = prove
     CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN COND_CASES_TAC THEN
     TRY(PAIR_CASES_ON `dest_var a0`) THEN SIMP[sizeof_def; EQ_ADD_LCANCEL] THEN
     FIRST_X_ASSUM(MATCH_MP_TAC o CONJUNCT2) THEN
-    REWRITE_TAC[MEM; MEM_FILTER; PAIR_EQ] THEN ASM_MESON_TAC[]]);;
+    REWRITE_TAC[MEM; MEM_FILTER; PAIR_EQ] THEN ASM_SMT_TAC[]]);;
 
 let sizeof_positive = prove
  (`!t. 0 < sizeof t`,
@@ -401,7 +401,7 @@ let sizeof_positive = prove
 let CSYNAUX_SIZEOF_VSUBST_VAR = prove
  (`!x ty y ty' t. sizeof (VSUBST [hol_Var x ty,hol_Var y ty'] t) = sizeof t`,
   REPEAT GEN_TAC THEN MATCH_MP_TAC SIZEOF_VSUBST THEN
-  REWRITE_TAC[MEM; PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[MEM; PAIR_EQ] THEN SMT_TAC[]);;
 
 let INST_CORE_def = cake_def_wf
   `MEASURE (\(env:(hol_term#hol_term)list,tyin:(hol_type#hol_type)list,tm).
@@ -527,7 +527,7 @@ let hol_term_ok_def = prove
         v = hol_Var x ty /\
         type_ok (FST sig) ty /\
         hol_term_ok sig tm)`,
-  REWRITE_TAC[CSYNAUX_hol_term_ok_raw] THEN MESON_TAC[]);;
+  REWRITE_TAC[CSYNAUX_hol_term_ok_raw] THEN SMT_TAC[]);;
 
 (* Well-formed sets of hypotheses, represented as lists,
    are strictly sorted up to alpha-equivalence *)

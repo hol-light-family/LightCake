@@ -48,7 +48,7 @@ let BAS1AUX_DELETEFIND_SIDE_TAC ind side_def =
   MATCH_MP_TAC ind THEN REPEAT STRIP_TAC THEN
   ONCE_REWRITE_TAC[side_def] THEN
   REWRITE_TAC[distinctness "balanced_map"; injectivity "balanced_map"] THEN
-  REPEAT STRIP_TAC THEN ASM_MESON_TAC[distinctness "balanced_map"];;
+  REPEAT STRIP_TAC THEN ASM_SMT_TAC[distinctness "balanced_map"];;
 
 let MapProg_deleteFindmax_side_thm = prove
  (`!m:(K,V)balanced_map. ~(m = Tip) ==> deletefindmax_side m`,
@@ -67,7 +67,7 @@ let _ = translate balanced_map_glue_def;;
 let MapProg_glue_side_thm = prove
  (`!(m:(K,V)balanced_map) n. glue_side m n`,
   REWRITE_TAC[tr_fetch "glue_side_def"] THEN
-  MESON_TAC[MapProg_deleteFindmin_side_thm; MapProg_deleteFindmax_side_thm;
+  SMT_TAC[MapProg_deleteFindmin_side_thm; MapProg_deleteFindmax_side_thm;
             distinctness "balanced_map"]);;
 let _ = update_precondition MapProg_glue_side_thm;;
 
@@ -210,7 +210,7 @@ let BAS1AUX_ARROW_REFINE = prove
      (!x w. a' x w ==> ?y. a y w /\ (!u. b (f y) u ==> b' (g x) u))
      ==> (a --> b) f v ==> (a' --> b') g v`,
   REWRITE_TAC[ml_Arrow_def; ml_AppReturns_def] THEN CONV_TAC (DEPTH_CONV BETA_CONV) THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* the first argument: a finite map of an mlmap m *)
 let BAS1AUX_FMAP_ARG_TAC =

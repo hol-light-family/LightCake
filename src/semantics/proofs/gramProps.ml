@@ -162,7 +162,7 @@ let GSPEC_INTER = prove
      {FST (f y) | y | SND (f y)} INTER Q =
      {FST (f y) | y | SND (f y) /\ Q (FST (f y))}`,
   REWRITE_TAC[EXTENSION; IN_INTER; IN_ELIM_THM] THEN REWRITE_TAC[IN] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let RIGHT_INTER_OVER_UNION = prove
  (`!(a:A->bool) b c. (a UNION b) INTER c = (a INTER c) UNION (b INTER c)`,
@@ -185,7 +185,7 @@ let null2 = prove
   GEN_REWRITE_TAC LAND_CONV [nullableML_by_singletons] THEN
   GEN_REWRITE_TAC (RAND_CONV o RAND_CONV o RAND_CONV)
     [nullableML_by_singletons] THEN
-  REWRITE_TAC[MEM] THEN MESON_TAC[]);;
+  REWRITE_TAC[MEM] THEN SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Nullability of the non-terminals (HOL4 nullable_X).                       *)
@@ -212,7 +212,7 @@ let PARSE1AUX_nullable_NT = prove
 let PARSE1AUX_not_nullable_NT = prove
  (`!n. ~nullable cmlG [grammar_NT (INL n)] <=>
        !r. r IN FAPPLY (grammar_rules cmlG) (INL n) ==> ~nullable cmlG r`,
-  REWRITE_TAC[PARSE1AUX_nullable_NT] THEN MESON_TAC[]);;
+  REWRITE_TAC[PARSE1AUX_nullable_NT] THEN SMT_TAC[]);;
 
 let PARSE1AUX_nullable_CONS2 = prove
  (`!(G:(A,B)grammar) x y z.
@@ -220,7 +220,7 @@ let PARSE1AUX_nullable_CONS2 = prove
   REPEAT GEN_TAC THEN
   GEN_REWRITE_TAC LAND_CONV [nullable_by_singletons] THEN
   GEN_REWRITE_TAC (RAND_CONV o RAND_CONV) [nullable_by_singletons] THEN
-  REWRITE_TAC[MEM] THEN MESON_TAC[]);;
+  REWRITE_TAC[MEM] THEN SMT_TAC[]);;
 
 let PARSE1AUX_nullable_thms = ref ([]:thm list);;
 
@@ -373,7 +373,7 @@ let fringe_length_ptree = prove
      ptree_fringe pt = MAP grammar_TOK i /\ valid_ptree G pt ==>
      LENGTH i IN fringe_lengths G [ptree_head pt]`,
   REWRITE_TAC[fringe_lengths_def; IN_ELIM_THM] THEN
-  MESON_TAC[valid_ptree_derive]);;
+  SMT_TAC[valid_ptree_derive]);;
 
 let fringe_length_not_nullable = prove
  (`!(G:(A,B)grammar) s.
@@ -399,7 +399,7 @@ let derives_singleTOK = prove
     REWRITE_TAC[MEM; MEM_APPEND; symbol_distinct];
     ALL_TAC] THEN
   GEN_REWRITE_TAC LAND_CONV [RTC_CASES_R] THEN ASM_REWRITE_TAC[] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 let _ = cake_add_simps [derives_singleTOK];;
 
 let fringe_lengths_V = prove

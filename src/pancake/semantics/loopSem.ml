@@ -705,7 +705,7 @@ let loop_fix_clock_evaluate = prove
   MP_TAC(ISPEC `loop_evaluate (c1:(A)loop_prog,s:(A,FFI)loop_state)`
            PAIR_SURJECTIVE) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[SND] THEN
-  MATCH_MP_TAC loop_evaluate_clock THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC loop_evaluate_clock THEN ASM_SMT_TAC[]);;
 
 (* we store the theorems without fix_clock *)
 

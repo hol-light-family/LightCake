@@ -12,7 +12,7 @@ needs "semantics/namespace.ml";;
 let mk_id_11 = prove
  (`!a b c d. mk_id a b:(M,N)id = mk_id c d <=> a = c /\ b = d`,
   LIST_INDUCT_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN
-  RW[mk_id_def] THEN METIS_TAC[]);;
+  RW[mk_id_def] THEN SMT_TAC[]);;
 let _ = cake_add_simps [mk_id_11];;
 
 let id_to_mods_mk_id = prove
@@ -26,7 +26,7 @@ let _ = cake_add_simps [id_to_mods_mk_id; id_to_namemods_mk_id];;
 
 let mk_id_surj = prove
  (`!id:(M,N)id. ?p n. id = mk_id p n`,
-  MATCH_MP_TAC id_INDUCT THEN RW[] THEN METIS_TAC[mk_id_def]);;
+  MATCH_MP_TAC id_INDUCT THEN RW[] THEN SMT_TAC[mk_id_def]);;
 
 let mk_id_thm = prove
  (`!id:(M,N)id. mk_id (id_to_mods id) (id_to_n id) = id`,
@@ -40,18 +40,18 @@ let nsAll_mono = prove
 let nsSub_mono = prove
  (`!(R1:(M,N)id->V1->V2->bool) R2 e1 e2.
      (!x y z. R1 x y z ==> R2 x y z) ==> (nsSub R1 e1 e2 ==> nsSub R2 e1 e2)`,
-  REWRITE_TAC[nsSub_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[nsSub_def] THEN SMT_TAC[]);;
 
 let nsSub_mono2 = prove
  (`!(R1:(M,N)id->V1->V2->bool) R2 e1 e2.
      (!x y z. nsLookup e1 x = SOME y /\ nsLookup e2 x = SOME z /\ R1 x y z
               ==> R2 x y z) ==> (nsSub R1 e1 e2 ==> nsSub R2 e1 e2)`,
-  REWRITE_TAC[nsSub_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[nsSub_def] THEN SMT_TAC[]);;
 
 let nsAll2_mono = prove
  (`!(R1:(M,N)id->V1->V2->bool) R2 e1 e2.
      (!x y z. R1 x y z ==> R2 x y z) ==> nsAll2 R1 e1 e2 ==> nsAll2 R2 e1 e2`,
-  REWRITE_TAC[nsAll2_def; nsSub_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[nsAll2_def; nsSub_def] THEN SMT_TAC[]);;
 
 (* HOL4 [mono]: the three theorems above are monotonicity theorems for      *)
 (* inductive definitions (HOL Light's new_inductive_definition, MONO_TAC)   *)
@@ -157,7 +157,7 @@ let nsLookup_nsSing = prove
  (`!(n:N) (v:V) id. nsLookup (nsSing n v:(M,N,V)namespace) id =
                     if id = Short n then SOME v else NONE`,
   REPEAT GEN_TAC THEN CASES_ON `id:(M,N)id` THEN
-  RW[nsSing_def; nsLookup_def; ALOOKUP_DEF] THEN ASM_MESON_TAC[]);;
+  RW[nsSing_def; nsLookup_def; ALOOKUP_DEF] THEN ASM_SMT_TAC[]);;
 
 let nsAll_nsSing = prove
  (`!R (n:N) (v:V). nsAll R (nsSing n v:(M,N,V)namespace) <=> R (Short n) v`,
@@ -194,7 +194,7 @@ let nsBind_11 = prove
  (`!(x:N) (y:V) (n:(M,N,V)namespace) x' y' n'.
      nsBind x y n = nsBind x' y' n' <=> x = x' /\ y = y' /\ n = n'`,
   REPEAT GEN_TAC THEN CASES_ON `n:(M,N,V)namespace` THEN
-  CASES_ON `n':(M,N,V)namespace` THEN FS[nsBind_def] THEN METIS_TAC[]);;
+  CASES_ON `n':(M,N,V)namespace` THEN FS[nsBind_def] THEN SMT_TAC[]);;
 
 let nsDom_nsBind = prove
  (`!(x:N) (y:V) (n:(M,N,V)namespace).
@@ -214,7 +214,7 @@ let nsDomMod_nsBind = prove
   REPEAT GEN_TAC THEN CASES_ON `n:(M,N,V)namespace` THEN
   REWRITE_TAC[nsBind_def; nsDomMod_def; EXTENSION; IN_ELIM_THM] THEN
   X_GEN_TAC `p:M list` THEN CASES_ON `p:M list` THEN
-  REWRITE_TAC[nsLookupMod_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[nsLookupMod_def] THEN SMT_TAC[]);;
 
 let nsDomMod_nsSing = prove
  (`!(x:N) (y:V). nsDomMod (nsSing x y:(M,N,V)namespace) = {[]}`,
@@ -242,7 +242,7 @@ let NSPAUX_ALOOKUP_MEM = prove
  (`!(l:(A#B)list) k v. ALOOKUP l k = SOME v ==> MEM (k,v) l`,
   LIST_INDUCT_TAC THEN SIMP[ALOOKUP_DEF; MEM] THEN
   REPEAT GEN_TAC THEN COND_CASES_TAC THEN SIMP[] THEN
-  STRIP_TAC THEN FS[] THEN ASM_MESON_TAC[PAIR]);;
+  STRIP_TAC THEN FS[] THEN ASM_SMT_TAC[PAIR]);;
 
 let nsLookup_to_nsLookupMod = prove
  (`!(n:(M,N,V)namespace) v t.
@@ -273,10 +273,10 @@ let nsDom_alist_to_ns = prove
   RW[nsDom_def; EXTENSION; IN_ELIM_THM; IN_SET_OF_LIST; MEM_MAP;
      nsLookup_alist_to_ns_some; o_THM] THEN
   EQ_TAC THEN RW[] THENL
-   [EXISTS_TAC `(x':N, v:V)` THEN ASM_MESON_TAC[NSPAUX_ALOOKUP_MEM; FST];
+   [EXISTS_TAC `(x':N, v:V)` THEN ASM_SMT_TAC[NSPAUX_ALOOKUP_MEM; FST];
     POP_ASSUM MP_TAC THEN SPEC_TAC(`l:(N#V)list`,`l:(N#V)list`) THEN
     LIST_INDUCT_TAC THEN REWRITE_TAC[MEM; ALOOKUP_DEF] THEN STRIP_TAC THEN
-    COND_CASES_TAC THEN ASM_MESON_TAC[option_INJ]]);;
+    COND_CASES_TAC THEN ASM_SMT_TAC[option_INJ]]);;
 
 let nsLookup_nsLift = prove
  (CASE_TERM `!(mn:M) (e:(M,N,V)namespace) id.
@@ -306,7 +306,7 @@ let nsLookup_nsLift_append = prove
 
 let NSPAUX_NIL_EQ_APPEND = prove
  (`!(l:A list) m. [] = APPEND l m <=> l = [] /\ m = []`,
-  MESON_TAC[APPEND_EQ_NIL]);;
+  SMT_TAC[APPEND_EQ_NIL]);;
 
 (* --------------- nsAppend ------------- *)
 
@@ -388,7 +388,7 @@ let nsLookupMod_nsAppend_some = prove
        !p1 p2. ~(p1 = []) /\ path = APPEND p1 p2
                ==> nsLookupMod e1 p1 = NONE))`,
   GEN_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THENL
-   [REWRITE_TAC[nsLookupMod_def; option_INJ] THEN MESON_TAC[];
+   [REWRITE_TAC[nsLookupMod_def; option_INJ] THEN SMT_TAC[];
     POP_ASSUM(K ALL_TAC)] THEN
   RW[] THEN
   CASES_ON `e2:(M,N,V)namespace` THEN CASES_ON `e1:(M,N,V)namespace` THEN
@@ -442,7 +442,7 @@ let nsLookup_nsAll = prove
 let nsAll_nsAppend = prove
  (`!f (e1:(M,N,V)namespace) e2.
      nsAll f e1 /\ nsAll f e2 ==> nsAll f (nsAppend e1 e2)`,
-  REWRITE_TAC[nsAll_def; nsLookup_nsAppend_some] THEN MESON_TAC[]);;
+  REWRITE_TAC[nsAll_def; nsLookup_nsAppend_some] THEN SMT_TAC[]);;
 
 let nsAll_nsBind = prove
  (`!P (x:N) (v:V) (e:(M,N,V)namespace).
@@ -482,12 +482,12 @@ let nsSub_conj = prove
  (`!P Q (e1:(M,N,V1)namespace) (e2:(M,N,V2)namespace).
      nsSub (\id x y. P id x y /\ Q id x y) e1 e2 <=>
      nsSub P e1 e2 /\ nsSub Q e1 e2`,
-  RW[nsSub_def] THEN EQ_TAC THEN RW[] THEN ASM_MESON_TAC[option_INJ]);;
+  RW[nsSub_def] THEN EQ_TAC THEN RW[] THEN ASM_SMT_TAC[option_INJ]);;
 
 let nsSub_refl = prove
  (`!P R. (!n x. P n x ==> R n x x) ==>
          !e:(M,N,V)namespace. nsAll P e ==> nsSub R e e`,
-  RW[nsSub_def] THEN ASM_MESON_TAC[nsLookup_nsAll]);;
+  RW[nsSub_def] THEN ASM_SMT_TAC[nsLookup_nsAll]);;
 
 let nsSub_nsBind = prove
  (`!R (x:N) (v1:V1) (v2:V2) (e1:(M,N,V1)namespace) (e2:(M,N,V2)namespace).
@@ -507,7 +507,7 @@ let nsSub_nsAppend2 = prove
   REPEAT GEN_TAC THEN
   REWRITE_TAC[nsSub_def; nsLookup_nsAppend_some; nsLookupMod_nsAppend_none] THEN
   STRIP_TAC THEN CONJ_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
-  ASM_MESON_TAC[option_DISTINCT]);;
+  ASM_SMT_TAC[option_DISTINCT]);;
 
 (* the nsLookupMod analogue of nsLookup_nsLift_append *)
 let NSPAUX_nsLookupMod_nsLift_append = prove
@@ -525,11 +525,11 @@ let nsSub_nsAppend_lift = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[nsSub_def] THEN STRIP_TAC THEN CONJ_TAC THENL
    [X_GEN_TAC `i:(M,N)id` THEN CASES_ON `i:(M,N)id` THEN
     REWRITE_TAC[nsLookup_nsLift_append] THEN TRY COND_CASES_TAC THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     X_GEN_TAC `p:M list` THEN CASES_ON `p:M list` THEN
     REWRITE_TAC[nsLookupMod_def; option_DISTINCT;
                 NSPAUX_nsLookupMod_nsLift_append] THEN
-    COND_CASES_TAC THEN ASM_MESON_TAC[]]);;
+    COND_CASES_TAC THEN ASM_SMT_TAC[]]);;
 
 let alist_rel_restr_def = cake_def
   `(alist_rel_restr (R:A->B->C->bool) (l1:(A#B)list) (l2:(A#C)list) [] <=> T) /\
@@ -549,7 +549,7 @@ let alist_rel_restr_thm = prove
                      R k v1 v2`,
   GEN_TAC THEN GEN_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN
   RW[alist_rel_restr_def; MEM] THEN EVERY_CASE_TAC THEN FS[] THEN
-  ASM_MESON_TAC[option_DISTINCT; option_INJ]);;
+  ASM_SMT_TAC[option_DISTINCT; option_INJ]);;
 
 let alistSub_def = cake_def
   `alistSub (R:A->B->C->bool) (e1:(A#B)list) (e2:(A#C)list) <=>
@@ -567,7 +567,7 @@ let alistSub_cong = prove
   REWRITE_TAC[alistSub_def] THEN
   SPEC_TAC(`MAP FST (l1':(A#B)list)`,`keys:A list`) THEN
   LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[alist_rel_restr_def] THEN
-  EVERY_CASE_TAC THEN ASM_MESON_TAC[]);;
+  EVERY_CASE_TAC THEN ASM_SMT_TAC[]);;
 
 (* HOL4: val _ = DefnBase.export_cong "alistSub_cong" (definition-package  *)
 (* automation, no HOL Light counterpart).                                   *)
@@ -629,7 +629,7 @@ let NSPAUX_nsSub_compute_exists = prove
     AP_TERM_TAC THEN MATCH_MP_TAC alistSub_cong THEN REWRITE_TAC[] THEN
     REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
     REWRITE_TAC[FST; SND] THEN MATCH_MP_TAC NSPAUX_namespace_size_ALOOKUP THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     DISCH_THEN(X_CHOOSE_TAC
      `g:M list#((M,N)id->V1->V2->bool)#(M,N,V1)namespace#
         (M,N,V2)namespace->bool`) THEN
@@ -654,7 +654,7 @@ let nsSub_compute_ind = prove
    `!(x3:(M,N,V1)namespace) x1 x2 x4.
       (P:M list->((M,N)id->V1->V2->bool)->(M,N,V1)namespace->
          (M,N,V2)namespace->bool) x1 x2 x3 x4`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC(REWRITE_RULE[WF_IND]
     (ISPEC `namespace_size (\x:M. 0) (\x:N. 0) (\x:V1. 0)` WF_MEASURE)) THEN
   X_GEN_TAC `x3:(M,N,V1)namespace` THEN REWRITE_TAC[measure_THM] THEN
@@ -663,7 +663,7 @@ let nsSub_compute_ind = prove
   X_GEN_TAC `x4:(M,N,V2)namespace` THEN CASES_ON `x4:(M,N,V2)namespace` THEN
   USE_THEN "hyp" MATCH_MP_TAC THEN REPEAT STRIP_TAC THEN
   FIRST_X_ASSUM(MP_TAC o SPEC `v1:(M,N,V1)namespace`) THEN ANTS_TAC THENL
-   [MATCH_MP_TAC NSPAUX_namespace_size_ALOOKUP THEN ASM_MESON_TAC[];
+   [MATCH_MP_TAC NSPAUX_namespace_size_ALOOKUP THEN ASM_SMT_TAC[];
     SIMP_TAC[]]);;
 
 (* HOL4: FOLDR nsLift e p is ITLIST nsLift p e *)
@@ -718,19 +718,19 @@ let nsAll2_nsLookup1 = prove
  (`!R (e1:(M,N,V1)namespace) (e2:(M,N,V2)namespace) n v1.
      nsLookup e1 n = SOME v1 /\ nsAll2 R e1 e2
      ==> ?v2. nsLookup e2 n = SOME v2 /\ R n v1 v2`,
-  REWRITE_TAC[nsSub_def; nsAll2_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[nsSub_def; nsAll2_def] THEN SMT_TAC[]);;
 
 let nsAll2_nsLookup2 = prove
  (`!R (e1:(M,N,V1)namespace) (e2:(M,N,V2)namespace) n v2.
      nsLookup e2 n = SOME v2 /\ nsAll2 R e1 e2
      ==> ?v1. nsLookup e1 n = SOME v1 /\ R n v1 v2`,
-  REWRITE_TAC[nsSub_def; nsAll2_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[nsSub_def; nsAll2_def] THEN SMT_TAC[]);;
 
 let nsAll2_nsLookup_none = prove
  (`!R (e1:(M,N,V1)namespace) (e2:(M,N,V2)namespace) n.
      nsAll2 R e1 e2 ==> (nsLookup e1 n = NONE <=> nsLookup e2 n = NONE)`,
   REWRITE_TAC[nsSub_def; nsAll2_def] THEN
-  MESON_TAC[option_DISTINCT; cases "option"]);;
+  SMT_TAC[option_DISTINCT; cases "option"]);;
 
 let nsAll2_nsBind = prove
  (`!R (x:N) (v1:V1) (v2:V2) (e1:(M,N,V1)namespace) (e2:(M,N,V2)namespace).
@@ -780,7 +780,7 @@ let NSPAUX_nsSub_nsAppend = prove
         ALL_TAC] THEN
       USE_THEN "l3" (fun th -> FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP th)) THEN
       EXISTS_TAC `v2:V2` THEN ASM_REWRITE_TAC[option_DISTINCT] THEN
-      REPEAT STRIP_TAC THEN USE_THEN "m2" MATCH_MP_TAC THEN ASM_MESON_TAC[]];
+      REPEAT STRIP_TAC THEN USE_THEN "m2" MATCH_MP_TAC THEN ASM_SMT_TAC[]];
     X_GEN_TAC `path:M list` THEN STRIP_TAC THEN
     (CONJ_TAC THENL [USE_THEN "m1" MATCH_MP_TAC THEN ASM_REWRITE_TAC[]; ALL_TAC])
     THENL
@@ -791,14 +791,14 @@ let NSPAUX_nsSub_nsAppend = prove
       STRIP_TAC THENL
        [USE_THEN "m2" (fun th -> FIRST_ASSUM(MP_TAC o MATCH_MP th)) THEN
         ASM_REWRITE_TAC[option_DISTINCT];
-        ASM_MESON_TAC[]]]]);;
+        ASM_SMT_TAC[]]]]);;
 
 let nsAll2_nsAppend = prove
  (`!R (e1:(M,N,V1)namespace) e1' (e2:(M,N,V2)namespace) e2'.
      nsAll2 R e1 e2 /\ nsAll2 R e1' e2'
      ==> nsAll2 R (nsAppend e1 e1') (nsAppend e2 e2')`,
   REWRITE_TAC[nsAll2_def] THEN REPEAT STRIP_TAC THEN
-  MATCH_MP_TAC NSPAUX_nsSub_nsAppend THEN ASM_MESON_TAC[]);;
+  MATCH_MP_TAC NSPAUX_nsSub_nsAppend THEN ASM_SMT_TAC[]);;
 
 let nsAll2_alist_to_ns = prove
  (CASE_TERM `!R (l1:(N#V1)list) (l2:(N#V2)list).
@@ -850,18 +850,18 @@ let nsMap_compose = prove
   MATCH_MP_TAC nsMap_ind THEN REPEAT STRIP_TAC THEN
   REWRITE_TAC[nsMap_def; GSYM MAP_o; injectivity "namespace"] THEN
   CONJ_TAC THEN MATCH_MP_TAC MAP_EQ THEN REWRITE_TAC[GSYM ALL_MEM] THEN
-  REWRITE_TAC[FORALL_PAIR_THM; o_THM; pair_CASE] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[FORALL_PAIR_THM; o_THM; pair_CASE] THEN ASM_SMT_TAC[]);;
 
 let nsMap_I = prove
  (`!ns:(M,N,V)namespace. nsMap I ns = ns`,
   SUBGOAL_THEN `!(f:V->V) (ns:(M,N,V)namespace). f = I ==> nsMap f ns = ns`
-    (fun th -> MESON_TAC[th]) THEN
+    (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC nsMap_ind THEN REPEAT STRIP_TAC THEN
   FIRST_X_ASSUM SUBST_ALL_TAC THEN
   REWRITE_TAC[nsMap_def; injectivity "namespace"] THEN CONJ_TAC THEN
   GEN_REWRITE_TAC RAND_CONV [GSYM MAP_ID] THEN MATCH_MP_TAC MAP_EQ THEN
   REWRITE_TAC[GSYM ALL_MEM; FORALL_PAIR_THM; pair_CASE; I_THM] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4 proves this by nsAppend_ind (no such theorem here: case splits) *)
 let nsMap_nsAppend = prove
@@ -932,7 +932,7 @@ let nsSub_nsMap = prove
       ASM_REWRITE_TAC[OPTION_MAP_DEF] THEN
       CASES_ON `nsLookup (n2:(M,N,V)namespace) id` THEN
       REWRITE_TAC[OPTION_MAP_DEF; option_DISTINCT; option_INJ] THEN
-      MESON_TAC[];
+      SMT_TAC[];
       POP_ASSUM MP_TAC THEN
       CASES_ON `nsLookup (n1:(M,N,V)namespace) id` THEN
       REWRITE_TAC[OPTION_MAP_DEF; option_DISTINCT; option_INJ] THEN
@@ -954,13 +954,13 @@ let nsDomMod_alist_to_ns = prove
   GEN_TAC THEN X_GEN_TAC `x:M list` THEN CASES_ON `x:M list` THEN
   REWRITE_TAC[nsLookupMod_def; nsLookupMod_alist_to_ns; option_DISTINCT;
               NOT_CONS_NIL] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4: Theorem lemma[local] *)
 let lemma = prove
  (`!y:A option. (?x. y = SOME x) <=> ~(y = NONE)`,
   MATCH_MP_TAC option_INDUCT THEN
-  REWRITE_TAC[option_DISTINCT; option_INJ] THEN MESON_TAC[]);;
+  REWRITE_TAC[option_DISTINCT; option_INJ] THEN SMT_TAC[]);;
 
 let nsDom_nsAppend_equal = prove
  (`!(n1:(M,N,V1)namespace) n2 (n3:(M,N,V2)namespace) n4.
@@ -993,7 +993,7 @@ let nsDomMod_nsLift = prove
   REWRITE_TAC[list_CASE; option_DISTINCT; NOT_CONS_NIL; CONS_11;
               option_INJ; GSYM CONJ_ASSOC; RIGHT_EXISTS_AND_THM;
               UNWIND_THM1] THENL
-   [MESON_TAC[];
+   [SMT_TAC[];
     COND_CASES_TAC THEN ASM_REWRITE_TAC[option_DISTINCT]]);;
 
 let nsDom_nsAppend_flat = prove
@@ -1003,7 +1003,7 @@ let nsDom_nsAppend_flat = prove
               IN_UNION; lemma] THEN
   REPEAT GEN_TAC THEN DISCH_TAC THEN X_GEN_TAC `x:(M,N)id` THEN
   ASM_REWRITE_TAC[nsLookup_nsAppend_none; RIGHT_EXISTS_AND_THM; lemma] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let nsDomMod_nsAppend_flat = prove
  (`!(n1:(M,N,V)namespace) n2.
@@ -1013,7 +1013,7 @@ let nsDomMod_nsAppend_flat = prove
   ASM_REWRITE_TAC[nsLookupMod_nsAppend_none; RIGHT_EXISTS_AND_THM; lemma] THEN
   ASM_CASES_TAC `x:M list = []` THEN
   ASM_REWRITE_TAC[nsLookupMod_def; option_DISTINCT] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4 [simp] theorems not registered above, registered for the files    *)
 (* that load this one (HOL4 srw_ss)                                       *)

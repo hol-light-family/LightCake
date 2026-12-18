@@ -82,14 +82,14 @@ let ASTEXAUX_MEM_MAP_SND = prove
  (`!(P:B->bool) (l:(A#B)list).
      (!a. MEM a (MAP SND l) ==> P a) <=> (!x y. MEM (x,y) l ==> P y)`,
   REWRITE_TAC[MEM_MAP; LEFT_IMP_EXISTS_THM; FORALL_PAIR_THM] THEN
-  MESON_TAC[SND]);;
+  SMT_TAC[SND]);;
 
 let ASTEXAUX_MEM_MAP_SND_SND = prove
  (`!(P:C->bool) (l:(A#B#C)list).
      (!a. MEM a (MAP (SND o SND) l) ==> P a) <=>
      (!x y z. MEM (x,y,z) l ==> P z)`,
   REWRITE_TAC[MEM_MAP; LEFT_IMP_EXISTS_THM; FORALL_PAIR_THM; o_THM] THEN
-  MESON_TAC[SND]);;
+  SMT_TAC[SND]);;
 
 (* HOL4: every_exp_ind *)
 let ast_extras_every_exp_ind = prove
@@ -119,14 +119,14 @@ let ast_extras_every_exp_ind = prove
 let every_exp_the = prove
  (`!P e. every_exp P e ==> P e`,
   REPEAT GEN_TAC THEN CASES_ON `e:exp` THEN
-  REWRITE_TAC[ast_extras_every_exp_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[ast_extras_every_exp_def] THEN SMT_TAC[]);;
 let _ = cake_add_simps [every_exp_the];;
 
 let every_exp_mono = prove
  (`!P e P'. (!e. P e ==> P' e) ==> every_exp P e ==> every_exp P' e`,
   MATCH_MP_TAC ast_extras_every_exp_ind THEN
   REWRITE_TAC[ast_extras_every_exp_def; GSYM ALL_MEM] THEN
-  REPEAT CONJ_TAC THEN REPEAT STRIP_TAC THEN ASM_MESON_TAC[]);;
+  REPEAT CONJ_TAC THEN REPEAT STRIP_TAC THEN ASM_SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* every_pat                                                                 *)
@@ -145,14 +145,14 @@ let every_pat_ind = cake_ind "every_pat";;
 let every_pat_the = prove
  (`!P p. every_pat P p ==> P p`,
   REPEAT GEN_TAC THEN CASES_ON `p:pat` THEN
-  REWRITE_TAC[every_pat_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[every_pat_def] THEN SMT_TAC[]);;
 let _ = cake_add_simps [every_pat_the];;
 
 let every_pat_mono = prove
  (`!P p P'. (!p. P p ==> P' p) ==> every_pat P p ==> every_pat P' p`,
   MATCH_MP_TAC every_pat_ind THEN
   REWRITE_TAC[every_pat_def; GSYM ALL_MEM] THEN
-  REPEAT CONJ_TAC THEN REPEAT STRIP_TAC THEN ASM_MESON_TAC[]);;
+  REPEAT CONJ_TAC THEN REPEAT STRIP_TAC THEN ASM_SMT_TAC[]);;
 
 (* ------------------------------------------------------------------------- *)
 (* every_dec                                                                 *)

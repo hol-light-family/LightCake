@@ -48,7 +48,7 @@ let HPROP_SPLIT3 = prove
    ?h1 h2 h3. SPLIT3 h (h1,h2,h3) /\ H1 h1 /\ H2 h2 /\ H3 h3`,
   RW[STAR_def; SPLIT_def; SPLIT3_def] THEN
   FS[DISJOINT_UNION] THEN
-  ASM_METIS_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4 [local] *)
 let HPROP_SPLIT3_clock0 = prove
@@ -59,7 +59,7 @@ let HPROP_SPLIT3_clock0 = prove
               H1 h1 /\ H2 h2 /\ H3 h3`,
   RW[STAR_def; SPLIT_def; SPLIT3_def] THEN
   FS[DISJOINT_UNION; st2heap_def] THEN
-  ASM_METIS_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* HOL4 [local] *)
 let REFS_PRED_from_SPLIT = prove
@@ -70,7 +70,7 @@ let REFS_PRED_from_SPLIT = prove
      REFS_PRED (H,p) state st`,
   RW[REFS_PRED_def] THEN
   RW[STAR_def] THEN
-  ASM_METIS_TAC[SAT_GC]);;
+  ASM_SMT_TAC[SAT_GC]);;
 
 let ArrowP_PURE_to_app = prove
  (`!(A:A->v->bool) (B:B->v->bool) f fv x1 xv1 xv2 xvl (H:REFS->hprop) Q ro state
@@ -124,7 +124,7 @@ let ArrowP_MONAD_to_app = prove
   (* HOL4: impl_keep_tac >- metis_tac [REFS_PRED_lemma] *)
   DISCH_THEN (fun th -> SUBGOAL_THEN (lhand (concl th))
     (fun lth -> ASSUME_TAC lth THEN MP_TAC (MP th lth))) THENL
-   [ASM_METIS_TAC[REFS_PRED_lemma]; ALL_TAC] THEN
+   [ASM_SMT_TAC[REFS_PRED_lemma]; ALL_TAC] THEN
   RW[] THEN
   FIRST_X_ASSUM (QSPEC_THEN "[]" STRIP_ASSUME_TAC) THEN RW[] THEN
   FS[REFS_PRED_FRAME_def] THEN
@@ -172,7 +172,7 @@ let ArrowP_MONAD_EqSt_to_app = prove
   (* HOL4: impl_keep_tac >- metis_tac [REFS_PRED_lemma] *)
   DISCH_THEN (fun th -> SUBGOAL_THEN (lhand (concl th))
     (fun lth -> ASSUME_TAC lth THEN MP_TAC (MP th lth))) THENL
-   [ASM_METIS_TAC[REFS_PRED_lemma]; ALL_TAC] THEN
+   [ASM_SMT_TAC[REFS_PRED_lemma]; ALL_TAC] THEN
   RW[] THEN
   FIRST_X_ASSUM (QSPEC_THEN "[]" STRIP_ASSUME_TAC) THEN RW[] THEN
   FS[REFS_PRED_FRAME_def] THEN
@@ -236,7 +236,7 @@ let st2heap_new_refs_UNION = prove
   FS[] THEN
   QEXISTS_TAC "store2heap_aux (LENGTH (state_refs st)) new_refs DIFF st2heap p st" THEN
   FS[IN_DISJOINT; EXTENSION; IN_UNION; IN_DIFF] THEN
-  ASM_METIS_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let EvalM_from_app_gen = prove
  (`!(eff_v:v) (ARG_TYPE:A->v->bool) (EXC_TYPE:C->v->bool) (P:REFS->bool).
@@ -309,7 +309,7 @@ let EvalM_from_app_gen = prove
     (QSPECL_THEN ["s"; "refs'"; "p"] STRIP_ASSUME_TAC st2heap_new_refs_UNION THEN
      FS[] THEN QEXISTS_TAC "x'" THEN FS[] THEN
      FS[IN_DISJOINT; EXTENSION; IN_UNION; IN_DIFF; SPLIT_def] THEN
-     ASM_METIS_TAC[]) THEN
+     ASM_SMT_TAC[]) THEN
   FIRST_X_ASSUM DRULE THEN
   DISCH_THEN DRULE THEN
   DISCH_THEN DRULE THEN
@@ -328,7 +328,7 @@ let EvalM_from_app_gen = prove
     QEXISTS_TAC "(h4 UNION h3) DIFF h2" THEN
     FS[cf_GC_T; SPLIT3_def] THEN
     FS[IN_DISJOINT; EXTENSION; IN_UNION; IN_DIFF] THEN
-    ASM_METIS_TAC[];
+    ASM_SMT_TAC[];
     ALL_TAC] THEN
   FS[evaluate_ck_def] THEN
   DRULE evaluate_add_to_clock THEN
@@ -355,7 +355,7 @@ let EvalM_from_app = prove
        (MONAD RET_TYPE EXC_TYPE (f x)) (H,p)`,
   RW[] THEN IRULE EvalM_from_app_gen THEN RW[] THEN
   CONV_TAC SWAP_EXISTS_CONV THEN QEXISTS_TAC "combin_K T" THEN
-  SIMP[] THEN ASM_METIS_TAC[]);;
+  SIMP[] THEN ASM_SMT_TAC[]);;
 
 let EvalM_from_app_unit_gen = prove
  (`!(eff_v:v) (EXC_TYPE:C->v->bool) (P:REFS->bool).
@@ -428,7 +428,7 @@ let EvalM_from_app_unit_gen = prove
     (QSPECL_THEN ["s"; "refs'"; "p"] STRIP_ASSUME_TAC st2heap_new_refs_UNION THEN
      FS[] THEN QEXISTS_TAC "x" THEN FS[] THEN
      FS[IN_DISJOINT; EXTENSION; IN_UNION; IN_DIFF; SPLIT_def] THEN
-     ASM_METIS_TAC[]) THEN
+     ASM_SMT_TAC[]) THEN
   FIRST_X_ASSUM DRULE THEN
   DISCH_THEN DRULE THEN
   DISCH_THEN DRULE THEN
@@ -446,7 +446,7 @@ let EvalM_from_app_unit_gen = prove
     QEXISTS_TAC "(h4 UNION h3) DIFF h2" THEN
     FS[cf_GC_T; SPLIT3_def] THEN
     FS[IN_DISJOINT; EXTENSION; IN_UNION; IN_DIFF] THEN
-    ASM_METIS_TAC[];
+    ASM_SMT_TAC[];
     ALL_TAC] THEN
   FS[evaluate_ck_def] THEN
   DRULE evaluate_add_to_clock THEN

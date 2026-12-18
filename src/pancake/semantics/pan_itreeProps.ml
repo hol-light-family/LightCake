@@ -43,7 +43,7 @@ let ltree_not_Vis = prove
        (t:((ffi_outcome+byte list)+((A)pan_result)option#(A)bstate,ev,
            (ffi_outcome+byte list)+((A)pan_result)option#(A)bstate)itree) e k.
       ~(ltree fs t = ITER n Tau (Vis e k))`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   INDUCT_TAC THEN GEN_TAC THEN GEN_TAC THEN QCASES_ON "t" THEN
   TRY(RENAME1 "Vis e0 g0" THEN PAIR_CASES_ON `e0:ev`) THEN
   SIMP[ITER] THEN REPEAT(CASE_TAC THEN SIMP[ITER]) THEN SIMP[]);;
@@ -81,7 +81,7 @@ let PITRAUX_ltree_bind_Vis = prove
   REPEAT GEN_TAC THEN PAIR_CASES_ON `e:ev` THEN
   REWRITE_TAC[itree_bind_thm; ltree_simps; comp_ffi_simps] THEN
   QCASES_ON "FST (fs:(ffiname->B->byte list->byte list->(B)oracle_result)#B) e0 (SND fs) e1 e2" THEN
-  SIMP[] THEN TRY COND_CASES_TAC THEN SIMP[] THEN MESON_TAC[FST]);;
+  SIMP[] THEN TRY COND_CASES_TAC THEN SIMP[] THEN SMT_TAC[FST]);;
 let ltree_bind = prove
  (`!(fs:(ffiname->B->byte list->byte list->(B)oracle_result)#B)
     (t:((ffi_outcome+byte list)+((A)pan_result)option#(A)bstate,ev,
@@ -93,14 +93,14 @@ let ltree_bind = prove
    "\\x y. ?(fs':(ffiname->B->byte list->byte list->(B)oracle_result)#B) t'.
             x = ltree fs' (itree_bind t' k) /\\
             y = itree_bind (ltree fs' t') (ltree (FST fs',SND (comp_ffi fs' t')) o k)" THEN
-  REWRITE_TAC[] THEN CONJ_TAC THENL [MESON_TAC[]; ALL_TAC] THEN
+  REWRITE_TAC[] THEN CONJ_TAC THENL [SMT_TAC[]; ALL_TAC] THEN
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN
   DISCH_THEN(X_CHOOSE_THEN `fs1:(ffiname->B->byte list->byte list->(B)oracle_result)#B`
     (X_CHOOSE_THEN `t1:((ffi_outcome+byte list)+((A)pan_result)option#(A)bstate,ev,
         (ffi_outcome+byte list)+((A)pan_result)option#(A)bstate)itree` STRIP_ASSUME_TAC)) THEN
   (NAMED_CASES_ON "t1" ["r0"; "u0"; "e0 g0"] THENL
-   [FS[o_THM; PAIR] THEN ASM_MESON_TAC[];
-    FS[o_THM; PAIR] THEN ASM_MESON_TAC[];
+   [FS[o_THM; PAIR] THEN ASM_SMT_TAC[];
+    FS[o_THM; PAIR] THEN ASM_SMT_TAC[];
     MP_TAC(ISPECL [`fs1:(ffiname->B->byte list->byte list->(B)oracle_result)#B`;
                    `e0:ev`;
                    `g0:(ffi_outcome+byte list)+((A)pan_result)option#(A)bstate->
@@ -110,7 +110,7 @@ let ltree_bind = prove
                        ((ffi_outcome+byte list)+((A)pan_result)option#(A)bstate,ev,
                         (ffi_outcome+byte list)+((A)pan_result)option#(A)bstate)itree`]
                   PITRAUX_ltree_bind_Vis) THEN
-    STRIP_TAC THEN FS[] THEN ASM_MESON_TAC[]]));;
+    STRIP_TAC THEN FS[] THEN ASM_SMT_TAC[]]));;
 
 let _ = cake_add_simps [ltree_bind];;
 
@@ -122,7 +122,7 @@ let comp_ffi_bind = prove
      comp_ffi fs (itree_bind t k) = comp_ffi (FST fs,SND (comp_ffi fs t)) (k r)`,
   INDUCT_TAC THEN REPEAT GEN_TAC THEN QCASES_ON "t" THEN
   TRY(RENAME1 "Vis e0 g0" THEN PAIR_CASES_ON `e0:ev`) THEN
-  SIMP[ITER; PAIR] THEN REPEAT(CASE_TAC THEN SIMP[ITER]) THEN ASM_MESON_TAC[FST]);;
+  SIMP[ITER; PAIR] THEN REPEAT(CASE_TAC THEN SIMP[ITER]) THEN ASM_SMT_TAC[FST]);;
 let _ = cake_add_simps [comp_ffi_bind];;
 
 let div_FUNPOW_Tau = prove
@@ -145,7 +145,7 @@ let PITRAUX_ltree_Vis = prove
        ltree fs (Vis e g) = Tau (ltree F G)`,
   REPEAT GEN_TAC THEN PAIR_CASES_ON `e:ev` THEN REWRITE_TAC[ltree_simps] THEN
   QCASES_ON "FST (fs:(ffiname->B->byte list->byte list->(B)oracle_result)#B) e0 (SND fs) e1 e2" THEN
-  SIMP[] THEN TRY COND_CASES_TAC THEN SIMP[] THEN MESON_TAC[]);;
+  SIMP[] THEN TRY COND_CASES_TAC THEN SIMP[] THEN SMT_TAC[]);;
 
 let PITRAUX_div_Tau_ltree = prove
  (`!(fs:(ffiname->B->byte list->byte list->(B)oracle_result)#B) X
@@ -156,7 +156,7 @@ let PITRAUX_div_Tau_ltree = prove
      ==> (pan_itreeSem_div fs X <=> pan_itreeSem_div F G)`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN
   ASM_REWRITE_TAC[pan_itreeSem_div_def; PITRAUX_Tau_FUNPOW_Ret] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let div_imp_spin = prove
  (`!(fs:(ffiname->B->byte list->byte list->(B)oracle_result)#B)
@@ -169,7 +169,7 @@ let div_imp_spin = prove
    "\\x y. x = itree_spin /\\
           ?(fs:(ffiname->B->byte list->byte list->(B)oracle_result)#B) t.
             y = ltree fs t /\\ pan_itreeSem_div fs t" THEN
-  REWRITE_TAC[] THEN CONJ_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+  REWRITE_TAC[] THEN CONJ_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN
   DISCH_THEN(CONJUNCTS_THEN2 (MP_TAC o ONCE_REWRITE_RULE[spin])
     (X_CHOOSE_THEN `fs1:(ffiname->B->byte list->byte list->(B)oracle_result)#B`
@@ -178,7 +178,7 @@ let div_imp_spin = prove
         STRIP_ASSUME_TAC))) THEN
   SIMP[] THEN DISCH_THEN SUBST_ALL_TAC THEN
   NAMED_CASES_ON "t1" ["r0"; "u0"; "e0 g0"] THEN FS[] THENL
-   [ASM_MESON_TAC[];
+   [ASM_SMT_TAC[];
     MP_TAC(ISPECL [`fs1:(ffiname->B->byte list->byte list->(B)oracle_result)#B`;
                    `e0:ev`;
                    `g0:(ffi_outcome+byte list)+((A)pan_result)option#(A)bstate->
@@ -186,7 +186,7 @@ let div_imp_spin = prove
                         (ffi_outcome+byte list)+((A)pan_result)option#(A)bstate)itree`]
                   PITRAUX_ltree_Vis) THEN
     STRIP_TAC THEN ASM_REWRITE_TAC[itree_11] THEN
-    ASM_MESON_TAC[PITRAUX_div_Tau_ltree]]);;
+    ASM_SMT_TAC[PITRAUX_div_Tau_ltree]]);;
 
 let ltree_div_bind = prove
  (`!(fs:(ffiname->B->byte list->byte list->(B)oracle_result)#B)
@@ -220,7 +220,7 @@ let div_bind2 = prove
    [FIRST_X_ASSUM(MP_TAC o SPECL [`n + n':num`; `r':(ffi_outcome+byte list)+
                                     ((A)pan_result)option#(A)bstate`]) THEN
     ASM_REWRITE_TAC[LE_ADD; ADD_SUB2];
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 let _ = cake_add_simps [div_bind2];;
 
 let div_bind_cases = prove
@@ -245,7 +245,7 @@ let div_eq_ltree_spin = prove
         (ffi_outcome+byte list)+((A)pan_result)option#(A)bstate)itree).
      pan_itreeSem_div fs t <=> ltree fs t = itree_spin`,
   REPEAT GEN_TAC THEN EQ_TAC THEN REWRITE_TAC[div_imp_spin] THEN
-  SIMP[pan_itreeSem_div_def] THEN MESON_TAC[FUNPOW_Ret_spin_F]);;
+  SIMP[pan_itreeSem_div_def] THEN SMT_TAC[FUNPOW_Ret_spin_F]);;
 
 let nondiv_ltree_bind_lemma = prove
  (`!(fs:(ffiname->B->byte list->byte list->(B)oracle_result)#B)
@@ -256,7 +256,7 @@ let nondiv_ltree_bind_lemma = prove
      ==> ?n' r'. ltree fs t = ITER n' Tau (itree_Ret r') /\
                  ?n''. ltree (FST fs,SND (comp_ffi fs t)) (k r') =
                        ITER n'' Tau (itree_Ret r) /\ n' + n'' = n`,
-  REWRITE_TAC[PITRAUX_bind_FUNPOW_Ret; o_THM] THEN MESON_TAC[]);;
+  REWRITE_TAC[PITRAUX_bind_FUNPOW_Ret; o_THM] THEN SMT_TAC[]);;
 
 let nondiv_ltree_bind_lemma' = prove
  (`!(fs:(ffiname->B->byte list->byte list->(B)oracle_result)#B)
@@ -268,7 +268,7 @@ let nondiv_ltree_bind_lemma' = prove
                  ?n''. ltree (FST fs,SND (comp_ffi fs t)) (k r') =
                        ITER n'' Tau (itree_Ret r) /\ n' + n'' = n`,
   REPEAT STRIP_TAC THEN FIRST_X_ASSUM SUBST_ALL_TAC THEN
-  ASM_MESON_TAC[nondiv_ltree_bind_lemma]);;
+  ASM_SMT_TAC[nondiv_ltree_bind_lemma]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Results of the oracle-run semantics are INR.                              *)
@@ -303,7 +303,7 @@ let nondiv_INR = prove
    `!n (fs:(ffiname->B->byte list->byte list->(B)oracle_result)#B) p (s:(A)bstate) r.
       ltree fs (mrec h_prog (h_prog (p,s))) = ITER n Tau (itree_Ret r)
       ==> ?x. r = INR x`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   MATCH_MP_TAC num_WF THEN X_GEN_TAC `n:num` THEN DISCH_TAC THEN
   GEN_TAC THEN GEN_TAC THEN QCASES_ON "p" THEN REPEAT GEN_TAC THEN
   REWRITE_TAC[mrec_prog_nonrec; mrec_If; mrec_ExtCall] THEN
@@ -311,7 +311,7 @@ let nondiv_INR = prove
   REPEAT(TOP_CASE_TAC THEN SIMP[]) THEN REPEAT STRIP_TAC THEN
   GVS_ASM (PITRAUX_NONDIV_RULES()) THEN
   REPEAT(FULL_CASE_TAC THEN GVS_ASM (PITRAUX_NONDIV_RULES())) THEN SIMP[] THEN
-  ASM_MESON_TAC[ARITH_RULE `!a b. b <= SUC (a + b)`]);;
+  ASM_SMT_TAC[ARITH_RULE `!a b. b <= SUC (a + b)`]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Traces (trace_prefix).                                                    *)
@@ -367,11 +367,11 @@ let trace_prefix_bind_append = prove
       ltree fs t = ITER n Tau (itree_Ret r) ==>
       trace_prefix fs (itree_bind t k) =
       LAPPEND (trace_prefix fs t) (trace_prefix (FST fs,SND (comp_ffi fs t)) (k r))`
-   (fun th -> MESON_TAC[th]) THEN
+   (fun th -> SMT_TAC[th]) THEN
   INDUCT_TAC THEN REPEAT GEN_TAC THEN QCASES_ON "t" THEN
   TRY(RENAME1 "Vis e0 g0" THEN PAIR_CASES_ON `e0:ev`) THEN
   SIMP[ITER; PAIR] THEN REPEAT(CASE_TAC THEN SIMP[ITER]) THEN
-  ASM_MESON_TAC[FST; SND]);;
+  ASM_SMT_TAC[FST; SND]);;
 
 let trace_prefix_FUNPOW_Tau = prove
  (`!n (fs:(ffiname->B->byte list->byte list->(B)oracle_result)#B)
@@ -402,7 +402,7 @@ let trace_prefix_bind_div = prove
   CONV_TAC(DEPTH_CONV BETA_CONV) THEN FS[ABBR "ff"] THEN REPEAT(CASE_TAC THEN RFS[]) THEN
   QPAT_X_ASSUM "pan_itreeSem_div _ (Vis _ _)" MP_TAC THEN
   REWRITE_TAC[pan_itreeSem_div_def] THEN SIMP[PITRAUX_Tau_FUNPOW_Ret] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let trace_prefix0_spin = prove
  (`!fs:(ffiname->B->byte list->byte list->(B)oracle_result)#B.

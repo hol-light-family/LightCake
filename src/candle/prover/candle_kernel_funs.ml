@@ -106,7 +106,7 @@ let candle_Arrow1 = prove
   ASM_REWRITE_TAC[state_INFO.ri_fupdfupds; K_o_THM; state_INFO.ri_accfupds; K_THM;
     LENGTH_APPEND; ARITH_RULE `a + b = a <=> b = 0`; LENGTH_EQ_NIL] THEN
   DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[APPEND_NIL; injectivity "result"; CONS_11] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* the result of a partial application has the permissions of its parts *)
 let CKFAUX_perms_ok_do_partial_app = prove
@@ -125,7 +125,7 @@ let CKFAUX_perms_ok_do_partial_app = prove
   MAP_EVERY X_GEN_TAC [`x:(mlstring,mlstring)id`; `w:v`] THEN
   ASM_CASES_TAC `(x:(mlstring,mlstring)id) = Short (n0:mlstring)` THEN
   ASM_SIMP_TAC[nsLookup_nsBind; injectivity "option"] THEN
-  REPEAT STRIP_TAC THEN ASM_MESON_TAC[]);;
+  REPEAT STRIP_TAC THEN ASM_SMT_TAC[]);;
 
 (* HOL4 Arrow2.  The partial application evaluates to the closure gv at once *)
 (* (a Fun), so the inner certificate (B --> C) (f a) holds of gv and Arrow1 *)
@@ -149,7 +149,7 @@ let candle_Arrow2 = prove
   STRIP_TAC THEN MATCH_MP_TAC (GEN_ALL candle_Arrow1) THEN
   MAP_EVERY EXISTS_TAC [`env:v sem_env`; `exp:exp`; `B:B->v->bool`; `bv:v`; `gv:v`] THEN
   ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
-   [ALL_TAC; ASM_MESON_TAC[CKFAUX_perms_ok_do_partial_app]] THEN
+   [ALL_TAC; ASM_SMT_TAC[CKFAUX_perms_ok_do_partial_app]] THEN
   UNDISCH_TAC `do_partial_app fv av = SOME gv` THEN
   REWRITE_TAC[do_partial_app_def] THEN
   REPEAT(CASE_TAC THEN REWRITE_TAC[distinctness "option"]) THEN
@@ -183,7 +183,7 @@ let MEM_st2heap = prove
     CF1AUX_store2heap_aux_IN; LE_0; ADD_CLAUSES; SUB_0] THEN
   COND_CASES_TAC THEN
   REWRITE_TAC[IN_INSERT; IN_ELIM_THM; IN_SING; distinctness "heap_part"] THEN
-  MESON_TAC[distinctness "heap_part"]);;
+  SMT_TAC[distinctness "heap_part"]);;
 
 (* the locations of the kernel's references (the_type_constants = Loc T n, *)
 (* ..., with the numerals computed as in candle_kernel_vals' kernel_locs)  *)
@@ -205,7 +205,7 @@ let CKFAUX_REF_REL_STAR = prove
   REWRITE_TAC[AC LSORTAUX_STAR_AC
     `((set_sep_cond c1 STAR set_sep_one m) STAR set_sep_cond c2) STAR (P:(heap_part->bool)->bool) =
      set_sep_cond c1 STAR (set_sep_cond c2 STAR (set_sep_one m STAR P))`] THEN
-  REWRITE_TAC[cond_STAR; one_STAR; injectivity "v"] THEN MESON_TAC[]);;
+  REWRITE_TAC[cond_STAR; one_STAR; injectivity "v"] THEN SMT_TAC[]);;
 
 (* !loc. loc IN kernel_locs ==> P loc as one conjunct per location *)
 let ckfaux_locs_rules =
@@ -227,7 +227,7 @@ let HOL_STORE_not_kernel_locs = prove
   REWRITE_TAC ckfaux_locs_rules THEN CONV_TAC NUM_REDUCE_CONV THEN
   REWRITE_TAC ckfaux_store_rules THEN
   REWRITE_TAC[oEL_EQ_EL] THEN CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[] THEN
-  STRIP_TAC THEN ASM_MESON_TAC[]);;
+  STRIP_TAC THEN ASM_SMT_TAC[]);;
 
 let REFS_PRED_HOL_STORE = prove
  (`(!loc. loc IN kernel_locs ==> candle_kernel_loc_ok refs loc (state_refs s)) ==>
@@ -237,7 +237,7 @@ let REFS_PRED_HOL_STORE = prove
   REWRITE_TAC ckfaux_locs_rules THEN CONV_TAC NUM_REDUCE_CONV THEN
   REWRITE_TAC ckfaux_store_rules THEN
   REWRITE_TAC[oEL_EQ_EL] THEN CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[] THEN
-  STRIP_TAC THEN ASM_MESON_TAC[]);;
+  STRIP_TAC THEN ASM_SMT_TAC[]);;
 
 let HOL_STORE_kernel_loc_ok = prove
  (`(HOL_STORE r STAR frame) (st2heap p (s:(FFI)state)) /\ loc IN kernel_locs ==>
@@ -245,7 +245,7 @@ let HOL_STORE_kernel_loc_ok = prove
   REWRITE_TAC ckfaux_store_rules THEN REWRITE_TAC[kernel_locs] THEN
   STRIP_TAC THEN FIRST_X_ASSUM SUBST_ALL_TAC THEN
   ASM_REWRITE_TAC[candle_kernel_loc_ok_def; CKFAUX_kernel_loc_nums; injectivity "v";
-    oEL_EQ_EL] THEN CONV_TAC NUM_REDUCE_CONV THEN ASM_MESON_TAC[]);;
+    oEL_EQ_EL] THEN CONV_TAC NUM_REDUCE_CONV THEN ASM_SMT_TAC[]);;
 
 (* HOL4 IMP_perms_ok_lemma [local] *)
 let IMP_perms_ok_lemma = prove
@@ -255,7 +255,7 @@ let IMP_perms_ok_lemma = prove
    (LIST_TYPE UPDATE_TYPE x4 v ==> perms_ok ps v)`,
   RW[] THEN DRULE_AT (Pos last) LIST_TYPE_perms_ok THEN DISCH_THEN IRULE THEN RW[] THEN
   TRY (DRULE_AT (Pos last) PAIR_TYPE_perms_ok THEN DISCH_THEN IRULE THEN RW[]) THEN
-  ASM_MESON_TAC[STRING_TYPE_perms_ok; NUM_perms_ok; TYPE_TYPE_perms_ok;
+  ASM_SMT_TAC[STRING_TYPE_perms_ok; NUM_perms_ok; TYPE_TYPE_perms_ok;
                 THM_TYPE_perms_ok; UPDATE_TYPE_perms_ok]);;
 
 (* ------------------------------------------------------------------------- *)
@@ -281,7 +281,7 @@ let CKFAUX_perms_ok_state_kernel = prove
   FIRST_X_ASSUM(SUBST1_TAC o SYM) THEN REWRITE_TAC[perms_ok_ref_def] THEN
   UNDISCH_TAC `(n:num) IN kernel_locs` THEN REWRITE_TAC[IN_kernel_locs] THEN
   STRIP_TAC THEN FIRST_X_ASSUM SUBST_ALL_TAC THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[]) THEN ASM_MESON_TAC[IMP_perms_ok_lemma]);;
+  RULE_ASSUM_TAC(REWRITE_RULE[]) THEN ASM_SMT_TAC[IMP_perms_ok_lemma]);;
 
 (* MONAD as a disjunction of the two outcomes *)
 let CKFAUX_MONAD_THM = prove
@@ -377,7 +377,7 @@ let ArrowM1 = prove
   SUBGOAL_THEN `(HOL_STORE refs STAR cf_GC)
                   (st2heap (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list))
                     (s:(FFI)state))` ASSUME_TAC THENL
-   [ASM_MESON_TAC[REFS_PRED_HOL_STORE; REFS_PRED_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[REFS_PRED_HOL_STORE; REFS_PRED_def]; ALL_TAC] THEN
   (* the kernel's references, with the frame GC *)
   SUBGOAL_THEN `!loc. loc IN kernel_locs ==>
                       candle_kernel_loc_ok st3 loc (state_refs (s3:(FFI)state))` ASSUME_TAC THENL
@@ -411,7 +411,7 @@ let ArrowM1 = prove
   REWRITE_TAC[CKFAUX_MONAD_THM] THEN STRIP_TAC THEN
   ASM_REWRITE_TAC[distinctness "exc"; injectivity "exc"] THEN
   REWRITE_TAC[injectivity "result"; injectivity "error_result"; CONS_11] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 (* a partial application is a closure made by do_opapp on a Fun *)
 let CKFAUX_do_partial_app_opapp = prove
@@ -460,7 +460,7 @@ let ArrowM2 = prove
   MAP_EVERY EXISTS_TAC [`p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list)`;
     `env:v sem_env`; `exp:exp`; `A2:X->v->bool`; `a2v:v`; `gv:v`] THEN
   ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
-   [ALL_TAC; ASM_MESON_TAC[CKFAUX_perms_ok_do_partial_app]] THEN
+   [ALL_TAC; ASM_SMT_TAC[CKFAUX_perms_ok_do_partial_app]] THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`a1:A`; `refs:hol_refs`; `s:(FFI)state`; `refs:hol_refs`;
     `Rval [a1v]:(v list,v)result`] o REWRITE_RULE[ArrowP_def] o
     check (can (find_term (fun t -> try fst(dest_const t) = "ArrowM" with _ -> false)) o concl)) THEN
@@ -477,7 +477,7 @@ let ArrowM2 = prove
   SUBGOAL_THEN `v':v = gv` (fun th -> ASM_REWRITE_TAC[GSYM th]) THEN
   UNDISCH_TAC `evaluate (state_clock_fupd (combin_K ck) (s:(FFI)state)) env1 [exp1] = s3,res3` THEN
   ASM_REWRITE_TAC[CKFAUX_evaluate_Fun; PAIR_EQ; injectivity "result"; CONS_11] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let state_ok_with_clock = prove
  (`candle_state_ok ctxt (state_clock_fupd (combin_K k) (s:(FFI)state)) <=> candle_state_ok ctxt s`,
@@ -487,7 +487,7 @@ let _ = cake_add_simps [state_ok_with_clock];;
 (* HOL4's variable abs is an interface name here: a *)
 let EqualityType_11 = prove
  (`!(a:A->v->bool) x v v'. EqualityType a /\ a x v /\ a x v' ==> v = v'`,
-  REWRITE_TAC[EqualityType_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[EqualityType_def] THEN SMT_TAC[]);;
 
 (* HOL4: the four EqualityType facts proved inside IMP_EVERY_v_ok *)
 let CKFAUX_EqualityType_kernel_refs = prove
@@ -527,12 +527,12 @@ let IMP_EVERY_v_ok = prove
        ALL_TAC]) THEN
     REPEAT(FIRST_X_ASSUM(SUBST_ALL_TAC o SYM o check (fun th -> is_eq(concl th) &&
       (try fst(dest_const(rator(lhs(concl th)))) = "Refv" with _ -> false)))) THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     (* another reference: unchanged *)
     SUBGOAL_THEN `oEL n (state_refs (s':(FFI)state)) = SOME (EL n (state_refs s'))`
       SUBST1_TAC THENL [ASM_REWRITE_TAC[oEL_EQ_EL]; ALL_TAC] THEN
     DISCH_THEN(MP_TAC o SYM) THEN REWRITE_TAC[oEL_EQ_EL] THEN STRIP_TAC THEN
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 let HOL_EXN_TYPE_Fail_v_ok = prove
  (`HOL_EXN_TYPE (holKernel_Failure m) v ==> candle_v_ok ctxt v`,
@@ -547,7 +547,7 @@ let inferred_APPEND = prove
            candle_inferred (APPEND x c) v`,
   MATCH_MP_TAC candle_inferred_ind THEN REPEAT CONJ_TAC THEN REPEAT STRIP_TAC THEN
   ONCE_REWRITE_TAC[candle_inferred_cases] THEN
-  ASM_MESON_TAC[TYPE_APPEND_EXTEND; TERM_APPEND_EXTEND]);;
+  ASM_SMT_TAC[TYPE_APPEND_EXTEND; TERM_APPEND_EXTEND]);;
 
 (* HOL4's statement has the vacuous quantifiers !x s. before !x s. in its  *)
 (* second and third conjuncts; they are kept (with types)                  *)
@@ -567,7 +567,7 @@ let v_ok_APPEND = prove
   MATCH_MP_TAC candle_v_ok_ind THEN REPEAT CONJ_TAC THEN REPEAT STRIP_TAC THEN
   ONCE_REWRITE_TAC[candle_v_ok_cases] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[GSYM ALL_MEM]) THEN REWRITE_TAC[GSYM ALL_MEM] THEN
-  ASM_MESON_TAC[inferred_APPEND]);;
+  ASM_SMT_TAC[inferred_APPEND]);;
 let ref_ok_APPEND = prove
  (`!c v. candle_ref_ok c v ==> !(x:update list) (s:hol_refs).
      !x s. holKernelProof_STATE (APPEND x c) s /\
@@ -575,7 +575,7 @@ let ref_ok_APPEND = prove
            candle_ref_ok (APPEND x c) v`,
   GEN_TAC THEN GEN_TAC THEN
   STRUCT_CASES_TAC(ISPEC `v:(v)store_v` (cases "store_v")) THEN
-  REWRITE_TAC[candle_ref_ok_def; GSYM ALL_MEM] THEN MESON_TAC[v_ok_APPEND]);;
+  REWRITE_TAC[candle_ref_ok_def; GSYM ALL_MEM] THEN SMT_TAC[v_ok_APPEND]);;
 
 (* ------------------------------------------------------------------------- *)
 (* inferred_ok, one lemma per kernel function (HOL4's cases), from common   *)
@@ -606,7 +606,7 @@ let CKFAUX_safe_error = prove
     DISJ2_TAC THEN EXISTS_TAC `ctxt:update list` THEN
     ASM_SIMP_TAC[state_ok_with_clock; distinctness "result"; injectivity "result";
                  injectivity "error_result"] THEN
-    MESON_TAC[v_ok_bind_exn_v];
+    SMT_TAC[v_ok_bind_exn_v];
     DISJ1_TAC THEN SIMP[] THEN MESON_TAC[]]);;
 
 let CKFAUX_state_ok_same = prove
@@ -627,9 +627,9 @@ let CKFAUX_pure1_ok = prove
   STRIP_TAC THEN MP_TAC(INST [`v:v`,`av:v`] candle_Arrow1) THEN ASM_REWRITE_TAC[] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[distinctness "result"; injectivity "result";
     injectivity "error_result"; distinctness "error_result"] THENL
-   [MESON_TAC[]; MESON_TAC[]; ALL_TAC] THEN
+   [SMT_TAC[]; SMT_TAC[]; ALL_TAC] THEN
   EXISTS_TAC `ctxt:update list` THEN SIMP[ALL] THEN
-  ASM_MESON_TAC[CKFAUX_state_ok_same]);;
+  ASM_SMT_TAC[CKFAUX_state_ok_same]);;
 (* the side condition of the monadic drivers: what the kernel function f    *)
 (* does with the kernel's state (a new context ctxt' that preserves every   *)
 (* invariant of ctxt, and invariant results)                                *)
@@ -660,7 +660,7 @@ let CKFAUX_monad1_ok = prove
   ASM_REWRITE_TAC[] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[distinctness "result"; injectivity "result";
     injectivity "error_result"; distinctness "error_result"] THENL
-   [MESON_TAC[]; MESON_TAC[]; ALL_TAC] THEN
+   [SMT_TAC[]; SMT_TAC[]; ALL_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`state:hol_refs`; `r:(B,hol_exn)exc`; `refs2:hol_refs`] o
     check (is_forall o concl) o
     check (can (find_term (fun t -> try fst(dest_const t) = "holKernelProof_STATE"
@@ -669,7 +669,7 @@ let CKFAUX_monad1_ok = prove
   DISJ2_TAC THEN EXISTS_TAC `ctxt':update list` THEN ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
    [REWRITE_TAC[candle_state_ok_def] THEN
     RULE_ASSUM_TAC(REWRITE_RULE[candle_state_ok_def]) THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     ALL_TAC] THEN
   DISJ_CASES_THEN2 (X_CHOOSE_THEN `y:B` SUBST_ALL_TAC) (X_CHOOSE_THEN `y:hol_exn` SUBST_ALL_TAC)
     (ISPEC `r:(B,hol_exn)exc` (cases "exc")) THEN
@@ -688,7 +688,7 @@ let CKFAUX_failure_ok = prove
   REPEAT GEN_TAC THEN DISCH_TAC THEN X_GEN_TAC `e:hol_exn` THEN
   DISJ_CASES_THEN2 (X_CHOOSE_THEN `m:mlstring` SUBST_ALL_TAC)
                    (X_CHOOSE_THEN `t:hol_term` SUBST_ALL_TAC) (ISPEC `e:hol_exn` (cases "hol_exn")) THEN
-  ASM_MESON_TAC[HOL_EXN_TYPE_Fail_v_ok]);;
+  ASM_SMT_TAC[HOL_EXN_TYPE_Fail_v_ok]);;
 
 (* a driver applied to a certificate, with the HOL argument a instantiated *)
 let ckfaux_drive drv cert a =
@@ -720,11 +720,11 @@ let ckfaux_state_tac =
 (* v_ok_*_HEAD lemmas, composed by hand at each use)                         *)
 let CKFAUX_STRING_TYPE_HEAD = prove
  (`!v. candle_v_ok ctxt v /\ STRING_TYPE_HEAD v ==> ?s. STRING_TYPE s v`,
-  REWRITE_TAC[STRING_TYPE_HEAD_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[STRING_TYPE_HEAD_def] THEN SMT_TAC[]);;
 
 let CKFAUX_INT_HEAD = prove
  (`!v. candle_v_ok ctxt v /\ INT_HEAD v ==> ?n. ml_INT n v`,
-  REWRITE_TAC[INT_HEAD_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[INT_HEAD_def] THEN SMT_TAC[]);;
 
 (* |- !v. candle_v_ok ctxt v /\ h v ==> ?a. inv a v, for a head predicate h *)
 let rec ckfaux_head_thm h =
@@ -775,7 +775,7 @@ let rec ckfaux_perms_thm inv =
       let x = mk_var("x",mk_type("list",[ty1])) in
       let gl = list_mk_forall([x;`v:v`], mk_imp(list_mk_comb(inv,[x;`v:v`]), `perms_ok ps v`)) in
       prove(gl, REPEAT STRIP_TAC THEN MATCH_MP_TAC th THEN TRY (EXISTS_TAC x) THEN
-                ASM_MESON_TAC[th1])
+                ASM_SMT_TAC[th1])
   | Comb(Comb(Const("PAIR_TYPE",_),a),b) ->
       let th1 = ckfaux_perms_thm a and th2 = ckfaux_perms_thm b in
       let ty1 = hd(snd(dest_type(type_of a))) and ty2 = hd(snd(dest_type(type_of b))) in
@@ -784,7 +784,7 @@ let rec ckfaux_perms_thm inv =
       let x = mk_var("x",mk_type("prod",[ty1;ty2])) in
       let gl = list_mk_forall([x;`v:v`], mk_imp(list_mk_comb(inv,[x;`v:v`]), `perms_ok ps v`)) in
       prove(gl, REPEAT STRIP_TAC THEN MATCH_MP_TAC th THEN TRY (EXISTS_TAC x) THEN
-                ASM_MESON_TAC[th1; th2])
+                ASM_SMT_TAC[th1; th2])
   | _ -> failwith "ckfaux_perms_thm";;
 
 let CKFAUX_UNIT_TYPE_v_ok = prove
@@ -807,12 +807,12 @@ let rec ckfaux_vok inv =
                       `candle_v_ok ctxt rv`)) in
     p, prove(gl, REPEAT GEN_TAC THEN th0) in
   match inv with
-    Const("TYPE_TYPE",_) -> mk `holKernelProof_TYPE ctxt` (MESON_TAC[TYPE_IMP_v_ok])
-  | Const("TERM_TYPE",_) -> mk `holKernelProof_TERM ctxt` (MESON_TAC[TERM_IMP_v_ok])
-  | Const("THM_TYPE",_) -> mk `holKernelProof_THM ctxt` (MESON_TAC[THM_IMP_v_ok])
-  | Const("STRING_TYPE",_) -> mk `\x:mlstring. T` (MESON_TAC[STRING_TYPE_v_ok])
-  | Const("ml_NUM",_) -> mk `\x:num. T` (MESON_TAC[NUM_v_ok])
-  | Const("ml_BOOL",_) -> mk `\x:bool. T` (MESON_TAC[BOOL_v_ok])
+    Const("TYPE_TYPE",_) -> mk `holKernelProof_TYPE ctxt` (SMT_TAC[TYPE_IMP_v_ok])
+  | Const("TERM_TYPE",_) -> mk `holKernelProof_TERM ctxt` (SMT_TAC[TERM_IMP_v_ok])
+  | Const("THM_TYPE",_) -> mk `holKernelProof_THM ctxt` (SMT_TAC[THM_IMP_v_ok])
+  | Const("STRING_TYPE",_) -> mk `\x:mlstring. T` (SMT_TAC[STRING_TYPE_v_ok])
+  | Const("ml_NUM",_) -> mk `\x:num. T` (SMT_TAC[NUM_v_ok])
+  | Const("ml_BOOL",_) -> mk `\x:bool. T` (SMT_TAC[BOOL_v_ok])
   | Const("UNIT_TYPE",_) -> mk `\x:1. T` (MESON_TAC[CKFAUX_UNIT_TYPE_v_ok])
   | Comb(Const("LIST_TYPE",_),a) ->
       let p1,th1 = ckfaux_vok a in
@@ -824,7 +824,7 @@ let rec ckfaux_vok inv =
            try fst(dest_const(fst(strip_comb(concl th)))) = "ALL" with _ -> false)) THEN
          MATCH_MP_TAC(REWRITE_RULE[IMP_CONJ] ALL_IMP) THEN REPEAT STRIP_TAC THEN
          CONV_TAC(TOP_DEPTH_CONV BETA_CONV) THEN REPEAT STRIP_TAC THEN
-         RULE_ASSUM_TAC(CONV_RULE(TOP_DEPTH_CONV BETA_CONV)) THEN ASM_MESON_TAC[th1])
+         RULE_ASSUM_TAC(CONV_RULE(TOP_DEPTH_CONV BETA_CONV)) THEN ASM_SMT_TAC[th1])
   | Comb(Comb(Const("PAIR_TYPE",_),a),b) ->
       let p1,th1 = ckfaux_vok a and p2,th2 = ckfaux_vok b in
       let ty1 = hd(snd(dest_type(type_of a))) and ty2 = hd(snd(dest_type(type_of b))) in
@@ -836,7 +836,7 @@ let rec ckfaux_vok inv =
       mk p (STRIP_TAC THEN MATCH_MP_TAC (INST [x,mk_var("p",type_of x)] pth) THEN
             ASM_REWRITE_TAC[] THEN
             RULE_ASSUM_TAC(CONV_RULE(TOP_DEPTH_CONV BETA_CONV)) THEN
-            CONJ_TAC THEN GEN_TAC THEN DISCH_TAC THEN ASM_MESON_TAC[th1; th2])
+            CONJ_TAC THEN GEN_TAC THEN DISCH_TAC THEN ASM_SMT_TAC[th1; th2])
   | _ -> failwith "ckfaux_vok";;
 
 (* (P, |- !x v. inv x v /\ candle_v_ok ctxt v ==> P x): the validity of the *)
@@ -851,9 +851,9 @@ let rec ckfaux_valid inv =
     p, prove(gl, REPEAT GEN_TAC THEN CONV_TAC(TOP_DEPTH_CONV BETA_CONV) THEN tac) in
   let abs_ctxt p = mk_abs(`c:update list`, vsubst [`c:update list`,`ctxt:update list`] p) in
   match inv with
-    Const("TYPE_TYPE",_) -> mk `holKernelProof_TYPE ctxt` (MESON_TAC[v_ok_TYPE])
-  | Const("TERM_TYPE",_) -> mk `holKernelProof_TERM ctxt` (MESON_TAC[v_ok_TERM])
-  | Const("THM_TYPE",_) -> mk `holKernelProof_THM ctxt` (MESON_TAC[v_ok_THM])
+    Const("TYPE_TYPE",_) -> mk `holKernelProof_TYPE ctxt` (SMT_TAC[v_ok_TYPE])
+  | Const("TERM_TYPE",_) -> mk `holKernelProof_TERM ctxt` (SMT_TAC[v_ok_TERM])
+  | Const("THM_TYPE",_) -> mk `holKernelProof_THM ctxt` (SMT_TAC[v_ok_THM])
   | Const(_,_) -> mk (mk_abs(x,`T`)) (REWRITE_TAC[])
   | Comb(Const("LIST_TYPE",_),a) ->
       let p1,th1 = ckfaux_valid a in
@@ -861,7 +861,7 @@ let rec ckfaux_valid inv =
       let lth = BETA_RULE (INST [abs_ctxt p1,mk_var("A",mk_fun_ty `:update list` (type_of p1));
                                  a,mk_var("A_TYPE",type_of a)]
                    (INST_TYPE [ty1,`:A`] v_ok_LIST)) in
-      mk (mk_comb(mk_const("ALL",[ty1,`:A`]),p1)) (MESON_TAC[MP lth th1])
+      mk (mk_comb(mk_const("ALL",[ty1,`:A`]),p1)) (SMT_TAC[MP lth th1])
   | Comb(Comb(Const("PAIR_TYPE",_),a),b) ->
       let p1,th1 = ckfaux_valid a and p2,th2 = ckfaux_valid b in
       let ty1 = hd(snd(dest_type(type_of a))) and ty2 = hd(snd(dest_type(type_of b))) in
@@ -928,7 +928,7 @@ let CKFAUX_monad_side_same = prove
                                     with _ -> false)) o concl)) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN EXISTS_TAC `ctxt:update list` THEN
   ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
-   [ASM_MESON_TAC[];
+   [ASM_SMT_TAC[];
     MATCH_MP_TAC CKFAUX_failure_ok THEN ASM_REWRITE_TAC[]]);;
 
 (* the monadic one-argument kernel functions that do not change the state;  *)
@@ -948,7 +948,7 @@ let ckfaux_monad1_case head cert a perms_th spec_tac =
 let CKFAUX_inferred_concl = prove
  (ckfaux_inferred_goal `concl_v`,
   ckfaux_pure1_case concl_v_head concl_v_thm `th:thm` perms_ok_concl_v
-   (ckfaux_state_tac THEN MATCH_MP_TAC concl_thm THEN ASM_MESON_TAC[]));;
+   (ckfaux_state_tac THEN MATCH_MP_TAC concl_thm THEN ASM_SMT_TAC[]));;
 
 let CKFAUX_inferred_is_type = prove
  (ckfaux_inferred_goal `is_type_v`,
@@ -1027,7 +1027,7 @@ let CKFAUX_inferred_hyp = prove
     MAP_EVERY EXISTS_TAC [`th:thm`; `state:hol_refs`] THEN ASM_REWRITE_TAC[]));;
 (* the absence of Clash failures, from a not_clash lemma of holKernelProof *)
 let ckfaux_noclash_tac thl =
-  X_GEN_TAC `t:hol_term` THEN DISCH_THEN SUBST_ALL_TAC THEN ASM_MESON_TAC thl;;
+  X_GEN_TAC `t:hol_term` THEN DISCH_THEN SUBST_ALL_TAC THEN ASM_SMT_TAC thl;;
 
 let CKFAUX_inferred_beta = prove
  (ckfaux_inferred_goal `beta_v`,
@@ -1061,7 +1061,7 @@ let CKFAUX_inferred_axioms = prove
     REPEAT(FIRST_X_ASSUM(SUBST_ALL_TAC o SYM o check (is_var o rhs o concl))) THEN
     REWRITE_TAC[injectivity "exc"; distinctness "exc"] THEN
     REPEAT STRIP_TAC THEN FIRST_X_ASSUM(SUBST_ALL_TAC o SYM) THEN
-    ASM_MESON_TAC[the_axioms_THM]));;
+    ASM_SMT_TAC[the_axioms_THM]));;
 (* the kernel functions without a not_clash lemma in holKernelProof *)
 let CKFAUX_get_type_arity_not_clash = prove
  (`!a b tm refs.
@@ -1115,7 +1115,7 @@ let CKFAUX_inferred_mk_type = prove
    (PAIR_CASES_ON `p:mlstring#(hol_type)list` THEN RULE_ASSUM_TAC(REWRITE_RULE[SND]) THEN
     REPEAT GEN_TAC THEN STRIP_TAC THEN DRULE_ALL mk_type_thm THEN STRIP_TAC THEN
     ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
-     [ASM_MESON_TAC[]; ckfaux_noclash_tac[mk_type_not_clash]]));;
+     [ASM_SMT_TAC[]; ckfaux_noclash_tac[mk_type_not_clash]]));;
 
 let CKFAUX_inferred_dest_type = prove
  (ckfaux_inferred_goal `dest_type_v`,
@@ -1155,7 +1155,7 @@ let CKFAUX_inferred_call_type_of = prove
     ASM_REWRITE_TAC[injectivity "exc"; distinctness "exc"] THEN
     X_GEN_TAC `x:hol_type` THEN DISCH_THEN(SUBST1_TAC o SYM) THEN
     MP_TAC(SPECL [`ctxt:update list`; `tm:hol_term`] term_type) THEN
-    ASM_MESON_TAC[holKernelProof_STATE_def]));;
+    ASM_SMT_TAC[holKernelProof_STATE_def]));;
 let CKFAUX_inferred_mk_const = prove
  (ckfaux_inferred_goal `mk_const_v`,
   ckfaux_monad1_case mk_const_v_head mk_const_v_thm `p:mlstring#((hol_type#hol_type)list)`
@@ -1180,7 +1180,7 @@ let CKFAUX_inferred_mk_abs = prove
    (PAIR_CASES_ON `p:hol_term#hol_term` THEN RULE_ASSUM_TAC(REWRITE_RULE[FST; SND]) THEN
     REPEAT GEN_TAC THEN STRIP_TAC THEN DRULE_ALL mk_abs_thm THEN STRIP_TAC THEN
     ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
-     [ASM_MESON_TAC[]; ckfaux_noclash_tac[mk_abs_not_clash]]));;
+     [ASM_SMT_TAC[]; ckfaux_noclash_tac[mk_abs_not_clash]]));;
 
 let CKFAUX_inferred_mk_comb = prove
  (ckfaux_inferred_goal `mk_comb_v`,
@@ -1188,7 +1188,7 @@ let CKFAUX_inferred_mk_comb = prove
    (PAIR_CASES_ON `p:hol_term#hol_term` THEN RULE_ASSUM_TAC(REWRITE_RULE[FST; SND]) THEN
     REPEAT GEN_TAC THEN STRIP_TAC THEN DRULE_ALL mk_comb_thm THEN STRIP_TAC THEN
     ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
-     [ASM_MESON_TAC[]; ckfaux_noclash_tac[mk_comb_not_clash]]));;
+     [ASM_SMT_TAC[]; ckfaux_noclash_tac[mk_comb_not_clash]]));;
 
 let CKFAUX_inferred_dest_var = prove
  (ckfaux_inferred_goal `dest_var_v`,
@@ -1250,7 +1250,7 @@ let CKFAUX_inferred_dest_eq = prove
   ckfaux_monad1_case dest_eq_v_head dest_eq_v_thm `tm:hol_term` perms_ok_dest_eq_v
    (REPEAT GEN_TAC THEN STRIP_TAC THEN DRULE_ALL dest_eq_thm THEN STRIP_TAC THEN
     ASM_REWRITE_TAC[FORALL_PAIR_THM; FST; SND] THEN
-    TRY(CONJ_TAC THENL [ASM_MESON_TAC[]; ALL_TAC]) THEN ckfaux_noclash_tac[dest_eq_not_clash]));;
+    TRY(CONJ_TAC THENL [ASM_SMT_TAC[]; ALL_TAC]) THEN ckfaux_noclash_tac[dest_eq_not_clash]));;
 
 let CKFAUX_inferred_refl = prove
  (ckfaux_inferred_goal `refl_v`,
@@ -1297,7 +1297,7 @@ let CKFAUX_monad_side_ext = prove
     EXISTS_TAC `APPEND ds ctxt:update list` THEN
     ASM_REWRITE_TAC[injectivity "exc"; distinctness "exc"; FORALL_UNWIND_THM1;
       FORALL_UNWIND_THM2] THEN
-    ASM_MESON_TAC[v_ok_APPEND; ref_ok_APPEND];
+    ASM_SMT_TAC[v_ok_APPEND; ref_ok_APPEND];
     EXISTS_TAC `ctxt:update list` THEN ASM_REWRITE_TAC[distinctness "exc"] THEN
     MP_TAC(ISPECL [`M_failure y:(B,hol_exn)exc`; `ctxt:update list`] CKFAUX_failure_ok) THEN
     ASM_REWRITE_TAC[injectivity "exc"]]);;
@@ -1324,7 +1324,7 @@ let CKFAUX_inferred_new_axiom = prove
      [DISCH_THEN(X_CHOOSE_THEN `d:update` STRIP_ASSUME_TAC) THEN
       X_GEN_TAC `x:thm` THEN DISCH_THEN(SUBST_ALL_TAC o SYM) THEN
       EXISTS_TAC `[d:update]` THEN ASM_REWRITE_TAC[APPEND] THEN
-      ASM_MESON_TAC[THM_IMP_v_ok];
+      ASM_SMT_TAC[THM_IMP_v_ok];
       DISCH_TAC THEN ASM_REWRITE_TAC[] THEN ckfaux_noclash_tac[new_axiom_not_clash]]));;
 
 let CKFAUX_inferred_new_basic_definition = prove
@@ -1339,7 +1339,7 @@ let CKFAUX_inferred_new_basic_definition = prove
      [DISCH_THEN(X_CHOOSE_THEN `d:update` STRIP_ASSUME_TAC) THEN
       X_GEN_TAC `x:thm` THEN DISCH_THEN(SUBST_ALL_TAC o SYM) THEN
       EXISTS_TAC `[d:update]` THEN ASM_REWRITE_TAC[APPEND] THEN
-      ASM_MESON_TAC[THM_IMP_v_ok];
+      ASM_SMT_TAC[THM_IMP_v_ok];
       DISCH_TAC THEN ASM_REWRITE_TAC[] THEN
       ckfaux_noclash_tac[new_basic_definition_not_clash]]));;
 
@@ -1355,7 +1355,7 @@ let CKFAUX_inferred_new_specification = prove
      [DISCH_THEN(X_CHOOSE_THEN `d:update` STRIP_ASSUME_TAC) THEN
       X_GEN_TAC `x:thm` THEN DISCH_THEN(SUBST_ALL_TAC o SYM) THEN
       EXISTS_TAC `[d:update]` THEN ASM_REWRITE_TAC[APPEND] THEN
-      ASM_MESON_TAC[THM_IMP_v_ok];
+      ASM_SMT_TAC[THM_IMP_v_ok];
       DISCH_TAC THEN ASM_REWRITE_TAC[] THEN
       ckfaux_noclash_tac[new_specification_not_clash]]));;
 
@@ -1372,7 +1372,7 @@ let CKFAUX_inferred_new_constant = prove
      [DISCH_THEN(X_CHOOSE_THEN `d:update` STRIP_ASSUME_TAC) THEN
       X_GEN_TAC `x:1` THEN DISCH_THEN(SUBST_ALL_TAC o SYM) THEN
       EXISTS_TAC `[d:update]` THEN ASM_REWRITE_TAC[APPEND] THEN
-      MESON_TAC[CKFAUX_UNIT_TYPE_v_ok];
+      SMT_TAC[CKFAUX_UNIT_TYPE_v_ok];
       DISCH_TAC THEN ASM_REWRITE_TAC[] THEN
       ckfaux_noclash_tac[new_constant_not_clash]]));;
 let CKFAUX_inferred_call_new_type = prove
@@ -1389,7 +1389,7 @@ let CKFAUX_inferred_call_new_type = prove
        [DISCH_THEN(X_CHOOSE_THEN `d:update` STRIP_ASSUME_TAC) THEN
         X_GEN_TAC `x:1` THEN DISCH_THEN(SUBST_ALL_TAC o SYM) THEN
         EXISTS_TAC `[d:update]` THEN ASM_REWRITE_TAC[APPEND] THEN
-        MESON_TAC[CKFAUX_UNIT_TYPE_v_ok];
+        SMT_TAC[CKFAUX_UNIT_TYPE_v_ok];
         DISCH_TAC THEN ASM_REWRITE_TAC[] THEN ckfaux_noclash_tac[new_type_not_clash]];
       REWRITE_TAC[holKernel_raise_Failure_def; PAIR_EQ] THEN STRIP_TAC THEN
       REPEAT(FIRST_X_ASSUM(SUBST_ALL_TAC o SYM o check (is_var o rhs o concl))) THEN
@@ -1435,7 +1435,7 @@ let CKFAUX_inferred_partial = prove
   MATCH_MP_TAC candle_v_ok_PartialApp THEN
   MAP_EVERY EXISTS_TAC [`Closure env1 n (Fun m e)`; `v:v`] THEN
   ASM_REWRITE_TAC[do_partial_app_clos] THEN
-  ASM_MESON_TAC[candle_v_ok_Inferred; candle_inferred_KernelFuns]);;
+  ASM_SMT_TAC[candle_v_ok_Inferred; candle_inferred_KernelFuns]);;
 
 (* ------------------------------------------------------------------------- *)
 (* print_thm: HOL4's stepwise evaluation of the closure body, here one     *)
@@ -1518,7 +1518,7 @@ let CKFAUX_evaluate_Lit = prove
 let CKFAUX_partial_exists = prove
  (`!f v. (?env n m e. f = Closure env n (Fun m e)) ==> ?g. do_partial_app f v = SOME g`,
   REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[do_partial_app_def] THEN CAKE_REWRITE_TAC[] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let CKFAUX_evaluate_dec_clock = prove
  (`state_ffi (dec_clock (s:(FFI)state)) = state_ffi s /\
@@ -1587,7 +1587,7 @@ let CKFAUX_evaluate_thm_to_string = prove
                `c:update list`,`a:update list`; `th:thm`,`b:thm`]
     (INST_TYPE [`:update list`,`:A`; `:thm`,`:B`; `:mlstring`,`:C`] candle_Arrow2)) THEN
   ASM_REWRITE_TAC[thm_to_string_v_thm; perms_ok_thm_to_string_v; do_opapp_def] THEN
-  CAKE_REWRITE_TAC[] THEN REWRITE_TAC[CKFAUX_evaluate_dec_clock] THEN MESON_TAC[]);;
+  CAKE_REWRITE_TAC[] THEN REWRITE_TAC[CKFAUX_evaluate_dec_clock] THEN SMT_TAC[]);;
 
 let CKFAUX_do_opapp_Closure = prove
  (`!env n e (x:v). do_opapp [Closure env n e; x] =
@@ -1638,7 +1638,7 @@ let CKFAUX_evaluate_fromInt = prove
     (INST_TYPE [`:num`,`:A`; `:byte`,`:B`] candle_Arrow1)) THEN
   ASM_REWRITE_TAC[ckfaux_word8_fromint_v_thm; perms_ok_word8_fromint_v; perms_ok_Litv;
     ckfaux_opapp_closure_thm ckfaux_word8_fromint_v_def; ml_NUM_def; ml_INT_def] THEN
-  REWRITE_TAC[CKFAUX_evaluate_dec_clock] THEN MESON_TAC[]);;
+  REWRITE_TAC[CKFAUX_evaluate_dec_clock] THEN SMT_TAC[]);;
 
 let ckfaux_Word8Array_array_v_def =
   (try tr_fetch "Word8Array_array_v_def" with _ -> ml_prog_fetch "Word8Array_array_v_def");;
@@ -1794,13 +1794,13 @@ let CKFAUX_print_state_ok = prove
   REWRITE_TAC[CKFAUX_oEL_APPEND1] THEN CONJ_TAC THENL
    [X_GEN_TAC `loc:num` THEN DISCH_TAC THEN
     SUBGOAL_THEN `loc < LENGTH (state_refs (s:(FFI)state))` ASSUME_TAC THENL
-     [ASM_MESON_TAC[kernel_loc_ok_LENGTH]; ALL_TAC] THEN
+     [ASM_SMT_TAC[kernel_loc_ok_LENGTH]; ALL_TAC] THEN
     FIRST_X_ASSUM(MP_TAC o SPEC `loc:num` o check (is_forall o concl) o
       check (can (find_term (fun t -> try fst(dest_const t) = "candle_kernel_loc_ok"
                                       with _ -> false)) o concl)) THEN
     ASM_REWRITE_TAC[candle_kernel_loc_ok_def; CKFAUX_oEL_APPEND1];
     MAP_EVERY X_GEN_TAC [`loc:num`; `r:(v)store_v`] THEN
-    COND_CASES_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    COND_CASES_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     COND_CASES_TAC THEN REWRITE_TAC[distinctness "option"; injectivity "option"] THEN
     STRIP_TAC THEN FIRST_X_ASSUM(SUBST1_TAC o SYM) THEN REWRITE_TAC[candle_ref_ok_def]]);;
 
@@ -1827,7 +1827,7 @@ let CKFAUX_evaluate_Let_split = prove
                  (s',res)))`,
   DISCH_TAC THEN
   SUBGOAL_THEN `?s1 r1. evaluate (s:(FFI)state) env [e1] = (s1,r1)` STRIP_ASSUME_TAC THENL
-   [MESON_TAC[PAIR]; ALL_TAC] THEN
+   [SMT_TAC[PAIR]; ALL_TAC] THEN
   MAP_EVERY EXISTS_TAC [`s1:(FFI)state`; `r1:(v list,v)result`] THEN ASM_REWRITE_TAC[] THEN
   MP_TAC(ISPEC `r1:(v list,v)result` (cases "result")) THEN
   DISCH_THEN(DISJ_CASES_THEN2 (X_CHOOSE_THEN `vs:v list` SUBST_ALL_TAC)
@@ -1837,13 +1837,13 @@ let CKFAUX_evaluate_Let_split = prove
     FIRST_ASSUM(MP_TAC o MATCH_MP CKFAUX_evaluate_Let_val) THEN
     DISCH_THEN(fun th -> UNDISCH_TAC `evaluate (s:(FFI)state) env [Let (SOME n) e1 e2] = (s',res)` THEN
                          REWRITE_TAC[th]) THEN
-    REWRITE_TAC[distinctness "result"; injectivity "result"; CONS_11] THEN MESON_TAC[];
+    REWRITE_TAC[distinctness "result"; injectivity "result"; CONS_11] THEN SMT_TAC[];
     FIRST_ASSUM(fun a -> let th = MATCH_MP CKFAUX_evaluate_Let_err a in
       UNDISCH_TAC `evaluate (s:(FFI)state) env [Let (SOME n) e1 e2] = (s',res)` THEN
       REWRITE_TAC[th]) THEN
     REWRITE_TAC[PAIR_EQ; distinctness "result"] THEN
     DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN
-    REWRITE_TAC[injectivity "result"] THEN MESON_TAC[]]);;
+    REWRITE_TAC[injectivity "result"] THEN SMT_TAC[]]);;
 
 (* the kernel's context reference *)
 let CKFAUX_the_context_ref = prove
@@ -1911,7 +1911,7 @@ let CKFAUX_LET_ERR_TAC : tactic =
   DISCH_THEN(CONJUNCTS_THEN2 (K ALL_TAC) (CONJUNCTS_THEN SUBST_ALL_TAC)) THEN
   DISJ1_TAC THEN
   ASM_REWRITE_TAC[CKFAUX_evaluate_dec_clock; injectivity "result"; injectivity "error_result"] THEN
-  MESON_TAC[];;
+  SMT_TAC[];;
 
 (* the value case of a Let: the evaluation of its body *)
 let CKFAUX_LET_VAL_TAC : tactic =
@@ -1922,7 +1922,7 @@ let CKFAUX_LET_VAL_TAC : tactic =
 let CKFAUX_WORD8_Litv = prove
  (`ml_WORD (x:byte) w ==> ?b. w = Litv (Word8 b)`,
   REWRITE_TAC[ml_WORD_def] THEN CONV_TAC(DEPTH_CONV DIMINDEX_CONV) THEN
-  CONV_TAC NUM_REDUCE_CONV THEN MESON_TAC[]);;
+  CONV_TAC NUM_REDUCE_CONV THEN SMT_TAC[]);;
 
 (* the events after a returning call of a named FFI channel *)
 let CKFAUX_call_FFI_events = prove
@@ -2044,7 +2044,7 @@ let CKFAUX_inferred_Kernel_print_thm = prove
    (* FFI_final: an abort *)
    DISJ1_TAC THEN REWRITE_TAC[state_INFO.ri_accfupds; K_THM; CKFAUX_evaluate_dec_clock] THEN
    ASM_REWRITE_TAC[injectivity "result"; injectivity "error_result"] THEN
-   REWRITE_TAC[CKFAUX_evaluate_dec_clock] THEN MESON_TAC[]]);;
+   REWRITE_TAC[CKFAUX_evaluate_dec_clock] THEN SMT_TAC[]]);;
 
 (* ------------------------------------------------------------------------- *)
 (* inferred_ok: one lemma per kernel function                              *)
@@ -2093,17 +2093,17 @@ let CKFAUX_TYPE_TYPE_Conv = prove
  (`!ty v. TYPE_TYPE ty v ==> ?opt vs. v = Conv opt vs`,
   REPEAT GEN_TAC THEN
   STRUCT_CASES_TAC(ISPEC `ty:hol_type` (CONJUNCT1 (cases "hol_type"))) THEN
-  REWRITE_TAC[TYPE_TYPE_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[TYPE_TYPE_def] THEN SMT_TAC[]);;
 
 let CKFAUX_TERM_TYPE_Conv = prove
  (`!tm v. TERM_TYPE tm v ==> ?opt vs. v = Conv opt vs`,
   REPEAT GEN_TAC THEN STRUCT_CASES_TAC(ISPEC `tm:hol_term` (cases "hol_term")) THEN
-  REWRITE_TAC[TERM_TYPE_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[TERM_TYPE_def] THEN SMT_TAC[]);;
 
 let CKFAUX_THM_TYPE_Conv = prove
  (`!th v. THM_TYPE th v ==> ?opt vs. v = Conv opt vs`,
   REPEAT GEN_TAC THEN STRUCT_CASES_TAC(ISPEC `th:thm` (cases "thm")) THEN
-  REWRITE_TAC[THM_TYPE_def] THEN MESON_TAC[]);;
+  REWRITE_TAC[THM_TYPE_def] THEN SMT_TAC[]);;
 
 let CKFAUX_do_opapp_Conv = prove
  (`!opt vs v. do_opapp [Conv opt vs; v] = NONE`,
@@ -2116,9 +2116,9 @@ let inferred_ok = prove
   ONCE_REWRITE_TAC[candle_inferred_cases] THEN
   DISCH_THEN(CONJUNCTS_THEN2 STRIP_ASSUME_TAC STRIP_ASSUME_TAC) THENL
    [ALL_TAC;
-    ASM_MESON_TAC[CKFAUX_TYPE_TYPE_Conv; CKFAUX_do_opapp_Conv; distinctness "option"];
-    ASM_MESON_TAC[CKFAUX_TERM_TYPE_Conv; CKFAUX_do_opapp_Conv; distinctness "option"];
-    ASM_MESON_TAC[CKFAUX_THM_TYPE_Conv; CKFAUX_do_opapp_Conv; distinctness "option"]] THEN
+    ASM_SMT_TAC[CKFAUX_TYPE_TYPE_Conv; CKFAUX_do_opapp_Conv; distinctness "option"];
+    ASM_SMT_TAC[CKFAUX_TERM_TYPE_Conv; CKFAUX_do_opapp_Conv; distinctness "option"];
+    ASM_SMT_TAC[CKFAUX_THM_TYPE_Conv; CKFAUX_do_opapp_Conv; distinctness "option"]] THEN
   UNDISCH_TAC `(f:v) IN kernel_funs` THEN REWRITE_TAC[kernel_funs_def; IN_INSERT; NOT_IN_EMPTY] THEN
   STRIP_TAC THEN FIRST_X_ASSUM SUBST_ALL_TAC THEN
   (FIRST (map (fun th -> MP_TAC th THEN ASM_REWRITE_TAC[] THEN NO_TAC) ckfaux_one_arg_lemmas)
@@ -2148,11 +2148,11 @@ let kernel_vals_twice_partial_app = prove
             !v g w. do_partial_app f v = SOME g ==> do_partial_app g w = NONE`,
   MATCH_MP_TAC candle_kernel_vals_ind THEN CONJ_TAC THENL
    [REPEAT GEN_TAC THEN ONCE_REWRITE_TAC[candle_inferred_cases] THEN STRIP_TAC THENL
-     [ASM_MESON_TAC[CKFAUX_kernel_funs_twice];
-      ASM_MESON_TAC[CKFAUX_TYPE_TYPE_Conv; CKFAUX_do_partial_app_Conv; distinctness "option"];
-      ASM_MESON_TAC[CKFAUX_TERM_TYPE_Conv; CKFAUX_do_partial_app_Conv; distinctness "option"];
-      ASM_MESON_TAC[CKFAUX_THM_TYPE_Conv; CKFAUX_do_partial_app_Conv; distinctness "option"]];
-    MESON_TAC[distinctness "option"]]);;
+     [ASM_SMT_TAC[CKFAUX_kernel_funs_twice];
+      ASM_SMT_TAC[CKFAUX_TYPE_TYPE_Conv; CKFAUX_do_partial_app_Conv; distinctness "option"];
+      ASM_SMT_TAC[CKFAUX_TERM_TYPE_Conv; CKFAUX_do_partial_app_Conv; distinctness "option"];
+      ASM_SMT_TAC[CKFAUX_THM_TYPE_Conv; CKFAUX_do_partial_app_Conv; distinctness "option"]];
+    SMT_TAC[distinctness "option"]]);;
 
 let kernel_vals_max_app = prove
  (`candle_kernel_vals ctxt f /\
@@ -2163,9 +2163,9 @@ let kernel_vals_max_app = prove
   FIRST_ASSUM(MP_TAC o GEN_REWRITE_RULE I [CONJUNCT1 candle_v_ok_cases]) THEN STRIP_TAC THENL
    [UNDISCH_TAC `candle_inferred ctxt f` THEN ONCE_REWRITE_TAC[candle_inferred_cases] THEN
     STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
-    ASM_MESON_TAC[CKFAUX_TYPE_TYPE_Conv; CKFAUX_TERM_TYPE_Conv; CKFAUX_THM_TYPE_Conv;
+    ASM_SMT_TAC[CKFAUX_TYPE_TYPE_Conv; CKFAUX_TERM_TYPE_Conv; CKFAUX_THM_TYPE_Conv;
                   CKFAUX_do_partial_app_Conv; distinctness "option"];
-    ASM_MESON_TAC[kernel_vals_twice_partial_app; distinctness "option"]]);;
+    ASM_SMT_TAC[kernel_vals_twice_partial_app; distinctness "option"]]);;
 
 
 (* ------------------------------------------------------------------------- *)
@@ -2183,9 +2183,9 @@ let CKFAUX_pure2_ok = prove
   ASM_REWRITE_TAC[] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[distinctness "result"; injectivity "result";
     injectivity "error_result"; distinctness "error_result"] THENL
-   [MESON_TAC[]; MESON_TAC[]; ALL_TAC] THEN
+   [SMT_TAC[]; SMT_TAC[]; ALL_TAC] THEN
   EXISTS_TAC `ctxt:update list` THEN SIMP[ALL] THEN
-  ASM_MESON_TAC[CKFAUX_state_ok_same]);;
+  ASM_SMT_TAC[CKFAUX_state_ok_same]);;
 
 (* the side condition of the monadic drivers, two arguments *)
 let ckfaux_monad_side2 =
@@ -2220,7 +2220,7 @@ let CKFAUX_monad2_ok = prove
   ASM_REWRITE_TAC[] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[distinctness "result"; injectivity "result";
     injectivity "error_result"; distinctness "error_result"] THENL
-   [MESON_TAC[]; MESON_TAC[]; ALL_TAC] THEN
+   [SMT_TAC[]; SMT_TAC[]; ALL_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o SPECL [`state:hol_refs`; `r:(C,hol_exn)exc`; `refs2:hol_refs`] o
     check (is_forall o concl) o
     check (can (find_term (fun t -> try fst(dest_const t) = "holKernelProof_STATE"
@@ -2229,7 +2229,7 @@ let CKFAUX_monad2_ok = prove
   DISJ2_TAC THEN EXISTS_TAC `ctxt':update list` THEN ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
    [REWRITE_TAC[candle_state_ok_def] THEN
     RULE_ASSUM_TAC(REWRITE_RULE[candle_state_ok_def]) THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     ALL_TAC] THEN
   DISJ_CASES_THEN2 (X_CHOOSE_THEN `y:C` SUBST_ALL_TAC) (X_CHOOSE_THEN `y:hol_exn` SUBST_ALL_TAC)
     (ISPEC `r:(C,hol_exn)exc` (cases "exc")) THEN
@@ -2295,7 +2295,7 @@ let CKFAUX_monad_side2_same = prove
                                     with _ -> false)) o concl)) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN EXISTS_TAC `ctxt:update list` THEN
   ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
-   [ASM_MESON_TAC[];
+   [ASM_SMT_TAC[];
     MATCH_MP_TAC CKFAUX_failure_ok THEN ASM_REWRITE_TAC[]]);;
 
 (* a monadic two-argument kernel function that does not change the state *)
@@ -2338,7 +2338,7 @@ let CKFAUX_kv_call_variant = prove
   ckfaux_pure2_case call_variant_v_head call_variant_v_thm `tms:hol_term list` `tm:hol_term`
     perms_ok_call_variant_v
    (REWRITE_TAC[call_variant_def] THEN ckfaux_state_tac THEN
-    MATCH_MP_TAC variant_thm THEN ASM_MESON_TAC[]));;
+    MATCH_MP_TAC variant_thm THEN ASM_SMT_TAC[]));;
 let CKFAUX_kv_vsubst = prove
  (ckfaux_kv_goal `vsubst_v`,
   ckfaux_monad2_case vsubst_v_head vsubst_v_thm `theta:(hol_term#hol_term)list` `tm:hol_term`
@@ -2347,7 +2347,7 @@ let CKFAUX_kv_vsubst = prove
     MP_TAC(SPECL [`theta:(hol_term#hol_term)list`; `tm:hol_term`; `refs:hol_refs`;
                   `r:(hol_term,hol_exn)exc`; `refs2:hol_refs`; `ctxt:update list`] vsubst_thm) THEN
     ASM_REWRITE_TAC[CKFAUX_ALL_PAIR] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
-    TRY(CONJ_TAC THENL [ASM_MESON_TAC[]; ALL_TAC]) THEN ckfaux_noclash_tac[vsubst_not_clash]));;
+    TRY(CONJ_TAC THENL [ASM_SMT_TAC[]; ALL_TAC]) THEN ckfaux_noclash_tac[vsubst_not_clash]));;
 
 let CKFAUX_kv_inst = prove
  (ckfaux_kv_goal `inst_v`,
@@ -2357,7 +2357,7 @@ let CKFAUX_kv_inst = prove
     MP_TAC(SPECL [`theta:(hol_type#hol_type)list`; `tm:hol_term`; `refs:hol_refs`;
                   `r:(hol_term,hol_exn)exc`; `refs2:hol_refs`; `ctxt:update list`] inst_thm) THEN
     ASM_REWRITE_TAC[CKFAUX_ALL_PAIR] THEN STRIP_TAC THEN
-    ASM_REWRITE_TAC[injectivity "exc"; distinctness "exc"] THEN ASM_MESON_TAC[]));;
+    ASM_REWRITE_TAC[injectivity "exc"; distinctness "exc"] THEN ASM_SMT_TAC[]));;
 
 let CKFAUX_kv_trans = prove
  (ckfaux_kv_goal `trans_v`,
@@ -2402,7 +2402,7 @@ let CKFAUX_kv_inst_type = prove
                   `r:(thm,hol_exn)exc`; `refs2:hol_refs`; `ctxt:update list`]
              INST_TYPE_thm) THEN
     ASM_REWRITE_TAC[CKFAUX_ALL_PAIR] THEN STRIP_TAC THEN
-    ASM_REWRITE_TAC[injectivity "exc"; distinctness "exc"] THEN ASM_MESON_TAC[]));;
+    ASM_REWRITE_TAC[injectivity "exc"; distinctness "exc"] THEN ASM_SMT_TAC[]));;
 
 let CKFAUX_kv_inst_1 = prove
  (ckfaux_kv_goal `inst_1_v`,

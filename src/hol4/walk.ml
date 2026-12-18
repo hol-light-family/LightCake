@@ -54,7 +54,7 @@ let vwalk_def = new_specification ["vwalk"]
                             | NONE -> term_Var v)`,
     MP_TAC(REWRITE_RULE[GSYM RIGHT_EXISTS_IMP_THM; SKOLEM_THM]
              LUNIFAUX_vwalk_exists_s) THEN
-    MATCH_MP_TAC MONO_EXISTS THEN MESON_TAC[]));;
+    MATCH_MP_TAC MONO_EXISTS THEN SMT_TAC[]));;
 
 let vwalk_ind = prove
  (`!s:(num,A term_term)fmap. wfs s ==>
@@ -69,7 +69,7 @@ let vwalk_ind = prove
     ASSUME_TAC THENL
    [REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
     ASM_REWRITE_TAC[subst_vR_def; option_CASE; term_vars_def; IN_SING];
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 let NOT_FDOM_vwalk = prove
  (`!(s:(num,A term_term)fmap) v.
@@ -88,9 +88,9 @@ let vwalk_to_var = prove
   CASES_ON `FLOOKUP (s:(num,A term_term)fmap) v` THEN
   REWRITE_TAC[option_CASE] THENL
    [REWRITE_TAC[term_term_11] THEN DISCH_THEN(SUBST1_TAC o SYM) THEN
-    ASM_MESON_TAC[flookup_thm];
+    ASM_SMT_TAC[flookup_thm];
     CASES_ON `a:A term_term` THEN
-    REWRITE_TAC[term_term_CASE; term_term_distinct] THEN ASM_MESON_TAC[]]);;
+    REWRITE_TAC[term_term_CASE; term_term_distinct] THEN ASM_SMT_TAC[]]);;
 
 (* ------------------------------------------------------------------------- *)
 (* walk.                                                                     *)
@@ -121,14 +121,14 @@ let walk_var_vwalk = prove
  (`!(s:(num,A term_term)fmap) t v.
      wfs s ==> walk s t = term_Var v ==> ?u. t = term_Var u /\ vwalk s u = term_Var v`,
   GEN_TAC THEN MATCH_MP_TAC term_term_INDUCT THEN
-  REWRITE_TAC[walk_walk_thm; term_term_distinct; term_term_11] THEN MESON_TAC[]);;
+  REWRITE_TAC[walk_walk_thm; term_term_distinct; term_term_11] THEN SMT_TAC[]);;
 
 let walk_to_var = prove
  (`!(s:(num,A term_term)fmap) t v.
      wfs s /\ walk s t = term_Var v ==> ~(v IN FDOM s) /\ ?u. t = term_Var u`,
   GEN_TAC THEN MATCH_MP_TAC term_term_INDUCT THEN
   REWRITE_TAC[walk_walk_thm; term_term_distinct; term_term_11] THEN
-  MESON_TAC[vwalk_to_var]);;
+  SMT_TAC[vwalk_to_var]);;
 
 let vwalk_vR = prove
  (`!s:(num,A term_term)fmap.
@@ -149,7 +149,7 @@ let vwalk_vR = prove
       ASM_REWRITE_TAC[term_vars_def; IN_SING] THEN DISCH_THEN SUBST1_TAC THEN
       MATCH_MP_TAC TC_INC THEN ASM_REWRITE_TAC[];
       MATCH_MP_TAC TC_TRANS_L THEN EXISTS_TAC `a':num` THEN
-      ASM_MESON_TAC[]];
+      ASM_SMT_TAC[]];
     STRIP_TAC THEN MATCH_MP_TAC TC_INC THEN
     ASM_REWRITE_TAC[subst_vR_def; option_CASE; term_vars_def]]);;
 
@@ -166,18 +166,18 @@ let vwalk_IN_FRANGE = prove
   CASES_ON `FAPPLY (s:(num,A term_term)fmap) v` THEN
   REWRITE_TAC[term_term_CASE] THENL
    [ASM_CASES_TAC `(a:num) IN FDOM (s:(num,A term_term)fmap)` THENL
-     [ASM_MESON_TAC[];
+     [ASM_SMT_TAC[];
       ASM_SIMP_TAC[NOT_FDOM_vwalk] THEN REWRITE_TAC[IN_FRANGE] THEN
-      ASM_MESON_TAC[]];
-    REWRITE_TAC[IN_FRANGE] THEN ASM_MESON_TAC[];
-    REWRITE_TAC[IN_FRANGE] THEN ASM_MESON_TAC[]]);;
+      ASM_SMT_TAC[]];
+    REWRITE_TAC[IN_FRANGE] THEN ASM_SMT_TAC[];
+    REWRITE_TAC[IN_FRANGE] THEN ASM_SMT_TAC[]]);;
 
 let walk_IN_FRANGE = prove
  (`!(s:(num,A term_term)fmap) t.
      wfs s /\ ~(walk s t = t) ==> walk s t IN FRANGE s`,
   GEN_TAC THEN MATCH_MP_TAC term_term_INDUCT THEN REWRITE_TAC[walk_walk_thm] THEN
   REPEAT STRIP_TAC THEN MATCH_MP_TAC vwalk_IN_FRANGE THEN
-  ASM_MESON_TAC[NOT_FDOM_vwalk]);;
+  ASM_SMT_TAC[NOT_FDOM_vwalk]);;
 
 let vwalk_SUBMAP = prove
  (CASE_TERM `!sx:(num,A term_term)fmap. wfs sx ==>
@@ -189,22 +189,22 @@ let vwalk_SUBMAP = prove
   X_GEN_TAC `v:num` THEN DISCH_TAC THEN X_GEN_TAC `s:(num,A term_term)fmap` THEN
   DISCH_TAC THEN
   SUBGOAL_THEN `wfs (s:(num,A term_term)fmap)` ASSUME_TAC THENL
-   [ASM_MESON_TAC[wfs_SUBMAP]; ALL_TAC] THEN
+   [ASM_SMT_TAC[wfs_SUBMAP]; ALL_TAC] THEN
   MP_TAC(SPECL [`s:(num,A term_term)fmap`; `v:num`] vwalk_def) THEN
   ASM_REWRITE_TAC[] THEN DISCH_THEN SUBST1_TAC THEN
   CASES_ON `FLOOKUP (s:(num,A term_term)fmap) v` THEN
   REWRITE_TAC[option_CASE; term_term_CASE] THEN
   SUBGOAL_THEN `FLOOKUP (sx:(num,A term_term)fmap) v = SOME a` ASSUME_TAC THENL
-   [ASM_MESON_TAC[FLOOKUP_SUBMAP]; ALL_TAC] THEN
+   [ASM_SMT_TAC[FLOOKUP_SUBMAP]; ALL_TAC] THEN
   MP_TAC(SPECL [`sx:(num,A term_term)fmap`; `v:num`] vwalk_def) THEN
   ASM_REWRITE_TAC[option_CASE] THEN DISCH_THEN SUBST1_TAC THEN
   CASES_ON `a:A term_term` THEN REWRITE_TAC[term_term_CASE] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let vwalk_no_cycles = prove
  (`!s:(num,A term_term)fmap.
      wfs s ==> !v u. vwalk s v = term_Var u /\ v IN FDOM s ==> ~(v = u)`,
-  MESON_TAC[vwalk_to_var]);;
+  SMT_TAC[vwalk_to_var]);;
 
 (* ------------------------------------------------------------------------- *)
 (* vwalk with concrete alists (HOL4 vwalk_al al = vwalk (alist_to_fmap al)). *)

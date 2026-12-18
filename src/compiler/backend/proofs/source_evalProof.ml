@@ -125,7 +125,7 @@ let env_rel_add_nsBind = prove
   RW[source_evalProof_env_rel_def] THEN
   REPEAT(FIRST_X_ASSUM(MP_TAC o check (SEVPAUX_has_const "nsBind"))) THEN
   ASM_CASES_TAC `nm = Short n:(mlstring,mlstring)id` THEN
-  ASM_SIMP_TAC[nsLookup_nsBind; option_INJ] THEN ASM_MESON_TAC[]);;
+  ASM_SIMP_TAC[nsLookup_nsBind; option_INJ] THEN ASM_SMT_TAC[]);;
 
 let env_rel_add_nsBindList = prove
  (`!(xs:(mlstring#v)list) ys.
@@ -138,7 +138,7 @@ let env_rel_add_nsBindList = prove
   MAP_EVERY (fun t -> SPEC_TAC(t,t)) [`h':mlstring#v`; `h:mlstring#v`] THEN
   REWRITE_TAC[FORALL_PAIR_THM; PAIR_REL_THM; pair_CASE] THEN REPEAT GEN_TAC THEN
   STRIP_TAC THEN FIRST_X_ASSUM SUBST_ALL_TAC THEN MATCH_MP_TAC env_rel_add_nsBind THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 
 let env_rel_nsLift = prove
@@ -149,7 +149,7 @@ let env_rel_nsLift = prove
      (sem_env_v_fupd (combin_K (nsLift mn v')) (sem_env_c_fupd (combin_K (nsLift mn c')) env'))`,
   RW[source_evalProof_env_rel_def; nsDom_nsLift; nsDomMod_nsLift] THEN
   REPEAT(FIRST_X_ASSUM(MP_TAC o check (SEVPAUX_has_const "nsLift"))) THEN
-  REWRITE_TAC[nsLookup_nsLift] THEN EVERY_CASE_TAC THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[nsLookup_nsLift] THEN EVERY_CASE_TAC THEN ASM_SMT_TAC[]);;
 
 let env_rel_nsEmpty = prove
  (`(!env'. source_evalProof_env_rel R (sem_env_v_fupd (combin_K nsEmpty) x) env' <=>
@@ -181,7 +181,7 @@ let env_rel_nsAppend = prove
     REWRITE_RULE[EXTENSION; nsLookup_nsDom] o
     check (fun th -> concl th = `nsDom (a:(mlstring,mlstring,v)namespace) =
                                  nsDom (c:(mlstring,mlstring,v)namespace)`)) THEN
-  ASM_MESON_TAC[option_DISTINCT]);;
+  ASM_SMT_TAC[option_DISTINCT]);;
 
 let env_rel_extend_dec_env = prove
  (`source_evalProof_env_rel R env1 env2 /\ source_evalProof_env_rel R env3 env4 ==>
@@ -206,7 +206,7 @@ let env_rel_nsLookup_v = prove
  (`source_evalProof_env_rel R env env' /\ nsLookup (sem_env_v env) eid = SOME v ==>
    ?v'. nsLookup (sem_env_v env') eid = SOME v' /\ R v v'`,
   REWRITE_TAC[source_evalProof_env_rel_def; EXTENSION; nsLookup_nsDom] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4 [local] *)
 let env_rel_nsLookup_c = prove
@@ -270,12 +270,12 @@ let v_rel_l_simps = prove
                        source_evalProof_env_rel (source_evalProof_v_rel es) env env')`,
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN
   GEN_REWRITE_TAC LAND_CONV [source_evalProof_v_rel_cases] THEN
-  REWRITE_TAC[distinctness "v"; injectivity "v"] THEN MESON_TAC[]);;
+  REWRITE_TAC[distinctness "v"; injectivity "v"] THEN SMT_TAC[]);;
 
 let source_evalProof_v_rel_Boolv = prove
  (`source_evalProof_v_rel es (Boolv b) v <=> v = Boolv b`,
   REWRITE_TAC[semanticPrimitives_Boolv_def] THEN COND_CASES_TAC THEN
-  REWRITE_TAC[v_rel_l_simps; ALL2_DEF] THEN MESON_TAC[]);;
+  REWRITE_TAC[v_rel_l_simps; ALL2_DEF] THEN SMT_TAC[]);;
 
 let _ = cake_add_simps [v_rel_l_simps; source_evalProof_v_rel_Boolv];;
 
@@ -333,7 +333,7 @@ let es_forward_refl = prove
 
 let es_forward_trans = prove
  (`es_forward es es' /\ es_forward es' es'' ==> es_forward es es''`,
-  REWRITE_TAC[es_forward_def] THEN MESON_TAC[LE_TRANS]);;
+  REWRITE_TAC[es_forward_def] THEN SMT_TAC[LE_TRANS]);;
 
 
 let SEVPAUX_MONO_TAC : tactic =
@@ -355,7 +355,7 @@ let v_rel_forward = prove
   REWRITE_TAC[v_rel_l_simps; injectivity "v"; RIGHT_EXISTS_AND_THM; UNWIND_THM1] THEN
   ASM_REWRITE_TAC[] THEN
   TRY(EXISTS_TAC `env':v sem_env` THEN
-      CONJ_TAC THENL [ASM_MESON_TAC[es_forward_def]; SEVPAUX_MONO_TAC] THEN NO_TAC) THEN
+      CONJ_TAC THENL [ASM_SMT_TAC[es_forward_def]; SEVPAUX_MONO_TAC] THEN NO_TAC) THEN
   SEVPAUX_MONO_TAC);;
 
 let forward_rules = prove
@@ -368,14 +368,14 @@ let forward_rules = prove
    (!xs ys. ALL2 (sv_rel (source_evalProof_v_rel es)) xs ys /\ es_forward es es' ==>
             ALL2 (sv_rel (source_evalProof_v_rel es')) xs ys)`,
   REPEAT STRIP_TAC THENL
-   [ASM_MESON_TAC[v_rel_forward];
+   [ASM_SMT_TAC[v_rel_forward];
     FIRST_X_ASSUM(MP_TAC o check (SEVPAUX_has_const "ALL2")) THEN
-    MATCH_MP_TAC MONO_ALL2 THEN ASM_MESON_TAC[v_rel_forward];
+    MATCH_MP_TAC MONO_ALL2 THEN ASM_SMT_TAC[v_rel_forward];
     FIRST_X_ASSUM(MP_TAC o check (SEVPAUX_has_const "source_evalProof_env_rel")) THEN
-    MATCH_MP_TAC env_rel_mono_rel THEN ASM_MESON_TAC[v_rel_forward];
+    MATCH_MP_TAC env_rel_mono_rel THEN ASM_SMT_TAC[v_rel_forward];
     FIRST_X_ASSUM(MP_TAC o check (SEVPAUX_has_const "ALL2")) THEN
     MATCH_MP_TAC MONO_ALL2 THEN REPEAT GEN_TAC THEN MATCH_MP_TAC sv_rel_mono THEN
-    ASM_MESON_TAC[v_rel_forward]]);;
+    ASM_SMT_TAC[v_rel_forward]]);;
 
 (* a stronger notion that applies end-to-end over evaluate/evaluate_decs,  *)
 (* where the generation stack will match at either end and the previous    *)
@@ -427,7 +427,7 @@ let v_to_env_id_SOME = prove
  (`v_to_env_id v = SOME eid ==> v = Conv NONE [nat_to_v (FST eid); nat_to_v (SND eid)]`,
   REWRITE_TAC[v_to_env_id_def] THEN EVERY_CASE_TAC THEN
   REWRITE_TAC[option_INJ] THEN DISCH_THEN(SUBST1_TAC o SYM) THEN
-  REWRITE_TAC[FST; SND] THEN ASM_MESON_TAC[v_to_nat_SOME]);;
+  REWRITE_TAC[FST; SND] THEN ASM_SMT_TAC[v_to_nat_SOME]);;
 
 let SEVPAUX_is_var_eq th =
   let c = concl th in is_eq c && is_var(lhs c) && not (fst(dest_var(lhs c)) = "es");;
@@ -437,7 +437,7 @@ let SEVPAUX_mrr_T = prove
    (a = No_match ==> b = No_match) /\ (!x. a = Match x ==> ?y. b = Match y /\ R x y)`,
   STRUCT_CASES_TAC(ISPEC `a:(A)match_result` (cases "match_result")) THEN
   REWRITE_TAC[source_evalProof_match_result_rel_def; distinctness "match_result";
-              injectivity "match_result"] THEN CAKE_REWRITE_TAC[] THEN MESON_TAC[]);;
+              injectivity "match_result"] THEN CAKE_REWRITE_TAC[] THEN SMT_TAC[]);;
 
 let SEVPAUX_pm_cons = prove
  (CASE_TERM `!(R:A->B->bool) a1 b1 (f:A->(A)match_result) (g:B->(B)match_result) e1 e2.
@@ -465,7 +465,7 @@ let SEVPAUX_pm_cons = prove
   REWRITE_TAC[SEVPAUX_mrr_T; distinctness "match_result"; injectivity "match_result"] THEN
   CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[distinctness "match_result"; injectivity "match_result"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let SEVPAUX_PM_PREP_TAC : tactic =
   REPEAT STRIP_TAC THEN
@@ -485,7 +485,7 @@ let SEVPAUX_PM_FIN_TAC : tactic =
 
 let SEVPAUX_PM_CASE_TAC : tactic =
   ONCE_REWRITE_TAC[pmatch_def] THEN IMP_RES_TAC LIST_REL_LENGTH THEN ASM_REWRITE_TAC[] THEN
-  EVERY_CASE_TAC THEN TRY SEVPAUX_PM_FIN_TAC THEN ASM_MESON_TAC[];;
+  EVERY_CASE_TAC THEN TRY SEVPAUX_PM_FIN_TAC THEN ASM_SMT_TAC[];;
 
 let source_evalProof_pmatch = prove
  (`source_evalProof_s_rel (ci:(C)compiler_instance) (s:(FFI)state) t /\
@@ -508,7 +508,7 @@ let source_evalProof_pmatch = prove
   STRIP_TAC THEN
   SUBGOAL_THEN `sem_env_c (env':v sem_env) = sem_env_c (env:v sem_env)`
     (fun th -> REWRITE_TAC[th]) THENL
-   [ASM_MESON_TAC[source_evalProof_env_rel_def]; ALL_TAC] THEN
+   [ASM_SMT_TAC[source_evalProof_env_rel_def]; ALL_TAC] THEN
   FIRST_X_ASSUM(SUBST_ALL_TAC o check (fun th -> is_eq(concl th) && is_var(lhs(concl th)))) THEN
   MATCH_MP_TAC pmatch_ind THEN REPEAT CONJ_TAC THEN SEVPAUX_PM_PREP_TAC THEN
   TRY SEVPAUX_PM_TYERR_TAC THENL
@@ -551,8 +551,8 @@ let source_evalProof_pmatch = prove
     ONCE_REWRITE_TAC[pmatch_def] THEN MATCH_MP_TAC SEVPAUX_pm_cons THEN
     REPEAT CONJ_TAC THENL
      [FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[];
-      ASM_MESON_TAC[];
-      ASM_MESON_TAC[]]]);;
+      ASM_SMT_TAC[];
+      ASM_SMT_TAC[]]]);;
 
 let pmatch_drule_form = prove
  (`pmatch (sem_env_c env) (state_refs s) p x [] = res /\
@@ -590,7 +590,7 @@ let can_pmatch_all = prove
 
 let source_evalProof_Num_11 = prove
  (`&0 <= i /\ &0 <= j ==> (num_of_int i = num_of_int j <=> i = j)`,
-  MESON_TAC[INT_OF_NUM_OF_INT]);;
+  SMT_TAC[INT_OF_NUM_OF_INT]);;
 
 let SEVPAUX_EQ_PREP_TAC : tactic =
   REPEAT STRIP_TAC THEN
@@ -619,10 +619,10 @@ let source_evalProof_do_eq = prove
     REWRITE_TAC[];
     IMP_RES_TAC LIST_REL_LENGTH THEN ASM_REWRITE_TAC[] THEN
     ASM_CASES_TAC `cn1:stamp option = cn2 /\ LENGTH (vs1:v list) = LENGTH (vs2:v list)` THEN
-    ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[];
+    ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[];
     IMP_RES_TAC LIST_REL_LENGTH THEN ASM_REWRITE_TAC[] THEN
     ASM_CASES_TAC `LENGTH (vs1:v list) = LENGTH (vs2:v list)` THEN
-    ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[];
+    ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[];
     SIMP_TAC[injectivity "eq_result"];
     SIMP_TAC[injectivity "eq_result"];
     SIMP_TAC[injectivity "eq_result"];
@@ -635,9 +635,9 @@ let source_evalProof_do_eq = prove
     MP_TAC(ISPEC `do_eq v1 v2` (cases "eq_result")) THEN
     DISCH_THEN(DISJ_CASES_THEN STRIP_ASSUME_TAC) THEN ASM_REWRITE_TAC[] THEN
     CAKE_REWRITE_TAC[] THEN REWRITE_TAC[distinctness "eq_result"] THEN
-    SUBGOAL_THEN `do_eq h'' h' = Eq_val a` SUBST1_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    SUBGOAL_THEN `do_eq h'' h' = Eq_val a` SUBST1_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
     CAKE_REWRITE_TAC[] THEN ASM_CASES_TAC `a:bool` THEN ASM_REWRITE_TAC[] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     SIMP_TAC[injectivity "eq_result"];
     SIMP_TAC[injectivity "eq_result"]]);;
 
@@ -665,19 +665,19 @@ let store_assign = prove
   SUBGOAL_THEN `lnum < LENGTH (refs3:(B store_v)list) /\
                 store_v_same_type (EL lnum refs3) (sv':B store_v)`
     (fun th -> REWRITE_TAC[th]) THEN
-  ASM_MESON_TAC[SEVPAUX_same_type_rel]);;
+  ASM_SMT_TAC[SEVPAUX_same_type_rel]);;
 
 let store_lookup = prove
  (`ALL2 (sv_rel (R:A->B->bool)) refs refs' /\ store_lookup n refs = SOME sv ==>
    ?sv'. sv_rel R sv sv' /\ store_lookup n refs' = SOME sv'`,
   REWRITE_TAC[store_lookup_def; LIST_REL_EL_EQN] THEN
   COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT; option_INJ] THEN STRIP_TAC THEN
-  FIRST_X_ASSUM(SUBST_ALL_TAC o SYM) THEN ASM_MESON_TAC[]);;
+  FIRST_X_ASSUM(SUBST_ALL_TAC o SYM) THEN ASM_SMT_TAC[]);;
 
 let SEVPAUX_v_rel_Conv = prove
  (`source_evalProof_v_rel es (Conv cn xs) (Conv cn' ys) <=>
    cn = cn' /\ ALL2 (source_evalProof_v_rel es) xs ys`,
-  REWRITE_TAC[v_rel_l_simps; injectivity "v"] THEN MESON_TAC[]);;
+  REWRITE_TAC[v_rel_l_simps; injectivity "v"] THEN SMT_TAC[]);;
 
 let v_rel_list_to_v = prove
  (`!xs ys. source_evalProof_v_rel es (list_to_v xs) (list_to_v ys) <=>
@@ -699,7 +699,7 @@ let source_evalProof_v_to_list = prove
     check (fun th -> is_eq(concl th) && SEVPAUX_has_const "v_to_list" th)) THEN
   ONCE_REWRITE_TAC[v_to_list_def] THEN REWRITE_TAC[option_DISTINCT] THEN
   EVERY_CASE_TAC THEN REWRITE_TAC[option_DISTINCT; injectivity "option"] THEN
-  ASM_MESON_TAC[ALL2; option_DISTINCT; injectivity "option"]);;
+  ASM_SMT_TAC[ALL2; option_DISTINCT; injectivity "option"]);;
 
 let source_evalProof_v_to_char_list = prove
  (`!x y xs. v_to_char_list x = SOME xs /\ source_evalProof_v_rel es x y ==>
@@ -709,7 +709,7 @@ let source_evalProof_v_to_char_list = prove
     check (fun th -> is_eq(concl th) && SEVPAUX_has_const "v_to_char_list" th)) THEN
   ONCE_REWRITE_TAC[v_to_char_list_def] THEN REWRITE_TAC[option_DISTINCT] THEN
   EVERY_CASE_TAC THEN REWRITE_TAC[option_DISTINCT; injectivity "option"] THEN
-  ASM_MESON_TAC[option_DISTINCT; injectivity "option"]);;
+  ASM_SMT_TAC[option_DISTINCT; injectivity "option"]);;
 
 let source_evalProof_vs_to_string = prove
  (`!xs ys s. vs_to_string xs = SOME s /\ ALL2 (source_evalProof_v_rel es) xs ys ==>
@@ -719,14 +719,14 @@ let source_evalProof_vs_to_string = prove
     check (fun th -> is_eq(concl th) && SEVPAUX_has_const "vs_to_string" th)) THEN
   ONCE_REWRITE_TAC[vs_to_string_def] THEN REWRITE_TAC[option_DISTINCT] THEN
   EVERY_CASE_TAC THEN REWRITE_TAC[option_DISTINCT; injectivity "option"] THEN
-  ASM_MESON_TAC[option_DISTINCT; injectivity "option"]);;
+  ASM_SMT_TAC[option_DISTINCT; injectivity "option"]);;
 
 let sv_rel_l_cases = prove
  (`(!R rv v. sv_rel (R:A->B->bool) (Refv rv) v <=> ?v2. v = Refv v2 /\ R rv v2) /\
    (!R xs v. sv_rel (R:A->B->bool) (W8array xs) v <=> v = W8array xs) /\
    (!R vs v. sv_rel (R:A->B->bool) (Varray vs) v <=> ?vs2. v = Varray vs2 /\ ALL2 R vs vs2)`,
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN REWRITE_TAC[sv_rel_cases] THEN
-  REWRITE_TAC[distinctness "store_v"; injectivity "store_v"] THEN MESON_TAC[]);;
+  REWRITE_TAC[distinctness "store_v"; injectivity "store_v"] THEN SMT_TAC[]);;
 
 (* HOL4 [local] *)
 let source_evalProof_v_rel_check_type = prove
@@ -741,7 +741,7 @@ let source_evalProof_v_rel_check_type = prove
   REWRITE_TAC[distinctness "v"; injectivity "v"] THEN
   TRY(COND_CASES_TAC) THEN
   REWRITE_TAC[distinctness "v"; injectivity "v"] THEN
-  ASM_MESON_TAC[LIST_REL_NIL]);;
+  ASM_SMT_TAC[LIST_REL_NIL]);;
 
 (* HOL4 [local] *)
 let LIST_REL_v_rel_check_type = prove
@@ -749,7 +749,7 @@ let LIST_REL_v_rel_check_type = prove
    (ALL (check_type ty) vs1 <=> ALL (check_type ty) vs2)`,
   SPEC_TAC(`vs2:v list`,`vs2:v list`) THEN SPEC_TAC(`vs1:v list`,`vs1:v list`) THEN
   LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[ALL2; ALL] THEN
-  ASM_MESON_TAC[source_evalProof_v_rel_check_type]);;
+  ASM_SMT_TAC[source_evalProof_v_rel_check_type]);;
 
 (* local helpers for do_app_sim: the relations of the auxiliary functions  *)
 (* of do_app on related arguments                                          *)
@@ -765,7 +765,7 @@ let SEVPAUX_check_type_eq = prove
 let SEVPAUX_check_type_ALL_eq = prove
  (`!vs ws. ALL (check_type ty) vs /\ ALL2 (source_evalProof_v_rel es) vs ws ==> ws = vs`,
   LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[ALL; ALL2; NOT_CONS_NIL; CONS_11] THEN
-  ASM_MESON_TAC[SEVPAUX_check_type_eq]);;
+  ASM_SMT_TAC[SEVPAUX_check_type_eq]);;
 
 (* the results of do_arith and do_conversion: literals, Booleans and       *)
 (* exceptions without arguments                                            *)
@@ -777,7 +777,7 @@ let SEVPAUX_do_arith_res = prove
   REWRITE_TAC[option_INJ; option_DISTINCT] THEN DISCH_THEN(SUBST1_TAC o SYM) THEN
   REWRITE_TAC[injectivity "sum"; distinctness "sum"] THEN
   TRY(REPEAT DISJ2_TAC THEN EXISTS_TAC `~the_Boolv a0` THEN REFL_TAC) THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let SEVPAUX_do_conversion_res = prove
  (`do_conversion v ty1 ty2 = SOME r ==> r = INL chr_exn_v \/ (?l. r = INR (Litv l))`,
@@ -786,17 +786,17 @@ let SEVPAUX_do_conversion_res = prove
   REWRITE_TAC[do_conversion_def; LET_DEF; LET_END_DEF] THEN CONV_TAC(DEPTH_CONV BETA_CONV) THEN
   CAKE_REWRITE_TAC[] THEN TRY COND_CASES_TAC THEN
   REWRITE_TAC[option_INJ; option_DISTINCT] THEN DISCH_THEN(SUBST1_TAC o SYM) THEN
-  REWRITE_TAC[injectivity "sum"; distinctness "sum"] THEN MESON_TAC[]);;
+  REWRITE_TAC[injectivity "sum"; distinctness "sum"] THEN SMT_TAC[]);;
 
 let SEVPAUX_do_test_rel = prove
  (`do_test tst ty v1 v2 = Eq_val b /\ source_evalProof_v_rel es v1 w1 /\
    source_evalProof_v_rel es v2 w2 ==> do_test tst ty w1 w2 = Eq_val b`,
   STRIP_TAC THEN
   SUBGOAL_THEN `dest_Litv w1 = dest_Litv v1 /\ dest_Litv w2 = dest_Litv v2` STRIP_ASSUME_TAC THENL
-   [ASM_MESON_TAC[source_evalProof_v_rel_check_type]; ALL_TAC] THEN
+   [ASM_SMT_TAC[source_evalProof_v_rel_check_type]; ALL_TAC] THEN
   ASM_CASES_TAC `check_type ty v1 /\ check_type ty v2` THENL
    [SUBGOAL_THEN `w1:v = v1 /\ w2:v = v2` (CONJUNCTS_THEN SUBST_ALL_TAC) THENL
-     [ASM_MESON_TAC[SEVPAUX_check_type_eq]; ASM_REWRITE_TAC[]];
+     [ASM_SMT_TAC[SEVPAUX_check_type_eq]; ASM_REWRITE_TAC[]];
     UNDISCH_TAC `do_test tst ty v1 v2 = Eq_val b` THEN
     CASES_ON `tst:test` THEN ASM_REWRITE_TAC[do_test_def; distinctness "eq_result"]]);;
 
@@ -821,7 +821,7 @@ let SEVPAUX_dest_thunk_rel = prove
 let SEVPAUX_bad_thunk_update_rel = prove
  (`source_evalProof_v_rel es v w /\ ALL2 (sv_rel (source_evalProof_v_rel es)) s s' ==>
    (bad_thunk_update m v s <=> bad_thunk_update m w s')`,
-  REWRITE_TAC[bad_thunk_update_def] THEN MESON_TAC[SEVPAUX_dest_thunk_rel]);;
+  REWRITE_TAC[bad_thunk_update_def] THEN SMT_TAC[SEVPAUX_dest_thunk_rel]);;
 
 (* thunk_op (s,t) th vs = SOME (st',v) as a disjunction over the cases *)
 (* the kit's simplifier of release 015 (cake_with_legacy_kit): the stored *)
@@ -836,7 +836,7 @@ let SEVPAUX_thunk_op_cases = cake_with_legacy_kit (fun () ->
 let SEVPAUX_sv_rel_Thunk = prove
  (`!R m v y. sv_rel (R:A->B->bool) (Thunk m v) y <=> ?v2. y = Thunk m v2 /\ R v v2`,
   REPEAT GEN_TAC THEN REWRITE_TAC[sv_rel_cases; distinctness "store_v"; injectivity "store_v"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let SEVPAUX_store_assign_v = prove
  (`store_assign lnum sv refs = SOME refs2 /\
@@ -1077,7 +1077,7 @@ let concrete_v_rel = prove
   MATCH_MP_TAC source_evalProof_v_rel_ind THEN
   REWRITE_TAC[SEVPAUX_concrete_v_thm; injectivity "v"] THEN
   LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[ALL2; ALL; CONS_11] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let v_to_list_concrete = prove
  (`!x xs. v_to_list x = SOME xs ==> (concrete_v x <=> ALL concrete_v xs)`,
@@ -1086,16 +1086,16 @@ let v_to_list_concrete = prove
   REWRITE_TAC[option_DISTINCT] THEN REPEAT(DISCH_TAC ORELSE GEN_TAC) THEN
   EVERY_CASE_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[option_DISTINCT; injectivity "option"]) THEN
   SEVPAUX_SUBST_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[option_DISTINCT; injectivity "option"]) THEN
-  ASM_REWRITE_TAC[SEVPAUX_concrete_v_thm; ALL] THEN ASM_MESON_TAC[]);;
+  ASM_REWRITE_TAC[SEVPAUX_concrete_v_thm; ALL] THEN ASM_SMT_TAC[]);;
 
 let source_evalProof_maybe_all_list_SOME = prove
  (`!(xs:(A option)list) ys. maybe_all_list xs = SOME ys ==> xs = MAP SOME ys`,
   LIST_INDUCT_TAC THEN ONCE_REWRITE_TAC[maybe_all_list_def] THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[injectivity "option"; option_DISTINCT] THENL
-   [MESON_TAC[MAP]; ALL_TAC] THEN
+   [SMT_TAC[MAP]; ALL_TAC] THEN
   GEN_TAC THEN CASES_ON `h:A option` THEN CAKE_REWRITE_TAC[option_DISTINCT] THEN
   TOP_CASE_TAC THEN REWRITE_TAC[option_DISTINCT; injectivity "option"] THEN
-  DISCH_THEN(SUBST1_TAC o SYM) THEN REWRITE_TAC[MAP; CONS_11] THEN ASM_MESON_TAC[]);;
+  DISCH_THEN(SUBST1_TAC o SYM) THEN REWRITE_TAC[MAP; CONS_11] THEN ASM_SMT_TAC[]);;
 
 let maybe_all_list_EVERY = prove
  (`maybe_all_list (xs:(A option)list) = SOME ys ==> ALL (\x. ~(x = NONE)) xs`,
@@ -1127,7 +1127,7 @@ let compiler_agrees = prove
    concrete_v st_v /\ concrete_v st_v2 /\ concrete_v bs_v /\ concrete_v ws_v`,
   REWRITE_TAC[compiler_agrees_def] THEN EVERY_CASE_TAC THEN REWRITE_TAC[] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[v_to_word8_list_concrete; v_to_word64_list_concrete]);;
+  ASM_SMT_TAC[v_to_word8_list_concrete; v_to_word64_list_concrete]);;
 
 let recorded_orac_wf_step = prove
  (`recorded_orac_wf (compiler:compiler_fun) orac /\
@@ -1147,9 +1147,9 @@ let recorded_orac_wf_step = prove
   ASM_CASES_TAC `j = FST (FST ((orac:eval_oracle_fun) 0))` THEN
   ASM_REWRITE_TAC[FST; SND] THENL
    [SUBGOAL_THEN `0 < FST (FST ((orac:eval_oracle_fun) 0))` ASSUME_TAC THENL
-     [ASM_ARITH_TAC; ALL_TAC] THEN ASM_MESON_TAC[];
+     [ASM_ARITH_TAC; ALL_TAC] THEN ASM_SMT_TAC[];
     SUBGOAL_THEN `j < FST (FST ((orac:eval_oracle_fun) 0))` ASSUME_TAC THENL
-     [ASM_ARITH_TAC; ALL_TAC] THEN ASM_MESON_TAC[]]);;
+     [ASM_ARITH_TAC; ALL_TAC] THEN ASM_SMT_TAC[]]);;
 
 let SEVPAUX_WITNESS_TAC : tactic = fun (asl,w as gl) ->
   if not (is_exists w) then failwith "SEVPAUX_WITNESS_TAC" else
@@ -1169,7 +1169,7 @@ let SEVPAUX_v_rel_envs = prove
  (`eval_oracle_state_envs es1 = eval_oracle_state_envs es2 ==>
    source_evalProof_v_rel es1 = source_evalProof_v_rel es2`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[FUN_EQ_THM] THEN
-  ASM_MESON_TAC[v_rel_forward; SEVPAUX_envs_forward]);;
+  ASM_SMT_TAC[v_rel_forward; SEVPAUX_envs_forward]);;
 
 let SEVPAUX_lookup_env = prove
  (`lookup_env es (i,j) = SOME env <=>
@@ -1178,7 +1178,7 @@ let SEVPAUX_lookup_env = prove
    env = EL j (EL i (eval_oracle_state_envs es))`,
   REWRITE_TAC[lookup_env_def; oEL_THM] THEN
   COND_CASES_TAC THEN ASM_REWRITE_TAC[option_DISTINCT] THEN CAKE_REWRITE_TAC[] THEN
-  COND_CASES_TAC THEN ASM_REWRITE_TAC[option_DISTINCT; option_INJ] THEN MESON_TAC[]);;
+  COND_CASES_TAC THEN ASM_REWRITE_TAC[option_DISTINCT; option_INJ] THEN SMT_TAC[]);;
 
 let SEVPAUX_forward_append = prove
  (`eval_oracle_state_envs es' = APPEND (eval_oracle_state_envs es) l ==>
@@ -1202,13 +1202,13 @@ let SEVPAUX_env_forward = prove
  (`!es es' env env'.
      source_evalProof_env_rel (source_evalProof_v_rel es) env env' /\ es_forward es es' ==>
      source_evalProof_env_rel (source_evalProof_v_rel es') env env'`,
-  MESON_TAC[forward_rules]);;
+  SMT_TAC[forward_rules]);;
 
 let SEVPAUX_refs_forward = prove
  (`!es es' (xs:(v store_v)list) ys.
      ALL2 (sv_rel (source_evalProof_v_rel es)) xs ys /\ es_forward es es' ==>
      ALL2 (sv_rel (source_evalProof_v_rel es')) xs ys`,
-  MESON_TAC[forward_rules]);;
+  SMT_TAC[forward_rules]);;
 
 let SEVPAUX_do_eval_EvalDecs =
   CAKE_SIMP_CONV ([do_eval_def; LEFT_AND_EXISTS_THM; RIGHT_AND_EXISTS_THM] @
@@ -1504,7 +1504,7 @@ let abort_imp_intro = prove
   CASES_ON `x:(A,B)result` THEN TRY(CASES_ON `a:(B)error_result`) THEN
   REWRITE_TAC[source_evalProof_abort_simps; distinctness "result"; injectivity "result";
               distinctness "error_result"; injectivity "error_result"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4 [local] *)
 let env_rel_imp_c = prove
@@ -1525,7 +1525,7 @@ let SEVPAUX_env_rel_optbind = prove
    source_evalProof_env_rel R (sem_env_v_fupd (combin_K (nsOptBind xo x (sem_env_v env))) env)
      (sem_env_v_fupd (combin_K (nsOptBind xo y (sem_env_v env'))) env')`,
   CASES_ON `xo:mlstring option` THEN REWRITE_TAC[nsOptBind_def] THEN CAKE_REWRITE_TAC[] THEN
-  REWRITE_TAC[with_same_v] THEN MESON_TAC[SEVPAUX_env_rel_bind]);;
+  REWRITE_TAC[with_same_v] THEN SMT_TAC[SEVPAUX_env_rel_bind]);;
 
 let SEVPAUX_env_rel_bindlist = prove
  (`source_evalProof_env_rel R env env' /\ ALL2 ((=) ### R) xs ys ==>
@@ -1571,7 +1571,7 @@ let SEVPAUX_build_conv_sim = prove
 let SEVPAUX_nsLookup_sim = prove
  (`nsLookup (sem_env_v env) eid = SOME v /\ source_evalProof_env_rel R env env' ==>
    ?v'. nsLookup (sem_env_v env') eid = SOME v' /\ R v v'`,
-  MESON_TAC[env_rel_nsLookup_v]);;
+  SMT_TAC[env_rel_nsLookup_v]);;
 
 (* instantiate all the existentials of the goal by equations among the     *)
 (* conjuncts of its body                                                  *)
@@ -1756,7 +1756,7 @@ let SEVPAUX_combine_dec_result_rel = prove
    result_rel (source_evalProof_env_rel R) R (combine_dec_result e r) (combine_dec_result e' r')`,
   CASES_ON `r:(v sem_env,v)result` THEN CASES_ON `r':(v sem_env,v)result` THEN
   REWRITE_TAC[result_rel_def; combine_dec_result_def] THEN CAKE_REWRITE_TAC[] THEN
-  REWRITE_TAC[result_rel_def; GSYM extend_dec_env_def] THEN MESON_TAC[env_rel_extend_dec_env]);;
+  REWRITE_TAC[result_rel_def; GSYM extend_dec_env_def] THEN SMT_TAC[env_rel_extend_dec_env]);;
 
 let SEVPAUX_dest_thunk_IsThunk = prove
  (`dest_thunk vs st = IsThunk m v <=>
@@ -1847,7 +1847,7 @@ let SEVPAUX_exc_rel_forward = prove
  (`exc_rel (source_evalProof_v_rel es) e e' /\ es_forward es es' ==>
    exc_rel (source_evalProof_v_rel es') e e'`,
   CASES_ON `e:(v)error_result` THEN CASES_ON `e':(v)error_result` THEN
-  REWRITE_TAC[exc_rel_def] THEN MESON_TAC[v_rel_forward]);;
+  REWRITE_TAC[exc_rel_def] THEN SMT_TAC[v_rel_forward]);;
 
 let SEVPAUX_result_rel_forward = prove
  (`(result_rel (ALL2 (source_evalProof_v_rel es)) (source_evalProof_v_rel es) r r' /\
@@ -1861,7 +1861,7 @@ let SEVPAUX_result_rel_forward = prove
   CONJ_TAC THENL
    [CASES_ON `r:(v list,v)result` THEN CASES_ON `r':(v list,v)result`;
     CASES_ON `r2:(v sem_env,v)result` THEN CASES_ON `r2':(v sem_env,v)result`] THEN
-  REWRITE_TAC[result_rel_def] THEN MESON_TAC[forward_rules; SEVPAUX_exc_rel_forward]);;
+  REWRITE_TAC[result_rel_def] THEN SMT_TAC[forward_rules; SEVPAUX_exc_rel_forward]);;
 
 let SEVPAUX_FWD_RULES =
   map SPEC_ALL (CONJUNCTS forward_rules @ [SEVPAUX_exc_rel_forward] @
@@ -2212,7 +2212,7 @@ let SEVPAUX_abort_Rerr = prove
  (`!e. source_evalProof_abort (Rerr e:(A,B)result) <=> ?a. e = Rabort a`,
   GEN_TAC THEN CASES_ON `e:(B)error_result` THEN
   REWRITE_TAC[source_evalProof_abort_simps; distinctness "error_result";
-              injectivity "error_result"] THEN MESON_TAC[]);;
+              injectivity "error_result"] THEN SMT_TAC[]);;
 
 let SEVPAUX_abort_combine = prove
  (`!env r. source_evalProof_abort (combine_dec_result env (r:(v sem_env,A)result)) <=>
@@ -2333,7 +2333,7 @@ let SEVPAUX_do_log_Val = prove
   REWRITE_TAC[do_log_def] THEN
   REPEAT COND_CASES_TAC THEN
   REWRITE_TAC[option_INJ; option_DISTINCT; injectivity "exp_or_val"; distinctness "exp_or_val"] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let SEVPAUX_list_result_tyerr = prove
  (`~(list_result r = (Rerr (Rabort Rtype_error):(A list,B)result)) ==>
@@ -2363,12 +2363,12 @@ let SEVPAUX_env_rel_lift2 = prove
 let SEVPAUX_s_rel_type_stamp = prove
  (`source_evalProof_s_rel (ci:(C)compiler_instance) (s:(FFI)state) t ==>
    source_evalProof_s_rel ci (state_next_type_stamp_fupd f s) (state_next_type_stamp_fupd f t)`,
-  MESON_TAC[SEVPAUX_s_rel_fields]);;
+  SMT_TAC[SEVPAUX_s_rel_fields]);;
 
 let SEVPAUX_s_rel_exn_stamp = prove
  (`source_evalProof_s_rel (ci:(C)compiler_instance) (s:(FFI)state) t ==>
    source_evalProof_s_rel ci (state_next_exn_stamp_fupd f s) (state_next_exn_stamp_fupd f t)`,
-  MESON_TAC[SEVPAUX_s_rel_fields]);;
+  SMT_TAC[SEVPAUX_s_rel_fields]);;
 
 let SEVPAUX_s_rel_refs_rel = prove
  (`source_evalProof_s_rel (ci:(C)compiler_instance) (s:(FFI)state) t ==>
@@ -2382,7 +2382,7 @@ let SEVPAUX_s_rel_store_lookup = prove
    source_evalProof_s_rel (ci:(C)compiler_instance) s t ==>
    ?sv'. store_lookup n (state_refs t) = SOME sv' /\
          sv_rel (source_evalProof_v_rel (orac_s (state_eval_state t))) sv sv'`,
-  MESON_TAC[SEVPAUX_s_rel_refs_rel; store_lookup]);;
+  SMT_TAC[SEVPAUX_s_rel_refs_rel; store_lookup]);;
 
 let SEVPAUX_sv_rel_Thunk_intro = prove
  (`R v w ==> sv_rel (R:A->B->bool) (Thunk m v) (Thunk m w)`,
@@ -2390,7 +2390,7 @@ let SEVPAUX_sv_rel_Thunk_intro = prove
 
 let SEVPAUX_ALL2_CONS_intro = prove
  (`(R:A->B->bool) x y ==> ALL2 R xs ys ==> ALL2 R (CONS x xs) (CONS y ys)`,
-  REWRITE_TAC[ALL2] THEN MESON_TAC[]);;
+  REWRITE_TAC[ALL2] THEN SMT_TAC[]);;
 
 let SEVPAUX_ALL2_NIL_intro = prove
  (`ALL2 (R:A->B->bool) [] []`,
@@ -2411,13 +2411,13 @@ let SEVPAUX_do_opapp_force_sim = prove
 let SEVPAUX_build_conv_sim_rev = prove
  (`build_conv envc cn (REVERSE vs) = SOME v /\ ALL2 (source_evalProof_v_rel es) vs ws ==>
    ?w. build_conv envc cn (REVERSE ws) = SOME w /\ source_evalProof_v_rel es v w`,
-  MESON_TAC[SEVPAUX_build_conv_sim; EVERY2_REVERSE]);;
+  SMT_TAC[SEVPAUX_build_conv_sim; EVERY2_REVERSE]);;
 
 let SEVPAUX_do_opapp_sim_rev = prove
  (`do_opapp (REVERSE vs) = SOME (env1,e) /\ ALL2 (source_evalProof_v_rel es) vs ws ==>
    ?env2. do_opapp (REVERSE ws) = SOME (env2,e) /\
           source_evalProof_env_rel (source_evalProof_v_rel es) env1 env2`,
-  MESON_TAC[SEVPAUX_do_opapp_sim; EVERY2_REVERSE]);;
+  SMT_TAC[SEVPAUX_do_opapp_sim; EVERY2_REVERSE]);;
 
 let SEVPAUX_ES_FWD_LEMMAS = map SEVPAUX_CURRY
   [can_pmatch_all; pmatch_drule_form; SEVPAUX_build_conv_sim; SEVPAUX_nsLookup_sim;
@@ -2575,12 +2575,12 @@ let record_forward_def = cake_def
 
 let record_forward_refl = prove
  (`record_forward es es`,
-  REWRITE_TAC[record_forward_def] THEN EVERY_CASE_TAC THEN MESON_TAC[LE_REFL]);;
+  REWRITE_TAC[record_forward_def] THEN EVERY_CASE_TAC THEN SMT_TAC[LE_REFL]);;
 
 let record_forward_trans = prove
  (`record_forward es1 es2 /\ record_forward es2 es3 ==> record_forward es1 es3`,
   REWRITE_TAC[record_forward_def] THEN EVERY_CASE_TAC THEN RW[] THEN
-  ASM_MESON_TAC[LE_TRANS; ARITH_RULE `!j a b. j < a + 1 /\ a <= b ==> j < b + 1`]);;
+  ASM_SMT_TAC[LE_TRANS; ARITH_RULE `!j a b. j < a + 1 /\ a <= b ==> j < b + 1`]);;
 
 let orac_agrees_backward = prove
  (`orac_agrees orac es2 /\ record_forward es1 es2 ==> orac_agrees orac es1`,
@@ -2594,7 +2594,7 @@ let orac_agrees_backward = prove
     SUBGOAL_THEN `j < FST (FST (eval_oracle_state_oracle s2 0)) /\ 0 < j + 1 /\
                   j + 1 < FST (FST (eval_oracle_state_oracle s1 0)) + 1`
       STRIP_ASSUME_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
-    ASM_MESON_TAC[];
+    ASM_SMT_TAC[];
     POP_ASSUM MP_TAC THEN REWRITE_TAC[orac_agrees_def; record_forward_def] THEN
     EVERY_CASE_TAC THEN REWRITE_TAC[injectivity "option"; injectivity "eval_state";
       distinctness "option"; distinctness "eval_state"] THEN MESON_TAC[]]);;
@@ -2749,7 +2749,7 @@ let reset_env_generation_orac_eqs = prove
 (* HOL4 [local] *)
 let record_forward_trans_sym = prove
  (`record_forward es2 es3 /\ record_forward es1 es2 ==> record_forward es1 es3`,
-  MESON_TAC[record_forward_trans]);;
+  SMT_TAC[record_forward_trans]);;
 
 let SEVPAUX_DEDUP_TAC : tactic = fun (asl,w) ->
   let rec dedup seen = function
@@ -2782,7 +2782,7 @@ let SEVPAUX_RF_TAC : tactic = fun (asl,w as gl) ->
   let rfs = filter (fun th -> let c = concl th in
                is_comb c && is_comb(rator c) && is_const(rator(rator c)) &&
                fst(dest_const(rator(rator c))) = "record_forward") (map snd asl) in
-  MESON_TAC(record_forward_refl :: record_forward_trans :: rfs) gl;;
+  SMT_TAC(record_forward_refl :: record_forward_trans :: rfs) gl;;
 
 (* the goals of evaluate_is_record_forward from the facts of the runs *)
 let SEVPAUX_REC_FIN_TAC : tactic =
@@ -2927,15 +2927,15 @@ let v_rel_concrete_v = prove
   MATCH_MP_TAC concrete_v_ind THEN REPEAT CONJ_TAC THENL
    [GEN_TAC THEN CASES_ON `v:v` THEN
     REWRITE_TAC[distinctness "v"; injectivity "v"; SEVPAUX_concrete_v_thm; v_rel_l_simps] THEN
-    REWRITE_TAC[GSYM concrete_v_list] THEN MESON_TAC[];
+    REWRITE_TAC[GSYM concrete_v_list] THEN SMT_TAC[];
     REWRITE_TAC[ALL2];
-    REWRITE_TAC[concrete_v_def; ALL2] THEN MESON_TAC[]]);;
+    REWRITE_TAC[concrete_v_def; ALL2] THEN SMT_TAC[]]);;
 
 let env_rel_concrete_v = prove
  (`nsAll (combin_K concrete_v) (sem_env_v env) ==>
    source_evalProof_env_rel (source_evalProof_v_rel es) env env`,
   REWRITE_TAC[source_evalProof_env_rel_def] THEN REPEAT STRIP_TAC THEN
-  SUBGOAL_THEN `y:v = x` SUBST1_TAC THENL [ASM_MESON_TAC[option_INJ]; ALL_TAC] THEN
+  SUBGOAL_THEN `y:v = x` SUBST1_TAC THENL [ASM_SMT_TAC[option_INJ]; ALL_TAC] THEN
   MATCH_MP_TAC (CONJUNCT1 v_rel_concrete_v) THEN
   MP_TAC(ISPECL [`sem_env_v (env:v sem_env)`; `nm:(mlstring,mlstring)id`;
                  `combin_K concrete_v:(mlstring,mlstring)id->v->bool`; `x:v`] nsLookup_nsAll) THEN
@@ -2944,7 +2944,7 @@ let env_rel_concrete_v = prove
 (* HOL4 [local] *)
 let neq_IMP_to_cases = prove
  (`!y:A. (~(x = y) ==> P) ==> x = y \/ ~(x = y)`,
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 (* HOL4 [local] *)
 let less_sub_1_cases = prove
@@ -3185,8 +3185,8 @@ let recorded_orac_wf_defined = prove
   SUBGOAL_THEN `i = FST (FST ((orac:eval_oracle_fun) 0)) \/ i < FST (FST (orac 0))`
     STRIP_ASSUME_TAC THENL
    [ASM_ARITH_TAC;
-    FIRST_X_ASSUM(SUBST_ALL_TAC o SYM) THEN ASM_MESON_TAC[option_DISTINCT];
-    ASM_MESON_TAC[option_DISTINCT]]);;
+    FIRST_X_ASSUM(SUBST_ALL_TAC o SYM) THEN ASM_SMT_TAC[option_DISTINCT];
+    ASM_SMT_TAC[option_DISTINCT]]);;
 
 (* local: a run that records more than n compilations gives the n-th entry *)
 let SEVPAUX_extract_oracle_SOME = prove
@@ -3206,7 +3206,7 @@ let SEVPAUX_extract_oracle_SOME = prove
             n < FST (FST (eval_oracle_state_oracle (orac_s (state_eval_state s')) 0))) =
          SOME k0`
    STRIP_ASSUME_TAC THENL
-   [REWRITE_TAC[OLEAST_DEF] THEN COND_CASES_TAC THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+   [REWRITE_TAC[OLEAST_DEF] THEN COND_CASES_TAC THEN ASM_SMT_TAC[]; ALL_TAC] THEN
   FIRST_ASSUM(MP_TAC o CONV_RULE(DEPTH_CONV BETA_CONV) o REWRITE_RULE[OLEAST_EQ_SOME]) THEN
   DISCH_THEN(CONJUNCTS_THEN2
     (X_CHOOSE_THEN `t0:(FFI)state` (X_CHOOSE_THEN `res0:(v sem_env,v)result`
@@ -3215,7 +3215,7 @@ let SEVPAUX_extract_oracle_SOME = prove
   MAP_EVERY EXISTS_TAC [`k0:num`; `t0:(FFI)state`; `res0:(v sem_env,v)result`] THEN
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN REWRITE_TAC[GSYM NOT_LT] THEN DISCH_TAC THEN
   FIRST_X_ASSUM(MP_TAC o check (is_imp o concl)) THEN ASM_REWRITE_TAC[] THEN
-  ASM_MESON_TAC[]);;
+  ASM_SMT_TAC[]);;
 
 let extract_oracle_agrees = prove
  (`evaluate_decs (state_clock_fupd (combin_K k) (t:(FFI)state)) env decs = (t',res) /\
@@ -3321,7 +3321,7 @@ let SEVPAUX_extract_oracle_IS_SOME = prove
          evaluate_decs (state_clock_fupd (combin_K k) (s:(FFI)state)) env decs = (s',res) /\
          n < FST (FST (eval_oracle_state_oracle (orac_s (state_eval_state s')) 0))) = NONE`
      SUBST1_TAC THENL
-     [REWRITE_TAC[OLEAST_EQ_NONE] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
+     [REWRITE_TAC[OLEAST_EQ_NONE] THEN ASM_SMT_TAC[]; ALL_TAC] THEN
     CAKE_REWRITE_TAC[] THEN REWRITE_TAC[IS_SOME_DEF];
     STRIP_TAC THEN
     MP_TAC(SPECL [`s:(FFI)state`; `env:v sem_env`; `decs:dec list`; `n:num`; `k:num`;
@@ -3333,7 +3333,7 @@ let extract_oracle_SOME_SUC = prove
  (`IS_SOME (extract_oracle (s:(FFI)state) env decs (SUC i)) ==>
    IS_SOME (extract_oracle s env decs i)`,
   REWRITE_TAC[SEVPAUX_extract_oracle_IS_SOME] THEN
-  MESON_TAC[ARITH_RULE `SUC i < n ==> i < n`]);;
+  SMT_TAC[ARITH_RULE `SUC i < n ==> i < n`]);;
 
 (* evaluate_prog_with_clock without its pair_CASE (as semanticsProps'        *)
 (* helper; semanticsProps is not an ancestor of this theory)                  *)
@@ -3370,7 +3370,7 @@ let SEVPAUX_decs_sim_clock = prove
     FIRST_ASSUM(MP_TAC o SPEC `k:num` o MATCH_MP SEVPAUX_not_fail) THEN
     ASM_REWRITE_TAC[SND];
     STRIP_TAC THEN MAP_EVERY EXISTS_TAC [`t':(FFI)state`; `res':(v sem_env,v)result`] THEN
-    ASM_MESON_TAC[]]);;
+    ASM_SMT_TAC[]]);;
 
 let SEVPAUX_extract_oracle_cases = prove
  (`extract_oracle (t:(FFI)state) env decs n = SOME r ==>
@@ -3402,7 +3402,7 @@ let extract_oracle_0_st = prove
   MP_TAC(INST [`r1:(v sem_env,v)result`,`r1:(v sem_env,v)result`] SEVPAUX_decs_sim_clock) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
   SUBGOAL_THEN `t1:(FFI)state = t0` SUBST_ALL_TAC THENL
-   [ASM_MESON_TAC[PAIR_EQ]; ALL_TAC] THEN
+   [ASM_SMT_TAC[PAIR_EQ]; ALL_TAC] THEN
   UNDISCH_TAC `source_evalProof_s_rel (ci:(C)compiler_instance) (s1:(FFI)state) (t0:(FFI)state)` THEN
   REWRITE_TAC[source_evalProof_s_rel_def] THEN STRIP_TAC THEN
   FIRST_X_ASSUM(SUBST_ALL_TAC o check (fun th -> is_eq (concl th) &&
@@ -3422,7 +3422,7 @@ let orac_agrees_s_rel_IMP = prove
   UNDISCH_TAC `i < FST (FST (eval_oracle_state_oracle
                  (orac_s (state_eval_state (t:(FFI)state))) 0))` THEN
   ASM_REWRITE_TAC[state_INFO.ri_accfupds; K_THM; orac_agrees_def; orac_s_def] THEN
-  CAKE_REWRITE_TAC[] THEN MESON_TAC[]);;
+  CAKE_REWRITE_TAC[] THEN SMT_TAC[]);;
 
 let SEVPAUX_extract_oracle_run = prove
  (`evaluate_decs (state_clock_fupd (combin_K k) (t:(FFI)state)) env decs = (t1,res1) /\
@@ -3466,7 +3466,7 @@ let extract_oracle_SUC_st = prove
   MP_TAC(INST [`r1:(v sem_env,v)result`,`r1:(v sem_env,v)result`] SEVPAUX_decs_sim_clock) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
   SUBGOAL_THEN `t1':(FFI)state = t1` SUBST_ALL_TAC THENL
-   [ASM_MESON_TAC[PAIR_EQ]; ALL_TAC] THEN
+   [ASM_SMT_TAC[PAIR_EQ]; ALL_TAC] THEN
   SUBGOAL_THEN
    `extract_oracle (t:(FFI)state) env decs (SUC i) =
       SOME (eval_oracle_state_oracle (orac_s (state_eval_state (t1:(FFI)state))) (SUC i + 1)) /\
@@ -3536,7 +3536,7 @@ let get_oracle_props = prove
    [MP_TAC(INST [`tt:(FFI)state`,`t:(FFI)state`] extract_oracle_0_st) THEN
     ASM_REWRITE_TAC[];
     MP_TAC(INST [`tt:(FFI)state`,`t:(FFI)state`] extract_oracle_SUC_st) THEN
-    ASM_REWRITE_TAC[IS_SOME_DEF; option_INJ] THEN MESON_TAC[]]);;
+    ASM_REWRITE_TAC[IS_SOME_DEF; option_INJ] THEN SMT_TAC[]]);;
 
 let SEVPAUX_result_rel_KKT = prove
  (`result_rel (R1:A->B->bool) (R2:C->D->bool) r r' ==>
@@ -3550,7 +3550,7 @@ let SEVPAUX_result_rel_not_tyerr = prove
  (`result_rel (R1:A->B->bool) (R2:C->D->bool) r r' /\ ~(r = Rerr (Rabort Rtype_error)) ==>
    ~(r' = Rerr (Rabort Rtype_error))`,
   CONV_TAC CONTRAPOS_CONV THEN REWRITE_TAC[DE_MORGAN_THM] THEN DISCH_THEN SUBST1_TAC THEN
-  REWRITE_TAC[result_rel_Rerr2; exc_rel_type_error2] THEN MESON_TAC[]);;
+  REWRITE_TAC[result_rel_Rerr2; exc_rel_type_error2] THEN SMT_TAC[]);;
 
 let SEVPAUX_result_rel_KKT_refl = prove
  (`result_rel (combin_K (combin_K T):A->A->bool) (combin_K (combin_K T):B->B->bool) r r`,
@@ -3595,7 +3595,7 @@ let evaluate_prog_with_clock_put_oracle = prove
   (* the initial eval state: simulation by the recording state, then insertion *)
   CASES_ON `a:eval_state` THEN CAKE_REWRITE_TAC[] THEN STRIP_TAC THEN
   SUBGOAL_THEN `state_eval_state (s1:(FFI)state) = SOME (mk_init_eval_state (ci:(C)compiler_instance))`
-    ASSUME_TAC THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
   MP_TAC(INST [`s1:(FFI)state`,`s:(FFI)state`] SEVPAUX_s_rel_get_oracle) THEN
   ASM_REWRITE_TAC[] THEN
   ABBREV_TAC `tt = state_eval_state_fupd
@@ -3616,14 +3616,14 @@ let evaluate_prog_with_clock_put_oracle = prove
     FIRST_X_ASSUM(MP_TAC o SPECL [`i:num`; `r:compiler_args`] o
       check (fun th -> is_forall (concl th) && SEVPAUX_has_const "get_oracle" th)) THEN
     REWRITE_TAC[get_oracle_def; LET_DEF; LET_END_DEF] THEN CONV_TAC(DEPTH_CONV BETA_CONV) THEN
-    ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[cases "option"];
+    ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[cases "option"];
     ALL_TAC] THEN
   MP_TAC(SPECL [`state_clock_fupd (combin_K k) (tt:(FFI)state)`; `env:v sem_env`; `decs:dec list`;
                 `t1:(FFI)state`; `r1':(v sem_env,v)result`]
          (CONJUNCT2 (CONJUNCT2 insert_oracle_correct))) THEN
   ANTS_TAC THENL
    [ASM_REWRITE_TAC[state_INFO.ri_accfupds; K_THM] THEN
-    ASM_MESON_TAC[SEVPAUX_s_rel_is_record; SEVPAUX_result_rel_not_tyerr];
+    ASM_SMT_TAC[SEVPAUX_s_rel_is_record; SEVPAUX_result_rel_not_tyerr];
     DISCH_TAC] THEN
   SUBGOAL_THEN
    `state_clock_fupd (combin_K k) (state_eval_state_fupd (combin_K (put_oracle (ci:(C)compiler_instance) orac)) s1) =
@@ -3671,7 +3671,7 @@ let SEVPAUX_result_rel_KKT_abort = prove
   REWRITE_TAC[result_rel_def; distinctness "result"; injectivity "result"] THEN
   TRY(CASES_ON `a:(C)error_result`) THEN TRY(CASES_ON `a':(D)error_result`) THEN
   REWRITE_TAC[exc_rel_def; distinctness "error_result"; injectivity "error_result"] THEN
-  MESON_TAC[]);;
+  SMT_TAC[]);;
 
 let SEVPAUX_terminate_transfer = prove
  (CASE_TERM
@@ -3691,7 +3691,7 @@ let SEVPAUX_terminate_transfer = prove
 
 let SEVPAUX_ex_pair_snd = prove
  (`!(p:A#B) b. (?x. p = (x,b)) <=> SND p = b`,
-  REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ] THEN MESON_TAC[]);;
+  REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ] THEN SMT_TAC[]);;
 
 let oracle_semantics_prog = prove
  (`~semantics_prog (s1:(FFI)state) env decs Fail /\
@@ -3805,7 +3805,7 @@ let SEVPAUX_do_eval_oracle_SOME = prove
    ?c0. c = f c0 /\ (!g. do_eval_oracle cf g vs orac = SOME (a,b,g c0))`,
   REWRITE_TAC[do_eval_oracle_def] THEN EVERY_CASE_TAC THEN
   REWRITE_TAC[option_DISTINCT; injectivity "option"; PAIR_EQ] THEN
-  STRIP_TAC THEN SEVPAUX_SUBST_TAC THEN REWRITE_TAC[] THEN MESON_TAC[]);;
+  STRIP_TAC THEN SEVPAUX_SUBST_TAC THEN REWRITE_TAC[] THEN SMT_TAC[]);;
 
 (* HOL4 [local] *)
 let do_eval_adjust = prove

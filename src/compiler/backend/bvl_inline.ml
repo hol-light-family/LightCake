@@ -259,7 +259,7 @@ let must_inline_def = cake_def
 let must_inline_eq = prove
  (`!name limit e. must_inline name limit e <=>
                   is_small limit e /\ ~is_rec_sing name e`,
-  REWRITE_TAC[must_inline_def; is_rec_sing] THEN MESON_TAC[]);;
+  REWRITE_TAC[must_inline_def; is_rec_sing] THEN SMT_TAC[]);;
 
 let tick_inline_all_def = cake_def
   `(tick_inline_all limit cs [] aux = (cs,REVERSE aux)) /\
