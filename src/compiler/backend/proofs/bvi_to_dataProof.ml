@@ -835,9 +835,9 @@ let DATAPAUX_B2D_STEP_TAC =
   CAKE_REWRITE_TAC DATAPAUX_B2D_RWS;;
 
 (* ASM_MESON_TAC[option_CASES; option_DISTINCT] for the liveness goals         *)
-(* (!x. MEM x live ==> ~(lookup x (locals t1) = NONE)) ==> (.. t2 ..): MESON    *)
-(* with the facts about lookup only, not the induction hypotheses (12 s with   *)
-(* all the assumptions)                                                         *)
+(* (!x. MEM x live ==> ~(lookup x (locals t1) = NONE)) ==> (.. t2 ..): SMT      *)
+(* with the facts about lookup only, not the induction hypotheses (MESON took  *)
+(* 12 s with all the assumptions), and ASM_MESON_TAC if that fails              *)
 let DATAPAUX_LOOKUP_MESON_TAC : tactic =
   let has c tm = can (find_term (fun t -> is_const t && fst(dest_const t) = c)) tm in
   (fun (asl,w as gl) ->

@@ -10,7 +10,8 @@
 (* file is written only when the compilation succeeds (exit status 0).  The *)
 (* exit status is 1 when the error text is an error message ("### ..."),    *)
 (* 2 for bad command-line arguments.  --help and --version print the texts  *)
-(* of compiler.ml on standard output and need no input file.                *)
+(* of compiler.ml at the end of standard output (after the messages of     *)
+(* HOL Light's loading) and need no input file.                             *)
 (*                                                                           *)
 (* The result is computed in the logic: the program evaluates               *)
 (* lightcake_main cl input (src/driver/compiler_eval.ml), a theorem          *)
@@ -57,6 +58,8 @@ let lc_args, lc_time_limit, lc_batch, lc_files =
     match l with
       [] -> List.rev acc
     | "-o" :: f :: rest ->
+        if String.length f > 0 && f.[0] = '-'
+        then lc_usage_error ("-o needs a file name, not " ^ f) else
         if !output <> None then lc_usage_error "more than one -o" else
         (output := Some f; go acc rest)
     | ["-o"] -> lc_usage_error "-o needs a file name"
@@ -105,15 +108,20 @@ let lc_input =
       let dir = Filename.dirname out in
       if not (Sys.file_exists dir && Sys.is_directory dir)
       then lc_usage_error ("no directory " ^ dir ^ " for the output file");
-      if i = out then lc_usage_error "the output file is the input file";
-      (try lc_read_file i with Sys_error m -> lc_usage_error m);;
+      let s = (try lc_read_file i with Sys_error m -> lc_usage_error m) in
+      (* the same file, by another path or a link *)
+      (try let si = Unix.stat i and so = Unix.stat out in
+           if si.Unix.st_dev = so.Unix.st_dev && si.Unix.st_ino = so.Unix.st_ino
+           then lc_usage_error "the output file is the input file"
+       with Unix.Unix_error _ -> ());
+      s;;
 
 (* The repository is the working directory of the loading: the files of    *)
-(* the port are read again (the kit records their needs lines).            *)
+(* the port are read again (the kit records their needs lines).  The HOL    *)
+(* Light directory is set by the prologue of tools/inline.py.               *)
 let () =
-  (try Sys.chdir (try Sys.getenv "LIGHTCAKE_DIR" with Not_found -> lc_lightcake_dir)
-   with Sys_error m -> lc_usage_error ("LIGHTCAKE_DIR: " ^ m));
-  hol_dir := (try Sys.getenv "HOLLIGHT_DIR" with Not_found -> lc_hollight_dir);;
+  try Sys.chdir (try Sys.getenv "LIGHTCAKE_DIR" with Not_found -> lc_lightcake_dir)
+  with Sys_error m -> lc_usage_error ("LIGHTCAKE_DIR: " ^ m);;
 
 use_file_raise_failure := true;;
 
@@ -140,10 +148,7 @@ let lc_contains s sub =
   let rec go i = i + m <= n && (String.sub s i m = sub || go (i + 1)) in
   go 0;;
 
-let lc_verbose = Sys.getenv_opt "LIGHTCAKE_VERBOSE" <> None;;
-
-let lc_log s =
-  if lc_verbose then Printf.eprintf "[%8.1fs] %s\n%!" (Unix.gettimeofday () -. lc_t0) s;;
+let lc_log = lc_progress;;
 
 (* the standard output, the standard error and the exit status of cake on  *)
 (* the flags args and the input; 3: time limit, 4: evaluation stuck         *)

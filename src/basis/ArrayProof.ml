@@ -353,7 +353,7 @@ let ArrayProof_less_than_length_thm = prove
   QEXISTS_TAC "HD (DROP n xs)" THEN
   QEXISTS_TAC "TL (DROP n xs)" THEN
   QCASES_ON "DROP n xs" THEN RFS[ARITH_LIN_ss] THEN
-  (* HOL4's metis_tac uses the assumptions: ASM_METIS_TAC *)
+  (* HOL4's metis_tac uses the assumptions: ASM_SMT_TAC *)
   ASM_SMT_TAC[TAKE_DROP; APPEND_ASSOC; CONS_APPEND]);;
 
 (* HOL4: Theorem lupdate_breakdown_thm[local] *)
@@ -381,7 +381,7 @@ let array_copy_aux_spec = prove
    REPEAT STRIP_TAC THEN xcf_with_def (ml_prog_fetch "Array_copy_aux_v_def")) THENL
    [xlet_auto THEN (xsimpl THEN xif) THEN
     cf_instantiate THEN xcon THEN xsimpl THEN
-    (* HOL4's metis_tac uses the assumptions: ASM_METIS_TAC *)
+    (* HOL4's metis_tac uses the assumptions: ASM_SMT_TAC *)
     ASM_SMT_TAC[TAKE_0; LENGTH_NIL];
     ALL_TAC] THEN
   xlet_auto THENL [xsimpl; ALL_TAC] THEN
@@ -637,7 +637,7 @@ let array_modify_aux_spec = prove
   CONJ_TAC THENL
    [QBY "TAKE n (TAKE (n + 1) (LUPDATE (f (EL n a)) n a)) = TAKE n a"
       (RFS[ARITH_LIN_ss; lupdate_breakdown_thm; TAKE_APPEND1; TAKE_TAKE]) THEN
-    (* HOL4's metis_tac uses the assumptions: ASM_METIS_TAC *)
+    (* HOL4's metis_tac uses the assumptions: ASM_SMT_TAC *)
     ASM_SMT_TAC[list_rel_take_thm];
     ALL_TAC] THEN
   FIRST_X_ASSUM (QSPEC_THEN "ARB" (K ALL_TAC)) THEN
@@ -734,7 +734,7 @@ let array_modifyi_aux_spec = prove
   CONJ_TAC THENL
    [QBY "TAKE n (TAKE (n + 1) (LUPDATE (f n (EL n a)) n a)) = TAKE n a"
       (RFS[ARITH_LIN_ss; lupdate_breakdown_thm; TAKE_APPEND1; TAKE_TAKE]) THEN
-    (* HOL4's metis_tac uses the assumptions: ASM_METIS_TAC *)
+    (* HOL4's metis_tac uses the assumptions: ASM_SMT_TAC *)
     ASM_SMT_TAC[list_rel_take_thm];
     ALL_TAC] THEN
   FIRST_X_ASSUM (QSPEC_THEN "ARB" (K ALL_TAC)) THEN
@@ -776,7 +776,7 @@ let array_modifyi_spec = prove
   xapp THEN xsimpl THEN
   (* HOL4: metis_tac [BETA_THM]; the goal has the eta-redex \i. f' i, which  *)
   (* HOL Light's METIS does not unify with f: ETA_AX first, then            *)
-  (* ASM_METIS_TAC (HOL4's metis_tac uses the assumptions)                  *)
+  (* ASM_SMT_TAC (HOL4's metis_tac uses the assumptions)                    *)
   REWRITE_TAC[ETA_AX] THEN ASM_SMT_TAC[BETA_THM]);;
 let _ = cf_save_spec "ArrayProof" "array_modifyi_spec" array_modifyi_spec;;
 
@@ -838,7 +838,7 @@ let array_foldr_spec = prove
     ALL_TAC] THEN
   xapp THEN xsimpl THEN cf_instantiate THEN IMP_RES_TAC LIST_REL_LENGTH THEN
   RFS[ARITH_LIN_ss] THEN
-  (* HOL4's metis_tac uses the assumptions: ASM_METIS_TAC *)
+  (* HOL4's metis_tac uses the assumptions: ASM_SMT_TAC *)
   ASM_SMT_TAC[TAKE_LENGTH_ID]);;
 let _ = cf_save_spec "ArrayProof" "array_foldr_spec" array_foldr_spec;;
 
@@ -895,7 +895,7 @@ let array_lookup_spec = prove
    (RFS[ARITH_LIN_ss; store_lookup_def] THEN
     QBY "cf_Mem loc (Varray arrlsv) IN st2heap p st"
       (RFS[ARITH_LIN_ss; SPLIT_def; EXTENSION] THEN
-       (* HOL4's metis_tac uses the assumptions: ASM_METIS_TAC *)
+       (* HOL4's metis_tac uses the assumptions: ASM_SMT_TAC *)
        ASM_SMT_TAC[]) THEN
     RFS[ARITH_LIN_ss; st2heap_def] THEN
     IMP_RES_TAC store2heap_IN_LENGTH THEN RFS[ARITH_LIN_ss] THEN
@@ -946,7 +946,7 @@ let array_update_any_spec = prove
      (RFS[ARITH_LIN_ss; store_lookup_def] THEN
       QBY "cf_Mem loc (Varray a) IN st2heap p st"
         (RFS[ARITH_LIN_ss; SPLIT_def; EXTENSION] THEN
-         (* HOL4's metis_tac uses the assumptions: ASM_METIS_TAC *)
+         (* HOL4's metis_tac uses the assumptions: ASM_SMT_TAC *)
          ASM_SMT_TAC[]) THEN
       RFS[ARITH_LIN_ss; st2heap_def] THEN
       IMP_RES_TAC store2heap_IN_LENGTH THEN RFS[ARITH_LIN_ss] THEN

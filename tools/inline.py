@@ -18,8 +18,10 @@ what the wrapper does around HOL Light's needs, so that the proofs run as they
 do in an interactive session.
 
 The output opens Hol_lib.  `#install_printer` and `#trace` directives are left
-out (they are toplevel directives).  lc_progress prints the name of each file
-on standard error as it starts loading (lc_t0: the start).  lc_lightcake_dir
+out (they are toplevel directives).  With LIGHTCAKE_VERBOSE set, lc_progress
+prints the name of each file on standard error as it starts loading (lc_t0:
+the start).  A file that ends inside a comment, a string or a quotation (as
+this scanner reads it) is an error.  lc_lightcake_dir
 and lc_hollight_dir are the directories given, the defaults of LIGHTCAKE_DIR
 and HOLLIGHT_DIR when the program runs.  The output is rewritten only if its
 text changes (so that make does not recompile it).
@@ -51,13 +53,18 @@ def resolve(kind, f):
     sys.exit("inline.py: cannot find %s \"%s\"" % (kind, f))
 
 
-def scan(line, depth, in_str):
-    """comment depth and string state after line (OCaml lexical structure,
-    enough to tell a load line inside a comment from one outside)"""
+def scan(line, state):
+    """the lexical state (comment depth, in a string, in a `term quotation`)
+    after line: OCaml's lexical structure with HOL Light's quotations, enough
+    to tell a load line inside a comment from one outside"""
+    depth, in_str, in_quot = state
     i = 0
     while i < len(line):
         c = line[i]
-        if in_str:
+        if in_quot:
+            if c == '`':
+                in_quot = False
+        elif in_str:
             if c == '\\':
                 i += 2
                 continue
@@ -73,11 +80,16 @@ def scan(line, depth, in_str):
             continue
         elif c == '"':
             in_str = True
-        elif c == "'" and line.startswith("'\"'", i):
+        elif c == "'" and (line.startswith("'\"'", i) or line.startswith("'`'", i)):
             i += 3
             continue
+        elif c == "'" and line.startswith("'\\\"'", i):
+            i += 4
+            continue
+        elif c == '`' and depth == 0:
+            in_quot = True
         i += 1
-    return depth, in_str
+    return depth, in_str, in_quot
 
 
 def ocaml_str(s):
@@ -99,7 +111,11 @@ let lc_progress s =
 
 HOOKS = '''
 let lc_needs_enter s =
-  let s' = file_on_path (!load_path) s in
+  (* the program reads the files of the port when it runs (LIGHTCAKE_DIR) *)
+  let s' = try file_on_path (!load_path) s with Not_found ->
+    (prerr_endline ("lightcake: cannot find " ^ s ^ " of the port (in " ^
+                    Sys.getcwd () ^ "/src; set LIGHTCAKE_DIR)");
+     exit 2) in
   cake_file_deps := (s',read_needs_lines s') ::
                     filter (fun (g,_) -> g <> s') (!cake_file_deps);
   kit_deps_changed ();
@@ -121,12 +137,12 @@ def inline(path, kind, name):
     emit("let () = lc_progress %s;;\n" % ocaml_str(name))
     if use_wrapper:
         emit("let () = lc_needs_enter %s;;\n" % ocaml_str(name))
-    depth, in_str = 0, False
+    state = (0, False, False)
     buf = []
     with open(path) as fh:
         for ln in fh:
             m = LOAD_RE.match(ln)
-            if m and depth == 0 and not in_str:
+            if m and state == (0, False, False):
                 emit("".join(buf))
                 buf = []
                 emit("let () = ();;\n")
@@ -141,7 +157,10 @@ def inline(path, kind, name):
                            % ln.strip().replace("*)", "* )"))
             else:
                 buf.append(ln)
-            depth, in_str = scan(ln, depth, in_str)
+            state = scan(ln, state)
+    if state != (0, False, False):
+        sys.exit("inline.py: %s ends inside a %s" % (path,
+                 "comment" if state[0] else "string" if state[1] else "quotation"))
     emit("".join(buf))
     emit("\nlet () = ();;\n")
     if use_wrapper:

@@ -111,7 +111,7 @@ let STALLOCAUX_ALLOC_CASES_TAC : tactic = fun (asl,w as g) ->
    ASM_REWRITE_TAC[PAIR_EQ] THEN
    DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM))) g;;
 
-(* the branches where the allocation gives (SOME Error,s): MESON with the   *)
+(* the branches where the allocation gives (SOME Error,s): SMT with the     *)
 (* facts that mention stack_Error only (ASM_MESON_TAC took 13 s with the 43  *)
 (* assumptions of the partial collection)                                    *)
 let STALLOCAUX_ERROR_TAC : tactic = fun (asl,w as g) ->

@@ -310,7 +310,7 @@ let C2BP2AUX_SIDE_TAC : tactic =
 
 let C2BP2AUX_FINISH_TAC f3 =
   FS[] THEN EXISTS_TAC f3 THEN ASM_REWRITE_TAC[] THEN
-  (* what is left is a chain of SUBMAP facts: MESON with those alone first *)
+  (* what is left is a chain of SUBMAP facts: SMT with those alone first *)
   (* (ASM_MESON_TAC with all the assumptions took 2 s and more)             *)
   (fun (asl,w as g) ->
      let subs = filter (fun th -> is_binary "SUBMAP" (concl th)) (map snd asl) in

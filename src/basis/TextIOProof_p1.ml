@@ -1488,7 +1488,7 @@ let writei_spec = prove
         fsFFI_write_def; fsFFI_get_file_content_def; w82n_n2w8; LENGTH_n2w8] THEN
     PAIRARG_TAC THEN PAIRARG_TAC THEN xsimpl THEN
     QBY "MEM fd (MAP FST (IO_fs_infds fs))" (ASM_MESON_TAC[MEM_MAP; IN_SET_OF_LIST]) THEN
-    (* HOL4: rw [] >> TRY (metis_tac [..]): MESON on the first goal only *)
+    (* HOL4: rw [] >> TRY (metis_tac [..]): SMT on the first goal only *)
     RW[ARITH_LIN_ss] THENL [ASM_SMT_TAC[STRING_TYPE_def; wfFS_fsupdate; liveFS_fsupdate]; ALL_TAC] THEN
     RFS[ARITH_LIN_ss; ABBR "fs'"; fsFFI_fsupdate_def; insert_atI_def; n2w2_def] THEN
     RFS[ARITH_LIN_ss; GSYM n2w2_def] THEN

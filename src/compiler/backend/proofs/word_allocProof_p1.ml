@@ -5356,8 +5356,8 @@ let WALLOCPAUX_flat_ShareInst = prove
      flat_exp_conventions (ShareInst op v e)
      ==> (?r. e = wl_Var r) \/ (?r c. e = wl_Op asm_Add [wl_Var r; wl_Const c])`,
   REPEAT GEN_TAC THEN
-  (* split until no variable of these types is left, then MESON (tried after  *)
-  (* each split, it failed at length on the open cases: 19 s)                 *)
+  (* split until no variable of these types is left, then SMT (MESON, tried   *)
+  (* after each split, failed at length on the open cases: 19 s)              *)
   REPEAT((WALLOCPAUX_SPLIT_TY_TAC `:(A)wl_exp` (CONJUNCT1 (cases "wl_exp")) ORELSE
           WALLOCPAUX_SPLIT_TY_TAC `:binop` (cases "binop") ORELSE
           WALLOCPAUX_SPLIT_TY_TAC `:((A)wl_exp)list` list_CASES) THEN

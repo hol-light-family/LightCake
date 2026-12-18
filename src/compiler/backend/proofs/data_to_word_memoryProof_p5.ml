@@ -2452,8 +2452,8 @@ let MP5AUX_INT_ARITH_TAC : tactic =
     | _ -> false in
   REPEAT(FIRST_X_ASSUM(MP_TAC o check (intprop o concl))) THEN ARITH_TAC;;
 
-(* ASM_MESON_TAC thl after cheaper attempts: the functional consistency step  *)
-(* above, then MESON with the equational assumptions only (on goals like       *)
+(* ASM_SMT_TAC thl after cheaper attempts: the functional consistency step    *)
+(* above, then SMT with the equational assumptions only (on goals like         *)
 (* x = x' from get_real_addr c st w = SOME a, m a = wl_Word x, w = w', ...,    *)
 (* ASM_MESON_TAC took 3-14 s with all of them)                                 *)
 let MP5AUX_FAST_MESON_TAC thl : tactic =
@@ -2462,7 +2462,7 @@ let MP5AUX_FAST_MESON_TAC thl : tactic =
      SMT_TAC (thl @ filter (fun th -> is_eq (concl th)) (map snd asl)) gl) ORELSE
   ASM_SMT_TAC thl;;
 
-(* ASM_MESON_TAC thl, first with the assumptions that mention the head      *)
+(* ASM_SMT_TAC thl, first with the assumptions that mention the head        *)
 (* constant of the goal only (chains like option_le a b, option_le b c:      *)
 (* ASM_MESON_TAC[option_le_trans] took 15 s with all of them)                 *)
 let MP5AUX_HEAD_MESON_TAC thl : tactic =

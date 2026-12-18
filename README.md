@@ -290,9 +290,9 @@ fresh HOL Light session with no axioms beyond HOL Light's three (`check.ml` show
 
 ## Loading
 
-You need HOL Light from commit `be9b91e` (24 November 2026, pull request #218) or later; the
-port uses its core and `Library/words.ml`, `Library/rstc.ml`, `Library/iter.ml` and
-`Library/floor.ml`. Start HOL Light in the root directory of this repository and load everything
+You need HOL Light from commit `bef958f` (December 2026) or later: the port's proofs use the
+SMT prover of HOL Light's core (`smt.ml`: `SMT_TAC`, `ASM_SMT_TAC`, `SMT`), and its
+`Library/words.ml`, `Library/rstc.ml`, `Library/iter.ml` and `Library/floor.ml`. Start HOL Light in the root directory of this repository and load everything
 with
 
     loadt "make.ml";;
@@ -310,12 +310,10 @@ and `candle_prover_statement.ml`; `HEADLINE_HELLO true`, `HEADLINE_ECHO true`,
 `HEADLINE_CAT true` and `HEADLINE_WORDCOUNT true`: the same for each example's theorem and
 its corollary for `semantics_prog`, against the statement files of `src/examples/` and the
 files `*_semantics_prog.ml`) and ends with `CHECK_OK`. Everything loads in one HOL Light
-session; `check.ml` was run this way with two versions of HOL Light:
-
-| HOL Light | time of `check.ml` |
-|---|---|
-| commit `1cd9471` of jrh13/hol-light (master, 26 November 2026) | 2.85 hours |
-| commit `e18b839` of jargh/hol-light-dev (pull request #219 of jrh13/hol-light: no uses of `genvar` in the core and its libraries) | 2.81 hours |
+session; `check.ml` was run this way with commit `18bf208` of HOL Light (12 December 2026)
+in 1.55 hours. Earlier timings, before the port used SMT: 2.85 hours with commit `1cd9471` of
+jrh13/hol-light (26 November 2026) and 2.81 hours with commit `e18b839` of
+jargh/hol-light-dev; those commits predate `smt.ml` and no longer load the port.
 
 After `loadt "src/prelude.ml";;` any single
 file can be loaded on its own with `needs`, for example `needs "semantics/namespace.ml";;`
@@ -326,8 +324,9 @@ file can be loaded on its own with `needs`, for example `needs "semantics/namesp
 All of LightCake lives in one HOL Light session, with one namespace for its about 15,000
 constants, its theorems and its OCaml values, so a library loaded afterwards meets LightCake's
 names. LightCake avoids the clashes that matter for HOL Light's main libraries:
-- `make.ml` restores your settings of `use_file_raise_failure` and `type_invention_error` at
-  its end (the port's files set `type_invention_error` to true), and removes the interface of
+- `make.ml` restores your settings of `use_file_raise_failure`, `type_invention_error` and
+  `verbose` at its end (the port's files set `type_invention_error` to true and `verbose` to
+  false), and removes the interface of
   `<<=`, `-->` and `##`, LightCake's notations for `isPREFIX`, `ml_Arrow` and `PAIR_MAP`, as
   HOL Light's own `realax.ml` does for its symbols: HOL Light's libraries use these symbols
   themselves. After `make.ml`, LightCake's theorems print `isPREFIX`, `ml_Arrow` and

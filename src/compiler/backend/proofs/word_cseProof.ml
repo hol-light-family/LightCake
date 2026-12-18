@@ -788,7 +788,7 @@ let WPROOF1AUX_CSE_KEY_RULE th =
   CONV_RULE (DEPTH_CONV WPROOF1AUX_CSE_KEY_EQ_CONV THENC
              REWRITE_CONV WPROOF1AUX_CSE_KEY_RWS) th;;
 
-(* MESON with the assumptions that are not universally quantified *)
+(* SMT with the assumptions that are not universally quantified *)
 
 let WPROOF1AUX_CSE_ATOM_MESON_TAC : tactic = fun (asl,w as g) ->
   SMT_TAC (filter (fun th -> not (is_forall (concl th))) (map snd asl)) g;;

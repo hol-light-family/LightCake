@@ -15,15 +15,27 @@ HOL Light must be built with `HOLLIGHT_USE_MODULE=1` (it then has
     bin/lightcake [cake flags] [--time-limit=SECONDS] prog.cml [-o prog.S]
 
 The program is read from the input file, and the compiler's output is written
-to the output file (by default the input file with `.S` in place of `.cml`);
-the output file is written only when the compilation succeeds (exit status 0).
-The error text goes to standard error. The exit status is 1 when the error
-text is an error message (`### ...`), 2 for bad arguments (e.g. a missing input
-file). `--help` and `--version` print on standard output and need no input
-file. While it starts, HOL Light's core prints its own messages (MESON's
-`0..0..solved at 4`, ...) on standard output; the loading of the port is
-quiet (`src/prelude.ml` sets `verbose := false`). The flags are `cake`'s: `compiler.ml`'s `parse_top_config` and
-`extend_conf` read them, and `--help` lists them. There are some differences:
+to the output file (by default the input file with `.S` in place of `.cml`).
+The output file is written only when the compilation succeeds (exit status
+0); otherwise an output file of an earlier run is left as it is. The error
+text goes to standard error. The exit status is 1 when the error text is an
+error message (`### ...`), 2 for bad arguments (e.g. a missing input file) or
+a missing file of the port. `--help` and `--version` need no input file and
+print their text at the end of standard output.
+
+Standard output also has the messages that HOL Light prints while the program
+starts: those of HOL Light's core (MESON's `0..0..solved at 4`, ...), and
+those of the port's loading that `verbose` does not control (the Gröbner-basis
+prover's `basis elements` reports, `Warning: inventing type variables`). The
+port's loading has no MESON output (`src/prelude.ml` sets `verbose := false`).
+
+`bin/lightcake` reads the files of the port again when it runs (the kit
+records their `needs` lines), so it needs the repository: by default the one it was built in, or `LIGHTCAKE_DIR`.
+Likewise the HOL Light directory is the one it was built with, or
+`HOLLIGHT_DIR`.
+
+The flags are `cake`'s: `compiler.ml`'s `parse_top_config` and `extend_conf`
+read them, and `--help` lists them. There are some differences:
 
 - The input and output are files, not standard input and output.
 - The target is always ag32, the only target the port has (`--target` is not

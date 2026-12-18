@@ -1773,7 +1773,7 @@ let simple_do_app_thm = prove
                   (flat_state_refs (s2:(D,FFI)flat_state)) /\
                 ALL2 (OPTREL vr) (flat_state_globals s1) (flat_state_globals s2) /\
                 flat_state_ffi s1 = flat_state_ffi s2` STRIP_ASSUME_TAC THENL
-   [(* MESON on the unfolded assumption rather than with the definition    *)
+   [(* SMT on the unfolded assumption rather than with the definition      *)
     FIRST_ASSUM(fun th -> if (try fst(dest_const(fst(strip_comb(concl th)))) =
                                   "flat_simple_state_rel"
                               with Failure _ -> false)
