@@ -1,7 +1,7 @@
 (* Load the whole port: start HOL Light in this directory, then loadt "make.ml";; *)
 
 (* HOL Light flags that the port sets while it loads; restored at the end *)
-let lightcake_saved_flags = (!use_file_raise_failure, !type_invention_error);;
+let lightcake_saved_flags = (!use_file_raise_failure, !type_invention_error, !verbose);;
 
 use_file_raise_failure := true;;
 
@@ -577,8 +577,8 @@ needs "examples/wordcount_semantics_statement.ml";;
 needs "examples/wordcount_semantics_prog.ml";;
 needs "examples/hello_semantics_prog.ml";;
 
-use_file_raise_failure := fst lightcake_saved_flags;;
-type_invention_error := snd lightcake_saved_flags;;
+let () = let f,t,v = lightcake_saved_flags in
+  use_file_raise_failure := f; type_invention_error := t; verbose := v;;
 
 (* Notations of the port that HOL Light's libraries use themselves (as realax.ml does, HOL *)
 (* Light leaves <<= free; Multivariate/topology.ml defines -->; Library/poly.ml has ##):   *)
