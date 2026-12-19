@@ -42,7 +42,7 @@ that each headline theorem has no hypotheses and is its statement, and prints `C
 
 `bin/lightcake` compiles a CakeML program to ag32 code. The flags are those of CakeML's
 `cake`. It is slow: it loads the compiler when it starts (about 10 minutes), and type
-inference cannot be evaluated yet. See `tools/README.md`.
+inference cannot be evaluated yet. See `doc/EXECUTABLES.md`.
 
 ## More
 

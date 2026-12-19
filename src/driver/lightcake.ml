@@ -16,7 +16,7 @@
 (* The result is computed in the logic: the program evaluates               *)
 (* lightcake_main cl input (src/driver/compiler_eval.ml), a theorem          *)
 (* |- lightcake_main cl input = (out,err) of HOL Light's kernel, and writes  *)
-(* out and err.  This is slow: see tools/README.md.  --time-limit (CPU      *)
+(* out and err.  This is slow: see doc/EXECUTABLES.md.  --time-limit (CPU   *)
 (* seconds, default none) stops an evaluation that takes too long (exit     *)
 (* status 3).                                                                *)
 (*                                                                           *)

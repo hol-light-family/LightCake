@@ -1,4 +1,4 @@
-# Native executables of LightCake (see tools/README.md).
+# Native executables of LightCake (see doc/EXECUTABLES.md).
 #
 #   make                 bin/lightcake: the CakeML compiler for ag32, run by
 #                        evaluation in the logic (needs HOL Light built with
