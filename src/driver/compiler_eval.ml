@@ -103,6 +103,87 @@ let ce_overrides = ref
    (* that the colourings of from_livesets can come from an oracle          *)
    "backend_compile", [GSYM compile_oracle]]);;
 
+(* ------------------------------------------------------------------------- *)
+(* The sptree functions on numeral keys by the bits of the key: a step of     *)
+(* lookup, insert, delete or lrnext at a key K = NUMERAL (BIT1 m) or        *)
+(* K = NUMERAL (BIT0 (.. (BIT1 n))) is one rewrite (and, for an even key, a  *)
+(* step of n - 1), in place of K = 0, the COND, EVEN K, its COND, K - 1 and  *)
+(* (K - 1) DIV 2 (eight steps).  The definitions stay for the key 0 and the   *)
+(* even keys outside these forms.                                            *)
+(* ------------------------------------------------------------------------- *)
+
+let ce_bit_conv =
+  let c = REWR_CONV BIT0_THM ORELSEC REWR_CONV BIT1_THM in
+  TOP_DEPTH_CONV (fun t -> if frees t = [] then failwith "ce_bit_conv" else c t);;
+
+let ce_bit_prove tm =
+  let div r = MATCH_MP_TAC DIV_UNIQ THEN EXISTS_TAC r THEN ARITH_TAC in
+  prove (tm, CONV_TAC ce_bit_conv THEN
+    FIRST (map (fun t -> t THEN NO_TAC)
+      [ARITH_TAC; REWRITE_TAC[EVEN; EVEN_ADD]; CONV_TAC NUM_REDUCE_CONV;
+       div `0`; div `1`]));;
+
+(* the keys K, with |- K = 0 <=> F (T for K = 0), |- EVEN K <=> b, |- (K - 1) DIV 2 = K', *)
+(* in the order in which the rules are tried (the most frequent first).     *)
+(* K' is a canonical numeral for a canonical K (no BIT0 _0), except for the *)
+(* last, K' = NUMERAL (BIT0 (BIT0 (BIT1 n))) - 1 by CE_SUB_CONV.                   *)
+let ce_bit_keys =
+  let nm t = mk_comb (`NUMERAL`,t) and b0 t = mk_comb (`BIT0`,t)
+  and b1 t = mk_comb (`BIT1`,t) and m = `m:num` and n = `n:num` and z = `_0` in
+  let key (k,k',b) =
+    nm k, map ce_bit_prove
+         [mk_eq (mk_eq (nm k,`0`), if k = z then `T` else `F`);
+          mk_eq (mk_comb (`EVEN`,nm k), b);
+          mk_eq (mk_binop `(DIV)` (mk_binop `(-):num->num->num` (nm k) `1`) `2`, k')] in
+  map key
+   [b1 m, nm m, `F`;
+    z, nm z, `T`;
+    b0 (b1 (b1 n)), nm (b0 (b1 n)), `T`;
+    b0 (b1 (b0 n)), nm (b0 (b0 n)), `T`;
+    b0 (b1 z), nm z, `T`;
+    b0 (b0 (b1 (b1 n))), nm (b1 (b0 (b1 n))), `T`;
+    b0 (b0 (b1 (b0 n))), nm (b1 (b0 (b0 n))), `T`;
+    b0 (b0 (b1 z)), nm (b1 z), `T`;
+    b0 (b0 (b0 (b1 n))), mk_binop `(-):num->num->num` (nm (b0 (b0 (b1 n)))) `1`, `T`];;
+
+(* the clauses of th whose right side is a COND on k = 0, k a variable of   *)
+(* the left side, at each of the keys                                       *)
+let ce_bit_clauses (th:thm) =
+  let cls = map SPEC_ALL (CONJUNCTS (SPEC_ALL th)) in
+  let one cl =
+    let l,r = dest_eq (concl cl) in
+    match r with
+      Comb(Comb(Comb(Const("COND",_),Comb(Comb(Const("=",_),(Var(_,_) as k)),z)),_),_)
+        when z = `0` && mem k (snd (strip_comb l)) ->
+        let avoid = frees (concl cl) in
+        map (fun (key,lems) ->
+            let vs = frees key in
+            let vs' = map (variant avoid) vs in
+            let s = zip vs' vs in
+            let key = vsubst s key and lems = map (INST s) lems in
+            let th1 = INST [key,k] cl in
+            GEN_ALL (CONV_RULE (RAND_CONV (PURE_REWRITE_CONV (lems @ [COND_CLAUSES]))) th1))
+          ce_bit_keys
+    | _ -> [] in
+  (* by key, then clause; added in the reverse order of the trials *)
+  let per = map one cls in
+  let per = filter (fun l -> l <> []) per in
+  if per = [] then [] else
+  rev (flat (map (fun i -> map (fun l -> el i l) per)
+                 (0 -- (length ce_bit_keys - 1))));;
+
+(* the definition first: the later clauses are tried first (add_in_db) *)
+let ce_bit_override name (def:thm) =
+  name, def :: ce_bit_clauses def;;
+
+let ce_sptree_overrides () =
+  [ce_bit_override "lookup" lookup_def;
+   ce_bit_override "insert" insert_def;
+   ce_bit_override "delete" delete_def;
+   ce_bit_override "lrnext" lrnext_def];;
+
+ce_overrides := !ce_overrides @ ce_sptree_overrides ();;
+
 let ce_is_word_ty ty = try fst (dest_type ty) = "word" with Failure _ -> false;;
 
 (* word (NUMERAL n): CHANGED_CONV WORD_WORD_CONV (words.ml) reduces n modulo  *)
@@ -174,6 +255,27 @@ let CE_EVEN_CONV =
         INST [n,nv] th1
     | _ -> NUM_EVEN_CONV tm;;
 
+(* n - 1 for n = BIT0 (BIT1 m) and BIT0 (BIT0 (BIT1 m)) (the keys of the  *)
+(* even steps of ce_sptree_overrides): BIT1 (BIT0 m), BIT1 (BIT1 (BIT0 m)), *)
+(* and 1, 3 for m = _0                                                        *)
+let ce_sub_even =
+  let pr t = prove (t, CONV_TAC (TOP_DEPTH_CONV (fun t ->
+      if frees t = [] then failwith "" else
+      (REWR_CONV BIT0_THM ORELSEC REWR_CONV BIT1_THM) t)) THEN ARITH_TAC) in
+  let a1 = SPEC_ALL (pr `!n. NUMERAL (BIT0 (BIT1 n)) - 1 = NUMERAL (BIT1 (BIT0 n))`)
+  and a2 = SPEC_ALL (pr `!n. NUMERAL (BIT0 (BIT0 (BIT1 n))) - 1 =
+                            NUMERAL (BIT1 (BIT1 (BIT0 n)))`)
+  and z1 = NUM_SUB_CONV `2 - 1` and z2 = NUM_SUB_CONV `4 - 1`
+  and nv = `n:num` in
+  fun x ->
+    match x with
+      Comb(Const("BIT0",_),Comb(Const("BIT1",_),Const("_0",_))) -> Some z1
+    | Comb(Const("BIT0",_),Comb(Const("BIT1",_),n)) -> Some (INST [n,nv] a1)
+    | Comb(Const("BIT0",_),Comb(Const("BIT0",_),Comb(Const("BIT1",_),Const("_0",_)))) -> Some z2
+    | Comb(Const("BIT0",_),Comb(Const("BIT0",_),Comb(Const("BIT1",_),n)))
+        -> Some (INST [n,nv] a2)
+    | _ -> None;;
+
 (* n - 1 for n = BIT1 m, m not _0 (that is n odd and n > 1: BIT0 m is then *)
 (* the numeral of n - 1)                                                    *)
 let CE_SUB_CONV =
@@ -190,6 +292,8 @@ let CE_SUB_CONV =
                 Comb(Const("NUMERAL",_),Comb(Const("BIT1",_),n))),d)
         when d = one && (match n with Const("_0",_) -> false | _ -> true) ->
         INST [n,nv] th1
+    | Comb(Comb(Const("-",_),Comb(Const("NUMERAL",_),x)),d) when d = one ->
+        (match ce_sub_even x with Some th -> th | None -> NUM_SUB_CONV tm)
     | _ -> NUM_SUB_CONV tm;;
 
 (* the word conversions on literals, with their theorems instantiated at   *)

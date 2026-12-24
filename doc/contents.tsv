@@ -8,7 +8,7 @@ src/kit/parse.ml	625	0	0
 src/kit/pmatch.ml	352	0	0
 src/kit/print.ml	44	0	0
 src/kit/record.ml	306	6	1
-src/kit/recursion.ml	1095	17	0
+src/kit/recursion.ml	1105	17	0
 src/kit/simp.ml	3057	19	6
 src/kit/tactics.ml	3853	4	2
 src/hol4/vocab.ml	390	7	65
@@ -316,7 +316,7 @@ src/compiler/backend/proofs/word_cseProof.ml	3677	197	4
 src/compiler/backend/proofs/data_simpProof.ml	137	8	0
 src/compiler/backend/proofs/data_to_word_gcProof_p3.ml	4502	215	5
 src/compiler/backend/proofs/data_to_word_gcProof.ml	10	0	0
-src/compiler/backend/proofs/data_to_word_bignumProof.ml	4784	132	4
+src/compiler/backend/proofs/data_to_word_bignumProof.ml	4785	132	4
 src/compiler/backend/proofs/data_to_word_assignProof_p1.ml	5103	171	2
 src/compiler/backend/proofs/data_to_word_assignProof_p2.ml	3406	102	1
 src/compiler/backend/proofs/data_to_word_assignProof_p3.ml	4446	90	0
@@ -445,7 +445,7 @@ src/translator/ml_prog.ml	1118	81	24
 src/translator/ml_progLib.ml	1120	11	1
 src/translator/ml_progSyntaxOkLib.ml	107	2	0
 src/candle/prover/ast_extras.ml	214	10	1
-src/translator/ml_parseLib.ml	1691	1	0
+src/translator/ml_parseLib.ml	1719	1	0
 src/translator/ml_translator.ml	4649	343	77
 src/candle/standard/monadic/holKernel.ml	1395	11	97
 src/candle/prover/perms.ml	1101	55	6
@@ -573,7 +573,7 @@ src/basis/TextIOProof_p2.ml	1625	25	3
 src/basis/TextIOProof_p3.ml	932	78	7
 src/basis/TextIOProof_p4.ml	923	51	0
 src/basis/TextIOProof_p5.ml	1704	66	9
-src/basis/TextIOProof_p6.ml	1909	35	2
+src/basis/TextIOProof_p6.ml	1910	35	2
 src/basis/SexpProg_part2.ml	472	6	2
 src/examples/catProg.ml	356	7	3
 src/examples/cat_semantics_thm_statement.ml	112	0	0
@@ -583,4 +583,4 @@ src/examples/wordcountProg.ml	298	4	2
 src/examples/wordcount_semantics_statement.ml	123	0	0
 src/examples/wordcount_semantics_prog.ml	135	1	0
 src/examples/hello_semantics_prog.ml	103	1	0
-total	706565	28703	6313
+total	706605	28703	6313
