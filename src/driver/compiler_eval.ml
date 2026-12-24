@@ -217,22 +217,27 @@ let ce_word_eq_memo = ce_conv_memo WORD_EQ_CONV;;
 (* word (NUMERAL n): CHANGED_CONV WORD_WORD_CONV (words.ml) reduces n modulo  *)
 (* 2 EXP dimindex(:N) and fails when nothing changes, that is for every word *)
 (* literal in range (944k times in from_livesets of the empty program); the  *)
-(* same conversion behind a test of n against the bound, cached per type    *)
+(* same conversion behind a test of n against the bound: the number of the  *)
+(* binary digits of n (BIT0 and BIT1) against dimindex(:N), cached per type *)
 let CE_WORD_WORD_CONV =
-  let bounds = ref ([] : (hol_type * num) list) in
-  let bound ty =
-    try assoc ty !bounds with Failure _ ->
+  let bits = ref ([] : (hol_type * int) list) in
+  let nbits ty =
+    try assoc ty !bits with Failure _ ->
       let d = dest_numeral (rhs (concl (DIMINDEX_CONV
                 (mk_comb(mk_const("dimindex",[ty,aty]),
                          mk_const("UNIV",[ty,aty])))))) in
-      let b = power_num num_2 d in
-      bounds := (ty,b) :: !bounds; b in
+      let d = Num.int_of_num d in
+      bits := (ty,d) :: !bits; d in
   let conv = CHANGED_CONV WORD_WORD_CONV in
+  let rec len b k =
+    match b with
+      Comb(Const(("BIT0"|"BIT1"),_),b') -> len b' (k+1)
+    | _ -> k in
   fun tm ->
     match tm with
-      Comb(Const("word",ty),n) when is_numeral n ->
-        let nty = hd (snd (dest_type (snd (dest_fun_ty ty)))) in
-        if dest_numeral n </ bound nty then failwith "CE_WORD_WORD_CONV"
+      Comb(Const("word",Tyapp("fun",[_;Tyapp("word",[nty])])),
+           Comb(Const("NUMERAL",_),b)) ->
+        if len b 0 <= nbits nty then failwith "CE_WORD_WORD_CONV"
         else conv tm
     | _ -> conv tm;;
 
