@@ -1001,6 +1001,32 @@ let lightcake_main_col_def = cake_def
      (mlstring_concat (append out),err)`;;
 
 (* ------------------------------------------------------------------------- *)
+(* export's split16 (the lines of 16 bytes of the output) on a list of 16   *)
+(* or more elements and on each of the 15 shorter lengths, by one equation  *)
+(* (TAKE 16 and DROP 16 take 16 steps each otherwise)                       *)
+(* ------------------------------------------------------------------------- *)
+
+let ce_split16_eqs =
+  let xs n = List.init n (fun i -> "(x" ^ string_of_int (i+1) ^ ":A)") in
+  let lst n = "[" ^ String.concat ";" (xs n) ^ "]" in
+  let cons n tl = List.fold_right (fun x acc -> "CONS " ^ x ^ " (" ^ acc ^ ")") (xs n) tl in
+  let unfold =
+    GEN_REWRITE_TAC LAND_CONV [split16_def] THEN
+    REWRITE_TAC[LET_DEF; LET_END_DEF] THEN
+    REPEAT (CHANGED_TAC (REWRITE_TAC[TAKE_DEF; DROP_DEF; TAKE_0; DROP_0] THEN
+                         CONV_TAC NUM_REDUCE_CONV)) in
+  let long = prove (parse_term
+    ("split16 (f:A list->B app_list) (" ^ cons 16 "rest:A list" ^
+     ") = SmartAppend (f " ^ lst 16 ^ ") (split16 f rest)"), unfold) in
+  let short n = prove (parse_term
+    ("split16 (f:A list->B app_list) " ^ lst n ^ " = SmartAppend (f " ^ lst n ^ ") Nil"),
+    unfold THEN GEN_REWRITE_TAC (LAND_CONV o ONCE_DEPTH_CONV) [split16_def] THEN
+    REWRITE_TAC[]) in
+  long :: List.init 15 (fun i -> short (i + 1)) @ [CONJUNCT1 split16_def];;
+
+ce_overrides := !ce_overrides @ ["split16", ce_split16_eqs];;
+
+(* ------------------------------------------------------------------------- *)
 (* Evaluation with the oracle of colour_oracle.ml, in three steps:          *)
 (* 1. mk col (a term with the oracle col) for a variable col, stopped at     *)
 (*    from_livesets: |- mk col = r, r with from_livesets asm lv inside, lv   *)
