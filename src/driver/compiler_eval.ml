@@ -101,7 +101,72 @@ let ce_closure (roots:term list) =
   mlp_with_overrides (!ce_overrides @ mlp_parser_overrides ())
     (fun () -> mlp_closure ~handled:(ce_handled @ ("get_token" :: mlp_char_preds)) roots);;
 
+(* ------------------------------------------------------------------------- *)
+(* Case splitting.  mlp_closure gives many functions one equation by cases, *)
+(*   f x1 .. xn = CASE xi b1 .. bm,                                          *)
+(* whose arguments (an accumulator, a configuration) are then under the      *)
+(* binders of the branches bj: every call instantiates them under each      *)
+(* binder, and the capture checks of INST traverse their values there      *)
+(* (get_prefs, of 21k nodes in the register allocator's input).  Such an     *)
+(* equation becomes one equation per constructor C of xi's type,             *)
+(*   f x1 .. (C v1 .. vk) .. xn = bj v1 .. vk   (beta-reduced),              *)
+(* again on the new right sides (nested cases on the new variables), with    *)
+(* at most ce_split_cap equations from one.  Each is proved from the         *)
+(* original (INST, the case constant's clause, BETA_CONV); a case on a       *)
+(* computed value (case f x of ..) is left as it is.  The theorems of the   *)
+(* evaluations are the same (to_livesets of the empty program's functions:  *)
+(* 2 to 4.7 times faster).                                                   *)
+(* ------------------------------------------------------------------------- *)
+
+let ce_split_cap = ref 64;;
+
+let rec ce_beta_head tm =
+  if is_comb tm then (RATOR_CONV ce_beta_head THENC TRY_CONV BETA_CONV) tm
+  else REFL tm;;
+
+(* the case information and the scrutinee of an equation by cases *)
+let ce_split_scrutinee eq =
+  let l,r = dest_eq eq in
+  let h,args = strip_comb r in
+  match h,args with
+    Const(n,_), (Var(_,_) as s) :: _ ->
+      let ctab,_ = kit_case_tables () in
+      (try let ci = Hashtbl.find ctab n in
+           if mem s (frees l) && length args = 1 + length ci.ci_pats
+           then Some (ci,s) else None
+       with Not_found -> None)
+  | _ -> None;;
+
+(* the equations of |- l = r (no outer quantifiers) by the constructors *)
+let ce_split_one th =
+  match ce_split_scrutinee (concl th) with
+    None -> None
+  | Some (ci,s) ->
+      let ty = type_of s in
+      let avoid = ref (frees (concl th)) in
+      Some (map (fun (vs,pat) ->
+          let tyi = type_match (type_of pat) ty [] in
+          let pat = inst tyi pat and vs = map (inst tyi) vs in
+          let vs' = map (fun v -> let v' = variant !avoid v in avoid := v' :: !avoid; v') vs in
+          let th1 = INST [vsubst (zip vs' vs) pat, s] th in
+          CONV_RULE (RAND_CONV (GEN_REWRITE_CONV I [ci.ci_def] THENC ce_beta_head)) th1)
+        ci.ci_pats);;
+
+let rec ce_split_all n th =
+  if n > !ce_split_cap then [th] else
+  match (try ce_split_one th with Failure _ -> None) with
+    None -> [th]
+  | Some cls ->
+      let cls' = flat (map (ce_split_all (n + length cls)) cls) in
+      if length cls' > !ce_split_cap then cls else cls';;
+
+let ce_split_thm th =
+  let cs = map SPEC_ALL (CONJUNCTS (SPEC_ALL th)) in
+  let cs = flat (map (fun c -> try ce_split_all 0 c with Failure _ -> [c]) cs) in
+  end_itlist CONJ (map GEN_ALL cs);;
+
 let ce_new_compset (ths:thm list) =
+  let ths = map (fun th -> try ce_split_thm th with Failure _ -> th) ths in
   let cs = Mlp_compute.new_compset mlp_bool_rules in
   Mlp_compute.set_skip cs `COND: bool -> A -> A -> A` (Some 1);
   Mlp_compute.add_conv (`(=):A->A->bool`,2,CE_EQ_CONV) cs;
