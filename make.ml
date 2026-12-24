@@ -442,6 +442,7 @@ needs "translator/ml_prog.ml";;
 needs "translator/ml_progLib.ml";;
 needs "translator/ml_progSyntaxOkLib.ml";;
 needs "candle/prover/ast_extras.ml";;
+needs "translator/ml_parseLib_core.ml";;
 needs "translator/ml_parseLib.ml";;
 needs "translator/ml_translator.ml";;
 needs "candle/standard/monadic/holKernel.ml";;

@@ -3,8 +3,8 @@
 (* logic, for the lightcake executable (src/driver/lightcake.ml).  Not a    *)
 (* port of a HOL4 file: HOL4 runs the compiler with EVAL (or cv_compute);    *)
 (* here it runs with the dependency-closure compsets of                     *)
-(* translator/ml_parseLib.ml (mlp_closure), which the parser of the basis    *)
-(* scripts uses, with three additions:                                       *)
+(* translator/ml_parseLib_core.ml (mlp_closure), which the parser of the     *)
+(* basis scripts uses, with three additions:                                 *)
 (* - HOL Light's conversions for the word operations (word_red_conv_list of *)
 (*   Library/words.ml), DIMINDEX_CONV and num_of_int (&n) = n, in place of   *)
 (*   the definitions of these constants, whose right sides are not values    *)
@@ -29,7 +29,7 @@
 (* Every evaluation is a theorem |- t = v of HOL Light's kernel.             *)
 (* ========================================================================= *)
 
-needs "translator/ml_parseLib.ml";;
+needs "translator/ml_parseLib_core.ml";;
 needs "compiler/compiler.ml";;
 needs "compiler/encoders/ag32/ag32_target.ml";;
 needs "compiler/backend/ag32/ag32_config.ml";;

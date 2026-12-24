@@ -51,7 +51,7 @@ read them, and `--help` lists them. There are some differences:
 - Programs in S-expression syntax (`--sexp=true`) cannot be parsed. The
   S-expression grammar (`hol4/simpleSexpPEG.ml`) keeps its rules in a finite
   map, which the evaluator cannot compute with. The CakeML grammar runs
-  through the overrides of `ml_parseLib.ml`; the S-expression grammar has
+  through the overrides of `ml_parseLib_core.ml`; the S-expression grammar has
   none yet.
 - `--time-limit=SECONDS` (CPU time) stops an evaluation that takes too long
   (status 3).
@@ -73,7 +73,7 @@ for ag32, with the empty prelude: `parse_top_config`, `extend_conf` of
 `ag32_backend_config`, `compiler_compile`, then `format_compiler_result`
 with `export_ag32`. The program proves `|- lightcake_main cl input = (out,err)`
 by evaluation and prints `out` and `err`. The evaluator is the one that
-parses the basis library's CakeML text (`translator/ml_parseLib.ml`): Compute
+parses the basis library's CakeML text (`translator/ml_parseLib_core.ml`): Compute
 with compsets built by dependency closure. It is extended with HOL Light's
 conversions for words (`Library/words.ml`) and with executable equations
 (`ce_overrides`, proved where they are not already theorems of the port) for

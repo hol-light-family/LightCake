@@ -46,6 +46,9 @@ For the same reason the end of `data_to_wordScript` is in two files of its own:
 `src/compiler/backend/data_to_word_call_tree.ml`, which `dataSem.ml` needs, and
 `structure_le` and `AnyArith_call_tree_thm` (the three other evaluations, about 25 s)
 in `src/compiler/backend/data_to_word_part2.ml`.
+`src/translator/ml_parseLib.ml` is the parser of `src/translator/ml_parseLib_core.ml` and
+`add_cakeml`, which appends to `ml_progLib`'s program; `bin/lightcake` needs only the parser
+and its evaluator, not `ml_progLib.ml` and what it loads (about 8 s).
 
 
 ## The headline theorems
@@ -285,7 +288,7 @@ are not ported.
 | `src/candle/standard/syntax/` | `holAxiomsSyntax`, `holBoolSyntax`, `holConservative`, `holSyntax`, `holSyntaxExtra`, `holSyntaxExtra_p1`, `holSyntaxExtra_p2`, `holSyntaxExtra_p3`, `holSyntaxExtra_p4`, `holSyntaxExtra_p5`, `holSyntaxExtra_p6`, `holSyntaxExtra_p7`, `holSyntaxExtra_p8` |
 | `src/candle/standard/syntax/little_theories/` | `littleTheoriesSyntax`, `littleTheoriesSyntaxNewSystem`, `littleTheoriesSyntaxOldSystem`, `littleTheoriesSyntaxOldSystem_p1`, `littleTheoriesSyntaxOldSystem_p2`, `littleTheoriesSyntaxOldSystem_p3`, `littleTheoriesSyntaxOldSystem_p4`, `littleTheoriesSyntaxOldSystem_p5`, `littleTheoriesSyntaxOldSystem_p6`, `littleTheoriesSyntaxOldSystem_p7` |
 | `src/candle/standard/semantics/` | `candle_logic_statement`, `holAxioms`, `holBool`, `holConsistency`, `holExtension`, `holLightConsistency`, `holSemantics`, `holSemanticsExtra`, `holSoundness` |
-| `src/translator/` | `evaluate_dec`, `ml_optimise`, `ml_parseLib`, `ml_prog`, `ml_progLib`, `ml_progSyntaxOkLib`, `ml_translator`, `ml_translatorLib`, `ml_translatorSyntax`, `std_prelude` |
+| `src/translator/` | `evaluate_dec`, `ml_optimise`, `ml_parseLib`, `ml_parseLib_core`, `ml_prog`, `ml_progLib`, `ml_progSyntaxOkLib`, `ml_translator`, `ml_translatorLib`, `ml_translatorSyntax`, `std_prelude` |
 | `src/translator/monadic/` | `cfMonad`, `ml_monadStore`, `ml_monadStoreLib`, `ml_monad_translator`, `ml_monad_translatorBase`, `ml_monad_translatorLib`, `ml_monad_translator_interfaceLib` |
 | `src/characteristic/` | `cf`, `cfApp`, `cfAppLib`, `cfAppSyntax`, `cfComputeLib`, `cfDiv`, `cfDivLib`, `cfDiv_part2`, `cfDiv_part2_p1`, `cfDiv_part2_p2`, `cfFFIType`, `cfHeaps`, `cfHeapsBase`, `cfHeapsBaseLib`, `cfHeapsBaseSyntax`, `cfHeapsLib`, `cfHol4TermOrder`, `cfLetAuto`, `cfLetAutoLib`, `cfMain`, `cfNormalise`, `cfStore`, `cfSyntax`, `cfTactics`, `cfTacticsBaseLib`, `cfTacticsLib`, `cf_p1`, `cf_p2`, `cf_p3`, `cf_p4`, `eqSolveRewriteLib`, `evarsConseqConvLib`, `xcf`, `xcf_lib` |
 | `src/compiler/printing/` | `typeDecToPP` |
