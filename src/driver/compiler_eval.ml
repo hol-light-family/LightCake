@@ -520,6 +520,48 @@ let CE_EQ_CONV tm =
     Comb(Comb(Const("=",_),l),_) when ce_is_word_ty (type_of l) -> WORD_EQ_CONV tm
   | _ -> MLP_EQ_CONV tm;;
 
+(* ------------------------------------------------------------------------- *)
+(* Memoized constants: an application c v1 .. vn to values, evaluated once  *)
+(* (by the compset itself, with c's memo switched off meanwhile) and its     *)
+(* theorem reused: the encoder (ag32_enc: lab_to_target encodes the same     *)
+(* instructions again and again, each with word_subword, word_join, ..),     *)
+(* byte_to_string (export, 100k bytes of 256 values) and lrnext.             *)
+(* ------------------------------------------------------------------------- *)
+
+(* a hash of a term that looks at up to 256 nodes (Hashtbl.hash at 10) *)
+let ce_term_hash (tm:term) =
+  let n = ref 0 in
+  let rec go h t =
+    if !n > 256 then h else (incr n;
+    match t with
+      Comb(f,x) -> go (go (h * 31 + 1) f) x
+    | Const(c,_) -> h * 31 + Hashtbl.hash c
+    | Var(v,_) -> h * 31 + Hashtbl.hash v + 7
+    | Abs(v,b) -> go (h * 31 + 3) b) in
+  go 0 tm land max_int;;
+
+module Ce_tbl = Hashtbl.Make(struct type t = term let equal = (=) let hash = ce_term_hash end);;
+
+let ce_memo_consts = ref ["ag32_enc",1; "byte_to_string",1; "lrnext",1];;
+
+(* one table per constant, kept from one compset to the next (batch mode) *)
+let ce_memo_tbls = (Hashtbl.create 8 : (string, thm Ce_tbl.t * bool ref) Hashtbl.t);;
+
+let ce_memo_conv (csr:Mlp_compute.compset option ref) name =
+  let tbl,busy =
+    try Hashtbl.find ce_memo_tbls name with Not_found ->
+      let r = Ce_tbl.create 4096, ref false in Hashtbl.add ce_memo_tbls name r; r in
+  fun tm ->
+    if !busy then failwith "ce_memo_conv" else
+    try Ce_tbl.find tbl tm with Not_found ->
+      match !csr with
+        None -> failwith "ce_memo_conv"
+      | Some cs ->
+          busy := true;
+          let th = try mlp_eval cs tm with e -> (busy := false; raise e) in
+          busy := false;
+          Ce_tbl.add tbl tm th; th;;
+
 (* the constants evaluated by conversions, whose definitions stay out *)
 let ce_handled =
   setify ("dimindex" :: "num_of_int" ::
@@ -672,6 +714,11 @@ let ce_new_compset (ths:thm list) =
     word_red_conv_list;
   Mlp_compute.add_conv (`dimindex:(A->bool)->num`,1,DIMINDEX_CONV) cs;
   Mlp_compute.add_thms [NUM_OF_INT_OF_NUM] cs;
+  (* before the equations, which they would follow (add_in_db) *)
+  let csr = ref None in
+  List.iter (fun (n,k) ->
+      try Mlp_compute.add_conv (mk_const(n,[]),k,ce_memo_conv csr n) cs
+      with Failure _ -> ()) !ce_memo_consts;
   Mlp_compute.add_thms ths cs;
   List.iter (fun n -> Mlp_compute.add_conv (mk_const(n,[]),1,MLP_CHAR_PRED_CONV) cs)
     mlp_char_preds;
@@ -685,6 +732,7 @@ let ce_new_compset (ths:thm list) =
   let ctab,_ = kit_case_tables () in
   Hashtbl.iter (fun _ ci ->
       try Mlp_compute.set_skip cs ci.ci_case (Some 1) with Failure _ -> ()) ctab;
+  csr := Some cs;
   cs;;
 
 (* the constants of a result that are neither constructors nor literals:  *)
