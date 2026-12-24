@@ -16,6 +16,9 @@
 (* - backend_compile by compile_oracle (backend.ml), through to_livesets and *)
 (*   from_livesets, where ce_eval_col puts the colourings of                 *)
 (*   colour_oracle.ml (see lightcake_compile_col).                           *)
+(* The equations are prepared when the compset is built: equations by cases  *)
+(* are split into one per constructor (ce_split_thm), and abstractions with  *)
+(* free variables are lifted into constants of their own (ce_lift_thm).      *)
 (* The type inferencer cannot be evaluated: its unifier (unifDef_unify) and  *)
 (* walkstar are specified only for well-formed substitutions (wfs s ==> ..), *)
 (* and HOL4's executable implementation of them (cunify, cwalkstar, .. of    *)
@@ -165,8 +168,52 @@ let ce_split_thm th =
   let cs = flat (map (fun c -> try ce_split_all 0 c with Failure _ -> [c]) cs) in
   end_itlist CONJ (map GEN_ALL cs);;
 
+(* ------------------------------------------------------------------------- *)
+(* Lambda lifting: an abstraction of a right side that has free variables    *)
+(* (pattern variables of the left side) becomes a new constant applied to    *)
+(* them, c p1 .. pk, with the equation c p1 .. pk x1 .. xm = body (itself    *)
+(* lifted).  Instantiating a rule then substitutes under no binder, so the   *)
+(* capture checks of INST never traverse the values of the arguments.       *)
+(* ------------------------------------------------------------------------- *)
+
+let ce_lift_count = ref 0;;
+let ce_lift_memo : (term, thm list) Hashtbl.t = Hashtbl.create 1000;;
+
+let rec ce_lift_eqn (th:thm) : thm list =
+  let l,r = dest_eq (concl th) in
+  let pv = frees l in
+  let rec find t acc = match t with
+      Abs _ -> if exists (fun v -> mem v pv) (frees t) &&
+                  not (exists (aconv t) acc) then t :: acc else acc
+    | Comb(f,x) -> find x (find f acc)
+    | _ -> acc in
+  let abss = rev (find r []) in
+  if abss = [] then [th] else
+  let lift (th,auxs) a =
+    let ps = filter (fun v -> vfree_in v a) pv in
+    let xs,body = strip_abs a in
+    incr ce_lift_count;
+    let name = "ce_lift_" ^ string_of_int !ce_lift_count in
+    let cty = itlist (fun v ty -> mk_fun_ty (type_of v) ty) ps (type_of a) in
+    let def = new_definition (mk_eq(mk_var(name,cty), list_mk_abs(ps,a))) in
+    let eq_a = RIGHT_BETAS ps def in      (* c ps = a *)
+    let th' = CONV_RULE (RAND_CONV (SUBS_CONV [SYM eq_a])) th in
+    let aux = RIGHT_BETAS xs eq_a in   (* c ps xs = body *)
+    th', aux :: auxs in
+  let th',auxs = itlist (fun a acc -> lift acc a) (rev abss) (th,[]) in
+  th' :: flat (map ce_lift_eqn (rev auxs));;
+
+let ce_lift_thm (th:thm) =
+  try Hashtbl.find ce_lift_memo (concl th) with Not_found ->
+  let cs = map SPEC_ALL (CONJUNCTS (SPEC_ALL th)) in
+  let r = flat (map (fun c -> try ce_lift_eqn c with Failure _ -> [c]) cs) in
+  Hashtbl.add ce_lift_memo (concl th) r; r;;
+
+let ce_lifting = ref true;;
+
 let ce_new_compset (ths:thm list) =
   let ths = map (fun th -> try ce_split_thm th with Failure _ -> th) ths in
+  let ths = if !ce_lifting then flat (map ce_lift_thm ths) else ths in
   let cs = Mlp_compute.new_compset mlp_bool_rules in
   Mlp_compute.set_skip cs `COND: bool -> A -> A -> A` (Some 1);
   Mlp_compute.add_conv (`(=):A->A->bool`,2,CE_EQ_CONV) cs;
