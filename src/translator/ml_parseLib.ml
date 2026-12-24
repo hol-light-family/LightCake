@@ -31,7 +31,7 @@ type_invention_error := true;;
 
 (* ------------------------------------------------------------------------- *)
 (* Mlp_compute: HOL Light's Compute (compute.ml, Alexey Solovyev's port of   *)
-(* HOL4's computeLib by Bruno Barras), copied with three changes, marked    *)
+(* HOL4's computeLib by Bruno Barras), copied with four changes, marked     *)
 (* MLP (the theorems are the same, only the inferences that make them        *)
 (* differ):                                                                  *)
 (* - a rule is instantiated by INST of its pattern variables, where          *)
@@ -48,7 +48,12 @@ type_invention_error := true;;
 (*   the pattern variables are renamed to genvars, so that the rounds and     *)
 (*   type instantiation cannot identify two variables;                       *)
 (* - MK_comb's combination of an unchanged rator and rand keeps the theorem  *)
-(*   it started from (no MK_COMB and TRANS; 15% faster).                     *)
+(*   it started from (no MK_COMB and TRANS; 15% faster);                     *)
+(* - the type instance of a polymorphic rule (INST_TYPE of its theorem, of  *)
+(*   its right side and of its pattern variables) is made once per type     *)
+(*   substitution and kept with the rule (tycache): the register allocator's *)
+(*   Msub, Mupdate, list_CASE, COND fire millions of times at a few types   *)
+(*   (to_word_0 of the empty program: 66 s, 55 s with it).                   *)
 (* The global compset of compute.ml is left out; comments removed (see       *)
 (* compute.ml).                                                              *)
 (* ------------------------------------------------------------------------- *)
@@ -250,7 +255,8 @@ and rewrite_rec = {
   rhs: db dterm;
   thm: thm;
   fva: term array;
-  lama: bool array
+  lama: bool array;
+  tycache: ((hol_type * hol_type) list * (db dterm * thm * term array)) list ref
 }
 
 and rewrite =
@@ -350,7 +356,8 @@ let mk_rewrite rws eq_thm =
     npv = length fv;
     thm = eq_thm;
     fva = Array.of_list fv;
-    lama = Array.of_list (map (fun v -> mem v lv) fv)
+    lama = Array.of_list (map (fun v -> mem v lv) fv);
+    tycache = ref []
   };;
 
 let unsuitable th =
@@ -493,15 +500,19 @@ let mk_clos (env, t) =
 (* of the lexer, are traversed by no capture check.                          *)
 
 let inst_rw (th, monitoring,
-             {rule = Rw {thm = thm; rhs = rhs; fva = fva; lama = lama};
+             {rule = Rw {thm = thm; rhs = rhs; fva = fva; lama = lama; tycache = tycache};
               inst = (bds, tysub)}) =
-  let tirhs = inst_type_dterm (tysub, rhs) in
-  let tithm = INST_TYPE tysub thm in
+  (* MLP: the type instance, once per type substitution *)
+  let tirhs, tithm, tifva =
+    if tysub = [] then rhs, thm, fva else
+    try assoc tysub !tycache with Failure _ ->
+      let r = inst_type_dterm (tysub, rhs), INST_TYPE tysub thm, Array.map (inst tysub) fva in
+      tycache := (tysub, r) :: !tycache; r in
   let il1 = ref [] and il2 = ref [] and venv = ref [] in
   Array.iteri (fun k b ->
       match b with
         Some (tm, v) ->
-          let x = inst tysub fva.(k) in
+          let x = tifva.(k) in
           (if lama.(k) then il1 := (tm,x) :: !il1 else il2 := (tm,x) :: !il2);
           venv := v :: !venv
       | None -> raise (Dead_code "inst_rw")) bds;
