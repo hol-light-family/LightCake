@@ -116,7 +116,7 @@ jobs:
 
       # Four small programs compiled to ag32 assembly in one run of
       # bin/lightcake (one loading of the port), compared with
-      # tests/asm/expected (about 15 minutes on a fast machine).
+      # tests/asm/expected (about 7 minutes on a fast machine).
       - name: Assembly tests
         working-directory: LightCake
         run: tests/run.sh asm

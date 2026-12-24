@@ -5,8 +5,8 @@ as a command-line program in the manner of CakeML's `cake`.  It is not
 needed for loading or checking the port (`make.ml`, `check.ml`).
 
     make HOLLIGHT_DIR=/path/to/hol-light     # or with hol.sh on the PATH
-    make test                                # quick tests (about 10 minutes)
-    make test-asm                            # assembly tests (about 15 minutes)
+    make test                                # quick tests (about 3 minutes)
+    make test-asm                            # assembly tests (about 7 minutes)
 
 HOL Light must be built with `HOLLIGHT_USE_MODULE=1` (it then has
 `hol_lib.cmxa`; see HOL Light's README).
@@ -81,13 +81,13 @@ the few constants whose definitions cannot be evaluated.
 
 The executable is HOL Light compiled natively. `tools/inline.py` replaces
 the `needs` and `loadt` lines of `src/driver/lightcake.ml` with the files
-they load (216 files of the port: the compiler and the ag32 target, without
+they load (169 files of the port: the compiler and the ag32 target, without
 the proofs), keeping the kit's per-file bookkeeping. The result,
-`build/lightcake.ml` (about 150,000 lines), is compiled with `hol.sh compile`
+`build/lightcake.ml` (about 125,000 lines), is compiled with `hol.sh compile`
 (under a minute) and linked with `hol.sh link`. HOL Light cannot save
 its state, so the program loads these files, proving their theorems, every
-time it starts. This takes about 10 minutes, most of it in the Pancake
-compiler, which `compiler.ml` needs.
+time it starts. This takes about 2.5 minutes on a fast machine; the
+evaluation of the empty program takes about 70 s more.
 
 ## What is slow, and what does not work
 
@@ -100,7 +100,7 @@ compiler, which `compiler.ml` needs.
 - **The backend.** Every program, even the empty one, is compiled together
   with the runtime's stub functions (bignum arithmetic, the garbage
   collector, ...): 123 functions after `data_to_word`. Evaluation produces
-  a theorem for every step, and register allocation on the largest stubs
-  takes minutes each. A compilation to ag32 code therefore takes a long
-  time. HOL4 avoids this by bootstrapping, or with
-  `cv_compute`.
+  a theorem for every step (register allocation runs outside the logic, by
+  the oracle of `src/driver/colour_oracle.ml`, and is checked inside it), so
+  a compilation to ag32 code takes about a minute even for a small program.
+  HOL4 avoids this by bootstrapping, or with `cv_compute`.
