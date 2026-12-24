@@ -689,7 +689,13 @@ let ce_new_compset (ths:thm list) =
   let ths = if !ce_lifting then flat (map ce_lift_thm ths) else ths in
   let cs = Mlp_compute.new_compset mlp_bool_rules in
   Mlp_compute.set_skip cs `COND: bool -> A -> A -> A` (Some 1);
+  (* EQ: the conversion of = first, then the rules of = (REFL_CLAUSE, which  *)
+  (* fails on every equation of two different values, and EQ_CLAUSES)       *)
+  Mlp_compute.scrub_const cs `(=):A->A->bool`;
   Mlp_compute.add_conv (`(=):A->A->bool`,2,CE_EQ_CONV) cs;
+  Mlp_compute.add_thms
+    (filter (fun th -> mlp_head_name (lhs (snd (strip_forall
+       (concl (hd (CONJUNCTS th)))))) = "=") mlp_bool_rules @ [REFL_CLAUSE]) cs;
   List.iter (fun (pat,cv) ->
       let c,args = strip_comb pat in
       let cv = match fst (dest_const c) with
