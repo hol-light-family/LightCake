@@ -53,6 +53,7 @@ needs "compiler/backend/semantics/targetSem.ml";;
 needs "compiler/backend/semantics/targetProps.ml";;
 needs "compiler/backend/backend_passes.ml";;
 needs "compiler/compiler.ml";;
+needs "compiler/compiler_pancake.ml";;
 needs "compiler/backend/proofs/lab_to_targetProof.ml";;
 needs "compiler/backend/proofs/backendProof.ml";;
 needs "compiler/proofs/compile_correct_statement.ml";;

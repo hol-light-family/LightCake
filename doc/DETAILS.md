@@ -37,6 +37,10 @@ directly). The HOL4 tool libraries that the scripts call, `foo/barLib.sml`,
 become OCaml files `src/foo/barLib.ml`. A basis script that mixes CakeML code with proofs
 about it becomes two files: `bar.ml`, the code part, and `bar_part2.ml`, which loads later
 (mostly after the CF tools), with the proofs.
+Two scripts have a definition in a file of its own, so that `bin/lightcake` does not load
+Pancake (about 230 s of its start-up): `compilerScript`'s `compile_pancake` is in
+`src/compiler/compiler_pancake.ml`, and `panStaticScript`'s type `staterr`, which
+`compiler.ml` needs, is in `src/pancake/panStatic_err.ml`.
 
 
 ## The headline theorems
@@ -255,7 +259,7 @@ are not ported.
 | `src/compiler/backend/reg_alloc/proofs/` | `linear_scanProof`, `reg_allocProof` |
 | `src/compiler/backend/pattern_matching/` | `pattern_common`, `pattern_comp`, `pattern_exh`, `pattern_semantics` |
 | `src/compiler/backend/proofs/` | `backendProof`, `backendProof_p1`, `backendProof_p2`, `bvi_inlineProof`, `bvi_letProof`, `bvi_tailrecProof`, `bvi_tmcProof`, `bvi_to_dataProof`, `bvl_constProof`, `bvl_handleProof`, `bvl_inlineProof`, `bvl_jumpProof`, `bvl_to_bviProof`, `bvl_to_bviProof_p1`, `bvl_to_bviProof_p2`, `clos_annotateProof`, `clos_callProof`, `clos_constantProof`, `clos_fvsProof`, `clos_interpProof`, `clos_knownProof`, `clos_knownProps`, `clos_letopProof`, `clos_mtiProof`, `clos_numberProof`, `clos_opProof`, `clos_ticksProof`, `clos_to_bvlProof`, `clos_to_bvlProof_p1`, `clos_to_bvlProof_p2`, `clos_to_bvlProof_p3`, `data_liveProof`, `data_simpProof`, `data_spaceProof`, `data_to_wordProof`, `data_to_word_assignProof`, `data_to_word_assignProof_p1`, `data_to_word_assignProof_p2`, `data_to_word_assignProof_p3`, `data_to_word_assignProof_p4`, `data_to_word_assignProof_p5`, `data_to_word_assignProof_p6`, `data_to_word_bignumProof`, `data_to_word_gcProof`, `data_to_word_gcProof_p1`, `data_to_word_gcProof_p2`, `data_to_word_gcProof_p3`, `data_to_word_memoryProof`, `data_to_word_memoryProof_p1`, `data_to_word_memoryProof_p2`, `data_to_word_memoryProof_p3`, `data_to_word_memoryProof_p4`, `data_to_word_memoryProof_p5`, `data_to_word_memoryProof_p6`, `data_to_word_memoryProof_p7`, `flat_elimProof`, `flat_patternProof`, `flat_to_closProof`, `lab_filterProof`, `lab_to_targetProof`, `lab_to_targetProof_p1`, `lab_to_targetProof_p2`, `lab_to_targetProof_p3`, `lab_to_targetProof_p4`, `source_evalProof`, `source_letProof`, `source_to_flatProof`, `source_to_flatProof_p1`, `source_to_flatProof_p2`, `source_to_sourceProof`, `stack_allocProof`, `stack_allocProof_p1`, `stack_allocProof_p2`, `stack_namesProof`, `stack_rawcallProof`, `stack_removeProof`, `stack_to_labProof`, `stack_to_labProof_p1`, `stack_to_labProof_p2`, `wordConvsProof`, `word_allocProof`, `word_allocProof_p1`, `word_allocProof_p2`, `word_bignumProof`, `word_copyProof`, `word_cseProof`, `word_depthProof`, `word_elimProof`, `word_gcFunctions`, `word_instProof`, `word_removeProof`, `word_simpProof`, `word_to_stackProof`, `word_to_stackProof_p1`, `word_to_stackProof_p2`, `word_to_stackProof_p3`, `word_to_stackProof_p4`, `word_to_wordProof`, `word_unreachProof` |
-| `src/compiler/` | `compiler` |
+| `src/compiler/` | `compiler`, `compiler_pancake` |
 | `src/compiler/backend/ag32/` | `ag32_config`, `export_ag32` |
 | `src/compiler/backend/ag32/proofs/` | `ag32_compile_correct_statement`, `ag32_configProof` |
 | `src/compiler/encoders/ag32/` | `ag32`, `ag32_target` |
@@ -267,7 +271,7 @@ are not ported.
 | `src/compiler/backend/x64/` | `export_x64`, `x64_config` |
 | `src/compiler/inference/proofs/` | `envRel`, `inferComplete`, `inferSound`, `infer_eComplete`, `infer_eSound`, `type_dCanon`, `type_eDeterm` |
 | `src/compiler/proofs/` | `compile_correct_statement`, `compilerProof` |
-| `src/pancake/` | `crepLang`, `crep_arith`, `crep_inline`, `crep_to_loop`, `loopLang`, `loop_call`, `loop_live`, `loop_to_word`, `panLang`, `panStatic`, `pan_common`, `pan_globals`, `pan_passes`, `pan_simp`, `pan_structs`, `pan_to_crep`, `pan_to_target`, `pan_to_word` |
+| `src/pancake/` | `crepLang`, `crep_arith`, `crep_inline`, `crep_to_loop`, `loopLang`, `loop_call`, `loop_live`, `loop_to_word`, `panLang`, `panStatic`, `panStatic_err`, `pan_common`, `pan_globals`, `pan_passes`, `pan_simp`, `pan_structs`, `pan_to_crep`, `pan_to_target`, `pan_to_word` |
 | `src/pancake/parser/` | `panLexer`, `panPEG`, `panPtreeConversion` |
 | `src/pancake/semantics/` | `crepProps`, `crepSem`, `loopProps`, `loopSem`, `panProps`, `panSem`, `pan_commonProps`, `pan_itreeProps`, `pan_itreeSem` |
 | `src/pancake/proofs/` | `crep_arithProof`, `crep_inlineProof`, `crep_to_loopProof`, `loop_callProof`, `loop_liveProof`, `loop_to_wordProof`, `pan_globalsProof`, `pan_itreeEquivProof`, `pan_simpProof`, `pan_structsProof`, `pan_to_crepProof`, `pan_to_targetProof`, `pan_to_target_statement`, `pan_to_wordProof` |

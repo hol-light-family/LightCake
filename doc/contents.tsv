@@ -267,7 +267,8 @@ src/pancake/parser/panPEG.ml	1036	21	24
 src/pancake/parser/panPtreeConversion.ml	1053	11	50
 src/hol4/errorMonad.ml	69	5	5
 src/hol4/errorLogMonad.ml	82	5	6
-src/pancake/panStatic.ml	1764	1	64
+src/pancake/panStatic_err.ml	22	0	1
+src/pancake/panStatic.ml	1759	1	63
 src/pancake/pan_simp.ml	170	3	4
 src/pancake/pan_structs.ml	336	0	6
 src/pancake/pan_globals.ml	334	0	9
@@ -284,7 +285,8 @@ src/pancake/loop_to_word.ml	212	0	11
 src/pancake/pan_to_word.ml	33	0	1
 src/pancake/pan_to_target.ml	92	1	2
 src/pancake/pan_passes.ml	826	14	17
-src/compiler/compiler.ml	675	1	42
+src/compiler/compiler.ml	654	1	41
+src/compiler/compiler_pancake.ml	39	0	1
 src/compiler/backend/proofs/word_to_stackProof_p1.ml	4130	220	15
 src/compiler/backend/proofs/clos_opProof.ml	901	74	2
 src/compiler/backend/proofs/data_to_word_memoryProof.ml	10	0	0
@@ -360,8 +362,8 @@ src/compiler/backend/proofs/stack_to_labProof.ml	8	0	0
 src/compiler/backend/proofs/backendProof_p1.ml	4154	189	8
 src/compiler/backend/proofs/backendProof_p2.ml	3758	102	9
 src/compiler/backend/proofs/backendProof.ml	9	0	0
-src/compiler/proofs/compile_correct_statement.ml	143	0	3
-src/compiler/proofs/compilerProof.ml	593	17	1
+src/compiler/proofs/compile_correct_statement.ml	144	0	3
+src/compiler/proofs/compilerProof.ml	594	17	1
 src/compiler/encoders/ag32/ag32.ml	550	5	43
 src/compiler/encoders/ag32/ag32_target.ml	313	1	13
 src/compiler/encoders/ag32/proofs/ag32_targetProof.ml	874	53	0
@@ -580,4 +582,4 @@ src/examples/wordcountProg.ml	298	4	2
 src/examples/wordcount_semantics_statement.ml	123	0	0
 src/examples/wordcount_semantics_prog.ml	135	1	0
 src/examples/hello_semantics_prog.ml	103	1	0
-total	706510	28703	6313
+total	706547	28703	6313

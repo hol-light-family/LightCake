@@ -18,9 +18,9 @@
 (*   full_compile_64 and full_compile_32 (they need those; the file system *)
 (*   of the basis library that they also use, add_stdout, add_stderr of    *)
 (*   TextIOProof and fastForwardFD of fsFFIProps, is ported).              *)
-(* - compile_pancake: HOL4's pattern return () is errorMonad_return _ (the *)
-(*   unit type has one value); its paired lambda is HOL Light's            *)
-(*   \(msg,loc). t; staterr and its constructors are panStatic's.          *)
+(* - compile_pancake is in compiler/compiler_pancake.ml, so that this file   *)
+(*   (and the lightcake executable) does not load Pancake; staterr, the      *)
+(*   argument of StaticError, is in pancake/panStatic_err.ml.                *)
 (* - The build information (git commit of CakeML and of HOL4, version of     *)
 (*   Poly/ML, date of the build) that HOL4 computes in ML when the theory is *)
 (*   built is not available: current_build_info_str is the HOL4 expression  *)
@@ -50,9 +50,7 @@ needs "compiler/parsing/fromSexp.ml";;
 needs "hol4/simpleSexpParse.ml";;
 needs "compiler/backend/backend.ml";;
 needs "compiler/backend/backend_passes.ml";;
-needs "pancake/parser/panPtreeConversion.ml";;
-needs "pancake/panStatic.ml";;
-needs "pancake/pan_passes.ml";;
+needs "pancake/panStatic_err.ml";;
 
 prioritize_num();;
 type_invention_error := true;;
@@ -297,26 +295,7 @@ let compiler_compile_def = cake_def
                    (NONE,td) -> (M_failure AssembleError,td)
                  | (SOME (bytes,data,c),td) -> (M_success (bytes,data,c),td)))`;;
 
-let compile_pancake_def = cake_def
-  `compile_pancake (asm_conf:(A)asm_config) (c:backend_config) input =
-     let _ = empty_ffi (implode "finished: start up") in
-     match parse_topdecs_to_ast input with
-       INR errs ->
-         (M_failure (ParseError (mlstring_concat
-            (MAP (\(msg,loc). mlstring_concat
-                    [msg; implode " at "; locs_to_string (implode input) (SOME loc);
-                     implode "\n"])
-                 errs))),Nil,[])
-     | INL funs ->
-         (match static_check funs with
-            (errorMonad_error e,warns) ->
-              (M_failure (StaticError e),Nil,MAP StaticError warns)
-          | (errorMonad_return _,warns) ->
-              let _ = empty_ffi (implode "finished: lexing and parsing") in
-              (match pan_compile_tap asm_conf c funs with
-                 (NONE,td) -> (M_failure AssembleError,td,MAP StaticError warns)
-               | (SOME (bytes,data,c),td) ->
-                   (M_success (bytes,data,c),td,MAP StaticError warns)))`;;
+(* compile_pancake is in compiler/compiler_pancake.ml                        *)
 
 (* The top-level compiler *)
 

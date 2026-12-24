@@ -38,16 +38,11 @@ needs "basis/pure/mllist.ml";;
 needs "basis/pure/mlint.ml";;
 needs "basis/pure/mlmap.ml";;
 needs "pancake/panLang.ml";;
+needs "pancake/panStatic_err.ml";;
 
 type_invention_error := true;;
 
-(* Error categories for printing *)
-
-let staterr_INDUCT,staterr_RECURSION = cake_type
-  "staterr = ScopeErr mlstring
-           | WarningErr mlstring
-           | GenErr mlstring
-           | ShapeErr mlstring";;
+(* The error categories staterr are in pancake/panStatic_err.ml              *)
 
 (* HOL4 Type static_result = :('a, staterr) error # staterr list (the        *)
 (* return type of the static_check functions: the value or the proper       *)

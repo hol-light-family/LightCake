@@ -26,7 +26,7 @@
 (*     skip_type_inference, only_print_types, only_print_sexp), the errors   *)
 (*     ParseError TypeError AssembleError ConfigError StaticError:           *)
 (*     compiler/compiler.ml (the argument type staterr of StaticError:       *)
-(*     pancake/panStatic.ml)                                                 *)
+(*     pancake/panStatic_err.ml)                                             *)
 (*   M_success, M_failure: translator/monadic/monad_base/ml_monadBase.ml    *)
 (*   semantics_init, parse, Execute, CannotParse, IllTyped:                  *)
 (*     semantics/semantics.ml                                                *)
@@ -67,6 +67,7 @@ needs "compiler/inference/proofs/envRel.ml";;
 needs "compiler/backend/semantics/targetSem.ml";;
 needs "compiler/backend/backend.ml";;
 needs "compiler/compiler.ml";;
+needs "compiler/compiler_pancake.ml";;
 needs "compiler/backend/proofs/lab_to_targetProof.ml";;
 needs "compiler/backend/proofs/backendProof.ml";;
 
