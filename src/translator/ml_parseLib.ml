@@ -92,26 +92,48 @@ end;;
 
 module Mlp_compute : Mlp_compute_sig = struct
 
+(* LAZY: a theorem of the evaluation, |- t = t not yet made (Lrefl t) or a *)
+(* theorem; TRANS of Lrefl is the other theorem, REFL is made only when a   *)
+(* congruence needs it                                                      *)
+type lthm = Lrefl of term | Lthm of thm;;
+
+let lrhs = function
+  | Lrefl t -> t
+  | Lthm th -> (match concl th with Comb(_,r) -> r | _ -> failwith "lrhs");;
+
+let lforce = function
+  | Lrefl t -> REFL t
+  | Lthm th -> th;;
+
+let ltrans lth th2 =
+  match lth with
+  | Lrefl _ -> Lthm th2
+  | Lthm th -> Lthm (TRANS th th2);;
+
 let RIGHT_BETA th =
-  try TRANS th (BETA_CONV (rhs (concl th)))
+  try ltrans th (BETA_CONV (lrhs th))
   with _ -> failwith "RIGHT_BETA";;
 
 let RIGHT_ETA thm =
-  try TRANS thm (ETA_CONV (rhs (concl thm)))
+  try ltrans thm (ETA_CONV (lrhs thm))
   with _ -> failwith "RIGHT_ETA";;
 
 (* MLP: an application whose rator and rand are unchanged keeps th *)
 
 let MK_comb th =
-  let rator, rand = dest_comb (rhs (concl th)) in
+  let rator, rand = dest_comb (lrhs th) in
   let mka th1 th2 =
-    if rhs (concl th1) == rator && rhs (concl th2) == rand then th
-    else TRANS th (MK_COMB (th1, th2)) in
-  (REFL rator, REFL rand, mka);;
+    match th1, th2 with
+    | Lrefl _, Lrefl _ -> th
+    | _ ->
+      if lrhs th1 == rator && lrhs th2 == rand then th
+      else ltrans th (MK_COMB (lforce th1, lforce th2)) in
+  (Lrefl rator, Lrefl rand, mka);;
 
 let MK_abs th =
-  let bvar, body = dest_abs (rhs (concl th)) in
-  (bvar, REFL body, fun th1 -> TRANS th (ABS bvar th1));;
+  let bvar, body = dest_abs (lrhs th) in
+  (bvar, Lrefl body, fun th1 ->
+     match th1 with Lrefl _ -> th | Lthm th1 -> ltrans th (ABS bvar th1));;
 
 let rec BODY_CONJUNCTS th =
   if is_forall (concl th) then
@@ -128,9 +150,9 @@ type ('a, 'b, 'c) stack =
 
 exception Dead_code of string;;
 
-let rhs_concl = rand o concl;;
-let refl_thm = REFL;;
-let trans_thm = TRANS;;
+let rhs_concl = lrhs;;
+let refl_thm t = Lrefl t;;
+let trans_thm = ltrans;;
 let beta_thm = RIGHT_BETA;;
 let evaluate th = th;;
 
@@ -226,11 +248,33 @@ let appl = function
   | App (a, l1), arg -> App (a, arg :: l1)
   | t, arg -> App (t, [arg]);;
 
+(* SHARE: one physical object per variable and constant of the rules (and   *)
+(* of their type instances), so that the kernel's comparisons (alphaorder   *)
+(* in TRANS, the substitution lists of INST) stop at physical equality;     *)
+(* the theorem itself by EQ_MP of a REFL of an alpha-equal (here equal) term *)
+let hc_leaf : (term, term) Hashtbl.t = Hashtbl.create 10000;;
+
+let rec canon_tm tm =
+  match tm with
+  | Var _ | Const _ ->
+    (try Hashtbl.find hc_leaf tm with Not_found -> Hashtbl.add hc_leaf tm tm; tm)
+  | Comb (f, x) ->
+    let f' = canon_tm f and x' = canon_tm x in
+    if f' == f && x' == x then tm else mk_comb (f', x')
+  | Abs (v, b) ->
+    let v' = canon_tm v and b' = canon_tm b in
+    if v' == v && b' == b then tm else mk_abs (v', b');;
+
+let canon_thm th =
+  let c = concl th in
+  let c' = canon_tm c in
+  if c' == c then th else EQ_MP (REFL c') th;;
+
 let inst_type_dterm = function
   | [], v -> v
   | tysub, v ->
     let rec tyi_dt = function
-      | Cst (c, dbsk) -> Cst (inst tysub c, dbsk)
+      | Cst (c, dbsk) -> Cst (canon_tm (inst tysub c), dbsk)
       | App (h, l) -> App (tyi_dt h, map tyi_dt l)
       | Abs v -> Abs (tyi_dt v)
       | v -> v in
@@ -337,12 +381,13 @@ let from_term (rws, env, t) =
   down (env, t, Ztop);;
 
 let mk_rewrite rws eq_thm =
+  let eq_thm = canon_thm eq_thm in
   let lhs, rhs = dest_eq (concl eq_thm) in
   let fv, cst, pats = check_arg_form lhs in
   (* MLP: the pattern variables are renamed to genvars, and those that occur *)
   (* under an abstraction are recorded (see inst_rw)                          *)
-  let fv' = map (fun v -> genvar (type_of v)) fv in
-  let eq_thm = INST (zip fv' fv) eq_thm in
+  let fv' = map (fun v -> canon_tm (genvar (type_of v))) fv in
+  let eq_thm = canon_thm (INST (zip fv' fv) eq_thm) in
   let fv = fv' in
   let rhs = snd (dest_eq (concl eq_thm)) in
   let rec under_abs acc tm =
@@ -509,7 +554,8 @@ let inst_rw (th, monitoring,
   let tirhs, tithm, tifva =
     if tysub = [] then rhs, thm, fva else
     try Hashtbl.find tycache tysub with Not_found ->
-      let r = inst_type_dterm (tysub, rhs), INST_TYPE tysub thm, Array.map (inst tysub) fva in
+      let tth = canon_thm (INST_TYPE tysub thm) in
+      let r = inst_type_dterm (tysub, rhs), tth, Array.map (fun v -> canon_tm (inst tysub v)) fva in
       Hashtbl.add tycache tysub r; r in
   let il1 = ref [] and il2 = ref [] and venv = ref [] in
   Array.iteri (fun k b ->
@@ -561,9 +607,9 @@ let new_compset = from_list;;
 let listItems = deplist;;
 
 type cbv_stack =
-  ((thm->thm->thm) * (thm * db fterm),
-   (thm->thm->thm) * bool * (thm * db fterm),
-   (thm->thm)) stack;;
+  ((lthm->lthm->lthm) * (lthm * db fterm),
+   (lthm->lthm->lthm) * bool * (lthm * db fterm),
+   (lthm->lthm)) stack;;
 
 let rec stack_out = function
   | th, Ztop -> th
@@ -621,13 +667,20 @@ and strong_up = function
   | th, Zabs (mkl, ctx) ->
     strong_up (mkl th, ctx);;
 
-let CBV_CONV rws = evaluate o strong o cbv_wk o initial_state rws;;
+(* LAZY: the theorem of the term itself: its left side is the same term up  *)
+(* to physical sharing (the left sides of rule instances and conversions)    *)
+let lfinal tm lth =
+  match lth with
+  | Lrefl _ -> REFL tm
+  | Lthm th ->
+    (match concl th with
+     | Comb(Comb(_,l),_) when l == tm -> th
+     | _ -> TRANS (REFL tm) th);;
 
-let WEAK_CBV_CONV rws =
-  evaluate
-  o (fun ((th, _), stk) -> stack_out (th, stk))
-  o cbv_wk
-  o initial_state rws;;
+let CBV_CONV rws tm = lfinal tm (strong (cbv_wk (initial_state rws tm)));;
+
+let WEAK_CBV_CONV rws tm =
+  lfinal tm ((fun ((th, _), stk) -> stack_out (th, stk)) (cbv_wk (initial_state rws tm)));;
 
 let extern_of_conv rws conv tm =
   let thm = conv tm in
