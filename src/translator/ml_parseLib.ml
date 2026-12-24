@@ -53,7 +53,10 @@ type_invention_error := true;;
 (*   its right side and of its pattern variables) is made once per type     *)
 (*   substitution and kept with the rule (tycache): the register allocator's *)
 (*   Msub, Mupdate, list_CASE, COND fire millions of times at a few types   *)
-(*   (to_word_0 of the empty program: 66 s, 55 s with it).                   *)
+(*   (to_word_0 of the empty program: 66 s, 55 s with it), in a hash table   *)
+(*   (a rule can meet many types: a list was searched linearly);             *)
+(* - the type instantiation of a rule's constant by type_match, not          *)
+(*   term_match;                                                             *)
 (* The global compset of compute.ml is left out; comments removed (see       *)
 (* compute.ml).                                                              *)
 (* ------------------------------------------------------------------------- *)
@@ -256,7 +259,7 @@ and rewrite_rec = {
   thm: thm;
   fva: term array;
   lama: bool array;
-  tycache: ((hol_type * hol_type) list * (db dterm * thm * term array)) list ref
+  tycache: ((hol_type * hol_type) list, (db dterm * thm * term array)) Hashtbl.t
 }
 
 and rewrite =
@@ -357,7 +360,7 @@ let mk_rewrite rws eq_thm =
     thm = eq_thm;
     fva = Array.of_list fv;
     lama = Array.of_list (map (fun v -> mem v lv) fv);
-    tycache = ref []
+    tycache = Hashtbl.create 1
   };;
 
 let unsuitable th =
@@ -505,9 +508,9 @@ let inst_rw (th, monitoring,
   (* MLP: the type instance, once per type substitution *)
   let tirhs, tithm, tifva =
     if tysub = [] then rhs, thm, fva else
-    try assoc tysub !tycache with Failure _ ->
+    try Hashtbl.find tycache tysub with Not_found ->
       let r = inst_type_dterm (tysub, rhs), INST_TYPE tysub thm, Array.map (inst tysub) fva in
-      tycache := (tysub, r) :: !tycache; r in
+      Hashtbl.add tycache tysub r; r in
   let il1 = ref [] and il2 = ref [] and venv = ref [] in
   Array.iteri (fun k b ->
       match b with
@@ -528,7 +531,16 @@ let rec reduce_cst = function
   | th, {head = head; args = args; rws = Try {hcst = hcst; rws = Rewrite rls; tail = tail}; skip = skip} ->
    (try
       let () = match !stoppers with None -> () | Some p -> if p head then raise No_match else () in
-      let _, _, tytheta = try term_match [] hcst head with _ -> raise No_match in
+      (* MLP: the type instantiation of the two constants (of the same name) *)
+      (* by type_match, as term_match gives it, in a quarter of the time      *)
+      (* (0.1 against 0.4 us, at every attempt of a rewrite)                 *)
+      let tytheta =
+        match hcst, head with
+          Const(_,pty), Const(_,ty) ->
+            if compare pty ty = 0 then [] else
+            (try type_match pty ty [] with Failure _ -> raise No_match)
+        | _ -> (try let _, _, t = term_match [] hcst head in t
+                with _ -> raise No_match) in
       let rule_inst = try_rwn tytheta args rls in
       let mon = match !monitoring with None -> false | Some f -> f head in
       let insted = inst_rw (th, mon, rule_inst) in

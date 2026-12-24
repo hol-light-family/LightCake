@@ -127,31 +127,288 @@ let CE_WORD_WORD_CONV =
         else conv tm
     | _ -> conv tm;;
 
-(* n DIV 2 of a numeral, the step of the sptree functions (3.2M times up to *)
-(* the colourings of the empty program): BIT0 m and BIT1 m give m, by an    *)
-(* instance of a theorem instead of NUM_DIV_CONV's division                 *)
+(* the steps of the sptree functions on numerals, n DIV 2, EVEN n and n - 1 *)
+(* (3.2M times each up to the colourings of the empty program), by         *)
+(* instances of theorems on the last bit of n (BIT0 m or BIT1 m) instead of *)
+(* NUM_DIV_CONV's division, NUM_EVEN_CONV and NUM_SUB_CONV (INST, not SPEC, *)
+(* which beta-reduces: 0.1 against 1 us)                                    *)
 let CE_DIV_CONV =
-  let th0 = prove
+  let th0 = SPEC_ALL (prove
    (`!n. NUMERAL (BIT0 n) DIV 2 = NUMERAL n`,
     GEN_TAC THEN GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [NUMERAL] THEN
     GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [BIT0] THEN
     GEN_REWRITE_TAC RAND_CONV [NUMERAL] THEN
-    MATCH_MP_TAC DIV_UNIQ THEN EXISTS_TAC `0` THEN ARITH_TAC)
-  and th1 = prove
+    MATCH_MP_TAC DIV_UNIQ THEN EXISTS_TAC `0` THEN ARITH_TAC))
+  and th1 = SPEC_ALL (prove
    (`!n. NUMERAL (BIT1 n) DIV 2 = NUMERAL n`,
     GEN_TAC THEN GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [NUMERAL] THEN
     GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [BIT1] THEN
     GEN_REWRITE_TAC RAND_CONV [NUMERAL] THEN
-    MATCH_MP_TAC DIV_UNIQ THEN EXISTS_TAC `1` THEN ARITH_TAC)
-  and two = `2` in
+    MATCH_MP_TAC DIV_UNIQ THEN EXISTS_TAC `1` THEN ARITH_TAC))
+  and two = `2` and nv = `n:num` in
   fun tm ->
     match tm with
       Comb(Comb(Const("DIV",_),Comb(Const("NUMERAL",_),m)),d) when d = two ->
         (match m with
-           Comb(Const("BIT0",_),n) -> SPEC n th0
-         | Comb(Const("BIT1",_),n) -> SPEC n th1
+           Comb(Const("BIT0",_),n) -> INST [n,nv] th0
+         | Comb(Const("BIT1",_),n) -> INST [n,nv] th1
          | _ -> NUM_DIV_CONV tm)
     | _ -> NUM_DIV_CONV tm;;
+
+let CE_EVEN_CONV =
+  let th0 = EQT_INTRO (SPEC_ALL (prove
+   (`!n. EVEN (NUMERAL (BIT0 n))`,
+    GEN_TAC THEN GEN_REWRITE_TAC RAND_CONV [NUMERAL] THEN
+    GEN_REWRITE_TAC RAND_CONV [BIT0] THEN REWRITE_TAC[EVEN_ADD])))
+  and th1 = EQF_INTRO (SPEC_ALL (prove
+   (`!n. ~EVEN (NUMERAL (BIT1 n))`,
+    GEN_TAC THEN GEN_REWRITE_TAC (RAND_CONV o RAND_CONV) [NUMERAL] THEN
+    GEN_REWRITE_TAC (RAND_CONV o RAND_CONV) [BIT1] THEN
+    REWRITE_TAC[EVEN; EVEN_ADD])))
+  and nv = `n:num` in
+  fun tm ->
+    match tm with
+      Comb(Const("EVEN",_),Comb(Const("NUMERAL",_),Comb(Const("BIT0",_),n))) ->
+        INST [n,nv] th0
+    | Comb(Const("EVEN",_),Comb(Const("NUMERAL",_),Comb(Const("BIT1",_),n))) ->
+        INST [n,nv] th1
+    | _ -> NUM_EVEN_CONV tm;;
+
+(* n - 1 for n = BIT1 m, m not _0 (that is n odd and n > 1: BIT0 m is then *)
+(* the numeral of n - 1)                                                    *)
+let CE_SUB_CONV =
+  let th1 = SPEC_ALL (prove
+   (`!n. NUMERAL (BIT1 n) - 1 = NUMERAL (BIT0 n)`,
+    GEN_TAC THEN GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [NUMERAL] THEN
+    GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [BIT1] THEN
+    GEN_REWRITE_TAC RAND_CONV [NUMERAL] THEN
+    GEN_REWRITE_TAC RAND_CONV [BIT0] THEN ARITH_TAC))
+  and one = `1` and nv = `n:num` in
+  fun tm ->
+    match tm with
+      Comb(Comb(Const("-",_),
+                Comb(Const("NUMERAL",_),Comb(Const("BIT1",_),n))),d)
+        when d = one && (match n with Const("_0",_) -> false | _ -> true) ->
+        INST [n,nv] th1
+    | _ -> NUM_SUB_CONV tm;;
+
+(* the word conversions on literals, with their theorems instantiated at   *)
+(* the types of an occurrence and the sizes evaluated once per type (the    *)
+(* conversions of words.ml evaluate dimindex and 2 EXP dimindex at every    *)
+(* call, by DIMINDEX_CONV and NUM_EXP_CONV for the sizes other than 1-4, 8, *)
+(* 16, ..), and with arguments in range by theorems without their MOD       *)
+let ce_size_conv =
+  (* the reduction of closed subterms only: the numeral conversions can    *)
+  (* raise Match_failure on a variable, as on MIN (NUMERAL q) 32             *)
+  let num_ty = `:num` in
+  DEPTH_CONV DIMINDEX_CONV THENC
+  ONCE_DEPTH_CONV (fun t ->
+    if frees t = [] && type_of t = num_ty then CHANGED_CONV NUM_REDUCE_CONV t
+    else failwith "ce_size_conv");;
+
+let ce_memo (f:'a->'b) =
+  let tbl = Hashtbl.create 16 in
+  fun x -> try Hashtbl.find tbl x with Not_found ->
+    let r = f x in Hashtbl.add tbl x r; r;;
+
+(* |- a < b for the numerals a < b *)
+let ce_num_lt =
+  let lt = `(<):num->num->bool` in
+  fun a b -> EQT_ELIM (NUM_LT_CONV (mk_comb (mk_comb (lt,a),b)));;
+
+(* a MOD b for numerals, by MOD_LT when a < b *)
+let CE_MOD_CONV =
+  let pth = SPEC_ALL MOD_LT and mv = `m:num` and nv = `n:num` in
+  fun tm ->
+    match tm with
+      Comb(Comb(Const("MOD",_),a),b) ->
+        if dest_numeral a </ dest_numeral b then
+          let th = INST [a,mv; b,nv] pth in MP th (ce_num_lt a b)
+        else NUM_MOD_CONV tm
+    | _ -> failwith "CE_MOD_CONV";;
+
+(* 2 EXP p, memoized *)
+let CE_EXP2_CONV = ce_memo NUM_EXP_CONV;;
+
+let ce_word_spec (pth:thm) =
+  let c0 = repeat rator (lhs (snd (strip_forall (concl pth)))) in
+  let pty = type_of c0 in
+  ce_memo (fun ty ->
+    CONV_RULE (RAND_CONV ce_size_conv)
+      (SPEC_ALL (INST_TYPE (type_match pty ty []) pth)));;
+
+let ce_is_numeral tm = match tm with Comb(Const("NUMERAL",_),_) -> true | _ -> false;;
+
+let CE_WORD_JOIN_CONV =
+  let pth = prove
+   (`!x y. (word_join:(M)word->(N)word->(P)word) (word x) (word y) =
+       word((2 EXP dimindex(:N) * x MOD 2 EXP dimindex(:M) +
+             y MOD 2 EXP dimindex(:N)) MOD 2 EXP dimindex(:P))`,
+    REWRITE_TAC[GSYM VAL_EQ; VAL_WORD_JOIN; VAL_WORD; MOD_MOD_REFL]) in
+  let xv = `x:num` and yv = `y:num` in
+  let spec0 = ce_word_spec pth in
+  let spec = ce_memo (fun ty ->
+    let th = spec0 ty in
+    let r = rand (rand (concl th)) in
+    let k3 = rand r and s = lhand r in
+    let k1 = lhand (lhand s) and k2 = rand (rand (lhand s)) in
+    let inr =
+      if dest_numeral k1 */ dest_numeral k2 <=/ dest_numeral k3 then
+        let cnd = mk_conj (mk_binop `(<):num->num->bool` xv k2,
+                           mk_binop `(<):num->num->bool` yv k1) in
+        let rhs' = mk_comb (rator (rand (concl th)),
+                            mk_binop `(+):num->num->num`
+                              (mk_binop `( * ):num->num->num` k1 xv) yv) in
+        Some (prove (mk_imp (cnd, mk_eq (lhs (concl th), rhs')),
+          STRIP_TAC THEN REWRITE_TAC[th] THEN AP_TERM_TAC THEN
+          ASM_SIMP_TAC[MOD_LT] THEN
+          TRY (MATCH_MP_TAC MOD_LT THEN ASM_ARITH_TAC)))
+      else None in
+    th, inr, k1, k2) in
+  let gconv = RAND_CONV
+    (LAND_CONV (BINOP2_CONV (RAND_CONV CE_MOD_CONV THENC NUM_MULT_CONV)
+                            CE_MOD_CONV THENC NUM_ADD_CONV) THENC CE_MOD_CONV)
+  and iconv = RAND_CONV (LAND_CONV NUM_MULT_CONV THENC NUM_ADD_CONV) in
+  fun tm ->
+    match tm with
+      Comb(Comb(Const("word_join",ty),Comb(Const("word",_),m)),
+           Comb(Const("word",_),n)) when ce_is_numeral m && ce_is_numeral n ->
+        let th,inr,k1,k2 = spec ty in
+        (match inr with
+           Some ith when dest_numeral m </ dest_numeral k2 &&
+                         dest_numeral n </ dest_numeral k1 ->
+             let th = INST [m,xv; n,yv] ith in
+             let th = MP th (CONJ (ce_num_lt m k2) (ce_num_lt n k1)) in
+             TRANS th (iconv (rand (concl th)))
+         | _ ->
+             let th = INST [m,xv; n,yv] th in
+             TRANS th (gconv (rand (concl th))))
+    | _ -> failwith "CE_WORD_JOIN_CONV";;
+
+let CE_WORD_SUBWORD_CONV =
+  let pth = prove
+   (`!x p q. word_subword (word x:M word) (p,q):N word =
+       word((x MOD 2 EXP dimindex(:M) DIV 2 EXP p) MOD
+            2 EXP MIN q (dimindex (:N)))`,
+    REWRITE_TAC[word_subword; GSYM MOD_MOD_EXP_MIN; VAL_WORD] THEN
+    REWRITE_TAC[WORD_EQ; CONG; MOD_MOD_REFL]) in
+  let xv = `x:num` and pv = `p:num` and qv = `q:num` in
+  let spec = ce_word_spec pth in
+  let minexp = ce_memo (fun t ->
+    (RAND_CONV NUM_MIN_CONV THENC NUM_EXP_CONV) t) in
+  let conv = RAND_CONV
+    (BINOP2_CONV (BINOP2_CONV CE_MOD_CONV CE_EXP2_CONV THENC NUM_DIV_CONV)
+                 minexp THENC CE_MOD_CONV) in
+  fun tm ->
+    match tm with
+      Comb(Comb(Const("word_subword",ty),Comb(Const("word",_),m)),
+           Comb(Comb(Const(",",_),p),q))
+        when ce_is_numeral m && ce_is_numeral p && ce_is_numeral q ->
+        let th = INST [m,xv; p,pv; q,qv] (spec ty) in
+        TRANS th (conv (rand (concl th)))
+    | _ -> failwith "CE_WORD_SUBWORD_CONV";;
+
+let CE_WORD_ZX_CONV =
+  let pth = prove
+   (`!x. (word_zx:M word->N word) (word x) =
+         word (x MOD (2 EXP (MIN (dimindex(:M)) (dimindex(:N)))))`,
+    REWRITE_TAC[GSYM VAL_EQ; VAL_WORD_ZX_GEN; VAL_WORD] THEN
+    MESON_TAC[MOD_MOD_EXP_MIN; MOD_MOD_REFL]) in
+  let spec = ce_word_spec pth in
+  let xv = `x:num` in
+  fun tm ->
+    match tm with
+      Comb(Const("word_zx",ty),Comb(Const("word",_),n)) when ce_is_numeral n ->
+        let th = INST [n,xv] (spec ty) in
+        TRANS th (RAND_CONV CE_MOD_CONV (rand (concl th)))
+    | _ -> failwith "CE_WORD_ZX_CONV";;
+
+let CE_WORD_VAL_CONV =
+  let pth = prove
+   (`!x. val(word x:N word) = x MOD 2 EXP dimindex(:N)`,
+    REWRITE_TAC[VAL_WORD]) in
+  let spec = ce_word_spec pth in
+  let xv = `x:num` in
+  fun tm ->
+    match tm with
+      Comb(Const("val",ty),Comb(Const("word",_),n)) when ce_is_numeral n ->
+        let th = INST [n,xv] (spec ty) in
+        TRANS th (CE_MOD_CONV (rand (concl th)))
+    | _ -> failwith "CE_WORD_VAL_CONV";;
+
+(* the conditions of the theorems of the conversions: a conjunction of     *)
+(* a < b and ~(a < b) of numerals                                          *)
+let rec ce_prove_lts tm =
+  match tm with
+    Comb(Comb(Const("/\\",_),l),r) -> CONJ (ce_prove_lts l) (ce_prove_lts r)
+  | Comb(Const("~",_),t) -> EQF_ELIM (NUM_LT_CONV t)
+  | _ -> EQT_ELIM (NUM_LT_CONV tm);;
+
+(* word_ile and word_ilt of literals in range, by comparisons of numerals   *)
+(* in one of four cases, whether each is below 2 EXP (dimindex(:N) - 1)    *)
+(* (WORD_ILE_CONV and WORD_ILT_CONV go through ival and integers: 165 us)  *)
+let CE_WORD_ICMP_CONV =
+  let tac =
+    REPEAT STRIP_TAC THEN REWRITE_TAC[word_ile; word_ilt; irelational2; ival] THEN
+    ASM_SIMP_TAC[VAL_WORD; MOD_LT] THEN ASM_REWRITE_TAC[INT_OF_NUM_POW] THEN
+    REWRITE_TAC[INT_ARITH `!a b c:int. a - c <= b - c <=> a <= b`;
+                INT_ARITH `!a b c:int. a - c < b - c <=> a < b`;
+                INT_LE_SUB_LADD; INT_LE_SUB_RADD; INT_LT_SUB_LADD;
+                INT_LT_SUB_RADD; INT_OF_NUM_ADD; INT_OF_NUM_LE; INT_OF_NUM_LT] THEN
+    ASM_ARITH_TAC in
+  let thms =
+    [`x < 2 EXP dimindex(:N) /\ y < 2 EXP dimindex(:N) /\
+      x < 2 EXP (dimindex(:N) - 1) /\ y < 2 EXP (dimindex(:N) - 1)
+      ==> (word_ile (word x:N word) (word y) <=> x <= y)`;
+     `x < 2 EXP dimindex(:N) /\ y < 2 EXP dimindex(:N) /\
+      x < 2 EXP (dimindex(:N) - 1) /\ ~(y < 2 EXP (dimindex(:N) - 1))
+      ==> (word_ile (word x:N word) (word y) <=> F)`;
+     `x < 2 EXP dimindex(:N) /\ y < 2 EXP dimindex(:N) /\
+      ~(x < 2 EXP (dimindex(:N) - 1)) /\ y < 2 EXP (dimindex(:N) - 1)
+      ==> (word_ile (word x:N word) (word y) <=> T)`;
+     `x < 2 EXP dimindex(:N) /\ y < 2 EXP dimindex(:N) /\
+      ~(x < 2 EXP (dimindex(:N) - 1)) /\ ~(y < 2 EXP (dimindex(:N) - 1))
+      ==> (word_ile (word x:N word) (word y) <=> x <= y)`;
+     `x < 2 EXP dimindex(:N) /\ y < 2 EXP dimindex(:N) /\
+      x < 2 EXP (dimindex(:N) - 1) /\ y < 2 EXP (dimindex(:N) - 1)
+      ==> (word_ilt (word x:N word) (word y) <=> x < y)`;
+     `x < 2 EXP dimindex(:N) /\ y < 2 EXP dimindex(:N) /\
+      x < 2 EXP (dimindex(:N) - 1) /\ ~(y < 2 EXP (dimindex(:N) - 1))
+      ==> (word_ilt (word x:N word) (word y) <=> F)`;
+     `x < 2 EXP dimindex(:N) /\ y < 2 EXP dimindex(:N) /\
+      ~(x < 2 EXP (dimindex(:N) - 1)) /\ y < 2 EXP (dimindex(:N) - 1)
+      ==> (word_ilt (word x:N word) (word y) <=> T)`;
+     `x < 2 EXP dimindex(:N) /\ y < 2 EXP dimindex(:N) /\
+      ~(x < 2 EXP (dimindex(:N) - 1)) /\ ~(y < 2 EXP (dimindex(:N) - 1))
+      ==> (word_ilt (word x:N word) (word y) <=> x < y)`] in
+  let thms = Array.of_list (map (fun t -> prove (t, tac)) thms) in
+  let pty = `:N` in
+  (* per word type: the eight theorems with the sizes evaluated, and the    *)
+  (* bounds 2 EXP (dimindex(:N) - 1) and 2 EXP dimindex(:N)                 *)
+  let spec = ce_memo (fun ty ->
+    let ths = Array.map (fun th ->
+      CONV_RULE ce_size_conv (INST_TYPE [ty,pty] th)) thms in
+    let cnd = conjuncts (lhand (concl ths.(0))) in
+    let k = dest_numeral (rand (hd cnd)) and h = dest_numeral (rand (el 2 cnd)) in
+    ths, h, k) in
+  let xv = `x:num` and yv = `y:num` in
+  fun tm ->
+    match tm with
+      Comb(Comb(Const(op,fty),Comb(Const("word",_),x)),Comb(Const("word",_),y))
+        when (op = "word_ile" || op = "word_ilt") && ce_is_numeral x &&
+             ce_is_numeral y ->
+        let ty = hd (snd (dest_type (fst (dest_fun_ty fty)))) in
+        let ths,h,k = spec ty in
+        let a = dest_numeral x and b = dest_numeral y in
+        if not (a </ k && b </ k) then failwith "CE_WORD_ICMP_CONV" else
+        let i = (if op = "word_ile" then 0 else 4) +
+                (if a </ h then 0 else 2) + (if b </ h then 0 else 1) in
+        let th = INST [x,xv; y,yv] ths.(i) in
+        let th = MP th (ce_prove_lts (lhand (concl th))) in
+        (match rand (concl th) with
+           Const(_,_) -> th
+         | r -> TRANS th (NUM_REL_CONV r))
+    | _ -> failwith "CE_WORD_ICMP_CONV";;
 
 (* equality: of words by WORD_EQ_CONV, of other values by ml_parseLib's *)
 let CE_EQ_CONV tm =
@@ -289,7 +546,9 @@ let ce_new_compset (ths:thm list) =
   Mlp_compute.add_conv (`(=):A->A->bool`,2,CE_EQ_CONV) cs;
   List.iter (fun (pat,cv) ->
       let c,args = strip_comb pat in
-      let cv = if fst (dest_const c) = "DIV" then CE_DIV_CONV else cv in
+      let cv = match fst (dest_const c) with
+          "DIV" -> CE_DIV_CONV | "EVEN" -> CE_EVEN_CONV | "-" -> CE_SUB_CONV
+        | _ -> cv in
       Mlp_compute.add_conv (c,length args,cv) cs)
     (num_red_conv_list @ int_red_conv_list);
   Mlp_compute.add_conv (`ORD`,1,MLP_ORD_CONV) cs;
@@ -299,6 +558,12 @@ let ce_new_compset (ths:thm list) =
       match fst (dest_const c) with
         "=" -> ()
       | "word" -> Mlp_compute.add_conv (c,length args,CE_WORD_WORD_CONV) cs
+      | "word_join" -> Mlp_compute.add_conv (c,length args,CE_WORD_JOIN_CONV ORELSEC cv) cs
+      | "word_subword" -> Mlp_compute.add_conv (c,length args,CE_WORD_SUBWORD_CONV ORELSEC cv) cs
+      | "word_zx" -> Mlp_compute.add_conv (c,length args,CE_WORD_ZX_CONV ORELSEC cv) cs
+      | "val" -> Mlp_compute.add_conv (c,length args,CE_WORD_VAL_CONV ORELSEC cv) cs
+      | "word_ile" | "word_ilt" ->
+          Mlp_compute.add_conv (c,length args,CE_WORD_ICMP_CONV ORELSEC cv) cs
       | _ -> Mlp_compute.add_conv (c,length args,cv) cs)
     word_red_conv_list;
   Mlp_compute.add_conv (`dimindex:(A->bool)->num`,1,DIMINDEX_CONV) cs;
