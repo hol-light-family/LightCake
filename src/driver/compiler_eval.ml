@@ -1027,6 +1027,53 @@ let ce_split16_eqs =
 ce_overrides := !ce_overrides @ ["split16", ce_split16_eqs];;
 
 (* ------------------------------------------------------------------------- *)
+(* mlstring_concat (append l), the output text, of the app_list l of        *)
+(* mlstrings in one pass: ce_cat appends the strings of l, from the right,  *)
+(* in place of append's APPEND of the lists of mlstrings, then MAP and FLAT *)
+(* (3 steps per string of the output)                                       *)
+(* ------------------------------------------------------------------------- *)
+
+let ce_catl_def = cake_def
+  `(ce_catl [] (acc:string) = acc) /\
+   (ce_catl (CONS (implode s) t) acc = APPEND s (ce_catl t acc))`;;
+
+let ce_cat_def = cake_def
+  `(ce_cat (Nil:mlstring app_list) (acc:string) = acc) /\
+   (ce_cat (misc_List xs) acc = ce_catl xs acc) /\
+   (ce_cat (misc_Append l1 l2) acc = ce_cat l1 (ce_cat l2 acc))`;;
+
+(* the function of mlstring_concat_def: \s. case s of implode x => x *)
+let ce_cat_unimp =
+  let r = rhs (snd (strip_forall (concl mlstring_concat_def))) in
+  rand (rator (rand (rand r)));;
+
+let ce_catl_thm = prove
+ (vsubst [ce_cat_unimp, `f:mlstring->string`]
+   `!xs acc. ce_catl xs acc = APPEND (FLAT (MAP f xs)) acc`,
+  LIST_INDUCT_TAC THENL
+   [REWRITE_TAC[ce_catl_def; MAP; FLAT; APPEND];
+    CASES_ON `h:mlstring` THEN
+    ASM_REWRITE_TAC[ce_catl_def; MAP; FLAT; BETA_THM; mlstring_case_def;
+                    GSYM APPEND_ASSOC]]);;
+
+let ce_cat_thm = prove
+ (`!l. mlstring_concat (append l) = implode (ce_cat l [])`,
+  SUBGOAL_THEN
+    (vsubst [ce_cat_unimp, `f:mlstring->string`]
+      `!l acc. ce_cat l acc = APPEND (FLAT (MAP f (append l))) acc`)
+    (fun th -> REWRITE_TAC[mlstring_concat_def; th; APPEND_NIL]) THEN
+  MATCH_MP_TAC app_list_INDUCT THEN REPEAT STRIP_TAC THEN
+  ASM_REWRITE_TAC[ce_cat_def; append_thm; ce_catl_thm; MAP; FLAT; APPEND;
+                  MAP_APPEND; FLAT_APPEND; GSYM APPEND_ASSOC]);;
+
+(* lightcake_main_col with mlstring_concat (append out) by ce_cat *)
+let ce_main_col_cat =
+  let th = PURE_REWRITE_RULE[ce_cat_thm] lightcake_main_col_def in
+  if concl th = concl lightcake_main_col_def then failwith "ce_main_col_cat" else th;;
+
+ce_overrides := !ce_overrides @ ["lightcake_main_col", [ce_main_col_cat]];;
+
+(* ------------------------------------------------------------------------- *)
 (* Evaluation with the oracle of colour_oracle.ml, in three steps:          *)
 (* 1. mk col (a term with the oracle col) for a variable col, stopped at     *)
 (*    from_livesets: |- mk col = r, r with from_livesets asm lv inside, lv   *)
