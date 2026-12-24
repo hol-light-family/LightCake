@@ -226,6 +226,7 @@ let CE_DIV_CONV =
     GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [BIT1] THEN
     GEN_REWRITE_TAC RAND_CONV [NUMERAL] THEN
     MATCH_MP_TAC DIV_UNIQ THEN EXISTS_TAC `1` THEN ARITH_TAC))
+  and zero = NUM_DIV_CONV `0 DIV 2`
   and two = `2` and nv = `n:num` in
   fun tm ->
     match tm with
@@ -233,6 +234,7 @@ let CE_DIV_CONV =
         (match m with
            Comb(Const("BIT0",_),n) -> INST [n,nv] th0
          | Comb(Const("BIT1",_),n) -> INST [n,nv] th1
+         | Const("_0",_) -> zero
          | _ -> NUM_DIV_CONV tm)
     | _ -> NUM_DIV_CONV tm;;
 
@@ -246,38 +248,22 @@ let CE_EVEN_CONV =
     GEN_TAC THEN GEN_REWRITE_TAC (RAND_CONV o RAND_CONV) [NUMERAL] THEN
     GEN_REWRITE_TAC (RAND_CONV o RAND_CONV) [BIT1] THEN
     REWRITE_TAC[EVEN; EVEN_ADD])))
+  and zero = NUM_EVEN_CONV `EVEN 0`
   and nv = `n:num` in
   fun tm ->
     match tm with
       Comb(Const("EVEN",_),Comb(Const("NUMERAL",_),Comb(Const("BIT0",_),n))) ->
         INST [n,nv] th0
+    | Comb(Const("EVEN",_),Comb(Const("NUMERAL",_),Const("_0",_))) -> zero
     | Comb(Const("EVEN",_),Comb(Const("NUMERAL",_),Comb(Const("BIT1",_),n))) ->
         INST [n,nv] th1
     | _ -> NUM_EVEN_CONV tm;;
 
-(* n - 1 for n = BIT0 (BIT1 m) and BIT0 (BIT0 (BIT1 m)) (the keys of the  *)
-(* even steps of ce_sptree_overrides): BIT1 (BIT0 m), BIT1 (BIT1 (BIT0 m)), *)
-(* and 1, 3 for m = _0                                                        *)
-let ce_sub_even =
-  let pr t = prove (t, CONV_TAC (TOP_DEPTH_CONV (fun t ->
-      if frees t = [] then failwith "" else
-      (REWR_CONV BIT0_THM ORELSEC REWR_CONV BIT1_THM) t)) THEN ARITH_TAC) in
-  let a1 = SPEC_ALL (pr `!n. NUMERAL (BIT0 (BIT1 n)) - 1 = NUMERAL (BIT1 (BIT0 n))`)
-  and a2 = SPEC_ALL (pr `!n. NUMERAL (BIT0 (BIT0 (BIT1 n))) - 1 =
-                            NUMERAL (BIT1 (BIT1 (BIT0 n)))`)
-  and z1 = NUM_SUB_CONV `2 - 1` and z2 = NUM_SUB_CONV `4 - 1`
-  and nv = `n:num` in
-  fun x ->
-    match x with
-      Comb(Const("BIT0",_),Comb(Const("BIT1",_),Const("_0",_))) -> Some z1
-    | Comb(Const("BIT0",_),Comb(Const("BIT1",_),n)) -> Some (INST [n,nv] a1)
-    | Comb(Const("BIT0",_),Comb(Const("BIT0",_),Comb(Const("BIT1",_),Const("_0",_)))) -> Some z2
-    | Comb(Const("BIT0",_),Comb(Const("BIT0",_),Comb(Const("BIT1",_),n)))
-        -> Some (INST [n,nv] a2)
-    | _ -> None;;
-
-(* n - 1 for n = BIT1 m, m not _0 (that is n odd and n > 1: BIT0 m is then *)
-(* the numeral of n - 1)                                                    *)
+(* n - 1: for n = BIT1 m, m not _0 (n odd and n > 1: BIT0 m is then the   *)
+(* numeral of n - 1), and for an even n = BIT0^t (BIT1 m) (the keys of the *)
+(* even steps of ce_sptree_overrides), BIT1^t (BIT0 m), by a theorem per t  *)
+(* (made once, from SUC (BIT1^t (BIT0 m)) = BIT0^t (BIT1 m)), or for m = _0  *)
+(* the ground theorem of 2^t - 1, per t                                     *)
 let CE_SUB_CONV =
   let th1 = SPEC_ALL (prove
    (`!n. NUMERAL (BIT1 n) - 1 = NUMERAL (BIT0 n)`,
@@ -285,15 +271,45 @@ let CE_SUB_CONV =
     GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [BIT1] THEN
     GEN_REWRITE_TAC RAND_CONV [NUMERAL] THEN
     GEN_REWRITE_TAC RAND_CONV [BIT0] THEN ARITH_TAC))
-  and one = `1` and nv = `n:num` in
+  and c0 = SPEC_ALL (prove (`!m. SUC (BIT0 m) = BIT1 m`, REWRITE_TAC[BIT0; BIT1]))
+  and cs = SPEC_ALL (prove (`!x. SUC (BIT1 x) = BIT0 (SUC x)`,
+                            REWRITE_TAC[BIT0; BIT1] THEN ARITH_TAC))
+  and cl = prove
+   (`!a b. SUC a = b ==> NUMERAL b - 1 = NUMERAL a`,
+    REPEAT GEN_TAC THEN DISCH_THEN(SUBST1_TAC o SYM) THEN
+    GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [NUMERAL] THEN
+    GEN_REWRITE_TAC RAND_CONV [NUMERAL] THEN REWRITE_TAC[SUC_SUB1])
+  and oneone = NUM_SUB_CONV `1 - 1`
+  and one = `1` and nv = `n:num` and mv = `m:num` and xv = `x:num` and b0 = `BIT0` in
+  let gen = Array.make 128 None and pow = Array.make 128 None in
+  (* |- NUMERAL (BIT0^t (BIT1 m)) - 1 = NUMERAL (BIT1^t (BIT0 m)) *)
+  let get_gen t =
+    match gen.(t) with Some th -> th | None ->
+      let rec suc t = if t = 0 then c0 else
+        let th = suc (t-1) in
+        TRANS (INST [rand (lhs (concl th)), xv] cs) (AP_TERM b0 th) in
+      let th = MATCH_MP cl (suc t) in
+      gen.(t) <- Some th; th in
+  let get_pow t tm =
+    match pow.(t) with Some th -> th | None ->
+      let th = NUM_SUB_CONV tm in pow.(t) <- Some th; th in
+  let rec count k t =
+    match k with
+      Comb(Const("BIT0",_),k') -> count k' (t+1)
+    | Comb(Const("BIT1",_),m) -> t, m
+    | _ -> 0, k in
   fun tm ->
     match tm with
-      Comb(Comb(Const("-",_),
-                Comb(Const("NUMERAL",_),Comb(Const("BIT1",_),n))),d)
-        when d = one && (match n with Const("_0",_) -> false | _ -> true) ->
-        INST [n,nv] th1
-    | Comb(Comb(Const("-",_),Comb(Const("NUMERAL",_),x)),d) when d = one ->
-        (match ce_sub_even x with Some th -> th | None -> NUM_SUB_CONV tm)
+      Comb(Comb(Const("-",_),Comb(Const("NUMERAL",_),k)),d) when d = one ->
+        (match k with
+           Comb(Const("BIT1",_),Const("_0",_)) -> oneone
+         | Comb(Const("BIT1",_),n) -> INST [n,nv] th1
+         | _ ->
+             let t,m = count k 0 in
+             if t = 0 || t >= 128 then NUM_SUB_CONV tm else
+             (match m with
+                Const("_0",_) -> get_pow t tm
+              | _ -> INST [m,mv] (get_gen t)))
     | _ -> NUM_SUB_CONV tm;;
 
 (* the word conversions on literals, with their theorems instantiated at   *)
@@ -514,11 +530,91 @@ let CE_WORD_ICMP_CONV =
          | r -> TRANS th (NUM_REL_CONV r))
     | _ -> failwith "CE_WORD_ICMP_CONV";;
 
-(* equality: of words by WORD_EQ_CONV, of other values by ml_parseLib's *)
-let CE_EQ_CONV tm =
-  match tm with
-    Comb(Comb(Const("=",_),l),_) when ce_is_word_ty (type_of l) -> WORD_EQ_CONV tm
-  | _ -> MLP_EQ_CONV tm;;
+(* the equality of two numerals by their bits, low bits first *)
+let CE_NUM_EQ_CONV =
+  let p = `p:num` and q = `q:num` in
+  let pr tac t = SPEC_ALL (prove (t, tac)) in
+  let bits = REWRITE_TAC[NUMERAL; BIT0; BIT1] THEN ARITH_TAC
+  and parity = REWRITE_TAC[NUMERAL; BIT0; BIT1; EQ_CLAUSES] THEN
+    REPEAT GEN_TAC THEN DISCH_THEN(MP_TAC o AP_TERM `EVEN`) THEN
+    REWRITE_TAC[EVEN; EVEN_ADD] in
+  let b00 = pr bits `!p q. (NUMERAL (BIT0 p) = NUMERAL (BIT0 q)) <=> (NUMERAL p = NUMERAL q)`
+  and b11 = pr bits `!p q. (NUMERAL (BIT1 p) = NUMERAL (BIT1 q)) <=> (NUMERAL p = NUMERAL q)`
+  and b01 = pr parity `!p q. (NUMERAL (BIT0 p) = NUMERAL (BIT1 q)) <=> F`
+  and b10 = pr parity `!p q. (NUMERAL (BIT1 p) = NUMERAL (BIT0 q)) <=> F`
+  and z1 = pr (REWRITE_TAC[BIT1_THM; ARITH_RULE `!n. ~(0 = SUC n)`])
+             `!q. (NUMERAL _0 = NUMERAL (BIT1 q)) <=> F`
+  and o1 = pr (REWRITE_TAC[BIT1_THM; NOT_SUC]) `!p. (NUMERAL (BIT1 p) = NUMERAL _0) <=> F`
+  and z0 = pr (REWRITE_TAC[BIT0_THM] THEN MESON_TAC[ADD_EQ_0])
+             `!q. (NUMERAL _0 = NUMERAL (BIT0 q)) <=> (NUMERAL _0 = NUMERAL q)`
+  and o0 = pr (REWRITE_TAC[BIT0_THM; ADD_EQ_0])
+             `!p. (NUMERAL (BIT0 p) = NUMERAL _0) <=> (NUMERAL p = NUMERAL _0)`
+  and refl = SPEC_ALL (prove (`!p:num. (p = p) <=> T`, REWRITE_TAC[])) in
+  (* a and b the bodies of two different canonical numerals *)
+  let rec go a b =
+    match a, b with
+      Comb(Const("BIT0",_),a'), Comb(Const("BIT0",_),b') ->
+        TRANS (INST [a',p; b',q] b00) (go a' b')
+    | Comb(Const("BIT1",_),a'), Comb(Const("BIT1",_),b') ->
+        TRANS (INST [a',p; b',q] b11) (go a' b')
+    | Comb(Const("BIT0",_),a'), Comb(Const("BIT1",_),b') -> INST [a',p; b',q] b01
+    | Comb(Const("BIT1",_),a'), Comb(Const("BIT0",_),b') -> INST [a',p; b',q] b10
+    | Const("_0",_), Comb(Const("BIT1",_),b') -> INST [b',q] z1
+    | Comb(Const("BIT1",_),a'), Const("_0",_) -> INST [a',p] o1
+    | Const("_0",_), Comb(Const("BIT0",_),b') -> TRANS (INST [b',q] z0) (go a b')
+    | Comb(Const("BIT0",_),a'), Const("_0",_) -> TRANS (INST [a',p] o0) (go a' b)
+    | _ -> failwith "CE_NUM_EQ_CONV" in
+  fun tm ->
+    match tm with
+      Comb(Comb(Const("=",_),(Comb(Const("NUMERAL",_),a) as l)),
+           Comb(Const("NUMERAL",_),b)) ->
+        if compare a b = 0 then INST [l,p] refl else go a b
+    | _ -> failwith "CE_NUM_EQ_CONV";;
+
+(* k = 0 and 0 = k for a numeral k = BIT0^t (BIT1 p): an instance of a     *)
+(* theorem per t, made by CE_NUM_EQ_CONV on the pattern                      *)
+let CE_NUM_EQ0_CONV =
+  let pv = `p:num` and b0 = `BIT0` and b1 = `BIT1` and nm = `NUMERAL` and z = `0` in
+  let rec bits t x = if t = 0 then x else mk_comb (b0, bits (t-1) x) in
+  let lt = Array.make 128 None and rt = Array.make 128 None in
+  let get arr t left =
+    match arr.(t) with Some th -> th | None ->
+      let k = mk_comb (nm, bits t (mk_comb (b1, pv))) in
+      let th = CE_NUM_EQ_CONV (if left then mk_eq (k,z) else mk_eq (z,k)) in
+      arr.(t) <- Some th; th in
+  let rec count k t =
+    match k with
+      Comb(Const("BIT0",_),k') -> count k' (t+1)
+    | Comb(Const("BIT1",_),p) -> t, p
+    | _ -> failwith "CE_NUM_EQ0_CONV" in
+  fun tm ->
+    match tm with
+      Comb(Comb(Const("=",_),Comb(Const("NUMERAL",_),a)),Comb(Const("NUMERAL",_),b)) ->
+        let arr,k,left = match a, b with
+            _, Const("_0",_) -> lt, a, true
+          | Const("_0",_), _ -> rt, b, false
+          | _ -> failwith "CE_NUM_EQ0_CONV" in
+        let t,p = count k 0 in
+        if t >= 128 then failwith "CE_NUM_EQ0_CONV" else INST [p,pv] (get arr t left)
+    | _ -> failwith "CE_NUM_EQ0_CONV";;
+
+(* equality: of numerals by p = p <=> T, CE_NUM_EQ0_CONV for k = 0 and      *)
+(* 0 = k (the tests of the sptree functions' other clauses), NUM_EQ_CONV   *)
+(* otherwise; of words by WORD_EQ_CONV; of other values by ml_parseLib's    *)
+let CE_EQ_CONV =
+  let refl = SPEC_ALL (prove (`!p:num. (p = p) <=> T`, REWRITE_TAC[]))
+  and pv = `p:num` in
+  fun tm ->
+    match tm with
+      Comb(Comb(Const("=",Tyapp("fun",[Tyapp("num",[]);_])),
+                (Comb(Const("NUMERAL",_),a) as l)),Comb(Const("NUMERAL",_),b)) ->
+        if compare a b = 0 then INST [l,pv] refl else
+        (match a, b with
+           _, Const("_0",_) | Const("_0",_), _ ->
+             (try CE_NUM_EQ0_CONV tm with Failure _ -> NUM_EQ_CONV tm)
+         | _ -> NUM_EQ_CONV tm)
+    | Comb(Comb(Const("=",_),l),_) when ce_is_word_ty (type_of l) -> WORD_EQ_CONV tm
+    | _ -> MLP_EQ_CONV tm;;
 
 (* ------------------------------------------------------------------------- *)
 (* Memoized constants: an application c v1 .. vn to values, evaluated once  *)
