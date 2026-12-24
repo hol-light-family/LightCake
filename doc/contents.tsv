@@ -136,7 +136,9 @@ src/compiler/backend/lab_filter.ml	31	1	2
 src/semantics/primTypes.ml	84	0	5
 src/compiler/backend/word_inst.ml	544	7	4
 src/compiler/backend/word_copy.ml	403	0	13
-src/compiler/parsing/fromSexp.ml	2626	156	41
+src/compiler/parsing/fromSexp_p1.ml	979	42	24
+src/compiler/parsing/fromSexp.ml	1190	106	13
+src/compiler/parsing/fromSexp_alt.ml	479	8	4
 src/compiler/backend/semantics/closSem.ml	1128	14	27
 src/compiler/backend/word_bignum.ml	870	4	19
 src/compiler/inference/infer_t.ml	167	1	8
@@ -585,4 +587,4 @@ src/examples/wordcountProg.ml	298	4	2
 src/examples/wordcount_semantics_statement.ml	123	0	0
 src/examples/wordcount_semantics_prog.ml	135	1	0
 src/examples/hello_semantics_prog.ml	103	1	0
-total	706682	28703	6313
+total	706704	28703	6313

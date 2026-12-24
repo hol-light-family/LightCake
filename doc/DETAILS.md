@@ -49,6 +49,10 @@ in `src/compiler/backend/data_to_word_part2.ml`.
 `src/translator/ml_parseLib.ml` is the parser of `src/translator/ml_parseLib_core.ml` and
 `add_cakeml`, which appends to `ml_progLib`'s program; `bin/lightcake` needs only the parser
 and its evaluator, not `ml_progLib.ml` and what it loads (about 8 s).
+`fromSexpScript` is in three parts: `src/compiler/parsing/fromSexp_p1.ml` and
+`fromSexp.ml` (the fromSexp and toSexp halves) and, on its own because the compiler does not
+use it, `fromSexp_alt.ml` (the translator-friendly versions and their `_intro` theorems,
+about 5 s).
 
 
 ## The headline theorems
@@ -255,7 +259,7 @@ are not ported.
 | `src/semantics/` | `ast`, `cmlPtreeConversion`, `evaluate`, `fpSem`, `gram`, `lexer_fun`, `namespace`, `primTypes`, `sem1aux_tfl`, `semanticPrimitives`, `semantics`, `tokenUtils`, `tokens`, `typeSystem` |
 | `src/semantics/ffi/` | `ffi` |
 | `src/semantics/proofs/` | `evaluateProps`, `gramProps`, `namespaceProps`, `primSemEnv`, `semanticPrimitivesProps`, `semanticsProps`, `typeSound`, `typeSoundInvariants`, `typeSysProps`, `weakening` |
-| `src/compiler/parsing/` | `cmlPEG`, `cmlParse`, `fromSexp`, `lexer_impl` |
+| `src/compiler/parsing/` | `cmlPEG`, `cmlParse`, `fromSexp`, `fromSexp_alt`, `fromSexp_p1`, `lexer_impl` |
 | `src/compiler/parsing/proofs/` | `cmlNTProps`, `pegComplete`, `pegSound` |
 | `src/compiler/inference/` | `infer`, `inferProps`, `infer_t`, `unify` |
 | `src/compiler/encoders/asm/` | `asm`, `asmProps`, `asmSem` |
