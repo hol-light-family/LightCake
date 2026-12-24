@@ -914,26 +914,33 @@ let ce_eval_col ?(lim=0.0) (mk:term -> term) =
     match ce_stuck r with
       [] -> th
     | l -> failwith ("ce_eval: evaluation stuck at " ^ String.concat ", " l) in
+  (* get_stack_only (the forced stack variables of to_livesets_0's data) *)
+  (* is read only where an oracle colouring fails the check (the          *)
+  (* allocator of the logic then runs): its applications are left         *)
+  (* unevaluated, and evaluated at the end if one of them is still there  *)
+  let is_gso h = match h with Const("get_stack_only",_) -> true | _ -> false in
+  let has_gso th = mem "get_stack_only" (ce_consts_of (rhs (concl th))) in
+  let rest th = if has_gso th then TRANS th (mlp_eval cs (rhs (concl th))) else th in
   let run () =
-    let th1 = mlp_eval ~stop:ce_is_from_livesets cs tm in
+    let th1 = mlp_eval ~stop:(fun h -> ce_is_from_livesets h || is_gso h) cs tm in
     !ce_progress "livesets";
     match ce_find_path ce_is_from_livesets_app (rhs (concl th1)) with
       None ->
         let nil = mk_list([], `:(num spt)option`) in
         if vfree_in colv (rhs (concl th1)) then mlp_eval cs (mk nil)
-        else INST [nil, colv] th1
+        else rest (INST [nil, colv] th1)
     | Some path ->
         let fl = follow_path path (rhs (concl th1)) in
         let orc = co_oracle (rand fl) in
         !ce_progress "colourings";
         let th2 = INST [orc, colv] th1 in
         let fl2 = follow_path path (rhs (concl th2)) in
-        let th3 = mlp_eval cs fl2 in
+        let th3 = mlp_eval ~stop:is_gso cs fl2 in
         !ce_progress "from_livesets";
         let th4 = CONV_RULE (RAND_CONV (PATH_CONV path (K th3))) th2 in
-        let th5 = TRANS th4 (mlp_eval cs (rhs (concl th4))) in
+        let th5 = TRANS th4 (mlp_eval ~stop:is_gso cs (rhs (concl th4))) in
         !ce_progress "output";
-        th5 in
+        rest th5 in
   let th = try run () with e -> (mlp_time_limit := old; raise e) in
   mlp_time_limit := old;
   finish th;;
