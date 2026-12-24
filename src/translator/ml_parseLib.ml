@@ -1013,14 +1013,19 @@ let mlp_closure_compset ?(allowed=[]) ?(handled=[]) (roots:term list) =
 
 let mlp_time_limit = ref 600.0;;
 
-let mlp_eval (cs:Mlp_compute.compset) (tm:term) =
+(* stop: the heads of applications that are not to be rewritten            *)
+
+let mlp_eval ?stop (cs:Mlp_compute.compset) (tm:term) =
   let t0 = Sys.time() and lim = !mlp_time_limit and steps = ref 0 in
   let old = !Mlp_compute.stoppers in
+  let stopped = match stop with Some p -> p | None -> (fun _ -> false) in
   if lim > 0.0 then
-    Mlp_compute.stoppers := Some (fun _ ->
-      incr steps;
-      if !steps land 1023 = 0 && Sys.time() -. t0 > lim
-      then failwith "mlp_eval: time limit" else false);
+    Mlp_compute.stoppers := Some (fun h ->
+      stopped h ||
+      (incr steps;
+       if !steps land 1023 = 0 && Sys.time() -. t0 > lim
+       then failwith "mlp_eval: time limit" else false))
+  else (match stop with Some _ -> Mlp_compute.stoppers := Some stopped | None -> ());
   let th = try Mlp_compute.WEAK_CBV_CONV cs tm
            with e -> (Mlp_compute.stoppers := old; raise e) in
   Mlp_compute.stoppers := old; th;;

@@ -14,9 +14,12 @@
 (* HOL Light's loading) and need no input file.                             *)
 (*                                                                           *)
 (* The result is computed in the logic: the program evaluates               *)
-(* lightcake_main cl input (src/driver/compiler_eval.ml), a theorem          *)
-(* |- lightcake_main cl input = (out,err) of HOL Light's kernel, and writes  *)
-(* out and err.  This is slow: see doc/EXECUTABLES.md.  --time-limit (CPU   *)
+(* lightcake_main_col cl input col (src/driver/compiler_eval.ml), a theorem  *)
+(* |- lightcake_main_col cl input col = (out,err) of HOL Light's kernel, and *)
+(* writes out and err.  col holds the register colourings, computed outside *)
+(* the logic (src/driver/colour_oracle.ml) and checked in it; the code can   *)
+(* differ from cake's, whose allocator (IRC) runs inside the compiler.       *)
+(* This is slow: see doc/EXECUTABLES.md.  --time-limit (CPU                  *)
 (* seconds, default none) stops an evaluation that takes too long (exit     *)
 (* status 3).                                                                *)
 (*                                                                           *)
@@ -150,6 +153,8 @@ let lc_contains s sub =
 
 let lc_log = lc_progress;;
 
+ce_progress := lc_log;;
+
 (* the standard output, the standard error and the exit status of cake on  *)
 (* the flags args and the input; 3: time limit, 4: evaluation stuck         *)
 let lc_compile (args:string list) (input:string) =
@@ -159,8 +164,10 @@ let lc_compile (args:string list) (input:string) =
     lc_mlstring (rhs (concl (ce_eval `help_string`))), "", 0
   else
     let cl = mk_list (map lc_mk_mlstring args, `:mlstring`) in
-    let tm = list_mk_comb (`lightcake_main`, [cl; mk_string input]) in
-    match (try Lc_ok (ce_eval ~lim:lc_time_limit tm) with
+    (* the colourings of the register allocator from colour_oracle.ml: the *)
+    (* theorem is about lightcake_main_col with them (compiler_eval.ml)     *)
+    let mk col = list_mk_comb (`lightcake_main_col`, [cl; mk_string input; col]) in
+    match (try Lc_ok (ce_eval_col ~lim:lc_time_limit mk) with
              Failure "mlp_eval: time limit" -> Lc_time
            | Failure s -> Lc_stuck s) with
       Lc_time ->

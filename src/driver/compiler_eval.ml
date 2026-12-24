@@ -4,7 +4,7 @@
 (* port of a HOL4 file: HOL4 runs the compiler with EVAL (or cv_compute);    *)
 (* here it runs with the dependency-closure compsets of                     *)
 (* translator/ml_parseLib.ml (mlp_closure), which the parser of the basis    *)
-(* scripts uses, with two additions:                                         *)
+(* scripts uses, with three additions:                                       *)
 (* - HOL Light's conversions for the word operations (word_red_conv_list of *)
 (*   Library/words.ml), DIMINDEX_CONV and num_of_int (&n) = n, in place of   *)
 (*   the definitions of these constants, whose right sides are not values    *)
@@ -12,7 +12,10 @@
 (* - executable equations for constants whose definitions are not          *)
 (*   (ce_overrides): op_requires_names (bvi_to_data's op_requires_names_eqn, *)
 (*   by cases), the HOL4 bit-field operations word_bits, word_slice and      *)
-(*   word_slice_alt (as word_subword), and v2w (bitstring's n2w_v2n).        *)
+(*   word_slice_alt (as word_subword), and v2w (bitstring's n2w_v2n);        *)
+(* - backend_compile by compile_oracle (backend.ml), through to_livesets and *)
+(*   from_livesets, where ce_eval_col puts the colourings of                 *)
+(*   colour_oracle.ml (see lightcake_compile_col).                           *)
 (* The type inferencer cannot be evaluated: its unifier (unifDef_unify) and  *)
 (* walkstar are specified only for well-formed substitutions (wfs s ==> ..), *)
 (* and HOL4's executable implementation of them (cunify, cwalkstar, .. of    *)
@@ -27,6 +30,7 @@ needs "compiler/compiler.ml";;
 needs "compiler/encoders/ag32/ag32_target.ml";;
 needs "compiler/backend/ag32/ag32_config.ml";;
 needs "compiler/backend/ag32/export_ag32.ml";;
+needs "driver/colour_oracle.ml";;
 
 (* ------------------------------------------------------------------------- *)
 (* The bit-field operations of words4 as subwords.                           *)
@@ -72,7 +76,10 @@ let ce_overrides = ref
    "word_bits", [ce_word_bits_subword];
    "word_slice", [ce_word_slice_subword];
    "word_slice_alt", [ce_word_slice_alt_subword];
-   "v2w", [GSYM n2w_v2n]]);;
+   "v2w", [GSYM n2w_v2n];
+   (* through to_livesets and from_livesets (HOL4's compile_oracle), so   *)
+   (* that the colourings of from_livesets can come from an oracle          *)
+   "backend_compile", [GSYM compile_oracle]]);;
 
 let ce_is_word_ty ty = try fst (dest_type ty) = "word" with Failure _ -> false;;
 
@@ -114,13 +121,59 @@ let ce_new_compset (ths:thm list) =
     mlp_char_preds;
   Mlp_compute.add_conv (`get_token`,1,MLP_GET_TOKEN_CONV) cs;
   Mlp_compute.set_skip cs `optmax:(A->A->A)->(A)option->(A)option->(A)option` (Some 0);
+  (* the case constants evaluate their scrutinee only, then the branch     *)
+  (* taken, as COND (call-by-value evaluates the arguments of a constant:   *)
+  (* a branch that is no abstraction, such as the NONE branch of           *)
+  (* from_livesets' match oracle_colour_ok .., would be evaluated anyway:   *)
+  (* there the register allocator)                                          *)
+  let ctab,_ = kit_case_tables () in
+  Hashtbl.iter (fun _ ci ->
+      try Mlp_compute.set_skip cs ci.ci_case (Some 1) with Failure _ -> ()) ctab;
   cs;;
 
 (* the constants of a result that are neither constructors nor literals:  *)
 (* empty when the evaluation reached a value                              *)
+(* (mlp_consts_of visits a shared subterm once, by a table of physical     *)
+(* terms; Hashtbl.hash looks at a few levels of a term only, so the cells    *)
+(* of a long list, such as the characters of the output, collide there.     *)
+(* Here the spines of lists are walked by a loop, characters (ASCII and    *)
+(* eight booleans) are skipped, and the rest goes to mlp_consts_of.)         *)
+let ce_consts_of (tm:term) =
+  let seen = Mlp_phys.create 1000 and names = Hashtbl.create 100 in
+  let is_bool t = match t with Const(("T"|"F"),_) -> true | _ -> false in
+  let is_char t =
+    match strip_comb t with
+      Const("ASCII",_), bs -> length bs = 8 && forall is_bool bs
+    | _ -> false in
+  let rec go t =
+    match t with
+      Comb(Comb(Const("CONS",_),_),_) ->
+        Hashtbl.replace names "CONS" ();
+        let rec spine t =
+          match t with
+            Comb(Comb(Const("CONS",_),h),tl) -> elem h; spine tl
+          | _ -> go t in
+        spine t
+    | _ -> elem t
+  and elem t =
+    if is_char t then (Hashtbl.replace names "ASCII" (); Hashtbl.replace names "T" ();
+                       Hashtbl.replace names "F" ())
+    else if not (Mlp_phys.mem seen t) then
+    begin
+      Mlp_phys.replace seen t ();
+      match t with
+        Const(n,_) -> Hashtbl.replace names n ()
+      | Comb(Comb(Const("CONS",_),_),_) -> go t
+      | Comb(f,x) -> elem f; go x
+      | Abs(_,b) -> go b
+      | Var _ -> ()
+    end in
+  go tm;
+  Hashtbl.fold (fun n () l -> n :: l) names [];;
+
 let ce_stuck (tm:term) =
   setify (filter (fun n -> not (mlp_is_constructor n || mem n mlp_literal_consts))
-                 (mlp_consts_of tm));;
+                 (ce_consts_of tm));;
 
 (* |- tm = v, with a compset for the closure of tm; fails if tm does not   *)
 (* evaluate to a value (listing the constants left), or after lim seconds  *)
@@ -170,3 +223,113 @@ let lightcake_main_def = cake_def
   `lightcake_main cl input =
      let (out,err) = lightcake_compile cl input in
      (mlstring_concat (append out),err)`;;
+
+(* ------------------------------------------------------------------------- *)
+(* The same with the register colourings of an oracle col: col is the      *)
+(* col_oracle of the word_to_word configuration, which word_alloc checks    *)
+(* (oracle_colour_ok) and uses where the check succeeds, as HOL4's in-logic  *)
+(* compilations do with the colourings of reg_allocComputeLib.  CakeML's     *)
+(* correctness theorem holds for every oracle; the code differs from        *)
+(* lightcake_main's where the colourings differ from those of the            *)
+(* allocator (IRC).                                                         *)
+(* ------------------------------------------------------------------------- *)
+
+let lightcake_compile_col_def = cake_def
+  `lightcake_compile_col cl input (col:((num spt)option)list) =
+     match parse_top_config cl with
+       INR err -> (misc_List [],error_to_str (ConfigError err))
+     | INL topconf ->
+         let (sexp,prelude,typeinfer,onlyprinttypes,sexpprint,mainret,nowarn) = topconf in
+         (match extend_conf cl ag32_backend_config with
+            INR err -> (misc_List [],error_to_str (ConfigError err))
+          | INL ext_conf ->
+              let ext_conf = backend_config_word_to_word_conf_fupd
+                  (\w. word_to_word_config_col_oracle_fupd (combin_K col) w) ext_conf in
+              let conf = compiler_config_REC infer_init_config ext_conf ag32_config
+                           sexp prelude typeinfer onlyprinttypes sexpprint in
+              let (res,td) = compiler_compile conf [] input in
+              let (out,err) = format_compiler_result lightcake_ag32_export res in
+              (add_tap_output td out,err))`;;
+
+let lightcake_main_col_def = cake_def
+  `lightcake_main_col cl input col =
+     let (out,err) = lightcake_compile_col cl input col in
+     (mlstring_concat (append out),err)`;;
+
+(* ------------------------------------------------------------------------- *)
+(* Evaluation with the oracle of colour_oracle.ml, in three steps:          *)
+(* 1. mk col (a term with the oracle col) for a variable col, stopped at     *)
+(*    from_livesets: |- mk col = r, r with from_livesets asm lv inside, lv   *)
+(*    the value of to_livesets (nothing before reads col);                   *)
+(* 2. col := the colourings of lv (co_oracle), by INST;                      *)
+(* 3. from_livesets asm lv on its own, put in place in r (PATH_CONV), then  *)
+(*    the rest of r.                                                         *)
+(* Without a from_livesets in r (an error before the backend, --explore:    *)
+(* to_target_all reads the oracle itself), col := [] and mk [] is evaluated *)
+(* without a stop.                                                           *)
+(* ------------------------------------------------------------------------- *)
+
+let ce_is_from_livesets h =
+  match h with Const("from_livesets",_) -> true | _ -> false;;
+
+module Ce_phys = Hashtbl.Make(struct type t = term let equal = (==) let hash = Hashtbl.hash end);;
+
+(* the path (PATH_CONV) to the first subterm with p, visiting shared       *)
+(* subterms once                                                             *)
+let ce_find_path p tm =
+  let seen = Ce_phys.create 10000 in
+  let rec go tm =
+    if Ce_phys.mem seen tm then None else
+    (Ce_phys.add seen tm ();
+     if p tm then Some "" else
+     match tm with
+       Comb(f,x) ->
+         (match go f with Some s -> Some ("l" ^ s)
+          | None -> (match go x with Some s -> Some ("r" ^ s) | None -> None))
+     | Abs(_,b) -> (match go b with Some s -> Some ("b" ^ s) | None -> None)
+     | _ -> None) in
+  go tm;;
+
+let ce_is_from_livesets_app tm =
+  is_comb tm && ce_is_from_livesets (fst (strip_comb tm)) &&
+  length (snd (strip_comb tm)) = 2;;
+
+(* called with the name of each step *)
+let ce_progress = ref (fun (_:string) -> ());;
+
+(* lim: the limit of each of the evaluations (mlp_eval) *)
+let ce_eval_col ?(lim=0.0) (mk:term -> term) =
+  let colv = mk_var("lightcake_col", co_oracle_ty) in
+  let tm = mk colv in
+  let ths,_ = ce_closure [tm] in
+  let cs = ce_new_compset ths in
+  let old = !mlp_time_limit in
+  mlp_time_limit := lim;
+  let finish th =
+    let r = rhs (concl th) in
+    match ce_stuck r with
+      [] -> th
+    | l -> failwith ("ce_eval: evaluation stuck at " ^ String.concat ", " l) in
+  let run () =
+    let th1 = mlp_eval ~stop:ce_is_from_livesets cs tm in
+    !ce_progress "livesets";
+    match ce_find_path ce_is_from_livesets_app (rhs (concl th1)) with
+      None ->
+        let nil = mk_list([], `:(num spt)option`) in
+        if vfree_in colv (rhs (concl th1)) then mlp_eval cs (mk nil)
+        else INST [nil, colv] th1
+    | Some path ->
+        let fl = follow_path path (rhs (concl th1)) in
+        let orc = co_oracle (rand fl) in
+        !ce_progress "colourings";
+        let th2 = INST [orc, colv] th1 in
+        let fl2 = follow_path path (rhs (concl th2)) in
+        let th3 = mlp_eval cs fl2 in
+        !ce_progress "from_livesets";
+        let th4 = CONV_RULE (RAND_CONV (PATH_CONV path (K th3))) th2 in
+        let th5 = TRANS th4 (mlp_eval cs (rhs (concl th4))) in
+        !ce_progress "output";
+        th5 in
+  let th = try run () with e -> (mlp_time_limit := old; raise e) in
+  mlp_time_limit := old;
+  finish th;;
