@@ -6,6 +6,7 @@ needed for loading or checking the port (`make.ml`, `check.ml`).
 
     make HOLLIGHT_DIR=/path/to/hol-light     # or with hol.sh on the PATH
     make test                                # quick tests (about 10 minutes)
+    make test-asm                            # assembly tests (about 15 minutes)
 
 HOL Light must be built with `HOLLIGHT_USE_MODULE=1` (it then has
 `hol_lib.cmxa`; see HOL Light's README).

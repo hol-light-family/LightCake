@@ -1,0 +1,3 @@
+datatype t = A | B t;
+fun depth x = case x of A => 0 | B y => depth y;
+val d = depth (B (B A));

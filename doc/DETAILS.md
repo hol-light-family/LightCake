@@ -489,8 +489,9 @@ compiles HOL4-style `match` expressions.
                           (evaluation in the logic; see doc/EXECUTABLES.md)
     doc/                  this file, the conventions, the naming tables, contents
     Makefile, tools/      the native build of bin/lightcake
-    tests/                tests of bin/lightcake (make test)
-    .github/workflows/    CI: builds bin/lightcake against a pinned HOL Light
+    tests/                tests of bin/lightcake (make test, make test-asm)
+    .github/workflows/    CI: builds bin/lightcake against a pinned HOL Light and
+                          runs the assembly tests
 
 ## Credits and licence
 

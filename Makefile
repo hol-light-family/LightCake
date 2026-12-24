@@ -4,6 +4,7 @@
 #                        evaluation in the logic (needs HOL Light built with
 #                        HOLLIGHT_USE_MODULE=1)
 #   make test            the quick tests (front end: parsing, type inference)
+#   make test-asm        the assembly tests (whole compilation to ag32)
 #   make clean
 #
 # HOLLIGHT_DIR is the HOL Light directory; by default the one of hol.sh on the
@@ -13,7 +14,7 @@ HOLLIGHT_DIR ?= $(shell hol.sh -dir 2>/dev/null)
 HOL := $(HOLLIGHT_DIR)/hol.sh
 HOL_LIB := $(HOLLIGHT_DIR)/hol_lib.cmxa
 
-.PHONY: all test clean FORCE
+.PHONY: all test test-asm clean FORCE
 
 all: bin/lightcake
 
@@ -39,6 +40,9 @@ bin/lightcake: build/lightcake.cmx $(HOL_LIB)
 
 test: bin/lightcake
 	tests/run.sh quick
+
+test-asm: bin/lightcake
+	tests/run.sh asm
 
 clean:
 	rm -rf build bin

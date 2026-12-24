@@ -1,7 +1,8 @@
 name: CI
 
-# Builds bin/lightcake (make) against a pinned commit of HOL Light.  Loading
-# or checking the port (make.ml, check.ml) takes hours and is not run here.
+# Builds bin/lightcake (make) against a pinned commit of HOL Light and runs the
+# assembly tests (tests/asm).  Loading or checking the port (make.ml,
+# check.ml) takes hours and is not run here.
 
 on:
   workflow_dispatch:
@@ -26,7 +27,7 @@ jobs:
   build:
     name: Build bin/lightcake
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 120
 
     steps:
       - name: Checkout LightCake
@@ -112,3 +113,10 @@ jobs:
           bin/lightcake > /dev/null 2> err.txt || status=$?
           cat err.txt
           test "$status" = 2 && grep -q "no input file" err.txt
+
+      # Four small programs compiled to ag32 assembly in one run of
+      # bin/lightcake (one loading of the port), compared with
+      # tests/asm/expected (about 15 minutes on a fast machine).
+      - name: Assembly tests
+        working-directory: LightCake
+        run: tests/run.sh asm
