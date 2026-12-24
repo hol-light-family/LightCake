@@ -127,6 +127,32 @@ let CE_WORD_WORD_CONV =
         else conv tm
     | _ -> conv tm;;
 
+(* n DIV 2 of a numeral, the step of the sptree functions (3.2M times up to *)
+(* the colourings of the empty program): BIT0 m and BIT1 m give m, by an    *)
+(* instance of a theorem instead of NUM_DIV_CONV's division                 *)
+let CE_DIV_CONV =
+  let th0 = prove
+   (`!n. NUMERAL (BIT0 n) DIV 2 = NUMERAL n`,
+    GEN_TAC THEN GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [NUMERAL] THEN
+    GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [BIT0] THEN
+    GEN_REWRITE_TAC RAND_CONV [NUMERAL] THEN
+    MATCH_MP_TAC DIV_UNIQ THEN EXISTS_TAC `0` THEN ARITH_TAC)
+  and th1 = prove
+   (`!n. NUMERAL (BIT1 n) DIV 2 = NUMERAL n`,
+    GEN_TAC THEN GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [NUMERAL] THEN
+    GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [BIT1] THEN
+    GEN_REWRITE_TAC RAND_CONV [NUMERAL] THEN
+    MATCH_MP_TAC DIV_UNIQ THEN EXISTS_TAC `1` THEN ARITH_TAC)
+  and two = `2` in
+  fun tm ->
+    match tm with
+      Comb(Comb(Const("DIV",_),Comb(Const("NUMERAL",_),m)),d) when d = two ->
+        (match m with
+           Comb(Const("BIT0",_),n) -> SPEC n th0
+         | Comb(Const("BIT1",_),n) -> SPEC n th1
+         | _ -> NUM_DIV_CONV tm)
+    | _ -> NUM_DIV_CONV tm;;
+
 (* equality: of words by WORD_EQ_CONV, of other values by ml_parseLib's *)
 let CE_EQ_CONV tm =
   match tm with
@@ -242,7 +268,10 @@ let rec ce_lift_eqn (th:thm) : thm list =
     let aux = RIGHT_BETAS xs eq_a in   (* c ps xs = body *)
     th', aux :: auxs in
   let th',auxs = itlist (fun a acc -> lift acc a) (rev abss) (th,[]) in
-  th' :: flat (map ce_lift_eqn (rev auxs));;
+  (* replacing one abstraction may leave a new one in another (an arm      *)
+  (* alpha-equivalent to a part of a bigger arm): lifted again             *)
+  let main = if concl th' = concl th then [th'] else ce_lift_eqn th' in
+  main @ flat (map ce_lift_eqn (rev auxs));;
 
 let ce_lift_thm (th:thm) =
   try Hashtbl.find ce_lift_memo (concl th) with Not_found ->
@@ -259,7 +288,9 @@ let ce_new_compset (ths:thm list) =
   Mlp_compute.set_skip cs `COND: bool -> A -> A -> A` (Some 1);
   Mlp_compute.add_conv (`(=):A->A->bool`,2,CE_EQ_CONV) cs;
   List.iter (fun (pat,cv) ->
-      let c,args = strip_comb pat in Mlp_compute.add_conv (c,length args,cv) cs)
+      let c,args = strip_comb pat in
+      let cv = if fst (dest_const c) = "DIV" then CE_DIV_CONV else cv in
+      Mlp_compute.add_conv (c,length args,cv) cs)
     (num_red_conv_list @ int_red_conv_list);
   Mlp_compute.add_conv (`ORD`,1,MLP_ORD_CONV) cs;
   Mlp_compute.add_conv (`CHR`,1,MLP_CHR_CONV) cs;
