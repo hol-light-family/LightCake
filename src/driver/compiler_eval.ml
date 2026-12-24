@@ -186,6 +186,34 @@ ce_overrides := !ce_overrides @ ce_sptree_overrides ();;
 
 let ce_is_word_ty ty = try fst (dest_type ty) = "word" with Failure _ -> false;;
 
+(* a hash of a term that looks at up to 256 nodes (Hashtbl.hash at 10) *)
+let ce_term_hash (tm:term) =
+  let n = ref 0 in
+  let rec go h t =
+    if !n > 256 then h else (incr n;
+    match t with
+      Comb(f,x) -> go (go (h * 31 + 1) f) x
+    | Const(c,_) -> h * 31 + Hashtbl.hash c
+    | Var(v,_) -> h * 31 + Hashtbl.hash v + 7
+    | Abs(v,b) -> go (h * 31 + 3) b) in
+  go 0 tm land max_int;;
+
+module Ce_tbl = Hashtbl.Make(struct type t = term let equal = (=) let hash = ce_term_hash end);;
+
+(* a memo of a conversion: the theorem of an earlier call on the same term *)
+(* (the numeral and word conversions are called on few distinct terms: the *)
+(* same additions, comparisons and word operations again and again)        *)
+let ce_conv_memo (conv:conv) : conv =
+  let tbl = Ce_tbl.create 4096 in
+  fun tm ->
+    try Ce_tbl.find tbl tm with Not_found ->
+      let th = conv tm in Ce_tbl.add tbl tm th; th;;
+
+let ce_sub_memo = ce_conv_memo NUM_SUB_CONV;;
+let ce_div_memo = ce_conv_memo NUM_DIV_CONV;;
+let ce_num_eq_memo = ce_conv_memo NUM_EQ_CONV;;
+let ce_word_eq_memo = ce_conv_memo WORD_EQ_CONV;;
+
 (* word (NUMERAL n): CHANGED_CONV WORD_WORD_CONV (words.ml) reduces n modulo  *)
 (* 2 EXP dimindex(:N) and fails when nothing changes, that is for every word *)
 (* literal in range (944k times in from_livesets of the empty program); the  *)
@@ -235,8 +263,8 @@ let CE_DIV_CONV =
            Comb(Const("BIT0",_),n) -> INST [n,nv] th0
          | Comb(Const("BIT1",_),n) -> INST [n,nv] th1
          | Const("_0",_) -> zero
-         | _ -> NUM_DIV_CONV tm)
-    | _ -> NUM_DIV_CONV tm;;
+         | _ -> ce_div_memo tm)
+    | _ -> ce_div_memo tm;;
 
 let CE_EVEN_CONV =
   let th0 = EQT_INTRO (SPEC_ALL (prove
@@ -306,11 +334,11 @@ let CE_SUB_CONV =
          | Comb(Const("BIT1",_),n) -> INST [n,nv] th1
          | _ ->
              let t,m = count k 0 in
-             if t = 0 || t >= 128 then NUM_SUB_CONV tm else
+             if t = 0 || t >= 128 then ce_sub_memo tm else
              (match m with
                 Const("_0",_) -> get_pow t tm
               | _ -> INST [m,mv] (get_gen t)))
-    | _ -> NUM_SUB_CONV tm;;
+    | _ -> ce_sub_memo tm;;
 
 (* the word conversions on literals, with their theorems instantiated at   *)
 (* the types of an occurrence and the sizes evaluated once per type (the    *)
@@ -600,7 +628,8 @@ let CE_NUM_EQ0_CONV =
 
 (* equality: of numerals by p = p <=> T, CE_NUM_EQ0_CONV for k = 0 and      *)
 (* 0 = k (the tests of the sptree functions' other clauses), NUM_EQ_CONV   *)
-(* otherwise; of words by WORD_EQ_CONV; of other values by ml_parseLib's    *)
+(* otherwise; of words by WORD_EQ_CONV (both memoised); of other values by *)
+(* ml_parseLib's                                                            *)
 let CE_EQ_CONV =
   let refl = SPEC_ALL (prove (`!p:num. (p = p) <=> T`, REWRITE_TAC[]))
   and pv = `p:num` in
@@ -611,9 +640,9 @@ let CE_EQ_CONV =
         if compare a b = 0 then INST [l,pv] refl else
         (match a, b with
            _, Const("_0",_) | Const("_0",_), _ ->
-             (try CE_NUM_EQ0_CONV tm with Failure _ -> NUM_EQ_CONV tm)
-         | _ -> NUM_EQ_CONV tm)
-    | Comb(Comb(Const("=",_),l),_) when ce_is_word_ty (type_of l) -> WORD_EQ_CONV tm
+             (try CE_NUM_EQ0_CONV tm with Failure _ -> ce_num_eq_memo tm)
+         | _ -> ce_num_eq_memo tm)
+    | Comb(Comb(Const("=",_),l),_) when ce_is_word_ty (type_of l) -> ce_word_eq_memo tm
     | _ -> MLP_EQ_CONV tm;;
 
 (* ------------------------------------------------------------------------- *)
@@ -623,20 +652,6 @@ let CE_EQ_CONV =
 (* instructions again and again, each with word_subword, word_join, ..),     *)
 (* byte_to_string (export, 100k bytes of 256 values) and lrnext.             *)
 (* ------------------------------------------------------------------------- *)
-
-(* a hash of a term that looks at up to 256 nodes (Hashtbl.hash at 10) *)
-let ce_term_hash (tm:term) =
-  let n = ref 0 in
-  let rec go h t =
-    if !n > 256 then h else (incr n;
-    match t with
-      Comb(f,x) -> go (go (h * 31 + 1) f) x
-    | Const(c,_) -> h * 31 + Hashtbl.hash c
-    | Var(v,_) -> h * 31 + Hashtbl.hash v + 7
-    | Abs(v,b) -> go (h * 31 + 3) b) in
-  go 0 tm land max_int;;
-
-module Ce_tbl = Hashtbl.Make(struct type t = term let equal = (=) let hash = ce_term_hash end);;
 
 let ce_memo_consts = ref ["ag32_enc",1; "byte_to_string",1; "lrnext",1];;
 
@@ -780,6 +795,29 @@ let ce_lift_thm (th:thm) =
 
 let ce_lifting = ref true;;
 
+(* the word conversions, memoised: one memo per constant, kept from one     *)
+(* compset to the next                                                      *)
+let ce_word_convs = Hashtbl.create 64;;
+
+let ce_word_conv n (cv:conv) =
+  try Hashtbl.find ce_word_convs n with Not_found ->
+    let c = match n with
+        "word_join" -> CE_WORD_JOIN_CONV ORELSEC cv
+      | "word_subword" -> CE_WORD_SUBWORD_CONV ORELSEC cv
+      | "word_zx" -> CE_WORD_ZX_CONV ORELSEC cv
+      | "val" -> CE_WORD_VAL_CONV ORELSEC cv
+      | "word_ile" | "word_ilt" -> CE_WORD_ICMP_CONV ORELSEC cv
+      | _ -> cv in
+    let m = ce_conv_memo c in
+    Hashtbl.add ce_word_convs n m; m;;
+
+(* the memos of the other numeral conversions, kept likewise *)
+let ce_num_convs = Hashtbl.create 16;;
+
+let ce_num_conv n (cv:conv) =
+  try Hashtbl.find ce_num_convs n with Not_found ->
+    let m = ce_conv_memo cv in Hashtbl.add ce_num_convs n m; m;;
+
 let ce_new_compset (ths:thm list) =
   let ths = map (fun th -> try ce_split_thm th with Failure _ -> th) ths in
   let ths = if !ce_lifting then flat (map ce_lift_thm ths) else ths in
@@ -796,6 +834,7 @@ let ce_new_compset (ths:thm list) =
       let c,args = strip_comb pat in
       let cv = match fst (dest_const c) with
           "DIV" -> CE_DIV_CONV | "EVEN" -> CE_EVEN_CONV | "-" -> CE_SUB_CONV
+        | "MOD" | "MAX" | "+" | "*" | "SUC" as n -> ce_num_conv n cv
         | _ -> cv in
       Mlp_compute.add_conv (c,length args,cv) cs)
     (num_red_conv_list @ int_red_conv_list);
@@ -806,13 +845,7 @@ let ce_new_compset (ths:thm list) =
       match fst (dest_const c) with
         "=" -> ()
       | "word" -> Mlp_compute.add_conv (c,length args,CE_WORD_WORD_CONV) cs
-      | "word_join" -> Mlp_compute.add_conv (c,length args,CE_WORD_JOIN_CONV ORELSEC cv) cs
-      | "word_subword" -> Mlp_compute.add_conv (c,length args,CE_WORD_SUBWORD_CONV ORELSEC cv) cs
-      | "word_zx" -> Mlp_compute.add_conv (c,length args,CE_WORD_ZX_CONV ORELSEC cv) cs
-      | "val" -> Mlp_compute.add_conv (c,length args,CE_WORD_VAL_CONV ORELSEC cv) cs
-      | "word_ile" | "word_ilt" ->
-          Mlp_compute.add_conv (c,length args,CE_WORD_ICMP_CONV ORELSEC cv) cs
-      | _ -> Mlp_compute.add_conv (c,length args,cv) cs)
+      | n -> Mlp_compute.add_conv (c,length args,ce_word_conv n cv) cs)
     word_red_conv_list;
   Mlp_compute.add_conv (`dimindex:(A->bool)->num`,1,DIMINDEX_CONV) cs;
   Mlp_compute.add_thms [NUM_OF_INT_OF_NUM] cs;
