@@ -30,6 +30,7 @@ needs "compiler/backend/gc/copying_gc.ml";;
 needs "compiler/backend/gc/gen_gc.ml";;
 needs "compiler/backend/gc/gen_gc_partial.ml";;
 needs "compiler/backend/data_to_word.ml";;
+needs "compiler/backend/data_to_word_part2.ml";;
 needs "compiler/backend/word_bignum.ml";;
 needs "compiler/backend/word_depth.ml";;
 needs "compiler/backend/wordLang.ml";;
