@@ -30,7 +30,7 @@
 needs "misc/misc.ml";;
 needs "semantics/ast.ml";;
 needs "compiler/backend/flatLang.ml";;
-needs "semantics/evaluate.ml";;
+needs "semantics/semanticPrimitives.ml";;
 needs "compiler/backend/flat_elim.ml";;
 needs "compiler/backend/flat_pattern.ml";;
 needs "hol4/sptree.ml";;

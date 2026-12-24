@@ -18,6 +18,7 @@
 (* ========================================================================= *)
 
 needs "compiler/backend/proofs/backendProof_p1.ml";;
+needs "semantics/primTypes_sem.ml";;
 
 prioritize_num();;
 type_invention_error := true;;

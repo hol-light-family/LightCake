@@ -48,6 +48,7 @@
 needs "compiler/backend/proofs/backendProof.ml";;
 needs "compiler/backend/ag32/ag32_config.ml";;
 needs "compiler/encoders/ag32/ag32_target.ml";;
+needs "semantics/primTypes_sem.ml";;
 
 prioritize_num();;
 type_invention_error := true;;

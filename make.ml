@@ -130,6 +130,7 @@ needs "compiler/backend/bvi.ml";;
 needs "compiler/backend/dataLang.ml";;
 needs "compiler/backend/lab_filter.ml";;
 needs "semantics/primTypes.ml";;
+needs "semantics/primTypes_sem.ml";;
 needs "compiler/backend/word_inst.ml";;
 needs "compiler/backend/word_copy.ml";;
 needs "compiler/parsing/fromSexp_p1.ml";;

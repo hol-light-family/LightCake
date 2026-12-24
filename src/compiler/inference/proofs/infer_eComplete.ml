@@ -18,6 +18,7 @@ needs "compiler/inference/unify.ml";;
 needs "compiler/inference/infer.ml";;
 needs "compiler/inference/inferProps.ml";;
 needs "compiler/inference/proofs/envRel.ml";;
+needs "semantics/evaluate.ml";;
 
 type_invention_error := true;;
 

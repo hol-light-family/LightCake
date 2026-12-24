@@ -12,6 +12,7 @@ needs "semantics/proofs/namespaceProps.ml";;
 needs "semantics/proofs/typeSysProps.ml";;
 needs "semantics/proofs/typeSoundInvariants.ml";;
 needs "compiler/inference/inferProps.ml";;
+needs "semantics/evaluate.ml";;
 
 type_invention_error := true;;
 

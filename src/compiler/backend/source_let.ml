@@ -16,7 +16,7 @@
 
 needs "misc/misc.ml";;
 needs "semantics/ast.ml";;
-needs "semantics/evaluate.ml";;
+needs "semantics/semanticPrimitives.ml";;
 needs "semantics/sem1aux_tfl.ml";;
 
 type_invention_error := true;;

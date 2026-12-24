@@ -57,6 +57,7 @@ needs "compiler/compiler_pancake.ml";;
 needs "compiler/backend/proofs/lab_to_targetProof.ml";;
 needs "compiler/backend/proofs/backendProof.ml";;
 needs "compiler/proofs/compile_correct_statement.ml";;
+needs "semantics/primTypes_sem.ml";;
 
 prioritize_num();;
 type_invention_error := true;;

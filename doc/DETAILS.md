@@ -53,6 +53,9 @@ and its evaluator, not `ml_progLib.ml` and what it loads (about 8 s).
 `fromSexp.ml` (the fromSexp and toSexp halves) and, on its own because the compiler does not
 use it, `fromSexp_alt.ml` (the translator-friendly versions and their `_intro` theorems,
 about 5 s).
+`primTypesScript`'s `add_to_sem_env` and `prim_sem_env` are in
+`src/semantics/primTypes_sem.ml`, so that the compiler does not need `evaluate.ml`
+(about 5 s).
 
 
 ## The headline theorems
@@ -256,7 +259,7 @@ are not ported.
 | `src/hol4/` | the HOL4 library layer (65 files): `alist`, `alist_tree`, `alist_treeLib`, `ASCIInumbers`, `bag`, `balanced_map`, `balanced_map_part2`, `basic`, `binary_ieee`, `binary_ieee_part2`, `binary_ieeeProps`, `bitstring`, `collapse`, `comparison`, `ConseqConv`, `cps`, `errorLogMonad`, `errorMonad`, `finite_map`, `fmsp`, `gcd`, `grammar`, `int_bitwise`, `itreeTau`, `libext`, `list`, `llist`, `llist_part2`, `location`, `lprefix_lub`, `machine_ieee`, `mc_multiword`, `mergesort`, `multiword`, `NTproperties`, `numposrep`, `path`, `peg`, `pegexec`, `rat`, `regexp_compiler`, `rich_list`, `rmfmap`, `set_sep`, `simpleSexp`, `simpleSexpParse`, `simpleSexpPEG`, `sorting`, `spt_closure`, `sptree`, `state_transformer`, `string4`, `subst`, `tailrec`, `tcallUnif`, `term`, `ternaryComparisons`, `toto`, `transfer`, `unifDef`, `unifProps`, `vocab`, `walk`, `walkstar`, `words4` |
 | `src/misc/` | `misc`, `misc_p1`, `misc_p2`, `misc_p3` |
 | `src/basis/pure/` | `mlint`, `mllist`, `mlmap`, `mloption`, `mlprettyprinter`, `mlrat`, `mlset`, `mlsexp`, `mlstring`, `mlvector` |
-| `src/semantics/` | `ast`, `cmlPtreeConversion`, `evaluate`, `fpSem`, `gram`, `lexer_fun`, `namespace`, `primTypes`, `sem1aux_tfl`, `semanticPrimitives`, `semantics`, `tokenUtils`, `tokens`, `typeSystem` |
+| `src/semantics/` | `ast`, `cmlPtreeConversion`, `evaluate`, `fpSem`, `gram`, `lexer_fun`, `namespace`, `primTypes`, `primTypes_sem`, `sem1aux_tfl`, `semanticPrimitives`, `semantics`, `tokenUtils`, `tokens`, `typeSystem` |
 | `src/semantics/ffi/` | `ffi` |
 | `src/semantics/proofs/` | `evaluateProps`, `gramProps`, `namespaceProps`, `primSemEnv`, `semanticPrimitivesProps`, `semanticsProps`, `typeSound`, `typeSoundInvariants`, `typeSysProps`, `weakening` |
 | `src/compiler/parsing/` | `cmlPEG`, `cmlParse`, `fromSexp`, `fromSexp_alt`, `fromSexp_p1`, `lexer_impl` |

@@ -14,6 +14,7 @@ needs "semantics/proofs/typeSoundInvariants.ml";;
 needs "semantics/namespace.ml";;
 needs "semantics/proofs/namespaceProps.ml";;
 needs "semantics/proofs/typeSysProps.ml";;
+needs "semantics/primTypes_sem.ml";;
 
 type_invention_error := true;;
 

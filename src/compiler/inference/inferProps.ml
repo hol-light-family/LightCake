@@ -16,6 +16,7 @@ needs "compiler/inference/infer_t.ml";;
 needs "compiler/inference/unify.ml";;
 needs "compiler/inference/infer.ml";;
 needs "translator/monadic/monad_base/ml_monadBase.ml";;
+needs "semantics/evaluate.ml";;
 
 type_invention_error := true;;
 

@@ -12,6 +12,7 @@ needs "semantics/proofs/semanticPrimitivesProps.ml";;
 needs "semantics/proofs/namespaceProps.ml";;
 needs "semantics/proofs/primSemEnv.ml";;
 needs "semantics/semantics.ml";;
+needs "semantics/primTypes_sem.ml";;
 
 type_invention_error := true;;
 

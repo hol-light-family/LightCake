@@ -20,6 +20,7 @@ needs "semantics/cmlPtreeConversion.ml";;
 needs "semantics/primTypes.ml";;
 needs "hol4/lprefix_lub.ml";;
 needs "semantics/sem1aux_tfl.ml";;
+needs "semantics/primTypes_sem.ml";;
 
 type_invention_error := true;;
 
