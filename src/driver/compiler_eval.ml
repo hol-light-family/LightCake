@@ -12,7 +12,8 @@
 (* - executable equations for constants whose definitions are not          *)
 (*   (ce_overrides): op_requires_names (bvi_to_data's op_requires_names_eqn, *)
 (*   by cases), the HOL4 bit-field operations word_bits, word_slice and      *)
-(*   word_slice_alt (as word_subword), and v2w (bitstring's n2w_v2n);        *)
+(*   word_slice_alt (as word_subword), v2w (bitstring's n2w_v2n) and REVERSE *)
+(*   (ce_rev, with an accumulator);                                          *)
 (* - backend_compile by compile_oracle (backend.ml), through to_livesets and *)
 (*   from_livesets, where ce_eval_col puts the colourings of                 *)
 (*   colour_oracle.ml (see lightcake_compile_col).                           *)
@@ -68,6 +69,23 @@ let ce_word_slice_alt_subword = prove
   AP_THM_TAC THEN AP_TERM_TAC THEN ASM_ARITH_TAC);;
 
 (* ------------------------------------------------------------------------- *)
+(* REVERSE with an accumulator: HOL Light's REVERSE (CONS x l) =             *)
+(* APPEND (REVERSE l) [x] takes time quadratic in the length (lab_to_target  *)
+(* of the empty program: 65k steps of REVERSE, 20M of APPEND).               *)
+(* ------------------------------------------------------------------------- *)
+
+let ce_rev_def = cake_def
+  `(ce_rev ([]:A list) acc = acc) /\
+   (ce_rev (CONS h t) acc = ce_rev t (CONS h acc))`;;
+
+let ce_REVERSE_rev = prove
+ (`!l:A list. REVERSE l = ce_rev l []`,
+  SUBGOAL_THEN `!(l:A list) acc. ce_rev l acc = APPEND (REVERSE l) acc`
+    (fun th -> REWRITE_TAC[th; APPEND_NIL]) THEN
+  LIST_INDUCT_TAC THEN
+  ASM_REWRITE_TAC[ce_rev_def; REVERSE; APPEND; GSYM APPEND_ASSOC]);;
+
+(* ------------------------------------------------------------------------- *)
 (* The compset.                                                              *)
 (* ------------------------------------------------------------------------- *)
 
@@ -80,11 +98,34 @@ let ce_overrides = ref
    "word_slice", [ce_word_slice_subword];
    "word_slice_alt", [ce_word_slice_alt_subword];
    "v2w", [GSYM n2w_v2n];
+   "REVERSE", [ce_REVERSE_rev];
    (* through to_livesets and from_livesets (HOL4's compile_oracle), so   *)
    (* that the colourings of from_livesets can come from an oracle          *)
    "backend_compile", [GSYM compile_oracle]]);;
 
 let ce_is_word_ty ty = try fst (dest_type ty) = "word" with Failure _ -> false;;
+
+(* word (NUMERAL n): CHANGED_CONV WORD_WORD_CONV (words.ml) reduces n modulo  *)
+(* 2 EXP dimindex(:N) and fails when nothing changes, that is for every word *)
+(* literal in range (944k times in from_livesets of the empty program); the  *)
+(* same conversion behind a test of n against the bound, cached per type    *)
+let CE_WORD_WORD_CONV =
+  let bounds = ref ([] : (hol_type * num) list) in
+  let bound ty =
+    try assoc ty !bounds with Failure _ ->
+      let d = dest_numeral (rhs (concl (DIMINDEX_CONV
+                (mk_comb(mk_const("dimindex",[ty,aty]),
+                         mk_const("UNIV",[ty,aty])))))) in
+      let b = power_num num_2 d in
+      bounds := (ty,b) :: !bounds; b in
+  let conv = CHANGED_CONV WORD_WORD_CONV in
+  fun tm ->
+    match tm with
+      Comb(Const("word",ty),n) when is_numeral n ->
+        let nty = hd (snd (dest_type (snd (dest_fun_ty ty)))) in
+        if dest_numeral n </ bound nty then failwith "CE_WORD_WORD_CONV"
+        else conv tm
+    | _ -> conv tm;;
 
 (* equality: of words by WORD_EQ_CONV, of other values by ml_parseLib's *)
 let CE_EQ_CONV tm =
@@ -224,7 +265,10 @@ let ce_new_compset (ths:thm list) =
   Mlp_compute.add_conv (`CHR`,1,MLP_CHR_CONV) cs;
   List.iter (fun (pat,cv) ->
       let c,args = strip_comb pat in
-      if fst (dest_const c) <> "=" then Mlp_compute.add_conv (c,length args,cv) cs)
+      match fst (dest_const c) with
+        "=" -> ()
+      | "word" -> Mlp_compute.add_conv (c,length args,CE_WORD_WORD_CONV) cs
+      | _ -> Mlp_compute.add_conv (c,length args,cv) cs)
     word_red_conv_list;
   Mlp_compute.add_conv (`dimindex:(A->bool)->num`,1,DIMINDEX_CONV) cs;
   Mlp_compute.add_thms [NUM_OF_INT_OF_NUM] cs;
