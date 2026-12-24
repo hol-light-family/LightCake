@@ -290,6 +290,16 @@ let cake_instantiate_casewise_recursion,
     (* m+1 variables is made from the one for m by splitting only the last   *)
     (* component (_Pm, or P when m = 1, becomes _Pm # _P(m+1)), which gives  *)
     (* the same theorem; and every version is cached per rule.              *)
+    (* The two rewrites of a step are those of HOL Light's version without   *)
+    (* the basic rewrites, which were tried at every subterm of the rule:    *)
+    (* FORALL_PAIR_THM alone, and elemma0, elemma1 with the two beta          *)
+    (* conversions that REWRITE_RULE applies to their results (BETA_THM and  *)
+    (* GEN_BETA_CONV of the basic net).  For the 1220 steps of the loading  *)
+    (* of bin/lightcake the theorems are the same; 12 s instead of 120 s.    *)
+    let el_net =
+      itlist (net_of_thm false) (itlist (mk_rewrites false) [elemma0; elemma1] [])
+        (net_of_conv `GABS (\a. b) c` GEN_BETA_CONV
+          (net_of_conv `(\x:A. (t:B)) y` BETA_CONV empty_net)) in
     let HACK_PROFORMA =
       let mkname i = "_P"^string_of_int i in
       let conv i =
@@ -302,8 +312,8 @@ let cake_instantiate_casewise_recursion,
         let nw = mk_type("prod",[mk_vartype(mkname m);
                                  mk_vartype(mkname (m+1))]) in
         let th1 = INST_TYPE [nw,old] hm in
-        let th2 = REWRITE_RULE[FORALL_PAIR_THM] th1 in
-        let th3 = REWRITE_RULE[elemma0; elemma1] th2 in
+        let th2 = PURE_REWRITE_RULE[FORALL_PAIR_THM] th1 in
+        let th3 = CONV_RULE (TOP_DEPTH_CONV (REWRITES_CONV el_net)) th2 in
         CONV_RULE(REDEPTH_CONV (FIRST_CONV [conv m; conv (m+1)])) th3 in
       let cache = Hashtbl.create 64 in
       fun n th ->
@@ -1060,10 +1070,10 @@ cake_case_rule_ref := cake_case_rule_for;;
 
 let cake_case_rule_parts (hop:term) (arms:term list) =
   let ci = case_info_of_const hop in
-  (* a constructor argument of product type is split by HACK_PROFORMA *)
-  if exists (fun (vs,_) -> exists (fun v -> is_type (type_of v) &&
-                                            fst(dest_type(type_of v)) = "prod") vs)
-            ci.ci_pats then failwith "cake_case_rule_parts" else
+  (* also for a constructor argument of product type (cutsets of wl_Alloc): *)
+  (* with cake_check_case_hack set, the definitions that bin/lightcake      *)
+  (* loads get the same rules as by renaming first (the fallback of         *)
+  (* CASE_PROFORMA_TAC)                                                     *)
   let th = case_admissible_thm ci in
   let news = map2 (fun (vs,_) a ->
       let rec binders k t = if k = 0 then [] else
