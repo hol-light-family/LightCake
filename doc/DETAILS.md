@@ -41,9 +41,11 @@ Two scripts have a definition in a file of its own, so that `bin/lightcake` does
 Pancake (about 230 s of its start-up): `compilerScript`'s `compile_pancake` is in
 `src/compiler/compiler_pancake.ml`, and `panStaticScript`'s type `staterr`, which
 `compiler.ml` needs, is in `src/pancake/panStatic_err.ml`.
-For the same reason the end of `data_to_wordScript` (`structure_le` and
-`AnyArith_call_tree_thm`, with three of the four evaluations of the stubs' call graph,
-about 25 s) is in `src/compiler/backend/data_to_word_part2.ml`.
+For the same reason the end of `data_to_wordScript` is in two files of its own:
+`AnyArith_call_tree` (an evaluation of the stubs' call graph, about 11 s) in
+`src/compiler/backend/data_to_word_call_tree.ml`, which `dataSem.ml` needs, and
+`structure_le` and `AnyArith_call_tree_thm` (the three other evaluations, about 25 s)
+in `src/compiler/backend/data_to_word_part2.ml`.
 
 
 ## The headline theorems
@@ -255,7 +257,7 @@ are not ported.
 | `src/compiler/inference/` | `infer`, `inferProps`, `infer_t`, `unify` |
 | `src/compiler/encoders/asm/` | `asm`, `asmProps`, `asmSem` |
 | `src/translator/monadic/monad_base/` | `ml_monadBase`, `ml_monadBaseLib` |
-| `src/compiler/backend/` | `backend`, `backend_common`, `backend_passes`, `bvi`, `bvi_inline`, `bvi_let`, `bvi_tailrec`, `bvi_tmc`, `bvi_to_data`, `bvl`, `bvl_const`, `bvl_handle`, `bvl_inline`, `bvl_jump`, `bvl_to_bvi`, `closLang`, `clos_annotate`, `clos_call`, `clos_fvs`, `clos_interp`, `clos_known`, `clos_letop`, `clos_mti`, `clos_number`, `clos_op`, `clos_ticks`, `clos_to_bvl`, `dataLang`, `data_live`, `data_simp`, `data_space`, `data_to_word`, `data_to_word_part2`, `db_vars`, `displayLang`, `export`, `flatLang`, `flat_elim`, `flat_pattern`, `flat_to_clos`, `il1aux_mutual`, `jsonLang`, `labLang`, `lab_filter`, `lab_to_target`, `presLang`, `source_let`, `source_to_flat`, `source_to_source`, `stackLang`, `stack_alloc`, `stack_names`, `stack_rawcall`, `stack_remove`, `stack_to_lab`, `wordLang`, `word_alloc`, `word_bignum`, `word_copy`, `word_cse`, `word_depth`, `word_elim`, `word_inst`, `word_remove`, `word_simp`, `word_to_stack`, `word_to_word`, `word_unreach` |
+| `src/compiler/backend/` | `backend`, `backend_common`, `backend_passes`, `bvi`, `bvi_inline`, `bvi_let`, `bvi_tailrec`, `bvi_tmc`, `bvi_to_data`, `bvl`, `bvl_const`, `bvl_handle`, `bvl_inline`, `bvl_jump`, `bvl_to_bvi`, `closLang`, `clos_annotate`, `clos_call`, `clos_fvs`, `clos_interp`, `clos_known`, `clos_letop`, `clos_mti`, `clos_number`, `clos_op`, `clos_ticks`, `clos_to_bvl`, `dataLang`, `data_live`, `data_simp`, `data_space`, `data_to_word`, `data_to_word_call_tree`, `data_to_word_part2`, `db_vars`, `displayLang`, `export`, `flatLang`, `flat_elim`, `flat_pattern`, `flat_to_clos`, `il1aux_mutual`, `jsonLang`, `labLang`, `lab_filter`, `lab_to_target`, `presLang`, `source_let`, `source_to_flat`, `source_to_source`, `stackLang`, `stack_alloc`, `stack_names`, `stack_rawcall`, `stack_remove`, `stack_to_lab`, `wordLang`, `word_alloc`, `word_bignum`, `word_copy`, `word_cse`, `word_depth`, `word_elim`, `word_inst`, `word_remove`, `word_simp`, `word_to_stack`, `word_to_word`, `word_unreach` |
 | `src/compiler/backend/semantics/` | `backendProps`, `bviProps`, `bviSem`, `bvlProps`, `bvlSem`, `closProps`, `closSem`, `dataProps`, `dataSem`, `flatProps`, `flatSem`, `labProps`, `labSem`, `stackProps`, `stackSem`, `targetProps`, `targetSem`, `wordConvs`, `wordProps`, `wordSem` |
 | `src/compiler/backend/gc/` | `copying_gc`, `gc_combined`, `gc_shared`, `gen_gc`, `gen_gc_partial` |
 | `src/compiler/backend/reg_alloc/` | `linear_scan`, `parmove`, `reg_alloc` |

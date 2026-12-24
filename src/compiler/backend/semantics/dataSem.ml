@@ -33,6 +33,7 @@ needs "compiler/backend/data_space.ml";;
 needs "compiler/backend/semantics/bvlSem.ml";;
 needs "compiler/backend/word_depth.ml";;
 needs "compiler/backend/data_to_word.ml";;
+needs "compiler/backend/data_to_word_call_tree.ml";;
 needs "compiler/backend/semantics/backendProps.ml";;
 
 type_invention_error := true;;

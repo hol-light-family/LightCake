@@ -198,6 +198,7 @@ needs "compiler/parsing/cmlParse.ml";;
 needs "compiler/backend/displayLang.ml";;
 needs "compiler/backend/source_to_source.ml";;
 needs "compiler/backend/data_to_word.ml";;
+needs "compiler/backend/data_to_word_call_tree.ml";;
 needs "compiler/backend/data_to_word_part2.ml";;
 needs "compiler/backend/gc/gc_combined.ml";;
 needs "compiler/backend/semantics/closProps.ml";;

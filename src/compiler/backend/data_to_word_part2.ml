@@ -3,14 +3,16 @@
 (* .sml (CakeML v3479), structure_le and AnyArith_call_tree_thm.            *)
 (*                                                                           *)
 (* Notes on the rendering:                                                   *)
-(* - The rest of data_to_wordScript.sml is data_to_word.ml.  These are on   *)
-(*   their own so that bin/lightcake, which needs only AnyArith_call_tree,   *)
-(*   does not evaluate the call graph of the stubs for b1, b2 other than    *)
-(*   F, F (three evaluations, 25 s of its start-up); the proofs that use    *)
-(*   AnyArith_call_tree_thm (data_to_word_bignumProof.ml) load this file.   *)
+(* - The rest of data_to_wordScript.sml is data_to_word.ml and            *)
+(*   data_to_word_call_tree.ml (AnyArith_call_tree).  These are on their    *)
+(*   own so that bin/lightcake, which needs neither, does not evaluate the  *)
+(*   call graph of the stubs (four evaluations, 35 s of its start-up); the  *)
+(*   proofs that use AnyArith_call_tree_thm (data_to_word_bignumProof.ml)   *)
+(*   load this file.                                                         *)
 (* ========================================================================= *)
 
 needs "compiler/backend/data_to_word.ml";;
+needs "compiler/backend/data_to_word_call_tree.ml";;
 
 type_invention_error := true;;
 
