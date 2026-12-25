@@ -222,7 +222,7 @@ let LLISTAUX_LNTH_DEF = new_definition
 
 let LNTH_rep = prove
  (`!i (ll:A llist). LNTH i ll = llist_rep ll i`,
-  REWRITE_TAC[LLISTAUX_LNTH_DEF]);;
+  MATCH_ACCEPT_TAC LLISTAUX_LNTH_DEF);;
 
 let LNTH = prove
  (`(!ll:A llist. LNTH 0 ll = LHD ll) /\

@@ -112,8 +112,7 @@ let BIJ_UPDATE = prove
 let INJ_UPDATE = prove
  (`INJ (f:A->B) s t /\ ~(x IN s) /\ ~(y IN t) ==>
    INJ ((x =+ y) f) (x INSERT s) (y INSERT t)`,
-  REWRITE_TAC[BIJ; SURJ; INJ; IN_INSERT; APPLY_UPDATE_THM] THEN
-  SMT_TAC[]);;
+  MATCH_ACCEPT_TAC INJ_EXTEND);;
 
 (* TODO: candidate for move to HOL;
          subspt_domain exists already but is specialised to unit *)

@@ -3896,17 +3896,6 @@ let B2BP2AUX_bvl_init_io_mono = prove
                 bvl_evaluate_add_to_clock_io_events_mono) THEN
   REWRITE_TAC[BVLPROPSAUX_inc_initial_state]);;
 
-let B2BP2AUX_bvl_init_io_chain = prove
- (`!es env (ffi:(FFI)ffi_state) p (co:num -> C # (num#num#bvl_exp) list) cc.
-     lprefix_chain
-       (IMAGE (\k. llist_fromList (ffi_state_io_events (bvl_state_ffi
-          (SND (bvl_evaluate (es,env,bvl_initial_state ffi p co cc k)))))) (:num))`,
-  REPEAT GEN_TAC THEN
-  REWRITE_TAC[SET_RULE `IMAGE (\k. (g:B->C) ((f:A->B) k)) s = IMAGE g (IMAGE f s)`] THEN
-  MATCH_MP_TAC prefix_chain_lprefix_chain THEN
-  REWRITE_TAC[prefix_chain_def; IMP_CONJ; RIGHT_FORALL_IMP_THM; FORALL_IN_IMAGE; IN_UNIV] THEN
-  SMT_TAC[B2BP2AUX_bvl_init_io_mono; LE_CASES]);;
-
 let B2BP2AUX_E1 = `\k. bvl_evaluate ([bvl_Call 0 (SOME start1) []],[]:bvl_v list,
      bvl_initial_state (ffi:(FFI)ffi_state) (p1:(num#bvl_exp)spt)
        (o1:num -> D # (num#num#bvl_exp) list)
@@ -4144,7 +4133,7 @@ let B2BP2AUX_semantics_sim = prove
       B2BP2AUX_RES_SIMP_TAC];
     DISCH_TAC THEN AP_TERM_TAC THEN
     MATCH_MP_TAC IMP_build_lprefix_lub_EQ THEN
-    REWRITE_TAC[B2BP2AUX_bvl_init_io_chain; BVITAILAUX_init_io_chain] THEN
+    REWRITE_TAC[BVLPROPSAUX_bvl_init_io_chain; BVITAILAUX_init_io_chain] THEN
     REWRITE_TAC[lprefix_rel_def; FORALL_IN_IMAGE; EXISTS_IN_IMAGE; IN_UNIV] THEN
     let pre = X_GEN_TAC k THEN
       B2BP2AUX_RUN_TAC (e1 k) r1 s1 THEN
@@ -5541,7 +5530,7 @@ let B2BP2AUX_subset_sides (c:term) =
 
 let B2BP2AUX_INSERT_SING = prove
  (`!(x:A) s. x INSERT s = {x} UNION s`,
-  SET_TAC[]);;
+  MATCH_ACCEPT_TAC INSERT_SING_UNION);;
 
 let B2BP2AUX_INSERT_CONV (tm:term) =
   match tm with

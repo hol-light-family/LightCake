@@ -729,7 +729,7 @@ let PERM_FUN_APPEND = prove
 
 let PERM_FUN_CONS_IFF = prove
  (`!(x:A) l1 l2. PERM l1 = PERM l2 ==> PERM (CONS x l1) = PERM (CONS x l2)`,
-  REWRITE_TAC[GSYM PERM_EQUIVALENCE_ALT_DEF; PERM_CONS_IFF]);;
+  MATCH_ACCEPT_TAC PERM_FUN_CONS);;
 
 let PERM_FUN_APPEND_IFF = prove
  (`!l l1 l2:A list.

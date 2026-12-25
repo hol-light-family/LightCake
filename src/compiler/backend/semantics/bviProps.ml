@@ -658,7 +658,7 @@ let bvi_do_app_aux_const = prove
  (`!op vs (s:(C,FFI)bvi_state) y z.
      bvi_do_app_aux op vs s = SOME (SOME (y,z)) ==>
      bvi_state_clock z = bvi_state_clock s`,
-  SMT_TAC[BVLPROPSAUX_do_app_aux_consts]);;
+  MATCH_ACCEPT_TAC CLOSSEMAUX_bvi_do_app_aux_clock);;
 
 (* HOL4 proves do_app_cfg_swap later (with the adj_orac lemmas), after    *)
 (* do_app_with_code and do_app_with_code_err; here these follow from it    *)
@@ -1015,7 +1015,7 @@ let bvi_dec_clock_1_inc_clock2 = prove
  (`!x (s:(C,FFI)bvi_state).
      ~(bvi_state_clock s = 0) ==>
      bvi_dec_clock 1 (bvi_inc_clock x s) = bvi_inc_clock x (bvi_dec_clock 1 s)`,
-  REWRITE_TAC[dec_clock_inv_clock1]);;
+  MATCH_ACCEPT_TAC dec_clock_inv_clock1);;
 
 (* HOL4 [local] *)
 let bvi_dec_clock_inc_clock = prove

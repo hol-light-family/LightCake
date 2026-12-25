@@ -384,7 +384,7 @@ let typesem_frees = prove
  (`!ty tau1 tau2 (dl:mlstring->U list->U).
      (!a. MEM a (hol_tyvars ty) ==> tau1 a = tau2 a)
      ==> typesem dl tau1 ty = typesem dl tau2 ty`,
-  SMT_TAC[typesem_tyvars]);;
+  MATCH_ACCEPT_TAC typesem_tyvars);;
 
 let termsem_tyfrees = prove
  (`!G i t v1 v2 tmenv.

@@ -72,7 +72,7 @@ let renumber_code_locs_imp_inc = prove
 
 let renumber_code_locs_list_length = prove
  (`!ls n x y. renumber_code_locs_list n ls = (x,y) ==> LENGTH y = LENGTH ls`,
-  SMT_TAC[renumber_code_locs_list_IMP_LENGTH]);;
+  MATCH_ACCEPT_TAC renumber_code_locs_list_IMP_LENGTH);;
 
 let CLOSP1AUX_NUM_INC_TAC : tactic = fun (asl,w as gl) ->
   let inc th = try MATCH_MP (CONJUNCT1 renumber_code_locs_imp_inc) th

@@ -205,7 +205,7 @@ let ArrowP_MONAD_EqSt_to_app = prove
 let st2heap_with_clock = prove
  (`st2heap (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list))
      (state_clock_fupd (combin_K c) (s:(FFI)state)) = st2heap p s`,
-  FS[st2heap_def]);;
+  MATCH_ACCEPT_TAC st2heap_clock);;
 let _ = cake_add_simps [st2heap_with_clock];;
 
 let SPLIT3_IMP_STAR_STAR = prove
@@ -221,8 +221,7 @@ let SPLIT3_IMP_STAR_STAR = prove
 
 let cf_GC_T = prove
  (`!x. cf_GC x`,
-  RW[cf_GC_def; SEP_EXISTS_THM] THEN
-  QEXISTS_TAC "combin_K T" THEN FS[]);;
+  MATCH_ACCEPT_TAC SAT_GC);;
 
 let st2heap_new_refs_UNION = prove
  (`!(st:(FFI)state) new_refs

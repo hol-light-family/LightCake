@@ -139,12 +139,7 @@ let Word8Prog_var_word_asr_thm = prove
     ASM_SIMP_TAC[ARITH_RULE `~(i + 8 < 8)`; ARITH_RULE `~(n < 8) ==> ~(i + n < 8)`])
    WORD_ISHR_ZERO);;
 
-let Word8Prog_word_ror_eq_word_shifts = prove
- (`!(w:N word) n.
-     word_ror w n =
-     word_or (word_shl w (dimindex(:N) - (n MOD dimindex(:N))))
-             (word_ushr w (n MOD dimindex(:N)))`,
-  REWRITE_TAC[Word64Prog_word_ror_eq_word_shifts]);;
+let Word8Prog_word_ror_eq_word_shifts = Word64Prog_word_ror_eq_word_shifts;;
 
 let Word8Prog_var_word_ror_def = new_definition
   `Word8Prog_var_word_ror (w:byte) n =

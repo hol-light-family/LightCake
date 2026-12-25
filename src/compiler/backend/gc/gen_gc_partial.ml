@@ -406,12 +406,12 @@ let heap_length_to_gen_heap_list = prove
  (`!h2 (conf:C gen_gc_partial_conf).
      heap_length (to_gen_heap_list conf h2:(((A heap_address,A)data_sort,B)heap_element)list) =
      heap_length (h2:((A,B)heap_element)list)`,
-  REWRITE_TAC[to_gen_heap_list_heap_length]);;
+  MATCH_ACCEPT_TAC to_gen_heap_list_heap_length);;
 let _ = cake_add_simps [heap_length_to_gen_heap_list];;
 
 let el_length_not_zero = prove
  (`!x:(A,B)heap_element. ~(el_length x = 0)`,
-  REWRITE_TAC[el_length_NOT_0]);;
+  MATCH_ACCEPT_TAC el_length_NOT_0);;
 let _ = cake_add_simps [el_length_not_zero];;
 
 let heap_split_length = prove
@@ -2347,7 +2347,7 @@ let heap_lookup_to_gen_heap_element = prove
  (`!(heap_current:((A,B)heap_element)list) i (conf:C gen_gc_partial_conf).
      isSomeDataElement (heap_lookup i (MAP (to_gen_heap_element conf) heap_current)) =
      isSomeDataElement (heap_lookup i heap_current)`,
-  REWRITE_TAC[isSomeDataElement_to_gen_heap_element]);;
+  MATCH_ACCEPT_TAC isSomeDataElement_to_gen_heap_element);;
 
 let partial_gc_heap_length_lemma = prove
  (`!roots' (conf:B gen_gc_partial_conf) roots (heap:((A,B)heap_element)list) roots1 state1
@@ -3436,8 +3436,7 @@ let gc_forward_ptr_APPEND_APPEND = prove
 let GC2AUX_heap_split_APPEND = prove
  (`!a (b:((A,B)heap_element)list).
      heap_split (heap_length a) (APPEND a b) = SOME (a,b)`,
-  REWRITE_TAC[heap_split_APPEND_if; LT_REFL; SUB_REFL; heap_split_0] THEN
-  CAKE_REWRITE_TAC[] THEN REWRITE_TAC[APPEND_NIL]);;
+  MATCH_ACCEPT_TAC heap_split_length);;
 
 let GC2AUX_heap_segment_APPEND = prove
  (`!(x0:((A,B)heap_element)list) y x2.

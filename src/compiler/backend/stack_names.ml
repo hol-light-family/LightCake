@@ -107,9 +107,7 @@ let stack_names_comp_ind = cake_ind "stack_names_comp";;
 (* written as match and compile to the same case constants, so the          *)
 (* statement is that of stack_names_comp_def.                               *)
 
-let stack_names_comp_pmatch = prove
- (concl stack_names_comp_def,
-  ACCEPT_TAC stack_names_comp_def);;
+let stack_names_comp_pmatch = stack_names_comp_def;;
 
 (* HOL4: prog_comp_def *)
 

@@ -43,8 +43,7 @@ let SUBSET_IMP = prove
 
 let DROP_NIL = prove
  (`!n (xs:A list). DROP n xs = [] <=> LENGTH xs <= n`,
-  INDUCT_TAC THEN GEN_TAC THEN CASES_ON `xs:A list` THEN
-  FS[DROP_def; LENGTH] THEN ARITH_TAC);;
+  MATCH_ACCEPT_TAC DROP_EQ_NIL);;
 
 let revdroprev = prove
  (`!(l:A list) n.

@@ -64,13 +64,7 @@ let flat_to_clos_arg1_def = cake_def
        [x] -> f x
      | _ -> clos_Let backend_common_None xs (clos_Var backend_common_None 0)`;;
 
-let arg1_pmatch = prove
- (CASE_TERM
-  `!xs f. flat_to_clos_arg1 xs (f:clos_exp->clos_exp) =
-          match xs with
-            [x] -> f x
-          | _ -> clos_Let backend_common_None xs (clos_Var backend_common_None 0)`,
-  REWRITE_TAC[flat_to_clos_arg1_def]);;
+let arg1_pmatch = flat_to_clos_arg1_def;;
 
 let flat_to_clos_arg2_def = cake_def
   `flat_to_clos_arg2 xs (f:clos_exp->clos_exp->clos_exp) =
@@ -80,13 +74,7 @@ let flat_to_clos_arg2_def = cake_def
 
 (* HOL4: arg2_pmatch *)
 
-let flat_to_clos_arg2_pmatch = prove
- (CASE_TERM
-  `!xs f. flat_to_clos_arg2 xs (f:clos_exp->clos_exp->clos_exp) =
-          match xs with
-            [x; y] -> f x y
-          | _ -> clos_Let backend_common_None xs (clos_Var backend_common_None 0)`,
-  REWRITE_TAC[flat_to_clos_arg2_def]);;
+let flat_to_clos_arg2_pmatch = flat_to_clos_arg2_def;;
 
 (* HOL4's ML check1 (var_fun 2) and check1 (var_fun 4), written out: the     *)
 (* bounds checks around the byte copies                                      *)

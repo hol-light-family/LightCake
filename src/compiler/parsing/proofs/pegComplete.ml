@@ -45,13 +45,13 @@ let pegComplete_option_case_eq = prove
  (`!(optv:A option) (n:B) sf v.
      (option_CASE optv n sf = v) <=>
      optv = NONE /\ n = v \/ ?v0. optv = SOME v0 /\ sf v0 = v`,
-  REWRITE_TAC[option_case_eq]);;
+  MATCH_ACCEPT_TAC option_case_eq);;
 
 (* HOL4: MAP_EQ_CONS [local]; renamed, hol4/list.ml has another MAP_EQ_CONS *)
 let pegComplete_MAP_EQ_CONS = prove
  (`!(f:A->B) l h t.
      MAP f l = CONS h t <=> ?h0 t0. l = CONS h0 t0 /\ f h0 = h /\ MAP f t0 = t`,
-  REWRITE_TAC[LPARSEAUX_MAP_EQ_CONS]);;
+  MATCH_ACCEPT_TAC LPARSEAUX_MAP_EQ_CONS);;
 
 let seql_cons = prove
  (`!(G:(A,B,(C)list,E)peg) i0 h t f x.
@@ -3248,15 +3248,11 @@ let papp_complete = prove
   ASM_REWRITE_TAC[GSYM APPEND_ASSOC] THEN
   REWRITE_TAC[FLAT_APPEND; FOLDL_APPEND; FLAT; APPEND_NIL; FOLDL; bindNT0_lemma]]);;
 
-let leftmost_mkNd_DType = prove
- (`!(c:mlptree) cs. leftmost (mkNd (INL nDType) (CONS c cs)) = leftmost c`,
-  REWRITE_TAC[PARSE3AUX_leftmost_DType]);;
+let leftmost_mkNd_DType = PARSE3AUX_leftmost_DType;;
 
 let _ = cake_add_simps [leftmost_mkNd_DType];;
 
-let leftmost_mkNd_Tbase = prove
- (`!(x:mlptree) xs. leftmost (mkNd (INL nTbase) (CONS x xs)) = x`,
-  REWRITE_TAC[PARSE3AUX_leftmost_Tbase]);;
+let leftmost_mkNd_Tbase = PARSE3AUX_leftmost_Tbase;;
 
 let _ = cake_add_simps [leftmost_mkNd_Tbase];;
 
@@ -3882,7 +3878,7 @@ let ptPapply0_FOLDL = prove
 
 let FST_EQ = prove
  (`!(p:A#B) x. FST p = x <=> ?y. p = (x,y)`,
-  REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ] THEN SMT_TAC[]);;
+  MATCH_ACCEPT_TAC FST_EQ_EQUIV);;
 
 let _ = cake_add_simps [FST_EQ];;
 

@@ -31,9 +31,7 @@ let splitwords_nil = prove
 let _ = cake_add_simps [splitwords_nil];;
 
 (* HOL4's literal form (the same term here) *)
-let splitwords_nil_lit = prove
- (`splitwords (implode "") = []`,
-  REWRITE_TAC[splitwords_nil]);;
+let splitwords_nil_lit = splitwords_nil;;
 let _ = cake_add_simps [splitwords_nil_lit];;
 
 let splitwords_concat = prove
@@ -90,9 +88,7 @@ let frequency_nil = prove
 let _ = cake_add_simps [frequency_nil];;
 
 (* HOL4's literal form (the same term here) *)
-let frequency_nil_lit = prove
- (`splitwords_frequency (implode "") w = 0`,
-  REWRITE_TAC[frequency_nil]);;
+let frequency_nil_lit = frequency_nil;;
 let _ = cake_add_simps [frequency_nil_lit];;
 
 let frequency_concat = prove

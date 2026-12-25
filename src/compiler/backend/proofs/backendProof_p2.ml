@@ -71,7 +71,7 @@ let backendProof_syntax_oracle_ok_start = prove
      clos_to_bvlProof_syntax_oracle_ok c (clos_to_bvl_config_start_fupd f c') es
      (co:num->(num#(val_approx)spt#num_set#B)#clos_prog) <=>
    clos_to_bvlProof_syntax_oracle_ok c c' es co`,
-  SIMP[clos_to_bvlProof_syntax_oracle_ok_def]);;
+  MATCH_ACCEPT_TAC clos_to_bvlProof_syntax_oracle_ok_start);;
 
 (* the closLang configuration in the configuration returned by compile *)
 let BKP2AUX_compile_clos_conf = prove
@@ -200,21 +200,7 @@ let BKP2AUX_labels_transfer = prove
                     ALL_DISTINCT (wordConvs_extract_labels e)) p
      ==> ALL (\(l,m,e). ALL (\(l1,l2). l1 = l /\ ~(l2 = 0) /\ ~(l2 = 1)) (wordConvs_extract_labels e) /\
                         ALL_DISTINCT (wordConvs_extract_labels e)) ps`,
-  LIST_INDUCT_TAC THEN X_GEN_TAC `ps:(num#num#(A)wl_prog)list` THEN
-  STRUCT_CASES_TAC (ISPEC `ps:(num#num#(A)wl_prog)list` list_CASES) THEN
-  REWRITE_TAC[MAP; ALL2; ALL; NOT_CONS_NIL; CONS_11] THEN
-  SPEC_TAC(`h':num#num#(A)wl_prog`,`q:num#num#(A)wl_prog`) THEN
-  SPEC_TAC(`h:num#num#(A)wl_prog`,`r:num#num#(A)wl_prog`) THEN
-  REWRITE_TAC[FORALL_PAIR_THM] THEN CONV_TAC(TOP_DEPTH_CONV GEN_BETA_CONV) THEN
-  REWRITE_TAC[o_THM; FST; SND; labels_rel_def] THEN
-  REPEAT GEN_TAC THEN STRIP_TAC THEN REPEAT CONJ_TAC THENL
-  [UNDISCH_TAC `set_of_list (wordConvs_extract_labels (p2':(A)wl_prog)) SUBSET
-                set_of_list (wordConvs_extract_labels (p2:(A)wl_prog))` THEN
-   UNDISCH_TAC `ALL (\(l1,l2). l1 = p1 /\ ~(l2 = 0) /\ ~(l2 = 1))
-                  (wordConvs_extract_labels (p2:(A)wl_prog))` THEN
-   ASM_REWRITE_TAC[GSYM ALL_MEM; SUBSET; IN_SET_OF_LIST] THEN SMT_TAC[];
-   ASM_SMT_TAC[];
-   FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[]]);;
+  MATCH_ACCEPT_TAC D2WPAUX_labels_transfer);;
 
 (* properties of the programs of the wordLang oracle used for the code of *)
 (* the stackLang and labLang oracles *)
@@ -638,8 +624,7 @@ let data_to_word_orac_eq_std =
 (* the same way; the SIMP_RULE bool_ss [] is left out: in HOL4 it            *)
 (* eliminates the variables fixed by equations among the hypotheses, which  *)
 (* stay hypotheses here, an equivalent statement)                            *)
-let data_to_word_orac_eq_sym_std =
-  GEN_ALL (DISCH_ALL (GSYM (UNDISCH_ALL (SPEC_ALL data_to_word_orac_eq_std))));;
+let data_to_word_orac_eq_sym_std = BKP2AUX_d2w_orac_eq_sym;;
 
 (* HOL4 line 2681 *)
 let compute_stack_frame_sizes_def = cake_def

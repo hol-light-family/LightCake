@@ -3278,11 +3278,7 @@ let jump_exc_IMP = prove
   DISCH_THEN (SUBST1_TAC o SYM) THEN
   REWRITE_TAC[data_state_component_equality; data_state_INFO.ri_accfupds; K_THM]);;
 
-let do_app_Rerr = prove
- (`!op vs (s:(C,FFI)data_state) e.
-     data_do_app op vs s = Rerr e ==>
-     e = Rabort Rtype_error \/ (?i x. op = clos_FFI i /\ e = Rabort (Rffi_error x))`,
-  REWRITE_TAC[data_do_app_err]);;
+let do_app_Rerr = data_do_app_err;;
 
 let size_of_heap_with_clock = prove
  (`!(s:(C,FFI)data_state) z. size_of_heap (data_state_clock_fupd (combin_K z) s) = size_of_heap s`,

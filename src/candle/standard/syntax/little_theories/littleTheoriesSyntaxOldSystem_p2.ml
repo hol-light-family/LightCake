@@ -1053,7 +1053,7 @@ let ACONV_equation_r = prove
 
 let EL_APPEND_LE = prove
  (`!n (pfx:A list) lst. n < LENGTH pfx ==> EL n (APPEND pfx lst) = EL n pfx`,
-  SIMP_TAC[EL_APPEND]);;
+  MATCH_ACCEPT_TAC EL_APPEND1);;
 
 let PRE_plus_one = prove
  (`!k. PRE (k + 1) = k`,

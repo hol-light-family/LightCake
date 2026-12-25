@@ -953,13 +953,7 @@ let LFINITE_LAPPEND_EQ_NIL = prove
   REPEAT STRIP_TAC THEN EQ_TAC THENL
    [ASM_SMT_TAC[LFINITE_LAPPEND_IMP_NIL]; SIMP_TAC[LAPPEND_NIL_2ND]]);;
 
-let mrec_FUNPOW_Ret_evaluate = prove
- (`!n p (s:(A)bstate) res t.
-     mrec h_prog (h_prog (p,s)) = ITER n Tau (itree_Ret (INR (res,t)))
-     ==> ?k k'. (!ffi:(B)ffi_state. pan_evaluate (p,pan_itreeSem_ext s k ffi) = (res,pan_itreeSem_ext t k' ffi)) /\
-                k' <= k /\ ~(res = SOME pan_TimeOut) /\
-                (!fe. ~(res = SOME (pan_FinalFFI fe)))`,
-  REWRITE_TAC[PITRAUX_mrec_FUNPOW_Ret_evaluate]);;
+let mrec_FUNPOW_Ret_evaluate = PITRAUX_mrec_FUNPOW_Ret_evaluate;;
 
 (* ------------------------------------------------------------------------- *)
 (* After a failed FFI call the itree of a program ends in FinalFFI.          *)

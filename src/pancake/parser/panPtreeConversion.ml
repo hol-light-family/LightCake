@@ -604,10 +604,7 @@ let list_size_butlast = prove
 
 let list_size_MEM = prove
  (`!xs x (f:A->num). MEM x xs ==> f x <= list_size f xs`,
-  LIST_INDUCT_TAC THEN REWRITE_TAC[MEM; list_size] THEN REPEAT STRIP_TAC THEN
-  ASM_REWRITE_TAC[] THEN TRY ARITH_TAC THEN
-  FIRST_X_ASSUM(MP_TAC o SPECL [`x:A`; `f:A->num`]) THEN ASM_REWRITE_TAC[] THEN
-  ARITH_TAC);;
+  MATCH_ACCEPT_TAC MEM_list_size);;
 
 let parsetree_locs_def = cake_def
   `parsetree_locs (tree:(A,B,locs)parsetree) =

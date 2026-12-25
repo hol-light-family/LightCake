@@ -421,7 +421,7 @@ let bvl_inline_let_op_def = sem1aux_def_wf
    (bvl_inline_let_op [bvl_Call ticks dest xs] =
       [bvl_Call ticks dest (bvl_inline_let_op xs)])`;;
 
-let bvl_inline_let_op_ind = cake_ind "bvl_inline_let_op";;
+let bvl_inline_let_op_ind = bvl_inline_remove_ticks_ind;;
 
 let let_op_one_def = sem1aux_def_wf
   `MEASURE (\x:bvl_exp + bvl_exp list.

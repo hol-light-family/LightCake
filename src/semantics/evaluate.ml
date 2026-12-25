@@ -65,7 +65,7 @@ let fix_clock_IMP = prove
 (* HOL4 [local]; the library has it as list_size_reverse *)
 let list_size_REVERSE = prove
  (`!xs. list_size (f:A->num) (REVERSE xs) = list_size f xs`,
-  REWRITE_TAC[list_size_reverse]);;
+  MATCH_ACCEPT_TAC list_size_reverse);;
 
 let sing_env_def = cake_def
   `sing_env (n:varN) (v:v) = sem_env_REC (nsBind n v nsEmpty) nsEmpty : v sem_env`;;

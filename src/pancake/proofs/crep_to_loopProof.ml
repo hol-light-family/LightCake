@@ -139,7 +139,7 @@ let crep_to_loopProof_state_rel_intro = prove
      crep_state_ffi s = loop_state_ffi t /\
      crep_state_base_addr s = loop_state_base_addr t /\
      crep_state_top_addr s = loop_state_top_addr t`,
-  RW[crep_to_loopProof_state_rel_def]);;
+  MATCH_ACCEPT_TAC crep_to_loopProof_state_rel_def);;
 
 let crep_to_loopProof_locals_rel_intro = prove
  (`crep_to_loopProof_locals_rel ctxt l (s_locals:(num,(A)word_lab)fmap) t_locals ==>
@@ -1222,9 +1222,7 @@ let assigned_vars_nested_seq_assign = prove
  (`!vs (es:((A)loop_exp)list).
      LENGTH vs = LENGTH es ==>
      loop_assigned_vars (loop_nested_seq (MAP2 loop_Assign vs es)) = vs`,
-  LIST_INDUCT_TAC THEN RW[MAP2; loop_nested_seq_def; loop_assigned_vars_def] THEN
-  QCASES_ON "es" THEN FS[LENGTH; MAP2; HD; TL; loop_nested_seq_def;
-                         loop_assigned_vars_def; APPEND]);;
+  MATCH_ACCEPT_TAC assigned_vars_nested_assign);;
 
 (* ------------------------------------------------------------------------- *)
 
@@ -2708,7 +2706,7 @@ let case_le = prove
 
 let crep_eval_upd_clock = prove
  (`crep_eval (crep_state_clock_fupd (combin_K v) s) = crep_eval (s:(A,FFI)crep_state)`,
-  SIMP[FUN_EQ_THM; crep_eval_upd_clock_eq]);;
+  MATCH_ACCEPT_TAC PCREPAUX_eval_upd_clock_fun);;
 
 let loop_eval_upd_clock = prove
  (`loop_eval (loop_state_clock_fupd (combin_K v) s) = loop_eval (s:(A,FFI)loop_state)`,

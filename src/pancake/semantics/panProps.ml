@@ -944,9 +944,7 @@ let eval_fresh_var = prove
      ~MEM n (var_exp e)
      ==> pan_eval (pan_state_locals_fupd (combin_K (pan_state_locals s |+ (n,w)))
                      (s:(A,FFI)pan_state)) e = pan_eval s e`,
-  REPEAT STRIP_TAC THEN QCASES_ON "pan_eval (s:(A,FFI)pan_state) e" THEN
-  ASM_SMT_TAC[update_locals_not_vars_eval_eq_NONE;
-                pan_update_locals_not_vars_eval_eq]);;
+  MATCH_ACCEPT_TAC update_locals_not_vars_eval_eq_eq);;
 
 let OPT_MMAP_update_locals_not_vars_eval_eq = prove
  (`!s es (vs:((A)pan_v)list) n w.

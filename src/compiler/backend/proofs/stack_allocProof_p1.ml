@@ -290,9 +290,7 @@ let is_fwd_ptr_iff = prove
 (* HOL4 line 294 *)
 let isWord_thm = prove
  (`!w:(A)word_loc. isWord w <=> ?v. w = wl_Word v`,
-  GEN_TAC THEN CASES_ON `w:(A)word_loc` THEN
-  REWRITE_TAC[isWord_def; injectivity "word_loc"; distinctness "word_loc"] THEN
-  SMT_TAC[]);;
+  MATCH_ACCEPT_TAC isWord_exists);;
 
 (* HOL4 line 300 *)
 let lower_2w_eq = prove

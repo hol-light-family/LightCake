@@ -213,7 +213,7 @@ let LLISTAUX_chain_agree = prove
  (`!ls l1 l2 n (x1:A) x2.
      lprefix_chain ls /\ l1 IN ls /\ l2 IN ls /\
      LNTH n l1 = SOME x1 /\ LNTH n l2 = SOME x2 ==> x1 = x2`,
-  REWRITE_TAC[lprefix_chain_LNTHs_agree]);;
+  MATCH_ACCEPT_TAC lprefix_chain_LNTHs_agree);;
 
 let LLISTAUX_LLENGTH_SUC_LNTH = prove
  (`!(ll:A llist) k. LLENGTH ll = SOME (SUC k) ==> ?x. LNTH k ll = SOME x`,

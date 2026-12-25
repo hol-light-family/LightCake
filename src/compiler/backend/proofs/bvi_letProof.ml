@@ -260,10 +260,7 @@ let IMP_COMM = prove
 
 (* HOL4 exp2_size is list_size bvi_exp_size (bvi_let's exp2_size_APPEND is *)
 (* the same fact)                                                           *)
-let exp_size_APPEND = prove
- (`!xs ys. list_size bvi_exp_size (APPEND xs ys) =
-           list_size bvi_exp_size xs + list_size bvi_exp_size ys`,
-  REWRITE_TAC[exp2_size_APPEND]);;
+let exp_size_APPEND = exp2_size_APPEND;;
 
 (* a local helper: oEL past a prefix *)
 let BVLPROPSAUX_oEL_APPEND_LENGTH = prove
@@ -578,7 +575,7 @@ let bvi_letProof_evaluate_env_rel = prove
      bvi_letProof_env_rel ax d env1 env2 /\
      ~(res = Rerr (Rabort Rtype_error)) ==>
      bvi_evaluate (bvi_let_compile ax d xs,env2,s1) = (res,s2)`,
-  MESON_TAC[BVLPROPSAUX_bvi_let_env_rel]);;
+  MATCH_ACCEPT_TAC BVLPROPSAUX_bvi_let_env_rel);;
 
 (* HOL4: evaluate_env_rel specialised to xs, env, s1, [], env, res, s2, ys, *)
 (* 0, generalised and simplified with env_rel_def                           *)

@@ -2304,7 +2304,7 @@ let mk_tags_succeeds = prove
 (* HOL4: TWOxDIV2; the HOL4 statement parses as (2 times x) DIV 2 = x *)
 let reg_allocProof_TWOxDIV2 = prove
  (`!x. (2 * x) DIV 2 = x`,
-  GEN_TAC THEN MATCH_MP_TAC DIV_MULT THEN ARITH_TAC);;
+  MATCH_ACCEPT_TAC misc_TWOxDIV2);;
 
 
 let RAPROOFAUX_bind_return_left = prove

@@ -498,7 +498,7 @@ let LIST_REL_IMP_LIST_REL = prove
 (* HOL4 line 5827 *)
 let v_size_LESS_EQ = prove
  (`!l x. MEM x l ==> data_v_size x <= list_size data_v_size l`,
-  SMT_TAC[MEM_list_size]);;
+  MATCH_ACCEPT_TAC v_size_LEMMA);;
 
 (* MP3AUX: replacing a heap element by one of the same length changes the *)
 (* lookup only at its own address                                          *)

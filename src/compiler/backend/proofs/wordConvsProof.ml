@@ -1070,13 +1070,7 @@ let WPROOF2AUX_wc_exp_size = type_size_def "wl_exp";;
 let WPROOF2AUX_list_cases3 = prove
  (`!l:(A)list. l = [] \/ (?e. l = [e]) \/ (?e1 e2. l = [e1; e2]) \/
                (?e1 e2 e3 r. l = CONS e1 (CONS e2 (CONS e3 r)))`,
-  GEN_TAC THEN
-  STRUCT_CASES_TAC(ISPEC `l:(A)list` list_CASES) THEN
-  REWRITE_TAC[NOT_CONS_NIL; CONS_11] THEN
-  STRUCT_CASES_TAC(ISPEC `t:(A)list` list_CASES) THEN
-  REWRITE_TAC[NOT_CONS_NIL; CONS_11] THEN
-  STRUCT_CASES_TAC(ISPEC `t':(A)list` list_CASES) THEN
-  REWRITE_TAC[NOT_CONS_NIL; CONS_11] THEN SMT_TAC[]);;
+  MATCH_ACCEPT_TAC LSORTAUX_LIST_CASES3);;
 
 (* split the argument list of the wl_Op in the goal into the shapes of the  *)
 (* clauses of inst_select_exp_def                                            *)

@@ -1103,9 +1103,7 @@ let non_fresh_not_in_frange = prove
    ~(ptr IN FRANGE f')`,
   REWRITE_TAC[only_fresh_def] THEN SMT_TAC[]);;
 
-let fresh_ptr_fresh = prove
- (`!refs:(num,A)fmap. ~((minimal ptr. ~(ptr IN FDOM refs)) IN FDOM refs)`,
-  REWRITE_TAC[LEAST_NOTIN_FDOM]);;
+let fresh_ptr_fresh = LEAST_NOTIN_FDOM;;
 
 let fresh_not_in_range_f = prove
  (`!f s_refs t_refs.
@@ -1128,8 +1126,7 @@ let only_fresh_del = prove
 let flookup_com_neq = prove
  (`!(m:(A,B)fmap) k1 v1 k2 v2.
      ~(k1 = k2) ==> m |+ (k1,v1) |+ (k2,v2) = m |+ (k2,v2) |+ (k1,v1)`,
-  REPEAT STRIP_TAC THEN REWRITE_TAC[fmap_eq_flookup; FLOOKUP_UPDATE] THEN
-  GEN_TAC THEN REPEAT COND_CASES_TAC THEN ASM_SMT_TAC[]);;
+  MATCH_ACCEPT_TAC FUPDATE_COMMUTES);;
 
 (* HOL4 Termination: wf_rel_tac measure (CARD o FDOM o FST o SND o SND) *)
 let mb_rel_def = sem1aux_def_wf
@@ -7355,12 +7352,7 @@ let dest_thunk_ret_rel_def = cake_def
       tm1 = tm2 /\
       bvi_tmcProof_v_rel f v1 v2`;;
 
-let bvi_tmcProof_env_rel_el = prove
- (`!opt f env1 env2 n.
-     bvi_tmcProof_env_rel opt f env1 env2 /\
-     n < LENGTH env1 ==>
-     bvi_tmcProof_v_rel f (EL n env1) (EL n env2)`,
-  MATCH_ACCEPT_TAC env_rel_el_v_rel);;
+let bvi_tmcProof_env_rel_el = env_rel_el_v_rel;;
 
 let BVITMCAUX_dtrr_simps = prove
  (`(!f. dest_thunk_ret_rel f bvi_BadRef bvi_BadRef) /\

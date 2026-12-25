@@ -61,8 +61,7 @@ let LENGTH_FILTER_EXISTS = prove
 
 let LENGTH_isPREFIX = prove
  (`!ls bs. ls <<= bs ==> LENGTH (ls:A list) <= LENGTH bs`,
-  LIST_INDUCT_TAC THEN SIMP[isPREFIX_THM; LENGTH; LE_0] THEN
-  GEN_TAC THEN QCASES_ON "bs" THEN SIMP[isPREFIX_THM; LENGTH; LE_SUC]);;
+  MATCH_ACCEPT_TAC IS_PREFIX_LENGTH);;
 
 let isPREFIX_dropUntilIncl_LENGTH_FILTER = prove
  (`!ls bs.
@@ -335,7 +334,7 @@ let dropUntilIncl_eq_TL_dropUntil = prove
 
 let DROP_SUC_DROP_1_DROP = prove
  (`!(ls:A list) n. DROP (SUC n) ls = DROP 1 (DROP n ls)`,
-  REWRITE_TAC[ADD1; DROP_DROP_T] THEN REWRITE_TAC[ADD_SYM]);;
+  MATCH_ACCEPT_TAC DROP_SUC);;
 
 let isPREFIX_TAKE_LENGTH = prove
  (`!ls rs. ls <<= rs <=> ls = TAKE (LENGTH ls) (rs:A list) /\ LENGTH ls <= LENGTH rs`,
@@ -346,7 +345,7 @@ let isPREFIX_TAKE_LENGTH = prove
 
 let isPREFIX_LENGTH_LEQ = prove
  (`!ls rs. ls <<= rs ==> LENGTH ls <= LENGTH (rs:A list)`,
-  REWRITE_TAC[LENGTH_isPREFIX]);;
+  MATCH_ACCEPT_TAC IS_PREFIX_LENGTH);;
 
 let isPREFIX_SEG = prove
  (`!ls rs. ls <<= rs <=> ls = SEG (LENGTH ls) 0 (rs:A list) /\ LENGTH ls <= LENGTH rs`,

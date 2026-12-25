@@ -208,7 +208,7 @@ let var_list_def = cake_def_clauses
       APPEND (var_list x) (FILTER (\n. ~(n = s)) (var_list y))`;
    `var_list (compute_App s xs) = FLAT (MAP var_list xs):mlstring list`];;
 
-let var_list_ind = cake_ind "var_list";;
+let var_list_ind = const_list_ind;;
 
 (* A valid equation is:                                                     *)
 (*   [] |- const var1 ... varN = expr                                       *)

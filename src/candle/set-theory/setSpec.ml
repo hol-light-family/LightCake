@@ -17,16 +17,12 @@ type_invention_error := true;;
 (* HOL4's SELECT_ELIM_TAC (HOL Light's tactic of that name is another one): *)
 (* a goal Q (@x. P x) becomes (?x. P x) /\ (!x. P x ==> Q x).               *)
 
-let CSETAUX_SELECT_ELIM_THM = prove
- (`!P (Q:A->bool). (?x. P x) /\ (!x. P x ==> Q x) ==> Q ((@) P)`,
-  SMT_TAC[SELECT_AX]);;
-
 let CSETAUX_SELECT_ELIM_TAC : tactic = fun (asl,w as gl) ->
   let t = find_term (fun t -> is_select t && subset (frees t) (frees w)) w in
   let p = rand t in
   let v = genvar (type_of t) in
   let q = mk_abs(v,subst [v,t] w) in
-  let th = ISPECL [p; q] CSETAUX_SELECT_ELIM_THM in
+  let th = ISPECL [p; q] HOL4_SELECT_ELIM_THM in
   (MATCH_MP_TAC (CONV_RULE (RAND_CONV BETA_CONV) th) THEN BETA_TAC) gl;;
 
 (* HOL4 writes x <: y for mem x y (an overload of the variable mem), and    *)

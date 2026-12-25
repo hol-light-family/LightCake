@@ -115,7 +115,7 @@ let flat_elim_is_pure_def = sem1aux_def_wf
 
 let flat_elim_is_pure_ind = cake_ind "flat_elim_is_pure";;
 
-let is_pure_def1 = CONV_RULE (DEPTH_CONV ETA_CONV) flat_elim_is_pure_def;;
+let is_pure_def1 = flat_elim_is_pure_def;;
 
 let has_Eval_def = il1aux_def_wf
   `MEASURE

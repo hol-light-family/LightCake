@@ -189,16 +189,7 @@ let compile_decs_no_exp_ids_main = prove
 
 let functions_resort_decls = prove
  (`!xs:((A)decl)list. functions (resort_decls xs) = functions xs`,
-  GEN_TAC THEN
-  REWRITE_TAC[resort_decls_def; functions_eq_FILTER; FILTER_APPEND; FILTER_FILTER] THEN
-  SUBGOAL_THEN
-   `FILTER (\x:(A)decl. is_function x /\ is_name x) xs = [] /\
-    FILTER (\x:(A)decl. is_function x /\ is_exn_decl x) xs = [] /\
-    FILTER (\x:(A)decl. is_function x /\ is_decl x) xs = [] /\
-    FILTER (\x:(A)decl. is_function x /\ is_function x) xs = FILTER is_function xs`
-   (fun th -> REWRITE_TAC[th; APPEND]) THEN
-  REWRITE_TAC[FILTER_EQ_NIL; EVERY_MEM; ETA_AX] THEN
-  SMT_TAC[not_is_function]);;
+  MATCH_ACCEPT_TAC resort_decls_preserve_functions);;
 
 let PTOPAUX_exceptions_functions = prove
  (`!fs:((A)decl)list. ALL is_function fs ==> exceptions fs = []`,
@@ -403,8 +394,7 @@ let size_of_eids_compile_top = prove
 (* TODO: move (HOL4) *)
 let functions_FILTER_nil = prove
  (`!xs:((A)decl)list. functions (FILTER is_exn_decl xs) = []`,
-  REC_IND_TAC (cake_ind "functions") THEN
-  RW[functions_def; is_exn_decl_def; FILTER]);;
+  MATCH_ACCEPT_TAC functions_FILTER_exn_decl);;
 
 let FLOOKUP_make_funcs_main = prove
  (`!pan_code main body rshape.
@@ -431,17 +421,7 @@ let FLOOKUP_make_funcs_main = prove
        GENLIST_CONS; MAP2_DEF; crep_vars_def; size_of_shape_def; alist_to_fmap_thm;
        FLOOKUP_UPDATE; o_THM; ADD_CLAUSES]);;
 
-let pan_to_wordProof_compile_shape_no_name = prove
- (`!(ctxt:(stcname#((B#shape)list))list) n sh.
-     is_wf_shape ([]:(mlstring#struct_info)list) (compile_shape_n ctxt n sh)`,
-  REC_IND_TAC compile_shape_n_ind THEN REPEAT STRIP_TAC THEN
-  ONCE_REWRITE_TAC[compile_shape_n_def] THEN
-  REWRITE_TAC[is_wf_shape_def; ALL_MAP; GSYM ALL_MEM; o_THM] THEN
-  TRY (ASM_SMT_TAC[]) THEN
-  TOP_CASE_TAC THEN REWRITE_TAC[is_wf_shape_def] THEN
-  CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN PAIRARG_TAC THEN
-  REWRITE_TAC[is_wf_shape_def; ALL_MAP; GSYM ALL_MEM; o_THM] THEN
-  ASM_SMT_TAC[MEM_MAP]);;
+let pan_to_wordProof_compile_shape_no_name = compile_shape_n_no_name;;
 
 let size_decs_stcnames_compile_decs_structs = prove
  (CASE_TERM

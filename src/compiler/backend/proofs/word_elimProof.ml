@@ -2128,8 +2128,7 @@ let WELIMAUX_call_prog = prove
 let WELIMAUX_handler_cases = prove
  (`!handler:(num#(A)wl_prog#num#num)option.
      handler = NONE \/ ?n h l1 l2. handler = SOME (n,h,l1,l2)`,
-  REWRITE_TAC[FORALL_OPTION_THM; FORALL_PAIR_THM; option_DISTINCT; option_INJ;
-              PAIR_EQ] THEN SMT_TAC[]);;
+  MATCH_ACCEPT_TAC IL2AUX_handler_cases);;
 
 let WELIMAUX_stack_max_push_call = prove
  (`!reachable (s:(A,C,FFI)wl_state) t args1 ss envs h.

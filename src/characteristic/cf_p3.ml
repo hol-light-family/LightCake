@@ -23,7 +23,7 @@ cake_distinct_names ();;
 
 let cf_DROP_EL_CONS = prove
  (`!l:A list n. n < LENGTH l ==> DROP n l = CONS (EL n l) (DROP (SUC n) l)`,
-  SMT_TAC[DROP_CONS_EL]);;
+  MATCH_ACCEPT_TAC DROP_CONS_EL);;
 
 let FST_rw = prove
  (CASE_TERM `(\x:A#B#C. match x with (f,_,_) -> f) = FST`,

@@ -47,7 +47,7 @@ type_invention_error := true;;
 (* HOL4 line 23 *)
 let set_MAP_FST_toAList_eq_domain = prove
  (`!s:A spt. set_of_list (MAP FST (toAList s)) = domain s`,
-  REWRITE_TAC[set_MAP_FST_toAList_domain]);;
+  MATCH_ACCEPT_TAC set_MAP_FST_toAList_domain);;
 
 (* HOL4 line 29 *)
 let numset_list_insert_FOLDL = prove
@@ -107,7 +107,7 @@ let numset_list_insert_FILTER = prove
 (* HOL4 line 100: domain_numset_list_delete *)
 let linear_scanProof_domain_numset_list_delete = prove
  (`!l (s:A spt). domain (numset_list_delete l s) = domain s DIFF set_of_list l`,
-  REWRITE_TAC[reg_allocProof_domain_numset_list_delete]);;
+  MATCH_ACCEPT_TAC reg_allocProof_domain_numset_list_delete);;
 
 (* HOL4 line 107 *)
 let check_partial_col_success_INJ_lemma = prove
@@ -373,11 +373,7 @@ let check_live_tree_success = prove
 (* HOL4 line 305 *)
 let ALL_DISTINCT_INJ_MAP = prove
  (`!(f:A->B) l. ALL_DISTINCT (MAP f l) ==> INJ f (set_of_list l) UNIV`,
-  GEN_TAC THEN LIST_INDUCT_TAC THEN
-  REWRITE_TAC[MAP; ALL_DISTINCT; set_of_list; INJ_INSERT; IN_UNIV] THENL
-   [REWRITE_TAC[INJ; NOT_IN_EMPTY; IN_UNIV];
-    STRIP_TAC THEN ASM_SIMP_TAC[] THEN REWRITE_TAC[IN_SET_OF_LIST] THEN
-    ASM_SMT_TAC[MEM_MAP]]);;
+  MATCH_ACCEPT_TAC ALL_DISTINCT_set_INJ);;
 
 (* HOL4 line 313 *)
 let check_col_output = prove
@@ -658,7 +654,7 @@ let get_live_tree_correct_lemma = prove
      check_live_tree f (get_live_tree ct) live' flive' = SOME (livein',flivein') ==>
      ?livein flivein. check_clash_tree f ct live flive = SOME (livein,flivein) /\
                       domain livein SUBSET domain livein'`,
-  SMT_TAC[LSCANPAUX_get_live_tree_correct]);;
+  MATCH_ACCEPT_TAC LSCANPAUX_get_live_tree_correct);;
 
 (* HOL4 line 512 *)
 let get_live_tree_correct = prove
@@ -5296,7 +5292,7 @@ let swap_regs_eq = prove
 (* HOL4 line 3831 (HOL4 comment: TODO: move) *)
 let if_thm = prove
  (`!b (x:A) y z. (if b then x else y) = z <=> (b /\ x = z) \/ (~b /\ y = z)`,
-    REPEAT GEN_TAC THEN COND_CASES_TAC THEN REWRITE_TAC[]);;
+  MATCH_ACCEPT_TAC COND_CASE_EQ);;
 
 (* HOL4 line 3837 *)
 let split_at_indice_sing = prove
@@ -9194,17 +9190,7 @@ let check_partial_col_equal_col = prove
  (`!l live flive f1 f2.
      (!r. MEM r l ==> f1 r = f2 r) ==>
      check_partial_col f1 l live flive = check_partial_col f2 l live flive`,
-    LIST_INDUCT_TAC THENL [REWRITE_TAC[check_partial_col_def]; ALL_TAC] THEN
-  FIRST_X_ASSUM(LABEL_TAC "ih") THEN
-  MAP_EVERY X_GEN_TAC [`live:1 spt`; `flive:1 spt`; `f1:num->num`; `f2:num->num`] THEN
-  REWRITE_TAC[MEM] THEN DISCH_THEN(LABEL_TAC "eq") THEN
-  SUBGOAL_THEN `!lv flv. check_partial_col (f1:num->num) t lv flv = check_partial_col f2 t lv flv`
-    (LABEL_TAC "ihi") THENL
-   [REPEAT GEN_TAC THEN USE_THEN "ih" MATCH_MP_TAC THEN USE_THEN "eq" (fun th -> SMT_TAC[th]);
-    ALL_TAC] THEN
-  SUBGOAL_THEN `(f1:num->num) h = f2 h` ASSUME_TAC THENL
-   [USE_THEN "eq" (fun th -> SMT_TAC[th]); ALL_TAC] THEN
-  ASM_REWRITE_TAC[check_partial_col_def]);;
+  MATCH_ACCEPT_TAC check_partial_col_same_dom);;
 
 (* HOL4 line 5954 *)
 let check_clash_tree_equal_col = prove

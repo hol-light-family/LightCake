@@ -464,17 +464,7 @@ let PAIR_MAP_EQ_EQ = prove
   REWRITE_TAC[PAIR_MAP_THM; PAIR_EQ] THEN SMT_TAC[]);;
 
 (* HOL4 line 359 *)
-let backendProof_known_compile_IS_SOME = prove
- (`!kc es kc' es'.
-     clos_known_compile kc es = (kc',es') ==> (IS_SOME kc' <=> IS_SOME kc)`,
-  REPEAT GEN_TAC THEN STRUCT_CASES_TAC(ISPEC `kc:clos_known_config option` (cases "option")) THEN
-  REWRITE_TAC[clos_known_compile_def] THEN CONV_TAC(TOP_DEPTH_CONV let_CONV) THENL
-   [REWRITE_TAC[PAIR_EQ] THEN SMT_TAC[]; ALL_TAC] THEN
-  SPEC_TAC(`clos_known_known a (clos_fvs_compile es) [] LN`,
-           `p:(clos_exp#val_approx)list#(val_approx)spt`) THEN
-  REWRITE_TAC[FORALL_PAIR_THM] THEN CAKE_REWRITE_TAC[] THEN
-  REWRITE_TAC[PAIR_EQ] THEN REPEAT STRIP_TAC THEN
-  REPEAT(FIRST_X_ASSUM(SUBST_ALL_TAC o SYM)) THEN REWRITE_TAC[IS_SOME_DEF]);;
+let backendProof_known_compile_IS_SOME = clos_knownProof_known_compile_IS_SOME;;
 
 (* HOL4 line 368 *)
 let attach_bitmaps_SOME = prove

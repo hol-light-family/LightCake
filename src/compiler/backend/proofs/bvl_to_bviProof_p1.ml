@@ -569,10 +569,7 @@ let do_app_ok = prove
 let bvl_to_bviProof_dec_clock_inc_clock = prove
  (`!c (t:(C,FFI)bvi_state).
      ~(c = 0) ==> bvi_dec_clock 1 (bvi_inc_clock c t) = bvi_inc_clock (c - 1) t`,
-  REPEAT STRIP_TAC THEN
-  REWRITE_TAC[bvi_dec_clock_def; bvi_inc_clock_def; bvi_state_component_equality;
-              bvi_state_INFO.ri_accfupds; K_THM] THEN
-  ASM_ARITH_TAC);;
+  MATCH_ACCEPT_TAC bvi_dec_clock_1_inc_clock);;
 
 (* HOL4 line 605 (HOL4's s is the code) *)
 let find_code_bv_ok = prove

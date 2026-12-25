@@ -1104,9 +1104,7 @@ let is_var_thm = prove
   CAKE_REWRITE_TAC[injectivity "hol_term"; distinctness "hol_term"] THEN
   SMT_TAC[]);;
 
-let VSUBST_EMPTY = prove
- (`!tm. VSUBST [] tm = tm`,
-  REWRITE_TAC[VSUBST_NIL]);;
+let VSUBST_EMPTY = VSUBST_NIL;;
 
 let VFREE_IN_TYPE = prove
  (`!x name oty defs.
@@ -1417,7 +1415,7 @@ let inst_aux_Var = prove
 (* HOL4: MEM_subtract (a second copy of holKernel's local lemma) *)
 let holKernelProof_MEM_subtract = prove
  (`!xs ys (x:A). MEM x (subtract xs ys) <=> MEM x xs /\ ~MEM x ys`,
-  REWRITE_TAC[holKernel_MEM_subtract]);;
+  MATCH_ACCEPT_TAC holKernel_MEM_subtract);;
 
 let MEM_frees = prove
  (`!tm y defs. holKernelProof_TERM defs tm /\ MEM y (hol_frees tm)

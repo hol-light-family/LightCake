@@ -519,9 +519,7 @@ let abs_stack_LENGTH = prove
  (`!(bitmaps:(A word)list) (wstack:((B)stack_frame)list) tstack lens astack.
      abs_stack bitmaps wstack tstack lens = SOME astack
      ==> handler_val astack = LENGTH tstack`,
-  MATCH_MP_TAC abs_stack_ind THEN REWRITE_TAC[abs_stack_def] THEN
-  REPEAT STRIP_TAC THEN GVS[COND_CASE_EQ; option_case_eq; list_case_eq] THEN
-  ASM_REWRITE_TAC[handler_val_def; LENGTH_TAKE_EQ; LENGTH] THEN ASM_ARITH_TAC);;
+  MATCH_ACCEPT_TAC abs_stack_to_stack_LENGTH);;
 
 (* HOL4 line 6616 *)
 let abs_stack_empty' = prove
@@ -2255,10 +2253,6 @@ let W2SP3AUX_EL_DROP_SUC = prove
   ANTS_TAC THENL [ASM_ARITH_TAC; DISCH_THEN SUBST1_TAC] THEN
   AP_THM_TAC THEN AP_TERM_TAC THEN ARITH_TAC);;
 
-(* W2SP3AUX: HOL4 stackSem state_component_equality *)
-let w2sp3aux_stack_state_component_equality =
-  (record_info "stack_state").ri_component_equality;;
-
 (* HOL4 line 7643 *)
 let evaluate_copy_ret_aux = prove
  (`!k f n (t:(A,C,FFI)stack_state).
@@ -2286,7 +2280,7 @@ let evaluate_copy_ret_aux = prove
    EXISTS_TAC `t:(A,C,FFI)stack_state` THEN REWRITE_TAC[] THEN
    MAP_EVERY EXISTS_TAC [`stack_state_stack (t:(A,C,FFI)stack_state)`;
                          `stack_state_regs (t:(A,C,FFI)stack_state)`] THEN
-   SIMP[w2sp3aux_stack_state_component_equality; LT];
+   SIMP[stack_state_component_equality; LT];
    ALL_TAC] THEN
   ABBREV_TAC `ss = stack_state_stack_space (t:(A,C,FFI)stack_state)` THEN
   ABBREV_TAC `stk = stack_state_stack (t:(A,C,FFI)stack_state)` THEN

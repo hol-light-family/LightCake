@@ -92,7 +92,7 @@ let char_nchotomy = prove
 
 let ranged_char_nchotomy = prove
  (`!c. ?n. c = CHR n /\ n < 256`,
-  SMT_TAC[CHR_ORD; ORD_BOUND]);;
+  MATCH_ACCEPT_TAC CHR_ONTO);;
 
 (* ------------------------------------------------------------------------- *)
 (* Character classes, case conversion, orders.                               *)

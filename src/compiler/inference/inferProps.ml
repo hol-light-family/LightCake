@@ -405,13 +405,7 @@ let inferProps_st_ex_bind_success = prove
  (`!(f:S->(A,E)exc#S) (g:A->S->(B,E)exc#S) st st' v.
      st_ex_bind f g st = (M_success v,st') <=>
      ?v' st''. f st = (M_success v',st'') /\ g v' st'' = (M_success v,st')`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[st_ex_bind_def] THEN
-  MP_TAC(ISPEC `(f:S->(A,E)exc#S) st` PAIR_SURJECTIVE) THEN
-  DISCH_THEN(X_CHOOSE_THEN `q:(A,E)exc` (X_CHOOSE_THEN `s1:S` SUBST1_TAC)) THEN
-  CASES_ON `q:(A,E)exc` THEN
-  REWRITE_TAC[pair_CASE; case_def "exc"; PAIR_EQ; injectivity "exc";
-              distinctness "exc"] THEN
-  SMT_TAC[]);;
+  MATCH_ACCEPT_TAC ml_monadBase_st_ex_bind_success);;
 
 let st_ex_ignore_bind_success = prove
  (`!(f:S->(A,E)exc#S) (g:S->(B,E)exc#S) st st' v.
@@ -2796,9 +2790,7 @@ let TYSYS2AUX_gc_flookup = prove
 let TYSYS2AUX_FLOOKUP_FUPDATE_LIST_MEM = prove
  (`!(l:(A#B)list) k v.
      ALL_DISTINCT (MAP FST l) /\ MEM (k,v) l ==> FLOOKUP (FEMPTY |++ l) k = SOME v`,
-  REWRITE_TAC[TYSYS2AUX_FLOOKUP_FEMPTY_FUPDATE_LIST] THEN REPEAT STRIP_TAC THEN
-  MATCH_MP_TAC ALOOKUP_ALL_DISTINCT_MEM THEN
-  ASM_REWRITE_TAC[MEM_REVERSE; GSYM MAP_REVERSE; ALL_DISTINCT_REVERSE]);;
+  MATCH_ACCEPT_TAC mem_to_flookup);;
 
 let TYSYS2AUX_REWRITE_ASM_LHS_TAC tm =
   FIRST_ASSUM(fun th ->
@@ -3499,9 +3491,7 @@ let check_t_infer_type_subst_dbs = prove
 
 let nub_eq_nil = prove
  (`!ls:A list. list_nub ls = [] <=> ls = []`,
-  LIST_INDUCT_TAC THEN REWRITE_TAC[list_nub_DEF; NOT_CONS_NIL] THEN
-  COND_CASES_TAC THEN ASM_REWRITE_TAC[NOT_CONS_NIL] THEN
-  ASM_SMT_TAC[MEM]);;
+  MATCH_ACCEPT_TAC nub_EQ0);;
 
 let ienv_ok_lift = prove
  (`!mn ienv n. ienv_ok n ienv ==> ienv_ok n (lift_ienv mn ienv)`,

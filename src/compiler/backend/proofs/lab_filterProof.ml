@@ -546,7 +546,7 @@ let get_lab_after_adjust = prove
  (`!pc (code:((A)sec)list) k.
      all_skips pc code k ==>
      get_lab_after (pc + k) code = get_lab_after (adjust_pc pc code) (filter_skip code)`,
-  SMT_TAC[STACKPROPSAUX_get_lab_after_filter]);;
+  MATCH_ACCEPT_TAC STACKPROPSAUX_get_lab_after_filter);;
 
 (* HOL4 [local] *)
 

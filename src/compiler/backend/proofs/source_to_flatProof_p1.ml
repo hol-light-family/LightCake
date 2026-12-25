@@ -79,8 +79,7 @@ let mapi_map = prove
 (* HOL4 line 36 *)
 let source_to_flatProof_fst_lem = prove
  (`(\(p1:A,p1':B,p2:C). p1) = FST`,
-  REWRITE_TAC[FUN_EQ_THM; FORALL_PAIR_THM] THEN
-  CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN REWRITE_TAC[FST]);;
+  MATCH_ACCEPT_TAC FST_triple);;
 
 (* HOL4 line 44 *)
 let funion_submap = prove
@@ -2895,11 +2894,7 @@ let invariant_dec_clock = prove
   SMT_TAC[]);;
 
 (* HOL4 line 2456 *)
-let v_rel_Bool_eqn = prove
- (`!genv b v.
-     genv_c_ok (global_env_c genv)
-   ==> (source_to_flatProof_v_rel genv (Boolv b) v <=> v = flat_Boolv b)`,
-  SMT_TAC[FLATP1AUX_v_rel_Boolv]);;
+let v_rel_Bool_eqn = FLATP1AUX_v_rel_Boolv;;
 
 (* HOL4 line 2466 *)
 let source_to_flatProof_evaluate_Bool = prove
@@ -2911,10 +2906,7 @@ let source_to_flatProof_evaluate_Bool = prove
   CAKE_REWRITE_TAC[REVERSE]);;
 
 (* HOL4 line 2477 (flatSem's Boolv) *)
-let source_to_flatProof_Boolv_11 = prove
- (`!b b'.
-     (flat_Boolv b = flat_Boolv b') = (b = b')`,
-  REWRITE_TAC[FLATP1AUX_flat_Boolv_11]);;
+let source_to_flatProof_Boolv_11 = FLATP1AUX_flat_Boolv_11;;
 
 (* HOL4 line 2483 *)
 let opt_case_bool_eq = prove
@@ -3068,17 +3060,7 @@ let invariant_idx_range_shrink_gen = prove
   REWRITE_TAC[source_to_flatProof_invariant_def; FST; SND] THEN SMT_TAC[idx_range_shrink]);;
 
 (* HOL4 line 2622 *)
-let pmatch_invariant = prove
- (`!interp v g gen genv idxs st st' comp_map2 env env' locals comp_map v' p.
-     source_to_flatProof_invariant (interp:(v->(source_to_flat_config#C)option)option) g gen genv idxs
-     (st:(FFI)state) (st':(C,FFI)flat_state) /\
-   env_all_rel genv comp_map2 env env' locals /\
-   source_to_flat_environment_c comp_map2 = source_to_flat_environment_c comp_map /\
-   source_to_flatProof_v_rel genv v v'
-   ==> source_to_flatProof_match_result_rel genv []
-         (pmatch (sem_env_c env) (state_refs st) p v [])
-         (flat_pmatch st' (compile_pat comp_map p) v' [])`,
-  MATCH_ACCEPT_TAC FLATP1AUX_pmatch_invariant);;
+let pmatch_invariant = FLATP1AUX_pmatch_invariant;;
 
 let FLATP1AUX_eval_GlobalVarInit = prove
  (`!env (s:(C,FFI)flat_state) t t' idx x v.

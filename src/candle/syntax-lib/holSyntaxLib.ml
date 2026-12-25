@@ -164,10 +164,7 @@ let LIST_UNION_NIL = prove
   SIMP[LIST_UNION_def; ITLIST]);;
 let _ = cake_add_simps [LIST_UNION_NIL];;
 
-let set_LIST_UNION = prove
- (`!l1 (l2:A list).
-     set_of_list (LIST_UNION l1 l2) = set_of_list l1 UNION set_of_list l2`,
-  REWRITE_TAC[MEM_LIST_UNION]);;
+let set_LIST_UNION = MEM_LIST_UNION;;
 let _ = cake_add_simps [set_LIST_UNION];;
 
 let LIST_UNION_NIL_2 = prove

@@ -89,9 +89,7 @@ let v_all_vs_ts_MEM = prove
   REWRITE_TAC[MEM_FLAT; MEM_MAP] THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 2831 *)
-let v_all_vs_trans = prove
- (`!x y z. MEM y (v_all_vs x) /\ MEM z (v_all_vs [y]) ==> MEM z (v_all_vs x)`,
-  REWRITE_TAC[MP2AUX_v_all_vs_trans]);;
+let v_all_vs_trans = MP2AUX_v_all_vs_trans;;
 
 (* MP2AUX: the time stamps of the values of v_all_vs l come from l *)
 let MP2AUX_v_all_vs_ts_lift = prove
@@ -113,7 +111,7 @@ let MEM_in_all_ts = prove
 let MEM_in_all_vs = prove
  (`!x y refs stack.
      x IN all_vs refs stack /\ MEM y (v_all_vs [x]) ==> y IN all_vs refs stack`,
-  SMT_TAC[v_in_all_vs]);;
+  MATCH_ACCEPT_TAC v_in_all_vs);;
 
 (* HOL4 line 2905 *)
 let v_all_vs_ts_list = prove

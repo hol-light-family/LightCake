@@ -1138,10 +1138,7 @@ let lookup_store_eq_SOME = prove
 
 let lookup_remove_eq = prove
  (`lookup n (copy_state_to_eq (remove_eq cs n)) = NONE`,
-  REWRITE_TAC[remove_eq_def] THEN
-  MP_TAC(ISPEC `lookup n (copy_state_to_eq cs)` (nchotomy_of_type `:(num)option`)) THEN
-  STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
-  ASM_REWRITE_TAC[empty_eq_def; WPROOF2AUX_cs_acc; lookup_def]);;
+  MATCH_ACCEPT_TAC WPROOF2AUX_remove_eq_t);;
 
 let _ = cake_add_simps [lookup_remove_eq];;
 

@@ -1566,7 +1566,7 @@ let compute_v_head = prove
 
 let Conv_NOT_IN_kernel_funs = prove
  (`~(Conv opt vs IN kernel_funs)`,
-  REWRITE_TAC[CAN2AAUX_Conv_NOT_IN_kernel_funs]);;
+  MATCH_ACCEPT_TAC CAN2AAUX_Conv_NOT_IN_kernel_funs);;
 let _ = cake_add_simps [Conv_NOT_IN_kernel_funs];;
 
 let list_not_TERM_TYPE = prove

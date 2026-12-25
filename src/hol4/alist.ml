@@ -584,7 +584,7 @@ let FLOOKUP_FUPDATE_LIST = prove
  (`!(xs:(A#B)list) k m.
      FLOOKUP (m |++ xs) k =
      option_CASE (ALOOKUP (REVERSE xs) k) (FLOOKUP m k) (\x. SOME x)`,
-  REWRITE_TAC[flookup_fupdate_list]);;
+  MATCH_ACCEPT_TAC flookup_fupdate_list);;
 
 (* ------------------------------------------------------------------------- *)
 (* The HOL4 [simp] theorems of this theory, for the project simpset.         *)

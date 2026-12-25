@@ -280,7 +280,7 @@ let ag32_target_ok = prove
 let aligned_pc = prove
  (`!a:int32. alignment_aligned 2 a ==>
      word_join (word_extract 31 2 a:(30)word) (word 0:(2)word) = a`,
-  REWRITE_TAC[load_lem2]);;
+  MATCH_ACCEPT_TAC load_lem2);;
 
 let concat_bytes = prove
  (`!w:int32.

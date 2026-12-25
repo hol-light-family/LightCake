@@ -26,7 +26,7 @@ let C_DEF = prove
 
 let C_THM = prove
  (`!(f:A->B->C) x y. flip f x y = f y x`,
-  REWRITE_TAC[flip_DEF]);;
+  MATCH_ACCEPT_TAC flip_DEF);;
 
 let C_ABS_L = prove
  (`flip (\x:A. (f:A->B->C) x) (y:B) = (\x. f x y)`,

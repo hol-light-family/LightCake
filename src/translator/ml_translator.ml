@@ -3796,7 +3796,7 @@ let UNCURRY2 = prove
 
 let TR2AUX_UNCURRY3 = prove
  (`!(x:A) (y:B) (f:A->B->C). pair_CASE (x,y) f = f x y`,
-  CAKE_REWRITE_TAC[]);;
+  MATCH_ACCEPT_TAC pair_CASE);;
 
 let UNCURRY_SIMP = CONJ UNCURRY1 (CONJ UNCURRY2 TR2AUX_UNCURRY3);;
 
@@ -3995,7 +3995,7 @@ let PULL_EXISTS_EXTRA = prove
 
 let Eval_Fun_rw = prove
  (`ml_Eval env (Fun n exp) P <=> P (Closure env n exp)`,
-  REWRITE_TAC[TR2AUX_Eval_Fun_rw]);;
+  MATCH_ACCEPT_TAC TR2AUX_Eval_Fun_rw);;
 
 (* HOL4 [local]; HOL4 binds a variable v that the body does not use *)
 
@@ -4607,20 +4607,9 @@ let Eval_Con_lemma = prove
   MAP_EVERY EXISTS_TAC [`c1:num`; `0`; `r:(v store_v)list`; `vals:v list`] THEN
   ASM_REWRITE_TAC[]);;
 
-let Eval_Con = prove
- (`!ps stamp.
-     ml_lookup_cons name env = SOME (LENGTH ps,stamp) /\
-     ALL (\(p,x). ml_Eval env x p) ps /\
-     (!vals. ALL2 (\(p,x) v. p v) ps vals ==> q (Conv (SOME stamp) vals)) ==>
-     ml_Eval env (Con (SOME name) (MAP SND ps)) q`,
-  ACCEPT_TAC TR2AUX_Eval_Con);;
+let Eval_Con = TR2AUX_Eval_Con;;
 
-let Eval_Con_NONE = prove
- (`!ps.
-     ALL (\(p,x). ml_Eval env x p) ps /\
-     (!vals. ALL2 (\(p,x) v. p v) ps vals ==> q (Conv NONE vals)) ==>
-     ml_Eval env (Con NONE (MAP SND ps)) q`,
-  ACCEPT_TAC TR2AUX_Eval_Con_NONE);;
+let Eval_Con_NONE = TR2AUX_Eval_Con_NONE;;
 
 (* translation of a new ref *)
 

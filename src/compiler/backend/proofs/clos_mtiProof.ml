@@ -16,7 +16,7 @@ type_invention_error := true;;
 (* code relation *)
 
 (* HOL4: no_mti_def (closProps' no_mti_def, HOL4 eta-converts it) *)
-let clos_mtiProof_no_mti_def = CONV_RULE (DEPTH_CONV ETA_CONV) no_mti_def;;
+let clos_mtiProof_no_mti_def = no_mti_def;;
 
 (* HOL4: code_rel_def *)
 let clos_mtiProof_code_rel_def = cake_def
@@ -961,7 +961,7 @@ let intro_multi_nil = prove
 let clos_mtiProof_result_rel_Rval2 = prove
  (`!(P:A->B->bool) (P':C->D->bool) x v'.
      result_rel P P' x (Rval v') <=> ?v. x = Rval v /\ P v v'`,
-  REWRITE_TAC[clos_result_rel_Rval2]);;
+  MATCH_ACCEPT_TAC clos_result_rel_Rval2);;
 
 (* ------------------------------------------------------------------------- *)
 

@@ -14,9 +14,7 @@ needs "compiler/backend/semantics/backendProps.ml";;
 type_invention_error := true;;
 
 (* HOL4: LENGTH_remove_fvs *)
-let clos_fvsProof_LENGTH_remove_fvs = prove
- (`!fvs xs. LENGTH (remove_fvs fvs xs) = LENGTH xs`,
-  REWRITE_TAC[clos_fvs_LENGTH_remove_fvs]);;
+let clos_fvsProof_LENGTH_remove_fvs = clos_fvs_LENGTH_remove_fvs;;
 
 let remove_fvs_SING = prove
  (`!x. ?y. remove_fvs fvs [x] = [y]`,
@@ -643,11 +641,6 @@ let code_locs_remove_fvs = prove
   REWRITE_TAC[CLOSP1AUX_remove_fvs_list; CLOSP1AUX_rfs_code_locs]);;
 let _ = cake_add_simps [code_locs_remove_fvs];;
 
-let CLOSP1AUX_IS_NONE_EQ = prove
- (`!x:A option. IS_NONE x <=> x = NONE`,
-  GEN_TAC THEN CASES_ON `x:A option` THEN
-  REWRITE_TAC[IS_NONE_DEF; distinctness "option"]);;
-
 let CLOSP1AUX_LENGTH_remove_fvs_let = prove
  (`!m fvs fns. LENGTH (remove_fvs_let m fvs fns) = LENGTH fns`,
   SMT_TAC[CLOSP1AUX_rfs_code_locs]);;
@@ -664,7 +657,7 @@ let CLOSP1AUX_rfs_fv = prove
   MATCH_MP_TAC remove_fvs_sing_ind THEN REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN
   REWRITE_TAC[remove_fvs_sing_def; LET_DEF; LET_END_DEF] THEN
   REWRITE_TAC[fv1_thm; clos_fv_def; every_Fn_vs_NONE_def; MEM; fv_cons; MAP;
-              CLOSP1AUX_IS_NONE_EQ; CLOSP1AUX_LENGTH_remove_fvs_let; GSYM EX_MEM;
+              IS_NONE_EQ_NONE; CLOSP1AUX_LENGTH_remove_fvs_let; GSYM EX_MEM;
               EXISTS_PAIR_THM; PAIR_EQ] THEN
   REPEAT STRIP_TAC THEN RVEQ_TAC THEN CAKE_REWRITE_TAC[] THEN
   REPEAT(FIRST_X_ASSUM(fun th ->
@@ -738,7 +731,7 @@ let _ = cake_add_simps [remove_fvs_elist_globals];;
 
 let EVERY_remove_fvs_sing = prove
  (`ALL f (remove_fvs n [y]) <=> f (HD (remove_fvs n [y]))`,
-  REWRITE_TAC[CONJUNCT1 remove_fvs_sing_eq; HD; ALL]);;
+  MATCH_ACCEPT_TAC EVERY_remove_fvs_SING);;
 
 let CLOSP1AUX_rfs_labels = prove
  (`(!fvs e. (no_Labels (remove_fvs_sing fvs e) <=> no_Labels e) /\

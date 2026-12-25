@@ -175,7 +175,7 @@ let MEM_join_env_cut_env = prove
 let jump_exc_locals = prove
  (`!(t:(A,C,FFI)wl_state) l.
      wl_jump_exc (wl_state_locals_fupd (combin_K l) t) = wl_jump_exc t`,
-  SIMP[wl_jump_exc_def]);;
+  MATCH_ACCEPT_TAC IL2AUX_jump_exc_locals);;
 
 (* HOL4 line 123 (HOL4: state_rel_cut_state_opt_SOME |> Q.GEN args |>      *)
 (* Q.SPEC [] |> GEN_ALL |> SRULE [get_vars_def, cut_state_opt_def,           *)
@@ -237,10 +237,7 @@ let state_rel_get_var_RefPtr_Loc = prove
 let cut_state_opt_ffi = prove
  (`!names_opt (r:(C,FFI)data_state) v1.
      data_cut_state_opt names_opt r = SOME v1 ==> data_state_ffi v1 = data_state_ffi r`,
-  REPEAT GEN_TAC THEN
-  REWRITE_TAC[data_cut_state_opt_def; data_cut_state_def] THEN
-  REPEAT TOP_CASE_TAC THEN REWRITE_TAC[option_INJ; option_DISTINCT] THEN
-  DISCH_THEN(SUBST1_TAC o SYM) THEN REWRITE_TAC[data_state_INFO.ri_accfupds]);;
+  MATCH_ACCEPT_TAC cut_state_opt_IMP_ffi);;
 
 (* HOL4 line 179: val psv_tail (a tactic) *)
 
@@ -405,10 +402,7 @@ let D2WPAUX_state_rel_set_vars = prove
 (* an option of a triple is NONE or SOME of a triple *)
 let D2WPAUX_option_triple_cases = prove
  (`!h:(A#B#C)option. h = NONE \/ ?x1 x2 x3. h = SOME (x1,x2,x3)`,
-  GEN_TAC THEN STRUCT_CASES_TAC(ISPEC `h:(A#B#C)option` (cases "option")) THEN
-  REWRITE_TAC[option_DISTINCT; option_INJ] THEN
-  MAP_EVERY EXISTS_TAC [`FST (a:A#B#C)`; `FST (SND (a:A#B#C))`; `SND (SND (a:A#B#C))`] THEN
-  REWRITE_TAC[PAIR]);;
+  MATCH_ACCEPT_TAC BASICAUX_option3_cases);;
 
 (* the return location of a frame is in its variable 0 after pop_env *)
 let D2WPAUX_frame_lookup_0 = prove
@@ -1383,7 +1377,7 @@ let D2WPAUX_jump_exc_same = prove
 (* a triple is a tuple *)
 let D2WPAUX_triple_cases = prove
  (`!p:A#B#C. ?x y z. p = (x,y,z)`,
-  REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ] THEN SMT_TAC[]);;
+  MATCH_ACCEPT_TAC BASICAUX_TUPLE3);;
 
 (* the call env and dec_clock keep the handler and the stack *)
 let D2WPAUX_jump_exc_call_env_dec_clock = prove
@@ -5919,8 +5913,4 @@ let data_to_word_good_handlers = prove
   REWRITE_TAC[ALL_APPEND; D2WPAUX_stubs_good_handlers; D2WPAUX_parts_good_handlers]);;
 
 (* HOL4 line 2806 *)
-let data_to_word_good_handlers_incr = prove
- (`!dc progs.
-     ALL (\(n,m,pp). good_handlers n pp)
-       (MAP (data_to_word_compile_part dc) progs:(num#num#(A)wl_prog)list)`,
-  REWRITE_TAC[D2WPAUX_parts_good_handlers]);;
+let data_to_word_good_handlers_incr = D2WPAUX_parts_good_handlers;;

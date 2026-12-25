@@ -44,13 +44,11 @@ type_invention_error := true;;
 (* TODO: move *)
 let s_with_same_clock = prove
  (`!s:(FFI)state. state_clock_fupd (combin_K (state_clock s)) s = s`,
-  REWRITE_TAC[ml_monad_translatorBase_with_same_clock]);;
+  MATCH_ACCEPT_TAC with_same_clock);;
 let _ = cake_add_simps [s_with_same_clock];;
 (* -- *)
 
-let ml_monad_translator_GC_ABSORB_L = prove
- (`!A B s. (A STAR B STAR cf_GC) s ==> (A STAR cf_GC) s`,
-  REWRITE_TAC[ml_monad_translatorBase_GC_ABSORB_L]);;
+let ml_monad_translator_GC_ABSORB_L = ml_monad_translatorBase_GC_ABSORB_L;;
 
 let GC_ABSORB_R = prove
  (`!A B s. (A STAR cf_GC STAR B) s ==> (A STAR cf_GC) s`,
@@ -2080,7 +2078,7 @@ let store_lookup_CELL_st2heap = prove
 let store_lookup_REF_st2heap = prove
  (`(cf_REF (Loc T l) v STAR H) (st2heap p (s:(FFI)state)) ==>
    store_lookup l (state_refs s) = SOME (Refv v)`,
-  REWRITE_TAC[MON1AUX_store_lookup_REF]);;
+  MATCH_ACCEPT_TAC MON1AUX_store_lookup_REF);;
 
 let store_lookup_REF_st2heap_junk = prove
  (`(cf_REF (Loc T l) v STAR H) (st2heap p (s:(FFI)state)) ==>
@@ -2157,7 +2155,7 @@ let store_assign_REF_st2heap = prove
  (`(cf_REF (Loc T l) v STAR H) (st2heap p (s:(FFI)state)) ==>
    store_assign l (Refv res) (APPEND (state_refs s) junk) =
    SOME (LUPDATE (Refv res) l (APPEND (state_refs s) junk))`,
-  REWRITE_TAC[MON1AUX_store_assign_REF]);;
+  MATCH_ACCEPT_TAC MON1AUX_store_assign_REF);;
 
 let MON1AUX_STATE_REFS_REF = prove
  (`!ptrs1 rv ptrs2 st (TYPE:A->v->bool) H p (s:(FFI)state).
@@ -2184,7 +2182,7 @@ let MON1AUX_STATE_REFS_REF = prove
 let MON1AUX_STATE_REFS_LENGTH = prove
  (`!(A:A->v->bool) ptrs state H (s:heap).
      (STATE_REFS A ptrs state STAR H) s ==> LENGTH ptrs = LENGTH state`,
-  SMT_TAC[STATE_REFS_LENGTH]);;
+  MATCH_ACCEPT_TAC STATE_REFS_LENGTH);;
 
 let UPDATE_STATE_REFS = prove
  (`!ptrs2 l ptrs1 x res (TYPE:A->v->bool) junk refs p (s:(FFI)state).
@@ -4356,10 +4354,7 @@ let nsBind_to_write = prove
 let nsLookup_write_simp = prove
  (`nsLookup (sem_env_v (ml_write name1 exp env)) (Short name2) =
    if name1 = name2 then SOME exp else nsLookup (sem_env_v env) (Short name2)`,
-  REWRITE_TAC[ml_write_def] THEN SIMP[] THEN COND_CASES_TAC THENL
-   [FIRST_X_ASSUM SUBST_ALL_TAC THEN REWRITE_TAC[nsLookup_nsBind];
-    MATCH_MP_TAC(CONJUNCT2 nsLookup_nsBind) THEN
-    REWRITE_TAC[injectivity "id"] THEN ASM_SMT_TAC[]]);;
+  MATCH_ACCEPT_TAC TR2AUX_nsLookup_write);;
 
 let sem_env_same_components = prove
  (`sem_env_REC (sem_env_v env) (sem_env_c env) = (env:v sem_env)`,
@@ -4384,9 +4379,7 @@ let EVAL_T_F = prove
  (`(ml_CONTAINER TRUE <=> T) /\ (ml_CONTAINER FALSE <=> F)`,
   REWRITE_TAC[ml_CONTAINER_def; TRUE_def; FALSE_def]);;
 
-let EVAL_PRECONDITION_T = prove
- (`ml_PRECONDITION T <=> T`,
-  REWRITE_TAC[ml_PRECONDITION_def]);;
+let EVAL_PRECONDITION_T = PRECONDITION_T;;
 
 let H_STAR_emp = prove
  (`(H:(A->bool)->bool) STAR set_sep_emp = H`,
@@ -4410,7 +4403,7 @@ let ml_monad_translator_IF_F = prove
 
 let ml_monad_translator_IMP_EQ_T = prove
  (`a ==> (a <=> T)`,
-  REWRITE_TAC[]);;
+  MATCH_ACCEPT_TAC ml_IMP_EQ_T);;
 
 let BETA_PAIR_THM = prove
  (`(\(x,y). (f:A->B->C) x y) (x,y) = (\x y. f x y) x y`,

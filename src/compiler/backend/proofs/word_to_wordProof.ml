@@ -285,7 +285,7 @@ let compile_single_lem = prove
 (* HOL4 line 159 *)
 let rm_perm = prove
  (`!s:(A,C,FFI)wl_state. wl_state_permute_fupd (combin_K (wl_state_permute s)) s = s`,
-  SIMP[wl_state_component_equality]);;
+  MATCH_ACCEPT_TAC WALLOCPAUX_permute_same);;
 
 (* HOL4 line 165: val size_tac (a tactic) *)
 
@@ -1262,35 +1262,7 @@ let W2WPAUX_csc_all = prove
             W2WPAUX_csc_Loop]));;
 
 (* HOL4 line 235 *)
-let compile_single_correct = prove
- (CASE_TERM
-  `!prog (st:(A,C,FFI)wl_state) l coracle cc tt kk aa co.
-     word_to_wordProof_code_rel (wl_state_code st) l /\
-     domain (wl_state_code st) = domain l /\
-     wl_state_compile st =
-       (\conf progs.
-          cc conf (MAP (\p. word_to_word_compile_single tt kk aa co (p,NONE)) progs)) /\
-     coracle = (I ## MAP (\p. word_to_word_compile_single tt kk aa co (p,NONE))) o
-               wl_state_compile_oracle st /\
-     gc_fun_const_ok (wl_state_gc_fun st)
-     ==> ?perm'.
-           let (res,rst) = wl_evaluate (prog,wl_state_permute_fupd (combin_K perm') st) in
-           if res = SOME wl_Error then T
-           else
-             let (res1,rst1) =
-               wl_evaluate (prog,wl_state_code_fupd (combin_K l)
-                                   (wl_state_compile_oracle_fupd (combin_K coracle)
-                                      (wl_state_compile_fupd (combin_K cc) st))) in
-             res1 = res /\
-             word_to_wordProof_code_rel (wl_state_code rst) (wl_state_code rst1) /\
-             domain (wl_state_code rst) = domain (wl_state_code rst1) /\
-             rst1 = wl_state_code_fupd (combin_K (wl_state_code rst1))
-                      (wl_state_compile_oracle_fupd
-                         (combin_K ((I ## MAP (\p. word_to_word_compile_single tt kk aa co
-                                               (p,NONE))) o
-                             wl_state_compile_oracle rst))
-                         (wl_state_compile_fupd (combin_K cc) rst))`,
-  ACCEPT_TAC W2WPAUX_csc_all);;
+let compile_single_correct = W2WPAUX_csc_all;;
 
 (* full_compile_single is compile_single followed by remove_must_terminate *)
 let W2WPAUX_fcs = prove
@@ -1437,11 +1409,7 @@ let cond16bit_inst_select_exp' = prove
 
 (* HOL4 line 917: val cond16bit_inst_select_exp =                          *)
 (* cond16bit_inst_select_exp' |> SIMP_RULE std_ss [] (the same statement)   *)
-let cond16bit_inst_select_exp = prove
- (`!x c t1 t2 exp.
-     x = inst_select_exp c t1 t2 exp
-     ==> no_share_inst x \/ ~(asm_config_ISA (c:(A)asm_config) = Ag32)`,
-  ACCEPT_TAC cond16bit_inst_select_exp');;
+let cond16bit_inst_select_exp = cond16bit_inst_select_exp';;
 
 (* HOL4 line 919 *)
 let cond16bit_inst_select = prove
@@ -1703,7 +1671,7 @@ let code_rel_P = prove
      not_created_subprogs P (FST (SND v)) /\
      wl_find_code op args c2 sz = SOME v'
      ==> not_created_subprogs P (FST (SND v'))`,
-  SMT_TAC[code_rel_not_created_subprogs]);;
+  MATCH_ACCEPT_TAC code_rel_not_created_subprogs);;
 
 (* HOL4 line 1084: code_rel_P at (<>) (Alloc 0 (LN,LN)), folded with      *)
 (* GSYM no_alloc_subprogs_def                                                *)

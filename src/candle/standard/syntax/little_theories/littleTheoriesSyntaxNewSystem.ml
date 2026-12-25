@@ -661,7 +661,7 @@ let term_ok'_tms_FUNION_fresh = prove
 
 let proves'_theory_ok' = prove
  (`!thy es h c. proves' (thy,es,h) c ==> theory_ok' thy`,
-  SMT_TAC[proves'_imp_theory_ok']);;
+  MATCH_ACCEPT_TAC proves'_imp_theory_ok');;
 
 let term_ok'_welltyped = prove
  (`!thy t. term_ok' thy t ==> welltyped t`,
@@ -758,8 +758,7 @@ let proves'_term_ok' = prove
 
 let MAP_FST_MAP = prove
  (`!(l:(A#B)list) (P:B->C). MAP FST (MAP (\(s,t). (s,P t)) l) = MAP FST l`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[MAP_MAP_o] THEN AP_THM_TAC THEN AP_TERM_TAC THEN
-  REWRITE_TAC[FUN_EQ_THM; FORALL_PAIR_THM; o_THM]);;
+  MATCH_ACCEPT_TAC map_fst);;
 let _ = cake_add_simps [MAP_FST_MAP];;
 
 (* MEM in the constant-for-variable substitution of a ConstSpec *)

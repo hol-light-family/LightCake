@@ -324,7 +324,7 @@ let bvl_evaluate_LENGTH = prove
 let bvl_evaluate_IMP_LENGTH = prove
  (`!xs (s:bvl_v list) (env:(C,FFI)bvl_state) res s1.
      bvl_evaluate (xs,s,env) = (Rval res,s1) ==> LENGTH xs = LENGTH res`,
-  SMT_TAC[BVLPROPSAUX_evaluate_LENGTH_imp]);;
+  MATCH_ACCEPT_TAC BVLPROPSAUX_evaluate_LENGTH_imp);;
 
 let bvl_evaluate_CONS = prove
  (CASE_TERM `!x xs env (s:(C,FFI)bvl_state).
@@ -925,12 +925,6 @@ let BVLPROPSAUX_ATC_thl =
    map_result_def; map_error_result_I; I_THM; bvl_inc_clock_ffi; bvl_dec_clock_ffi;
    bvl_state_INFO.ri_accfupds; K_THM];;
 
-let BVLPROPSAUX_io_mono_imp = prove
- (`!exps env (s1:(C,FFI)bvl_state) res s2.
-     bvl_evaluate (exps,env,s1) = (res,s2) ==>
-     ffi_state_io_events (bvl_state_ffi s1) <<= ffi_state_io_events (bvl_state_ffi s2)`,
-  REWRITE_TAC[bvl_evaluate_io_events_mono]);;
-
 (* close a leaf: instantiate the induction hypotheses (antecedents matched *)
 (* by assumptions, as far as they go) and the io_events_mono facts of       *)
 (* evaluate and do_app with the facts of the runs, then chain the prefixes  *)
@@ -943,7 +937,7 @@ let BVLPROPSAUX_TO_CLOSE_TAC : tactic = fun (asl,w as g) ->
                      is_const f && fst(dest_const f) = "bvl_do_app" && length args = 3) in
   let facts = filter (fun th -> let c = concl th in
                         is_eq c && (BVLPROPSAUX_is_ev (lhs c) || is_do_app (lhs c))) asms in
-  let monos = mapfilter (fun th -> MATCH_MP BVLPROPSAUX_io_mono_imp th) facts @
+  let monos = mapfilter (fun th -> MATCH_MP bvl_evaluate_io_events_mono th) facts @
               mapfilter (fun th -> MATCH_MP bvl_do_app_io_events_mono th) facts in
   let is_impth th = is_imp (snd (strip_forall (concl th))) in
   let curry th = try PURE_REWRITE_RULE[IMP_CONJ] th with Failure _ -> th in
@@ -1149,11 +1143,7 @@ let evaluate_refs_SUBSET_lemma = prove
      FDOM (bvl_state_refs (SND (bvl_evaluate (xs,env,s))))`,
   SMT_TAC[BVLPROPSAUX_refs_SUBSET; PAIR; SND]);;
 
-let bvl_evaluate_refs_SUBSET = prove
- (`!xs env (s:(C,FFI)bvl_state) res t.
-     bvl_evaluate (xs,env,s) = (res,t) ==>
-     FDOM (bvl_state_refs s) SUBSET FDOM (bvl_state_refs t)`,
-  SMT_TAC[evaluate_refs_SUBSET_lemma; SND]);;
+let bvl_evaluate_refs_SUBSET = BVLPROPSAUX_refs_SUBSET;;
 
 let bvl_get_vars_def = cake_def
   `(bvl_get_vars [] (env:A list) = SOME []) /\

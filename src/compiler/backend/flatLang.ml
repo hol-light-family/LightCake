@@ -183,16 +183,4 @@ let SmartIf_def = cake_def
 (* HOL4 states this with a pmatch expression (PMATCH_ELIM_CONV): with match *)
 (* compiled into case constants it is the definition again                  *)
 
-let SmartIf_PMATCH = prove
- (CASE_TERM
-  `!t e p q.
-     SmartIf t e p q =
-       match e with
-         flat_Con _ (SOME (tag, SOME id)) [] ->
-           if id = bool_id then
-             if tag = true_tag then p
-             else if tag = false_tag then q
-             else flat_If t e p q
-           else flat_If t e p q
-       | _ -> flat_If t e p q`,
-  REWRITE_TAC[SmartIf_def]);;
+let SmartIf_PMATCH = SmartIf_def;;

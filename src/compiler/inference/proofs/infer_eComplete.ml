@@ -285,11 +285,7 @@ let t_walkstar_o_f_id = prove
  (`!s. t_wfs s ==> !t. t_walkstar (infer_deBruijn_inc 0 o_f s) t = t_walkstar s t`,
   REWRITE_TAC[infer_deBruijn_inc0_id; o_f_id]);;
 
-let infer_eComplete_deBruijn_subst_id = prove
- (`(!t. deBruijn_subst 0 [] t = t) /\ (!ts. MAP (deBruijn_subst 0 []) ts = ts)`,
-  MATCH_MP_TAC t_INDUCT THEN
-  REWRITE_TAC[deBruijn_subst_def; MAP; LENGTH; ADD_CLAUSES; LT; SUB_0] THEN
-  SIMP_TAC[]);;
+let infer_eComplete_deBruijn_subst_id = deBruijn_subst_nothing;;
 
 let tscheme_approx_weakening2 = prove
  (`!tvs s s' t1 t2.

@@ -206,7 +206,7 @@ let candle_init_state_def = ml_prog_fetch "candle_init_state_def";;
 
 (* extract some other other theorems *)
 
-let EqualityType_TYPE_TYPE = EqualityType_rule [] `:hol_type`;;
+let EqualityType_TYPE_TYPE = EqualityType_TYPE;;
 
 let EqualityType_TERM_TYPE = EqualityType_rule [] `:hol_term`;;
 

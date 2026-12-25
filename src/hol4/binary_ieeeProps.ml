@@ -30,9 +30,7 @@ let binary_ieeeProps_Sign_cases = prove
  (`!f:(T,W)float. float_Sign f = word 0 \/ float_Sign f = word 1`,
   REWRITE_TAC[LIEEEAUX_WORD1_CASES]);;
 
-let float_value_eq_float_to_real = prove
- (`!f:(T,W)float. float_is_finite f ==> float_value f = Float (float_to_real f)`,
-  REWRITE_TAC[float_is_finite_float_value]);;
+let float_value_eq_float_to_real = float_is_finite_float_value;;
 
 let float_value_float_to_real = prove
  (`!f:(T,W)float r. float_value f = Float r ==> float_to_real f = r`,
@@ -352,11 +350,7 @@ let round_representable_nonzero = prove
      ==> binary_ieee_round m (float_to_real f) = f`,
   SIMP_TAC[BAS7AUX_ROUND_SELF]);;
 
-let float_to_real_EQ0_cases = prove
- (`!f:(T,W)float.
-     float_to_real f = &0 <=>
-     f = float_plus_zero(:T#W) \/ f = float_minus_zero(:T#W)`,
-  REWRITE_TAC[float_to_real_EQ0]);;
+let float_to_real_EQ0_cases = float_to_real_EQ0;;
 
 let round_representable_zero = prove
  (`!m. 2 <= dimindex(:W)

@@ -1252,7 +1252,7 @@ let S2LP2AUX_names_sem = prove
      stack_state_compile_oracle s = (I ## stack_names_compile f ## I) o oracle
      ==> stack_semantics start s =
          stack_semantics start (stack_namesProof_make_init f (fromAList code) oracle s)`,
-  REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC stack_namesProof_make_init_semantics);;
+  MATCH_ACCEPT_TAC stack_namesProof_make_init_semantics);;
 
 let S2LP2AUX_fmis_names = prove
  (`!f jump (offset:A word#A word) sp ggc max_heap code1 (code2:(num#(A)stack_prog)list)
@@ -1495,7 +1495,7 @@ let S2LP2AUX_rawcall_sem = prove
      ==> stack_semantics start
            (stack_state_code_fupd (combin_K (fromAList (stack_rawcall_compile code))) s) =
          stack_semantics start s`,
-  REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC stack_rawcallProof_compile_semantics);;
+  MATCH_ACCEPT_TAC stack_rawcallProof_compile_semantics);;
 let s2lp2aux_fold (v:term) : tactic =
   FIRST_ASSUM(fun th -> if is_eq (concl th) && lhs(concl th) = v then REWRITE_TAC[SYM th]
                         else NO_TAC);;

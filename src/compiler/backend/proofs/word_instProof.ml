@@ -39,8 +39,7 @@ let WPROOF2AUX_ceqs =
 
 let PERM_SWAP_SIMP = prove
  (`PERM (APPEND (a:A list) (CONS b c)) (CONS b (APPEND a c))`,
-  MATCH_MP_TAC APPEND_PERM_SYM THEN REWRITE_TAC[APPEND] THEN
-  REWRITE_TAC[PERM_CONS_IFF; PERM_APPEND]);;
+  MATCH_ACCEPT_TAC LSORTAUX_PERM_MOVE);;
 
 let EL_FILTER = prove
  (`!ls x. x < LENGTH (FILTER P ls) ==> P (EL x (FILTER P (ls:A list)))`,
@@ -1158,11 +1157,7 @@ let inst_select_exp_thm = prove
            !x. if x = tar then lookup x loc' = SOME w
                else if x < temp then lookup x loc' = lookup x (wl_state_locals s)
                else T`,
-  REPEAT GEN_TAC THEN
-  MP_TAC(SPECL [`exp:(A)wl_exp`; `c:(A)asm_config`; `tar:num`; `temp:num`;
-                `s:(A,C,FFI)wl_state`; `w:(A)word_loc`; `loc:((A)word_loc)spt`]
-               WPROOF2AUX_ise_all) THEN
-  REWRITE_TAC[]);;
+  MATCH_ACCEPT_TAC WPROOF2AUX_ise_all);;
 
 let locals_rm = prove
  (`!D:(A,C,FFI)wl_state. wl_state_locals_fupd (combin_K (wl_state_locals D)) D = D`,
@@ -1647,11 +1642,7 @@ let WPROOF2AUX_is_Loop = prove
 
 (* HOL4: a [local] copy of wordProps' locals_rel_cut_envs *)
 
-let locals_rel_cut_envs_local = prove
- (`locals_rel temp loc loc' /\ every_name (\x. x < temp) names /\
-   cut_envs names loc = SOME (x:((A)word_loc)spt#((A)word_loc)spt)
-   ==> cut_envs names loc' = SOME x`,
-  ACCEPT_TAC locals_rel_cut_envs);;
+let locals_rel_cut_envs_local = locals_rel_cut_envs;;
 
 (* the call machinery does not read the locals of the caller (they are     *)
 (* saved by cut_envs before the call)                                        *)

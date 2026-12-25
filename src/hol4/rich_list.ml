@@ -633,9 +633,7 @@ let IS_SUFFIX_APPEND = prove
     REWRITE_TAC[REVERSE_REVERSE; REVERSE_APPEND];
     ASM_REWRITE_TAC[REVERSE_APPEND]]);;
 
-let IS_SUBLIST_APPEND = prove
- (`!(l1:A list) l2. IS_SUBLIST l1 l2 <=> ?l l'. l1 = APPEND l (APPEND l2 l')`,
-  REWRITE_TAC[IS_SUBLIST_DEF]);;
+let IS_SUBLIST_APPEND = IS_SUBLIST_DEF;;
 
 let IS_PREFIX_IS_SUBLIST = prove
  (`!(l1:A list) l2. l2 <<= l1 ==> IS_SUBLIST l1 l2`,
@@ -1318,7 +1316,7 @@ let list_rel_butlastn = prove
 
 let IS_SUFFIX_compute = prove
  (`!(l1:A list) l2. IS_SUFFIX l1 l2 <=> REVERSE l2 <<= REVERSE l1`,
-  REWRITE_TAC[IS_SUFFIX_DEF]);;
+  MATCH_ACCEPT_TAC IS_SUFFIX_DEF);;
 
 let TAIL_BY_DROP = prove
  (`!ls:A list. ~(ls = []) ==> TL ls = DROP 1 ls`,
@@ -1341,7 +1339,7 @@ let RICHAUX_TAKE_DROP_SWAP = prove
 
 let TAKE_DROP_SWAP = prove
  (`!(ls:A list) m n. TAKE m (DROP n ls) = DROP n (TAKE (n + m) ls)`,
-  REWRITE_TAC[RICHAUX_TAKE_DROP_SWAP]);;
+  MATCH_ACCEPT_TAC RICHAUX_TAKE_DROP_SWAP);;
 
 let GENLIST_K_CONS = prove
  (`!(e:A) n. list_of_seq (combin_K e) (SUC n) = CONS e (list_of_seq (combin_K e) n)`,

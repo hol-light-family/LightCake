@@ -853,12 +853,7 @@ let linear_scan_sort_moves_def = cake_def_wf
         else st_ex_ignore_bind (linear_scan_sort_moves l (m - 1))
                                (linear_scan_sort_moves m r))))`;;
 
-let linear_scan_sort_moves_ind = prove
- (`!P. (!l r. (!m. ~(r <= l + 1) /\ ~(m <= l \/ r < m) ==> P l (m - 1)) /\
-              (!m. ~(r <= l + 1) /\ ~(m <= l \/ r < m) ==> P m r)
-              ==> P l r)
-       ==> !l r. P l r`,
-  MATCH_ACCEPT_TAC (cake_ind "linear_scan_sort_moves"));;
+let linear_scan_sort_moves_ind = sort_regs_ind;;
 
 let list_to_sorted_moves_def = cake_def
   `(list_to_sorted_moves [] n = st_ex_return one) /\

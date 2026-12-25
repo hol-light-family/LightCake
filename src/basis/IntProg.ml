@@ -156,7 +156,7 @@ let fromChar_thm = prove
 let _ = translate fromChar_thm;;
 let _ = translate fromChars_range_def;;
 
-let IntProg_fromChars_ind = REWRITE_RULE [maxSmall_DEC_def; padLen_DEC_eq] fromChars_ind;;
+let IntProg_fromChars_ind = IntProg_fromChars_unsafe_ind;;
 add_ind_thm "fromChars" IntProg_fromChars_ind;;
 let _ = translate (REWRITE_RULE [maxSmall_DEC_def; padLen_DEC_eq] fromChars_def);;
 

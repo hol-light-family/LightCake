@@ -698,10 +698,7 @@ let _ = cake_add_simps [peg0_keep_int];;
 (* peg0_keep_int; HOL4's proof, simp[keep_nat_def], closes it with the       *)
 (* simp theorem peg0_keep_int); the statement is kept                        *)
 
-let peg0_keep_nat = prove
- (`!(G:(panLexer_token,B,((panLexer_token,D,locs)parsetree)list,E)peg).
-     peg0 G keep_int <=> F`,
-  REWRITE_TAC[peg0_keep_int]);;
+let peg0_keep_nat = peg0_keep_int;;
 let _ = cake_add_simps [peg0_keep_nat];;
 
 let peg0_keep_ident = prove

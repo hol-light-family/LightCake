@@ -517,7 +517,7 @@ let enc_lines_again_IMP_similar = prove
      enc_lines_again labs ffis pos enc lines (acc,ok) = (lines',ok')
      ==> ALL2 line_similar curr (REVERSE acc)
      ==> ALL2 line_similar (APPEND curr lines) lines'`,
-  SMT_TAC[LTTP2AUX_enc_lines_again_IMP_similar]);;
+  MATCH_ACCEPT_TAC LTTP2AUX_enc_lines_again_IMP_similar);;
 
 let LTTP2AUX_enc_lines_again_nil_similar = prove
  (`!(labs:(num spt)spt) ffis pos (enc:(A)asm->byte list) lines ok lines' ok'.
@@ -1549,8 +1549,7 @@ let line_enc_with_nop_ind = prove
         P enc labs ffis pos (LabAsm (lab_Call l) v bytes len)) /\
      (!enc labs ffis pos v1 v2 len. P enc labs ffis pos (lab_Label v1 v2 len))
      ==> !v v1 v2 v3 v4. P v v1 v2 v3 v4`,
-  GEN_TAC THEN STRIP_TAC THEN REPEAT GEN_TAC THEN CASES_ON `v4:(A)line` THEN
-  ASM_REWRITE_TAC[] THEN CASES_ON `a0:(A)asm_with_lab` THEN ASM_REWRITE_TAC[]);;
+  MATCH_ACCEPT_TAC line_encd_ind);;
 
 (* HOL4 line 4359 *)
 let lines_enc_with_nop_def = cake_def
@@ -2743,7 +2742,7 @@ let even_labels_strong_def = cake_def
       (is_Label y ==> EVEN pos) /\
       even_labels_strong (pos + line_len y) (CONS (Section k ys) ls))`;;
 
-let even_labels_strong_ind = cake_ind "even_labels_strong";;
+let even_labels_strong_ind = even_labels_ind;;
 
 let LTTP2AUX_even_labels_strong_sec = prove
  (`!k rest (ls:((A)line)list) pos.

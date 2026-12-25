@@ -832,8 +832,7 @@ let splitlines_takeUntil_exists = prove
 (* TL of a nonempty list is its DROP 1 *)
 let BAS6PAUX_TL_DROP = prove
  (`!(l:A list) n. n < LENGTH l ==> TL (DROP n l) = DROP (SUC n) l`,
-  REPEAT STRIP_TAC THEN FIRST_ASSUM(SUBST1_TAC o MATCH_MP DROP_CONS_EL) THEN
-  REWRITE_TAC[TL]);;
+  MATCH_ACCEPT_TAC TL_DROP_SUC);;
 
 let splitlines_takeUntil_exists2 = prove
  (`!l. EX ((=) (CHR 10)) l ==>

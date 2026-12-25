@@ -1419,9 +1419,7 @@ let F2CPAUX_CASES_FREE_TAC (vs:term list) : tactic = fun (asl,w as g) ->
   MAP_EVERY (fun v -> if mem v fv then CASES_ON v else ALL_TAC) vs g;;
 
 (* HOL4 line 879 *)
-let MAP_n2w_o_ORD_11 = prove
- (`!l1 l2. MAP ((word:num->byte) o ORD) l1 = MAP (word o ORD) l2 <=> l1 = l2`,
-  REWRITE_TAC[F2CPAUX_MAP_word_ORD_11]);;
+let MAP_n2w_o_ORD_11 = F2CPAUX_MAP_word_ORD_11;;
 
 let F2CPAUX_clos_do_eq_list_clauses = end_itlist CONJ (tl (CONJUNCTS clos_do_eq_def));;
 
@@ -1754,7 +1752,7 @@ let op_blocks = prove
 (* HOL4 line 1190 *)
 let MAP_n2w_ORD_eq = prove
  (`!s s'. MAP (word o ORD) s = (MAP (word o ORD) s':byte list) <=> s = s'`,
-  REWRITE_TAC[F2CPAUX_MAP_word_ORD_11]);;
+  MATCH_ACCEPT_TAC F2CPAUX_MAP_word_ORD_11);;
 
 (* HOL4 line 1196 *)
 let imp_cmp_eq_num_cmp = prove

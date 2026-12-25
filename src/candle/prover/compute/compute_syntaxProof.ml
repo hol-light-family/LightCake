@@ -266,10 +266,6 @@ let CMPSYNPAUX_welltyped_Abs_Var = prove
  (`!n ty t. welltyped (hol_Abs (hol_Var n ty) t) <=> welltyped t`,
   REWRITE_TAC[WELLTYPED_CLAUSES] THEN SMT_TAC[]);;
 
-let CMPSYNPAUX_typeof_equation = prove
- (`!s t. typeof (s === t) = Bool`,
-  REWRITE_TAC[equation_def; typeof_def; codomain_def]);;
-
 (* decides equations between string and character literals *)
 let CMPSYNPAUX_LIT_EQ_CONV tm =
   let l,_ = dest_eq tm in
@@ -316,7 +312,7 @@ let CMPSYNPAUX_WT_TAC : tactic =
     (REPEAT CONJ_TAC THEN
      REWRITE_TAC(oks @ stds @ ths @ !CMPSYNPAUX_wt_thms @
        [CMPSYNPAUX_term_ok_Comb_alt; CMPSYNPAUX_has_type; CMPSYNPAUX_welltyped_Comb;
-        CMPSYNPAUX_welltyped_equation; CMPSYNPAUX_typeof_equation;
+        CMPSYNPAUX_welltyped_equation; CSYNAUX_typeof_equation;
         CONJUNCT1 WELLTYPED_CLAUSES; CONJUNCT1 (CONJUNCT2 WELLTYPED_CLAUSES);
         CMPSYNPAUX_welltyped_Abs_Var; CMPSYNPAUX_term_ok_Abs_Var;
         CONJUNCT1 hol_term_ok_def; typeof_def; codomain_def]) THEN
@@ -1216,7 +1212,7 @@ let cexp_vars_def = cake_def
    (cexp_vars (compute_Let s p q) = cexp_vars p UNION (cexp_vars q DIFF {s})) /\
    (cexp_vars (compute_App s cs) = UNIONS (set_of_list (MAP cexp_vars cs)))`;;
 
-let cexp_vars_ind = cake_ind "cexp_vars";;
+let cexp_vars_ind = cexp_consts_ind;;
 
 (* The semantics of 'ill-typed' operations on the compute_exp type is to   *)
 (* return the number 0 (i.e. Num 0).                                        *)

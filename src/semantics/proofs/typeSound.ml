@@ -47,10 +47,7 @@ let disjoint_image = prove
 
 let sing_list = prove
  (`!l:A list. LENGTH l = 1 <=> ?x. l = [x]`,
-  GEN_TAC THEN STRUCT_CASES_TAC (ISPEC `l:A list` list_CASES) THEN
-  REWRITE_TAC[LENGTH; NOT_CONS_NIL; CONS_11; ARITH_RULE `~(0 = 1)`;
-              ARITH_RULE `SUC n = 1 <=> n = 0`; LENGTH_EQ_NIL] THEN
-  SMT_TAC[]);;
+  MATCH_ACCEPT_TAC LISTAUX_LENGTH_EQ_1);;
 
 (* HOL4: EVERY_LIST_REL (local; HOL4 rebinds the name below) *)
 let TPROPSAUX_EVERY_LIST_REL = prove
@@ -415,12 +412,7 @@ let type_env_conv_thm = prove
 let type_funs_fst = prove
  (`!tenv tenvE funs tenv'.
      type_funs tenv tenvE funs tenv' ==> MAP FST funs = MAP FST tenv'`,
-  GEN_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN GEN_TAC THENL
-   [REWRITE_TAC[TPROPSAUX_type_funs_cases] THEN DISCH_THEN SUBST1_TAC THEN
-    REWRITE_TAC[MAP];
-    SPEC_TAC(`h:mlstring#mlstring#exp`,`h:mlstring#mlstring#exp`) THEN
-    REWRITE_TAC[FORALL_PAIR_THM; TPROPSAUX_type_funs_cases] THEN
-    REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[MAP; CONS_11; FST] THEN ASM_SMT_TAC[]]);;
+  MATCH_ACCEPT_TAC type_funs_MAP_FST);;
 
 (* the type_v rule of recursive closures *)
 let TPROPSAUX_type_v_Recclosure = el 9 (CONJUNCTS type_v_rules);;

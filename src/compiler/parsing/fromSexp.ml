@@ -732,10 +732,7 @@ let sexppair_SOME = prove
 
 let OPTION_CHOICE_EQ_SOME = OPTION_CHOICE_EQUALS_OPTION;;
 
-let odestSXNUM_EQ_SOME = prove
- (`(odestSXNUM s = SOME n <=> s = SX_NUM n) /\
-   (SOME n = odestSXNUM s <=> s = SX_NUM n)`,
-  CASES_ON `s:simpleSexp_sexp` THEN SIMP[odestSXNUM_def] THEN MESON_TAC[]);;
+let odestSXNUM_EQ_SOME = odestSXNUM_SOME;;
 let _ = cake_add_simps [odestSXNUM_EQ_SOME];;
 
 let FSEXPAUX_litsexp_sexplit0 = prove

@@ -114,7 +114,7 @@ let semantics_prog_total = prove
 (* HOL4 [local] *)
 let semanticsProps_with_clock_ffi = prove
  (`state_ffi (state_clock_fupd (combin_K x) (s:(FFI)state)) = state_ffi s`,
-  REWRITE_TAC[state_INFO.ri_accfupds]);;
+  MATCH_ACCEPT_TAC with_clock_ffi);;
 
 (* the parts of semantics_prog_deterministic (HOL4's tac1 and tac2)        *)
 

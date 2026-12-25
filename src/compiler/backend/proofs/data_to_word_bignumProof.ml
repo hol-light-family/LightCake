@@ -380,8 +380,7 @@ let option_le_max_dest = prove
 (* HOL4 line 240 *)
 let option_map_max_comm = prove
  (`!a b. OPTION_MAP2 MAX a b = OPTION_MAP2 MAX b a`,
-  REPEAT GEN_TAC THEN CASES_ON `a:num option` THEN CASES_ON `b:num option` THEN
-  REWRITE_TAC[OPTION_MAP2_THM; option_INJ] THEN ARITH_TAC);;
+  MATCH_ACCEPT_TAC OPTION_MAP2_MAX_COMM);;
 
 (* HOL4 line 248 (local) *)
 let b2n_not = prove

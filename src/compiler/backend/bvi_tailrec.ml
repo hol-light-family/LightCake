@@ -198,13 +198,7 @@ let get_bin_args_def = cake_def
        bvi_Op _ [e1; e2] -> SOME (e1,e2)
      | _ -> NONE`;;
 
-let get_bin_args_PMATCH = prove
- (CASE_TERM
-  `!op. get_bin_args op =
-        match op with
-          bvi_Op _ [e1; e2] -> SOME (e1,e2)
-        | _ -> NONE`,
-  REWRITE_TAC[get_bin_args_def]);;
+let get_bin_args_PMATCH = get_bin_args_def;;
 
 let exp_size_get_bin_args = prove
  (`!x x1 x2.
@@ -237,15 +231,7 @@ let is_arith_def = cake_def
      | IntOp Mult -> T
      | _ -> F`;;
 
-let is_arith_PMATCH = prove
- (CASE_TERM
-  `!op. is_arith op =
-        match op with
-          IntOp clos_Add -> T
-        | IntOp clos_Sub -> T
-        | IntOp Mult -> T
-        | _ -> F`,
-  REWRITE_TAC[is_arith_def]);;
+let is_arith_PMATCH = is_arith_def;;
 
 let is_rel_def = cake_def
   `is_rel op =
@@ -256,16 +242,7 @@ let is_rel_def = cake_def
      | IntOp GreaterEq -> T
      | _ -> F`;;
 
-let is_rel_PMATCH = prove
- (CASE_TERM
-  `!op. is_rel op =
-        match op with
-          IntOp clos_Less -> T
-        | IntOp LessEq -> T
-        | IntOp Greater -> T
-        | IntOp GreaterEq -> T
-        | _ -> F`,
-  REWRITE_TAC[is_rel_def]);;
+let is_rel_PMATCH = is_rel_def;;
 
 (* the termination tactic: TERM_TAC with the size fact of each assumption *)
 (* get_bin_args e = SOME (x,y) (HOL4: imp_res_tac exp_size_get_bin_args)   *)

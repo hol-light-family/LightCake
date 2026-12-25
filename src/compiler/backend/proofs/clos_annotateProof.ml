@@ -2321,9 +2321,7 @@ let annotate_no_Labels = prove
   SIMP_TAC[clos_annotate_annotate_def; shift_no_Labels; alt_free_no_Labels]);;
 
 (* HOL4: code_locs_REP_const_0 *)
-let code_locs_REP_const_0 = prove
- (`!n t. code_locs (REPLICATE n (const_0 t)) = []`,
-  REWRITE_TAC[CLOSP1AUX_ann_code_locs_REP]);;
+let code_locs_REP_const_0 = CLOSP1AUX_ann_code_locs_REP;;
 
 (* HOL4: code_locs_alt_free *)
 let code_locs_alt_free = prove
@@ -2335,7 +2333,7 @@ let code_locs_alt_free = prove
 (* HOL4: code_locs_shift *)
 let code_locs_shift = prove
  (`!xs k1 k2 k3. code_locs (clos_annotate_shift xs k1 k2 k3) = code_locs xs`,
-  REWRITE_TAC[shift_code_locs]);;
+  MATCH_ACCEPT_TAC shift_code_locs);;
 
 (* HOL4: code_locs_annotate *)
 let code_locs_annotate = prove

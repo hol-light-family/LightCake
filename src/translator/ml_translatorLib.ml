@@ -1383,8 +1383,8 @@ let tr_ret_tyvar ty =
                    if mem tv used then pick (n+1) else tv in
   pick 0;;
 
-let tr_sum_case_def = (case_info_of_tyname "sum").ci_def;;
-let tr_pair_case_def = (case_info_of_tyname "prod").ci_def;;
+let tr_sum_case_def = sum_CASE;;
+let tr_pair_case_def = pair_CASE;;
 
 (* the main conjunct of IMP_Eval_Mat_cases, one goal per constructor: the *)
 (* assumption input = Ci xs selects the row (kv, vars, exp_i, stamp, Ci);  *)
@@ -1652,7 +1652,7 @@ let tr_induction_of_group ty =
 (* the three parts of EqualityType / EqualityType_at as separate facts *)
 let tr_eq_facts th = CONJUNCTS (REWRITE_RULE [EqualityType_def; EqualityType_at_def] th);;
 
-let tr_option_case_def = (case_info_of_tyname "option").ci_def;;
+let tr_option_case_def = option_CASE;;
 
 (* the pairs of different constructors C_i a, C_j b in EqualityType_at's    *)
 (* second and third conjuncts: both sides of v = v2 <=> C_i a = C_j b are   *)
@@ -3720,11 +3720,7 @@ let tr_new_side_definition tm =
 (* conditions (a translator-local list, not the kit's simpset): INT_INJ,    *)
 (* INT_LT, INT_LE, INT_NEG_0, INT_ABS_NUM, the units and zeros, INT_NEGNEG, *)
 (* INT_EQ_NEG, int_eq_calculate, NUM_OF_INT, INT_OF_NUM, the ABS laws        *)
-let tr_INT_OF_NUM = prove
- (`!i. &(num_of_int i) = i <=> &0 <= i`,
-  GEN_TAC THEN EQ_TAC THENL
-   [DISCH_THEN (SUBST1_TAC o SYM) THEN REWRITE_TAC [INT_POS];
-    REWRITE_TAC [INT_OF_NUM_OF_INT]]);;
+let tr_INT_OF_NUM = INT_OF_NUM;;
 let tr_int_eq_calculate = prove
  (`!n m. (&n = -- &m <=> n = 0 /\ m = 0) /\ (-- &n = &m <=> n = 0 /\ m = 0)`,
   REPEAT GEN_TAC THEN REWRITE_TAC [GSYM INT_OF_NUM_EQ] THEN INT_ARITH_TAC);;
@@ -4229,7 +4225,7 @@ let () = set_translator translate;;
 (* branch of translate_main and translate_options)                           *)
 (* ------------------------------------------------------------------------- *)
 
-let tr_list_case_def = (case_info_of_tyname "list").ci_def;;
+let tr_list_case_def = list_CASE;;
 
 (* find_recfun on the concrete list of a Recclosure, one unfolding at a     *)
 (* time: REWRITE_CONV with the one-line find_recfun_def unfolds the         *)

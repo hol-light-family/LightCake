@@ -271,9 +271,7 @@ let NOT_IN_heap_addresses_gt = prove
      heap_length xs + p <= m ==> ~(m IN heap_addresses p (xs:((A,B)heap_element)list))`,
   SMT_TAC[heap_addresses_LESS_heap_length; ADD_SYM; NOT_LE]);;
 
-let heap_length_CONS = prove
- (`!(x:(A,B)heap_element) xs. heap_length (CONS x xs) = el_length x + heap_length xs`,
-  REWRITE_TAC[heap_length_def; MAP; SUM]);;
+let heap_length_CONS = GC1AUX_heap_length_CONS;;
 
 let heap_lookup_LENGTH = prove
  (`!xs (x:(A,B)heap_element) ys l.
@@ -295,12 +293,9 @@ let IMP_if_equal = prove
 
 let gen_gc_heap_length_heap_expand = prove
  (`!l. heap_length (heap_expand l:((A,B)heap_element)list) = l`,
-  REWRITE_TAC[gc_shared_heap_length_heap_expand]);;
+  MATCH_ACCEPT_TAC gc_shared_heap_length_heap_expand);;
 
-let gen_gc_ADDR_MAP_EQ = prove
- (`!xs (f:num->num) g.
-     (!p (d:A). MEM (Pointer p d) xs ==> f p = g p) ==> ADDR_MAP f xs = ADDR_MAP g xs`,
-  REWRITE_TAC[gc_shared_ADDR_MAP_EQ]);;
+let gen_gc_ADDR_MAP_EQ = gc_shared_ADDR_MAP_EQ;;
 
 (* HOL4: heaps_similar_lemma (local; HOL4 binds l twice, !ha heap0 hb ptr ys *)
 (* l d a l, and the inner one counts).  HOL4 reuses the name for a later    *)
@@ -827,11 +822,7 @@ let gen_gc_gc_move_list_APPEND_lemma = prove
   DISCH_THEN(CONJUNCTS_THEN2 (K ALL_TAC) (SUBST1_TAC o SYM)) THEN
   SIMP[] THEN MESON_TAC[]);;
 
-let gen_gc_heap_addresses_APPEND = prove
- (`!xs ys:((A,B)heap_element)list n.
-     heap_addresses n (APPEND xs ys) =
-     heap_addresses n xs UNION heap_addresses (n + heap_length xs) ys`,
-  REWRITE_TAC[gc_shared_heap_addresses_APPEND]);;
+let gen_gc_heap_addresses_APPEND = gc_shared_heap_addresses_APPEND;;
 
 let heap_addresses_APPEND_IN = prove
  (`!xs ys:((A,B)heap_element)list n j.
@@ -848,7 +839,7 @@ let GREATER_IMP_heap_lookup = prove
 
 let heap_lookup_IMP_MEM = prove
  (`!x n (y:(A,B)heap_element). heap_lookup n x = SOME y ==> MEM y x`,
-  SMT_TAC[heap_lookup_MEM]);;
+  MATCH_ACCEPT_TAC heap_lookup_MEM);;
 
 (* HOL4 has a second theorem of this name after the local one above; this *)
 (* one is the exported heaps_similar_lemma                                 *)
@@ -856,7 +847,7 @@ let gen_gc_heaps_similar_lemma = prove
  (`!h1 h2:((A,B)heap_element)list ptr.
      heaps_similar h1 h2 /\ isSomeDataElement (heap_lookup ptr h1)
      ==> isSomeDataOrForward (heap_lookup ptr h2)`,
-  REWRITE_TAC[heap_similar_Data_IMP_DataOrForward]);;
+  MATCH_ACCEPT_TAC heap_similar_Data_IMP_DataOrForward);;
 
 let BIJ_IMP_FLOOKUP_SOME = prove
  (`!s (h:((A,B)heap_element)list) j.
@@ -1893,10 +1884,7 @@ let gen_gc_gen_gc_thm = prove
                  heap_map 0 (gc_state_heap (s2:(A,B)gc_state))` THEN
     REWRITE_TAC[SUBMAP_DEF] THEN SMT_TAC[]]);;
 
-let gen_gc_LESS_IMP_heap_lookup = prove
- (`!xs j ys:((A,B)heap_element)list.
-     j < heap_length xs ==> heap_lookup j (APPEND xs ys) = heap_lookup j xs`,
-  REWRITE_TAC[gc_shared_LESS_IMP_heap_lookup]);;
+let gen_gc_LESS_IMP_heap_lookup = gc_shared_LESS_IMP_heap_lookup;;
 
 (* HOL4: heap_lookup_IMP_heap_addresses_GEN specialised to the address 0 *)
 let heap_lookup_IMP_heap_addresses = prove
@@ -2066,10 +2054,7 @@ let IN_heap_addresses_LESS = prove
               ==> k <= n /\ n < k + heap_length heap`,
   SMT_TAC[heap_addresses_LESS; heap_addresses_LESS_heap_length]);;
 
-let gen_gc_heap_lookup_EXTEND = prove
- (`!xs n ys (x:(A,B)heap_element).
-     heap_lookup n xs = SOME x ==> heap_lookup n (APPEND xs ys) = SOME x`,
-  REWRITE_TAC[gc_shared_heap_lookup_EXTEND]);;
+let gen_gc_heap_lookup_EXTEND = gc_shared_heap_lookup_EXTEND;;
 
 (* helpers for gen_gc_related: after the collection every address of the *)
 (* target set is final, and every data element of the new heap is at an  *)
@@ -2249,7 +2234,7 @@ let gen_gc_related = prove
 let gen_gc_gc_forward_ptr_ok = prove
  (`!(heap:((A,B)heap_element)list) n a (d:A) c x.
      gc_forward_ptr n heap a d c = (x,T) ==> c`,
-  SMT_TAC[gc_shared_gc_forward_ptr_ok]);;
+  MATCH_ACCEPT_TAC gc_shared_gc_forward_ptr_ok);;
 
 let gen_gc_gc_move_ok = prove
  (`!(conf:B gen_gc_conf) (state:(A,B)gc_state) x x' state'.

@@ -779,9 +779,7 @@ let next_lab_ind = cake_ind "next_lab";;
 (* for case; both are written as match here and compile to the same case   *)
 (* constants, so they state the definitions again                           *)
 
-let next_lab_pmatch = prove
- (concl next_lab_def,
-  ACCEPT_TAC next_lab_def);;
+let next_lab_pmatch = next_lab_def;;
 
 (* HOL4: comp_def *)
 
@@ -819,9 +817,7 @@ let stack_alloc_comp_ind = cake_ind "stack_alloc_comp";;
 
 (* HOL4: comp_pmatch *)
 
-let stack_alloc_comp_pmatch = prove
- (concl stack_alloc_comp_def,
-  ACCEPT_TAC stack_alloc_comp_def);;
+let stack_alloc_comp_pmatch = stack_alloc_comp_def;;
 
 (* HOL4: prog_comp_def *)
 

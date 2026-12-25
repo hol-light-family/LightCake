@@ -244,9 +244,7 @@ let maxulp_correct = prove
   CONV_TAC(ONCE_DEPTH_CONV DIMINDEX_CONV) THEN CONV_TAC NUM_REDUCE_CONV THEN
   CONV_TAC WORD_REDUCE_CONV THEN CONV_TAC REAL_RAT_REDUCE_CONV);;
 
-let DoubleProg_ABS_REFL' = prove
- (`!x:real. &0 <= x ==> abs x = x`,
-  REWRITE_TAC[REAL_ABS_REFL]);;
+let DoubleProg_ABS_REFL' = binary_ieeeProps_ABS_REFL';;
 
 let abs_sub_lemma = prove
  (`!x y:real. (&0 <= x <=> &0 <= y) /\ abs y < abs x

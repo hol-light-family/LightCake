@@ -492,7 +492,7 @@ let DRESTRICT_UNIV = prove
 
 let SUBMAP_DRESTRICT = prove
  (`!(f:(A,B)fmap) P. DRESTRICT f P SUBMAP f`,
-  REWRITE_TAC[DRESTRICT_SUBMAP]);;
+  MATCH_ACCEPT_TAC DRESTRICT_SUBMAP);;
 
 let SUBMAP_DRESTRICT_MONOTONE = prove
  (`!(f1:(A,B)fmap) f2 s1 s2.
@@ -1550,9 +1550,7 @@ let IN_FRANGE = prove
  (`!(f:(A,B)fmap) v. v IN FRANGE f <=> ?k. k IN FDOM f /\ (FAPPLY f k = v)`,
   REWRITE_TAC[FRANGE_DEF; IN_ELIM_THM]);;
 
-let IN_FRANGE_FLOOKUP = prove
- (`!(f:(A,B)fmap) v. v IN FRANGE f <=> ?k. FLOOKUP f k = SOME v`,
-  REWRITE_TAC[FRANGE_FLOOKUP]);;
+let IN_FRANGE_FLOOKUP = FRANGE_FLOOKUP;;
 
 let FRANGE_FUPDATE_LIST_SUBSET = prove
  (`!ls (fm:(A,B)fmap).

@@ -1515,8 +1515,7 @@ let known_op_preserves_esgc_free = prove
 (* HOL4: elist_globals_empty *)
 let clos_knownProof_elist_globals_empty = prove
  (`!es. clos_elist_globals es = EMPTY_BAG <=> !e. MEM e es ==> clos_set_globals e = EMPTY_BAG`,
-  LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[clos_set_globals_def; MEM; BAG_UNION_EMPTY] THEN
-  SMT_TAC[]);;
+  MATCH_ACCEPT_TAC elglobals_EQ_EMPTY);;
 
 (* HOL4: clos_gen_noinline_val_approx_sgc_free *)
 let clos_gen_noinline_val_approx_sgc_free = prove
@@ -6126,7 +6125,7 @@ let KNOWNC2AUX_shift_facts = prove
 
 let KNOWNC2AUX_subspt_refl = prove
  (`!sp:A spt. subspt sp sp`,
-  REWRITE_TAC[subspt_refl]);;
+  MATCH_ACCEPT_TAC subspt_refl);;
 
 (* a chain of subspt facts from a to b *)
 let KNOWNC2AUX_subspt_path (asms:thm list) (a:term) (b:term) : thm =
@@ -8493,7 +8492,7 @@ let val_approx_every_Fn_vs_NONE_def = cake_def_wf
    (val_approx_every_Fn_vs_NONE (clos_known_Clos _ _ b _) <=> every_Fn_vs_NONE [b]) /\
    (val_approx_every_Fn_vs_NONE _ <=> T)`;;
 
-let val_approx_every_Fn_vs_NONE_ind = cake_ind "val_approx_every_Fn_vs_NONE";;
+let val_approx_every_Fn_vs_NONE_ind = val_approx_every_Fn_SOME_ind;;
 
 let _ = cake_add_simps [val_approx_every_Fn_vs_NONE_def];;
 

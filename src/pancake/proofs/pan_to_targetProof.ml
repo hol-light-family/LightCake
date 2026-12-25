@@ -391,7 +391,7 @@ let fun2set_update_eq = prove
 let get_var_const_memory = prove
  (`!x m (y:(A,C,FFI)wl_state).
      wl_get_var x (wl_state_memory_fupd (combin_K m) y) = wl_get_var x y`,
-  SIMP[wl_get_var_def]);;
+  MATCH_ACCEPT_TAC get_var_consts);;
 
 let _ = cake_add_simps [get_var_const_memory];;
 

@@ -567,7 +567,7 @@ let WBIGPAUX_ev_Call = WBIGPAUX_evaluate_clause "wl_Call";;
 
 let WBIGPAUX_word_cmp_Word = prove
  (`!c (a:A word) b. wl_word_cmp c (wl_Word a) (wl_Word b) = SOME (asm_word_cmp c a b)`,
-  REWRITE_TAC[word_cmp_Word_Word]);;
+  MATCH_ACCEPT_TAC word_cmp_Word_Word);;
 
 let evaluate_Seq_Seq = prove
  (`!p1 p2 p3 (t1:(A,C,FFI)wl_state).
@@ -582,10 +582,6 @@ let evaluate_Seq_Seq = prove
   ASM_REWRITE_TAC[]);;
 
 
-let WBIGPAUX_list_of_seq_1 = prove
- (`!f:num->A. list_of_seq f 1 = [f 0]`,
-  REWRITE_TAC[num_CONV `1`; list_of_seq; APPEND]);;
-
 let env_to_list_insert_0_LN = prove
  (`env_to_list (insert 0 (ret_val:(A)word_loc) LN) p = ([0,ret_val],(\n. p (n + 1)))`,
   REWRITE_TAC[env_to_list_def; LET_DEF; LET_END_DEF] THEN
@@ -593,7 +589,7 @@ let env_to_list_insert_0_LN = prove
   REWRITE_TAC[toAList_def; foldi_def; sort_thm; mergesort_tail_def; LENGTH] THEN
   REWRITE_TAC[ARITH_RULE `SUC 0 = 1`; el 1 (CONJUNCTS mergesortN_tail_def)] THEN
   REWRITE_TAC[list_rearrange_def; LENGTH; ARITH_RULE `SUC 0 = 1`; PAIR_EQ] THEN
-  COND_CASES_TAC THEN REWRITE_TAC[WBIGPAUX_list_of_seq_1] THEN
+  COND_CASES_TAC THEN REWRITE_TAC[LISTAUX_list_of_seq_1] THEN
   FIRST_X_ASSUM(MP_TAC o CONJUNCT1 o GEN_REWRITE_RULE I [BIJ]) THEN
   REWRITE_TAC[INJ; IN_COUNT; ARITH_RULE `x < 1 <=> x = 0`] THEN
   DISCH_THEN(MP_TAC o SPEC `0` o CONJUNCT1) THEN REWRITE_TAC[] THEN
@@ -716,8 +712,7 @@ let evaluate_SeqTempImmNot = prove
 let word_bignumProof_LESS_LENGTH_IMP_APPEND = prove
  (`!xs n. n < LENGTH xs ==>
           ?ys (z:A) zs. xs = APPEND ys (CONS z zs) /\ LENGTH ys = n`,
-  LIST_INDUCT_TAC THEN INDUCT_TAC THEN FS[LENGTH; APPEND; LENGTH_EQ_NIL; ARITH_ss] THEN
-  RW[] THEN RES_TAC THEN QEXISTS_TAC "CONS h ys" THEN FS[APPEND; LENGTH]);;
+  MATCH_ACCEPT_TAC LESS_LENGTH);;
 
 let word_bignumProof_word_list_APPEND = prove
  (`!xs ys (a:A word).
@@ -1043,12 +1038,6 @@ let WBIGPAUX_syntax_ok_aux_IMP = prove
 (* reading and writing the element k of an array in memory (HOL4: SEP_R_TAC *)
 (* and SEP_WRITE_TAC after LESS_LENGTH_IMP_APPEND and word_list_APPEND)     *)
 
-let WBIGPAUX_STAR_AC = prove
- (`(!p q:(A->bool)->bool. p STAR q = q STAR p) /\
-   (!p q r:(A->bool)->bool. (p STAR q) STAR r = p STAR (q STAR r)) /\
-   (!p q r:(A->bool)->bool. p STAR (q STAR r) = q STAR (p STAR r))`,
-  MESON_TAC[STAR_COMM; STAR_ASSOC]);;
-
 let WBIGPAUX_word_list_EL = prove
  (`!(xs:(A word)list) k (a:A word) rest m dm.
      k < LENGTH xs /\ (misc_word_list a (MAP wl_Word xs) STAR rest) (fun2set (m,dm)) ==>
@@ -1061,7 +1050,7 @@ let WBIGPAUX_word_list_EL = prove
               WORD_ADD_0] THEN
   REPEAT GEN_TAC THENL
    [REWRITE_TAC[GSYM STAR_ASSOC] THEN MESON_TAC[read_fun2set; write_fun2set; STAR_COMM];
-    ONCE_REWRITE_TAC[AC WBIGPAUX_STAR_AC
+    ONCE_REWRITE_TAC[AC LSORTAUX_STAR_AC
       `((p:((A word#(A)word_loc)->bool)->bool) STAR q) STAR r = q STAR (p STAR r)`] THEN
     SUBGOAL_THEN `word_add (a:A word) (word_mul (word (SUC k)) bytes_in_word) =
                   word_add (word_add a bytes_in_word) (word_mul (word k) bytes_in_word)`
@@ -1267,7 +1256,7 @@ let word_bignumProof_compile_thm = prove
     (* Store *)
     FS[word_bignum_compile_def] THEN RVEQ_TAC THEN
     FS[word_bignumProof_syntax_ok_def; syntax_ok_aux_def] THEN
-    FIRST_ASSUM (STRIP_ASSUME_TAC o ONCE_REWRITE_RULE[AC WBIGPAUX_STAR_AC
+    FIRST_ASSUM (STRIP_ASSUME_TAC o ONCE_REWRITE_RULE[AC LSORTAUX_STAR_AC
        `((p:((A word#(A)word_loc)->bool)->bool) STAR q) STAR r = q STAR (p STAR r)`] o
        REWRITE_RULE[array_rel_def] o MATCH_MP WBIGPAUX_state_rel_IMP) THEN
     RES_TAC THEN IMP_RES_TAC WBIGPAUX_word_list_EL THEN
@@ -1279,7 +1268,7 @@ let word_bignumProof_compile_thm = prove
     FS[wl_get_var_set_var; ARITH_ss; WBIGPAUX_state_rel_set_var] THEN
     IRULE WBIGPAUX_state_rel_array_write THEN
     FS[WBIGPAUX_state_rel_set_var; array_rel_def; APPLY_UPDATE_THM] THEN
-    ONCE_REWRITE_TAC[AC WBIGPAUX_STAR_AC
+    ONCE_REWRITE_TAC[AC LSORTAUX_STAR_AC
        `((p:((A word#(A)word_loc)->bool)->bool) STAR q) STAR r = q STAR (p STAR r)`] THEN
     MAP_EVERY QEXISTS_TAC ["rest1"; "rest2"] THEN FS[];
     (* Swap *)
@@ -1777,18 +1766,7 @@ let reg_write_simp_alt = prove
 let array_write_simp = WBIGPAUX_array_write_simp;;
 let _ = cake_add_simps [array_write_simp];;
 
-let delete_vars_simp = prove
- (`!vs. word_bignumProof_state_clock (delete_vars vs (s:(A)word_bignumProof_state)) =
-        word_bignumProof_state_clock s /\
-        word_bignumProof_state_arrays (delete_vars vs s) =
-        word_bignumProof_state_arrays s /\
-        FLOOKUP (word_bignumProof_state_regs (delete_vars vs s)) n =
-        (if MEM n vs then NONE else FLOOKUP (word_bignumProof_state_regs s) n) /\
-        (n IN FDOM (word_bignumProof_state_regs (delete_vars vs s)) <=>
-         if MEM n vs then F else n IN FDOM (word_bignumProof_state_regs s))`,
-  LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[delete_vars_def; MEM; reg_write_simp;
-    DOMSUB_FLOOKUP_THM; FDOM_DOMSUB; IN_DELETE] THEN
-  REPEAT COND_CASES_TAC THEN ASM_SMT_TAC[]);;
+let delete_vars_simp = WBIGPAUX_delete_vars_simp;;
 let _ = cake_add_simps [delete_vars_simp];;
 
 (* HOL4: val write_simps *)

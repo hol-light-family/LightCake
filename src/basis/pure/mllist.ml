@@ -80,12 +80,12 @@ let mergesortN_tail_MEM = prove
 let sort3_tail_sort3 = prove
  (`!negate R (x:A) y z. sort3_tail negate R x y z =
      (if negate then REVERSE (sort3 R x y z) else sort3 R x y z)`,
-  REWRITE_TAC[sort3_tail_correct]);;
+  MATCH_ACCEPT_TAC sort3_tail_correct);;
 
 let sort2_tail_sort2 = prove
  (`!negate R (x:A) y. sort2_tail negate R x y =
      (if negate then REVERSE (sort2 R x y) else sort2 R x y)`,
-  REWRITE_TAC[sort2_tail_correct]);;
+  MATCH_ACCEPT_TAC sort2_tail_correct);;
 
 let mergetail_merge = prove
  (`!negate R (xs:A list) ys acc.

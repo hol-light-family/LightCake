@@ -1000,10 +1000,7 @@ let fsFFIProps_lineForwardFD_def = cake_def
 let BAS4AUX_SPLITP_LENGTH = prove
  (`!P (ls:A list).
      LENGTH (FST (SPLITP P ls)) + LENGTH (SND (SPLITP P ls)) = LENGTH ls`,
-  REPEAT GEN_TAC THEN
-  MP_TAC(ISPEC `SPLITP P (ls:A list)` PAIR_SURJECTIVE) THEN STRIP_TAC THEN
-  ASM_REWRITE_TAC[FST; SND] THEN
-  FIRST_ASSUM(SUBST1_TAC o MATCH_MP SPLITP_JOIN) THEN REWRITE_TAC[LENGTH_APPEND]);;
+  MATCH_ACCEPT_TAC SPLITP_LENGTH);;
 
 let BAS4AUX_SPLITP_LE = prove
  (`!P (ls:A list).
@@ -1164,7 +1161,7 @@ let get_file_content_lineForwardFD_forwardFD = prove
      forwardFD fs fd (LENGTH (FST (SPLITP ((=) (CHR 10)) (DROP pos x))) +
                       (if NULL (SND (SPLITP ((=) (CHR 10)) (DROP pos x)))
                        then 0 else 1))`,
-  REPEAT GEN_TAC THEN MATCH_ACCEPT_TAC BAS4AUX_lineForwardFD_eq);;
+  MATCH_ACCEPT_TAC BAS4AUX_lineForwardFD_eq);;
 
 (* Property ensuring that standard streams are correctly opened *)
 

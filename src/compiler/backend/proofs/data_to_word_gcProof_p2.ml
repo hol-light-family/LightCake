@@ -1979,12 +1979,7 @@ let word_gen_gc_partial_full_thm = prove
       REWRITE_TAC[th] else NO_TAC) THEN gcp2aux_addr_len_tac]);;
 
 (* HOL4 line 3804 *)
-let gen_starts_in_store_IMP_SOME_Word = prove
- (`!c gens x. gen_starts_in_store c gens x ==> ?w:A word. x = SOME (wl_Word w)`,
-  GEN_TAC THEN GEN_TAC THEN GEN_TAC THEN
-  CASES_ON `gens:gen_state` THEN
-  CASES_ON `x:(A word_loc)option` THEN REWRITE_TAC[gen_starts_in_store_def] THEN
-  CASES_ON `a:A word_loc` THEN REWRITE_TAC[gen_starts_in_store_def] THEN SMT_TAC[]);;
+let gen_starts_in_store_IMP_SOME_Word = gen_starts_in_store_IMP;;
 
 (* HOL4 line 3811 *)
 let glob_real_inv = prove
@@ -2125,12 +2120,7 @@ let do_partial_def = cake_def
      | _ -> F`;;
 
 (* HOL4 line 3882 *)
-let heap_segment_IMP_split = prove
- (`!m n (heap:((A,B)heap_element)list) x1 x2 x3.
-     heap_segment (m,n) heap = SOME (x1,x2,x3) ==>
-     heap_split m heap = SOME (x1,APPEND x2 x3) /\
-     heap_split n heap = SOME (APPEND x1 x2,x3)`,
-  MATCH_ACCEPT_TAC GCP2AUX_heap_segment_split);;
+let heap_segment_IMP_split = GCP2AUX_heap_segment_split;;
 
 (* HOL4 line 3896 *)
 let heap_split_IMP_heap_length = prove
@@ -2156,9 +2146,7 @@ let heap_split_IMP_APPEND = prove
 (* HOL4 line 3923 *)
 let heap_length_nil = prove
  (`!m:((A,B)heap_element)list. heap_length m = 0 <=> m = []`,
-  GEN_TAC THEN CASES_ON `m:((A,B)heap_element)list` THEN
-  REWRITE_TAC[heap_length_NIL; GC1AUX_heap_length_CONS; NOT_CONS_NIL] THEN
-  MP_TAC(ISPEC `a0:(A,B)heap_element` el_length_GT_0) THEN ARITH_TAC);;
+  MATCH_ACCEPT_TAC MP1AUX_heap_length_0);;
 
 (* HOL4 line 3929 *)
 let abs_ml_inv_GenState_IMP_heap_length_FILTER = prove
@@ -3309,11 +3297,7 @@ let alloc_size_check = prove
     REWRITE_TAC[LT_MULT_RCANCEL] THEN SIMP_TAC[]]);;
 
 (* HOL4 line 4344 *)
-let alloc_size_LEQ_IMP = prove
- (`!k sp1. word_ule (alloc_size k) (word_mul bytes_in_word (word sp1):A word) /\
-           sp1 * (dimindex (:A) DIV 8) < dimword (:A) /\
-           good_dimindex (:A) ==> k <= sp1`,
-  MATCH_ACCEPT_TAC GCP2AUX_alloc_size_LEQ);;
+let alloc_size_LEQ_IMP = GCP2AUX_alloc_size_LEQ;;
 
 (* GCP2AUX: a failing space check after a collection bounds the free space *)
 let GCP2AUX_has_space_F = prove
@@ -3862,9 +3846,7 @@ let state_rel_init = prove
     EXISTS_TAC `[]:((A word_loc)heap_address)list` THEN ASM_REWRITE_TAC[ALL2]]));;
 
 (* HOL4 line 4688 *)
-let adjust_var_NOT_0 = prove
- (`!n. ~(adjust_var n = 0)`,
-  REWRITE_TAC[adjust_var_def] THEN ARITH_TAC);;
+let adjust_var_NOT_0 = adjust_var_NEQ_0;;
 
 let _ = cake_add_simps [adjust_var_NOT_0];;
 
@@ -4124,8 +4106,7 @@ let jump_exc_dec_clock = prove
 (* SIMP_RULE (srw_ss()) [ADD1])                                             *)
 let LASTN_ADD1 = prove
  (`!(x:A) xs. LASTN (LENGTH xs + 1) (CONS x xs) = CONS x xs`,
-  REPEAT GEN_TAC THEN MP_TAC(ISPEC `CONS (x:A) xs` LASTN_LENGTH_ID) THEN
-  REWRITE_TAC[LENGTH; ADD1]);;
+  MATCH_ACCEPT_TAC RICHAUX_LASTN_CONS);;
 
 (* GCP2AUX: mk_loc of jump_exc is unchanged by pushing a frame without a  *)
 (* handler                                                                 *)
@@ -5353,19 +5334,13 @@ let data_find_code = prove
 (* HOL4 line 5599 *)
 let s_key_eq_LENGTH = prove
  (`!xs (ys:((A)stack_frame)list). s_key_eq xs ys ==> (LENGTH xs = LENGTH ys)`,
-  REWRITE_TAC[s_key_eq_def2] THEN SMT_TAC[EVERY2_LENGTH]);;
+  MATCH_ACCEPT_TAC s_key_eq_length);;
 
 (* HOL4 line 5605 *)
 let data_to_word_gcProof_s_key_eq_LASTN = prove
  (`!xs (ys:((A)stack_frame)list) n.
      s_key_eq xs ys ==> s_key_eq (LASTN n xs) (LASTN n ys)`,
-  LIST_INDUCT_TAC THEN GEN_TAC THEN
-  CASES_ON `ys:((A)stack_frame)list` THEN REWRITE_TAC[s_key_eq_def; LASTN_ALT] THEN
-  GEN_TAC THEN STRIP_TAC THEN
-  SUBGOAL_THEN `LENGTH (t:((A)stack_frame)list) = LENGTH (a1:((A)stack_frame)list)`
-    ASSUME_TAC THENL [ASM_SMT_TAC[s_key_eq_LENGTH]; ALL_TAC] THEN
-  ASM_REWRITE_TAC[LENGTH] THEN COND_CASES_TAC THEN
-  ASM_SIMP_TAC[s_key_eq_def]);;
+  MATCH_ACCEPT_TAC wl_s_key_eq_LASTN);;
 
 (* GCP2AUX: mk_loc of jump_exc only depends on the keys of the stack and   *)
 (* the handler                                                              *)
@@ -5837,14 +5812,7 @@ let eval_push_env_T_Raise_IMP_stack_length = prove
   ASM_SMT_TAC[GCP2AUX_data_jump_exc_push_T]);;
 
 (* HOL4 line 5900 *)
-let eval_push_env_SOME_exc_IMP_s_key_eq = prove
- (`!p args1 ss y x1 x2 x3 x4 (t:(A,C,FFI)wl_state) l w t1.
-     wl_evaluate (p,wl_call_env args1 ss
-                      (wl_push_env y (SOME (x1,x2,x3,x4)) (wl_dec_clock t))) =
-       (SOME (wl_Exception l w),t1) ==>
-     s_key_eq (wl_state_stack t1) (wl_state_stack t) /\
-     wl_state_handler t = wl_state_handler t1`,
-  MATCH_ACCEPT_TAC GCP2AUX_push_SOME_exc_s_key_eq);;
+let eval_push_env_SOME_exc_IMP_s_key_eq = GCP2AUX_push_SOME_exc_s_key_eq;;
 
 (* HOL4 line 5915 *)
 let eval_exc_stack_shorter = prove

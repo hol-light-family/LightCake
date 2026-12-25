@@ -380,7 +380,7 @@ let word_simpProof_get_var_set_var_thm = prove
  (`!k1 k2 v (s:(A,C,FFI)wl_state).
      wl_get_var k1 (wl_set_var k2 v s) =
      if k1 = k2 then SOME v else wl_get_var k1 s`,
-  RW[wl_get_var_def; wl_set_var_def; lookup_insert]);;
+  MATCH_ACCEPT_TAC wl_get_var_set_var);;
 
 let get_var_mem_store_thm = prove
  (`!v addr (x:(A)word_loc) (s:(A,C,FFI)wl_state).
@@ -544,7 +544,7 @@ let ALOOKUP_ALL_DISTINCT_FST_PERM_SOME = prove
 let pop_env_gc_fun = prove
  (`!(s:(A,C,FFI)wl_state) s'.
      wl_pop_env s = SOME s' ==> wl_state_gc_fun s' = wl_state_gc_fun s`,
-  RW[wl_pop_env_def] THEN EVERY_CASE_TAC THEN FS[] THEN RW[]);;
+  MATCH_ACCEPT_TAC pop_env_stack_gc);;
 
 let pop_env_gc_fun_const_ok = prove
  (`!(s:(A,C,FFI)wl_state) s'.

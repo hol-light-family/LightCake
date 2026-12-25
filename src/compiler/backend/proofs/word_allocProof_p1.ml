@@ -123,11 +123,7 @@ let word_allocProof_hide_def = cake_def
   `word_allocProof_hide (x:A) = x`;;
 
 (* HOL4 line 61 *)
-let INJ_IMP_IMAGE_DIFF = prove
- (`!(f:A->B) s t.
-     INJ f (s UNION t) UNIV ==> IMAGE f (s DIFF t) = IMAGE f s DIFF IMAGE f t`,
-  REWRITE_TAC[INJ; EXTENSION; IN_IMAGE; IN_DIFF; IN_UNION; IN_UNIV] THEN
-  SMT_TAC[]);;
+let INJ_IMP_IMAGE_DIFF = reg_allocProof_IMAGE_DIFF;;
 
 (* HOL4 line 70 *)
 let INJ_IMP_IMAGE_DIFF_single = prove
@@ -139,9 +135,7 @@ let INJ_IMP_IMAGE_DIFF_single = prove
 (* HOL4 line 79 *)
 let INJ_ALL_DISTINCT_MAP = prove
  (`!(f:A->B) ls. ALL_DISTINCT (MAP f ls) ==> INJ f (set_of_list ls) UNIV`,
-  GEN_TAC THEN REWRITE_TAC[INJ; IN_SET_OF_LIST; IN_UNIV] THEN
-  LIST_INDUCT_TAC THEN REWRITE_TAC[MAP; ALL_DISTINCT; MEM] THEN
-  REWRITE_TAC[MEM_MAP] THEN ASM_SMT_TAC[]);;
+  MATCH_ACCEPT_TAC ALL_DISTINCT_set_INJ);;
 
 (* HOL4 line 100: colouring_ok (Seq: normal live sets, internal clash sets; *)
 (* If: all of them must be live at once; Call: returning handler and        *)
@@ -898,9 +892,7 @@ let strong_locals_rel_insert = prove
 (* HOL4 line 815 *)
 let LASTN_LENGTH2 = prove
  (`!(x:A) xs. LASTN (LENGTH xs + 1) (CONS x xs) = CONS x xs`,
-  REPEAT GEN_TAC THEN
-  SUBGOAL_THEN `LENGTH (xs:A list) + 1 = LENGTH (CONS (x:A) xs)` SUBST1_TAC THENL
-   [REWRITE_TAC[LENGTH] THEN ARITH_TAC; REWRITE_TAC[LASTN_LENGTH_ID]]);;
+  MATCH_ACCEPT_TAC RICHAUX_LASTN_CONS);;
 
 (* HOL4 line 822 *)
 let toAList_not_empty = prove
@@ -6867,7 +6859,7 @@ let fake_moves_frame = prove
 
 let WALLOCPAUX_lookup_NONE = prove
  (`!k (t:A spt). lookup k t = NONE <=> ~(k IN domain t)`,
-  REWRITE_TAC[lookup_NONE_domain]);;
+  MATCH_ACCEPT_TAC lookup_NONE_domain);;
 
 (* HOL4 line 4948 *)
 let fake_moves_frame2 = prove
@@ -7736,31 +7728,7 @@ let ssa_locals_rel_insert = prove
      ssa_map_ok na ssa /\
      n < na
      ==> ssa_locals_rel (na + 4) (insert n na ssa) (insert n w stloc) (insert na w cstloc)`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[ssa_locals_rel_def; ssa_map_ok_def] THEN
-  STRIP_TAC THEN REWRITE_TAC[lookup_insert; domain_insert; IN_INSERT] THEN
-  CONJ_TAC THENL
-   [MAP_EVERY X_GEN_TAC [`k:num`; `y:num`] THEN
-    COND_CASES_TAC THEN REWRITE_TAC[option_INJ] THENL
-     [SMT_TAC[]; ASM_SMT_TAC[]];
-    ALL_TAC] THEN
-  MAP_EVERY X_GEN_TAC [`k:num`; `y:A`] THEN
-  ASM_CASES_TAC `k:num = n` THEN ASM_REWRITE_TAC[option_INJ; THE_DEF] THENL
-   [DISCH_THEN(SUBST1_TAC o SYM) THEN REWRITE_TAC[] THEN
-    ASM_SMT_TAC[ARITH_RULE `n < na ==> n < na + 4`];
-    ALL_TAC] THEN
-  DISCH_TAC THEN
-  SUBGOAL_THEN `k IN domain (ssa:num spt) /\
-                lookup (THE (lookup k ssa)) (cstloc:A spt) = SOME y /\
-                (is_alloc_var k ==> k < na)` STRIP_ASSUME_TAC THENL
-   [ASM_SMT_TAC[]; ALL_TAC] THEN
-  ASM_REWRITE_TAC[] THEN
-  UNDISCH_TAC `k IN domain (ssa:num spt)` THEN REWRITE_TAC[domain_lookup] THEN
-  DISCH_THEN(X_CHOOSE_TAC `z:num`) THEN
-  SUBGOAL_THEN `z < na` ASSUME_TAC THENL [ASM_SMT_TAC[]; ALL_TAC] THEN
-  ASM_REWRITE_TAC[THE_DEF] THEN
-  SUBGOAL_THEN `~(z:num = na)` (fun th -> REWRITE_TAC[th]) THENL
-   [UNDISCH_TAC `z < na` THEN ARITH_TAC; ALL_TAC] THEN
-  ASM_SMT_TAC[ARITH_RULE `k < na ==> k < na + 4`]);;
+  MATCH_ACCEPT_TAC ssa_locals_rel_set_var);;
 
 (* HOL4 line 5667: val is_phy_var_tac (ML) *)
 

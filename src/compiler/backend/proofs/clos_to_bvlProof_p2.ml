@@ -3999,7 +3999,7 @@ let clos_to_bvlProof_lemma = prove
 (* HOL4 line 5701 *)
 let lemma2 = prove
  (`!n k aux a b. build_aux n k aux = (a,b) ==> ?z. b = APPEND z aux`,
-  REPEAT GEN_TAC THEN ONCE_REWRITE_TAC[build_aux_MOVE] THEN SMT_TAC[]);;
+  MATCH_ACCEPT_TAC CLOS2AUX_BUILD_AUX_APPEND);;
 
 (* helpers for compile_exps_code_locs *)
 

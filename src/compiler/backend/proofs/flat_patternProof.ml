@@ -176,9 +176,7 @@ let pmatch_list_Match_IMP_LENGTH = prove
 let flat_patternProof_APPEND_LENGTH_EQ = prove
  (`!xs xs' (ys:A list) ys'. LENGTH xs = LENGTH xs'
        ==> (APPEND xs ys = APPEND xs' ys' <=> xs = xs' /\ ys = ys')`,
-  LIST_INDUCT_TAC THEN LIST_INDUCT_TAC THEN
-  REWRITE_TAC[LENGTH; APPEND; NOT_SUC; SUC_INJ; CONS_11] THEN
-  ASM_SMT_TAC[]);;
+  MATCH_ACCEPT_TAC RICHAUX_APPEND_11_LENGTH1);;
 
 let pmatch_list_append_Match_exists = prove
  (`!(s:(C,FFI)flat_state) xs ys vs pre_bindings bindings.

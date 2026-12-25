@@ -30,7 +30,7 @@ let with_same_ffi = prove
 
 let ml_monad_translatorBase_with_same_clock = prove
  (`state_clock_fupd (combin_K (state_clock s)) (s:(FFI)state) = s`,
-  REWRITE_TAC[state_component_equality] THEN SIMP[]);;
+  MATCH_ACCEPT_TAC with_same_clock);;
 
 (* REF_REL *)
 
@@ -250,8 +250,7 @@ let REFS_PRED_FRAME_append = prove
 
 let HEAP_LOC_MEM = prove
  (`(cf_cell l rv STAR H) h ==> cf_Mem l rv IN h`,
-  REWRITE_TAC[STAR_def; cf_cell_def; set_sep_one_def; SPLIT_def] THEN
-  SET_TAC[]);;
+  MATCH_ACCEPT_TAC PTR_MEM_LEM);;
 
 let st2heap_CELL_MEM = prove
  (`(cf_cell l rv STAR H) (st2heap p (s:(FFI)state)) ==>
@@ -282,9 +281,7 @@ let store2heap_LOC_MEM = prove
  (`!l rv H s. (cf_cell l rv STAR H) (store2heap s) ==> cf_Mem l rv IN store2heap s`,
   REWRITE_TAC[HEAP_LOC_MEM]);;
 
-let isPREFIX_TAKE = prove
- (`!l (s:A list). TAKE l s <<= s`,
-  SMT_TAC[IS_PREFIX_APPEND; TAKE_DROP]);;
+let isPREFIX_TAKE = take_prefix;;
 
 let isPREFIX_APPEND_EQ = prove
  (`!a1 a2 (b1:A list) b2.
@@ -353,7 +350,7 @@ let STATE_EXTRACT_FROM_HPROP_ARRAY = prove
 
 let MON1AUX_NOT_IN_store2heap = prove
  (`!s0 x. ~(cf_Mem (LENGTH s0) x IN store2heap s0)`,
-  SMT_TAC[store2heap_IN_LENGTH; LT_REFL]);;
+  MATCH_ACCEPT_TAC store2heap_alloc_disjoint);;
 
 let MON1AUX_NOT_IN_store2heap_aux = prove
  (`!n s x. ~(cf_Mem n x IN store2heap_aux (n + 1) s)`,

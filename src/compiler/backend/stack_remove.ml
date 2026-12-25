@@ -151,7 +151,7 @@ let downshift_def = cake_def_wf
             (Imm (word_offset max_stack_alloc)))))
          (downshift r (n - max_stack_alloc))`;;
 
-let downshift_ind = cake_ind "downshift";;
+let downshift_ind = upshift_ind;;
 
 (* Shifts k up and down to store r into n *)
 

@@ -3211,7 +3211,7 @@ let mem_stores_addrs_IS_SOME = prove
 
 let byte_aligned_bytes_in_word_mul = prove
  (`good_dimindex(:A) ==> byte_aligned (word_mul (bytes_in_word:A word) x)`,
-  SMT_TAC[byte_aligned_bytes_in_word_MULT]);;
+  MATCH_ACCEPT_TAC byte_aligned_bytes_in_word_MULT);;
 
 let eval_state_rel_is_wf_shape = prove
  (CASE_TERM
@@ -3345,7 +3345,7 @@ let PPASS2AUX_state_rel_new_global = prove
      MATCH_MP_TAC PPASS2AUX_disjoint_globals_update THEN ASM_REWRITE_TAC[]]);;
 let PPASS2AUX_DISJOINT_UNION_R = prove
  (`!s t u:A->bool. DISJOINT s (t UNION u) <=> DISJOINT s t /\ DISJOINT s u`,
-  SET_TAC[]);;
+  MATCH_ACCEPT_TAC DISJOINT_UNION');;
 
 let PPASS2AUX_globals_disj_asm =
   check (fun th -> is_forall (concl th) &&

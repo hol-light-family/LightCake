@@ -192,9 +192,7 @@ let vsubst_tys_ok_nil = prove
   REWRITE_TAC[vsubst_tys_ok_def; MEM]);;
 let _ = cake_add_simps [vsubst_tys_ok_nil];;
 
-let VSUBST_nil = prove
- (`!tm. VSUBST [] tm = tm`,
-  MATCH_MP_TAC hol_term_INDUCT THEN RW[VSUBST_def; REV_ASSOCD_def; FILTER; EX]);;
+let VSUBST_nil = VSUBST_NIL;;
 let _ = cake_add_simps [VSUBST_nil];;
 
 let VSUBST_nil_eta = prove
@@ -830,12 +828,11 @@ let has_type_comb = prove
  (`!t1 t2 ty.
      hol_Comb t1 t2 has_type ty <=>
      ?dty. t1 has_type Tyapp (implode "fun") [dty; ty] /\ t2 has_type dty`,
-  REPEAT GEN_TAC THEN GEN_REWRITE_TAC LAND_CONV [has_type_cases] THEN
-  REWRITE_TAC[distinctness "hol_term"; injectivity "hol_term"] THEN SMT_TAC[]);;
+  MATCH_ACCEPT_TAC CSYNAUX_P3_has_type_Comb);;
 
 let has_type_typeof = prove
  (`!a b. a has_type b ==> typeof a = b`,
-  MATCH_MP_TAC has_type_ind THEN SIMP[typeof_def; codomain_def]);;
+  MATCH_ACCEPT_TAC WELLTYPED_LEMMA);;
 
 let ty_esubst_fun = prove
  (`!sig sigma ty1 ty2.

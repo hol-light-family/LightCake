@@ -306,7 +306,7 @@ let dest_inl_v_def = cake_def
       if txt = implode "Inl" /\ n = 4 then SOME v else NONE) /\
    (dest_inl_v _ = NONE)`;;
 
-let dest_inl_v_ind = cake_ind "dest_inl_v";;
+let dest_inl_v_ind = dest_inr_v_ind;;
 
 let dest_inr_v_IMP = prove
  (`!e1 v. dest_inr_v e1 = SOME v ==> e1 = Conv (SOME (TypeStamp (implode "Inr") 4)) [v]`,

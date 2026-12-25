@@ -157,10 +157,7 @@ let two_byte_sum = prove
 
 let LESS_LENGTH_EXISTS = prove
  (`!(xs:A list) n. n < LENGTH xs ==> ?ys y ts. xs = APPEND ys (CONS y ts) /\ LENGTH ys = n`,
-  (* HOL4's simp has ARITH_ss (n < 0) *)
-  HOL4_INDUCT_TAC THEN FS[ARITH_ss] THEN QCASES_ON "n" THEN
-  FS[ARITH_ss] THEN RW[] THEN RES_TAC THEN FS[] THEN RVEQ_TAC THEN FS[] THEN
-  QEXISTS_TAC "CONS h ys" THEN FS[]);;
+  MATCH_ACCEPT_TAC LESS_LENGTH);;
 
 let DROP_SUC_LENGTH_MAP = prove
  (`DROP (SUC (LENGTH (ys:A list))) (APPEND (MAP (f:A->B) ys) (CONS y ts)) = ts`,

@@ -81,18 +81,7 @@ let PERM_ALL_DISTINCT_MAP = prove
 
 let ALL_DISTINCT_MEM_IMP_ALOOKUP_SOME = prove
  (`ALL_DISTINCT (MAP FST (xs:(A#B)list)) /\ MEM (x,y) xs ==> ALOOKUP xs x = SOME y`,
-  SPEC_TAC(`y:B`,`y:B`) THEN SPEC_TAC(`x:A`,`x:A`) THEN
-  SPEC_TAC(`xs:(A#B)list`,`xs:(A#B)list`) THEN
-  LIST_INDUCT_TAC THEN REWRITE_TAC[MEM; MAP; ALL_DISTINCT] THEN
-  SPEC_TAC(`h:A#B`,`h:A#B`) THEN REWRITE_TAC[FORALL_PAIR_THM; ALOOKUP_def; PAIR_EQ] THEN
-  REPEAT STRIP_TAC THENL
-   [ASM_REWRITE_TAC[];
-    COND_CASES_TAC THENL
-     [FIRST_X_ASSUM SUBST_ALL_TAC THEN
-      SUBGOAL_THEN `MEM (x:A) (MAP FST (t:(A#B)list))` MP_TAC THENL
-       [REWRITE_TAC[MEM_MAP; EXISTS_PAIR_THM] THEN ASM_SMT_TAC[FST];
-        ASM_REWRITE_TAC[]];
-      ASM_SMT_TAC[]]]);;
+  MATCH_ACCEPT_TAC ALOOKUP_ALL_DISTINCT_MEM);;
 
 (* Clock lemmas *)
 
@@ -165,8 +154,7 @@ let _ = cake_add_simps [wl_OPTION_CASE_OPTION_MAP];;
 (* line 130 *)
 let OPTION_CASE_MAP = prove
  (`option_CASE (x:A option) NONE (\x. SOME ((f:A->B) x)) = OPTION_MAP f x`,
-  STRUCT_CASES_TAC (ISPEC `x:A option` (cases "option")) THEN
-  REWRITE_TAC[OPTION_MAP_DEF; option_CASE]);;
+  MATCH_ACCEPT_TAC LLISTAUX_option_CASE_NONE_SOME);;
 
 (* HOL4: get_var_with_const[simp]; line 137 *)
 let wl_get_var_with_const = prove
@@ -2206,21 +2194,14 @@ let SND_alt_def = prove
 (* by evaluate_add_clock; after a sub-run that times out, the run with more *)
 (* clock only adds io_events (evaluate_io_events_mono).                     *)
 
-let IL2AUX_add_clock_extra = prove
- (`!p (s:(A,C,FFI)wl_state) r s'.
-     wl_evaluate (p,s) = (r,s') /\ ~(r = SOME wl_TimeOut)
-     ==> wl_evaluate (p, wl_state_clock_fupd (combin_K (wl_state_clock s + extra)) s) =
-         (r, wl_state_clock_fupd (combin_K (wl_state_clock s' + extra)) s')`,
-  REWRITE_TAC[wl_evaluate_add_clock]);;
-
-(* the facts of IL2AUX_add_clock_extra for the evaluate assumptions *)
+(* the facts of wl_evaluate_add_clock for the evaluate assumptions *)
 
 let IL2AUX_ADDC_FACTS_TAC : tactic =
   ASSUM_LIST (fun ths -> EVERY (mapfilter (fun th ->
      let c = concl th in
      if not (IL2AUX_is_eval_eq c) then failwith "" else
      let q,t = dest_pair (rand (lhs c)) and r,t' = dest_pair (rhs c) in
-     let lem = ISPECL [q;t;r;t'] IL2AUX_add_clock_extra in
+     let lem = ISPECL [q;t;r;t'] wl_evaluate_add_clock in
      let b = rand (concl lem) in
      TRY (SUBGOAL_THEN b ASSUME_TAC THENL
            [MATCH_MP_TAC lem THEN ASM_REWRITE_TAC IL2AUX_res_rws THEN NO_TAC;
@@ -2424,7 +2405,7 @@ let s_key_eq_def = sem1aux_def
    (s_key_eq (CONS x xs) (CONS y ys) <=> s_key_eq xs ys /\ s_frame_key_eq x y) /\
    (s_key_eq (_:((A)stack_frame)list) _ <=> F)`;;
 
-let s_key_eq_ind = cake_ind "s_key_eq";;
+let s_key_eq_ind = s_val_eq_ind;;
 
 let s_key_eq_def2 = prove
  (`!l1 l2:((A)stack_frame)list. s_key_eq l1 l2 <=> ALL2 s_frame_key_eq l1 l2`,
@@ -4843,12 +4824,7 @@ let locals_rel_word_exp = prove
      ==> wl_word_exp (wl_state_locals_fupd (combin_K loc) (s:(A,C,FFI)wl_state)) exp = SOME w`,
   SMT_TAC[IL2AUX_locals_rel_word_exp_eq]);;
 
-let locals_rel_word_exp_simp = prove
- (`!s exp.
-     every_var_exp (\x. x < temp) exp /\ locals_rel temp (wl_state_locals s) loc
-     ==> wl_word_exp (wl_state_locals_fupd (combin_K loc) (s:(A,C,FFI)wl_state)) exp =
-         wl_word_exp s exp`,
-  ACCEPT_TAC IL2AUX_locals_rel_word_exp_eq);;
+let locals_rel_word_exp_simp = IL2AUX_locals_rel_word_exp_eq;;
 
 (* HOL4 [local] *)
 let locals_rel_set_var = prove
@@ -5595,11 +5571,7 @@ let call_env_option_le_stack_max = prove
   REWRITE_TAC[wl_call_env_def] THEN SIMP[option_le_max_right; option_le_refl]);;
 
 (* HOL4 [local] *)
-let call_push_env_option_le_stack_max = prove
- (`option_le (wl_state_stack_max (s:(A,C,FFI)wl_state))
-             (wl_state_stack_max (wl_call_env args1 ss (wl_push_env envs handler s)))`,
-  REWRITE_TAC[wl_call_env_def] THEN SIMP[push_env_stack_max_eq] THEN
-  REWRITE_TAC[option_le_max_right; option_le_refl]);;
+let call_push_env_option_le_stack_max = IL2AUX_call_push_sm;;
 
 (* alloc only grows stack_max *)
 
@@ -5874,7 +5846,7 @@ let env_to_list_ALL_DISTINCT = prove
 
 let env_to_list_ALL_DISTINCT_FST = prove
  (`ALL_DISTINCT (MAP FST (FST (env_to_list (y:((A)word_loc)spt) perm)))`,
-  REWRITE_TAC[IL2AUX_env_to_list_distinct]);;
+  MATCH_ACCEPT_TAC IL2AUX_env_to_list_distinct);;
 
 (* ------------------------------------------------------------------------- *)
 (* Code tables without Alloc, Install or MustTerminate                       *)
@@ -6132,8 +6104,7 @@ let IL2AUX_ps2_simple = prove
 let IL2AUX_ALL2_CONS_R = prove
  (`!(P:A->B->bool) l y ys.
      ALL2 P l (CONS y ys) <=> ?x xs. l = CONS x xs /\ P x y /\ ALL2 P xs ys`,
-  GEN_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[ALL2; NOT_CONS_NIL; CONS_11] THEN
-  SMT_TAC[]);;
+  MATCH_ACCEPT_TAC LIST_REL_CONS2);;
 
 let IL2AUX_jump_exc_permf = prove
  (`!(s:(A,C,FFI)wl_state) t l1 l2 q stack.

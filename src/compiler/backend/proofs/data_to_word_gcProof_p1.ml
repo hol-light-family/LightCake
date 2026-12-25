@@ -451,10 +451,7 @@ let GCP1AUX_SPLITN_TAC name names : tactic = fun (asl,w as g) ->
 (* HOL4 line 38 *)
 let LESS_EQ_IMP_APPEND_ALT = prove
  (`!n (xs:A list). n <= LENGTH xs ==> ?ys zs. xs = APPEND ys zs /\ LENGTH zs = n`,
-  REPEAT STRIP_TAC THEN
-  MAP_EVERY EXISTS_TAC [`TAKE (LENGTH (xs:A list) - n) xs`;
-                        `DROP (LENGTH (xs:A list) - n) xs`] THEN
-  REWRITE_TAC[TAKE_DROP; LENGTH_DROP] THEN ASM_ARITH_TAC);;
+  MATCH_ACCEPT_TAC LESS_EQ_LENGTH_ALT);;
 
 (* HOL4 line 49 *)
 let word_asr_dimindex = prove
@@ -542,9 +539,7 @@ let data_to_word_gcProof_set_var_set_var = prove
 let _ = cake_add_simps [data_to_word_gcProof_set_var_set_var];;
 
 (* HOL4 line 129 *)
-let toAList_LN = prove
- (`toAList (LN:A spt) = []`,
-  REWRITE_TAC[toAList_def; foldi_def]);;
+let toAList_LN = IL2AUX_toAList_LN;;
 
 let _ = cake_add_simps [toAList_LN];;
 
@@ -559,9 +554,7 @@ let _ = cake_add_simps [adjust_set_LN];;
 let push_env_termdep = prove
  (`!y opt (t:(A,C,FFI)wl_state).
      wl_state_termdep (wl_push_env y opt t) = wl_state_termdep t`,
-  GEN_TAC THEN REWRITE_TAC[FORALL_OPTION_THM; FORALL_PAIR_THM; wl_push_env_def] THEN
-  CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
-  REPEAT STRIP_TAC THEN PAIRARG_TAC THEN SIMP[]);;
+  MATCH_ACCEPT_TAC IL2AUX_push_env_termdep);;
 
 (* HOL4 line 149 *)
 let ALOOKUP_SKIP_LEMMA = prove
@@ -655,13 +648,7 @@ let EVERY2_APPEND_IMP = prove
  (`!(xs1:A list) xs2 (zs:B list) P.
      ALL2 P (APPEND xs1 xs2) zs ==>
      ?zs1 zs2. zs = APPEND zs1 zs2 /\ ALL2 P xs1 zs1 /\ ALL2 P xs2 zs2`,
-  LIST_INDUCT_TAC THEN REWRITE_TAC[APPEND] THENL
-   [MESON_TAC[APPEND; ALL2]; ALL_TAC] THEN
-  REPEAT GEN_TAC THEN STRUCT_CASES_TAC(ISPEC `zs:B list` list_CASES) THEN
-  REWRITE_TAC[ALL2] THEN STRIP_TAC THEN
-  FIRST_X_ASSUM(fun th -> FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP th)) THEN
-  MAP_EVERY EXISTS_TAC [`CONS (h':B) zs1`; `zs2:B list`] THEN
-  ASM_REWRITE_TAC[APPEND; ALL2]);;
+  MATCH_ACCEPT_TAC EVERY2_APPEND_IMP_APPEND);;
 
 (* HOL4 line 249 *)
 let ZIP_ID = prove
@@ -4349,18 +4336,7 @@ let data_to_word_gcProof_gc_forward_ptr_APPEND = prove
   CONV_TAC(TOP_DEPTH_CONV GEN_BETA_CONV) THEN REWRITE_TAC[APPEND]);;
 
 (* HOL4 line 2470 *)
-let heap_split_APPEND = prove
- (`!(h1:((A,B)heap_element)list) h2.
-     heap_split (heap_length h1) (APPEND h1 h2) = SOME (h1,h2)`,
-  LIST_INDUCT_TAC THENL
-   [GEN_TAC THEN STRUCT_CASES_TAC(ISPEC `h2:((A,B)heap_element)list` list_CASES) THEN
-    REWRITE_TAC[heap_length_NIL; APPEND; heap_split_def];
-    ALL_TAC] THEN
-  GEN_TAC THEN REWRITE_TAC[APPEND; GC1AUX_heap_length_CONS] THEN
-  ONCE_REWRITE_TAC[heap_split_def] THEN
-  MP_TAC(ISPEC `h:(A,B)heap_element` el_length_NOT_0) THEN DISCH_TAC THEN
-  ASM_SIMP_TAC[ARITH_RULE `~(e = 0) ==> ~(e + l = 0) /\ ~(e + l < e) /\ (e + l) - e = l`] THEN
-  CAKE_REWRITE_TAC[]);;
+let heap_split_APPEND = heap_split_length;;
 
 (* HOL4 line 2476 *)
 let heap_split_APPEND' = prove
@@ -4818,19 +4794,19 @@ let gc_partial_move_list_ok_before = prove
  (`!x (s:(A,B)gc_state) x1 s1 gen_conf.
      gen_gc_partial_gc_move_list gen_conf s x = (x1,s1) /\ gc_state_ok s1 ==>
      gc_state_ok s`,
-  SMT_TAC[gc_move_list_ok']);;
+  MATCH_ACCEPT_TAC gc_move_list_ok');;
 
 (* HOL4 line 2818 *)
 let gc_partial_move_ref_list_ok_before = prove
  (`!x (s:(A,B)gc_state) (x1:((A,C)heap_element)list) s1 gen_conf.
      gc_move_ref_list gen_conf s x = (x1,s1) /\ gc_state_ok s1 ==> gc_state_ok s`,
-  SMT_TAC[gc_move_ref_list_ok']);;
+  MATCH_ACCEPT_TAC gc_move_ref_list_ok');;
 
 (* HOL4 line 2825 *)
 let gc_partial_move_data_ok_before = prove
  (`!gen_conf (s:(A,B)gc_state) s1.
      gen_gc_partial_gc_move_data gen_conf s = s1 /\ gc_state_ok s1 ==> gc_state_ok s`,
-  SMT_TAC[gc_move_data_ok']);;
+  MATCH_ACCEPT_TAC gc_move_data_ok');;
 
 (* HOL4 line 2835 *)
 let gc_partial_move_list_ok_irr = prove

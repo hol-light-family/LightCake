@@ -1124,12 +1124,7 @@ let the_words_MAP_exists = prove
 (* in HOL4.                                                                  *)
 
 (* HOL4 line 4387 *)
-let state_rel_with_memory = prove
- (`!ac k f f' (s:(A,num#C,FFI)wl_state) (t:(A,C,FFI)stack_state) lens extra m.
-     word_to_stackProof_state_rel ac k f f' s t lens extra
-     ==> word_to_stackProof_state_rel ac k f f' (wl_state_memory_fupd (combin_K m) s)
-           (stack_state_memory_fupd (combin_K m) t) lens extra`,
-  REWRITE_TAC[W2SP2AUX_state_rel_with_memory]);;
+let state_rel_with_memory = W2SP2AUX_state_rel_with_memory;;
 
 (* HOL4 line 4396 (wordSem's word_exp, as the HOL4 proof uses) *)
 let word_exp_Op_SOME_Word = prove
@@ -1267,25 +1262,7 @@ let evaluate_wStackLoad_clock = prove
   REPEAT(COND_CASES_TAC THEN SIMP[PAIR_MAP_THM; I_THM]));;
 
 (* HOL4 line 4478 *)
-let evaluate_wStackLoad_wReg2 = prove
- (`!r k f f' x r' (s:(A,num#C,FFI)wl_state) c ac (t:(A,C,FFI)stack_state) lens.
-     wReg2 r (k,f,f') = (x,r') /\
-     EVEN r /\
-     wl_get_var r s = SOME c /\
-     word_to_stackProof_state_rel ac k f f' s t lens 0
-     ==> ?t':(A,C,FFI)stack_state.
-           stack_evaluate (wStackLoad x stack_Skip,t) = (NONE,t') /\
-           stack_state_clock t = stack_state_clock t' /\
-           stack_state_bitmaps t = stack_state_bitmaps t' /\
-           word_to_stackProof_state_rel ac k f f' s t' lens 0 /\
-           LENGTH (stack_state_stack t') = LENGTH (stack_state_stack t) /\
-           stack_state_stack_space t' = stack_state_stack_space t /\
-           (!r. ~(r = k + 1) ==> stack_get_var r t' = stack_get_var r t) /\
-           (!r c. ~(r = k + 1)
-                  ==> stack_word_exp t' (wl_Op asm_Add [wl_Var r; wl_Const c]) =
-                      stack_word_exp t (wl_Op asm_Add [wl_Var r; wl_Const c])) /\
-           stack_get_var r' t' = SOME c`,
-  MATCH_ACCEPT_TAC W2SP2AUX_wStackLoad_wReg2);;
+let evaluate_wStackLoad_wReg2 = W2SP2AUX_wStackLoad_wReg2;;
 
 (* HOL4 line 4512 *)
 let evaluate_wStackLoad_seq = prove

@@ -347,14 +347,7 @@ let _ = cf_save_spec "ArrayProof" "array_tabulate_spec" array_tabulate_spec;;
 let ArrayProof_less_than_length_thm = prove
  (`!(xs:A list) n.
      n < LENGTH xs ==> (?ys z zs. xs = APPEND ys (CONS z zs) /\ LENGTH ys = n)`,
-  RW[ARITH_LIN_ss] THEN
-  QEXISTS_TAC "TAKE n xs" THEN
-  RW[ARITH_LIN_ss] THEN
-  QEXISTS_TAC "HD (DROP n xs)" THEN
-  QEXISTS_TAC "TL (DROP n xs)" THEN
-  QCASES_ON "DROP n xs" THEN RFS[ARITH_LIN_ss] THEN
-  (* HOL4's metis_tac uses the assumptions: ASM_SMT_TAC *)
-  ASM_SMT_TAC[TAKE_DROP; APPEND_ASSOC; CONS_APPEND]);;
+  MATCH_ACCEPT_TAC LESS_LENGTH);;
 
 (* HOL4: Theorem lupdate_breakdown_thm[local] *)
 let lupdate_breakdown_thm = prove
@@ -575,7 +568,7 @@ let _ = cf_save_spec "ArrayProof" "array_appi_spec" array_appi_spec;;
 let list_rel_take_thm = prove
  (`!(A:A->B->bool) xs ys n.
      ALL2 A xs ys ==> ALL2 A (TAKE n xs) (TAKE n ys)`,
-  HOL4_INDUCT_ON "xs" THEN HOL4_INDUCT_ON "ys" THEN RW[ARITH_LIN_ss; LIST_REL_def; TAKE_def]);;
+  MATCH_ACCEPT_TAC EVERY2_TAKE);;
 
 (* HOL4: Theorem drop_pre_length_thm[local] *)
 let drop_pre_length_thm = prove

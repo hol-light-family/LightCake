@@ -1127,8 +1127,7 @@ let _ = cf_save_spec "TextIOProof" "peekChar_aux_spec" peekChar_aux_spec;;
 
 let TextIOProof_DROP_TAKE = prove
  (`!(xs:A list) k n. DROP k (TAKE n xs) = TAKE (n - k) (DROP k xs)`,
-  (* HOL4's rw has TAKE_def, DROP_def (srw_ss) and ARITH_ss *)
-  HOL4_INDUCT_TAC THEN FS[DROP_DEF; TAKE_DEF] THEN RW[DROP_DEF; TAKE_DEF; ARITH_LIN_ss]);;
+  MATCH_ACCEPT_TAC DROP_TAKE);;
 
 let TAKE_DROP_EQ_CONS_IMP = prove
  (`!n pos (xs:A list) y ys.

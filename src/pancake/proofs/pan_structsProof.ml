@@ -1212,7 +1212,7 @@ let map_uncurry_zip_again = prove
 
 let fupdate_elim2 = prove
  (`FLOOKUP (fm:(A,B)fmap) x = SOME y ==> fm |+ (x,y) = fm`,
-  REWRITE_TAC[FMAPAUX_FUPDATE_FLOOKUP_ELIM]);;
+  MATCH_ACCEPT_TAC FMAPAUX_FUPDATE_FLOOKUP_ELIM);;
 
 (* HOL4 [local] *)
 let lookup_code_flds_ok = prove

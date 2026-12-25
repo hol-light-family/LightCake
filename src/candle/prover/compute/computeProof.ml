@@ -600,11 +600,7 @@ let cexp2term_from_cv = prove
   MATCH_MP_TAC cv_INDUCT THEN REWRITE_TAC[from_cv_def; cexp2term_def; cv2term_def] THEN
   REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[]);;
 
-let const_list_imp_cexp_consts_ok = prove
- (`!(eqs:(mlstring#(A)list#B)list) cv.
-     ALL (\(p1,p2). MEM (p1,p2) (MAP (\(f,n,r). (f,LENGTH n)) eqs)) (const_list cv) ==>
-     cexp_consts_ok eqs cv`,
-  MATCH_ACCEPT_TAC CMPPAUX_const_list_imp);;
+let const_list_imp_cexp_consts_ok = CMPPAUX_const_list_imp;;
 
 (* an equation of compute, from map_check_eqn_thm *)
 let CMPPAUX_compute_eqn = prove

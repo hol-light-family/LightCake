@@ -116,14 +116,7 @@ let domain_list_insert_thm = prove
 let cut_env_lookup = prove
  (`!names (t:A spt) y n a.
      wl_cut_env names t = SOME y /\ lookup n y = SOME a ==> lookup n t = SOME a`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[wl_cut_env_def; cut_envs_def; cut_names_def] THEN
-  REPEAT COND_CASES_TAC THEN CAKE_REWRITE_TAC[] THEN
-  REWRITE_TAC[option_DISTINCT; option_INJ] THEN
-  STRIP_TAC THEN VAR_EQ_TAC THEN POP_ASSUM MP_TAC THEN
-  REWRITE_TAC[lookup_union; lookup_inter_alt] THEN
-  REPEAT COND_CASES_TAC THEN CASES_ON `lookup n (t:A spt)` THEN
-  ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
-  REWRITE_TAC[option_DISTINCT]);;
+  MATCH_ACCEPT_TAC cut_env_IMP_lookup);;
 
 (* HOL4 line 141 *)
 let cut_env_get_vars_get_vars = prove
@@ -142,20 +135,7 @@ let cut_env_get_vars_get_vars = prove
     FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_SMT_TAC[]]);;
 
 (* HOL4 line 153 *)
-let memory_rel_lookup_var_IMP = prove
- (`!c be ts refs sp st (m:A word->A word_loc) dm ll (t:(A,C,FFI)wl_state) envs n x w.
-     memory_rel c be ts refs sp st m dm
-       (APPEND (join_env ll (toAList (sptree_inter (wl_state_locals t) (adjust_set ll)))) envs) /\
-     data_get_vars n ll = SOME x /\
-     wl_get_vars (MAP adjust_var n) t = SOME w ==>
-     memory_rel c be ts refs sp st m dm
-       (APPEND (APPEND (ZIP x w)
-          (join_env ll (toAList (sptree_inter (wl_state_locals t) (adjust_set ll))))) envs)`,
-  REWRITE_TAC[memory_rel_def] THEN REPEAT STRIP_TAC THEN
-  MAP_EVERY EXISTS_TAC [`heap:((A word_loc,data_to_word_memoryProof_tag#(A word_loc)list)heap_element)list`;
-    `limit:num`; `a:num`; `sp':num`; `sp1:num`; `gens:gen_state`] THEN
-  ASM_REWRITE_TAC[] THEN MATCH_MP_TAC word_ml_inv_get_vars_IMP_lemma THEN
-  ASM_SMT_TAC[]);;
+let memory_rel_lookup_var_IMP = memory_rel_get_vars_IMP_lemma;;
 
 (* HOL4 line 168 *)
 let get_real_offset_lemma = prove
@@ -358,20 +338,16 @@ let get_vars_2_imp = prove
  (`!x1 x2 (s:(A,C,FFI)wl_state) y1 y2.
      wl_get_vars [x1;x2] s = SOME [y1;y2] ==>
      wl_get_var x1 s = SOME y1 /\ wl_get_var x2 s = SOME y2`,
-  REWRITE_TAC[wl_get_vars_def] THEN REPEAT GEN_TAC THEN EVERY_CASE_TAC THEN
-  SIMP[]);;
+  MATCH_ACCEPT_TAC get_vars_2_IMP);;
 
 (* HOL4 line 322 *)
 let get_vars_1_imp = prove
  (`!x1 (s:(A,C,FFI)wl_state) y1.
      wl_get_vars [x1] s = SOME [y1] ==> wl_get_var x1 s = SOME y1`,
-  REWRITE_TAC[wl_get_vars_def] THEN REPEAT GEN_TAC THEN EVERY_CASE_TAC THEN
-  SIMP[]);;
+  MATCH_ACCEPT_TAC get_vars_1_IMP);;
 
 (* HOL4 line 329 *)
-let data_to_word_assignProof_LESS_DIV_16_IMP = prove
- (`!n k. n < k DIV 16 ==> 16 * n + 2 < k:num`,
-  REPEAT GEN_TAC THEN SIMP_TAC[RDIV_LT_EQ; ARITH_EQ] THEN ARITH_TAC);;
+let data_to_word_assignProof_LESS_DIV_16_IMP = data_to_word_memoryProof_LESS_DIV_16_IMP;;
 
 (* HOL4 line 335 *)
 let lookup_loc_lemma = prove
@@ -515,17 +491,17 @@ let IMP_read_bytearray_GENLIST = prove
 (* HOL4 line 441 *)
 let lookup_IMP_insert_EQ = prove
  (`!t x (y:A). lookup x t = SOME y ==> insert x y t = t`,
-  SMT_TAC[insert_unchanged]);;
+  MATCH_ACCEPT_TAC insert_unchanged);;
 
 (* HOL4 line 447 *)
 let data_to_word_assignProof_set_vars_sing = prove
  (`!n (w:A word_loc) (t:(A,C,FFI)wl_state). wl_set_vars [n] [w] t = wl_set_var n w t`,
-  REWRITE_TAC[wl_set_vars_def; wl_set_var_def; alist_insert_def]);;
+  MATCH_ACCEPT_TAC data_to_word_gcProof_set_vars_sing);;
 
 (* HOL4 line 453 *)
 let NONNEG_INT = prove
  (`!i:int. &0 <= i ==> ?j. i = &j`,
-  SMT_TAC[INT_EQ_NUM_LEMMA]);;
+  MATCH_ACCEPT_TAC NUM_POSINT_EXISTS);;
 
 (* HOL4 line 459 *)
 let BIT_X_1 = prove
@@ -663,8 +639,7 @@ let EXISTS_NOT_IN_spt_DOMAIN = prove
 (* HOL4 line 562 *)
 let LEAST_NOTIN_spt_DOMAIN = prove
  (`!refs:A spt. ~((minimal x. ~(x IN domain refs)) IN domain refs)`,
-  GEN_TAC THEN MP_TAC(ISPEC `refs:A spt` EXISTS_NOT_IN_spt_DOMAIN) THEN
-  GEN_REWRITE_TAC LAND_CONV [MINIMAL] THEN SIMP_TAC[]);;
+  MATCH_ACCEPT_TAC least_notin_domain);;
 
 (* HOL4 line 571 *)
 let option_le_add_indv = prove
@@ -918,18 +893,7 @@ let evaluate_WriteLastBytes = prove
    SIMP[UPDATE_EQ; ASP1AUX_last_bytes_snoc_num; last_bytes_simp; ARITH]));;
 
 (* HOL4 line 681 *)
-let data_to_word_assignProof_byte_aligned_bytes_in_word = prove
- (`!w:A word. good_dimindex (:A) ==>
-              byte_aligned (word_mul w bytes_in_word) /\
-              byte_aligned (word_mul bytes_in_word w:A word)`,
-  GEN_TAC THEN REWRITE_TAC[good_dimindex_def; byte_aligned_def; bytes_in_word_def] THEN
-  SUBGOAL_THEN `!k. word_mul (w:A word) (word (2 EXP k)) = word_shl w k /\
-                    word_mul (word (2 EXP k)) w = word_shl w k`
-    (fun th -> STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CONV_TAC NUM_REDUCE_CONV THEN
-               REWRITE_TAC[ARITH_RULE `4 = 2 EXP 2 /\ 8 = 2 EXP 3`; th] THEN
-               CONV_TAC(DEPTH_CONV LOG2_CONV) THEN
-               REWRITE_TAC[LOG2_TWOEXP] THEN SIMP_TAC[aligned_lsl_leq; LE_REFL]) THEN
-  REWRITE_TAC[WORD_MUL_LSL] THEN REWRITE_TAC[WORD_MUL_SYM]);;
+let data_to_word_assignProof_byte_aligned_bytes_in_word = byte_align_mult_bytes_in_word;;
 
 (* HOL4 line 694 *)
 let is_env_def = cake_def
@@ -2095,13 +2059,7 @@ let state_rel_IMP_test_zero = prove
   DISCH_THEN(SUBST_ALL_TAC o SYM) THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 1311 (the vacuous existential w is left out) *)
-let state_rel_get_var_Number_IMP = prove
- (`!c l1 l2 (s:(C,FFI)data_state) (t:(A,C,FFI)wl_state) vs locs i n.
-     data_to_word_gcProof_state_rel c l1 l2 s t vs locs /\
-     data_get_var i (data_state_locals s) = SOME (data_Number (&n)) /\
-     small_int (:A) (&n) ==>
-     wl_get_var (adjust_var i) t = SOME (wl_Word (Smallnum (&n):A word))`,
-  MATCH_ACCEPT_TAC ASP1AUX_state_rel_get_var_Number);;
+let state_rel_get_var_Number_IMP = ASP1AUX_state_rel_get_var_Number;;
 
 (* HOL4 line 1335 *)
 let EXP_LEMMA1 = prove
@@ -2517,9 +2475,7 @@ let evaluate_WriteWord64_on_32 = prove
   REWRITE_TAC[WORD_MUL_SYM] THEN REWRITE_TAC[]);;
 
 (* HOL4 line 1532 (local) *)
-let Num_ABS_AND = prove
- (`!n. num_of_int (abs (&n)) = n /\ num_of_int (abs (-- &n)) = n`,
-  REWRITE_TAC[INT_ABS_NEG; INT_ABS_NUM; NUM_OF_INT_OF_NUM]);;
+let Num_ABS_AND = Num_ABS_lemmas;;
 
 (* HOL4 line 1538 (the unused existential v is left out) *)
 let evaluate_WriteWord64_on_32_num = prove
@@ -2779,21 +2735,13 @@ let assign_thm_stmt hyp =
 let data_to_word_assignProof_cut_names_adjust_set_insert_1 = prove
  (`!(x:B spt) (w:A) l.
      cut_names (adjust_set x) (insert 1 w l) = cut_names (adjust_set x) l`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[cut_names_def; domain_insert] THEN
-  SUBGOAL_THEN `domain (adjust_set (x:B spt)) SUBSET 1 INSERT domain (l:A spt) <=>
-                domain (adjust_set x) SUBSET domain l` SUBST1_TAC THENL
-   [MP_TAC(ISPEC `x:B spt` NOT_1_domain) THEN SET_TAC[]; ALL_TAC] THEN
-  SIMP_TAC[inter_insert_ODD_adjust_set_alt; ODD; ARITH]);;
+  MATCH_ACCEPT_TAC data_to_word_gcProof_cut_names_adjust_set_insert_1);;
 
 (* HOL4 line 1793 *)
 let data_to_word_assignProof_cut_names_adjust_set_insert_3 = prove
  (`!(x:B spt) (w:A) l.
      cut_names (adjust_set x) (insert 3 w l) = cut_names (adjust_set x) l`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[cut_names_def; domain_insert] THEN
-  SUBGOAL_THEN `domain (adjust_set (x:B spt)) SUBSET 3 INSERT domain (l:A spt) <=>
-                domain (adjust_set x) SUBSET domain l` SUBST1_TAC THENL
-   [MP_TAC(ISPEC `x:B spt` NOT_3_domain) THEN SET_TAC[]; ALL_TAC] THEN
-  SIMP_TAC[inter_insert_ODD_adjust_set_alt; ARITH]);;
+  MATCH_ACCEPT_TAC data_to_word_gcProof_cut_names_adjust_set_insert_3);;
 
 (* HOL4 line 1803 *)
 let cut_names_adjust_set_insert_5 = prove
@@ -2806,11 +2754,7 @@ let cut_names_adjust_set_insert_5 = prove
   SIMP_TAC[inter_insert_ODD_adjust_set_alt; ARITH]);;
 
 (* HOL4 line 1813 *)
-let word_bit_test_0 = prove
- (`!w:A word. word_and (word 1) w = word 0 <=> ~bit 0 w`,
-  REWRITE_TAC[WORD_AND_1] THEN GEN_TAC THEN COND_CASES_TAC THEN
-  ASM_REWRITE_TAC[] THEN REWRITE_TAC[WORD_EQ_BITS_ALT; BIT_WORD_1; BIT_WORD_0] THEN
-  DISCH_THEN(MP_TAC o SPEC `0`) THEN REWRITE_TAC[DIMINDEX_GT_0]);;
+let word_bit_test_0 = word_1_and_eq_0;;
 
 (* HOL4 line 1819 (local) *)
 let MAP_Number_11_w2n_word8 = prove
@@ -2859,22 +2803,7 @@ let ASP1AUX_v_to_bytes = prove
 let ASP1AUX_v_to_list_CONS = prove
  (`!hv x xs. data_v_to_list hv = SOME (CONS x xs) <=>
              ?ts bt. hv = data_Block ts cons_tag [x; bt] /\ data_v_to_list bt = SOME xs`,
-  GEN_TAC THEN CASES_ON `hv:data_v` THEN
-  REWRITE_TAC[data_v_to_list_def; option_DISTINCT; distinctness "data_v";
-              injectivity "data_v"] THEN
-  STRUCT_CASES_TAC(ISPEC `a2:data_v list` list_CASES) THEN
-  REWRITE_TAC[data_v_to_list_def; NOT_CONS_NIL; CONS_11] THENL
-   [REPEAT GEN_TAC THEN COND_CASES_TAC THEN
-    REWRITE_TAC[option_DISTINCT; option_INJ; NOT_CONS_NIL];
-    ALL_TAC] THEN
-  STRUCT_CASES_TAC(ISPEC `t:data_v list` list_CASES) THEN
-  REWRITE_TAC[data_v_to_list_def; option_DISTINCT; NOT_CONS_NIL; CONS_11] THEN
-  STRUCT_CASES_TAC(ISPEC `t':data_v list` list_CASES) THEN
-  REWRITE_TAC[data_v_to_list_def; option_DISTINCT; NOT_CONS_NIL; CONS_11] THEN
-  REPEAT GEN_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[option_DISTINCT] THEN
-  CASES_ON `data_v_to_list h'` THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
-  REWRITE_TAC[option_DISTINCT; option_INJ; CONS_11] THEN
-  SIMP[option_DISTINCT; option_INJ] THEN MESON_TAC[]);;
+  MATCH_ACCEPT_TAC MP4AUX_data_v_to_list_CONS);;
 
 let ASP1AUX_bad_fun_filter = prove
  (CASE_TERM `!(x:((A)wl_result)option # (A,C,FFI)wl_state).
@@ -3617,15 +3546,7 @@ let state_rel_cut_state_opt_set_var = prove
 let cut_env_idempotent = prove
  (`!ns (s_locals:A spt) env.
      data_cut_env ns s_locals = SOME env ==> data_cut_env ns env = SOME env`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[data_cut_env_def; mk_wf_inter] THEN
-  COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT; option_INJ] THEN
-  DISCH_THEN(SUBST1_TAC o SYM) THEN
-  REWRITE_TAC[domain_inter; mk_wf_inter] THEN
-  SUBGOAL_THEN `domain (ns:num_set) SUBSET domain (s_locals:A spt) INTER domain ns`
-    (fun th -> REWRITE_TAC[th]) THENL [ASM SET_TAC[]; ALL_TAC] THEN
-  REWRITE_TAC[option_INJ] THEN
-  SIMP_TAC[spt_eq_thm; wf_inter] THEN GEN_TAC THEN
-  REWRITE_TAC[lookup_inter_alt] THEN COND_CASES_TAC THEN REWRITE_TAC[]);;
+  MATCH_ACCEPT_TAC GCP3AUX_data_cut_env_idem);;
 
 (* HOL4 line 2254 *)
 let cut_env_cut_env_list_insert = prove
@@ -3986,9 +3907,7 @@ let ASP1AUX_state_rel_set_var_mem = prove
 
 let ASP1AUX_LENGTH_EQ_3 = prove
  (`!xs:A list. LENGTH xs = 3 <=> ?a1 a2 a3. xs = [a1;a2;a3]`,
-  GEN_TAC THEN EQ_TAC THENL [ALL_TAC; STRIP_TAC THEN ASM_REWRITE_TAC[LENGTH] THEN ARITH_TAC] THEN
-  REWRITE_TAC[ARITH_RULE `3 = SUC(SUC(SUC 0))`; LENGTH_EQ_CONS; LENGTH_EQ_NIL] THEN
-  STRIP_TAC THEN ASM_REWRITE_TAC[CONS_11] THEN SMT_TAC[]);;
+  MATCH_ACCEPT_TAC LBIGAUX_LENGTH_3);;
 
 (* as ASP1AUX_state_rel_set_var, for code that also wrote the temporaries   *)
 (* 1 and 3, the memory and NextFree, and consumed space                      *)

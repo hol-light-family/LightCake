@@ -34,7 +34,7 @@ type_invention_error := true;;
 
 let subspt_IMP_domain = prove
  (`subspt (l1:A spt) l2 ==> domain l1 SUBSET domain l2`,
-  REWRITE_TAC[subspt_def; SUBSET] THEN SMT_TAC[]);;
+  MATCH_ACCEPT_TAC subspt_domain_SUBSET);;
 
 let subspt_inter_domain_cut = prove
  (`!(X:B spt) (m1:A spt) m2.
@@ -123,7 +123,7 @@ let eval_lemma' = prove
  (`!(s:(A,FFI)loop_state) exp w (l:B).
      loop_eval s exp = SOME w /\ subspt (loop_state_locals s) locals ==>
      loop_eval (loop_state_locals_fupd (combin_K locals) s) exp = SOME w`,
-  REWRITE_TAC[PLOOPAUX_eval_lemma']);;
+  MATCH_ACCEPT_TAC PLOOPAUX_eval_lemma');;
 
 let PLOOPAUX_subspt_inter_mono = prove
  (`!(X:B spt) (m:A spt) (Y:C spt) n.

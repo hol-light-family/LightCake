@@ -410,7 +410,7 @@ let word_gen_gc_partial_move_roots_IMP_FILTER = prove
 (* HOL4 line 6232 (val IMP_EQ_DISJ) *)
 let IMP_EQ_DISJ = prove
  (`!b1 b2. (b1 ==> b2) <=> ~b1 \/ b2`,
-  SMT_TAC[]);;
+  MATCH_ACCEPT_TAC IMP_DISJ_THM);;
 
 (* GCP3AUX: the theorem of HOL4 line 6211 under its own name (the theorem   *)
 (* of line 6325 rebinds word_gen_gc_partial_move_roots_IMP_FILTER)         *)
@@ -3228,7 +3228,7 @@ let word_exp_rw = end_itlist CONJ
 let data_to_word_gcProof_get_var_set_var_thm = prove
  (`!n m (x:A word_loc) (y:(A,C,FFI)wl_state).
      wl_get_var n (wl_set_var m x y) = if n = m then SOME x else wl_get_var n y`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[wl_get_var_def; wl_set_var_def] THEN SIMP[lookup_insert]);;
+  MATCH_ACCEPT_TAC wl_get_var_set_var);;
 
 (* GCP3AUX: what a successful wl_cut_env with adjust_sets is *)
 let GCP3AUX_wl_cut_env_adjust_sets = prove
@@ -3506,11 +3506,6 @@ let GCP3AUX_SilentFFI_F = prove
      wl_evaluate (SilentFFI c n names,s) = (NONE,s)`,
   REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[SilentFFI_def; wl_evaluate_def]);;
 
-(* GCP3AUX: Skip *)
-let GCP3AUX_evaluate_Skip = prove
- (`!(s:(A,C,FFI)wl_state). wl_evaluate (wl_Skip,s) = (NONE,s)`,
-  REWRITE_TAC[wl_evaluate_def]);;
-
 (* GCP3AUX: the shifted size of AllocVar is the alloc_size *)
 let GCP3AUX_AllocVar_alloc_size = prove
  (`!(w:A word) limit.
@@ -3609,7 +3604,7 @@ let GCP3AUX_AllocVar_prefix = prove
   ANTS_TAC THENL
    [ASM_REWRITE_TAC[wl_get_var_def; wl_get_var_imm_def; wl_word_cmp_def] THEN
     SIMP[lookup_insert; ARITH_EQ];
-    DISCH_THEN SUBST1_TAC THEN COND_CASES_TAC THEN REWRITE_TAC[GCP3AUX_evaluate_Skip]]);;
+    DISCH_THEN SUBST1_TAC THEN COND_CASES_TAC THEN REWRITE_TAC[WBIGPAUX_ev_Skip]]);;
 
 (* GCP3AUX: the SilentFFI after alloc, with the cut of adjust_sets *)
 let GCP3AUX_SilentFFI_T = prove

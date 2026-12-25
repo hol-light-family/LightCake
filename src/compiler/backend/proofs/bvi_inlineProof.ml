@@ -723,30 +723,7 @@ let inline_all_ALOOKUP = prove
       REWRITE_TAC[GSYM IN_SET_OF_LIST] THEN SET_TAC[]]]);;
 
 (* HOL4 [local]; the same statement as do_app_cfg_swap of bviProps *)
-let do_app_state_swap = prove
- (`!op args (s:(A,FFI)bvi_state) value (s1:(A,FFI)bvi_state) (t:(B,FFI)bvi_state) error.
-     ~(op = clos_Install) ==>
-     ((bvi_do_app op args s = Rval (value,s1) /\
-       domain (bvi_state_code s) SUBSET domain (bvi_state_code t) ==>
-       bvi_do_app op args
-         (bvi_state_refs_fupd (combin_K (bvi_state_refs s))
-           (bvi_state_clock_fupd (combin_K (bvi_state_clock s))
-             (bvi_state_global_fupd (combin_K (bvi_state_global s))
-               (bvi_state_ffi_fupd (combin_K (bvi_state_ffi s)) t)))) =
-       Rval (value,
-             bvi_state_refs_fupd (combin_K (bvi_state_refs s1))
-               (bvi_state_clock_fupd (combin_K (bvi_state_clock s1))
-                 (bvi_state_global_fupd (combin_K (bvi_state_global s1))
-                   (bvi_state_ffi_fupd (combin_K (bvi_state_ffi s1)) t))))) /\
-      (bvi_do_app op args s = Rerr error /\
-       (domain (bvi_state_code t) SUBSET domain (bvi_state_code s) \/
-        ~(error = Rabort Rtype_error)) ==>
-       bvi_do_app op args
-         (bvi_state_refs_fupd (combin_K (bvi_state_refs s))
-           (bvi_state_clock_fupd (combin_K (bvi_state_clock s))
-             (bvi_state_global_fupd (combin_K (bvi_state_global s))
-               (bvi_state_ffi_fupd (combin_K (bvi_state_ffi s)) t)))) = Rerr error))`,
-  MATCH_ACCEPT_TAC do_app_cfg_swap);;
+let do_app_state_swap = do_app_cfg_swap;;
 
 (* HOL4 [local] *)
 let do_app_state_swap_Rval = prove

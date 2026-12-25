@@ -224,14 +224,6 @@ let candle_init_state_stamp = prove
   REWRITE_TAC[kernel_types_def; IN_INSERT; NOT_IN_EMPTY; candle_init_state_def;
               state_INFO.ri_accessors] THEN ARITH_TAC);;
 
-(* the locations of the kernel's references (HOL4 evaluates them) *)
-let CAN3AUX_kernel_refs =
-  CONV_RULE NUM_REDUCE_CONV
-   (REWRITE_RULE[LENGTH; APPEND; refs_defs]
-     (REWRITE_RULE (can3aux_refs_defs (concl the_context_def))
-       (end_itlist CONJ [the_type_constants_def; the_term_constants_def; the_axioms_def;
-                         the_context_def])));;
-
 (* HOL4 [local,simp] *)
 let kernel_refs_distinct = prove
  (`~(the_type_constants = the_term_constants) /\
@@ -240,7 +232,7 @@ let kernel_refs_distinct = prove
    ~(the_term_constants = the_axioms) /\
    ~(the_term_constants = the_context) /\
    ~(the_axioms = the_context)`,
-  REWRITE_TAC[CAN3AUX_kernel_refs; injectivity "v"] THEN ARITH_TAC);;
+  REWRITE_TAC[CKFAUX_kernel_loc_nums; injectivity "v"] THEN ARITH_TAC);;
 let _ = cake_add_simps [kernel_refs_distinct];;
 
 (* the references of candle_init_state as an explicit list (HOL4 evaluates *)
@@ -265,7 +257,7 @@ let LLOOKUPs = prove
    (Loc T loc = the_context ==>
       oEL loc (state_refs (candle_init_state ffi)) =
       SOME (Refv init_context_v))`,
-  REWRITE_TAC[CAN3AUX_kernel_refs; injectivity "v"] THEN REPEAT STRIP_TAC THEN
+  REWRITE_TAC[CKFAUX_kernel_loc_nums; injectivity "v"] THEN REPEAT STRIP_TAC THEN
   ASM_REWRITE_TAC[CAN3AUX_candle_init_state_refs; oEL_EQ_EL] THEN
   CONV_TAC (ONCE_DEPTH_CONV EL_CONV) THEN REWRITE_TAC[LENGTH] THEN
   CONV_TAC NUM_REDUCE_CONV);;
@@ -273,7 +265,7 @@ let LLOOKUPs = prove
 let candle_init_state_refs = prove
  (`loc IN kernel_locs ==>
    candle_kernel_loc_ok init_refs loc (state_refs (candle_init_state (ffi:(FFI)ffi_state)))`,
-  REWRITE_TAC[kernel_locs; candle_kernel_loc_ok_def; CAN3AUX_kernel_refs;
+  REWRITE_TAC[kernel_locs; candle_kernel_loc_ok_def; CKFAUX_kernel_loc_nums;
               injectivity "v"] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[CAN3AUX_candle_init_state_refs; oEL_EQ_EL] THEN
   CONV_TAC (ONCE_DEPTH_CONV EL_CONV) THEN REWRITE_TAC[LENGTH; injectivity "store_v"] THEN

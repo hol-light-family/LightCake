@@ -116,14 +116,7 @@ let mlvector_mapi_def = cake_def
 let less_than_length_thm = prove
  (`!(xs:A list) n.
      n < LENGTH xs ==> ?ys z zs. xs = APPEND ys (CONS z zs) /\ LENGTH ys = n`,
-  REPEAT STRIP_TAC THEN EXISTS_TAC `TAKE n (xs:A list)` THEN
-  ASM_SIMP_TAC[LENGTH_TAKE; LT_IMP_LE] THEN
-  EXISTS_TAC `HD (DROP n (xs:A list))` THEN
-  EXISTS_TAC `TL (DROP n (xs:A list))` THEN
-  CASES_ON `DROP n (xs:A list)` THENL
-   [FIRST_X_ASSUM(MP_TAC o AP_TERM `LENGTH:A list->num`) THEN
-    REWRITE_TAC[LENGTH_DROP; LENGTH] THEN ASM_ARITH_TAC;
-    REWRITE_TAC[HD; TL] THEN ASM_SMT_TAC[TAKE_DROP]]);;
+  MATCH_ACCEPT_TAC LESS_LENGTH);;
 
 let mlvector_foldli_aux_def = cake_def
   `(mlvector_foldli_aux (f:num->A->B->B) e (vec:A vector) n 0 = e) /\

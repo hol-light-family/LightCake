@@ -92,7 +92,7 @@ let _ = cake_add_simps [explode_thm];;
 
 let explode_implode = prove
  (`!x. explode (implode x) = x`,
-  REWRITE_TAC[explode_thm]);;
+  MATCH_ACCEPT_TAC explode_thm);;
 let _ = cake_add_simps [explode_implode];;
 
 let implode_explode = prove
@@ -130,7 +130,7 @@ let concat_thm = prove
 
 let strlen_implode = prove
  (`strlen (implode s) = LENGTH s`,
-  REWRITE_TAC[strlen_def]);;
+  MATCH_ACCEPT_TAC strlen_def);;
 let _ = cake_add_simps [strlen_implode];;
 
 let PURE1AUX_MLSTRING_CASES_TAC (v:term) =

@@ -388,10 +388,7 @@ let type_name_subst_ind = prove
      (!tenvT t1 t2. P tenvT t2 /\ P tenvT t1 ==> P tenvT (Atfun t1 t2)) /\
      (!tenvT ts tc. (!y. MEM y ts ==> P tenvT y) ==> P tenvT (Atapp ts tc))
      ==> (!x1 x2. P x1 x2)`,
-  GEN_TAC THEN STRIP_TAC THEN MATCH_MP_TAC (cake_ind "type_name_subst") THEN
-  ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN
-  ASM_SMT_TAC[MESON[cases "option"; PAIR]
-    `!x:(mlstring list#t)option. x = NONE \/ ?a b. x = SOME (a,b)`]);;
+  MATCH_ACCEPT_TAC check_type_names_ind);;
 
 cake_ind_store := ("type_name_subst",type_name_subst_ind) :: !cake_ind_store;;
 

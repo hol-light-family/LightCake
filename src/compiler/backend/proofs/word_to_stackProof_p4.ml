@@ -88,11 +88,7 @@ let word_to_stackProof_comp_correct = prove
   DISCH_THEN (ACCEPT_TAC o SPEC_ALL));;
 
 (* HOL4 line 10074 *)
-let word_to_stackProof_evaluate_Seq_Skip = prove
- (`!(p:(A)stack_prog) (s:(A,C,FFI)stack_state).
-     stack_evaluate (stack_Seq stack_Skip p,s) = stack_evaluate (p,s)`,
-  REPEAT GEN_TAC THEN SIMP[stack_evaluate_def; stack_fix_clock_def] THEN
-  AP_TERM_TAC THEN AP_TERM_TAC THEN SIMP[stack_state_component_equality]);;
+let word_to_stackProof_evaluate_Seq_Skip = W2SP2AUX_evaluate_Skip_Seq;;
 
 (* HOL4 line 10080: val comp_Call_lemma (comp_correct |> Q.SPEC Call NONE  *)
 (* (SOME start) [0] NONE |> SIMP_RULE ...): an intermediate step of the    *)
@@ -1658,16 +1654,7 @@ let word_to_stack_compile_lab_pres = prove
     ASM_REWRITE_TAC[]]);;
 
 (* HOL4 line 10918 *)
-let compile_word_to_stack_lab_pres = prove
- (`!p perf b q r (ac:(A)asm_config) k.
-     compile_word_to_stack ac perf k p b = (q,r) /\
-     ALL (\(l,m,e).
-            ALL (\(l1,l2). l1 = l /\ ~(l2 = 0) /\ ~(l2 = 1)) (wordConvs_extract_labels e) /\
-            ALL_DISTINCT (wordConvs_extract_labels e)) p
-     ==> ALL (\(l,e).
-                ALL (\(l1,l2). l1 = l /\ ~(l2 = 0) /\ ~(l2 = 1)) (stack_extract_labels e) /\
-                ALL_DISTINCT (stack_extract_labels e)) q`,
-  MATCH_ACCEPT_TAC W2SP4AUX_compile_word_to_stack_lab_pres);;
+let compile_word_to_stack_lab_pres = W2SP4AUX_compile_word_to_stack_lab_pres;;
 
 (* HOL4 line 10944 *)
 let EVEN_DIV_2_props = prove

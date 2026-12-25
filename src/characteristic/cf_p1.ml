@@ -222,7 +222,7 @@ let with_clock_with_clock = prove
 
 let with_clock_self = prove
  (`!(s:(FFI)state). state_clock_fupd (combin_K (state_clock s)) s = s`,
-  SIMP[state_component_equality]);;
+  MATCH_ACCEPT_TAC with_same_clock);;
 
 let with_clock_self_eq = prove
  (`!(s:(FFI)state) ck. state_clock_fupd (combin_K ck) s = s <=> ck = state_clock s`,

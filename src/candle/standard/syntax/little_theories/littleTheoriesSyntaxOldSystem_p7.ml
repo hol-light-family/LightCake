@@ -746,8 +746,7 @@ let CLITAUX_psa_INST = prove
 
 let proves_concl_welltyped = prove
  (`!(thy:thy#(hol_term)list) c. thy |- c ==> welltyped c`,
-  REPEAT STRIP_TAC THEN FIRST_ASSUM(MP_TAC o MATCH_MP proves_term_ok) THEN
-  REWRITE_TAC[ALL] THEN SMT_TAC[term_ok_welltyped]);;
+  MATCH_ACCEPT_TAC CSYNAUX_P6_proves_welltyped);;
 
 let CLITAUX_psa_INST_TYPE = prove
  (`!c h thy tyin.

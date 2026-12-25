@@ -4304,10 +4304,7 @@ let word_copy_array_def = cake_def
          (word_sub (word_add (word_add b b1) n) (word 1)) m dm`;;
 
 (* HOL4 line 16053 *)
-let word_copy_bwd_0 = prove
- (`!be a1 a2 (m:A word -> A word_loc) dm.
-     good_dimindex (:A) ==> word_copy_bwd be (word 0:A word) a1 a2 m dm = SOME m`,
-  MATCH_ACCEPT_TAC MP6AUX_WORD_COPY_BWD_0);;
+let word_copy_bwd_0 = MP6AUX_WORD_COPY_BWD_0;;
 
 (* a byte array in memory_rel is shorter than dimword *)
 let MP6AUX_BYTEARRAY_LENGTH = prove

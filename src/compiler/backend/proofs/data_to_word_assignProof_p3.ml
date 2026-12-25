@@ -59,21 +59,15 @@ let ASP3AUX_DO_APP_SPLIT_ASM_TAC : tactic =
 (* symbolic evaluation of wordLang code (after data_to_word_bignumProof):   *)
 (* the clauses of wl_evaluate, the definitions of the semantic helpers      *)
 
-let ASP3AUX_ev_Skip = WBIGPAUX_evaluate_clause "wl_Skip";;
 let ASP3AUX_ev_Seq = WBIGPAUX_evaluate_clause "wl_Seq";;
-let ASP3AUX_ev_Assign = WBIGPAUX_evaluate_clause "wl_Assign";;
-let ASP3AUX_ev_Set = WBIGPAUX_evaluate_clause "wl_Set";;
-let ASP3AUX_ev_Get = WBIGPAUX_evaluate_clause "wl_Get";;
 let ASP3AUX_ev_Inst = WBIGPAUX_evaluate_clause "wl_Inst";;
-let ASP3AUX_ev_Store = WBIGPAUX_evaluate_clause "wl_Store";;
 let ASP3AUX_ev_If = WBIGPAUX_evaluate_clause "wl_If";;
-let ASP3AUX_ev_Return = WBIGPAUX_evaluate_clause "wl_Return";;
 let ASP3AUX_ev_Call = WBIGPAUX_evaluate_clause "wl_Call";;
 let ASP3AUX_ev_Alloc = WBIGPAUX_evaluate_clause "wl_Alloc";;
 
 let ASP3AUX_EV_THMS =
-  [ASP3AUX_ev_Skip; ASP3AUX_ev_Seq; ASP3AUX_ev_Assign; ASP3AUX_ev_Set;
-   ASP3AUX_ev_Get; ASP3AUX_ev_Store; ASP3AUX_ev_If; ASP3AUX_ev_Return;
+  [WBIGPAUX_ev_Skip; ASP3AUX_ev_Seq; WBIGPAUX_ev_Assign; WBIGPAUX_ev_Set;
+   WBIGPAUX_ev_Get; WBIGPAUX_ev_Store; ASP3AUX_ev_If; WBIGPAUX_ev_Return;
    ASP3AUX_ev_Inst; data_to_word_list_Seq_def; wl_word_exp_def; wl_get_var_def;
    wl_get_vars_def; wl_get_var_imm_def; word_cmp_Word_Word; the_words_def;
    word_op_def; wl_set_var_def; wl_set_store_def; wl_get_store_def;
@@ -171,10 +165,7 @@ let ASP3AUX_encode_header_small = prove
 
 let ASP3AUX_LENGTH_EQ_1 = prove
  (`!xs:A list. (LENGTH xs = 1 <=> ?a. xs = [a]) /\ (1 = LENGTH xs <=> ?a. xs = [a])`,
-  GEN_TAC THEN STRUCT_CASES_TAC(ISPEC `xs:A list` list_CASES) THEN
-  REWRITE_TAC[LENGTH; NOT_CONS_NIL; CONS_11; ARITH_RULE `~(0 = 1) /\ ~(1 = 0)`;
-              ARITH_RULE `(SUC n = 1 <=> n = 0) /\ (1 = SUC n <=> n = 0)`; LENGTH_EQ_NIL] THEN
-  SMT_TAC[]);;
+  MATCH_ACCEPT_TAC LENGTH_EQ_1);;
 let ASP3AUX_state_rel_upd = prove
  (`!c l1 l2 (s:(C,FFI)data_state) s' (t:(A,C,FFI)wl_state) v locs.
      data_to_word_gcProof_state_rel c l1 l2 s t v locs /\
@@ -287,10 +278,7 @@ let ASP3AUX_state_rel_stubs = prove
 let ASP3AUX_data_cut_env_lookup = prove
  (`!names (env:A spt) x k.
      data_cut_env names env = SOME x /\ k IN domain names ==> lookup k x = lookup k env`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[data_cut_env_def] THEN
-  COND_CASES_TAC THEN REWRITE_TAC[option_INJ; option_DISTINCT] THEN STRIP_TAC THEN
-  FIRST_X_ASSUM(SUBST1_TAC o SYM) THEN REWRITE_TAC[lookup_mk_wf; lookup_inter_alt] THEN
-  ASM_REWRITE_TAC[]);;
+  MATCH_ACCEPT_TAC cut_env_IMP_lookup_EQ);;
 
 (* the state_rel assumption whose word state is (or mentions) the variable v *)
 let ASP3AUX_SR_WITH (v:term) (th:thm) =
@@ -919,7 +907,7 @@ let ASP3AUX_Append_cons_enough = prove
     ASM_REWRITE_TAC[option_INJ; injectivity "word_loc"] THEN SMT_TAC[]; ALL_TAC] THEN
   REWRITE_TAC[data_to_word_list_Seq_def] THEN
   REPEAT(CHANGED_TAC(ONCE_REWRITE_TAC[ASP3AUX_ev_Seq] THEN
-    REWRITE_TAC (ASP3AUX_ev_Set :: ASP3AUX_ev_Assign :: wl_get_store_def :: wl_set_store_def ::
+    REWRITE_TAC (WBIGPAUX_ev_Set :: WBIGPAUX_ev_Assign :: wl_get_store_def :: wl_set_store_def ::
                  FLOOKUP_UPDATE :: distinctness "store_name" :: injectivity "store_name" ::
                  ARITH_EQ :: word_sh_def :: VAL_WORD :: ASP3AUX_EVX) THEN
     ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[]))) THEN
@@ -933,7 +921,7 @@ let ASP3AUX_Append_cons_enough = prove
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[wl_state_INFO.ri_fupdfupds; DSEMAUX_K_o] THEN
   REPEAT(CHANGED_TAC(ONCE_REWRITE_TAC[ASP3AUX_ev_Seq] THEN
-    REWRITE_TAC (ASP3AUX_ev_Set :: ASP3AUX_ev_Assign :: wl_get_store_def :: wl_set_store_def ::
+    REWRITE_TAC (WBIGPAUX_ev_Set :: WBIGPAUX_ev_Assign :: wl_get_store_def :: wl_set_store_def ::
                  FLOOKUP_UPDATE :: distinctness "store_name" :: injectivity "store_name" ::
                  ARITH_EQ :: word_sh_def :: VAL_WORD :: ASP3AUX_EVX) THEN
     ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN REWRITE_TAC[wl_state_INFO.ri_fupdfupds; DSEMAUX_K_o]))) THEN
@@ -1281,7 +1269,7 @@ let ASP3AUX_Append_thm = prove
   REPEAT(CHANGED_TAC(REWRITE_TAC[wl_get_var_def; wl_get_var_imm_def; word_cmp_Word_Word; asm_word_cmp_def;
      WORD_AND_1; ASSUME `lookup 4 (wl_state_locals (t:(A,C,FFI)wl_state)) = SOME (wl_Word (ww:A word))`;
      ASSUME `~bit 0 (ww:A word)`] THEN CAKE_REWRITE_TAC[])) THEN
-  REWRITE_TAC[ASP3AUX_ev_Return; wl_get_var_def; wl_get_vars_def;
+  REWRITE_TAC[WBIGPAUX_ev_Return; wl_get_var_def; wl_get_vars_def;
      ASSUME `lookup 0 (wl_state_locals (t:(A,C,FFI)wl_state)) = SOME (wl_Loc l1 l2)`;
      ASSUME `lookup 2 (wl_state_locals (t:(A,C,FFI)wl_state)) = SOME (w2:A word_loc)`] THEN
   CAKE_REWRITE_TAC[] THEN
@@ -1357,7 +1345,7 @@ let ASP3AUX_Append_thm = prove
     ASM_REWRITE_TAC[option_INJ; injectivity "word_loc"] THEN SMT_TAC[]; ALL_TAC] THEN
   REWRITE_TAC[data_to_word_list_Seq_def] THEN
   REPEAT(CHANGED_TAC(ONCE_REWRITE_TAC[ASP3AUX_ev_Seq] THEN
-    REWRITE_TAC (ASP3AUX_ev_Set :: ASP3AUX_ev_Assign :: wl_get_store_def :: wl_set_store_def ::
+    REWRITE_TAC (WBIGPAUX_ev_Set :: WBIGPAUX_ev_Assign :: wl_get_store_def :: wl_set_store_def ::
                  FLOOKUP_UPDATE :: distinctness "store_name" :: injectivity "store_name" ::
                  ARITH_EQ :: word_sh_def :: VAL_WORD :: ASP3AUX_EVX) THEN
     ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[]))) THEN
@@ -1371,7 +1359,7 @@ let ASP3AUX_Append_thm = prove
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[wl_state_INFO.ri_fupdfupds; DSEMAUX_K_o] THEN
   REPEAT(CHANGED_TAC(ONCE_REWRITE_TAC[ASP3AUX_ev_Seq] THEN
-    REWRITE_TAC (ASP3AUX_ev_Set :: ASP3AUX_ev_Assign :: wl_get_store_def :: wl_set_store_def ::
+    REWRITE_TAC (WBIGPAUX_ev_Set :: WBIGPAUX_ev_Assign :: wl_get_store_def :: wl_set_store_def ::
                  FLOOKUP_UPDATE :: distinctness "store_name" :: injectivity "store_name" ::
                  ARITH_EQ :: word_sh_def :: VAL_WORD :: ASP3AUX_EVX) THEN
     ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN REWRITE_TAC[wl_state_INFO.ri_fupdfupds; DSEMAUX_K_o]))) THEN
@@ -1547,7 +1535,7 @@ let ASP3AUX_Append_thm = prove
      ASSUME `~bit 0 (word 2:A word)`] THEN CAKE_REWRITE_TAC[]))) THEN
   (REWRITE_TAC[data_to_word_list_Seq_def] THEN
   REPEAT(CHANGED_TAC(ONCE_REWRITE_TAC[ASP3AUX_ev_Seq] THEN
-    REWRITE_TAC (ASP3AUX_ev_Assign :: wl_get_store_def :: FLOOKUP_UPDATE :: distinctness "store_name" ::
+    REWRITE_TAC (WBIGPAUX_ev_Assign :: wl_get_store_def :: FLOOKUP_UPDATE :: distinctness "store_name" ::
                  injectivity "store_name" :: ARITH_EQ :: word_exp_set_var_ShiftVar_lemma :: ASP3AUX_temp_ne ::
                  ASSUME `wl_state_locals (tlz:(A,C,FFI)wl_state) = lc` ::
                  ASSUME `wl_state_store (tlz:(A,C,FFI)wl_state) = wl_state_store (t:(A,C,FFI)wl_state) |+ (Temp (word 0),w2) |+
@@ -1561,7 +1549,7 @@ let ASP3AUX_Append_thm = prove
   (ONCE_REWRITE_TAC[word_exp_set_var_ShiftVar_lemma] THEN
   REWRITE_TAC[wl_state_INFO.ri_accfupds; K_THM; lookup_insert] THEN CAKE_REWRITE_TAC[]) THEN
   (REPEAT(CHANGED_TAC(ONCE_REWRITE_TAC[ASP3AUX_ev_Seq] THEN
-    REWRITE_TAC (ASP3AUX_ev_Assign :: wl_get_store_def :: FLOOKUP_UPDATE :: distinctness "store_name" ::
+    REWRITE_TAC (WBIGPAUX_ev_Assign :: wl_get_store_def :: FLOOKUP_UPDATE :: distinctness "store_name" ::
                  injectivity "store_name" :: ARITH_EQ :: ASP3AUX_temp_ne ::
                  ASSUME `wl_state_locals (tlz:(A,C,FFI)wl_state) = lc` ::
                  ASSUME `wl_state_store (tlz:(A,C,FFI)wl_state) = wl_state_store (t:(A,C,FFI)wl_state) |+ (Temp (word 0),w2) |+
@@ -2180,7 +2168,7 @@ let assign_ListAppend = prove
        (CONJ (ASSUME `lookup 0 (y1:(A word_loc)spt) = SOME (wl_Loc l1 l2)`)
              (ASSUME `cut_envs (adjust_sets (ns:num_set)) (wl_state_locals (t:(A,C,FFI)wl_state)) = SOME (y1,y2)`))))) else NO_TAC) THEN
   DISCH_THEN(fun th -> REWRITE_TAC[CONJUNCT1 th] THEN ASSUME_TAC th) THEN
-  REWRITE_TAC[ASP3AUX_ev_Skip] THEN CAKE_REWRITE_TAC[option_DISTINCT] THEN
+  REWRITE_TAC[WBIGPAUX_ev_Skip] THEN CAKE_REWRITE_TAC[option_DISTINCT] THEN
   MAP_EVERY EXISTS_TAC [`NONE:((A)wl_result)option`;
      `wl_state_clock_fupd (combin_K (wl_state_clock (t:(A,C,FFI)wl_state))) (wl_state_termdep_fupd (combin_K (wl_state_termdep t)) (wl_set_vars [adjust_var dest] [rv] (t2:(A,C,FFI)wl_state)))`] THEN
   REWRITE_TAC[option_DISTINCT]) THEN
@@ -2472,7 +2460,7 @@ let assign_UpdateThunk = prove
     [MATCH_MP_TAC get_real_addr_lemma THEN EXISTS_TAC `ptr_w:A word` THEN
      ASM_REWRITE_TAC[]; ALL_TAC] THEN
    REWRITE_TAC[data_to_word_list_Seq_def] THEN
-   ONCE_REWRITE_TAC[ASP3AUX_ev_Seq] THEN REWRITE_TAC[ASP3AUX_ev_Assign] THEN
+   ONCE_REWRITE_TAC[ASP3AUX_ev_Seq] THEN REWRITE_TAC[WBIGPAUX_ev_Assign] THEN
    ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
    RULE_ASSUM_TAC(REWRITE_RULE[wl_get_var_def]) THEN
    SIMP (data_to_word_Unit_def :: ASP3AUX_EV_THMS) THEN
@@ -2574,7 +2562,7 @@ let assign_ConfigGC = prove
   ASM_REWRITE_TAC[] THEN DISCH_TAC THEN
   ONCE_REWRITE_TAC[ASP3AUX_ev_Seq] THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[]) THEN
    (REWRITE_TAC[ASP3AUX_wl_fupd_id] THEN
-  REWRITE_TAC[ASP3AUX_ev_Seq; ASP3AUX_ev_Assign; wl_word_exp_def] THEN CAKE_REWRITE_TAC[] THEN
+  REWRITE_TAC[ASP3AUX_ev_Seq; WBIGPAUX_ev_Assign; wl_word_exp_def] THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[ASP3AUX_ev_Alloc; wl_get_var_def; wl_set_var_def] THEN
   SIMP[lookup_insert] THEN REWRITE_TAC[GSYM wl_set_var_def]) THEN
    (ABBREV_TAC `t1 = wl_state_locals_fupd (combin_K y) (wl_state_fp_regs_fupd (combin_K FEMPTY) (t:(A,C,FFI)wl_state))` THEN
@@ -2647,7 +2635,7 @@ let assign_ConfigGC = prove
     SIMP[];
     EXPAND_TAC "s3" THEN SIMP[option_le_max_right]])];
    (* no call_empty_ffi: SilentFFI is Skip *)
-   (ASM_REWRITE_TAC[SilentFFI_def] THEN REWRITE_TAC[ASP3AUX_ev_Seq; ASP3AUX_ev_Skip; ASP3AUX_ev_Assign] THEN
+   (ASM_REWRITE_TAC[SilentFFI_def] THEN REWRITE_TAC[ASP3AUX_ev_Seq; WBIGPAUX_ev_Skip; WBIGPAUX_ev_Assign] THEN
   CAKE_REWRITE_TAC[wl_word_exp_def; option_DISTINCT] THEN REWRITE_TAC[ASP3AUX_ev_Alloc; wl_get_var_def; wl_set_var_def] THEN
   SIMP[lookup_insert] THEN REWRITE_TAC[GSYM wl_set_var_def]) THEN
    (SUBGOAL_THEN `wl_alloc (word 0) (adjust_sets (ns:num_set)) (wl_set_var 1 (wl_Word (word 0)) t) =
@@ -2761,10 +2749,10 @@ let assign_WordToInt = prove
    [MATCH_MP_TAC get_var_get_real_addr_lemma THEN EXISTS_TAC `get_addr c ptr (wl_Word (word 0)):A word` THEN
     ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]; ALL_TAC] THEN
   REWRITE_TAC[data_to_word_list_Seq_def] THEN
-  ONCE_REWRITE_TAC[ASP3AUX_ev_Seq] THEN REWRITE_TAC[ASP3AUX_ev_Assign] THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
-  ONCE_REWRITE_TAC[ASP3AUX_ev_Seq] THEN REWRITE_TAC[ASP3AUX_ev_Assign] THEN
+  ONCE_REWRITE_TAC[ASP3AUX_ev_Seq] THEN REWRITE_TAC[WBIGPAUX_ev_Assign] THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
+  ONCE_REWRITE_TAC[ASP3AUX_ev_Seq] THEN REWRITE_TAC[WBIGPAUX_ev_Assign] THEN
   REWRITE_TAC ASP3AUX_EVX THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
-  ONCE_REWRITE_TAC[ASP3AUX_ev_Seq] THEN REWRITE_TAC[ASP3AUX_ev_Assign] THEN
+  ONCE_REWRITE_TAC[ASP3AUX_ev_Seq] THEN REWRITE_TAC[WBIGPAUX_ev_Assign] THEN
   REWRITE_TAC (GSYM ASP3AUX_shl1_mul2 :: ASP3AUX_EVX) THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[]) THEN
   (REPEAT (CHANGED_TAC (REWRITE_TAC (ARITH_EQ :: ASP3AUX_EVX) THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[]))) THEN
   (REWRITE_TAC[wl_state_INFO.ri_fupdfupds; DSEMAUX_K_o] THEN
@@ -2792,7 +2780,7 @@ let assign_WordToInt = prove
   (ASM_CASES_TAC `word_extract 63 32 (w:int64) = (word 0:A word)` THEN ASM_REWRITE_TAC[]) THENL
     [(MP_TAC(SPEC `w:int64` (INST_TYPE [`:A`,`:A`] ASP3AUX_w64_hi0)) THEN ASM_REWRITE_TAC[] THEN DISCH_TAC THEN
   RULE_ASSUM_TAC(REWRITE_RULE[wl_get_var_def]) THEN
-  ONCE_REWRITE_TAC[ASP3AUX_ev_Seq] THEN REWRITE_TAC[ASP3AUX_ev_Assign] THEN
+  ONCE_REWRITE_TAC[ASP3AUX_ev_Seq] THEN REWRITE_TAC[WBIGPAUX_ev_Assign] THEN
   REWRITE_TAC (word_sh_def :: VAL_WORD :: ASP3AUX_EVX) THEN ASM_REWRITE_TAC[] THEN
   CONV_TAC NUM_REDUCE_CONV THEN CAKE_REWRITE_TAC[] THEN
   ONCE_REWRITE_TAC[ASP3AUX_ev_If] THEN
@@ -2800,7 +2788,7 @@ let assign_WordToInt = prove
     ASM_REWRITE_TAC[] THEN CONV_TAC NUM_REDUCE_CONV THEN CAKE_REWRITE_TAC[]))) THEN
   (ASM_CASES_TAC `word_ushr (word_extract 31 0 (w:int64):A word) 29 = word 0` THEN ASM_REWRITE_TAC[]) THENL
      [(MP_TAC(SPEC `word_extract 31 0 (w:int64):A word` ASP3AUX_small_lo32) THEN ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
-  REWRITE_TAC[ASP3AUX_ev_Assign] THEN
+  REWRITE_TAC[WBIGPAUX_ev_Assign] THEN
   REPEAT (CHANGED_TAC (REWRITE_TAC (ARITH_EQ :: word_sh_def :: VAL_WORD :: ASP3AUX_EVX) THEN
     ASM_REWRITE_TAC[] THEN CONV_TAC NUM_REDUCE_CONV THEN CAKE_REWRITE_TAC[])) THEN
   EXPAND_TAC "t3" THEN REWRITE_TAC[wl_state_INFO.ri_fupdfupds; DSEMAUX_K_o; wl_state_INFO.ri_accfupds; K_THM] THEN
@@ -2894,7 +2882,7 @@ let assign_WordToInt = prove
   DISCH_THEN(ASSUME_TAC o SPEC `3`) THEN
   REWRITE_TAC[data_to_word_list_Seq_def] THEN
   ONCE_REWRITE_TAC[ASP3AUX_ev_Seq] THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
-  ONCE_REWRITE_TAC[ASP3AUX_ev_Seq] THEN REWRITE_TAC[ASP3AUX_ev_Assign] THEN
+  ONCE_REWRITE_TAC[ASP3AUX_ev_Seq] THEN REWRITE_TAC[WBIGPAUX_ev_Assign] THEN
   REPEAT (CHANGED_TAC (REWRITE_TAC (ARITH_EQ :: word_sh_def :: VAL_WORD :: ASP3AUX_EVX) THEN
     ASM_REWRITE_TAC[] THEN CONV_TAC NUM_REDUCE_CONV THEN CAKE_REWRITE_TAC[])) THEN
   ONCE_REWRITE_TAC[ASP3AUX_ev_If] THEN
@@ -2903,7 +2891,7 @@ let assign_WordToInt = prove
   REWRITE_TAC[wl_state_INFO.ri_fupdfupds; DSEMAUX_K_o]) THEN
   (ASM_CASES_TAC `word_ushr (word_zx (w:int64):A word) 61 = word 0` THEN ASM_REWRITE_TAC[]) THENL
    [(MP_TAC(SPEC `w:int64` (INST_TYPE [`:A`,`:A`] ASP3AUX_small_zx64)) THEN ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
-  REWRITE_TAC[ASP3AUX_ev_Assign] THEN
+  REWRITE_TAC[WBIGPAUX_ev_Assign] THEN
   REPEAT (CHANGED_TAC (REWRITE_TAC (ARITH_EQ :: word_sh_def :: VAL_WORD :: ASP3AUX_EVX) THEN
     ASM_REWRITE_TAC[] THEN CONV_TAC NUM_REDUCE_CONV THEN CAKE_REWRITE_TAC[])) THEN
   REWRITE_TAC[wl_state_INFO.ri_fupdfupds; DSEMAUX_K_o; wl_state_INFO.ri_accfupds; K_THM] THEN
@@ -3037,7 +3025,7 @@ let FromList1_code_thm = prove
     [MATCH_MP_TAC get_real_addr_lemma THEN EXISTS_TAC `a':A word` THEN ASM_REWRITE_TAC[] THEN
      EXPAND_TAC "s3" THEN SIMP[wl_get_var_def; lookup_insert]; ALL_TAC] THEN
    ASP3AUX_UNABBREV_TAC `p2:(A)wl_prog` THEN REWRITE_TAC[data_to_word_list_Seq_def] THEN
-   ONCE_REWRITE_TAC[ASP3AUX_ev_Seq] THEN REWRITE_TAC[ASP3AUX_ev_Assign] THEN
+   ONCE_REWRITE_TAC[ASP3AUX_ev_Seq] THEN REWRITE_TAC[WBIGPAUX_ev_Assign] THEN
    ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
    ASP3AUX_UNABBREV_TAC `s3:(A,C,FFI)wl_state` THEN
    ASP3AUX_UNABBREV_TAC `p1:(A)wl_prog` THEN
@@ -3202,7 +3190,7 @@ let FromList_thm = prove
   CONV_TAC NUM_REDUCE_CONV THEN ASM_REWRITE_TAC[option_INJ; injectivity "word_loc"] THEN
   DISCH_THEN SUBST_ALL_TAC THEN
   ONCE_REWRITE_TAC[data_to_word_list_Seq_def] THEN ONCE_REWRITE_TAC[ASP3AUX_ev_Seq] THEN
-  REWRITE_TAC[ASP3AUX_ev_Assign; wl_word_exp_def] THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
+  REWRITE_TAC[WBIGPAUX_ev_Assign; wl_word_exp_def] THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
   ONCE_REWRITE_TAC[data_to_word_list_Seq_def] THEN ONCE_REWRITE_TAC[ASP3AUX_ev_Seq]) THEN
     (MP_TAC(ISPECL [`data_state_locals (s:(C,FFI)data_state)`;
     `data_Number (&(SUC (LENGTH (a1:data_v list))))`; `v2:data_v`; `data_Number (&(4 * tag))`]
@@ -3522,30 +3510,10 @@ let call_env_push_env_dec_clock_lift_locals = prove
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN SIMP[]);;
 
 (* HOL4 line 7457 (local) *)
-let call_env_push_env_dec_clock_stack_max = prove
- (`!args ls env (s:(C,FFI)data_state).
-     data_state_stack_max (data_call_env args ls (data_push_env env F (data_dec_clock s))) =
-     OPTION_MAP2 MAX
-       (OPTION_MAP2 MAX (data_state_stack_max s)
-          (OPTION_MAP2 (+) (data_state_locals_size s) (size_of_stack (data_state_stack s))))
-       (OPTION_MAP2 (+)
-          (OPTION_MAP2 (+) (data_state_locals_size s) (size_of_stack (data_state_stack s)))
-          ls)`,
-  MATCH_ACCEPT_TAC ASP3AUX_cpd_stack_max);;
+let call_env_push_env_dec_clock_stack_max = ASP3AUX_cpd_stack_max;;
 
 (* HOL4 line 7470 (local) *)
-let option_le_stackmax_bridge = prove
- (`!(m:num option) (l_size:num option) (s_size:num option)
-    (ls_R:num option) (ls_Re:num option).
-     option_le
-       (OPTION_MAP2 MAX
-          (OPTION_MAP2 MAX
-             (OPTION_MAP2 MAX m (OPTION_MAP2 (+) l_size s_size))
-             (OPTION_MAP2 (+) (OPTION_MAP2 (+) l_size s_size) ls_R))
-          (OPTION_MAP2 (+) (OPTION_MAP2 MAX ls_R ls_Re) (OPTION_MAP2 (+) s_size l_size)))
-       (OPTION_MAP2 MAX m
-          (OPTION_MAP2 (+) (OPTION_MAP2 MAX ls_R ls_Re) (OPTION_MAP2 (+) s_size l_size)))`,
-  MATCH_ACCEPT_TAC ASP3AUX_stackmax_bridge);;
+let option_le_stackmax_bridge = ASP3AUX_stackmax_bridge;;
 
 (* HOL4 line 7491 *)
 let assign_FromList = prove
@@ -3610,7 +3578,7 @@ let assign_FromList = prove
   REWRITE_TAC[ASP3AUX_ev_MustTerminate] THEN ASM_REWRITE_TAC[] THEN
   CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
   REWRITE_TAC[data_to_word_list_Seq_def] THEN ONCE_REWRITE_TAC[ASP3AUX_ev_Seq] THEN
-  REWRITE_TAC[ASP3AUX_ev_Assign; wl_word_exp_def] THEN CAKE_REWRITE_TAC[] THEN
+  REWRITE_TAC[WBIGPAUX_ev_Assign; wl_word_exp_def] THEN CAKE_REWRITE_TAC[] THEN
   ABBREV_TAC `tm = wl_state_clock_fupd (combin_K (MustTerminate_limit (:A)))
                      (wl_state_termdep_fupd (combin_K (wl_state_termdep t - 1)) (t:(A,C,FFI)wl_state))`) THEN
   (FIRST_ASSUM(MP_TAC o MATCH_MP lookup_RefByte_location o
@@ -3864,7 +3832,7 @@ let assign_FromList = prove
        (CONJ (ASSUME `lookup 0 (y1:(A word_loc)spt) = SOME (wl_Loc l1 l2)`)
              (ASSUME `cut_envs (adjust_sets (ns:num_set)) (wl_state_locals (t:(A,C,FFI)wl_state)) = SOME (y1,y2)`))))) else NO_TAC) THEN
   DISCH_THEN(fun th -> REWRITE_TAC[CONJUNCT1 th] THEN ASSUME_TAC th) THEN
-  REWRITE_TAC[ASP3AUX_ev_Skip] THEN CAKE_REWRITE_TAC[option_DISTINCT] THEN
+  REWRITE_TAC[WBIGPAUX_ev_Skip] THEN CAKE_REWRITE_TAC[option_DISTINCT] THEN
   MAP_EVERY EXISTS_TAC [`NONE:((A)wl_result)option`;
      `wl_state_clock_fupd (combin_K (wl_state_clock (t:(A,C,FFI)wl_state))) (wl_state_termdep_fupd (combin_K (wl_state_termdep t)) (wl_set_vars [adjust_var dest] [rv] (t2:(A,C,FFI)wl_state)))`] THEN
   REWRITE_TAC[option_DISTINCT]) THEN
@@ -3990,13 +3958,7 @@ let do_app_RefByte_eq = prove
   ASM_REWRITE_TAC[] THEN CONV_TAC TAUT);;
 
 (* HOL4 line 7877 (local) *)
-let call_env_push_env_dec_clock_lift = prove
- (`!(args:(A word_loc)list) b y1 y2 (t:(A,C,FFI)wl_state) ck' tp.
-     wl_call_env args b (wl_push_env (y1,y2) NONE
-       (wl_dec_clock (wl_state_clock_fupd (combin_K ck') (wl_state_termdep_fupd (combin_K tp) t)))) =
-     wl_state_clock_fupd (combin_K (ck' - 1))
-       (wl_state_termdep_fupd (combin_K tp) (wl_call_env args b (wl_push_env (y1,y2) NONE t)))`,
-  MATCH_ACCEPT_TAC ASP3AUX_cpd_lift);;
+let call_env_push_env_dec_clock_lift = ASP3AUX_cpd_lift;;
 
 (* local helper of assign_RefByte (uses do_app_RefByte_eq) *)
 let ASP3AUX_do_app_RefByte_fields = prove
@@ -4070,7 +4032,7 @@ let assign_RefByte = prove
   MP_TAC(MATCH_MP ASP3AUX_state_rel_limits (ASSUME `data_to_word_gcProof_state_rel c l1 l2 (s:(C,FFI)data_state) (t:(A,C,FFI)wl_state) NONE locs`)) THEN STRIP_TAC THEN
   SUBGOAL_THEN `~(wl_state_termdep (t:(A,C,FFI)wl_state) = 0)` ASSUME_TAC THENL
    [UNDISCH_TAC `wl_state_termdep (t:(A,C,FFI)wl_state) > 1` THEN ARITH_TAC; ALL_TAC] THEN
-  ONCE_REWRITE_TAC[ASP3AUX_ev_Seq] THEN REWRITE_TAC[ASP3AUX_ev_Assign; wl_word_exp_def] THEN CAKE_REWRITE_TAC[] THEN
+  ONCE_REWRITE_TAC[ASP3AUX_ev_Seq] THEN REWRITE_TAC[WBIGPAUX_ev_Assign; wl_word_exp_def] THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[ASP3AUX_ev_MustTerminate; wl_set_var_def; wl_state_INFO.ri_accfupds; K_THM] THEN
   ASM_REWRITE_TAC[]) THEN
   (FIRST_ASSUM(MP_TAC o MATCH_MP lookup_RefByte_location o
@@ -4313,7 +4275,7 @@ let assign_RefByte = prove
        (CONJ (ASSUME `lookup 0 (y1:(A word_loc)spt) = SOME (wl_Loc l1 l2)`)
              (ASSUME `cut_envs (adjust_sets (ns:num_set)) (wl_state_locals (t:(A,C,FFI)wl_state)) = SOME (y1,y2)`))))) else NO_TAC) THEN
   DISCH_THEN(fun th -> REWRITE_TAC[CONJUNCT1 th] THEN ASSUME_TAC th) THEN
-  REWRITE_TAC[ASP3AUX_ev_Skip] THEN CAKE_REWRITE_TAC[option_DISTINCT] THEN
+  REWRITE_TAC[WBIGPAUX_ev_Skip] THEN CAKE_REWRITE_TAC[option_DISTINCT] THEN
   MAP_EVERY EXISTS_TAC [`NONE:((A)wl_result)option`;
      `wl_state_clock_fupd (combin_K (wl_state_clock (t:(A,C,FFI)wl_state))) (wl_state_termdep_fupd (combin_K (wl_state_termdep t)) (wl_set_vars [adjust_var dest] [rv] (t2:(A,C,FFI)wl_state)))`] THEN
   REWRITE_TAC[option_DISTINCT]) THEN

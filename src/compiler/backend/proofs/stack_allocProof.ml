@@ -2935,11 +2935,7 @@ let stack_allocProof_make_init_def = cake_def
           (stack_state_compile_oracle_fupd (combin_K oracle) s)))))`;;
 
 (* HOL4 line 6075 (HOL4's paired lambda is HOL Light's \(n,p). ...) *)
-let prog_comp_lambda = prove
- (`stack_alloc_prog_comp =
-   (\(n,p:(A)stack_prog). (n,FST (stack_alloc_comp n (next_lab p 2) p)))`,
-  REWRITE_TAC[FUN_EQ_THM; FORALL_PAIR_THM; stack_alloc_prog_comp_def] THEN
-  CONV_TAC(DEPTH_CONV GEN_BETA_CONV) THEN REWRITE_TAC[]);;
+let prog_comp_lambda = prog_comp_lemma;;
 
 (* HOL4 line 6081 *)
 let stack_allocProof_make_init_semantics = prove

@@ -262,9 +262,7 @@ let TO_of_greater_ler = prove
   REPEAT STRIP_TAC THEN REPEAT COND_CASES_TAC THEN
   ASM_REWRITE_TAC[distinctness "ordering"] THEN ASM_SMT_TAC[]);;
 
-let StrongOrder_ALT = prove
- (`!Z:A->A->bool. StrongOrder Z <=> irreflexive Z /\ transitive Z`,
-  REWRITE_TAC[StrongOrder]);;
+let StrongOrder_ALT = StrongOrder;;
 
 let SLO_LEX = prove
  (`!R:A->A->bool V:B->B->bool.

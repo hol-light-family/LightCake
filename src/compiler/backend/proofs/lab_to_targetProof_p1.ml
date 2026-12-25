@@ -567,7 +567,7 @@ let has_odd_inst_def = cake_def
    (has_odd_inst (CONS (Section k (CONS y ys)) xs) <=>
       ~EVEN (line_length y) \/ has_odd_inst (CONS (Section k ys) xs))`;;
 
-let has_odd_inst_ind = cake_ind "has_odd_inst";;
+let has_odd_inst_ind = prog_to_bytes_ind;;
 
 (* HOL4 line 391.  The catch-all clause over two lines makes the clause     *)
 (* form slow for the kit: line_similar_DEF is the definition by a match,     *)
@@ -2889,11 +2889,7 @@ let LTTP1AUX_rmw_bit = prove
   ASM_SIMP_TAC[BIT_TRIVIAL; DIMINDEX_8]);;
 let LTTP1AUX_EXISTS_LT_SUC = prove
  (`!P n. (?k. k < SUC n /\ P k) <=> P 0 \/ (?k. k < n /\ P (SUC k))`,
-  REPEAT GEN_TAC THEN EQ_TAC THENL
-   [DISCH_THEN(X_CHOOSE_THEN `k:num` MP_TAC) THEN
-    STRUCT_CASES_TAC(SPEC `k:num` num_CASES) THEN REWRITE_TAC[LT_SUC] THEN SMT_TAC[];
-    STRIP_TAC THENL [EXISTS_TAC `0` THEN ASM_REWRITE_TAC[LT_0];
-                     EXISTS_TAC `SUC k` THEN ASM_REWRITE_TAC[LT_SUC]]]);;
+  MATCH_ACCEPT_TAC LISTAUX_EXISTS_LT_SUC);;
 
 let LTTP1AUX_rmw_failed = prove
  (`!n (a:A word) s.
@@ -3438,7 +3434,7 @@ let LTTP1AUX_get_byte_set_byte_diff = prove
  (`!(a:A word) a' b w be.
      good_dimindex(:A) /\ ~(a = a') /\ byte_align a = byte_align a'
      ==> get_byte a (set_byte a' b w be) be = get_byte a w be`,
-  SMT_TAC[get_byte_set_byte_diff]);;
+  MATCH_ACCEPT_TAC get_byte_set_byte_diff);;
 let LTTP1AUX_inst_store8 = prove
  (`!(p:A word) labs (s1:(A,D,FFI)lab_state) (t1:(A)asm_state) r a.
      (!r. word_loc_val p labs (lab_state_regs s1 r) = SOME (asm_state_regs t1 r)) /\

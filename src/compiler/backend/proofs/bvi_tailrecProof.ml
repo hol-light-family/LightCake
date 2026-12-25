@@ -1675,7 +1675,7 @@ let bvi_tailrecProof_compile_each_MEM = prove
  (`bvi_tailrec_compile_each n xs = (n1,ys) /\ MEM e (MAP FST ys) ==>
    MEM e (MAP FST xs) \/
    (n <= e /\ e < n1 /\ ?k. e = n + k * bvl_to_bvi_namespaces)`,
-  SMT_TAC[BVITAILAUX_compile_each_MEM]);;
+  MATCH_ACCEPT_TAC BVITAILAUX_compile_each_MEM);;
 
 let bvi_tailrecProof_compile_prog_MEM = prove
  (`bvi_tailrec_compile_prog b n xs = (n1,ys) /\ MEM e (MAP FST ys) ==>
@@ -1717,7 +1717,7 @@ let bvi_tailrecProof_compile_each_intro = prove
      ~MEM name (MAP FST xs) /\ bvi_tailrecProof_free_names n name /\
      bvi_tailrec_compile_each n xs = (n1,ys) ==>
      ~MEM name (MAP FST ys) /\ bvi_tailrecProof_free_names n1 name`,
-  SMT_TAC[BVITAILAUX_compile_each_intro]);;
+  MATCH_ACCEPT_TAC BVITAILAUX_compile_each_intro);;
 
 let BVITAILAUX_compile_each_ALL_DISTINCT = prove
  (`!n xs n1 ys.
@@ -1775,7 +1775,7 @@ let bvi_tailrecProof_compile_each_ALL_DISTINCT = prove
  (`bvi_tailrec_compile_each n xs = (n1,ys) /\ ALL_DISTINCT (MAP FST xs) /\
    ALL (bvi_tailrecProof_free_names n o FST) xs ==>
    ALL_DISTINCT (MAP FST ys) /\ ALL (bvi_tailrecProof_free_names n1 o FST) ys`,
-  SMT_TAC[BVITAILAUX_compile_each_ALL_DISTINCT]);;
+  MATCH_ACCEPT_TAC BVITAILAUX_compile_each_ALL_DISTINCT);;
 
 let bvi_tailrecProof_compile_prog_ALL_DISTINCT = prove
  (`bvi_tailrec_compile_prog b n xs = (n1,ys) /\ ALL_DISTINCT (MAP FST xs) /\

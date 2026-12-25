@@ -293,7 +293,7 @@ let triangle_el_no_suff = prove
 (* HOL4 line 307 *)
 let if_expand = prove
  (`!(w:A) x y z. (if x then y else z) = w <=> x /\ y = w \/ ~x /\ z = w`,
-  REPEAT GEN_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[]);;
+  MATCH_ACCEPT_TAC COND_CASE_EQ);;
 
 (* HOL4 line 313 *)
 let take_drop_lemma = prove
@@ -2830,13 +2830,7 @@ let compile_exps_LIST_IMP_compile_exps_EL = prove
     ASM_REWRITE_TAC[]]);;
 
 (* HOL4 line 1975 *)
-let compile_exps_EL = prove
- (`!ls aux l2 aux2 n ma.
-     clos_to_bvl_compile_exps ma ls aux = (l2,aux2) /\ n < LENGTH ls
-     ==> ?auxn aux2n.
-           clos_to_bvl_compile_exps ma [EL n ls] auxn = ([EL n l2],aux2n) /\
-           IS_SUBLIST aux2 aux2n`,
-  MATCH_ACCEPT_TAC C2BP1AUX_compile_exps_EL);;
+let compile_exps_EL = C2BP1AUX_compile_exps_EL;;
 
 let C2BP1AUX_do_app_Update = prove
  (CASE_TERM `!b ptr i v (s:(C,FFI)bvl_state).

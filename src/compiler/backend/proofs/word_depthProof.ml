@@ -871,8 +871,7 @@ let WDPAUX_CALL_INTRO : tactic =
 let WDPAUX_ret_cases = prove
  (`!ret:(num list#((1)spt#(1)spt)#(A)wl_prog#num#num)option.
      ret = NONE \/ ?rn names ret_prog l1 l2. ret = SOME (rn,names,ret_prog,l1,l2)`,
-  REWRITE_TAC[FORALL_OPTION_THM; FORALL_PAIR_THM; option_DISTINCT; option_INJ; PAIR_EQ] THEN
-  SMT_TAC[]);;
+  MATCH_ACCEPT_TAC IL2AUX_ret_cases);;
 
 let WDPAUX_find_code_SOME = prove
  (`!d (args:((A)word_loc)list) (code:(num#B)spt) (ssize:(C)spt) args1 prog ss.

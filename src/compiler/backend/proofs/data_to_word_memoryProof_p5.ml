@@ -2834,7 +2834,7 @@ let word_ml_inv_SP_LIMIT = prove
 let lt8 = prove
  (`!n. n < 8 <=> n = 0 \/ n = 1 \/ n = 2 \/ n = 3 \/
                  n = 4 \/ n = 5 \/ n = 6 \/ n = 7`,
-  ARITH_TAC);;
+  MATCH_ACCEPT_TAC LESS_8);;
 
 (* HOL4 line 12771: Smallnum_test *)
 let data_to_word_memoryProof_Smallnum_test = prove
@@ -3560,9 +3560,7 @@ let memory_rel_Block_MEM = prove
   MATCH_MP_TAC memory_rel_rearrange THEN REWRITE_TAC[MEM] THEN SMT_TAC[]);;
 
 (* HOL4 line 13290: Smallnum_0 *)
-let data_to_word_memoryProof_Smallnum_0 = prove
- (`!i. ~bit 0 (Smallnum i:A word)`,
-  REWRITE_TAC[MP5AUX_bit0_Smallnum]);;
+let data_to_word_memoryProof_Smallnum_0 = MP5AUX_bit0_Smallnum;;
 
 (* HOL4 line 13299: Smallnum_1 *)
 let data_to_word_memoryProof_Smallnum_1 = prove

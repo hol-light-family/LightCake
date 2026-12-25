@@ -354,8 +354,7 @@ let BVLPROPSAUX_bvl_init_io_chain = prove
 let BVLPROPSAUX_option_CASE_cong = prove
  (`!(a:B option) b (n1:D) n2 f.
      a = b /\ (b = NONE ==> n1 = n2) ==> option_CASE a n1 f = option_CASE b n2 f`,
-  REPEAT GEN_TAC THEN STRUCT_CASES_TAC(ISPEC `b:B option` (cases "option")) THEN
-  REWRITE_TAC[option_CASE; option_DISTINCT] THEN SMT_TAC[option_CASE]);;
+  MATCH_ACCEPT_TAC BASICAUX_option_CASE_cong);;
 
 (* the type of the compiler configuration is taken from the oracle *)
 let BVLPROPSAUX_bvl_ev (p:term) (oo:term) (c:term) (k:term) =

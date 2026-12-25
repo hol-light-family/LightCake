@@ -122,13 +122,7 @@ let dest_If_Eq_Imm_def = cake_def
        SOME (asm_Equal,n,Imm w,p1,p2) -> SOME (n,w,p1,p2)
      | _ -> NONE`;;
 
-let dest_If_Eq_Imm_pmatch = prove
- (CASE_TERM
-  `!p. dest_If_Eq_Imm (p:(A)wl_prog) =
-       match dest_If p with
-         SOME (asm_Equal,n,Imm w,p1,p2) -> SOME (n,w,p1,p2)
-       | _ -> NONE`,
-  REWRITE_TAC[dest_If_Eq_Imm_def]);;
+let dest_If_Eq_Imm_pmatch = dest_If_Eq_Imm_def;;
 
 let dest_Seq_Assign_Const_def = cake_def
   `dest_Seq_Assign_Const n (p:(A)wl_prog) =
@@ -137,14 +131,7 @@ let dest_Seq_Assign_Const_def = cake_def
        wl_Assign m (wl_Const w) -> if m = n then SOME (p1,w) else NONE
      | _ -> NONE`;;
 
-let dest_Seq_Assign_Const_pmatch = prove
- (CASE_TERM
-  `!n p. dest_Seq_Assign_Const n (p:(A)wl_prog) =
-     let (p1,p2) = word_simp_dest_Seq p in
-     match p2 with
-       wl_Assign m (wl_Const w) -> if m = n then SOME (p1,w) else NONE
-     | _ -> NONE`,
-  REWRITE_TAC[dest_Seq_Assign_Const_def]);;
+let dest_Seq_Assign_Const_pmatch = dest_Seq_Assign_Const_def;;
 
 (* Constant folding and propagation optimization, e.g.                      *)
 (*   x := 1; y := x + 4; z := y;   becomes   x := 1; y := 5; z := 5;         *)

@@ -1882,9 +1882,7 @@ let remove_events_IMAGE2 = prove
 
 (* TODO: move every_LNTH (HOL4's comment); HOL4's every_LNTH is          *)
 (* cf_every_LNTH (doc/names.tsv: hol4/llist.ml has every_LNTH)               *)
-let cf_every_LNTH = prove
- (`!(P:A->bool) ll. llist_every P ll <=> !n e. LNTH n ll = SOME e ==> P e`,
-  FS[llist_every_def; exists_LNTH] THEN ASM_SMT_TAC[]);;
+let cf_every_LNTH = every_LNTH;;
 
 let LNTH_LUNFOLD_SOME = prove
  (`!n (f:A->A) (g:A->B) x.

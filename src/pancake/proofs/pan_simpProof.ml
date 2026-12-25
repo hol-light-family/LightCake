@@ -289,8 +289,7 @@ let pan_simpProof_opt_mmap_eq_some_helper = prove
  (`!xs zs. OPT_MMAP (f:A->B option) xs = SOME zs /\
            (!x. MEM x xs ==> !y. f x = SOME y ==> g x = SOME y) ==>
            OPT_MMAP g xs = SOME zs`,
-  LIST_INDUCT_TAC THEN RW[OPT_MMAP_def] THEN FS[OPTION_BIND_EQUALS_OPTION] THEN
-  ASM_MESON_TAC[]);;
+  MATCH_ACCEPT_TAC pan_opt_mmap_eq_some_helper);;
 
 (* HOL4 proves this by induction on eval; panProps' eval_upd_code_eq (eval *)
 (* ignores the code field) gives it at once                                  *)

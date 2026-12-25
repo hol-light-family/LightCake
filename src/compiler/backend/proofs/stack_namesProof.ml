@@ -409,7 +409,7 @@ let STACKPROPSAUX_install_code = prove
 let STACKPROPSAUX_dec_clock_rename_rev = prove
  (`stack_dec_clock (rename_state c f (s:(A,C,FFI)stack_state)) =
    rename_state c f (stack_dec_clock s)`,
-  REWRITE_TAC[dec_clock_rename_state]);;
+  MATCH_ACCEPT_TAC dec_clock_rename_state);;
 
 let STACKPROPSAUX_word_exp_rename_addr = prove
  (`BIJ (tlookup f) UNIV UNIV ==>

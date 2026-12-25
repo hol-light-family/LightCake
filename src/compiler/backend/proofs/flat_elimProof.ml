@@ -292,7 +292,7 @@ let v_has_Eval_def1 = sem1aux_def_wf
 
 let v_has_Eval_def1_ind = cake_ind "v_has_Eval";;
 
-let v_has_Eval_def = CONV_RULE (DEPTH_CONV ETA_CONV) v_has_Eval_def1;;
+let v_has_Eval_def = v_has_Eval_def1;;
 
 (* s_g = state globals, t_g = removed state globals *)
 
@@ -472,7 +472,7 @@ let EL_REP_NONE_SOME_trivia = prove
 let flat_elimProof_pair_case_eq = prove
  (`!(x:A#B) (f:A->B->C) v.
      pair_CASE x f = v <=> ?x1 x2. x = (x1,x2) /\ f x1 x2 = v`,
-  REWRITE_TAC[FORALL_PAIR_THM; pair_CASE; PAIR_EQ] THEN SMT_TAC[]);;
+  MATCH_ACCEPT_TAC pair_case_eq);;
 
 (* HOL4 [local]; the paired let is pair_CASE (kit) *)
 let flat_elimProof_pair_lam_lem = EVALAUX_pair_lam_lem;;

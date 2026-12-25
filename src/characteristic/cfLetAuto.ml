@@ -351,7 +351,7 @@ let LIST_REL_DECOMPOSE_RIGHT = prove
  (`!R:A->B->bool.
      ALL2 R (APPEND a b) x <=>
      ALL2 R a (TAKE (LENGTH a) x) /\ ALL2 R b (DROP (LENGTH a) x)`,
-  SMT_TAC[LIST_REL_DECOMPOSE_RIGHT_recip; LIST_REL_DECOMPOSE_RIGHT_imp]);;
+  MATCH_ACCEPT_TAC CF1AUX_ALL2_APPEND_TAKE_DROP);;
 
 let LIST_REL_DECOMPOSE_LEFT_recip = prove
  (`!R:A->B->bool.
@@ -369,7 +369,7 @@ let LIST_REL_DECOMPOSE_LEFT = prove
  (`!R:A->B->bool.
      ALL2 R x (APPEND a b) <=>
      ALL2 R (TAKE (LENGTH a) x) a /\ ALL2 R (DROP (LENGTH a) x) b`,
-  SMT_TAC[LIST_REL_DECOMPOSE_LEFT_recip; LIST_REL_DECOMPOSE_LEFT_imp]);;
+  MATCH_ACCEPT_TAC CF1AUX_ALL2_TAKE_DROP_APPEND);;
 
 let HEAD_TAIL = prove
  (`~(l = []) ==> CONS (HD l) (TL l) = (l:A list)`,

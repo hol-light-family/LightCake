@@ -2993,7 +2993,7 @@ let MP7AUX_ADD_BW_BW = prove
   CONV_TAC WORD_RULE);;
 let MP7AUX_VAL_WORD_LT = prove
  (`!n. n < dimword(:A) ==> val(word n:A word) = n`,
-  REWRITE_TAC[dimword_def; VAL_WORD_EQ]);;
+  MATCH_ACCEPT_TAC LBIGAUX_VAL_WORD_LT);;
 let mp7_is_fun2set_th th =
   try fst(dest_const(rator(rand(concl th)))) = "fun2set" with _ -> false;;
 

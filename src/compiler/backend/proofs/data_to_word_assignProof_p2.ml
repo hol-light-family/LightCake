@@ -450,11 +450,7 @@ let push_env_store = prove
   REPEAT STRIP_TAC THEN PAIRARG_TAC THEN SIMP[]);;
 
 (* HOL4 line 3217 (local) *)
-let not_less_zero_int_eq = prove
- (`!i:int. ~(i < &0) <=> ?n. i = &n`,
-  GEN_TAC THEN REWRITE_TAC[INT_NOT_LT] THEN EQ_TAC THENL
-   [DISCH_TAC THEN EXISTS_TAC `num_of_int i` THEN ASM_SIMP_TAC[INT_OF_NUM_OF_INT];
-    STRIP_TAC THEN ASM_REWRITE_TAC[INT_POS]]);;
+let not_less_zero_int_eq = exists_num;;
 
 (* ------------------------------------------------------------------------- *)
 (* Tools for the assign theorems below.                                      *)
@@ -1069,7 +1065,7 @@ let assign_WordFromWord = prove
 (* HOL4 line 3371 *)
 let IS_SOME_lookup = prove
  (`!n l:A spt. IS_SOME (lookup n l) <=> n IN domain l`,
-  REWRITE_TAC[domain_lookup; IS_SOME_EXISTS]);;
+  MATCH_ACCEPT_TAC IS_SOME_lookup_domain);;
 
 (* HOL4 line 3377 *)
 let IN_adjust_var_lemma = prove
@@ -3370,20 +3366,13 @@ let v_to_list_block_drop = prove
  (`!k v l.
      data_v_to_list v = SOME l /\ k < LENGTH l ==>
      data_v_to_list (THE (block_drop k v)) = SOME (DROP k l)`,
-  INDUCT_TAC THENL [SIMP_TAC[block_drop_def; DROP; THE_DEF]; ALL_TAC] THEN
-  REPEAT GEN_TAC THEN
-  STRUCT_CASES_TAC(ISPEC `l:data_v list` list_CASES) THEN
-  REWRITE_TAC[LENGTH; LT_SUC; ARITH_RULE `~(SUC k < 0)`] THEN STRIP_TAC THEN
-  FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP v_to_list_SOME_CONS_IMP) THEN
-  ASM_REWRITE_TAC[block_drop_def; DROP] THEN
-  FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[]);;
+  MATCH_ACCEPT_TAC block_drop_DROP);;
 
 (* HOL4 line 5384 *)
 let OPTION_MAP2_NONE_THM = prove
  (`!(f:A->B->C) x y.
      (OPTION_MAP2 f NONE x = NONE) /\ (OPTION_MAP2 f y NONE = NONE)`,
-  REPEAT GEN_TAC THEN CASES_ON `x:B option` THEN CASES_ON `y:A option` THEN
-  REWRITE_TAC[OPTION_MAP2_THM]);;
+  MATCH_ACCEPT_TAC data_OPTION_MAP2_NONE);;
 
 (* HOL4 line 5392 (local) *)
 let opt_map_plus_zero_id = prove

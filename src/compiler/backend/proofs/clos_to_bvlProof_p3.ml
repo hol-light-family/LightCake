@@ -34,9 +34,7 @@ let code_installed_fromAList_strong = prove
  (`!ls ls'.
      ALL_DISTINCT (MAP FST ls) /\ IS_SUBLIST ls ls'
      ==> clos_to_bvlProof_code_installed ls' (fromAList ls)`,
-  REWRITE_TAC[clos_to_bvlProof_code_installed_def; GSYM ALL_MEM; FORALL_PAIR_THM;
-              lookup_fromAList] THEN
-  SMT_TAC[ALOOKUP_ALL_DISTINCT_MEM; IS_SUBLIST_MEM]);;
+  MATCH_ACCEPT_TAC code_installed_fromAList);;
 
 (* HOL4 line 6126 *)
 let evaluate_init1 = prove
@@ -85,7 +83,7 @@ let evaluate_init = prove
 (* HOL4 line 6161 *)
 let clos_to_bvlProof_FST_EQ_LEMMA = prove
  (`!(x:A#B) y. FST x = y <=> ?y1. x = (y,y1)`,
-  REWRITE_TAC[FORALL_PAIR_THM; FST; PAIR_EQ] THEN SMT_TAC[]);;
+  MATCH_ACCEPT_TAC FST_EQ_EQUIV);;
 
 (* HOL4 line 6167: val evaluate_add_to_clock_io_events_mono_alt =           *)
 (* closPropsTheory.evaluate_add_to_clock_io_events_mono |> ... (a derived   *)
@@ -112,14 +110,7 @@ let clos_to_bvlProof_eval_sim_def = cake_def
              clos_state_ffi s2 = bvl_state_ffi t2`;;
 
 (* HOL4 line 6191 *)
-let clos_to_bvlProof_initial_state_with_clock = prove
- (`!(ffi:(FFI)ffi_state) ma code (co:num->C#clos_prog) cc k ck.
-     clos_state_clock_fupd
-       (combin_K (clos_state_clock (clos_initial_state ffi ma code co cc k) + ck))
-       (clos_initial_state ffi ma code co cc k) =
-     clos_initial_state ffi ma code co cc (k + ck)`,
-  REWRITE_TAC[clos_initial_state_def; clos_state_INFO.ri_accessors;
-              clos_state_INFO.ri_fupds; K_THM]);;
+let clos_to_bvlProof_initial_state_with_clock = clos_initial_state_with_clock;;
 
 (* HOL4 line 6199 *)
 let initial_state_with_clock_bvl = prove
@@ -816,8 +807,7 @@ let set_globals_SND_renumber_code_locs = prove
 (* EMPTY_BAG) *)
 let elist_globals_FLAT = prove
  (`!ls. clos_elist_globals (FLAT ls) = ITLIST BAG_UNION (MAP clos_elist_globals ls) EMPTY_BAG`,
-  LIST_INDUCT_TAC THEN
-  ASM_REWRITE_TAC[FLAT; MAP; ITLIST; clos_set_globals_def; clos_elist_globals_append]);;
+  MATCH_ACCEPT_TAC CLOSP2AUX_elist_FLAT_FOLDR);;
 
 (* HOL4 line 6705 *)
 let elist_globals_SND_renumber_code_locs_list = prove
@@ -940,8 +930,7 @@ let intro_multi_fv1 = prove
 let compile_elist_globals = prove
  (`!do_mti max_app es.
      clos_elist_globals (clos_mti_compile do_mti max_app es) = clos_elist_globals es`,
-  GEN_TAC THEN CASES_ON `do_mti:bool` THEN
-  REWRITE_TAC[clos_mti_compile_def; intro_multi_preserves_elist_globals]);;
+  MATCH_ACCEPT_TAC compile_preserves_elist_globals);;
 
 (* HOL4 line 6795 *)
 let mcompile_inc_uncurry = prove
@@ -1409,7 +1398,7 @@ let obvious_arith_comm = prove
 (* HOL4 line 7173 *)
 let SND_SND_known_compile_inc = prove
  (`!conf app (es:clos_exp list#A). SND (SND (clos_known_compile_inc conf app es)) = SND es`,
-  REWRITE_TAC[kcompile_inc_uncurry; SND]);;
+  MATCH_ACCEPT_TAC KNOWNC1AUX_compile_inc_aux);;
 
 (* HOL4 line 7179: val fvs_inc = clos_fvs$compile_inc : clos_prog ->       *)
 (* clos_prog (written out: (clos_fvs_compile_inc:clos_prog->clos_prog))    *)
@@ -2828,9 +2817,7 @@ let C2BP3AUX_distinct_append_mono = prove
      (set_of_list b' SUBSET set_of_list b /\ (ALL_DISTINCT b ==> ALL_DISTINCT b'))
      ==> set_of_list (APPEND a' b') SUBSET set_of_list (APPEND a b) /\
          (ALL_DISTINCT (APPEND a b) ==> ALL_DISTINCT (APPEND a' b'))`,
-  REWRITE_TAC[SET_OF_LIST_APPEND; ALL_DISTINCT_APPEND; SUBSET; IN_UNION; IN_SET_OF_LIST;
-              MEM_APPEND] THEN
-  REPEAT STRIP_TAC THEN ASM_SMT_TAC[]);;
+  MATCH_ACCEPT_TAC CLOSP1AUX_ann_sub_APPEND);;
 
 (* HOL4 line 7974 *)
 let annotate_compile_code_locs = prove
@@ -3377,12 +3364,7 @@ let every_Fn_vs_NONE_cond_mti_compile_inc = prove
               FST; every_Fn_vs_NONE_intro_multi]);;
 
 (* HOL4 line 8387 *)
-let clos_to_bvlProof_MAP_FST_compile_prog = prove
- (`!max_app ls.
-     MAP FST (clos_to_bvl_compile_prog max_app ls) =
-     MAP ((+) (num_stubs max_app))
-       (APPEND (MAP FST ls) (REVERSE (code_locs (MAP (SND o SND) ls))))`,
-  REWRITE_TAC[C2BP3AUX_MAP_FST_compile_prog]);;
+let clos_to_bvlProof_MAP_FST_compile_prog = C2BP3AUX_MAP_FST_compile_prog;;
 
 (* HOL4 line 8407 *)
 let IMAGE_ADD_SUBSET_count = prove

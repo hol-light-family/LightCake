@@ -225,9 +225,7 @@ let I_PERMUTES = prove
 let _ = cake_add_simps [I_PERMUTES];;
 
 (* never used *)
-let INJ_I = prove
- (`!s t. INJ (I:A->A) s t <=> s SUBSET t`,
-  REWRITE_TAC[INJ; SUBSET; I_THM] THEN SMT_TAC[]);;
+let INJ_I = FMAPAUX_INJ_I;;
 
 let MAP_EQ_ID = prove
  (`!(f:A->A) ls. MAP f ls = ls <=> !x. MEM x ls ==> f x = x`,
@@ -255,9 +253,7 @@ let NOT_MEM_FLOOKUP_ZIP = prove
 
 (* Misc. *)
 
-let LESS_1 = prove
- (`x < 1 <=> x = 0`,
-  ARITH_TAC);;
+let LESS_1 = LT1_EQ0;;
 let _ = cake_add_simps [LESS_1];;
 
 (* --------- SO additions --------- *)
@@ -737,8 +733,7 @@ let domain_fromList2 = prove
 
 let UNCURRY_eq_pair = prove
  (`UNCURRY (f:A->B->C) v = z <=> ?a b. v = (a,b) /\ f a b = z`,
-  STRUCT_CASES_TAC(ISPEC `v:A#B` PAIR_SURJECTIVE) THEN
-  REWRITE_TAC[UNCURRY_DEF; PAIR_EQ] THEN SMT_TAC[]);;
+  MATCH_ACCEPT_TAC UNCURRY_EQ);;
 
 let OLEAST_SOME_IMP = prove
  (`(OLEAST) P = SOME i ==> P i /\ (!n. n < i ==> ~P n)`,

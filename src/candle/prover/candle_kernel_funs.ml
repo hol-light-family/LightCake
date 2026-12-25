@@ -289,12 +289,7 @@ let CKFAUX_MONAD_THM = prove
      MONAD a b x st1 (st2,res) <=>
      (?y v. x st1 = (M_success y,st2) /\ res = Rval [v] /\ a y v) \/
      (?e v. x st1 = (M_failure e,st2) /\ res = Rerr (Rraise v) /\ b e v)`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[MONAD_def] THEN
-  PAIR_CASES_ON `(x:R->(A,B)exc#R) st1` THEN
-  REPEAT(TOP_CASE_TAC THEN ASM_REWRITE_TAC[PAIR_EQ; injectivity "exc"; distinctness "exc";
-    injectivity "result"; distinctness "result"; injectivity "error_result";
-    distinctness "error_result"; CONS_11; NOT_CONS_NIL]) THEN
-  MESON_TAC[]);;
+  MATCH_ACCEPT_TAC MON1AUX_MONAD_THM);;
 
 (* a membership in the heap from a separating conjunction *)
 let CKFAUX_STAR_one_IN = prove
@@ -425,7 +420,7 @@ let CKFAUX_do_partial_app_opapp = prove
 
 let CKFAUX_evaluate_Fun = prove
  (`!(st:(FFI)state) env x e. evaluate st env [Fun x e] = (st,Rval [Closure env x e])`,
-  REWRITE_TAC[evaluate_def]);;
+  MATCH_ACCEPT_TAC MON1AUX_evaluate_Fun);;
 
 (* HOL4 ArrowM2.  HOL4 applies ArrowM1 to the closure gv after showing     *)
 (* the inner certificate from a run of the outer one; the same here (the   *)
@@ -986,7 +981,7 @@ let CKFAUX_inferred_call_type_vars_in_term = prove
     perms_ok_call_type_vars_in_term_v ALL_TAC);;
 let CKFAUX_TERM_Var = prove
  (`holKernelProof_TERM ctxt (hol_Var x ty) <=> holKernelProof_TYPE ctxt ty`,
-  REWRITE_TAC[holKernelProof_TERM_def; holKernelProof_TYPE_def; hol_term_ok_def]);;
+  MATCH_ACCEPT_TAC TERM_Var_SIMP);;
 
 let CKFAUX_inferred_mk_vartype = prove
  (ckfaux_inferred_goal `mk_vartype_v`,

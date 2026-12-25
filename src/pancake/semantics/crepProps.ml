@@ -312,13 +312,7 @@ let assigned_free_vars_IMP_assigned_vars = prove
   RW[assigned_free_vars_def; crep_assigned_vars_def; MEM_FILTER; MEM_APPEND; MEM] THEN
   GVS[]);;
 
-let crep_unassigned_vars_evaluate_same = prove
- (`!p (s:(A,FFI)crep_state) res t n k.
-     crep_evaluate (p,s) = (res,t) /\
-     (res = NONE \/ res = SOME (crepSem_Continue k) \/ res = SOME (crepSem_Break k)) /\
-     ~MEM n (assigned_free_vars p) ==>
-     FLOOKUP (crep_state_locals t) n = FLOOKUP (crep_state_locals s) n`,
-  SMT_TAC[assigned_free_vars_IMP_assigned_vars; unassigned_free_vars_evaluate_same]);;
+let crep_unassigned_vars_evaluate_same = unassigned_free_vars_evaluate_same;;
 
 let assigned_vars_nested_decs_append = prove
  (`!ns es (p:(A)crep_prog).

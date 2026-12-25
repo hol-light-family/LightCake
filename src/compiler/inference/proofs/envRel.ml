@@ -571,7 +571,7 @@ let INFER1AUX_lookup_var_Empty = prove
 
 let INFER1AUX_EXISTS_SOME = prove
  (`!x:A option. (?e. x = SOME e) <=> ~(x = NONE)`,
-  SMT_TAC[cases "option"; option_DISTINCT]);;
+  MATCH_ACCEPT_TAC lemma);;
 
 let INFER1AUX_env_rel_lookup_none = prove
  (`!tenv ienv x.

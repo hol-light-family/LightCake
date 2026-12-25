@@ -2240,7 +2240,7 @@ let bc_stack_ref_inv_swap_refs = prove
 (* HOL4 line 9364 *)
 let blocks_unique_SUBSET = prove
  (`!ts vs1 vs2. blocks_unique ts vs2 /\ vs1 SUBSET vs2 ==> blocks_unique ts vs1`,
-  REWRITE_TAC[blocks_unique_def; SUBSET] THEN SMT_TAC[]);;
+  MATCH_ACCEPT_TAC MP3AUX_blocks_unique_SUBSET);;
 
 (* HOL4 line 9370 *)
 let blocks_unique_INSERT = prove
@@ -3647,7 +3647,7 @@ let write_bytes_REPLICATE = prove
 (* HOL4 line 10137 *)
 let IMP_EXP_LESS = prove
  (`!m l. m <= l ==> 2 EXP m <= 2 EXP l`,
-  SIMP_TAC[LE_EXP; ARITH_EQ]);;
+  MATCH_ACCEPT_TAC TWOEXP_MONO2);;
 
 (* HOL4 line 10143: shift_shift_lemma *)
 let data_to_word_memoryProof_shift_shift_lemma = prove
@@ -4401,8 +4401,7 @@ let memory_rel_tail = prove
  (`!c be ts refs sp st (m:A word -> A word_loc) dm v vars.
      memory_rel c be ts refs sp st m dm (CONS v vars) ==>
      memory_rel c be ts refs sp st m dm vars`,
-  REPEAT GEN_TAC THEN MATCH_MP_TAC memory_rel_rearrange THEN
-  REWRITE_TAC[MEM] THEN SMT_TAC[]);;
+  MATCH_ACCEPT_TAC memory_rel_tl);;
 
 (* HOL4 line 10696 *)
 let memory_rel_drop = prove

@@ -67,8 +67,7 @@ let list_to_v_EVERY_APPEND = prove
 (* HOL4 [local] *)
 let forall_sum = prove
  (`!P:A+B->bool. (!x. P x) <=> (!a. P (INL a)) /\ (!b. P (INR b))`,
-  GEN_TAC THEN EQ_TAC THEN SIMP_TAC[] THEN STRIP_TAC THEN
-  MATCH_MP_TAC sum_INDUCT THEN ASM_REWRITE_TAC[]);;
+  MATCH_ACCEPT_TAC FORALL_SUM);;
 
 let evaluate_better_ind = prove
  (`!(P1:clos_exp list->(C,FFI)clos_state->bool) (P2:clos_v list->(C,FFI)clos_state->bool).
@@ -1023,9 +1022,7 @@ let lookup_vars_MEM = prove
   ASM_REWRITE_TAC[EL; HD; TL; LT_0; LT_SUC] THEN ASM_SMT_TAC[]);;
 
 (* HOL4: clock_lemmas *)
-let clos_clock_lemmas = prove
- (`!s:(C,FFI)clos_state. clos_state_clock_fupd (combin_K (clos_state_clock s)) s = s`,
-  REWRITE_TAC[clos_with_same_clock]);;
+let clos_clock_lemmas = clos_with_same_clock;;
 
 let evaluate_app_rw = prove
  (CASE_TERM `!args loc_opt f (s:(C,FFI)clos_state).
@@ -1266,14 +1263,14 @@ let dest_closure_partial_is_closure = prove
 
 let is_closure_add_partial_args_nil = prove
  (`!v. is_closure v ==> clo_add_partial_args [] v = v`,
-  REWRITE_TAC[clo_add_partial_args_nil]);;
+  MATCH_ACCEPT_TAC clo_add_partial_args_nil);;
 
 (* closSem's dest_closure_length quantifies an unused so_far *)
 let CLOSPROPSAUX_dest_closure_length = prove
  (`!max_app loc_opt f args exp args1 args2.
      dest_closure max_app loc_opt f args = SOME (Full_app exp args1 args2)
      ==> LENGTH args2 < LENGTH args`,
-  MESON_TAC[dest_closure_length]);;
+  MATCH_ACCEPT_TAC dest_closure_length);;
 
 let evaluate_app_clock0 = prove
  (`!lopt r args (s0:(C,FFI)clos_state) vs s.
@@ -1397,12 +1394,12 @@ let evaluate_GENLIST_Var = prove
 let evaluate_length_imp = prove
  (`!es env (s1:(C,FFI)clos_state) vs s2.
      clos_evaluate (es,env,s1) = (Rval vs,s2) ==> LENGTH es = LENGTH vs`,
-  REWRITE_TAC[clos_evaluate_IMP_LENGTH]);;
+  MATCH_ACCEPT_TAC clos_evaluate_IMP_LENGTH);;
 
 let evaluate_app_length_imp = prove
  (`!l f args (s:(C,FFI)clos_state) vs s2.
      evaluate_app l f args s = (Rval vs,s2) ==> LENGTH vs = 1`,
-  REWRITE_TAC[evaluate_app_IMP_LENGTH]);;
+  MATCH_ACCEPT_TAC evaluate_app_IMP_LENGTH);;
 let dest_closure_none_append = prove
  (`!max_app (l:A) f args1 args2.
      dest_closure max_app NONE f args2 = NONE ==>
@@ -1462,14 +1459,14 @@ let CLOSPROPSAUX_none_append = prove
  (`!max_app f args1 args2.
      dest_closure max_app NONE f args2 = NONE ==>
      dest_closure max_app NONE f (APPEND args1 args2) = NONE`,
-  SMT_TAC[ISPEC `ARB:num` (GEN `l:A` (SPEC_ALL dest_closure_none_append))]);;
+  MATCH_ACCEPT_TAC dest_closure_none_append);;
 
 let CLOSPROPSAUX_none_append2 = prove
  (`!max_app f args1 args2.
      LENGTH args1 + LENGTH args2 <= max_app /\
      dest_closure max_app NONE f (APPEND args1 args2) = NONE ==>
      dest_closure max_app NONE f args2 = NONE`,
-  SMT_TAC[ISPEC `ARB:num` (GEN `l:A` (SPEC_ALL dest_closure_none_append2))]);;
+  MATCH_ACCEPT_TAC dest_closure_none_append2);;
 
 (* dec_clock twice; a timeout state after dec_clock *)
 let CLOSPROPSAUX_dec_clock_dec_clock = prove
@@ -3477,7 +3474,7 @@ let LIST_REL_LAST = prove
 (* HOL4: FST_EQ_LEMMA [local] *)
 let clos_FST_EQ_LEMMA = prove
  (`!(x:A#B) y. FST x = y <=> ?y1. x = (y,y1)`,
-  REWRITE_TAC[FORALL_PAIR_THM; FST; PAIR_EQ] THEN SMT_TAC[]);;
+  MATCH_ACCEPT_TAC FST_EQ_EQUIV);;
 
 (* HOL4 [simp] *)
 let initial_state_max_app = prove

@@ -95,9 +95,7 @@ let stack_rawcall_comp_ind = cake_ind "stack_rawcall_comp";;
 
 (* HOL4: comp_pmatch *)
 
-let stack_rawcall_comp_pmatch = prove
- (concl stack_rawcall_comp_def,
-  ACCEPT_TAC stack_rawcall_comp_def);;
+let stack_rawcall_comp_pmatch = stack_rawcall_comp_def;;
 
 let comp_top_def = cake_def
   `comp_top (i:num spt) (p:(A)stack_prog) =

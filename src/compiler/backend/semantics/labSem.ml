@@ -382,7 +382,7 @@ let asm_code_length_def = cake_def
    (asm_code_length (CONS (Section k (CONS y ys)) xs) =
       asm_code_length (CONS (Section k ys) xs) + (if is_Label y then 0 else 1))`;;
 
-let asm_code_length_ind = cake_ind "asm_code_length";;
+let asm_code_length_ind = prog_to_bytes_ind;;
 
 (* HOL4: [local] *)
 
@@ -488,7 +488,7 @@ let get_lab_after_def = cake_def_wf
            then next_label (CONS (Section k ys) xs)
            else get_lab_after (pos - 1) (CONS (Section k ys) xs))`;;
 
-let get_lab_after_ind = cake_ind "get_lab_after";;
+let get_lab_after_ind = asm_fetch_aux_ind;;
 
 let get_ret_Loc_def = cake_def
   `get_ret_Loc (s:(A,C,FFI)lab_state) =

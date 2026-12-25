@@ -28,13 +28,7 @@ let ag32_names_DEF = cake_def
 (* HOL4: ag32_names_def[compute,allow_rebind] =                             *)
 (*   CONV_RULE (RAND_CONV EVAL) ag32_names_def                              *)
 
-let ag32_names_def =
-  let cs = Compute.bool_compset () in
-  Compute.set_skip cs `COND: bool -> A -> A -> A` (Some 1);
-  num_compute_add_convs cs;
-  Compute.add_thms [insert_def] cs;
-  CONV_RULE (RAND_CONV (REWRITE_CONV[o_THM] THENC Compute.WEAK_CBV_CONV cs))
-    ag32_names_DEF;;
+let ag32_names_def = ag32_names_DEF;;
 
 let ag32_backend_config_def =
   let ev = rand o concl o

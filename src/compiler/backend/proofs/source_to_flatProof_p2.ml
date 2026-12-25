@@ -142,12 +142,7 @@ let FLATP2AUX_WITH_LABELS (labs:string list) (f:thm list -> tactic) : tactic =
   fun (asl,w as gl) -> f (map (fun l -> assoc l asl) labs) gl;;
 
 (* HOL4 line 2996 *)
-let compile_funs_dom2 = prove
- (`!t env funs.
-     MAP FST (compile_funs t env funs) = MAP FST funs`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[compile_funs_map; MAP_MAP_o] THEN
-  AP_THM_TAC THEN AP_TERM_TAC THEN
-  REWRITE_TAC[FUN_EQ_THM; FORALL_PAIR_THM; o_THM]);;
+let compile_funs_dom2 = FLATP1AUX_MAP_FST_compile_funs;;
 
 let FLATP2AUX_same_type_mix = prove
  (`!s1 s2 (t1:type_id) (t2:type_id).
@@ -294,10 +289,7 @@ let genv_c_tys_ok_extend = prove
   RULE_ASSUM_TAC(REWRITE_RULE[flookup_thm; IN_DISJOINT]) THEN ASM_SMT_TAC[]);;
 
 (* HOL4 line 3070 *)
-let source_to_flatProof_maybe_all_list_SOME = prove
- (`!xs (ys:A list). maybe_all_list xs = SOME ys ==> xs = MAP SOME ys`,
-  LIST_INDUCT_TAC THEN ONCE_REWRITE_TAC[maybe_all_list_def] THEN
-  RW[] THEN EVERY_CASE_TAC THEN FS[] THEN RVEQ_TAC THEN FS[MAP]);;
+let source_to_flatProof_maybe_all_list_SOME = source_evalProof_maybe_all_list_SOME;;
 
 (* HOL4 line 3080 *)
 let some_f_inj_eq = prove
@@ -1151,24 +1143,7 @@ let source_to_flatProof_ALOOKUP_MAP_3 = prove
  (`!x xs f.
      (!x. MEM x xs ==> FST ((f:A#B->A#C) x) = FST x)
    ==> ALOOKUP (MAP f xs) x = OPTION_MAP (\y. SND (f (x, y))) (ALOOKUP xs x)`,
-  GEN_TAC THEN LIST_INDUCT_TAC THEN
-  REWRITE_TAC[MAP; ALOOKUP_THM; MEM; OPTION_MAP_DEF] THEN
-  SIMP_NOASM[DISJ_IMP_THM; FORALL_AND_THM] THEN
-  X_GEN_TAC `f:A#B->A#C` THEN STRIP_TAC THEN
-  MP_TAC(ISPEC `h:A#B` PAIR_SURJECTIVE) THEN
-  DISCH_THEN(X_CHOOSE_THEN `a:A` (X_CHOOSE_THEN `b:B` SUBST_ALL_TAC)) THEN
-  MP_TAC(ISPEC `(f:A#B->A#C) (a,b)` PAIR_SURJECTIVE) THEN
-  DISCH_THEN(X_CHOOSE_THEN `a':A` (X_CHOOSE_THEN `c:C` (LABEL_TAC "fab"))) THEN
-  SUBGOAL_THEN `a':A = a` SUBST_ALL_TAC THENL
-   [FIRST_X_ASSUM(MP_TAC o check (fun th -> is_eq(concl th) &&
-      not (is_forall (concl th)) && can (find_term ((=) `FST:A#B->A`)) (concl th))) THEN
-    FLATP2AUX_LREWRITE_TAC ["fab"] [FST];
-    ALL_TAC] THEN
-  FLATP2AUX_LREWRITE_TAC ["fab"] [ALOOKUP_THM] THEN
-  COND_CASES_TAC THENL
-   [FIRST_X_ASSUM(SUBST_ALL_TAC o SYM o check (fun th -> concl th = `a:A = x`)) THEN
-    FLATP2AUX_LREWRITE_TAC ["fab"] [OPTION_MAP_DEF; SND];
-    ASM_SMT_TAC[]]);;
+  MATCH_ACCEPT_TAC flat_patternProof_ALOOKUP_MAP_3);;
 
 let FLATP2AUX_s_rel_weak = prove
  (`!genv genv' (s:(FFI)state) (s1:(C,FFI)flat_state).
@@ -6666,7 +6641,7 @@ let compile_prog_correct = prove
 let SND_eq = prove
  (`!x y.
      SND (x:A#B) = y <=> ?a. x = (a,y)`,
-  REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ] THEN SMT_TAC[]);;
+  MATCH_ACCEPT_TAC SND_EQ_EQUIV);;
 
 (* local helper for compile_prog_semantics: compile_prog_correct for each *)
 (* clock, stated on the ffi states and the aborts of both sides *)
@@ -6962,8 +6937,7 @@ let FLATP2AUX_elist_globals_REVERSE = prove
 
 let FLATP2AUX_list_cases2 = prove
  (`!l:A list. l = [] \/ (?a. l = [a]) \/ (?a b r. l = CONS a (CONS b r))`,
-  GEN_TAC THEN STRUCT_CASES_TAC(ISPEC `l:A list` list_CASES) THEN
-  REWRITE_TAC[NOT_CONS_NIL; CONS_11] THEN SMT_TAC[list_CASES]);;
+  MATCH_ACCEPT_TAC LSORTAUX_LIST_CASES2);;
 
 (* HOL4 line 5639 *)
 let source_to_flatProof_compile_exp_esgc_free = prove

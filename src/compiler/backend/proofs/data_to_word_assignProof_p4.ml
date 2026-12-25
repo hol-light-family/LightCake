@@ -1122,7 +1122,7 @@ let explode_less_32 = prove
 (* HOL4 line 8711 (local) *)
 let LESS_IMP_NOT_BIT = prove
  (`!k n. n < 2 EXP k ==> ~numbit k n`,
-  SIMP_TAC[numbit; DIV_LT; ODD]);;
+  MATCH_ACCEPT_TAC NOT_BIT_GT_TWOEXP);;
 
 (* HOL4 line 8717 *)
 let data_to_word_assignProof_Smallnum_alt = prove
@@ -2339,14 +2339,7 @@ let small_int_Smallnum_add = prove
   REWRITE_TAC[data_to_word_memoryProof_Smallnum_i2w; word_i2w_add; INT_ADD_LDISTRIB]);;
 
 (* HOL4 line 9756 *)
-let small_int_INT_MIN_MAX = prove
- (`!i. good_dimindex(:A) /\ small_int (:A) i ==>
-       (integer_word_INT_MIN (:A) <= &4 * i /\ &4 * i <= integer_word_INT_MAX (:A))`,
-  GEN_TAC THEN
-  REWRITE_TAC[small_int_def; good_dimindex_def; integer_word_INT_MIN_def;
-              integer_word_INT_MAX_def; INT_MIN_def; dimword_def] THEN
-  DISCH_THEN(CONJUNCTS_THEN2 DISJ_CASES_TAC MP_TAC) THEN
-  ASM_REWRITE_TAC[] THEN CONV_TAC NUM_REDUCE_CONV THEN INT_ARITH_TAC);;
+let small_int_INT_MIN_MAX = small_int_IMP_MIN_MAX;;
 
 (* HOL4 line 9765 *)
 let small_int_w2i_Smallnum_add = prove
@@ -2364,7 +2357,7 @@ let small_int_w2i_Smallnum_add = prove
 (* HOL4 line 9779 *)
 let data_to_word_assignProof_OPTION_MAP2_NONE = prove
  (`!(f:A->B->C) n m. (OPTION_MAP2 f NONE n = NONE) /\ (OPTION_MAP2 f m NONE = NONE)`,
-  REWRITE_TAC[OPTION_MAP2_DEF; IS_SOME_DEF]);;
+  MATCH_ACCEPT_TAC data_OPTION_MAP2_NONE);;
 
 let _ = cake_add_simps [data_to_word_assignProof_OPTION_MAP2_NONE];;
 
@@ -2373,7 +2366,7 @@ let state_rel_IMP_arch_64_bit = prove
  (`!c l1 l2 (s:(C,FFI)data_state) (t:(A,C,FFI)wl_state) xs locs.
      data_to_word_gcProof_state_rel c l1 l2 s t xs locs ==>
      (limits_arch_64_bit (data_state_limits s) = (dimindex (:A) = 64))`,
-  REWRITE_TAC[data_to_word_gcProof_state_rel_thm; limits_inv_def] THEN SMT_TAC[]);;
+  MATCH_ACCEPT_TAC ASP3AUX_state_rel_arch64);;
 
 (* HOL4 line 9792 *)
 let cut_state_opt_twice = prove

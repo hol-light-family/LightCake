@@ -1367,7 +1367,7 @@ let CLOSP2AUX_il_add_app = prove
 
 let CLOSP2AUX_il_shift = prove
  (`!ck1 (P:num->bool). (?ck. P (ck1 + ck)) ==> (?ck. P ck)`,
-  SMT_TAC[]);;
+  MATCH_ACCEPT_TAC BASICAUX_EX_ADD);;
 
 let CLOSP2AUX_il_disch_shift = prove
  (`!ck1 A (P:num->bool). (A ==> ?ck. P (ck1 + ck)) ==> (A ==> ?ck. P ck)`,

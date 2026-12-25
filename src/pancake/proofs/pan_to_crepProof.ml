@@ -1246,7 +1246,7 @@ let PP2CAUX_pc_Primitive = prove
 
 let PP2CAUX_not_mem_temps = prove
  (`!x m n. x <= m ==> ~MEM x (list_of_seq (\x. m + SUC x) n)`,
-  REWRITE_TAC[MEM_GENLIST] THEN ARITH_TAC);;
+  MATCH_ACCEPT_TAC genlist_not_in);;
 
 let PP2CAUX_wrap_rt_some = prove
  (`!(n:(shape#A list)option) m. wrap_rt n = SOME m ==> n = SOME m`,
@@ -1857,9 +1857,7 @@ let PP2CAUX_pc_Store32 = prove
 let PP2CAUX_pc_StoreByte = prove
  (el 6 PP2CAUX_pc_cases, PP2CAUX_PC_STORE_W_TAC "pan_mem_store_byte");;
 
-let shape_of_alt = prove
- (`!x:(A)word_lab. shape_of (pan_Val x) = One`,
-  GEN_TAC THEN QCASES_ON "x" THEN REWRITE_TAC[shape_of_def]);;
+let shape_of_alt = shape_of_val;;
 
 let PP2CAUX_sh_mem_op_load_store = prove
  (`(!op r (ad:A word) (s:(A,B)crep_state).
@@ -2784,8 +2782,7 @@ let pan_to_crepProof_evaluate_replicate_const = prove
  (`!n (s:(A,B)crep_state).
      OPT_MMAP (crep_eval s) (REPLICATE n (crep_Const (word 0))) =
      SOME (REPLICATE n (Word (word 0)))`,
-  INDUCT_TAC THEN ASM_REWRITE_TAC[REPLICATE; OPT_MMAP_def; crep_eval_def] THEN
-  REWRITE_TAC[OPTION_BIND_def]);;
+  MATCH_ACCEPT_TAC crep_inlineProof_evaluate_replicate_const);;
 
 let eval_distinct_lists_not_affect' = prove
  (`!vs (s:(A,B)crep_state) e w nvals.
@@ -3885,7 +3882,7 @@ let res_var_commutes' = prove
 let EL_load_globals = prove
  (`!n m (w:5 word). n < m ==>
      EL n (load_globals w m:((A)crep_exp)list) = LoadGlob (word_add w (word n))`,
-  SMT_TAC[el_load_globals_elem]);;
+  MATCH_ACCEPT_TAC el_load_globals_elem);;
 
 (* HOL4's statement binds w vacuously *)
 
@@ -4053,7 +4050,7 @@ let locals_rel_extend_new_var = prove
 let flookup_res_var_thm_quant = prove
  (`!(l:(K,V)fmap) m v n.
      FLOOKUP (crep_res_var l (m,v)) n = if n = m then v else FLOOKUP l n`,
-  REWRITE_TAC[flookup_res_var_thm]);;
+  MATCH_ACCEPT_TAC flookup_res_var_thm);;
 
 (* the DecCall case: helpers *)
 

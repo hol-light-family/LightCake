@@ -960,7 +960,7 @@ let heap_lookup_APPEND2 = prove
  (`!h1 z (h2:((A,B)heap_element)list).
      z < heap_length h1 ==>
      heap_lookup z (APPEND h1 h2) = heap_lookup z h1`,
-  REWRITE_TAC[gc_shared_LESS_IMP_heap_lookup]);;
+  MATCH_ACCEPT_TAC gc_shared_LESS_IMP_heap_lookup);;
 
 (* HOL4 line 693: heap_lookup_APPEND *)
 let data_to_word_memoryProof_heap_lookup_APPEND = prove
@@ -968,13 +968,10 @@ let data_to_word_memoryProof_heap_lookup_APPEND = prove
      heap_lookup a (APPEND h1 h2) =
      if a < heap_length h1 then heap_lookup a h1
      else heap_lookup (a - heap_length h1) h2`,
-  REPEAT GEN_TAC THEN COND_CASES_TAC THEN
-  ASM_SIMP_TAC[gc_shared_LESS_IMP_heap_lookup; NOT_LESS_IMP_heap_lookup]);;
+  MATCH_ACCEPT_TAC gen_gc_heap_lookup_APPEND);;
 
 (* HOL4 line 705: LENGTH_ADDR_MAP *)
-let data_to_word_memoryProof_LENGTH_ADDR_MAP = prove
- (`!(xs:(A heap_address)list) f. LENGTH (ADDR_MAP f xs) = LENGTH xs`,
-  REWRITE_TAC[GSYM ADDR_MAP_LENGTH]);;
+let data_to_word_memoryProof_LENGTH_ADDR_MAP = gen_gc_partial_LENGTH_ADDR_MAP;;
 
 (* HOL4 line 711 *)
 let EL_ADDR_MAP = prove
@@ -2799,7 +2796,7 @@ let heap_split_LESS_EQ = prove
 let isRef_heap_expand = prove
  (`!x. ALL (\x. ~isRef x)
            (heap_expand x:((A,data_to_word_memoryProof_tag#B)heap_element)list)`,
-  REWRITE_TAC[heap_expand_not_isRef]);;
+  MATCH_ACCEPT_TAC heap_expand_not_isRef);;
 
 let MP1AUX_isRef_FST = prove
  (`!(xs:(A heap_address)list) l (d:data_to_word_memoryProof_tag#B).

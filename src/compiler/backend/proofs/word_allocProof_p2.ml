@@ -16,7 +16,7 @@ type_invention_error := true;;
 (* HOL4 line 5708 *)
 let is_alloc_var_add = prove
  (`!na. is_alloc_var na ==> is_alloc_var (na + 4)`,
-  REWRITE_TAC[WALLOCPAUX_is_alloc_var_add4]);;
+  MATCH_ACCEPT_TAC WALLOCPAUX_is_alloc_var_add4);;
 
 (* HOL4 line 5717 *)
 let is_stack_var_add = prove
@@ -458,10 +458,7 @@ let ssa_cc_trans_props = prove
 (* HOL4 line 6212 *)
 let PAIR_ZIP_MEM = prove
  (`!(a:A) (b:B) c d. LENGTH c = LENGTH d /\ MEM (a,b) (ZIP c d) ==> MEM a c /\ MEM b d`,
-  REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC MP_TAC) THEN
-  ASM_SIMP_TAC[MEM_ZIP; PAIR_EQ] THEN
-  DISCH_THEN(X_CHOOSE_THEN `n:num` STRIP_ASSUME_TAC) THEN
-  ASM_REWRITE_TAC[] THEN CONJ_TAC THEN MATCH_MP_TAC MEM_EL THEN ASM_REWRITE_TAC[]);;
+  MATCH_ACCEPT_TAC MEM_ZIP_weak);;
 
 (* HOL4 line 6222 *)
 let ALOOKUP_ZIP_MEM = prove
@@ -1235,7 +1232,7 @@ let loop_setup_correct = prove
 let evaluate_seq_collapse = prove
  (`!(P:(A)wl_prog) Q (s:(A,C,FFI)wl_state) t.
      wl_evaluate (P,s) = (NONE,t) ==> wl_evaluate (wl_Seq P Q,s) = wl_evaluate (Q,t)`,
-  REWRITE_TAC[IL2AUX_evaluate_Seq_NONE]);;
+  MATCH_ACCEPT_TAC IL2AUX_evaluate_Seq_NONE);;
 
 (* HOL4 line 7026 *)
 let cut_env_fromAList_LN = prove
@@ -5962,14 +5959,7 @@ let loop_setup_pre_alloc_conventions = prove
   WALLOCPAUX_LOOPSETUP_TAC (ISPEC `fresh_pos_ls:num list` fake_seq_pre_alloc_conventions));;
 
 (* HOL4 line 10470 *)
-let loop_setup_props_local = prove
- (`!(names:1 spt) (exit_names:1 spt) (ssa:num spt) na (setup_prog:(A)wl_prog)
-    ssa_refreshed na_refreshed.
-     loop_setup names exit_names ssa na = (setup_prog,ssa_refreshed,na_refreshed) /\
-     ssa_map_ok na ssa /\ is_alloc_var na
-     ==> is_alloc_var na_refreshed /\ ssa_map_ok na_refreshed ssa_refreshed /\
-         na <= na_refreshed`,
-  REWRITE_TAC[WALLOCPAUX_loop_setup_props]);;
+let loop_setup_props_local = WALLOCPAUX_loop_setup_props;;
 
 (* HOL4 line 10483 *)
 let loop_setup_every_inst_distinct_tar_reg = prove
@@ -6961,7 +6951,7 @@ let WALLOCPAUX_every_var_apply_colour = prove
 let every_var_apply_colour = prove
  (`!P (prog:(A)wl_prog) Q f.
      wl_every_var P prog /\ (!x. P x ==> Q (f x)) ==> wl_every_var Q (apply_colour f prog)`,
-  SMT_TAC[WALLOCPAUX_every_var_apply_colour]);;
+  MATCH_ACCEPT_TAC WALLOCPAUX_every_var_apply_colour);;
 
 let WALLOCPAUX_ESV_REW : tactic =
   REWRITE_TAC[apply_colour_def; every_stack_var_def; LET_DEF; LET_END_DEF; option_CASE;
@@ -6981,7 +6971,7 @@ let every_stack_var_apply_colour = prove
  (`!P (prog:(A)wl_prog) Q f.
      every_stack_var P prog /\ (!x. P x ==> Q (f x))
      ==> every_stack_var Q (apply_colour f prog)`,
-  SMT_TAC[WALLOCPAUX_every_stack_var_apply_colour]);;
+  MATCH_ACCEPT_TAC WALLOCPAUX_every_stack_var_apply_colour);;
 
 (* HOL4 line 11293 *)
 let every_var_exp_get_reads_exp = prove

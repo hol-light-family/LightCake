@@ -115,7 +115,7 @@ let data_to_word_list_Seq_def = cake_def
    (data_to_word_list_Seq (CONS x (CONS y xs)) =
       wl_Seq x (data_to_word_list_Seq (CONS y xs)))`;;
 
-let data_to_word_list_Seq_ind = cake_ind "data_to_word_list_Seq";;
+let data_to_word_list_Seq_ind = word_cse_Seqs_ind;;
 
 let StoreEach_def = cake_def
   `(StoreEach v [] (offset:A word) = wl_Skip) /\
@@ -1191,23 +1191,11 @@ let arg4_def = cake_def
 (* case expressions; both are written with match here (compiled into case  *)
 (* constants), so the theorems restate the definitions                     *)
 
-let data_to_word_arg2_pmatch = prove
- (CASE_TERM
-  `!(vs:A list) (f:A->A->B) x.
-     data_to_word_arg2 vs f x = match vs with [v1;v2] -> f v1 v2 | _ -> x`,
-  REWRITE_TAC[data_to_word_arg2_def]);;
+let data_to_word_arg2_pmatch = data_to_word_arg2_def;;
 
-let arg3_pmatch = prove
- (CASE_TERM
-  `!(vs:A list) (f:A->A->A->B) x.
-     arg3 vs f x = match vs with [v1;v2;v3] -> f v1 v2 v3 | _ -> x`,
-  REWRITE_TAC[arg3_def]);;
+let arg3_pmatch = arg3_def;;
 
-let arg4_pmatch = prove
- (CASE_TERM
-  `!(vs:A list) (f:A->A->A->A->B) x.
-     arg4 vs f x = match vs with [v1;v2;v3;v4] -> f v1 v2 v3 v4 | _ -> x`,
-  REWRITE_TAC[arg4_def]);;
+let arg4_pmatch = arg4_def;;
 
 (* HOL4 collects the assign_NAME definitions below in the ML list           *)
 (* assign_defs (all_assign_defs is their conjunction)                      *)

@@ -681,7 +681,7 @@ let PLOOPAUX_cut_sets_union = prove
 let cut_sets_union_accumulate = prove
  (`!p l. comp_syntax_ok l (p:(A)loop_prog) ==>
          ?l':num_set. cut_sets l p = sptree_union l l'`,
-  SMT_TAC[PLOOPAUX_cut_sets_union]);;
+  MATCH_ACCEPT_TAC PLOOPAUX_cut_sets_union);;
 
 let cut_sets_union_domain_subset = prove
  (`!p l. comp_syntax_ok l (p:(A)loop_prog) ==> domain l SUBSET domain (cut_sets l p)`,
@@ -863,7 +863,7 @@ let comp_syn_ok_lookup_locals_eq = prove
      comp_syntax_ok l p /\ n IN domain l /\
      ~MEM n (loop_assigned_vars p) ==>
      lookup n (loop_state_locals t) = lookup n (loop_state_locals s)`,
-  SMT_TAC[PLOOPAUX_comp_syn_ok_lookup]);;
+  MATCH_ACCEPT_TAC PLOOPAUX_comp_syn_ok_lookup);;
 (* HOL4: eval_upd_clock_eq *)
 
 let loop_eval_upd_clock_eq = prove
@@ -897,7 +897,7 @@ let cut_res_add_clock = prove
 let get_vars_clock = prove
  (`!vs (s:(A,FFI)loop_state) c.
      get_vars vs (loop_state_clock_fupd (combin_K c) s) = get_vars vs s`,
-  REWRITE_TAC[get_vars_clock_upd_eq]);;
+  MATCH_ACCEPT_TAC get_vars_clock_upd_eq);;
 let PLOOPAUX_arith_clock_upd = prove
  (`!arith (s:(A,FFI)loop_state) c.
      loop_arith (loop_state_clock_fupd (combin_K c) s) arith =
@@ -983,7 +983,7 @@ let loop_evaluate_add_clock_eq = prove
      loop_evaluate (p,t) = (res,st) /\ ~(res = SOME loop_TimeOut) ==>
      loop_evaluate (p,loop_state_clock_fupd (combin_K (loop_state_clock t + ck)) t) =
      (res,loop_state_clock_fupd (combin_K (loop_state_clock st + ck)) st)`,
-  SMT_TAC[PLOOPAUX_evaluate_add_clock]);;
+  MATCH_ACCEPT_TAC PLOOPAUX_evaluate_add_clock);;
 (* the clause of a constructor in loop_evaluate_def *)
 let PLOOPAUX_eval_clause (c:string) =
   let head th =

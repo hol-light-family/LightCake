@@ -13,9 +13,7 @@ needs "compiler/backend/db_vars.ml";;
 type_invention_error := true;;
 
 (* HOL4: v_size_lemma [local] *)
-let clos_callProof_v_size_lemma = prove
- (`!(v:clos_v) vl. MEM v vl ==> clos_v_size v < list_size clos_v_size vl`,
-  SMT_TAC[MEM_LIST_SIZE]);;
+let clos_callProof_v_size_lemma = clos_v_size_lemma;;
 
 let code_locs_GENLIST_Var = prove
  (`!n t i. code_locs (GENLIST_Var t i n) = []`,
@@ -3153,7 +3151,7 @@ let code_rel_state_rel_install = prove
 
 let fv_GENLIST_Var_alt = prove
  (`!n i tra. clos_fv v (GENLIST_Var tra i n) <=> v < n`,
-  REWRITE_TAC[fv_GENLIST_Var_tra]);;
+  MATCH_ACCEPT_TAC fv_GENLIST_Var_tra);;
 
 let env_rel_env_exists = prove
  (`!vars:(num # clos_exp) list.

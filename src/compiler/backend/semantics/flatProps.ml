@@ -550,7 +550,7 @@ let evaluate_io_events_mono_IMP = prove
    (!(s:(C,FFI)flat_state) ds s' r''.
       flat_evaluate_decs s ds = (s',r'') ==>
       ffi_state_io_events (flat_state_ffi s) <<= ffi_state_io_events (flat_state_ffi s'))`,
-  REWRITE_TAC[FLATSEMAUX_io_events_mono]);;
+  MATCH_ACCEPT_TAC FLATSEMAUX_io_events_mono);;
 
 let flat_with_clock_ffi = prove
  (`!(s:(C,FFI)flat_state) k.
@@ -826,7 +826,7 @@ let flat_initial_state_with_clock = prove
 (* HOL4 [local] *)
 let SND_SND_lemma = prove
  (`!(x:A#B) y. SND x = y <=> ?y1. x = (y1,y)`,
-  REWRITE_TAC[FORALL_PAIR_THM; PAIR_EQ; SND] THEN SMT_TAC[]);;
+  MATCH_ACCEPT_TAC SND_EQ_EQUIV);;
 
 let flat_eval_sim_def = cake_def
   `flat_eval_sim (ffi:(FFI)ffi_state) ds1 ds2 (ec:(C)install_config)

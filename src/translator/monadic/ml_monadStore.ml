@@ -105,9 +105,7 @@ let append_empty = prove
  (`(a:A list) = APPEND a []`,
   REWRITE_TAC[APPEND_NIL]);;
 
-let ml_monadStore_H_STAR_GC_SAT_IMP = prove
- (`H s ==> (H STAR cf_GC) s`,
-  REWRITE_TAC[ml_monad_translatorBase_H_STAR_GC_SAT_IMP]);;
+let ml_monadStore_H_STAR_GC_SAT_IMP = ml_monad_translatorBase_H_STAR_GC_SAT_IMP;;
 
 let store2heap_REF_SAT = prove
  (`cf_REF (Loc T l) v (store2heap_aux l [Refv v])`,

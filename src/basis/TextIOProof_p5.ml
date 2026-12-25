@@ -616,8 +616,7 @@ let _ = cf_save_spec "TextIOProof" "closeIn_spec_str" closeIn_spec_str;;
 
 let toString_STRING = prove
  (`chr_to_str h = implode (CONS h [])`,
-  (* HOL4: EVAL_TAC *)
-  REWRITE_TAC[chr_to_str_def]);;
+  MATCH_ACCEPT_TAC chr_to_str_def);;
 
 let TOKENS_EQ_SING = prove
  (`ALL ((~) o f) xs /\ ~(xs = []) ==> TOKENS f xs = [xs]`,

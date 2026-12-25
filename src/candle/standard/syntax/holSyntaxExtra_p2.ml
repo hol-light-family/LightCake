@@ -187,8 +187,7 @@ let StrongLinearOrder_irreflexive = prove
   SIMP_TAC[StrongLinearOrder; StrongOrder]);;
 
 (* HOL4: irreflexive_mlstring_lt [local] *)
-let hol_irreflexive_mlstring_lt =
-  MATCH_MP StrongLinearOrder_irreflexive StrongLinearOrder_mlstring_lt;;
+let hol_irreflexive_mlstring_lt = irreflexive_mlstring_lt;;
 
 let LLEX_irreflexive = prove
  (`!R:A->A->bool. irreflexive R ==> irreflexive (LLEX R)`,

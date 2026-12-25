@@ -70,7 +70,7 @@ let MOD_2EXP_DEF = new_definition
 
 let MOD_2EXP_def = prove
  (`!x n. MOD_2EXP x n = n MOD 2 EXP x`,
-  REWRITE_TAC[MOD_2EXP_DEF]);;
+  MATCH_ACCEPT_TAC MOD_2EXP_DEF);;
 
 (* HOL4: BITS_def via MOD_2EXP and DIV_2EXP; BITS_THM is that equation.     *)
 
@@ -79,7 +79,7 @@ let BITS_DEF = new_definition
 
 let BITS_THM = prove
  (`!h l n. BITS h l n = (n DIV 2 EXP l) MOD 2 EXP (SUC h - l)`,
-  REWRITE_TAC[BITS_DEF]);;
+  MATCH_ACCEPT_TAC BITS_DEF);;
 
 (* local arithmetic helpers (arithmetic theory, other unit) *)
 
@@ -1852,7 +1852,7 @@ let byte_index_def = prove
      byte_index a is_bigendian =
      let d = dimindex(:N) DIV 8 in
      if is_bigendian then 8 * ((d - 1) - val a MOD d) else 8 * (val a MOD d)`,
-  REWRITE_TAC[byte_index_DEF]);;
+  MATCH_ACCEPT_TAC byte_index_DEF);;
 
 let get_byte_DEF = new_definition
   `get_byte (a:N word) (w:N word) is_bigendian =
@@ -1862,7 +1862,7 @@ let get_byte_def = prove
  (`!(a:N word) (w:N word) is_bigendian.
      get_byte a w is_bigendian =
      word_zx (word_ushr w (byte_index a is_bigendian)):byte`,
-  REWRITE_TAC[get_byte_DEF]);;
+  MATCH_ACCEPT_TAC get_byte_DEF);;
 
 let word_slice_alt_DEF = new_definition
   `word_slice_alt h l (w:N word) = word_of_bits (\i. l <= i /\ i < h /\ bit i w):N word`;;
@@ -1870,7 +1870,7 @@ let word_slice_alt_DEF = new_definition
 let word_slice_alt_def = prove
  (`!h l (w:N word).
      word_slice_alt h l w = word_of_bits (\i. l <= i /\ i < h /\ bit i w):N word`,
-  REWRITE_TAC[word_slice_alt_DEF]);;
+  MATCH_ACCEPT_TAC word_slice_alt_DEF);;
 
 let BIT_WORD_SLICE_ALT = prove
  (`!h l (w:N word) i. bit i (word_slice_alt h l w) <=> l <= i /\ i < h /\ bit i w`,
@@ -1889,7 +1889,7 @@ let set_byte_def = prove
      let i = byte_index a is_bigendian in
      word_or (word_slice_alt (dimindex(:N)) (i + 8) w)
              (word_or (word_shl (word_zx b) i) (word_slice_alt i 0 w))`,
-  REWRITE_TAC[set_byte_DEF]);;
+  MATCH_ACCEPT_TAC set_byte_DEF);;
 
 let bytes_in_word_def = new_definition
   `bytes_in_word = word (dimindex(:N) DIV 8):N word`;;
@@ -1919,7 +1919,7 @@ let bytes_to_word_def = prove
      if k = 0 then w
      else list_CASE bs w
             (\b bs. set_byte a b (bytes_to_word (k - 1) (word_add a (word 1)) bs w be) be)`,
-  REWRITE_TAC[GSYM bytes_to_word_DEF]);;
+  MATCH_ACCEPT_TAC bytes_to_word_DEF);;
 
 let set_byte_change_a = prove
  (`!(a:N word) a' (b:byte) (w:N word) be.
@@ -2003,9 +2003,7 @@ let word_to_bytes_aux_def = prove
 let word_to_bytes_DEF = new_definition
   `word_to_bytes (w:N word) be = word_to_bytes_aux (dimindex(:N) DIV 8) w be`;;
 
-let word_to_bytes_def = prove
- (`!(w:N word) be. word_to_bytes w be = word_to_bytes_aux (dimindex(:N) DIV 8) w be`,
-  REWRITE_TAC[word_to_bytes_DEF]);;
+let word_to_bytes_def = word_to_bytes_DEF;;
 
 (* ------------------------------------------------------------------------- *)
 (* alignment: port of HOL4 src/n-bit/alignmentScript.sml.  HOL4 aligned is   *)
@@ -2016,30 +2014,22 @@ let word_to_bytes_def = prove
 let align_DEF = new_definition
   `align p (w:N word) = word_slice (dimindex(:N) - 1) p w`;;
 
-let align_def = prove
- (`!p (w:N word). align p w = word_slice (dimindex(:N) - 1) p w`,
-  REWRITE_TAC[align_DEF]);;
+let align_def = align_DEF;;
 
 let aligned_DEF = new_definition
   `alignment_aligned p (w:N word) <=> align p w = w`;;
 
-let aligned_def = prove
- (`!p (w:N word). alignment_aligned p w <=> align p w = w`,
-  REWRITE_TAC[aligned_DEF]);;
+let aligned_def = aligned_DEF;;
 
 let byte_align_DEF = new_definition
   `byte_align (w:N word) = align (LOG2 (dimindex(:N) DIV 8)) w`;;
 
-let byte_align_def = prove
- (`!w:N word. byte_align w = align (LOG2 (dimindex(:N) DIV 8)) w`,
-  REWRITE_TAC[byte_align_DEF]);;
+let byte_align_def = byte_align_DEF;;
 
 let byte_aligned_DEF = new_definition
   `byte_aligned (w:N word) <=> alignment_aligned (LOG2 (dimindex(:N) DIV 8)) w`;;
 
-let byte_aligned_def = prove
- (`!w:N word. byte_aligned w <=> alignment_aligned (LOG2 (dimindex(:N) DIV 8)) w`,
-  REWRITE_TAC[byte_aligned_DEF]);;
+let byte_aligned_def = byte_aligned_DEF;;
 
 let NUMBIT_MUL_2EXP = prove
  (`!i k n. numbit i (n * 2 EXP k) <=> k <= i /\ numbit (i - k) n`,
@@ -2343,9 +2333,7 @@ let WORD_ADD_LID_UNIQ = prove
  (`!v w:N word. word_add v w = w <=> v = word 0`,
   REWRITE_TAC[WORD_ADD_EQ_SUB; WORD_SUB_REFL]);;
 
-let WORD_ADD_RID_UNIQ = prove
- (`!v w:N word. word_add v w = v <=> w = word 0`,
-  REWRITE_TAC[WORD_ADD_INV_0_EQ]);;
+let WORD_ADD_RID_UNIQ = WORD_ADD_INV_0_EQ;;
 
 let WORD_NEG1_MUL_LCANCEL = prove
  (`!v w:N word.

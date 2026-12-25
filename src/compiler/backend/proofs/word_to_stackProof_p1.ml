@@ -187,7 +187,7 @@ let TAKE_DROP_EQ = prove
 (* HOL4 line 166 *)
 let DROP_TAKE_NIL = prove
  (`!n (xs:A list). DROP n (TAKE n xs) = []`,
-  REWRITE_TAC[DROP_TAKE_EQ_NIL]);;
+  MATCH_ACCEPT_TAC DROP_TAKE_EQ_NIL);;
 
 (* HOL4 line 174 *)
 let MAX_LIST_GENLIST_evens = prove
@@ -270,7 +270,7 @@ let LASTN_CONS_ID = prove
 (* HOL4 line 274 *)
 let LASTN_DROP2 = prove
  (`!(l:A list) n. LASTN n l = DROP (LENGTH l - n) l`,
-  REWRITE_TAC[LASTN_DROP_UNCOND]);;
+  MATCH_ACCEPT_TAC LASTN_DROP_UNCOND);;
 
 (* HOL4 line 285 *)
 let EVERY_IMP_EVERY_LASTN = prove
@@ -520,12 +520,7 @@ let _ = cake_add_simps [TAKE_LUPDATE];;
 let DROP_LUPDATE_lemma1 = prove
  (`!(xs:A list) n m h.
      n <= m ==> DROP n (LUPDATE h m xs) = LUPDATE h (m - n) (DROP n xs)`,
-  LIST_INDUCT_TAC THEN REWRITE_TAC[LUPDATE_def; RICHAUX_DROP_CLAUSES] THEN
-  X_GEN_TAC `n:num` THEN X_GEN_TAC `m:num` THEN X_GEN_TAC `x:A` THEN
-  STRUCT_CASES_TAC(SPEC `n:num` num_CASES) THEN
-  STRUCT_CASES_TAC(SPEC `m:num` num_CASES) THEN
-  ASM_SIMP_TAC[LUPDATE_def; RICHAUX_DROP_CLAUSES; SUB_0; LE_SUC; SUB_SUC;
-               ARITH_RULE `~(SUC n <= 0)`]);;
+  MATCH_ACCEPT_TAC misc_DROP_LUPDATE);;
 
 (* HOL4 line 541 *)
 let DROP_LUPDATE_lemma2 = prove
@@ -2634,13 +2629,7 @@ let W2SP1AUX_CASES_VARS_TAC ty =
 let word_to_stackProof_s_key_eq_stack_size = prove
  (`!(stack:((A)stack_frame)list) stack'.
      s_key_eq stack stack' ==> wl_stack_size stack = wl_stack_size stack'`,
-  MATCH_MP_TAC s_key_eq_ind THEN REWRITE_TAC[s_key_eq_def] THEN
-  REPEAT STRIP_TAC THEN RES_TAC THEN ASM_REWRITE_TAC[stack_size_eq2] THEN
-  AP_THM_TAC THEN AP_TERM_TAC THEN
-  POP_ASSUM MP_TAC THEN POP_ASSUM MP_TAC THEN POP_ASSUM MP_TAC THEN
-  CASES_ON `x:(A)stack_frame` THEN CASES_ON `y:(A)stack_frame` THEN
-  W2SP1AUX_CASES_VARS_TAC `:(num#num#num)option` THEN
-  SIMP[s_frame_key_eq_def; stack_size_frame_def]);;
+  MATCH_ACCEPT_TAC wl_s_key_eq_stack_size);;
 
 (* HOL4 line 2119 *)
 let s_key_eq_push_env_locals_size = prove

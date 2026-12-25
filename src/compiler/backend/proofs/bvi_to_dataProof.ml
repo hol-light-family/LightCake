@@ -5229,10 +5229,7 @@ let compile_exp_correct = prove
   ASM_REWRITE_TAC[GSYM state_rel_peak_safe]);;
 
 (* HOL4 line 2920 *)
-let bvi_to_dataProof_state_rel_dec_clock = prove
- (`!s1 t1. bvi_to_dataProof_state_rel (s1:(C,FFI)bvi_state) (t1:(C,FFI)data_state)
-           ==> bvi_to_dataProof_state_rel (bvi_dec_clock 1 s1) (data_dec_clock t1)`,
-  REWRITE_TAC[DATAPAUX_B2D_state_rel_dec_clock]);;
+let bvi_to_dataProof_state_rel_dec_clock = DATAPAUX_B2D_state_rel_dec_clock;;
 
 (* ------------------------------------------------------------------------- *)
 (* helpers for compile_part_evaluate                                         *)
@@ -5465,8 +5462,7 @@ let B2DFINAUX_bvi_cond = prove
      ==> ~(?k e. FST (bvi_evaluate ([bvi_Call 0 (SOME start) [] NONE],[],
                                     bvi_initial_state ffi code co cc k)) = Rerr e /\
                  ~(e = Rabort Rtimeout_error) /\ (!f. ~(e = Rabort (Rffi_error f))))`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[bvi_semantics_def; LET_DEF; LET_END_DEF] THEN
-  BETA_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[]);;
+  MATCH_ACCEPT_TAC CLOSSEMAUX_bvi_semantics_not_Fail_cond);;
 
 (* a BVI program whose semantics is not Fail never stops with an error other *)
 (* than a timeout or an FFI error                                            *)

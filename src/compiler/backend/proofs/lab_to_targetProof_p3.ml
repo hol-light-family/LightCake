@@ -313,7 +313,7 @@ let pos_val_append = prove
 let sec_pos_val_acc = prove
  (`!(l:((A)line)list) n i.
      LENGTH (FILTER ((~) o is_Label) l) <= i ==> sec_pos_val i n l = NONE`,
-  SMT_TAC[sec_pos_val_too_big]);;
+  MATCH_ACCEPT_TAC sec_pos_val_too_big);;
 
 (* HOL4 line 6460 *)
 let pos_val_acc = prove

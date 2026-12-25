@@ -67,17 +67,7 @@ let SmartOp_flip_def = cake_def
          else (op,x1,x2)
      | _ -> (op,x1,x2)`;;
 
-let SmartOp_flip_pmatch = prove
- (CASE_TERM
-  `!op x1 x2. SmartOp_flip op x1 x2 =
-     match dest_simple x1 with
-       SOME i ->
-         if MEM op [IntOp clos_Add; IntOp Mult] then (op,x2,x1)
-         else if op = IntOp clos_Sub
-         then (IntOp clos_Add,x2,bvl_Op (IntOp (clos_Const (--i))) [])
-         else (op,x1,x2)
-     | _ -> (op,x1,x2)`,
-  REWRITE_TAC[SmartOp_flip_def]);;
+let SmartOp_flip_pmatch = SmartOp_flip_def;;
 
 (* HOL4 defines SmartOp2 from a quotation and states SmartOp2_pmatch with   *)
 (* the same quotation (case replaced by pmatch); the port does the same     *)
@@ -247,14 +237,7 @@ let bvl_const_SmartOp_def = cake_def
      | [x] -> SmartOp1 op x
      | _ -> bvl_Op op xs`;;
 
-let SmartOp_pmatch = prove
- (CASE_TERM
-  `!op xs. bvl_const_SmartOp op xs =
-     match xs with
-       [x1; x2] -> SmartOp2 (SmartOp_flip op x1 x2)
-     | [x] -> SmartOp1 op x
-     | _ -> bvl_Op op xs`,
-  REWRITE_TAC[bvl_const_SmartOp_def]);;
+let SmartOp_pmatch = bvl_const_SmartOp_def;;
 
 (* HOL4 infers ys : 'a list for extract (it is used with bvl_exp list)      *)
 

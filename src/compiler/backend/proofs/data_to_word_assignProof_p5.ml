@@ -3527,9 +3527,7 @@ let data_to_word_assignProof_Equal_code_thm = prove
   ASM_REWRITE_TAC[sane_locals_size_def]);;
 
 (* HOL4 line 12799 (local) *)
-let data_to_word_assignProof_MIN_SUB = prove
- (`!a b c. MIN a b - c = MIN (a - c) (b - c)`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[MIN] THEN REPEAT COND_CASES_TAC THEN ASM_ARITH_TAC);;
+let data_to_word_assignProof_MIN_SUB = data_to_word_memoryProof_MIN_SUB;;
 
 (* HOL4 line 12805 *)
 let assign_Equal = prove

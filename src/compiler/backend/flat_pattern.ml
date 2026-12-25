@@ -78,7 +78,7 @@ let pat1_size = prove
 
 let MAPi_eq_MAP = prove
  (`MAPi (\n x. (f:A->B) x) xs = MAP f xs`,
-  REWRITE_TAC[MAPi_EQ_MAP]);;
+  MATCH_ACCEPT_TAC MAPi_EQ_MAP);;
 
 (* the termination of compile_pat_bindings: the patterns of the arguments  *)
 (* of a constructor pattern, numbered by enumerate, are the arguments       *)

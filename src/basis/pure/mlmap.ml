@@ -177,10 +177,7 @@ let _ = cake_add_simps [cmp_of_empty];;
 
 (* HOL4 fmap_FLOOKUP_EQ (local) *)
 
-let fmap_FLOOKUP_EQ = prove
- (`!(f1:(A,B)fmap) f2. f1 = f2 <=> FLOOKUP f1 = FLOOKUP f2`,
-  REPEAT GEN_TAC THEN EQ_TAC THEN SIMP_TAC[] THEN
-  REWRITE_TAC[GSYM fmap_eq_flookup; FUN_EQ_THM]);;
+let fmap_FLOOKUP_EQ = FLOOKUP_EXT;;
 
 let TotOrd_key_set = prove
  (`!(cmp:K->K->ordering) k. TotOrd cmp ==> key_set cmp k = {k}`,

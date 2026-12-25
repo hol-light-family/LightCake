@@ -986,11 +986,7 @@ let extract_append_id = prove
                                                      (i - 32) + 32 = i`]]);;
 
 (* HOL4 line 14027 *)
-let word1_cases = prove
- (`!w:1 word. w = word 0 \/ w = word 1`,
-  GEN_TAC THEN REWRITE_TAC[GSYM VAL_EQ; VAL_WORD; DIMINDEX_1] THEN
-  MP_TAC(ISPEC `w:1 word` VAL_BOUND) THEN REWRITE_TAC[DIMINDEX_1] THEN
-  CONV_TAC NUM_REDUCE_CONV THEN ARITH_TAC);;
+let word1_cases = LIEEEAUX_WORD1_CASES;;
 
 (* HOL4 line 14033 *)
 let w2w_w2w_64 = prove
@@ -1000,25 +996,7 @@ let w2w_w2w_64 = prove
   ASM_REWRITE_TAC[] THEN SMT_TAC[]);;
 
 (* HOL4 line 14039 (local) *)
-let fp_greater = prove
- (`!a b. (fp64_greaterThan a b <=> fp64_lessThan b a) /\
-         (fp64_greaterEqual a b <=> fp64_lessEqual b a)`,
-  REPEAT GEN_TAC THEN
-  REWRITE_TAC[fp64_greaterThan_def; fp64_lessThan_def; fp64_greaterEqual_def;
-              fp64_lessEqual_def; float_greater_than_def; float_less_than_def;
-              float_greater_equal_def; float_less_equal_def] THEN
-  SPEC_TAC(`fp64_to_float b`,`y:double`) THEN SPEC_TAC(`fp64_to_float a`,`x:double`) THEN
-  REPEAT GEN_TAC THEN REWRITE_TAC[float_compare_def] THEN
-  CASES_ON `float_value (x:double)` THEN CASES_ON `float_value (y:double)` THEN
-  CAKE_REWRITE_TAC[] THEN
-  MP_TAC(ISPEC `float_Sign (x:double)` word1_cases) THEN
-  MP_TAC(ISPEC `float_Sign (y:double)` word1_cases) THEN
-  REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
-  REPEAT (COND_CASES_TAC THEN ASM_REWRITE_TAC[]) THEN
-  CAKE_REWRITE_TAC[] THEN
-  RULE_ASSUM_TAC(CONV_RULE WORD_REDUCE_CONV) THEN
-  TRY(FIRST_ASSUM CONTR_TAC) THEN
-  ASM_REAL_ARITH_TAC);;
+let fp_greater = LIEEE_FP64_GREATER_LESS;;
 
 (* real_addr reads only the store and one even variable *)
 let ASP6AUX_real_addr_set_var = prove
@@ -3104,20 +3082,7 @@ let data_to_word_assignProof_cut_envs_adjust_sets_insert_ODD = prove
  (`!n (names:B spt) (w:A) t.
      ODD n ==>
      cut_envs (adjust_sets names) (insert n w t) = cut_envs (adjust_sets names) t`,
-  REPEAT STRIP_TAC THEN REWRITE_TAC[adjust_sets_def; cut_envs_def] THEN
-  ASM_SIMP_TAC[cut_names_adjust_set_insert_ODD] THEN
-  SUBGOAL_THEN `cut_names (LS one) (insert n (w:A) t) = cut_names (LS one) t`
-    (fun th -> REWRITE_TAC[th]) THEN
-  SUBGOAL_THEN `~(n = 0)` ASSUME_TAC THENL
-   [DISCH_TAC THEN UNDISCH_TAC `ODD n` THEN ASM_REWRITE_TAC[ODD]; ALL_TAC] THEN
-  REWRITE_TAC[cut_names_def; inter_insert; domain_insert] THEN
-  SUBGOAL_THEN `domain (LS (one:1)) = {0}` SUBST1_TAC THENL
-   [REWRITE_TAC[EXTENSION; domain_lookup; lookup_def; IN_SING] THEN SMT_TAC[option_DISTINCT];
-    ALL_TAC] THEN
-  ASM_REWRITE_TAC[IN_SING] THEN
-  SUBGOAL_THEN `{0} SUBSET n INSERT domain (t:A spt) <=> {0} SUBSET domain t`
-    (fun th -> REWRITE_TAC[th]) THEN
-  REWRITE_TAC[SUBSET; IN_SING; IN_INSERT] THEN ASM_SMT_TAC[]);;
+  MATCH_ACCEPT_TAC cut_envs_adjust_sets_ODD);;
 
 (* HOL4 line 15563 *)
 let IN_domain_adjust_set_IMP = prove

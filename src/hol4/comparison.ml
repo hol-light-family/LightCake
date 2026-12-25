@@ -66,9 +66,7 @@ let option_cmp2_ind = prove
        (!cmp x. P cmp (SOME x) NONE) /\
        (!cmp x y. P cmp (SOME x) (SOME y))
        ==> !v v1 v2. P v v1 v2`,
-  GEN_TAC THEN STRIP_TAC THEN X_GEN_TAC `cmp:A->B->ordering` THEN
-  MATCH_MP_TAC option_INDUCT THEN CONJ_TAC THENL [ALL_TAC; GEN_TAC] THEN
-  MATCH_MP_TAC option_INDUCT THEN ASM_REWRITE_TAC[]);;
+  MATCH_ACCEPT_TAC option_compare_ind);;
 
 (* HOL4 pair_cmp_def: pair_compare_def on arbitrary pairs *)
 
