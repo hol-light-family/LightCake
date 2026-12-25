@@ -206,7 +206,7 @@ hol4/balanced_map_part2.ml	balanced_map	theorem	every_def	balanced_map_every_def
 hol4/balanced_map_part2.ml	balanced_map	theorem	exists_def	balanced_map_exists_def	bound so in src/hol4, no library_renames.tsv row; follows the constant; used by the NAMING4 theories
 hol4/llist.ml	llist	theorem	fromList_def	llist_fromList_def	bound so in src/hol4, no library_renames.tsv row; full load B_B5:hol4/sptree.ml binds fromList_def; used by the NAMING4 theories
 hol4/regexp_compiler.ml	regexp_compiler	theorem	fromList_def	regexp_compiler_fromList_def	bound so in src/hol4, no library_renames.tsv row; full load B_B5:hol4/sptree.ml binds fromList_def; used by the NAMING4 theories
-kit/simp.ml	combin	constant	K	combin_K	short name (NAMING.md 10); captured variables of Library/ringtheory.ml, grouptheory.ml, fieldtheory.ml and 17 more; user decision 2026-11-25: captures variables of HOL Light libraries (HYG1 scan)
+kit/simp.ml	combin	constant	K	combin_K	short name (doc/CONVENTIONS.md, Names); captured variables of Library/ringtheory.ml, grouptheory.ml, fieldtheory.ml and 17 more; user decision 2026-11-25: captures variables of HOL Light libraries (HYG1 scan)
 kit/simp.ml	combin	theorem	K_DEF	combin_K_DEF	follows the constant
 hol4/vocab.ml	pair	constant	##	PAIR_MAP	HOL4's name of its definition; the name ## is used by Library/poly.ml, Complex/cpoly.ml, Complex/quelim.ml; ## remains the infix syntax of PAIR_MAP (override_interface); user decision 2026-11-25: captures variables of HOL Light libraries (HYG1 scan)
 hol4/pegexec.ml	pegexec	constructor	EV	pegexec_EV	short name; captured a variable of Probability/expectation.ml; user decision 2026-11-25: captures variables of HOL Light libraries (HYG1 scan)

@@ -207,8 +207,9 @@ let StringProg_collate_side_def = tr_fetch "collate_1_side_def";;
 
 (* the side constants of this collate are StringProg_collate_aux_side and   *)
 (* StringProg_collate_1_side (VectorProg made collate_aux_side and          *)
-(* collate_1_side; NAMING.md 11.4); the OCaml names of HOL4's collate_aux_  *)
-(* side_def, collate_side_def and collate_side_thm take the prefix too      *)
+(* collate_1_side; doc/CONVENTIONS.md, Names); the OCaml names of HOL4's   *)
+(* collate_aux_side_def, collate_side_def and collate_side_thm take the     *)
+(* prefix too                                                               *)
 let StringProg_collate_aux_side_thm = prove
  (`!(f:char->char->ordering) s1 s2 ord n len.
      (n + len = if strlen s1 < strlen s2 then strlen s1 else strlen s2) ==>

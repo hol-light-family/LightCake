@@ -449,7 +449,8 @@ let rec size_of_type (tvsizes:(hol_type*term) list) ty =
       with Failure _ -> zero_size ty;;
 
 (* size function names other than TY_size, by type name (type names are unique *)
-(* in a session): NAMING.md 10, the theory prefix of a short name               *)
+(* in a session): a short name takes the theory prefix (doc/CONVENTIONS.md,  *)
+(* Names)                                                                      *)
 let cake_size_names = ref ([] : (string * string) list);;
 
 let cake_size_name tyname =

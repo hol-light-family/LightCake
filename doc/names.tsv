@@ -27763,7 +27763,7 @@ basis/pure/mlset	mlset	constant	fromList	mlset_fromList	clash-library
 basis/pure/mlset	mlset	theorem	fromList_def	mlset_fromList_def	clash-library
 basis/pure/mlset	mlset	constant	null	mlset_null	clash-library
 basis/pure/mlset	mlset	theorem	null_def	mlset_null_def	clash-library
-basis/pure/mlset	mlset	constant	size	mlset_size'	clash-old:mlset (the kit's size function of type mlset is mlset_size, NAMING.md 7; as balanced_map_size')
+basis/pure/mlset	mlset	constant	size	mlset_size'	clash-old:mlset (the kit's size function of type mlset is mlset_size; as balanced_map_size')
 basis/pure/mlset	mlset	theorem	size_def	mlset_size'_def	follows the constant
 basis/pure/mlset	mlset	constant	toList	mlset_toList	clash-library
 basis/pure/mlset	mlset	theorem	toList_def	mlset_toList_def	clash-library

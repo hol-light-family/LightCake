@@ -3697,9 +3697,9 @@ let find_const_name str =
 
 (* the constant of a side condition: HOL4's name f_side, or THY_f_side when *)
 (* another translation (file) has f_side (HOL4 keeps them apart by theory;   *)
-(* NAMING.md 11.4); the same translation loaded again keeps its name (a      *)
-(* benign redefinition).  The saved theorem keeps HOL4's name f_side_def    *)
-(* (tr_fetch gives the newest).                                             *)
+(* doc/CONVENTIONS.md, Names); the same translation loaded again keeps its  *)
+(* name (a benign redefinition).  The saved theorem keeps HOL4's name        *)
+(* f_side_def (tr_fetch gives the newest).                                  *)
 let tr_side_const_name name =
   let thy = ml_prog_current_theory () in
   let mine s = (try Hashtbl.find tr_generated_consts s = thy with Not_found -> false) in
@@ -3882,7 +3882,7 @@ let get_info def =
   (fname, get_next_ml_name fname, lhs, rhs, def);;
 
 (* ------------------------------------------------------------------------- *)
-(* Names of generated constants (HOL4 find_const_name; NAMING.md 11.4)       *)
+(* Names of generated constants (HOL4 find_const_name; CONVENTIONS.md Names) *)
 (* ------------------------------------------------------------------------- *)
 
 (* ------------------------------------------------------------------------- *)

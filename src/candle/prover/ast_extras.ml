@@ -4,7 +4,7 @@
 (*                                                                           *)
 (* Notes on the rendering:                                                   *)
 (* - HOL4's ast_extras defines a second every_exp beside ast's; the two are *)
-(*   extensionally equal, and here ast's constant is used (NAMING.md 11.1):  *)
+(*   extensionally equal, and here ast's constant is used:                  *)
 (*   ast_extras_every_exp_def and ast_extras_every_exp_ind state HOL4's      *)
 (*   clauses and induction theorem of it.  ast's own clauses (simp rules of *)
 (*   semantics/ast.ml) have ALL over a pair_CASE lambda where HOL4's have    *)
