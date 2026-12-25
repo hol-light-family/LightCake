@@ -180,6 +180,60 @@ let CAKE_GEN_BETA_CONV : conv =
         INSTANTIATE instn (TRANS th5 th4)
     | _ -> GEN_BETA_CONV tm;;
 
+(* PART_MATCH and MATCH_MP_TAC for the proforma rules of the admissibility  *)
+(* analysis.  HOL Light's PART_MATCH ends with SUBS[ALPHA tm' tm] when the  *)
+(* instantiated part is only alpha-equivalent to the goal; that rewrite     *)
+(* walks the whole (large) proforma theorem.  Here the theorem is returned  *)
+(* as it is: MP and the later steps work up to alpha-conversion, and the    *)
+(* theorems of the recursion claims come out the same.                      *)
+let CAKE_PART_MATCH =
+  let rec match_bvs t1 t2 acc =
+    try let v1,b1 = dest_abs t1
+        and v2,b2 = dest_abs t2 in
+        let n1 = fst(dest_var v1) and n2 = fst(dest_var v2) in
+        let newacc = if n1 = n2 then acc else insert (n1,n2) acc in
+        match_bvs b1 b2 newacc
+    with Failure _ -> try
+        let l1,r1 = dest_comb t1
+        and l2,r2 = dest_comb t2 in
+        match_bvs l1 l2 (match_bvs r1 r2 acc)
+    with Failure _ -> acc in
+  fun partfn th ->
+    let sth = SPEC_ALL th in
+    let bod = concl sth in
+    let pbod = partfn bod in
+    let lconsts = if hyp th = [] then []
+                  else intersect (frees (concl th)) (freesl(hyp th)) in
+    fun tm ->
+      let bvms = match_bvs tm pbod [] in
+      let abod = deep_alpha bvms bod in
+      let ath = if bvms = [] then sth else EQ_MP (ALPHA bod abod) sth in
+      let insts = term_match lconsts (partfn abod) tm in
+      let fth = INSTANTIATE insts ath in
+      if hyp fth <> hyp ath then failwith "PART_MATCH: instantiated hyps" else
+      if aconv (partfn (concl fth)) tm then fth
+      else failwith "PART_MATCH: Sanity check failure";;
+
+let CAKE_MATCH_MP_TAC th =
+  let sth =
+    try let tm = concl th in
+        let avs,bod = strip_forall tm in
+        let ant,con = dest_imp bod in
+        let th1 = SPECL avs (ASSUME tm) in
+        let th2 = UNDISCH th1 in
+        let evs = filter (fun v -> vfree_in v ant && not (vfree_in v con))
+                         avs in
+        let th3 = itlist SIMPLE_CHOOSE evs (DISCH tm th2) in
+        let tm3 = hd(hyp th3) in
+        MP (DISCH tm (GEN_ALL (DISCH tm3 (UNDISCH th3)))) th
+    with Failure _ -> failwith "MATCH_MP_TAC: Bad theorem" in
+  let match_fun = CAKE_PART_MATCH (snd o dest_imp) sth in
+  fun (asl,w) -> try let xth = match_fun w in
+                     let lant = fst(dest_imp(concl xth)) in
+                     null_meta,[asl,lant],
+                     fun i [th] -> MP (INSTANTIATE_ALL i xth) th
+                 with Failure _ -> failwith "MATCH_MP_TAC: No match";;
+
 (* the copied code relies on HOL Light's type invention *)
 let cake_tie_saved = !type_invention_error;;
 type_invention_error := false;;
@@ -355,7 +409,7 @@ let cake_instantiate_casewise_recursion,
   let APPLY_PROFORMA_TAC th (asl,w as gl) =
     let vs = fst(dest_gabs(body(rand w))) in
     let n = 1 + length(fst(splitlist dest_pair vs)) in
-    (MATCH_MP_TAC(HACK_PROFORMA n th) THEN BETA_TAC) gl in
+    (CAKE_MATCH_MP_TAC(HACK_PROFORMA n th) THEN BETA_TAC) gl in
 
   (* the rule of a case constant has its arm variables renamed to the names *)
   (* of the goal's arms, so each use was a new theorem for HACK_PROFORMA's   *)
@@ -376,7 +430,7 @@ let cake_instantiate_casewise_recursion,
              (Format.print_string ("CASE_PROFORMA_TAC: differs for "^
                                    fst(dest_const hop)^"\n");
               th') in
-    (MATCH_MP_TAC th THEN BETA_TAC) gl in
+    (CAKE_MATCH_MP_TAC th THEN BETA_TAC) gl in
 
   (* the same for the rules of pair_CASE and LET, whose pattern variables  *)
   (* cake_rename_proforma renames to the names of the goal's binders       *)
@@ -391,7 +445,7 @@ let cake_instantiate_casewise_recursion,
              let th' = old () in
              if concl th' = concl th && hyp th' = hyp th then th else
              (Format.print_string "RENAMED_PROFORMA_TAC: differs\n"; th') in
-    (MATCH_MP_TAC th THEN BETA_TAC) gl in
+    (CAKE_MATCH_MP_TAC th THEN BETA_TAC) gl in
 
   let is_pattern p n tm =
     try let f,args = strip_comb(snd(strip_exists (body(body tm)))) in

@@ -8,7 +8,7 @@ src/kit/parse.ml	625	0	0
 src/kit/pmatch.ml	352	0	0
 src/kit/print.ml	44	0	0
 src/kit/record.ml	306	6	1
-src/kit/recursion.ml	1112	17	0
+src/kit/recursion.ml	1166	17	0
 src/kit/simp.ml	3057	19	6
 src/kit/tactics.ml	3853	4	2
 src/hol4/vocab.ml	390	7	65
@@ -588,4 +588,4 @@ src/examples/wordcountProg.ml	298	4	2
 src/examples/wordcount_semantics_statement.ml	123	0	0
 src/examples/wordcount_semantics_prog.ml	135	1	0
 src/examples/hello_semantics_prog.ml	103	1	0
-total	706734	28703	6313
+total	706788	28703	6313
