@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # The HOL Light commit the port is checked with (doc/DETAILS.md: Loading).
+  # The HOL Light commit the port is checked with (doc/ARCHITECTURE.md: Loading).
   HOL_LIGHT_REPO: jrh13/hol-light
   HOL_LIGHT_REF: 18bf208633d206f69a63d7691630ed5ade0626fb
   # The opam switch target of HOL Light's Makefile: switch-5 creates the

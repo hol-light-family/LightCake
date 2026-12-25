@@ -22,8 +22,9 @@
 (* translator's saved theorem (tr_fetch); HOL4's srw_ss has                  *)
 (* listSimps.LIST_EQ_ss, the kit's opt-in marker LIST_EQ_ss, given in the   *)
 (* lists of the steps that need it.                                          *)
-(* DEVIATION (listed in doc/DETAILS.md): HOL4's TL is written DROP 1 in     *)
-(* inputLineTokens_spec_lines, inputLineWith_spec_lines_and_terminator,      *)
+(* DEVIATION (listed in doc/PORTING-FROM-CANDLE.md): HOL4's TL is written   *)
+(* DROP 1 in inputLineTokens_spec_lines,                                     *)
+(* inputLineWith_spec_lines_and_terminator,                                  *)
 (* inputLine_spec_lines_and_terminator, inputLineWith_spec_lines and         *)
 (* inputLine_spec_lines (HOL4's TL [] = []; HOL Light's TL [] is unspecified).*)
 (* The xapp registry (HOL4's DB): the specs are registered with              *)
@@ -50,7 +51,8 @@ translation_extends "TextIOProg";;
 (* HOL4's script step by step.  HOL4's fs on ~(a ==> b) splits it            *)
 (* (NOT_ss, part of HOL4's srw_ss: the kit's marker); EVAL_TAC is             *)
 (* simplification with the definitions it evaluates.                         *)
-(* DROP 1 lines: HOL4 TL; DROP 1 as TL [] = [] in HOL4 (see doc/DETAILS.md) *)
+(* DROP 1 lines: HOL4 TL; DROP 1 as TL [] = [] in HOL4 (see                 *)
+(* doc/PORTING-FROM-CANDLE.md)                                              *)
 let inputLineTokens_spec_lines = prove
  (`ml_CHAR c0 c0v /\
    (ml_CHAR --> ml_BOOL) f fv /\ (STRING_TYPE --> (a:A->v->bool)) g gv /\ f c0 ==>
@@ -150,7 +152,7 @@ let _ = cf_save_spec "TextIOProof" "inputLineTokens_spec_lines" inputLineTokens_
 (* COMPLETE_INDUCT_ON; ListProgTheory's reverse_v_thm is the translator's    *)
 (* saved certificate (tr_fetch).                                             *)
 (* xlet's DROP 1 lines: HOL4 TL; DROP 1 as TL [] = [] in HOL4:             *)
-(* see doc/DETAILS.md.                                                       *)
+(* see doc/PORTING-FROM-CANDLE.md.                                           *)
 let inputAllTokens_aux_spec = prove
  (`!lines acc accv fs.
      ml_CHAR c0 c0v /\
@@ -430,10 +432,10 @@ let sub_spec_none_def = cake_def
          (POSTv u. STDIO (fastForwardFD fs 0))`;;
 
 (* consume_rest_spec (HOL4 lines 7258-7303) *)
-(* HOL4's script step by step.  HOL4's Induct is                             *)
-(* HOL4_INDUCT_TAC; input1_spec_str |> Q.INST [`s`|->..] is INST.            *)
-(* input1_spec_str's DROP 1 s is HOL4's TL s (see doc/DETAILS.md): DROP 1    *)
-(* [] = [] here as HOL4's TL [] = [].                                        *)
+(* HOL4's script step by step.  HOL4's Induct is HOL4_INDUCT_TAC;            *)
+(* input1_spec_str |> Q.INST [`s`|->..] is INST. input1_spec_str's DROP 1 s  *)
+(* is HOL4's TL s (see doc/PORTING-FROM-CANDLE.md): DROP 1 [] = [] here as   *)
+(* HOL4's TL [] = [].                                                        *)
 let consume_rest_spec = prove
  (`!s fs fd k.
      cfApp_app (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list))
@@ -768,8 +770,8 @@ let inputAllTokensFrom_NONE = prove
 let _ = cf_save_spec "TextIOProof" "inputAllTokensFrom_NONE" inputAllTokensFrom_NONE;;
 
 (* inputLineWith_spec_lines_and_terminator (HOL4 lines 7532-7580) *)
-(* HOL4's script step by step, as inputLineTokens_spec_lines;                *)
-(* DROP 1 lines: HOL4 TL; DROP 1 as TL [] = [] in HOL4 (see doc/DETAILS.md). *)
+(* HOL4's script step by step, as inputLineTokens_spec_lines; DROP 1 lines:  *)
+(* HOL4 TL; DROP 1 as TL [] = [] in HOL4 (see doc/PORTING-FROM-CANDLE.md).   *)
 let inputLineWith_spec_lines_and_terminator = prove
  (`ml_CHAR c0 c0v ==>
    cfApp_app (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list))
@@ -851,8 +853,8 @@ let _ = cf_save_spec "TextIOProof" "inputLineWith_spec_lines_and_terminator" inp
 (* HOL4's script step by step; xapp takes                                     *)
 (* inputLineWith_spec_lines_and_terminator (HOL4's order: before the [local] *)
 (* inputLineWith_spec_STR).  DROP 1 lines: HOL4 TL; DROP 1 as TL [] = [] in *)
-(* HOL4 (see doc/DETAILS.md).  HOL4's #"\n" is CHR 10, which the default    *)
-(* simpset puts in the literal form of the program's character.             *)
+(* HOL4 (see doc/PORTING-FROM-CANDLE.md).  HOL4's #"\n" is CHR 10, which    *)
+(* the default simpset puts in the literal form of the program's character. *)
 let inputLine_spec_lines_and_terminator = prove
  (`cfApp_app (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list))
      TextIO_inputLine_v [is]
@@ -873,7 +875,7 @@ let _ = cf_save_spec "TextIOProof" "inputLine_spec_lines_and_terminator" inputLi
 (* inputLineWith_spec_lines_and_terminator (HOL4's order: before the [local] *)
 (* inputLineWith_spec_STR); metis_tac                                        *)
 (* ASM_MESON_TAC.  DROP 1 lines: HOL4 TL; DROP 1 as TL [] = [] in HOL4:     *)
-(* see doc/DETAILS.md.                                                       *)
+(* see doc/PORTING-FROM-CANDLE.md.                                           *)
 let inputLineWith_spec_lines = prove
  (`ml_CHAR c0 c0v ==>
    cfApp_app (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list))
@@ -895,8 +897,8 @@ let _ = cf_save_spec "TextIOProof" "inputLineWith_spec_lines" inputLineWith_spec
 
 (* inputLine_spec_lines (HOL4 lines 7612-7623) *)
 (* HOL4's script step by step, as inputLine_spec_lines_and_terminator.     *)
-(* DROP 1 lines: HOL4 TL; DROP 1 as TL [] = [] in HOL4 (see                *)
-(* doc/DETAILS.md).                                                          *)
+(* DROP 1 lines: HOL4 TL; DROP 1 as TL [] = [] in HOL4 (see                 *)
+(* doc/PORTING-FROM-CANDLE.md).                                             *)
 let inputLine_spec_lines = prove
  (`cfApp_app (p:(FFI->(mlstring,ffi)fmap)#(((mlstring)list#ffi_next)list))
      TextIO_inputLine_v [is]
@@ -915,7 +917,7 @@ let _ = cf_save_spec "TextIOProof" "inputLine_spec_lines" inputLine_spec_lines;;
 (* inputLines_aux_spec (HOL4 lines 7625-7665) *)
 (* HOL4's script step by step, as inputAllTokens_aux_spec.                  *)
 (* xlet's DROP 1 lines: HOL4 TL; DROP 1 as TL [] = [] in HOL4:             *)
-(* see doc/DETAILS.md.                                                       *)
+(* see doc/PORTING-FROM-CANDLE.md.                                           *)
 let inputLines_aux_spec = prove
  (`!lines acc accv fs.
      ml_CHAR c0 c0v /\ LIST_TYPE STRING_TYPE acc accv ==>
@@ -1479,7 +1481,7 @@ let _ = cf_save_spec "TextIOProof" "inputAllFrom_NONE_spec" inputAllFrom_NONE_sp
 (* fold_chars_loop_thm (HOL4 lines 8036-8092) *)
 (* HOL4's script step by step; HOL4's mllist$foldl is                       *)
 (* mllist_foldl.  input1_spec_str's DROP 1 s is HOL4's TL s                 *)
-(* (see doc/DETAILS.md).                                                     *)
+(* (see doc/PORTING-FROM-CANDLE.md).                                         *)
 let fold_chars_loop_thm = prove
  (`!is a f fv s y yv fs fd.
      (ml_CHAR --> a --> a) f fv /\ (a:A->v->bool) y yv ==>
@@ -1539,7 +1541,7 @@ let _ = cf_save_spec "TextIOProof" "fold_chars_loop_thm" fold_chars_loop_thm;;
 (* fold_lines_loop_thm (HOL4 lines 8094-8154) *)
 (* HOL4's script step by step, as fold_chars_loop_thm;                      *)
 (* inputLineWith_spec_lines' DROP 1 lines is HOL4's TL lines                *)
-(* (see doc/DETAILS.md).                                                     *)
+(* (see doc/PORTING-FROM-CANDLE.md).                                         *)
 let fold_lines_loop_thm = prove
  (`!is a f fv s y yv fs fd c0 c0v.
      ml_CHAR c0 c0v /\

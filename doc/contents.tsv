@@ -578,7 +578,7 @@ src/basis/TextIOProof_p2.ml	1625	25	3
 src/basis/TextIOProof_p3.ml	932	78	7
 src/basis/TextIOProof_p4.ml	923	51	0
 src/basis/TextIOProof_p5.ml	1704	66	9
-src/basis/TextIOProof_p6.ml	1910	35	2
+src/basis/TextIOProof_p6.ml	1912	35	2
 src/basis/SexpProg_part2.ml	472	6	2
 src/examples/catProg.ml	356	7	3
 src/examples/cat_semantics_thm_statement.ml	112	0	0
@@ -588,4 +588,4 @@ src/examples/wordcountProg.ml	298	4	2
 src/examples/wordcount_semantics_statement.ml	123	0	0
 src/examples/wordcount_semantics_prog.ml	135	1	0
 src/examples/hello_semantics_prog.ml	103	1	0
-total	706810	28703	6313
+total	706812	28703	6313

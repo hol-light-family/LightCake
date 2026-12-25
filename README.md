@@ -46,9 +46,12 @@ inference cannot be evaluated yet. See `doc/EXECUTABLES.md`.
 
 ## More
 
-- `doc/DETAILS.md`: the theorems, the contents, loading, how the port is written, the layout;
+- `doc/ARCHITECTURE.md`: the structure of the compiler and of the port, the files, loading;
+- `doc/CORRECTNESS.md`: the semantics, how the correctness proof is built, the headline
+  theorems;
+- `doc/PORTING-FROM-CANDLE.md`: how CakeML and Candle were ported from HOL4, and credits;
 - `doc/CONVENTIONS.md`: the conventions of the port;
-- `tools/README.md`: `bin/lightcake`, its build and what does not work yet.
+- `doc/EXECUTABLES.md`: `bin/lightcake`, its build and what does not work yet.
 
 ## Credits and licence
 
