@@ -792,17 +792,22 @@ let derive_induction (c:term) (clauses:(term list * term list) list)
      else
        DISCH_THEN(fun cth ->
          USE_THEN "wfh" MATCH_MP_TAC THEN MATCH_ACCEPT_TAC (MATCH_MP tc cth))) in
+  (* the cases are kept here, not as assumptions of the goal: each split of  *)
+  (* SPLIT_PATTERNS_TAC (STRIP_THM_THEN's choice of names) and SUBST_ALL_TAC *)
+  (* went over all of them (two thirds of the time of derive_induction)      *)
+  let case_ths = ref [||] in
+  let CASE_THEN k (ttac:thm_tactic) : tactic = fun g -> ttac (!case_ths).(k) g in
   let leaf opt =
     match opt with
       Some i ->
         let ihs = el i ihss in
         (match ihs with
-           [] -> USE_THEN ("case"^string_of_int i) MATCH_ACCEPT_TAC
-         | [ih] -> USE_THEN ("case"^string_of_int i) MATCH_MP_TAC THEN
+           [] -> CASE_THEN i MATCH_ACCEPT_TAC
+         | [ih] -> CASE_THEN i MATCH_MP_TAC THEN
                    IH_TAC ih
-         | _ -> USE_THEN ("case"^string_of_int i) MATCH_MP_TAC THEN
+         | _ -> CASE_THEN i MATCH_MP_TAC THEN
                 REPEAT CONJ_TAC THENL (map IH_TAC ihs))
-    | None -> FIRST (map (fun k -> USE_THEN ("case"^string_of_int k)
+    | None -> FIRST (map (fun k -> CASE_THEN k
                                      MATCH_ACCEPT_TAC)
                          (ncases--(length allcases - 1))) in
   cake_ind_dbg := Some(stmt,cind,leaf,pats,ihss);
@@ -810,9 +815,8 @@ let derive_induction (c:term) (clauses:(term list * term list) list)
      Format.print_string ("INDFIX "^(try fst(dest_const c) with Failure _ ->
                                          try fst(dest_var c) with Failure _ -> "?")^"\n"));
   kit_ind_concl_apart (cake_with_legacy_kit (fun () -> prove(stmt,
-    GEN_TAC THEN DISCH_THEN(fun th ->
-      MAP_EVERY (fun (k,c) -> LABEL_TAC ("case"^string_of_int k) c)
-                (zip (0--(length allcases - 1)) (CONJUNCTS th))) THEN
+    GEN_TAC THEN
+    DISCH_THEN(fun th -> case_ths := Array.of_list (CONJUNCTS th); ALL_TAC) THEN
     MATCH_MP_TAC cind THEN REPEAT GEN_TAC THEN DISCH_THEN(LABEL_TAC "wfh") THEN
     SPLIT_PATTERNS_TAC pats leaf)));;
 
