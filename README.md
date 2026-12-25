@@ -42,7 +42,8 @@ that each headline theorem has no hypotheses and is its statement, and prints `C
 
 `bin/lightcake` compiles a CakeML program to ag32 code. The flags are those of CakeML's
 `cake`. It is slow: it loads the compiler when it starts (about 2 minutes), and type
-inference cannot be evaluated yet. See `doc/EXECUTABLES.md`.
+inference cannot be evaluated yet. `bin/ag32sim prog.S` runs the code on a simulated
+Silver machine (`tools/ag32/ag32sim.ml`, plain OCaml). See `doc/EXECUTABLES.md`.
 
 ## More
 
@@ -51,7 +52,8 @@ inference cannot be evaluated yet. See `doc/EXECUTABLES.md`.
   theorems;
 - `doc/PORTING-FROM-CANDLE.md`: how CakeML and Candle were ported from HOL4, and credits;
 - `doc/CONVENTIONS.md`: the conventions of the port;
-- `doc/EXECUTABLES.md`: `bin/lightcake`, its build and what does not work yet.
+- `doc/EXECUTABLES.md`: `bin/lightcake`, its build and what does not work yet, and
+  `bin/ag32sim`.
 
 ## Credits and licence
 

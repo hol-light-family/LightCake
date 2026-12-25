@@ -1,12 +1,15 @@
-# Native executables: `bin/lightcake`
+# Native executables: `bin/lightcake` and `bin/ag32sim`
 
 `make` builds `bin/lightcake`, the port's CakeML compiler for the ag32 target
-as a command-line program in the manner of CakeML's `cake`.  It is not
-needed for loading or checking the port (`make.ml`, `check.ml`).
+as a command-line program in the manner of CakeML's `cake`, and
+`bin/ag32sim`, a simulator that runs its output (see
+[below](#the-simulator-binag32sim)). Neither is needed for loading or
+checking the port (`make.ml`, `check.ml`).
 
     make HOLLIGHT_DIR=/path/to/hol-light     # or with hol.sh on the PATH
     make test                                # quick tests (about 3 minutes)
     make test-asm                            # assembly tests (about 7 minutes)
+    make test-ag32                           # compile and run (about 10 minutes)
 
 HOL Light must be built with `HOLLIGHT_USE_MODULE=1` (it then has
 `hol_lib.cmxa`; see HOL Light's README).
@@ -88,6 +91,70 @@ the proofs), keeping the kit's per-file bookkeeping. The result,
 its state, so the program loads these files, proving their theorems, every
 time it starts. This takes about 2 minutes on a fast machine; the
 evaluation of the empty program takes about 70 s more.
+
+## The simulator: `bin/ag32sim`
+
+    make bin/ag32sim                         # plain OCaml: no HOL Light needed
+    bin/ag32sim [--ffi=NAME,...] [--max-steps=N] [--stats] prog.S [ARG ...] < input
+
+`bin/ag32sim` runs `bin/lightcake`'s output on a simulated Silver (ag32)
+machine. It is one OCaml file, `tools/ag32/ag32sim.ml`, with two parts:
+
+- **The machine.** A transcription of `ag32_Decode`, `ag32_Run` and
+  `ag32_Next` of `src/compiler/encoders/ag32/ag32.ml`, the port of HOL4's L3
+  model, keeping the names and order of the definitions, and of
+  `ag32_Encode`. Nothing checks it against the model (there is no
+  differential testing). It runs about 50 million instructions a second.
+- **The memory the program runs in.** This is HOL4's
+  `compiler/backend/ag32/ag32_memoryScript.sml` (`init_memory_words`) and
+  `proofs/ag32_machine_configScript.sml`, at CakeML v3479. Neither is
+  ported to HOL Light. The memory has 128 MB:
+  - the startup code, which sets up the heap and jumps to the program;
+  - the command line, standard input (at most 5 MB, read in full before
+    the run) and the output buffer;
+  - the basis's FFI routines (`ag32_ffi_*_code`, in Silver machine code);
+  - the 80 MB heap;
+  - the FFI jump table;
+  - the program's code and data.
+
+The machine starts at PC 0 with every register 0, and stops when the PC
+reaches `halt_pc`. Register 1 is then 0 for Success; any other value means
+Resource_limit_hit (targetSem's halt). The machine affects the outside world
+only at `Interrupt`, where HOL4's model appends the whole memory to
+`io_events`. There the simulator reads the FFI call's id and, after a write
+that succeeds, copies the output buffer to file descriptor 1 or 2.
+Everything else the FFI routines do, such as `read`, `get_arg`, and the
+failing `open_in`, `open_out` and `close`, is machine code running in that
+memory.
+
+The exit status is:
+
+| Status | Meaning |
+| --- | --- |
+| 0 | halted with Success |
+| 1 | halted with Resource_limit_hit (e.g. the stack or the heap is full) |
+| 2 | bad arguments or input file |
+| 3 | `--max-steps` reached |
+| 4 | the machine stopped (see below) |
+
+A machine stop happens on a reserved instruction, which HOL4's machine
+executes as a no-op that leaves the PC where it is, so it would loop for
+ever. It also happens on a memory access outside the 128 MB, or when the PC
+leaves the code. A wrong `--ffi` list leads to that last case.
+
+`--ffi` gives the program's FFI names in the compiler's order (that of
+`find_ffi_names` in `lab_to_target`). `ag32_export` writes only code and
+data, as in HOL4, but the names fix the size of the jump table and so the
+address the code is loaded at. The names must be the basis's
+(`FFI_codes`): `get_arg_count`, `get_arg_length`, `get_arg`, `read`,
+`write`, `open_in`, `open_out`, `close`, and the empty name.
+
+Programs without the basis cannot do much. Integers, booleans (`true` and
+`false` are constructors of the basis) and byte arrays, which the FFI needs,
+are all the basis's. The programs of `tests/ag32/` therefore use their own
+datatypes. A program shows a wrong result by looping, and the test's step
+limit catches that. `make test-ag32` compiles them and checks the
+simulator's exit status and output (`tests/run.sh`).
 
 ## What is slow, and what does not work
 

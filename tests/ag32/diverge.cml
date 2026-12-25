@@ -1,0 +1,2 @@
+fun loop x = loop x;
+val _ = loop 0;

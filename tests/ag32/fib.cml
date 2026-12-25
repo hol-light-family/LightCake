@@ -1,0 +1,16 @@
+(* Without the basis there are no integer operations and no booleans (the
+   constructors true and false are the basis's): Peano numbers, and a result
+   type.  A wrong result loops, which the step limit stops (status 3). *)
+datatype nat = Z | S nat;
+datatype res = Yes | No;
+fun add x y = case x of Z => y | S n => S (add n y);
+fun mul x y = case x of Z => Z | S n => add y (mul n y);
+fun fib n = case n of Z => Z | S m => (case m of Z => S Z | S k => add (fib m) (fib k));
+fun eqn x y = case x of Z => (case y of Z => Yes | S _ => No)
+                      | S a => (case y of Z => No | S b => eqn a b);
+fun loop x = loop x;
+val n5 = S (S (S (S (S Z))));
+val n10 = add n5 n5;
+val n15 = add n10 n5;
+val n610 = add (mul (S n5) (mul n10 n10)) n10;
+val _ = case eqn (fib n15) n610 of Yes => () | No => loop Z;

@@ -1,8 +1,9 @@
 name: CI
 
-# Builds bin/lightcake (make) against a pinned commit of HOL Light and runs the
-# assembly tests (tests/asm).  Loading or checking the port (make.ml,
-# check.ml) takes hours and is not run here.
+# Builds bin/lightcake and bin/ag32sim (make) against a pinned commit of HOL
+# Light and runs the assembly tests (tests/asm) and the simulator tests
+# (tests/ag32).  Loading or checking the port (make.ml, check.ml) takes hours
+# and is not run here.
 
 on:
   workflow_dispatch:
@@ -120,3 +121,10 @@ jobs:
       - name: Assembly tests
         working-directory: LightCake
         run: tests/run.sh asm
+
+      # Seven small programs compiled in one run of bin/lightcake and run in
+      # bin/ag32sim; their exit statuses and output are compared with
+      # tests/ag32/expected (about 10 minutes on a fast machine).
+      - name: Simulator tests
+        working-directory: LightCake
+        run: tests/run.sh ag32

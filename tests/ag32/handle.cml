@@ -1,0 +1,5 @@
+(* the handler that matches runs; the other one loops *)
+exception E;
+exception F;
+fun loop x = loop x;
+val _ = (raise E) handle F => loop 0 | E => ();

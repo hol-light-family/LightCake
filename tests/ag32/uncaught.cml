@@ -1,0 +1,4 @@
+(* an uncaught exception ends the program (Success, as in CakeML's
+   semantics) *)
+exception E;
+val _ = raise E;

@@ -1,0 +1,5 @@
+(* the recursion fills the stack: Resource_limit_hit (about 600 million
+   instructions) *)
+datatype nat = Z | S nat;
+fun f x = S (f x);
+val _ = f Z;

@@ -165,8 +165,10 @@ fresh HOL Light session with no axioms beyond HOL Light's three (`check.ml` show
                           (evaluation in the logic; see doc/EXECUTABLES.md)
     doc/                  architecture, correctness, porting notes, conventions,
                           executables, the naming tables, contents
-    Makefile, tools/      the native build of bin/lightcake
-    tests/                tests of bin/lightcake (make test, make test-asm)
+    Makefile, tools/      the native build of bin/lightcake; tools/ag32/ag32sim.ml, the
+                          simulator of ag32 code (bin/ag32sim, plain OCaml)
+    tests/                tests of bin/lightcake (make test, make test-asm), and of
+                          compiled programs run in bin/ag32sim (make test-ag32)
     .github/workflows/    CI: builds bin/lightcake against a pinned HOL Light and
                           runs the assembly tests
 
