@@ -1176,8 +1176,7 @@ let CF2BAUX_sound_aw8update_unsafe = prove
 (* CopyAw8Str and CopyAw8Aw8 of Resume cf_sound[App])                        *)
 let CF2BAUX_num_of_int_add = prove
  (`!a b. &0 <= a /\ &0 <= b ==> num_of_int (a + b) = num_of_int a + num_of_int b`,
-  REPEAT STRIP_TAC THEN REWRITE_TAC[GSYM INT_OF_NUM_EQ; GSYM INT_OF_NUM_ADD] THEN
-  ASM_SIMP_TAC[INT_OF_NUM_OF_INT; INT_LE_ADD]);;
+  MATCH_ACCEPT_TAC NUM_OF_INT_ADD);;
 
 let CF2BAUX_copy_array_tac =
   REPEAT STRIP_TAC THEN REWRITE_TAC[copy_array_def; I_THM] THEN

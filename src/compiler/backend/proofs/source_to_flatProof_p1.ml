@@ -3158,7 +3158,7 @@ let EL_APPEND_IF = prove
  (`!i xs ys.
      EL i (APPEND (xs:A list) ys) =
    if i < LENGTH xs then EL i xs else EL (i - LENGTH xs) ys`,
-  REWRITE_TAC[EL_APPEND]);;
+  MATCH_ACCEPT_TAC EL_APPEND);;
 
 (* HOL4 line 2717 *)
 let ALL_DISJOINT_elem = prove

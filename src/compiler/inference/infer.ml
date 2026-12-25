@@ -1317,7 +1317,7 @@ let infer_e_ind = cake_ind "infer_e";;
 
 let FUN_EQ_THM_state = prove
  (`!(f:S->B) g. f = g <=> !s. f s = g s`,
-  REWRITE_TAC[FUN_EQ_THM]);;
+  MATCH_ACCEPT_TAC FUN_EQ_THM);;
 
 let extend_dec_ienv_def = cake_def
   `extend_dec_ienv (ienv':inf_env) (ienv:inf_env) =

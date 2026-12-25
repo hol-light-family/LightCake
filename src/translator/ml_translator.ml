@@ -3807,7 +3807,7 @@ let num_case_thm = prove
 
 let PUSH_FORALL_INTO_IMP = prove
  (`!P Q. (!x:A. P x ==> Q x) ==> (!x. P x) ==> (!x. Q x)`,
-  SMT_TAC[]);;
+  MATCH_ACCEPT_TAC MONO_FORALL);;
 
 let FALSE_def = new_definition
   `FALSE <=> F`;;
@@ -3991,7 +3991,7 @@ let FEVERY_DRESTRICT_FUPDATE = prove
 
 let PULL_EXISTS_EXTRA = prove
  (`(Q ==> ?x:A. P x) <=> ?x. Q ==> P x`,
-  SMT_TAC[]);;
+  MATCH_ACCEPT_TAC RIGHT_IMP_EXISTS_THM);;
 
 let Eval_Fun_rw = prove
  (`ml_Eval env (Fun n exp) P <=> P (Closure env n exp)`,
@@ -4287,7 +4287,7 @@ let PreImp_LEMMA = prove
 
 let SUC_SUB1_LEMMA = prove
  (`SUC n - 1 = n`,
-  ARITH_TAC);;
+  MATCH_ACCEPT_TAC SUC_SUB1);;
 
 let LENGTH_EQ_SUC_IMP = prove
  (`LENGTH xs = SUC n ==> ~(xs:A list = [])`,

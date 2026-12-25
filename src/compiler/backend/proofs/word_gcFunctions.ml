@@ -38,7 +38,7 @@ let bytes_in_word_mul_eq_shift = prove
 
 let word_gcFunctions_word_or_eq_0 = prove
  (`word_or (w:A word) v = word 0 <=> w = word 0 /\ v = word 0`,
-  REWRITE_TAC[WORD_OR_EQ_0]);;
+  MATCH_ACCEPT_TAC WORD_OR_EQ_0);;
 
 let shift_length_has_fp_ops = prove
  (`shift_length (data_to_word_config_has_fp_ops_fupd (combin_K b1)

@@ -26,31 +26,31 @@ type_invention_error := true;;
 
 let cf_INT_OF_NUM_ADD = prove
  (`!(x:num) (y:num). (&x:int) + &y = &(x + y)`,
-  REWRITE_TAC[INT_OF_NUM_ADD]);;
+  MATCH_ACCEPT_TAC INT_OF_NUM_ADD);;
 
 let INT_OF_NUM_TIMES = prove
  (`!(x:num) (y:num). (&x:int) * &y = &(x * y)`,
-  REWRITE_TAC[INT_OF_NUM_MUL]);;
+  MATCH_ACCEPT_TAC INT_OF_NUM_MUL);;
 
 let cf_INT_OF_NUM_LE = prove
  (`!(x:num) (y:num). (&x <= (&y):int) <=> (x <= y)`,
-  REWRITE_TAC[INT_OF_NUM_LE]);;
+  MATCH_ACCEPT_TAC INT_OF_NUM_LE);;
 
 let INT_OF_NUM_LESS = prove
  (`!(x:num) (y:num). (&x < (&y):int) <=> (x < y)`,
-  REWRITE_TAC[INT_OF_NUM_LT]);;
+  MATCH_ACCEPT_TAC INT_OF_NUM_LT);;
 
 let cf_INT_OF_NUM_GE = prove
  (`!(x:num) (y:num). (&x >= (&y):int) <=> (x >= y)`,
-  REWRITE_TAC[INT_OF_NUM_GE]);;
+  MATCH_ACCEPT_TAC INT_OF_NUM_GE);;
 
 let INT_OF_NUM_GREAT = prove
  (`!(x:num) (y:num). (&x > (&y):int) <=> (x > y)`,
-  REWRITE_TAC[INT_OF_NUM_GT]);;
+  MATCH_ACCEPT_TAC INT_OF_NUM_GT);;
 
 let cf_INT_OF_NUM_EQ = prove
  (`!(x:num) (y:num). (&x = (&y):int) <=> (x = y)`,
-  REWRITE_TAC[INT_OF_NUM_EQ]);;
+  MATCH_ACCEPT_TAC INT_OF_NUM_EQ);;
 
 let INT_OF_NUM_SUBS = prove
  (`!(x:num) (y:num) (z:num). (&x - (&y):int = &z) <=> (x - y = z) /\ y <= x`,
@@ -58,7 +58,7 @@ let INT_OF_NUM_SUBS = prove
 
 let INT_OF_NUM_SUBS_2 = prove
  (`!(x:num) (y:num). y <= x ==> (&x - (&y):int = &(x - y))`,
-  SIMP_TAC[INT_OF_NUM_SUB]);;
+  MATCH_ACCEPT_TAC INT_OF_NUM_SUB);;
 
 (* TODO: move that *)
 let SPLIT_SUBSET = prove

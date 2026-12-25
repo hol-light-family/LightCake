@@ -126,7 +126,7 @@ let float_is_finite_thm = prove
 
 let is_integral_def = prove
  (`!r. integer r <=> ?n. abs r = &n`,
-  REWRITE_TAC[integer]);;
+  MATCH_ACCEPT_TAC integer);;
 
 let float_is_integral_def = cake_def
   `float_is_integral (x:(T,W)float) <=>

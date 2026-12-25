@@ -200,7 +200,7 @@ let ODD_MOD2_LEM = ODD_MOD;;
 
 let LESS_MULT_MONO2 = prove
  (`!a b x y. a < x /\ b < y ==> a * b < x * y`,
-  SMT_TAC[LT_MULT2]);;
+  MATCH_ACCEPT_TAC LT_MULT2);;
 
 let DIV_GT0 = prove
  (`!a b. b <= a /\ 0 < b ==> 0 < a DIV b`,
@@ -397,14 +397,14 @@ let FCP_BETA = prove
 
 let fcp_CART_EQ = prove
  (`!x y:N word. x = y <=> !i. i < dimindex(:N) ==> (bit i x <=> bit i y)`,
-  REWRITE_TAC[WORD_EQ_BITS_ALT]);;
+  MATCH_ACCEPT_TAC WORD_EQ_BITS_ALT);;
 
 (* HOL4 'a + 'b as an index type is (A,B)finite_sum here (word_join); the  *)
 (* HOL4 side condition (both types finite) is not needed.                  *)
 
 let index_sum = prove
  (`dimindex(:(A,B)finite_sum) = dimindex(:A) + dimindex(:B)`,
-  REWRITE_TAC[DIMINDEX_FINITE_SUM]);;
+  MATCH_ACCEPT_TAC DIMINDEX_FINITE_SUM);;
 
 (* ------------------------------------------------------------------------- *)
 (* words: port of HOL4 src/n-bit/wordsScript.sml (only what the closure      *)
@@ -590,7 +590,7 @@ let word_bit = prove
 
 let word_bit_thm = prove
  (`!n w:N word. bit n w <=> n < dimindex(:N) /\ bit n w`,
-  SMT_TAC[BIT_GUARD]);;
+  MATCH_ACCEPT_TAC BIT_GUARD);;
 
 let w2w = prove
  (`!w:M word i.
@@ -985,11 +985,11 @@ let word_bit_test = prove
 
 let word_bit_or = prove
  (`!n w1 w2:N word. bit n (word_or w1 w2) <=> bit n w1 \/ bit n w2`,
-  REWRITE_TAC[BIT_WORD_OR_ALT]);;
+  MATCH_ACCEPT_TAC BIT_WORD_OR_ALT);;
 
 let word_bit_and = prove
  (`!n w1 w2:N word. bit n (word_and w1 w2) <=> bit n w1 /\ bit n w2`,
-  REWRITE_TAC[BIT_WORD_AND_ALT]);;
+  MATCH_ACCEPT_TAC BIT_WORD_AND_ALT);;
 
 let WORD_NEG_1_T = prove
  (`!i. i < dimindex(:N) ==> bit i (word_neg (word 1):N word)`,
@@ -1683,13 +1683,11 @@ let INT_ABS_EQ_ID = INT_ABS_REFL;;
 
 let integer_NUM_OF_INT = NUM_OF_INT_OF_NUM;;
 
-let integer_INT_LT = prove
- (`!m n. &m:int < &n <=> m < n`,
-  REWRITE_TAC[INT_OF_NUM_LT]);;
+let integer_INT_LT = INT_OF_NUM_LT;;
 
 let integer_INT_SUB = prove
  (`!n m. m <= n ==> &n - &m:int = &(n - m)`,
-  SIMP_TAC[INT_OF_NUM_SUB]);;
+  MATCH_ACCEPT_TAC INT_OF_NUM_SUB);;
 
 let integer_INT_ABS = prove
  (`!n:int. abs n = if n < &0 then --n else n`,
@@ -1715,11 +1713,9 @@ let NUM_POSINT_EXISTS = prove
 
 let INT_LDISTRIB = prove
  (`!z y x:int. x * (y + z) = x * y + x * z`,
-  REWRITE_TAC[INT_ADD_LDISTRIB]);;
+  MATCH_ACCEPT_TAC INT_ADD_LDISTRIB);;
 
-let INT_LE_LT1 = prove
- (`!x y:int. x <= y <=> x < y + &1`,
-  INT_ARITH_TAC);;
+let INT_LE_LT1 = INT_LE_DISCRETE;;
 
 let INT = prove
  (`!n. &(SUC n):int = &n + &1`,
@@ -2307,9 +2303,7 @@ let ZERO_LT_UINT_MAX = prove
  (`0 < UINT_MAX(:N)`,
   REWRITE_TAC[UINT_MAX_def] THEN MP_TAC ONE_LT_dimword THEN ARITH_TAC);;
 
-let w2n_eq_0 = prove
- (`!w:N word. val w = 0 <=> w = word 0`,
-  REWRITE_TAC[VAL_EQ_0]);;
+let w2n_eq_0 = VAL_EQ_0;;
 
 let FCP_T_F = prove
  (`word_of_bits (combin_K T) = word_UINT_MAX:N word /\ word_of_bits (combin_K F) = word 0:N word`,

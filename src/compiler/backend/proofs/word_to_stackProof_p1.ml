@@ -204,7 +204,7 @@ let MAX_LIST_GENLIST_evens2 = prove
 (* HOL4 line 190 *)
 let word_to_stackProof_word_or_eq_0 = prove
  (`!(w:A word) v. word_or w v = word 0 <=> w = word 0 /\ v = word 0`,
-  REWRITE_TAC[WORD_OR_EQ_0]);;
+  MATCH_ACCEPT_TAC WORD_OR_EQ_0);;
 
 (* HOL4 line 197 *)
 let word_to_stackProof_shift_shift_lemma = prove

@@ -2664,9 +2664,7 @@ let HD_eq_n2w_mw2n = prove
   MATCH_MP_TAC(ARITH_RULE `d * 1 <= d * m ==> ~(v + d * m < d)`) THEN
   REWRITE_TAC[LE_MULT_LCANCEL] THEN ASM_ARITH_TAC);;
 
-let LESS_2_EXP = prove
- (`!n. n < 2 EXP n`,
-  REWRITE_TAC[LT_POW2_REFL]);;
+let LESS_2_EXP = LT_POW2_REFL;;
 
 let single_div_full_thm = prove
  (`!x1 x2 y:N word.

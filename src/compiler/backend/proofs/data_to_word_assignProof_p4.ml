@@ -1469,22 +1469,11 @@ let ASP4AUX_lookup_insert_ODD = prove
   REPEAT STRIP_TAC THEN REWRITE_TAC[lookup_insert] THEN COND_CASES_TAC THEN
   ASM_SMT_TAC[NOT_EVEN]);;
 
-(* the general (M word result) form of the library WORD_SUBWORD_IWORD, whose *)
-(* name is rebound to the N word form in Library/words.ml                   *)
-let ASP4AUX_WORD_SUBWORD_IWORD = prove
- (`!x pos len.
-        pos + len <= dimindex(:N)
-        ==> word_subword (iword x:N word) (pos,len):M word =
-            iword((x div &2 pow pos) rem &2 pow len)`,
-  REPEAT STRIP_TAC THEN ASM_SIMP_TAC[WORD_SUBWORD_AS_IWORD] THEN
-  SIMP_TAC[INT_DIV_REM; INT_POW_LE; INT_POS; GSYM INT_POW_ADD] THEN
-  ASM_SIMP_TAC[INT_REM_IVAL_IWORD]);;
-
 let ASP4AUX_extract_lo_iword = prove
  (`!i. dimindex(:A) = 32 ==> (word_extract 31 0 (iword i:int64):A word) = iword i`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[word_extract_subword] THEN
   CONV_TAC(ONCE_DEPTH_CONV NUM_REDUCE_CONV) THEN
-  SIMP_TAC[ASP4AUX_WORD_SUBWORD_IWORD; DIMINDEX_64; ARITH] THEN
+  SIMP_TAC[WORD_SUBWORD_IWORD; DIMINDEX_64; ARITH] THEN
   REWRITE_TAC[INT_POW; INT_DIV_1] THEN
   FIRST_ASSUM(SUBST1_TAC o SYM) THEN REWRITE_TAC[IWORD_REM_SIZE]);;
 
@@ -1493,7 +1482,7 @@ let ASP4AUX_extract_hi_iword = prove
        (word_extract 63 32 (iword i:int64):A word) = iword (i div &2 pow 32)`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[word_extract_subword] THEN
   CONV_TAC(ONCE_DEPTH_CONV NUM_REDUCE_CONV) THEN
-  SIMP_TAC[ASP4AUX_WORD_SUBWORD_IWORD; DIMINDEX_64; ARITH] THEN
+  SIMP_TAC[WORD_SUBWORD_IWORD; DIMINDEX_64; ARITH] THEN
   FIRST_ASSUM(SUBST1_TAC o SYM) THEN REWRITE_TAC[IWORD_REM_SIZE]);;
 
 let ASP4AUX_div_small = prove

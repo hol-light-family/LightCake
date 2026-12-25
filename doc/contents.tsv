@@ -1,7 +1,7 @@
 file	lines	theorems	definitions
 src/prelude.ml	23	0	0
 src/kit/datatype.ml	682	6	7
-src/kit/define.ml	1860	10	7
+src/kit/define.ml	1858	10	7
 src/kit/fresh.ml	87	0	0
 src/kit/kit.ml	14	0	0
 src/kit/parse.ml	625	0	0
@@ -18,7 +18,7 @@ src/hol4/basic.ml	2423	392	14
 src/hol4/finite_map.ml	1836	228	23
 src/hol4/alist.ml	610	72	5
 src/hol4/sptree.ml	2370	231	44
-src/hol4/words4.ml	2560	301	35
+src/hol4/words4.ml	2554	301	35
 src/hol4/ternaryComparisons.ml	154	8	8
 src/hol4/toto.ml	297	27	9
 src/hol4/comparison.ml	373	31	5
@@ -36,7 +36,7 @@ src/hol4/sorting.ml	950	110	6
 src/hol4/mergesort.ml	639	41	11
 src/hol4/bag.ml	1361	170	21
 src/misc/misc_p1.ml	1269	111	20
-src/misc/misc_p2.ml	1593	149	12
+src/misc/misc_p2.ml	1591	149	12
 src/semantics/namespace.ml	111	0	21
 src/semantics/proofs/namespaceProps.ml	1026	108	3
 src/compiler/backend/pattern_matching/pattern_common.ml	26	0	3
@@ -83,7 +83,7 @@ src/basis/pure/mlvector.ml	439	26	26
 src/basis/pure/mlint.ml	741	45	20
 src/basis/pure/mlsexp.ml	852	37	29
 src/semantics/tokens.ml	43	0	2
-src/hol4/multiword.ml	2712	169	50
+src/hol4/multiword.ml	2710	169	50
 src/hol4/mc_multiword.ml	4929	135	12
 src/semantics/lexer_fun.ml	532	13	26
 src/semantics/tokenUtils.ml	128	3	0
@@ -180,7 +180,7 @@ src/compiler/backend/word_alloc.ml	1854	4	46
 src/compiler/backend/semantics/targetSem.ml	608	0	21
 src/compiler/backend/word_depth.ml	186	1	5
 src/compiler/backend/data_space.ml	138	1	3
-src/semantics/proofs/evaluateProps.ml	2035	108	5
+src/semantics/proofs/evaluateProps.ml	2033	108	5
 src/compiler/backend/reg_alloc/proofs/reg_allocProof.ml	4526	165	12
 src/compiler/backend/bvi_to_data.ml	426	9	5
 src/compiler/backend/clos_interp.ml	327	3	10
@@ -324,7 +324,7 @@ src/compiler/backend/proofs/data_to_word_bignumProof.ml	4785	132	4
 src/compiler/backend/proofs/data_to_word_assignProof_p1.ml	5103	171	2
 src/compiler/backend/proofs/data_to_word_assignProof_p2.ml	3406	102	1
 src/compiler/backend/proofs/data_to_word_assignProof_p3.ml	4441	90	0
-src/compiler/backend/proofs/data_to_word_assignProof_p4.ml	4044	148	0
+src/compiler/backend/proofs/data_to_word_assignProof_p4.ml	4033	148	0
 src/compiler/backend/proofs/data_to_word_assignProof_p5.ml	3973	148	1
 src/compiler/backend/proofs/data_to_word_assignProof_p6.ml	5482	132	1
 src/compiler/backend/proofs/data_to_word_assignProof.ml	10	0	0
@@ -536,7 +536,7 @@ src/characteristic/cfHeapsLib.ml	139	2	0
 src/characteristic/cf_p1.ml	932	51	21
 src/characteristic/cf_p2.ml	980	27	66
 src/characteristic/cf_p3.ml	831	28	0
-src/characteristic/cf_p4.ml	1867	86	0
+src/characteristic/cf_p4.ml	1866	86	0
 src/characteristic/cf.ml	15	0	0
 src/characteristic/cfTactics.ml	152	17	0
 src/characteristic/eqSolveRewriteLib.ml	105	0	0
@@ -588,4 +588,4 @@ src/examples/wordcountProg.ml	298	4	2
 src/examples/wordcount_semantics_statement.ml	123	0	0
 src/examples/wordcount_semantics_prog.ml	135	1	0
 src/examples/hello_semantics_prog.ml	103	1	0
-total	705934	28703	6313
+total	705908	28703	6313

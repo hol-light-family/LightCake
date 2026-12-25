@@ -46,12 +46,12 @@ let is_insert_def = cake_def
 (* HOL4: HD_APPEND (HOL Light's HD_APPEND, with HOL4's free variables) *)
 let alist_tree_HD_APPEND = prove
  (`HD (APPEND xs ys) = if xs = [] then HD ys else HD (xs:A list)`,
-  REWRITE_TAC[HD_APPEND]);;
+  MATCH_ACCEPT_TAC HD_APPEND);;
 
 (* HOL4: LAST_APPEND (HOL Light's LAST_APPEND) *)
 let alist_tree_LAST_APPEND = prove
  (`LAST (APPEND xs ys) = if ys = [] then LAST xs else LAST (ys:A list)`,
-  REWRITE_TAC[LAST_APPEND]);;
+  MATCH_ACCEPT_TAC LAST_APPEND);;
 
 let HD_MAP = prove
  (`~(xs = []) ==> HD (MAP (f:A->B) xs) = f (HD xs)`,

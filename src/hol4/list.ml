@@ -145,7 +145,7 @@ let list_MAP_o = prove
 let EL_APPEND_EQN = prove
  (`!l1 l2 (n:num). EL n (APPEND l1 l2):A =
      if n < LENGTH l1 then EL n l1 else EL (n - LENGTH l1) l2`,
-  REWRITE_TAC[EL_APPEND]);;
+  MATCH_ACCEPT_TAC EL_APPEND);;
 
 let MAP_TL = prove
  (`!l (f:A->B). ~(l = []) ==> MAP f (TL l) = TL (MAP f l)`,
@@ -1080,7 +1080,7 @@ let PAD_RIGHT = new_definition
 
 let EL_GENLIST = prove
  (`!(f:num->A) n x. x < n ==> (EL x (list_of_seq f n) = f x)`,
-  SIMP_TAC[EL_LIST_OF_SEQ]);;
+  MATCH_ACCEPT_TAC EL_LIST_OF_SEQ);;
 
 let GENLIST_ID = LIST_OF_SEQ_EQ_SELF;;
 

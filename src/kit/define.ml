@@ -63,9 +63,7 @@ let measure_THM = prove
  (`!(f:A->num) x y. MEASURE f x y <=> f x < f y`,
   REWRITE_TAC[MEASURE]);;
 
-let WF_LT_NUM = prove
- (`WF ((<):num->num->bool)`,
-  REWRITE_TAC[WF_num]);;
+let WF_LT_NUM = WF_num;;
 
 (* the automatic proof of WF R, for R built from the combinators above *)
 

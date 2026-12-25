@@ -588,9 +588,7 @@ let FLAT_REPLICATE_NIL = prove
  (`!n. FLAT (REPLICATE n ([]:A list)) = []`,
   INDUCT_TAC THEN ASM_REWRITE_TAC[REPLICATE; FLAT; APPEND]);;
 
-let MEM_REPLICATE_EQ = prove
- (`!n (x:A) y. MEM x (REPLICATE n y) <=> x = y /\ ~(n = 0)`,
-  INDUCT_TAC THEN ASM_REWRITE_TAC[REPLICATE; MEM; NOT_SUC] THEN SMT_TAC[]);;
+let MEM_REPLICATE_EQ = MEM_REPLICATE;;
 
 (* n.b. used in hol-reflection *)
 

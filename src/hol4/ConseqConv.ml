@@ -366,7 +366,7 @@ let cc_IMP_CONG_simple_imp_weaken = TAUT
 let cc_IMP_CONG_cond_simple = prove
  (`!c x x' y y'. (x' ==> x) /\ (y' ==> y) ==>
      ((if c then x' else y') ==> (if c then x else y))`,
-  REPEAT GEN_TAC THEN BOOL_CASES_TAC `c:bool` THEN REWRITE_TAC[] THEN SMT_TAC[]);;
+  MATCH_ACCEPT_TAC MONO_COND);;
 let cc_IMP_CONG_cond = prove
  (`!c x x' y y'. (c ==> x' ==> x) /\ (~c ==> y' ==> y) ==>
      ((if c then x' else y') ==> (if c then x else y))`,

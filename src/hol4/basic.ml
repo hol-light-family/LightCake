@@ -113,7 +113,7 @@ let bool_LET_DEF = prove
 
 let AND_IMP_INTRO = prove
  (`!t1 t2 t3. t1 ==> t2 ==> t3 <=> t1 /\ t2 ==> t3`,
-  REWRITE_TAC[IMP_IMP]);;
+  MATCH_ACCEPT_TAC IMP_IMP);;
 
 let bool_case_eq = prove
  (`((if x then t1 else t2) = (v:A)) <=>
@@ -188,7 +188,7 @@ let bool_case_CONG = COND_CONG;;
 
 let bool_COND_RAND = prove
  (`!(f:A->B) b x y. f (if b then x else y) = if b then f x else f y`,
-  REPEAT GEN_TAC THEN COND_CASES_TAC THEN REWRITE_TAC[]);;
+  MATCH_ACCEPT_TAC COND_RAND);;
 
 let RES_FORALL_DEF = new_definition
   `RES_FORALL = \(p:A->bool) m. !x. x IN p ==> m x`;;
@@ -297,7 +297,7 @@ let FORALL_OPTION = FORALL_OPTION_THM;;
 
 let EXISTS_OPTION = prove
  (`(?opt:A option. P opt) <=> P NONE \/ ?x. P (SOME x)`,
-  SMT_TAC[option_nchotomy]);;
+  MATCH_ACCEPT_TAC EXISTS_OPTION_THM);;
 
 let OPTREL_def = OPTREL_DEF;;
 
@@ -807,15 +807,15 @@ let DIV2_def = DIV2_DEF;;
 
 let arithmetic_LEFT_ADD_DISTRIB = prove
  (`!m n p. p * (m + n) = (p * m) + (p * n)`,
-  REWRITE_TAC[LEFT_ADD_DISTRIB]);;
+  MATCH_ACCEPT_TAC LEFT_ADD_DISTRIB);;
 
 let arithmetic_LEFT_SUB_DISTRIB = prove
  (`!m n p. p * (m - n) = (p * m) - (p * n)`,
-  REWRITE_TAC[LEFT_SUB_DISTRIB]);;
+  MATCH_ACCEPT_TAC LEFT_SUB_DISTRIB);;
 
 let arithmetic_EXP_ADD = prove
  (`!p q n. n EXP (p + q) = (n EXP p) * (n EXP q)`,
-  REWRITE_TAC[EXP_ADD]);;
+  MATCH_ACCEPT_TAC EXP_ADD);;
 
 let MAX_DEF = prove
  (`MAX m n = if m < n then n else m`,
@@ -827,11 +827,11 @@ let MIN_DEF = prove
 
 let GREATER_EQ = prove
  (`!n m. n >= m <=> m <= n`,
-  REWRITE_TAC[GE]);;
+  MATCH_ACCEPT_TAC GE);;
 
 let GREATER_DEF = prove
  (`!m n. m > n <=> n < m`,
-  REWRITE_TAC[GT]);;
+  MATCH_ACCEPT_TAC GT);;
 
 let ODD_EVEN = prove
  (`!n. ODD n <=> ~(EVEN n)`,
@@ -975,7 +975,7 @@ let LESS_MONO_MULT = prove
 
 let LESS_MONO_MULT2 = prove
  (`!m n i j. m <= i /\ n <= j ==> m * n <= i * j`,
-  REWRITE_TAC[LE_MULT2]);;
+  MATCH_ACCEPT_TAC LE_MULT2);;
 
 let LESS_MULT2 = prove
  (`!m n. 0 < m /\ 0 < n ==> 0 < (m * n)`,
@@ -1194,15 +1194,15 @@ let MOD_TIMES = prove
 
 let MOD_PLUS = prove
  (`!n j k. ((j MOD n) + (k MOD n)) MOD n = (j + k) MOD n`,
-  REWRITE_TAC[MOD_ADD_MOD]);;
+  MATCH_ACCEPT_TAC MOD_ADD_MOD);;
 
 let MOD_TIMES2 = prove
  (`!n j k. ((j MOD n) * (k MOD n)) MOD n = (j * k) MOD n`,
-  REWRITE_TAC[MOD_MULT_MOD2]);;
+  MATCH_ACCEPT_TAC MOD_MULT_MOD2);;
 
 let LESS_MOD = prove
  (`!n k. k < n ==> (k MOD n = k)`,
-  SIMP_TAC[MOD_LT]);;
+  MATCH_ACCEPT_TAC MOD_LT);;
 
 let MOD_LESS = prove
  (`!m n. 0 < n ==> m MOD n < n`,
@@ -1401,7 +1401,7 @@ let FUNPOW_0 = prove
 
 let FUNPOW_1 = prove
  (`ITER 1 f (x:A) = f x`,
-  REWRITE_TAC[ITER_1]);;
+  MATCH_ACCEPT_TAC ITER_1);;
 
 let FUNPOW_SUC = prove
  (`!f n (x:A). ITER (SUC n) f x = f (ITER n f x)`,
@@ -2028,7 +2028,7 @@ let SUBSET_FINITE = prove
 
 let SUBSET_FINITE_I = prove
  (`!(s:A->bool) t. FINITE s /\ t SUBSET s ==> FINITE t`,
-  SMT_TAC[FINITE_SUBSET]);;
+  MATCH_ACCEPT_TAC FINITE_SUBSET);;
 
 let IN_INFINITE_NOT_FINITE = prove
  (`!s t. INFINITE s /\ FINITE t ==> ?x:A. x IN s /\ ~(x IN t)`,

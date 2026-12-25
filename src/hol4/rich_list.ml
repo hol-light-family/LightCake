@@ -211,7 +211,7 @@ let MAP2_ZIP = prove
 
 let EL_MEM = prove
  (`!n (l:A list). n < LENGTH l ==> MEM (EL n l) l`,
-  SMT_TAC[MEM_EL]);;
+  MATCH_ACCEPT_TAC MEM_EL);;
 
 let REVERSE_EQ_NIL = REVERSE_EQ_EMPTY;;
 
@@ -315,11 +315,11 @@ let LENGTH_GENLIST = LENGTH_LIST_OF_SEQ;;
 
 let MAP_GENLIST = prove
  (`!(f:A->B) (g:num->A) n. MAP f (list_of_seq g n) = list_of_seq (f o g) n`,
-  REWRITE_TAC[MAP_LIST_OF_SEQ]);;
+  MATCH_ACCEPT_TAC MAP_LIST_OF_SEQ);;
 
 let EL_GENLIST = prove
  (`!(f:num->A) n x. x < n ==> EL x (list_of_seq f n) = f x`,
-  SIMP_TAC[EL_LIST_OF_SEQ]);;
+  MATCH_ACCEPT_TAC EL_LIST_OF_SEQ);;
 
 let GENLIST_FUN_EQ = prove
  (`!n (f:num->A) g. list_of_seq f n = list_of_seq g n <=> !x. x < n ==> f x = g x`,

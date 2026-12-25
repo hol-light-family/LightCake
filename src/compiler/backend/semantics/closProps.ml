@@ -2822,7 +2822,7 @@ let list_case_const = prove
 
 let LIST_REL_REFL_EVERY = prove
  (`!(R:A->A->bool) l. ALL2 R l l <=> ALL (\x. R x x) l`,
-  GEN_TAC THEN LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[ALL2; ALL]);;
+  MATCH_ACCEPT_TAC ALL2_ALL);;
 
 let POS_INT_EQ_NUM = prove
  (`!i:int. &0 <= i <=> ?n. i = &n`,
