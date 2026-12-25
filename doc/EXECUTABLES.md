@@ -86,7 +86,7 @@ the proofs), keeping the kit's per-file bookkeeping. The result,
 `build/lightcake.ml` (about 125,000 lines), is compiled with `hol.sh compile`
 (under a minute) and linked with `hol.sh link`. HOL Light cannot save
 its state, so the program loads these files, proving their theorems, every
-time it starts. This takes about 2.5 minutes on a fast machine; the
+time it starts. This takes about 2 minutes on a fast machine; the
 evaluation of the empty program takes about 70 s more.
 
 ## What is slow, and what does not work
