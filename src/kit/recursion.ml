@@ -759,10 +759,11 @@ let cake_instantiate_casewise_recursion,
       let th4 = ASSUME(list_mk_conj(wfasm::subtract allasms [wfasm])) in
       let th5 = SIMPLE_CHOOSE ord (itlist PROVE_HYP (CONJUNCTS th4) th3) in
       PROVE_HYP th5 th1 in
-    (* the last result is kept: cake_def asks for the same claim again after *)
-    (* the automatic termination proof (for the induction theorem) and for   *)
-    (* each size measure it tries; the key includes the tables the analysis *)
-    (* reads                                                                  *)
+    (* the last four results are kept: cake_def asks for the same claim     *)
+    (* again after the automatic termination proof (for the induction        *)
+    (* theorem) and for each size measure it tries, and sem1aux_def asks for *)
+    (* two claims (the second through match terms) per measure; the key     *)
+    (* includes the tables the analysis reads                                 *)
     let cache = ref [] in
     fun dtm ->
       let l0 = !cake_let_cong and a0 = !cake_admissible_rules
@@ -774,7 +775,9 @@ let cake_instantiate_casewise_recursion,
         u == u0 && v == v0 && d = dtm in
       try let (_,_,_,_,_,_,_,_,_,th) = find hit (!cache) in th with Failure _ ->
       let th =  break_down_admissibility(instantiate_casewise_recursion dtm) in
-      if concl th = dtm then (cache := [dtm,l0,a0,c0,n0,r0,q0,u0,v0,th]; th)
+      if concl th = dtm then
+        (cache := (dtm,l0,a0,c0,n0,r0,q0,u0,v0,th) ::
+                  (match !cache with a::b::c::_ -> [a;b;c] | l -> l); th)
       else failwith "prove_general_recursive_function_exists: sanity" in
 
 (* ------------------------------------------------------------------------- *)
