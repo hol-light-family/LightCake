@@ -1711,15 +1711,7 @@ let mt_inst_case_thm_for tm =
     INST_ro (MP th TRUTH)
   with Failure s -> (mt_inst_case_fail := tm; failwith ("inst_case_thm_for: " ^ s));;
 
-let mt_simp_env tm =
-  if mt_can_match mt_EvalM_pat tm then
-    (* HOL4's REPEATC stops on UNCHANGED; HOL Light's conversions return    *)
-    (* REFL: CHANGED_CONV stops it (also when the variable is the written one) *)
-    (* it fails when nothing changes (DEPTH_CONV repeats a conversion at    *)
-    (* each subterm until it fails)                                          *)
-    CHANGED_CONV (REPEATC (CHANGED_CONV (PURE_ONCE_REWRITE_CONV [EvalM_Var_SIMP] THENC
-             DEPTH_CONV mlstring_EQ_CONV THENC REWRITE_CONV []))) tm
-  else NO_CONV tm;;
+let mt_simp_env = mt_simp_EvalM_env;;
 
 let mt_inst_case_thm tm m2deep =
   let tm = mt_inst_monad_type tm in

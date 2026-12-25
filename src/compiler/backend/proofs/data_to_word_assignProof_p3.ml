@@ -59,22 +59,17 @@ let ASP3AUX_DO_APP_SPLIT_ASM_TAC : tactic =
 (* symbolic evaluation of wordLang code (after data_to_word_bignumProof):   *)
 (* the clauses of wl_evaluate, the definitions of the semantic helpers      *)
 
-let ASP3AUX_evaluate_clause c =
-  find (fun th -> let l = lhs (concl (SPEC_ALL th)) in
-                  fst (dest_const (fst (strip_comb (fst (dest_pair (rand l)))))) = c)
-       (CONJUNCTS wl_evaluate_def);;
-
-let ASP3AUX_ev_Skip = ASP3AUX_evaluate_clause "wl_Skip";;
-let ASP3AUX_ev_Seq = ASP3AUX_evaluate_clause "wl_Seq";;
-let ASP3AUX_ev_Assign = ASP3AUX_evaluate_clause "wl_Assign";;
-let ASP3AUX_ev_Set = ASP3AUX_evaluate_clause "wl_Set";;
-let ASP3AUX_ev_Get = ASP3AUX_evaluate_clause "wl_Get";;
-let ASP3AUX_ev_Inst = ASP3AUX_evaluate_clause "wl_Inst";;
-let ASP3AUX_ev_Store = ASP3AUX_evaluate_clause "wl_Store";;
-let ASP3AUX_ev_If = ASP3AUX_evaluate_clause "wl_If";;
-let ASP3AUX_ev_Return = ASP3AUX_evaluate_clause "wl_Return";;
-let ASP3AUX_ev_Call = ASP3AUX_evaluate_clause "wl_Call";;
-let ASP3AUX_ev_Alloc = ASP3AUX_evaluate_clause "wl_Alloc";;
+let ASP3AUX_ev_Skip = WBIGPAUX_evaluate_clause "wl_Skip";;
+let ASP3AUX_ev_Seq = WBIGPAUX_evaluate_clause "wl_Seq";;
+let ASP3AUX_ev_Assign = WBIGPAUX_evaluate_clause "wl_Assign";;
+let ASP3AUX_ev_Set = WBIGPAUX_evaluate_clause "wl_Set";;
+let ASP3AUX_ev_Get = WBIGPAUX_evaluate_clause "wl_Get";;
+let ASP3AUX_ev_Inst = WBIGPAUX_evaluate_clause "wl_Inst";;
+let ASP3AUX_ev_Store = WBIGPAUX_evaluate_clause "wl_Store";;
+let ASP3AUX_ev_If = WBIGPAUX_evaluate_clause "wl_If";;
+let ASP3AUX_ev_Return = WBIGPAUX_evaluate_clause "wl_Return";;
+let ASP3AUX_ev_Call = WBIGPAUX_evaluate_clause "wl_Call";;
+let ASP3AUX_ev_Alloc = WBIGPAUX_evaluate_clause "wl_Alloc";;
 
 let ASP3AUX_EV_THMS =
   [ASP3AUX_ev_Skip; ASP3AUX_ev_Seq; ASP3AUX_ev_Assign; ASP3AUX_ev_Set;
@@ -393,7 +388,7 @@ let ASP3AUX_state_rel_limits = prove
   UNDISCH_TAC `good_dimindex (:A)` THEN REWRITE_TAC[good_dimindex_def] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CONV_TAC NUM_REDUCE_CONV);;
 
-let ASP3AUX_ev_MustTerminate = ASP3AUX_evaluate_clause "MustTerminate";;
+let ASP3AUX_ev_MustTerminate = WBIGPAUX_evaluate_clause "MustTerminate";;
 let ASP3AUX_SPT_CONV =
   REWRITE_CONV[fromList_def; FOLDL] THENC TOP_DEPTH_CONV GEN_BETA_CONV THENC
   REWRITE_CONV[SND] THENC NUM_REDUCE_CONV THENC

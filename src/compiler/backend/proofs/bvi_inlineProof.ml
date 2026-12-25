@@ -2397,15 +2397,7 @@ let evaluate_remove_ticks_compile = prove
   MAP_EVERY EXISTS_TAC [`ck:num`; `s2:(C,FFI)bvi_state`] THEN ASM_REWRITE_TAC[]);;
 
 (* HOL4 [local] *)
-let semantics_not_Fail_cond = prove
- (`!(ffi:(FFI)ffi_state) code (co:num -> C # (num#num#bvi_exp) list)
-     (cc:C->(num#num#bvi_exp)list->(((8)word)list#((64)word)list#C)option) start.
-     ~(bvi_semantics ffi code co cc start = Fail) ==>
-     ~(?j e. FST (bvi_evaluate ([bvi_Call 0 (SOME start) [] NONE],[],
-                    bvi_initial_state ffi code co cc j)) = Rerr e /\
-             ~(e = Rabort Rtimeout_error) /\ (!f. ~(e = Rabort (Rffi_error f))))`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[bvi_semantics_def; LET_DEF; LET_END_DEF] THEN BETA_TAC THEN
-  COND_CASES_TAC THEN ASM_REWRITE_TAC[]);;
+let semantics_not_Fail_cond = CLOSSEMAUX_bvi_semantics_not_Fail_cond;;
 
 (* HOL4 [local] *)
 let semantics_error_cases = prove

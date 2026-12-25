@@ -363,15 +363,6 @@ let CLOSP1AUX_fvs_flookup_rel = prove
   SMT_TAC[clos_fvsProof_state_rel_opt_rel_refs]);;
 
 (* local helpers for the forcing of thunks *)
-let CLOSP1AUX_dest_thunk_NotThunk = prove
- (`!xs (refs:(num,(clos_v)clos_ref)fmap).
-     (!b ptr. ~(xs = [clos_RefPtr b ptr])) ==> clos_dest_thunk xs refs = clos_NotThunk`,
-  LIST_INDUCT_TAC THEN REWRITE_TAC[clos_dest_thunk_def] THEN
-  STRUCT_CASES_TAC(ISPEC `t:clos_v list` list_CASES) THEN
-  REWRITE_TAC[clos_dest_thunk_def; CONS_11] THEN
-  CASES_ON `h:clos_v` THEN REWRITE_TAC[clos_dest_thunk_def; injectivity "clos_v";
-                                      distinctness "clos_v"] THEN
-  SMT_TAC[]);;
 let CLOSP1AUX_fvs_dest_thunk_rel = prove
  (CASE_TERM `!(s:(C,FFI)clos_state) t xs ys.
      clos_fvsProof_state_rel s t /\ ALL2 clos_fvsProof_v_rel xs ys ==>
@@ -389,12 +380,12 @@ let CLOSP1AUX_fvs_dest_thunk_rel = prove
     TRY (QCASES_ON "a0") THEN RW[] THEN FS[];
     SUBGOAL_THEN `!b ptr. ~(ys = [clos_RefPtr b ptr])` ASSUME_TAC THENL
      [REPEAT STRIP_TAC THEN RVEQ_TAC THEN FS[ONCE clos_fvsProof_v_rel_cases];
-      FS[CLOSP1AUX_dest_thunk_NotThunk; NOT_EXISTS_THM]]]);;
+      FS[CLOSSEMAUX_dest_thunk_NotThunk; NOT_EXISTS_THM]]]);;
 
 let CLOSP1AUX_dest_thunk_IsThunk = prove
  (`!xs refs m v. clos_dest_thunk xs refs = clos_IsThunk m v ==>
                  ?b ptr. xs = [clos_RefPtr b ptr]`,
-  SMT_TAC[CLOSP1AUX_dest_thunk_NotThunk; distinctness "clos_dest_thunk_ret"]);;
+  SMT_TAC[CLOSSEMAUX_dest_thunk_NotThunk; distinctness "clos_dest_thunk_ret"]);;
 
 (* HOL4: rel_update_thunk [local] *)
 let clos_fvsProof_rel_update_thunk = prove
@@ -652,14 +643,6 @@ let code_locs_remove_fvs = prove
   REWRITE_TAC[CLOSP1AUX_remove_fvs_list; CLOSP1AUX_rfs_code_locs]);;
 let _ = cake_add_simps [code_locs_remove_fvs];;
 
-let CLOSP1AUX_every_Fn_SOME_cons = prove
- (`!x xs. every_Fn_SOME (CONS x xs) <=> every_Fn_SOME [x] /\ every_Fn_SOME xs`,
-  REPEAT GEN_TAC THEN CASES_ON `xs:clos_exp list` THEN REWRITE_TAC[every_Fn_SOME_def]);;
-
-let CLOSP1AUX_every_Fn_vs_NONE_cons = prove
- (`!x xs. every_Fn_vs_NONE (CONS x xs) <=> every_Fn_vs_NONE [x] /\ every_Fn_vs_NONE xs`,
-  REPEAT GEN_TAC THEN CASES_ON `xs:clos_exp list` THEN REWRITE_TAC[every_Fn_vs_NONE_def]);;
-
 let CLOSP1AUX_IS_NONE_EQ = prove
  (`!x:A option. IS_NONE x <=> x = NONE`,
   GEN_TAC THEN CASES_ON `x:A option` THEN
@@ -688,7 +671,7 @@ let CLOSP1AUX_rfs_fv = prove
     let c = concl th in
     if CLOSP1AUX_is_app "every_Fn_vs_NONE" c && is_cons (rand c) &&
        not (rand (rand c) = `[]:clos_exp list`)
-    then STRIP_ASSUME_TAC (ONCE_REWRITE_RULE[CLOSP1AUX_every_Fn_vs_NONE_cons] th)
+    then STRIP_ASSUME_TAC (ONCE_REWRITE_RULE[CLOSPROPSAUX_every_Fn_vs_NONE_cons] th)
     else NO_TAC)) THEN
   RULE_ASSUM_TAC(CAKE_REWRITE_RULE[]) THEN
   TRY(FIRST_X_ASSUM(MP_TAC o check (fun th -> can (find_term is_cond) (concl th))) THEN
@@ -709,7 +692,7 @@ let CLOSP1AUX_rfs_every_Fn = prove
                 (every_Fn_vs_NONE (MAP SND (remove_fvs_let m fvs fns)) <=>
                  every_Fn_vs_NONE (MAP SND fns)))`,
   CLOSP1AUX_RFS_TAC[every_Fn_SOME_def; every_Fn_vs_NONE_def] THEN
-  ONCE_REWRITE_TAC[CLOSP1AUX_every_Fn_SOME_cons; CLOSP1AUX_every_Fn_vs_NONE_cons] THEN
+  ONCE_REWRITE_TAC[CLOSPROPSAUX_every_Fn_SOME_cons; CLOSPROPSAUX_every_Fn_vs_NONE_cons] THEN
   ASM_REWRITE_TAC[]);;
 
 let remove_fvs_every_Fn_SOME = prove

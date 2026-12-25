@@ -3675,11 +3675,7 @@ let wf_get_live_exp = prove
 (* HOL4 lines 2791-2801: val start_tac, subset_tac (ML) *)
 
 (* HOL4 line 2806: IMAGE_DIFF *)
-let word_allocProof_IMAGE_DIFF = prove
- (`!(f:A->B) s t.
-     INJ f (s UNION t) UNIV ==> IMAGE f (s DIFF t) = IMAGE f s DIFF IMAGE f t`,
-  REWRITE_TAC[INJ; EXTENSION; IN_IMAGE; IN_DIFF; IN_UNION; IN_UNIV] THEN
-  SMT_TAC[]);;
+let word_allocProof_IMAGE_DIFF = INJ_IMP_IMAGE_DIFF;;
 
 (* helpers for clash_tree_colouring_ok: a Delta node checks the writes,    *)
 (* then the reads on the live set without the writes                        *)

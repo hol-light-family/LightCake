@@ -1077,15 +1077,7 @@ let bvi_evaluate_add_to_clock_io_events_mono = prove
   ASM_SIMP_TAC[PAIR; bvi_inc_clock_ffi; IS_PREFIX_REFL]);;
 
 (* HOL4 [local]; HOL4 leaves n free *)
-let bvi_take_drop_lem = prove
- (`!skip (env:A list) n.
-     skip < LENGTH env /\ skip + SUC n <= LENGTH env /\ ~(DROP skip env = []) ==>
-     CONS (EL skip env) (TAKE n (DROP (1 + skip) env)) = TAKE (n + 1) (DROP skip env)`,
-  REPEAT STRIP_TAC THEN
-  FIRST_ASSUM(fun th -> GEN_REWRITE_TAC (RAND_CONV o RAND_CONV)
-    [MATCH_MP DROP_EL_CONS th]) THEN
-  REWRITE_TAC[GSYM ADD1; TAKE] THEN
-  REWRITE_TAC[ONCE_REWRITE_RULE[ADD_SYM] ADD1]);;
+let bvi_take_drop_lem = bvl_take_drop_lem;;
 
 let bvi_evaluate_genlist_vars = prove
  (`!skip env n (st:(C,FFI)bvi_state).

@@ -6039,22 +6039,6 @@ let CLOSP2AUX_kc0_Letrec = prove
 (* assumptions (HOL4 first_x_assum drule \\ rpt (disch_then drule))          *)
 (* ------------------------------------------------------------------------- *)
 
-(* instantiate the bound variables named in insts at any depth of ! and ==> *)
-let rec KNOWNC2AUX_spec_named (insts:(string*term) list) (th:thm) : thm =
-  let c = concl th in
-  if is_forall c then
-    let v,_ = dest_forall c in
-    let n,ty = dest_var v in
-    (match (try Some (assoc n insts) with Failure _ -> None) with
-       Some t when type_of t = ty -> KNOWNC2AUX_spec_named insts (SPEC t th)
-     | _ ->
-       let v' = variant (thm_frees th) v in
-       GEN v' (KNOWNC2AUX_spec_named insts (SPEC v' th)))
-  else if is_imp c then
-    let a = lhand c in
-    DISCH a (KNOWNC2AUX_spec_named insts (UNDISCH th))
-  else th;;
-
 let KNOWNC2AUX_curry th = try PURE_REWRITE_RULE[IMP_CONJ] th with Failure _ -> th;;
 
 (* discharge the antecedents of th in order: by MATCH_MP with the first      *)
@@ -6082,9 +6066,9 @@ let rec KNOWNC2AUX_res (side:tactic) (asl:(string*thm) list) (th:thm) : thm =
 let KNOWNC2AUX_RES_THEN (lab:string) (insts:(string*term) list) (side:tactic)
     (ttac:thm_tactic) : tactic =
   fun (asl,w as gl) ->
-    let th = KNOWNC2AUX_spec_named insts (assoc lab asl) in
+    let th = CLOSP2AUX_spec_named insts (assoc lab asl) in
     let th' = KNOWNC2AUX_res side asl th in
-    let th'' = KNOWNC2AUX_spec_named insts th' in
+    let th'' = CLOSP2AUX_spec_named insts th' in
     ttac th'' gl;;
 
 (* the result ?res2 t. ev /\ ... of an induction hypothesis: the witnesses  *)
@@ -6100,9 +6084,9 @@ let KNOWNC2AUX_RES_XL (lab:string) (insts:(string*term) list) (side:tactic)
 let KNOWNC2AUX_FWD_THEN (th:thm) (insts:(string*term) list) (first:string) (side:tactic)
     (ttac:thm_tactic) : tactic =
   fun (asl,w as gl) ->
-    let th0 = KNOWNC2AUX_spec_named insts (KNOWNC2AUX_curry (GEN_ALL th)) in
+    let th0 = CLOSP2AUX_spec_named insts (KNOWNC2AUX_curry (GEN_ALL th)) in
     let th1 = MATCH_MP th0 (assoc first asl) in
-    let th2 = KNOWNC2AUX_spec_named insts (KNOWNC2AUX_res side asl th1) in
+    let th2 = CLOSP2AUX_spec_named insts (KNOWNC2AUX_res side asl th1) in
     ttac th2 gl;;
 
 let KNOWNC2AUX_FWD_TAC th insts first side =
@@ -6112,8 +6096,8 @@ let KNOWNC2AUX_FWD_TAC th insts first side =
 let KNOWNC2AUX_FWD_ANY_THEN (th:thm) (insts:(string*term) list) (side:tactic)
     (ttac:thm_tactic) : tactic =
   fun (asl,w as gl) ->
-    let th0 = KNOWNC2AUX_spec_named insts (KNOWNC2AUX_curry (GEN_ALL th)) in
-    let th2 = KNOWNC2AUX_spec_named insts (KNOWNC2AUX_res side asl th0) in
+    let th0 = CLOSP2AUX_spec_named insts (KNOWNC2AUX_curry (GEN_ALL th)) in
+    let th2 = CLOSP2AUX_spec_named insts (KNOWNC2AUX_res side asl th0) in
     ttac th2 gl;;
 
 (* the oracle facts carried along an evaluation (its oracle is shifted) *)
@@ -7357,18 +7341,18 @@ let rec KNOWNC2AUX_resn (nrm:thm list) (side:tactic) (asl:(string*thm) list) (th
 let KNOWNC2AUX_RESN_THEN (nrm:thm list) (lab:string) (insts:(string*term) list) (side:tactic)
     (ttac:thm_tactic) : tactic =
   fun (asl,w as gl) ->
-    let th = KNOWNC2AUX_spec_named insts (assoc lab asl) in
+    let th = CLOSP2AUX_spec_named insts (assoc lab asl) in
     let th' = KNOWNC2AUX_resn nrm side asl th in
-    let th'' = PURE_REWRITE_RULE nrm (KNOWNC2AUX_spec_named insts th') in
+    let th'' = PURE_REWRITE_RULE nrm (CLOSP2AUX_spec_named insts th') in
     ttac th'' gl;;
 
 let KNOWNC2AUX_FWDN_THEN (nrm:thm list) (th:thm) (insts:(string*term) list) (first:string)
     (side:tactic) (ttac:thm_tactic) : tactic =
   fun (asl,w as gl) ->
-    let th0 = KNOWNC2AUX_spec_named insts (KNOWNC2AUX_curry (GEN_ALL th)) in
+    let th0 = CLOSP2AUX_spec_named insts (KNOWNC2AUX_curry (GEN_ALL th)) in
     let th1 = MATCH_MP th0 (assoc first asl) in
     let th2 = PURE_REWRITE_RULE nrm
-                (KNOWNC2AUX_spec_named insts (KNOWNC2AUX_resn nrm side asl th1)) in
+                (CLOSP2AUX_spec_named insts (KNOWNC2AUX_resn nrm side asl th1)) in
     ttac th2 gl;;
 
 (* the normalization for an evaluation from a state with a decremented clock *)

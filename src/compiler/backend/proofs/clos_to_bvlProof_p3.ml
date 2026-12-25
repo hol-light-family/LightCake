@@ -2555,14 +2555,7 @@ let clos_to_bvlProof_syntax_oracle_ok_def = cake_def
 
 
 (* HOL4 line 7792 *)
-let compile_exps_IMP_acc = prove
- (`!max_app xs aux c aux1.
-     clos_to_bvl_compile_exps max_app xs aux = (c,aux1)
-     ==> LENGTH c = LENGTH xs /\ ?ys. aux1 = APPEND ys aux`,
-  REPEAT GEN_TAC THEN DISCH_TAC THEN
-  MP_TAC(SPECL [`max_app:num`; `xs:clos_exp list`; `aux:(num#num#bvl_exp)list`]
-               compile_exps_acc) THEN
-  ASM_REWRITE_TAC[pair_CASE]);;
+let compile_exps_IMP_acc = clos_to_bvlProof_lemma;;
 
 (* HOL4 line 7800 *)
 let build_aux_append_aux = prove

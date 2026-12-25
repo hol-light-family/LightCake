@@ -871,10 +871,7 @@ let proves_theory_ok_ext = prove
   ASM_REWRITE_TAC[theory_ok_def; FST; SND; IN_UNION; IN_DIFF; IN_SING] THEN
   SMT_TAC[]);;
 
-let proves_imp_theory_ok = prove
- (`!thy h c. (thy,h) |- c ==> theory_ok thy`,
-  SUBGOAL_THEN `!p c. p |- c ==> theory_ok (FST p)` (fun th -> SMT_TAC[th; FST]) THEN
-  MATCH_MP_TAC proves_ind THEN SIMP[]);;
+let proves_imp_theory_ok = little_proves_theory_ok;;
 
 let CLITAUX_B_theory_ok_axs = prove
  (`!thy B. theory_ok thy /\

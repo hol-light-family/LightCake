@@ -138,21 +138,10 @@ let GCP1AUX_SEP_WRITE a y th =
     let th2 = SPEC y (MATCH_MP write_fun2set th1) in
     MP4AUX_STAR_AC_RULE (gcp1_list_mk_star leaves') th2;;
 
-(* the updates of an update chain (a1 =+ y1) ((a2 =+ y2) ... m), outermost *)
-(* first, and m                                                              *)
-let rec gcp1_dest_updates tm =
-  try let f,m = dest_comb tm in
-      let g,y = dest_comb f in
-      let u,a = dest_comb g in
-      if is_const u && fst(dest_const u) = "=+" then
-        let l,m0 = gcp1_dest_updates m in (a,y)::l,m0
-      else [],tm
-  with Failure _ -> [],tm;;
-
 (* th : |- p (fun2set (m,dm)); upd an update chain over m: the assertion    *)
 (* with the written leaves, on fun2set (upd,dm)                             *)
 let GCP1AUX_SEP_WRITES upd th =
-  let ups,_ = gcp1_dest_updates upd in
+  let ups,_ = mp4_dest_updates upd in
   rev_itlist (fun (a,y) th -> GCP1AUX_SEP_WRITE a y th) (rev ups) th;;
 
 (* HOL4 SEP_W_TAC: for a fun2set assumption over m and the biggest update  *)
@@ -162,10 +151,10 @@ let GCP1AUX_SEP_W_TAC : tactic = fun (asl,w as g) ->
   let try_one (_,th) =
     let _,s = dest_comb(concl th) in
     let m = lhand(rand s) in
-    let ups = find_terms (fun t -> let l,m0 = gcp1_dest_updates t in
+    let ups = find_terms (fun t -> let l,m0 = mp4_dest_updates t in
                                    l <> [] && aconv m0 m) w in
-    let ups = sort (fun x y -> length(fst(gcp1_dest_updates x)) >
-                               length(fst(gcp1_dest_updates y))) ups in
+    let ups = sort (fun x y -> length(fst(mp4_dest_updates x)) >
+                               length(fst(mp4_dest_updates y))) ups in
     let up = hd ups in
     GCP1AUX_SEP_WRITES up th in
   ASSUME_TAC (tryfind try_one cands) g;;

@@ -109,22 +109,6 @@ let asp5_is_ev tm =
        with Failure _ -> false)
   | _ -> false;;
 
-(* apply c to the closed subterms of tm (no variable bound in tm free in    *)
-(* them), outermost first, once at each place                               *)
-let rec asp5_closed_conv bvs c tm =
-  try (if exists (fun v -> vfree_in v tm) bvs then failwith "" else c tm)
-  with Failure _ ->
-  match tm with
-    Comb(f,x) ->
-      (match (try Some (asp5_closed_conv bvs c f) with Failure _ -> None),
-             (try Some (asp5_closed_conv bvs c x) with Failure _ -> None) with
-         None, None -> failwith "asp5_closed_conv"
-       | Some a, None -> AP_THM a x
-       | None, Some b -> AP_TERM f b
-       | Some a, Some b -> MK_COMB(a,b))
-  | Abs(v,_) -> ABS_CONV (asp5_closed_conv (v::bvs) c) tm
-  | _ -> failwith "asp5_closed_conv";;
-
 let asp5_is_none tm = is_const tm && fst (dest_const tm) = "NONE";;
 
 let rec asp5_ev_conv thl tm =
@@ -152,13 +136,13 @@ let rec asp5_ev_conv thl tm =
     let th2 = CONV_RULE (RAND_CONV (CAKE_SIMP_CONV thl)) th1 in
     TRANS th2 (asp5_ev_rest thl (rhs (concl th2)))
 and asp5_ev_rest thl tm =
-  try let th = asp5_closed_conv [] (asp5_ev_conv thl) tm in
+  try let th = asp4_closed_conv [] (asp5_ev_conv thl) tm in
       TRANS th (asp5_ev_rest thl (rhs (concl th)))
   with Failure _ -> REFL tm;;
 
 (* evaluate the closed evaluations of the goal, with the assumptions *)
 let ASP5AUX_EV_TAC thl : tactic = fun (asl,w as g) ->
-  CONV_TAC (asp5_closed_conv [] (asp5_ev_conv (thl @ map snd asl))) g;;
+  CONV_TAC (asp4_closed_conv [] (asp5_ev_conv (thl @ map snd asl))) g;;
 
 (* the common start of the assign proofs of operators with names_opt = NONE *)
 (* (HOL4: rpt strip_tac \\ gvs [op_requires_names_def, op_space_reset_def,  *)
@@ -1691,17 +1675,6 @@ let ASP5AUX_zx_opw = prove
   ASM_SIMP_TAC[GSYM WORD_ZX_AND; GSYM WORD_ZX_OR; GSYM WORD_ZX_XOR; GSYM WORD_ZX_ADD;
                GSYM WORD_ZX_SUB; WORD_ZX_ZX]);;
 
-(* the state of the first wl_evaluate (code,st) of the goal (after part 4's *)
-(* asp4_callee_state)                                                        *)
-let asp5_callee_state code (w:term) =
-  let t = find_term (fun t ->
-      try let f,a = dest_comb t in
-          (match f with
-             Const("wl_evaluate",_) -> fst (dest_pair a) = code
-           | _ -> false)
-      with Failure _ -> false) w in
-  snd (dest_pair (rand t));;
-
 (* the do_stack op vs _ of the goal: op and vs *)
 let asp5_goal_op_vs (w:term) =
   let ds = find_term (fun t -> try fst (dest_const (fst (strip_comb t))) = "do_stack" &&
@@ -1715,7 +1688,7 @@ let asp5_goal_op_vs (w:term) =
 (* state                                                                   *)
 let ASP5AUX_WW64_FINISH_TAC (extra:thm list) : tactic =
   W(fun (_,w) ->
-    let st = asp5_callee_state `WriteWord64 c a dest 3:(A)wl_prog` w in
+    let st = asp4_callee_state `WriteWord64 c a dest 3:(A)wl_prog` w in
     let l1t = rand (rand (rator st)) in
     let wv = rand (rand (rator l1t)) in
     let op, vs = asp5_goal_op_vs w in
@@ -1742,7 +1715,7 @@ let ASP5AUX_WW64_FINISH_TAC (extra:thm list) : tactic =
 (* with the halves of w in locals 33 (low) and 31 (high) of st              *)
 let ASP5AUX_WW32_FINISH_TAC (wv:term) : tactic =
   W(fun (_,w) ->
-    let st = asp5_callee_state `WriteWord64_on_32 c a dest 33 31:(A)wl_prog` w in
+    let st = asp4_callee_state `WriteWord64_on_32 c a dest 33 31:(A)wl_prog` w in
     let l1t = rand (rand (rator st)) in
     let op, vs = asp5_goal_op_vs w in
     MP_TAC(ISPECL [`c:data_to_word_config`; `l1:num`; `l2:num`; `s:(C,FFI)data_state`;

@@ -3866,13 +3866,6 @@ let bvl_to_bviProof_compile_prog_evaluate = prove
 
 (* ---- the semantics of compile_prog (HOL4 lines 4510-4708) ---- *)
 
-let B2BP2AUX_bvl_inc_initial = prove
- (`!ck (ffi:(FFI)ffi_state) code (co:num -> C # (num#num#bvl_exp) list) cc k.
-     bvl_inc_clock ck (bvl_initial_state ffi code co cc k) =
-     bvl_initial_state ffi code co cc (k + ck)`,
-  REWRITE_TAC[bvl_inc_clock_def; bvl_initial_state_def; bvl_state_INFO.ri_accessors;
-              bvl_state_INFO.ri_fupds; K_THM]);;
-
 (* runs from an initial state with more clock *)
 let B2BP2AUX_bvi_init_mono = prove
  (`!es env (ffi:(FFI)ffi_state) p (co:num -> C # (num#num#bvi_exp) list) cc k1 k2 r1 s1.
@@ -3890,23 +3883,6 @@ let B2BP2AUX_bvi_init_mono = prove
   REWRITE_TAC[BVITAILAUX_inc_initial_state] THEN DISCH_THEN SUBST1_TAC THEN
   REWRITE_TAC[FST; SND; bvi_inc_clock_def; bvi_state_INFO.ri_accfupds]);;
 
-let B2BP2AUX_bvl_init_mono = prove
- (`!es env (ffi:(FFI)ffi_state) p (co:num -> C # (num#num#bvl_exp) list) cc k1 k2 r1 s1.
-     bvl_evaluate (es,env,bvl_initial_state ffi p co cc k1) = (r1,s1) /\
-     ~(r1 = Rerr (Rabort Rtimeout_error)) /\ k1 <= k2
-     ==> FST (bvl_evaluate (es,env,bvl_initial_state ffi p co cc k2)) = r1 /\
-         bvl_state_ffi (SND (bvl_evaluate (es,env,bvl_initial_state ffi p co cc k2))) =
-         bvl_state_ffi s1`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[LE_EXISTS] THEN STRIP_TAC THEN
-  FIRST_X_ASSUM SUBST_ALL_TAC THEN
-  MP_TAC(ISPECL [`es:bvl_exp list`; `env:bvl_v list`; `ffi:(FFI)ffi_state`;
-                 `p:(num#bvl_exp)spt`; `co:num -> C # (num#num#bvl_exp) list`;
-                 `cc:C->(num#num#bvl_exp)list->(((8)word)list#((64)word)list#C)option`;
-                 `k1:num`; `r1:(bvl_v list,bvl_v)result`; `s1:(C,FFI)bvl_state`]
-                bvl_evaluate_add_clock_initial_state) THEN
-  ASM_REWRITE_TAC[] THEN DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN
-  REWRITE_TAC[FST; SND; bvl_state_INFO.ri_accfupds]);;
-
 let B2BP2AUX_bvl_init_io_mono = prove
  (`!es env (ffi:(FFI)ffi_state) p (co:num -> C # (num#num#bvl_exp) list) cc k1 k2.
      k1 <= k2 ==>
@@ -3918,7 +3894,7 @@ let B2BP2AUX_bvl_init_io_mono = prove
   MP_TAC(ISPECL [`es:bvl_exp list`; `env:bvl_v list`;
                  `bvl_initial_state ffi p co cc k1:(C,FFI)bvl_state`; `d:num`]
                 bvl_evaluate_add_to_clock_io_events_mono) THEN
-  REWRITE_TAC[B2BP2AUX_bvl_inc_initial]);;
+  REWRITE_TAC[BVLPROPSAUX_inc_initial_state]);;
 
 let B2BP2AUX_bvl_init_io_chain = prove
  (`!es env (ffi:(FFI)ffi_state) p (co:num -> C # (num#num#bvl_exp) list) cc.

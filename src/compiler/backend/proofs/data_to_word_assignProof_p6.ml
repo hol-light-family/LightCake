@@ -130,22 +130,6 @@ let asp6_is_ev tm =
        with Failure _ -> false)
   | _ -> false;;
 
-(* apply c to the closed subterms of tm (no variable bound in tm free in    *)
-(* them), outermost first, once at each place                               *)
-let rec asp6_closed_conv bvs c tm =
-  try (if exists (fun v -> vfree_in v tm) bvs then failwith "" else c tm)
-  with Failure _ ->
-  match tm with
-    Comb(f,x) ->
-      (match (try Some (asp6_closed_conv bvs c f) with Failure _ -> None),
-             (try Some (asp6_closed_conv bvs c x) with Failure _ -> None) with
-         None, None -> failwith "asp6_closed_conv"
-       | Some a, None -> AP_THM a x
-       | None, Some b -> AP_TERM f b
-       | Some a, Some b -> MK_COMB(a,b))
-  | Abs(v,_) -> ABS_CONV (asp6_closed_conv (v::bvs) c) tm
-  | _ -> failwith "asp6_closed_conv";;
-
 let asp6_is_none tm = is_const tm && fst (dest_const tm) = "NONE";;
 
 let rec asp6_ev_conv thl tm =
@@ -174,13 +158,13 @@ let rec asp6_ev_conv thl tm =
     let th2 = CONV_RULE (RAND_CONV (CAKE_SIMP_CONV thl)) th1 in
     TRANS th2 (asp6_ev_rest thl (rhs (concl th2)))
 and asp6_ev_rest thl tm =
-  try let th = asp6_closed_conv [] (asp6_ev_conv thl) tm in
+  try let th = asp4_closed_conv [] (asp6_ev_conv thl) tm in
       TRANS th (asp6_ev_rest thl (rhs (concl th)))
   with Failure _ -> REFL tm;;
 
 (* evaluate the closed evaluations of the goal, with the assumptions *)
 let ASP6AUX_EV_TAC thl : tactic = fun (asl,w as g) ->
-  CONV_TAC (asp6_closed_conv [] (asp6_ev_conv (thl @ map snd asl))) g;;
+  CONV_TAC (asp4_closed_conv [] (asp6_ev_conv (thl @ map snd asl))) g;;
 
 (* the goal ?q r. (q0,r0) = (q,r) /\ P q r of an evaluation (or with the    *)
 (* pair equation split into q0 = q /\ r0 = r): q, r := q0, r0               *)
@@ -839,21 +823,10 @@ let ASP6AUX_SEP_WRITE a y th =
     let th2 = SPEC y (MATCH_MP write_fun2set th1) in
     MP4AUX_STAR_AC_RULE (asp6_list_mk_star leaves') th2;;
 
-(* the updates of an update chain (a1 =+ y1) ((a2 =+ y2) ... m), outermost *)
-(* first, and m                                                              *)
-let rec asp6_dest_updates tm =
-  try let f,m = dest_comb tm in
-      let g,y = dest_comb f in
-      let u,a = dest_comb g in
-      if is_const u && fst(dest_const u) = "=+" then
-        let l,m0 = asp6_dest_updates m in (a,y)::l,m0
-      else [],tm
-  with Failure _ -> [],tm;;
-
 (* th : |- p (fun2set (m,dm)); upd an update chain over m: the assertion    *)
 (* with the written leaves, on fun2set (upd,dm)                             *)
 let ASP6AUX_SEP_WRITES upd th =
-  let ups,_ = asp6_dest_updates upd in
+  let ups,_ = mp4_dest_updates upd in
   rev_itlist (fun (a,y) th -> ASP6AUX_SEP_WRITE a y th) (rev ups) th;;
 
 (* HOL4 SEP_W_TAC: for a fun2set assumption over m and the biggest update  *)
@@ -863,10 +836,10 @@ let ASP6AUX_SEP_W_TAC : tactic = fun (asl,w as g) ->
   let try_one (_,th) =
     let _,s = dest_comb(concl th) in
     let m = lhand(rand s) in
-    let ups = find_terms (fun t -> let l,m0 = asp6_dest_updates t in
+    let ups = find_terms (fun t -> let l,m0 = mp4_dest_updates t in
                                    l <> [] && aconv m0 m) w in
-    let ups = sort (fun x y -> length(fst(asp6_dest_updates x)) >
-                               length(fst(asp6_dest_updates y))) ups in
+    let ups = sort (fun x y -> length(fst(mp4_dest_updates x)) >
+                               length(fst(mp4_dest_updates y))) ups in
     let up = hd ups in
     ASP6AUX_SEP_WRITES up th in
   ASSUME_TAC (tryfind try_one cands) g;;
@@ -3163,11 +3136,6 @@ let asp6c2_head_is name tm =
   with Failure _ -> false;;
 
 
-let asp6c2_eval_rws =
-  [wl_evaluate_def; wl_word_exp_def; wl_get_var_def; wl_set_var_def;
-   wl_get_var_imm_def; wl_state_INFO.ri_accfupds; wl_state_INFO.ri_fupdfupds;
-   K_o_THM; K_THM; lookup_insert; ARITH_EQ; wl_word_cmp_def; insert_shadow];;
-
 let asp6c2_eval_rws2 =
   [data_to_word_list_Seq_def; wl_inst_def; the_words_def; word_op_def; MAP; ITLIST;
    WORD_ADD_0; OPTION_MAP_DEF; wl_get_vars_def; wl_flush_state_def];;
@@ -3175,16 +3143,6 @@ let asp6c2_eval_rws2 =
 let asp6c2_call_rws =
   [bad_dest_args_def; wl_find_code_def; add_ret_loc_def; wl_call_env_def;
    wl_dec_clock_def; LENGTH; ARITH_SUC; option_DISTINCT; NOT_CONS_NIL];;
-
-(* the state st of the first wl_evaluate (code,st) in tm *)
-let asp6c2_eval_arg code tm =
-  let t = find_term (fun t ->
-      try let f,a = dest_comb t in
-          (match f with Const("wl_evaluate",_) -> fst(dest_pair a) = code
-                      | _ -> false)
-      with Failure _ -> false) tm in
-  snd(dest_pair(rand t));;
-
 
 let rec asp6c2_drule_n asl n th =
   if n = 0 then th else
@@ -3246,7 +3204,7 @@ let ASP6AUX_C2_STUB_TAC tm : tactic =
 (* MP_TAC (mk st) where st is the state of the first wl_evaluate (code,st)  *)
 (* of the goal                                                               *)
 let ASP6AUX_C2_EVAL_LEMMA_TAC code (mk:term->thm) : tactic = fun (asl,w as g) ->
-  MP_TAC (mk (asp6c2_eval_arg code w)) g;;
+  MP_TAC (mk (asp2_eval_arg code w)) g;;
 
 
 (* for the memory_rel assumption th (vars = CONS x1 (CONS x2 ... rest)),    *)
@@ -4093,7 +4051,7 @@ let assign_ConsExtend = prove
      ASM_REWRITE_TAC[ADD1; LE_REFL] THEN ARITH_TAC;
      ALL_TAC] THEN
    DISCH_THEN(X_CHOOSE_THEN `m2:A word->A word_loc` (X_CHOOSE_THEN `ws2:(A word_loc)list`
-     STRIP_ASSUME_TAC))) THEN (ASP6AUX_C2_EVAL_TAC (asp6c2_eval_rws @ asp6c2_eval_rws2 @ asp6c2_call_rws @
+     STRIP_ASSUME_TAC))) THEN (ASP6AUX_C2_EVAL_TAC (asp2_eval_rws @ asp6c2_eval_rws2 @ asp6c2_call_rws @
     [domain_adjust_sets; ALL_DISTINCT; MEM; adjust_var_NEQ; adjust_var_11;
      MustTerminate_limit_NOT_0; wl_push_env_def; LET_DEF; LET_END_DEF;
      ASP6AUX_set_var_fields; ASP6AUX_set_store_fields] @
@@ -4133,12 +4091,12 @@ let assign_ConsExtend = prove
        st; `m1:A word->A word_loc`; `wl_state_mdomain (s1:(A,C,FFI)wl_state)`;
        `m2:A word->A word_loc`] MemCopy_thm) THEN
    ANTS_TAC THENL
-    [ASP2AUX_CRW_TAC (asp6c2_eval_rws @ asp6c2_eval_rws2 @ asp6c2_call_rws @
+    [ASP2AUX_CRW_TAC (asp2_eval_rws @ asp6c2_eval_rws2 @ asp6c2_call_rws @
        [ASP6AUX_set_var_fields; ASP6AUX_set_store_fields]) THEN
      CONV_TAC(DEPTH_CONV ASP2AUX_LOOKUP_FROMLIST2_CONV) THEN ASM_REWRITE_TAC[] THEN
      ASM_SIMP_TAC[LT_IMP_LE];
      ALL_TAC]) THEN (DISCH_THEN(X_CHOOSE_THEN `smx:num option` STRIP_ASSUME_TAC) THEN
-   ASP2AUX_CRW_TAC (asp6c2_eval_rws @ asp6c2_eval_rws2 @ asp6c2_call_rws @
+   ASP2AUX_CRW_TAC (asp2_eval_rws @ asp6c2_eval_rws2 @ asp6c2_call_rws @
       [push_env_store; wl_push_env_def; wl_pop_env_def; wl_fix_clock_def;
        wl_set_vars_def; alist_insert_def; LET_DEF; LET_END_DEF; LENGTH;
        wl_bad_fun_return_def; ASP6AUX_set_var_fields; ASP6AUX_set_store_fields]) THEN

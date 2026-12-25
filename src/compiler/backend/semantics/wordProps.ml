@@ -5586,15 +5586,7 @@ let evaluate_option_le_stack_max_preserved = prove
 
 
 
-let push_env_stack_max_eq = prove
- (`wl_state_stack_max (wl_push_env env handler (s:(A,C,FFI)wl_state)) =
-   OPTION_MAP2 MAX (wl_state_stack_max s)
-     (wl_stack_size (wl_state_stack (wl_push_env env handler s)))`,
-  SPEC_TAC(`handler:(num#(A)wl_prog#num#num)option`,
-           `handler:(num#(A)wl_prog#num#num)option`) THEN
-  REWRITE_TAC[FORALL_OPTION_THM; FORALL_PAIR_THM; wl_push_env_def] THEN
-  CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN REPEAT STRIP_TAC THEN
-  REPEAT PAIRARG_TAC THEN SIMP[]);;
+let push_env_stack_max_eq = IL2AUX_push_env_stack_max;;
 
 (* HOL4 [local] *)
 let call_env_option_le_stack_max = prove

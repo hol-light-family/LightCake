@@ -1758,15 +1758,7 @@ let dec_clock_write_simp = prove
               K_THM]);;
 let _ = cake_add_simps [dec_clock_write_simp];;
 
-let reg_write_simp = prove
- (`word_bignumProof_state_regs (reg_write n NONE (s:(A)word_bignumProof_state)) =
-   word_bignumProof_state_regs s \\ n /\
-   word_bignumProof_state_regs (reg_write n (SOME w) s) =
-   word_bignumProof_state_regs s |+ (n,w) /\
-   word_bignumProof_state_arrays (reg_write n v s) = word_bignumProof_state_arrays s /\
-   word_bignumProof_state_clock (reg_write n v s) = word_bignumProof_state_clock s`,
-  STRUCT_CASES_TAC (ISPEC `v:(A word)option` (cases "option")) THEN
-  REWRITE_TAC[reg_write_def; word_bignumProof_state_INFO.ri_accfupds; K_THM]);;
+let reg_write_simp = WBIGPAUX_reg_write_simp;;
 let _ = cake_add_simps [reg_write_simp];;
 
 let reg_write_simp_alt = prove
@@ -1782,13 +1774,7 @@ let reg_write_simp_alt = prove
               FDOM_FUPDATE] THEN
   SMT_TAC[]);;
 
-let array_write_simp = prove
- (`word_bignumProof_state_regs (array_write n w (s:(A)word_bignumProof_state)) =
-   word_bignumProof_state_regs s /\
-   word_bignumProof_state_arrays (array_write n w s) =
-   (n =+ w) (word_bignumProof_state_arrays s) /\
-   word_bignumProof_state_clock (array_write n w s) = word_bignumProof_state_clock s`,
-  REWRITE_TAC[array_write_def; word_bignumProof_state_INFO.ri_accfupds; K_THM]);;
+let array_write_simp = WBIGPAUX_array_write_simp;;
 let _ = cake_add_simps [array_write_simp];;
 
 let delete_vars_simp = prove
@@ -2164,7 +2150,7 @@ let rec WBIGPAUX_mk_pair_case avoid e pat body =
 
 let rec WBIGPAUX_find_ret_tuple tm =
   if is_var tm || is_pair tm then tm
-  else if is_let tm || WORDP3AUX_is_pair_case tm then
+  else if is_let tm || lbig_is_pair_case tm then
     WBIGPAUX_find_ret_tuple (snd (WORDP3AUX_dest_let tm))
   else if is_cond tm then
     let _,(x,y) = dest_cond tm in
@@ -2406,7 +2392,7 @@ let WBIGPAUX_SPLIT_TAC : tactic = fun (asl,w as gl) ->
          POP_ASSUM(fun th -> REWRITE_TAC[EQF_INTRO th] THEN
                              LABEL_TAC "wbigp_cond" th)]) gl
   | Some(false,e) ->
-      let pc = find_term (fun t -> WORDP3AUX_is_pair_case t && rand (rator t) = e) w in
+      let pc = find_term (fun t -> lbig_is_pair_case t && rand (rator t) = e) w in
       let a,b0 = dest_abs (rand pc) in
       let b,_ = dest_abs b0 in
       let v1 = variant avoid a in

@@ -81,16 +81,11 @@ let WORDP3AUX_base_name s =
   let rec go k = if k > 0 && s.[k-1] = '\'' then go (k-1) else k in
   String.sub s 0 (go (String.length s));;
 
-let WORDP3AUX_is_pair_case tm =
-  is_comb tm && is_comb (rator tm) && is_const (rator (rator tm)) &&
-  fst (dest_const (rator (rator tm))) = "pair_CASE" &&
-  is_abs (rand tm) && is_abs (body (rand tm));;
-
 (* v bound by a pair_CASE whose body t is pair_CASE v (\a b. t'): the      *)
 (* tuple pattern of v and the remaining body                               *)
 
 let rec WORDP3AUX_refine_pat v t =
-  if WORDP3AUX_is_pair_case t && rand (rator t) = v then
+  if lbig_is_pair_case t && rand (rator t) = v then
     let a,t1 = dest_abs (rand t) in
     let b,t2 = dest_abs t1 in
     if vfree_in v t2 then v,t else
@@ -106,7 +101,7 @@ let WORDP3AUX_dest_let tm =
     (match dest_let tm with
        [v,e],t -> (v,e),t
      | _ -> failwith "WORDP3AUX_dest_let")
-  else if WORDP3AUX_is_pair_case tm then
+  else if lbig_is_pair_case tm then
     let e = rand (rator tm) in
     let a,t1 = dest_abs (rand tm) in
     let b,t2 = dest_abs t1 in

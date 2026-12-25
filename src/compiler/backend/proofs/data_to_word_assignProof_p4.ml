@@ -186,11 +186,7 @@ let ASP4AUX_word_16_eq = prove
   REPEAT STRIP_TAC THEN REWRITE_TAC[n2w_11] THEN
   ASM_SIMP_TAC[MOD_LT; data_to_word_assignProof_LESS_DIV_16_IMP] THEN ARITH_TAC);;
 
-let asp4_ev_clause c = find (fun th -> let l = lhs (concl (SPEC_ALL th)) in
-                  fst (dest_const (fst (strip_comb (fst (dest_pair (rand l)))))) = c)
-       (CONJUNCTS wl_evaluate_def);;
-
-let ASP4AUX_ev_Seq = asp4_ev_clause "wl_Seq";;
+let ASP4AUX_ev_Seq = WBIGPAUX_evaluate_clause "wl_Seq";;
 
 (* ------------------------------------------------------------------------- *)
 (* Symbolic evaluation of wordLang code (the work of HOL4's eval_tac and of *)

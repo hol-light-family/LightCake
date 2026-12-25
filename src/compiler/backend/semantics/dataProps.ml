@@ -3569,11 +3569,6 @@ let DSEMAUX_CK_GOAL =
  `!p (r:((data_v list,data_v)result)option) (s2:(C,FFI)data_state).
      data_evaluate p = (r,s2) ==> ~(r = SOME (Rerr (Rabort Rtimeout_error))) ==>
      !k. data_evaluate (FST p,DSEMAUX_ck k (SND p)) = (r,DSEMAUX_ck k s2)`;;
-let DSEMAUX_CK_GOAL =
- `!p (r:((data_v list,data_v)result)option) (s2:(C,FFI)data_state).
-     data_evaluate p = (r,s2) ==> ~(r = SOME (Rerr (Rabort Rtimeout_error))) ==>
-     !k. data_evaluate (FST p,DSEMAUX_ck k (SND p)) = (r,DSEMAUX_ck k s2)`;;
-
 let DSEMAUX_evaluate_ck = prove
  (DSEMAUX_CK_GOAL,
   MATCH_MP_TAC data_evaluate_ind THEN REWRITE_TAC[FST; SND] THEN REPEAT CONJ_TAC THEN

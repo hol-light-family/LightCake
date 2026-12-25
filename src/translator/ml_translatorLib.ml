@@ -170,17 +170,7 @@ let tr_find_terms p tm =
 let tr_can_find_term p tm = try ignore (find_term p tm); true with Failure _ -> false;;
 
 (* HOL4 SPEC_ALL followed by instantiation of named variables *)
-let tr_ISPECL_NAMED (l:(string * term) list) th =
-  let th = SPEC_ALL th in
-  let vs = frees (concl th) in
-  let pick (n,t) =
-    let v = try find (fun v -> fst (dest_var v) = n) vs
-            with Failure _ -> failwith ("tr_ISPECL_NAMED: no variable " ^ n) in
-    v,t in
-  let prs = map pick l in
-  let tyin = itlist (fun (v,t) i -> type_match (type_of v) (type_of t) i) prs [] in
-  let th = INST_TYPE tyin th in
-  INST (map (fun (v,t) -> (t, inst tyin v)) prs) th;;
+let tr_ISPECL_NAMED = alist_tree_ISPECL_NAMED;;
 
 (* SPEC of an outer quantifier named n, or INST of a free variable named n  *)
 (* (the templates keep HOL4's mix of quantified and free variables)        *)

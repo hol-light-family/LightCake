@@ -5409,15 +5409,7 @@ let compile_part_evaluate = prove
   REPEAT B2DFINAUX_EXISTS_EQ_TAC THEN ASM_REWRITE_TAC[]);;
 
 (* HOL4 line 2984 *)
-let bvi_to_dataProof_MAP_FST_compile_prog = prove
- (`!prog. MAP FST (bvi_to_data_compile_prog prog) = MAP FST prog`,
-  REWRITE_TAC[bvi_to_data_compile_prog_def; GSYM MAP_o] THEN
-  LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[MAP; o_THM; CONS_11] THEN
-  MP_TAC(ISPEC `h:num#num#bvi_exp` PAIR_SURJECTIVE) THEN
-  DISCH_THEN(X_CHOOSE_THEN `a:num` (X_CHOOSE_THEN `b:num#bvi_exp` SUBST1_TAC)) THEN
-  MP_TAC(ISPEC `b:num#bvi_exp` PAIR_SURJECTIVE) THEN
-  DISCH_THEN(X_CHOOSE_THEN `c:num` (X_CHOOSE_THEN `d:bvi_exp` SUBST1_TAC)) THEN
-  REWRITE_TAC[bvi_to_data_compile_part_def; FST]);;
+let bvi_to_dataProof_MAP_FST_compile_prog = DATAPAUX_B2D_MAP_FST_compile_prog;;
 let _ = cake_add_simps [bvi_to_dataProof_MAP_FST_compile_prog];;
 
 (* HOL4 line 2990: compile_part_evaluate on the initial states            *)

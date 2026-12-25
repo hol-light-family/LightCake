@@ -4025,11 +4025,7 @@ let list_to_BlockReps_heap_length = prove
   ASM_SIMP_TAC[NOT_CONS_NIL; LENGTH] THEN ARITH_TAC);;
 
 (* HOL4 line 2328 *)
-let heap_lookup_heap_length = prove
- (`!h1 (h2:((A,B)heap_element)list).
-     heap_lookup (heap_length h1) (APPEND h1 h2) = heap_lookup 0 h2`,
-  REPEAT GEN_TAC THEN
-  SIMP_TAC[NOT_LESS_IMP_heap_lookup; LT_REFL; SUB_REFL]);;
+let heap_lookup_heap_length = MP1AUX_heap_lookup_heap_length;;
 
 (* HOL4 line 2334 *)
 let list_to_BlockReps_heap_lookup_0 = prove

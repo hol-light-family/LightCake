@@ -1690,32 +1690,6 @@ let evaluate_ck_timeout_error_IMP = prove
   DRULE evaluate_add_to_clock THEN RFS[NOT_ss] THEN
   QEXISTS_TAC "ck - ck0" THEN RFS[ARITH_ss]);;
 
-(* HOL4 [local]: a second copy of the theorem above, as in HOL4 *)
-let lprefix_mono_lprefix = prove
- (`!(f:num->(A)llist) i k.
-     (!i. LPREFIX (f i) (f (i + 1)))
-     ==> LPREFIX (f i) (f (i + (k:num)))`,
-  RW[] THEN HOL4_INDUCT_ON "k" THEN RFS[] THEN
-  FIRST_X_ASSUM(QSPEC_THEN "i + k" ASSUME_TAC) THEN
-  RFS[ADD1] THEN
-  ASM_SMT_TAC[LPREFIX_TRANS]);;
-
-(* HOL4 [local]: a second copy of the theorem above, as in HOL4 *)
-let gify = prove
- (`!g n.
-     (!i. g i < g (i + 1))
-     ==> ?k (i:num). g i = (n:num) + k`,
-  REPEAT STRIP_TAC THEN
-  QBY "n <= g n"
-   (HOL4_INDUCT_ON "n" THEN SIMP[] THEN
-    QPAT_X_ASSUM "!i. _ < _" (QSPEC_THEN "n" MP_TAC) THEN
-    SIMP[] THEN STRIP_TAC THEN
-    (* HOL4: fs[LESS_EQ,LESS_EQ_EXISTS,ADD1] >> metis_tac[ADD_ASSOC], on      *)
-    (* HOL4's arithmetic normal form; here the same step by arithmetic       *)
-    REWRITE_TAC[ADD1] THEN ASM_ARITH_TAC) THEN
-  RFS[LESS_EQ_EXISTS] THEN
-  ASM_SMT_TAC[ADD_SYM]);;
-
 let lprefix_lub_skip = prove
  (`(!i. LPREFIX ((f:num->(A)llist) i) (f (i + 1))) /\
    (!i. g i < g (i + 1)) /\

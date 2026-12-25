@@ -191,13 +191,6 @@ let CAN3AUX_init_env_not_kernel_types = prove
       distinctness "stamp"; option_DISTINCT] THEN
   ARITH_TAC);;
 
-(* an environment that extends to an ok environment is ok *)
-let CAN3AUX_env_ok_extend_dec_env_left = prove
- (`candle_env_ok ctxt (extend_dec_env env1 env2) ==> candle_env_ok ctxt env1`,
-  REWRITE_TAC[candle_env_ok_def; extend_dec_env_def; sem_env_INFO.ri_accessors;
-              nsLookup_nsAppend_some] THEN
-  SMT_TAC[]);;
-
 let env_ok_basis_env = prove
  (can3aux_basis `candle_env_ok (ctxt:update list) basis_env`,
   MP_TAC (MATCH_MP (MATCH_MP Decls_IMP_Prog basis_Decls_thm)
@@ -207,7 +200,7 @@ let env_ok_basis_env = prove
     (REWRITE_RULE[GSYM AND_IMP_INTRO] evaluate_basis_v_ok_decs)) THEN
   REWRITE_TAC[post_state_ok_with_clock; post_state_ok_basis_state; basis_decs_ok;
               env_ok_init_env; CAN3AUX_init_env_not_kernel_types] THEN
-  CAKE_REWRITE_TAC[] THEN SMT_TAC[CAN3AUX_env_ok_extend_dec_env_left]);;
+  CAKE_REWRITE_TAC[] THEN SMT_TAC[CAN2DAUX_env_ok_extend_dec_env_IMP]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Show that the candle_init_state is state_ok.                              *)

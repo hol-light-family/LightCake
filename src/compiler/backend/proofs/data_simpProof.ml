@@ -12,13 +12,7 @@ needs "compiler/backend/semantics/dataProps.ml";;
 type_invention_error := true;;
 
 (* HOL4 [local] *)
-let data_simpProof_evaluate_Seq_Skip = prove
- (`!c (s:(C,FFI)data_state).
-     data_evaluate (data_Seq c data_Skip,s) = data_evaluate (c,s)`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[data_evaluate_def] THEN
-  MP_TAC(ISPEC `data_evaluate (c,s:(C,FFI)data_state)` PAIR_SURJECTIVE) THEN
-  STRIP_TAC THEN ASM_REWRITE_TAC[pair_CASE_def] THEN
-  COND_CASES_TAC THEN ASM_REWRITE_TAC[data_evaluate_def]);;
+let data_simpProof_evaluate_Seq_Skip = Seq_Skip;;
 
 (* HOL4 [local] *)
 let evaluate_pSeq = prove

@@ -68,10 +68,7 @@ let bvl_do_app_split_list = prove
   REWRITE_TAC[NOT_CONS_NIL; CONS_11] THEN SMT_TAC[]);;
 
 (* HOL4 [local] *)
-let bvl_pair_lam_lem = prove
- (CASE_TERM `!(f:A->B->C) v z. (let (x,y) = z in f x y) = v <=>
-             ?x1 x2. z = (x1,x2) /\ f x1 x2 = v`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[pair_case_eq] THEN MESON_TAC[]);;
+let bvl_pair_lam_lem = pair_lam_lem;;
 
 (* HOL4: do_app_cases_val and do_app_cases_err are not ported: they are     *)
 (* the results of an ML conversion (do_app_split_list, then SIMP_CONV with   *)
