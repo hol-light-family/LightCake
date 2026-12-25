@@ -521,8 +521,15 @@ let cake_instantiate_casewise_recursion,
 
   let ADMISS_TAC =
     CONJ_TAC ORELSE
-    MATCH_ACCEPT_TAC ADMISSIBLE_CONST ORELSE
-    MATCH_ACCEPT_TAC SUPERADMISSIBLE_CONST ORELSE
+    (* the rules of constants: tried only on (super)admissible goals whose  *)
+    (* body does not use f, the only ones they can match                    *)
+    (fun (asl,w as gl) ->
+       let a = try rand w with Failure _ -> w in
+       if is_abs a && vfree_in (bndvar a) (body a) then failwith "ADMISS_TAC" else
+       let h = try fst(dest_const(fst(strip_comb w))) with Failure _ -> "" in
+       if h = "admissible" then MATCH_ACCEPT_TAC ADMISSIBLE_CONST gl
+       else if h = "superadmissible" then MATCH_ACCEPT_TAC SUPERADMISSIBLE_CONST gl
+       else failwith "ADMISS_TAC") ORELSE
     MAIN_ADMISS_TAC ORELSE
     MATCH_MP_TAC ADMISSIBLE_IMP_SUPERADMISSIBLE ORELSE
     (UNCLASH_TAC THEN MAIN_ADMISS_TAC) in
