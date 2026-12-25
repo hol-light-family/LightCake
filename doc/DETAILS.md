@@ -43,7 +43,9 @@ Pancake (about 230 s of its start-up): `compilerScript`'s `compile_pancake` is i
 `compiler.ml` needs, is in `src/pancake/panStatic_err.ml`.
 For the same reason the end of `data_to_wordScript` is in two files of its own:
 `AnyArith_call_tree` (an evaluation of the stubs' call graph, about 11 s) in
-`src/compiler/backend/data_to_word_call_tree.ml`, which `dataSem.ml` needs, and
+`src/compiler/backend/data_to_word_call_tree.ml`, which `dataSem.ml` needs (with
+`check_stubs_length`, and `generated_bignum_stubs_eq` of `word_bignumScript`, an evaluation
+of the bignum stubs that only proofs use), and
 `structure_le` and `AnyArith_call_tree_thm` (the three other evaluations, about 25 s)
 in `src/compiler/backend/data_to_word_part2.ml`.
 `src/translator/ml_parseLib.ml` is the parser of `src/translator/ml_parseLib_core.ml` and

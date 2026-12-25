@@ -141,7 +141,7 @@ src/compiler/parsing/fromSexp_p1.ml	979	42	24
 src/compiler/parsing/fromSexp.ml	1190	106	13
 src/compiler/parsing/fromSexp_alt.ml	479	8	4
 src/compiler/backend/semantics/closSem.ml	1128	14	27
-src/compiler/backend/word_bignum.ml	870	4	19
+src/compiler/backend/word_bignum.ml	848	4	19
 src/compiler/inference/infer_t.ml	167	1	8
 src/compiler/inference/unify.ml	1313	85	18
 src/compiler/backend/bvi_let.ml	270	9	2
@@ -204,8 +204,8 @@ src/compiler/backend/source_to_flat.ml	589	9	35
 src/compiler/parsing/cmlParse.ml	84	0	7
 src/compiler/backend/displayLang.ml	91	1	4
 src/compiler/backend/source_to_source.ml	13	0	1
-src/compiler/backend/data_to_word.ml	3013	44	200
-src/compiler/backend/data_to_word_call_tree.ml	57	0	1
+src/compiler/backend/data_to_word.ml	3007	43	200
+src/compiler/backend/data_to_word_call_tree.ml	99	1	1
 src/compiler/backend/data_to_word_part2.ml	68	1	1
 src/compiler/backend/gc/gc_combined.ml	48	0	3
 src/compiler/backend/semantics/closProps.ml	4851	285	15
@@ -361,7 +361,7 @@ src/compiler/backend/proofs/clos_to_bvlProof_p1.ml	5117	232	18
 src/compiler/backend/proofs/clos_to_bvlProof_p2.ml	4470	134	0
 src/compiler/backend/proofs/clos_to_bvlProof_p3.ml	4816	219	11
 src/compiler/backend/proofs/clos_to_bvlProof.ml	8	0	0
-src/compiler/backend/proofs/data_to_wordProof.ml	5946	194	6
+src/compiler/backend/proofs/data_to_wordProof.ml	5947	194	6
 src/compiler/backend/proofs/stack_to_labProof_p2.ml	3774	196	6
 src/compiler/backend/proofs/stack_to_labProof.ml	8	0	0
 src/compiler/backend/proofs/backendProof_p1.ml	4154	189	8
@@ -588,4 +588,4 @@ src/examples/wordcountProg.ml	298	4	2
 src/examples/wordcount_semantics_statement.ml	123	0	0
 src/examples/wordcount_semantics_prog.ml	135	1	0
 src/examples/hello_semantics_prog.ml	103	1	0
-total	706795	28703	6313
+total	706810	28703	6313

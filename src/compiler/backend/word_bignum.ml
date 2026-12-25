@@ -821,13 +821,10 @@ let generated_bignum_stubs_def = cake_def
        CONS (n,1,wl_Seq x1 (wl_Return 0 [0]))
             (MAP (\p. match p with (x,y,z) -> (y,1,wl_Seq z (wl_Return 0 [0]))) cs)`;;
 
-(* HOL4: EVAL ``generated_bignum_stubs n`` |> SIMP_RULE std_ss              *)
-(* [GSYM ADD_ASSOC].  The evaluation below is HOL Light's call-by-value     *)
-(* Compute (HOL4's computeLib) with the definitions used by                 *)
-(* generated_bignum_stubs, numeral arithmetic, and an equality test for the *)
-(* ground terms of the datatypes (distinctness and injectivity, as HOL4's   *)
-(* EVAL); backend_common_word_shift (:A) is not unfolded.  The result lists *)
-(* the 23 stubs n, n + 22, ..., n + 1 with their code.                      *)
+(* the equality test for the ground terms of the datatypes (distinctness   *)
+(* and injectivity, as HOL4's EVAL) of the evaluations of the stubs; the    *)
+(* evaluation of generated_bignum_stubs (generated_bignum_stubs_eq) is in   *)
+(* data_to_word_call_tree.ml, which bin/lightcake does not load             *)
 
 let WORDP3AUX_eq_convs = (Hashtbl.create 20 : (string,conv) Hashtbl.t);;
 
@@ -849,22 +846,3 @@ let WORDP3AUX_EQ_CONV tm =
   if tyname = "num" then NUM_EQ_CONV tm else
   WORDP3AUX_type_eq_conv tyname tm;;
 
-let WORDP3AUX_stubs_cs =
-  let cs = Compute.bool_compset () in
-  Compute.set_skip cs `COND: bool -> A -> A -> A` (Some 1);
-  num_compute_add_convs cs;
-  Compute.add_conv (`(=):A->A->bool`,2,WORDP3AUX_EQ_CONV) cs;
-  Compute.add_thms
-    ([generated_bignum_stubs_def; word_bignum_compile_def; has_compiled_def;
-      ALOOKUP_THM; code_acc_next_def; install_def; word_bignum_compile_exp_def;
-      TempIn1_def; TempIn2_def; TempOut_def; SeqTemp_def; SeqTempImm_def;
-      SeqTempImmNot_def; SeqIndex_def; div_location_def; DivCode_def;
-      LoadRegs_def; SaveRegs_def; list_insert_def; insert_def; MAP;
-      LET_END_DEF; case_def "option"; case_def "prod"; case_def "sum";
-      case_def "reg_imm"; case_def "address"] @ !WORDP3AUX_code_defs) cs;
-  cs;;
-
-let generated_bignum_stubs_eq =
-  CONV_RULE (RAND_CONV (REWRITE_CONV[GSYM ADD_ASSOC] THENC NUM_REDUCE_CONV))
-    (Compute.CBV_CONV WORDP3AUX_stubs_cs
-       `generated_bignum_stubs n:(num#num#(A)wl_prog)list`);;

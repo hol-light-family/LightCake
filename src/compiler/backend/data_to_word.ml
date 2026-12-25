@@ -2979,12 +2979,6 @@ let data_to_word_stub_names_def = cake_def
        (list_of_seq (\i. (i + Bignum_location,implode "_Bignum"))
           (data_num_stubs - Bignum_location))`;;
 
-let check_stubs_length = prove
- (`!c. word_num_stubs + LENGTH (data_to_word_stubs (:A) c) = data_num_stubs`,
-  REWRITE_TAC[data_to_word_stubs_def; LENGTH_APPEND; LENGTH;
-              generated_bignum_stubs_eq; LENGTH_MAP] THEN
-  REWRITE_TAC[word_num_stubs_def; data_num_stubs_def; stack_num_stubs_def] THEN
-  CONV_TAC NUM_REDUCE_CONV);;
 
 let check_LongDiv_location = prove
  (`LongDiv_location = div_location`,

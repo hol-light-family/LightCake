@@ -31,6 +31,7 @@ needs "compiler/backend/gc/gen_gc.ml";;
 needs "compiler/backend/gc/gen_gc_partial.ml";;
 needs "compiler/backend/dataLang.ml";;
 needs "compiler/backend/data_to_word.ml";;
+needs "compiler/backend/data_to_word_call_tree.ml";;
 needs "compiler/backend/word_bignum.ml";;
 needs "compiler/backend/word_to_word.ml";;
 needs "compiler/backend/wordLang.ml";;
