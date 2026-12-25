@@ -24,7 +24,7 @@ type_invention_error := true;;
 (*   l = LENGTH xs and k = l - 1 of the Let clause written out (which gives  *)
 (*   the induction theorems), and the clauses as HOL4 writes them are then   *)
 (*   proved from them.                                                       *)
-(* - HOL4 delete_var_ind (a case analysis) is made by BVIPAUX_LET_case_ind. *)
+(* - HOL4 delete_var_ind (a case analysis) is made by cake_case_ind.        *)
 
 let bvi_let_extract_def = sem1aux_def
   `(bvi_let_extract (bvi_Var n) (ys:A list) = n + LENGTH ys + 1) /\
@@ -43,16 +43,7 @@ let bvi_let_delete_var_def = sem1aux_def
 (* non-recursive definition by patterns: one case per clause of the         *)
 (* definition theorem def (the completed clauses)                          *)
 
-let BVIPAUX_LET_case_ind (def:thm) : thm =
-  let cls = map (fun cl -> let vs,eq = strip_forall cl in
-                           let c,args = strip_comb(lhs eq) in vs,c,args)
-                (conjuncts(concl def)) in
-  let _,c,args0 = hd cls in
-  let tty = mk_tuple_ty (map type_of args0) in
-  let wfth = ISPEC (mk_abs(mk_var("x",tty),`0`)) WF_MEASURE in
-  derive_induction c (map (fun (vs,_,args) -> vs,args) cls) [] wfth;;
-
-let bvi_let_delete_var_ind = BVIPAUX_LET_case_ind bvi_let_delete_var_def;;
+let bvi_let_delete_var_ind = cake_case_ind bvi_let_delete_var_def;;
 
 let exp2_size_APPEND = prove
  (`!xs ys. list_size bvi_exp_size (APPEND xs ys) =

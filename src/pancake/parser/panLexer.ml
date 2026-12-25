@@ -76,69 +76,17 @@ let isAtom_in_group_def = cake_def
 let isAlphaNumOrWild_def = cake_def
   `isAlphaNumOrWild c <=> isAlphaNum c \/ c = CHR 95`;;
 
-(* PPARSEAUX_CASE_CLAUSES th: th is |- !x1 .. xn. f x1 .. xn = rhs with case *)
-(* constants on the variables x1 .. xn in rhs; the result is the            *)
-(* conjunction of the clauses f pat = rhs' obtained by splitting each such   *)
-(* case on the constructors of its type (outermost first) and reducing it   *)
-(* with the kit's case net: HOL4's TFL completion of a catch-all clause.     *)
-(* (A copy of SEM2AUX_CASE_CLAUSES of semantics/tokenUtils.ml, which is not *)
-(* in the needs closure of this file.)                                      *)
-
-let PPARSEAUX_CASE_CLAUSES =
-  let fresh avoid v =
-    let n0,ty = dest_var v in
-    let names = map (fst o dest_var) (!avoid) in
-    let rec go n = if mem n names then go (n^"'") else n in
-    let v' = mk_var(go n0,ty) in
-    avoid := v' :: !avoid; v' in
-  let rec take_abs n t acc =
-    if n = 0 then rev acc
-    else if is_abs t then let v,b = dest_abs t in take_abs (n-1) b (v::acc)
-    else failwith "take_abs" in
-  let rec split th =
-    let l,r = dest_eq(concl th) in
-    let pvs = frees l in
-    let is_split t =
-      is_case_app t &&
-      (let _,x,_ = dest_case_app t in is_var x && mem x pvs) in
-    match (try Some(find_term is_split r) with Failure _ -> None) with
-      None -> [th]
-    | Some t ->
-        let c,x,fs = dest_case_app t in
-        let ci = case_info_of_const c in
-        let xty = type_of x in
-        flat (map2 (fun (vs,pat) f ->
-            let tyi = type_match (type_of pat) xty [] in
-            let vs = map (inst tyi) vs and pat = inst tyi pat in
-            let pref =
-              try map2 (fun v b ->
-                          let n = fst(dest_var b) in
-                          if String.length n = 0 || String.sub n 0 1 = "_"
-                          then v else mk_var(n,type_of v))
-                       vs (take_abs (length vs) f [])
-              with Failure _ -> vs in
-            let avoid = ref (frees (concl th)) in
-            let vs' = map (fresh avoid) pref in
-            let pat' = vsubst (zip vs' vs) pat in
-            let th1 = INST [pat',x] th in
-            split (CONV_RULE (RAND_CONV (CAKE_REWRITE_CONV [] THENC
-                                         DEPTH_CONV BETA_CONV)) th1))
-          ci.ci_pats fs) in
-  fun th ->
-    let ths = split (SPEC_ALL th) in
-    end_itlist CONJ (map (fun th -> GENL (frees (lhs(concl th))) th) ths);;
-
 (* HOL4 defines isLexErrorT and destLexErrorT by a clause and a catch-all,  *)
 (* which TFL completes into one clause per constructor; here each is       *)
 (* defined by the equivalent match and NAME_def is the completed clause     *)
 (* form (the same theorem as HOL4's)                                        *)
 
-let isLexErrorT_def = PPARSEAUX_CASE_CLAUSES (cake_def
+let isLexErrorT_def = cake_case_clauses (cake_def
   `isLexErrorT t <=> match t with panLexer_LexErrorT _ -> T | _ -> F`);;
 
 (* HOL4: dest_lexErrorT_def *)
 
-let destLexErrorT_def = PPARSEAUX_CASE_CLAUSES (cake_def
+let destLexErrorT_def = cake_case_clauses (cake_def
   `destLexErrorT t =
      match t with panLexer_LexErrorT msg -> SOME msg | _ -> NONE`);;
 

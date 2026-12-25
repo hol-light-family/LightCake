@@ -1252,33 +1252,15 @@ let BVLPROPSAUX_bi_is_tgt_ev (t:term) =
 
 let BVLPROPSAUX_bi_is_rel (t:term) = BVLPROPSAUX_bi_head t = "bvi_inlineProof_in_state_rel";;
 
-(* STRIP_ASSUME_TAC with every bound variable renamed to a fresh name *)
-let BVLPROPSAUX_BI_FRESH_STRIP_TAC (th:thm) : tactic = fun (asl,w as g) ->
-  let used = ref (map (fst o dest_var)
-                    (freesl (w :: concl th :: hyp th @
-                             flat (map (fun (_,a) -> concl a :: hyp a) asl)))) in
-  let rec fresh n = if mem n !used then fresh (n^"'") else (used := n :: !used; n) in
-  let rec go t = match t with
-      Abs(v,b) -> let n,ty = dest_var v in
-                  let n' = fresh n in
-                  let v' = mk_var(n',ty) in
-                  let b' = if n' = n then b else vsubst [v',v] b in
-                  mk_abs(v',go b')
-    | Comb(a,b) -> let a' = go a in mk_comb(a',go b)
-    | _ -> t in
-  let c = concl th in
-  let c' = go c in
-  STRIP_ASSUME_TAC (EQ_MP (ALPHA c c') th) g;;
-
 let BVLPROPSAUX_BI_INV_TAC : tactic =
-  FIRST_X_ASSUM(BVLPROPSAUX_BI_FRESH_STRIP_TAC o REWRITE_RULE[LIST_REL_NIL; exp_rel_inv] o
+  FIRST_X_ASSUM(BVLPROPSAUX_FRESH_STRIP_TAC o REWRITE_RULE[LIST_REL_NIL; exp_rel_inv] o
     ONCE_REWRITE_RULE[LIST_REL_CONS1] o
     check (fun th -> let c = concl th in BVLPROPSAUX_bi_head c = "ALL2" &&
              (let _,args = strip_comb c in not (is_var (el 1 args))))) THEN
   TRY RVEQ_TAC;;
 
 let BVLPROPSAUX_BI_SPLIT_TAC : tactic =
-  FIRST_X_ASSUM(BVLPROPSAUX_BI_FRESH_STRIP_TAC o REWRITE_RULE BVLPROPSAUX_bvi_eval_case_eqs o
+  FIRST_X_ASSUM(BVLPROPSAUX_FRESH_STRIP_TAC o REWRITE_RULE BVLPROPSAUX_bvi_eval_case_eqs o
      BETA_RULE o REWRITE_RULE[LET_DEF; LET_END_DEF; IS_NONE_DEF; IS_SOME_DEF] o
      PURE_ONCE_REWRITE_RULE[bvi_evaluate_def] o
      check (fun th -> let c = concl th in BVLPROPSAUX_bi_is_src_ev c &&
@@ -1353,7 +1335,7 @@ let BVLPROPSAUX_BI_FC_TAC : tactic = fun (asl,w as g) ->
                  (let _,args' = fc_parts th in el 0 args' = el 0 args &&
                     el 1 args' = el 1 args && rand (el 2 args') = tst)) asms
     then failwith "have" else
-    BVLPROPSAUX_BI_FRESH_STRIP_TAC (MATCH_MP in_state_rel_find_code (CONJ r fc)) in
+    BVLPROPSAUX_FRESH_STRIP_TAC (MATCH_MP in_state_rel_find_code (CONJ r fc)) in
   EVERY (mapfilter tac fcs) g;;
 
 let BVLPROPSAUX_BI_APP_TAC : tactic = fun (asl,w as g) ->
@@ -1383,7 +1365,7 @@ let BVLPROPSAUX_BI_APP_TAC : tactic = fun (asl,w as g) ->
        [REWRITE_TAC BVLPROPSAUX_bvi_eval_simps THEN TRY (FIRST_ASSUM ACCEPT_TAC) THEN
         ASM_REWRITE_TAC BVLPROPSAUX_bvi_eval_simps;
         DISCH_TAC]
-    else BVLPROPSAUX_BI_FRESH_STRIP_TAC th in
+    else BVLPROPSAUX_FRESH_STRIP_TAC th in
   EVERY (mapfilter tac apps) g;;
 
 let BVLPROPSAUX_BI_IH1_TAC : tactic = fun (asl,w as g) ->
@@ -1450,7 +1432,7 @@ let BVLPROPSAUX_BI_IH1_TAC : tactic = fun (asl,w as g) ->
         ACCEPT_TAC e;
         REWRITE_TAC BVLPROPSAUX_bvi_eval_simps THEN TRY (FIRST_ASSUM ACCEPT_TAC) THEN
         ASM_REWRITE_TAC BVLPROPSAUX_bvi_eval_simps];
-      DISCH_THEN BVLPROPSAUX_BI_FRESH_STRIP_TAC] in
+      DISCH_THEN BVLPROPSAUX_FRESH_STRIP_TAC] in
   let tacs = mapfilter try_main mains in
   if tacs = [] then failwith "BVLPROPSAUX_BI_IH1_TAC" else hd tacs g;;
 
@@ -1470,7 +1452,7 @@ let BVLPROPSAUX_BI_OPT_TAC : tactic = fun (asl,w as g) ->
       let eq = MATCH_MP BVLPROPSAUX_bi_OPTREL_IS_SOME th in
       if exists (fun a -> concl a = concl eq) asms then failwith "have" else ASSUME_TAC eq
     else if is_var h1 then
-      BVLPROPSAUX_BI_FRESH_STRIP_TAC (REWRITE_RULE[OPTREL_SOME; OPTREL_NONE] th) THEN
+      BVLPROPSAUX_FRESH_STRIP_TAC (REWRITE_RULE[OPTREL_SOME; OPTREL_NONE] th) THEN
       TRY RVEQ_TAC
     else failwith "done" in
   EVERY (mapfilter tac opts) g;;
@@ -1818,21 +1800,12 @@ let BVLPROPSAUX_bi_find_code_rel = prove
 (* bvl_inlineProof's evaluate_remove_ticks): split the target evaluation,  *)
 (* apply the induction hypothesis to the target sub-evaluations, chain the *)
 (* source evaluations with evaluate_add_clock                              *)
-let BVLPROPSAUX_bi_size_rws =
-  filter (fun th -> exists (fun c -> let c = snd (strip_forall c) in is_eq c &&
-            (try fst (dest_const (rator (lhs c))) = "bvi_exp_size" with Failure _ -> false))
-            (conjuncts (concl th))) !the_size_defs @
-  filter (fun th -> can (find_term (fun t -> is_const t &&
-            (let n = fst (dest_const t) in String.length n > 12 &&
-                                           String.sub n 0 12 = "bvi_exp_size")))
-            (concl th)) (flat (map snd (!the_size_aux_eqs)));;
-
 let BVLPROPSAUX_bi_is_rt_ev (t:term) =
   is_eq t && BVLPROPSAUX_bi_is_ev (lhs t) &&
   BVLPROPSAUX_bi_head (fst (dest_pair (rand (lhs t)))) = "remove_ticks_exps";;
 
 let BVLPROPSAUX_BRT_SPLIT_TAC (cons:bool) : tactic =
-  FIRST_X_ASSUM(BVLPROPSAUX_BI_FRESH_STRIP_TAC o REWRITE_RULE BVLPROPSAUX_bvi_eval_case_eqs o
+  FIRST_X_ASSUM(BVLPROPSAUX_FRESH_STRIP_TAC o REWRITE_RULE BVLPROPSAUX_bvi_eval_case_eqs o
      BETA_RULE o REWRITE_RULE[LET_DEF; LET_END_DEF; BVLPROPSAUX_rt_exps_SING] o
      PURE_ONCE_REWRITE_RULE[if cons then bvi_evaluate_CONS else bvi_evaluate_def] o
      (if cons then PURE_ONCE_REWRITE_RULE[remove_ticks_exp_def]
@@ -1854,7 +1827,7 @@ let BVLPROPSAUX_BRT_MEASURE_TAC : tactic = fun (asl,w as g) ->
   let nums = filter (fun th -> BVLPROPSAUX_bi_is_num_fact (concl th)) (map snd asl) in
   (MAP_EVERY MP_TAC (cls @ nums) THEN
    REWRITE_TAC(bvi_dec_clock_def :: bvi_state_INFO.ri_accfupds :: K_THM :: list_size ::
-               BVLPROPSAUX_bi_size_rws) THEN
+               BVLPROPSAUX_bvi_size_rws) THEN
    ARITH_TAC) g;;
 
 let BVLPROPSAUX_BRT_IH1_TAC : tactic = fun (asl,w as g) ->
@@ -1873,7 +1846,7 @@ let BVLPROPSAUX_BRT_IH1_TAC : tactic = fun (asl,w as g) ->
   let rel = find (fun r -> rand (concl r) = t1) rels in
   (MP_TAC (SPECL [l; t1] ihth) THEN ANTS_TAC THENL
     [BVLPROPSAUX_BRT_MEASURE_TAC;
-     DISCH_THEN(fun th -> BVLPROPSAUX_BI_FRESH_STRIP_TAC (MATCH_MP th (CONJ rel ev))) THEN
+     DISCH_THEN(fun th -> BVLPROPSAUX_FRESH_STRIP_TAC (MATCH_MP th (CONJ rel ev))) THEN
      ASSUME_TAC (MATCH_MP bvi_evaluate_clock ev) THEN
      FIRST_X_ASSUM(K ALL_TAC o check (fun th -> concl th = concl ev))]) g;;
 
@@ -1952,7 +1925,7 @@ let BVLPROPSAUX_BRT_PREP_TAC : tactic = fun (asl,w as g) ->
     if rhs (concl th) = `NONE:(bvl_v list # bvi_exp)option` then
       ASSUME_TAC (MP (CONJUNCT2 lem) th)
     else
-      BVLPROPSAUX_BI_FRESH_STRIP_TAC (MATCH_MP (CONJUNCT1 lem) th) in
+      BVLPROPSAUX_FRESH_STRIP_TAC (MATCH_MP (CONJUNCT1 lem) th) in
   let evs = filter (fun th -> let c = concl th in is_eq c && BVLPROPSAUX_bi_is_ev (lhs c))
               asms in
   let dec_states = setify (mapfilter (fun th ->
@@ -2057,7 +2030,7 @@ let BVLPROPSAUX_BRT_OMAP_TAC : tactic =
   REPEAT (FIRST_X_ASSUM (fun th ->
      let c = concl th in
      if is_eq c && BVLPROPSAUX_bi_head (lhs c) = "OPTION_MAP" && is_var (rand (lhs c))
-     then BVLPROPSAUX_BI_FRESH_STRIP_TAC
+     then BVLPROPSAUX_FRESH_STRIP_TAC
             (REWRITE_RULE[OPTION_MAP_EQ_SOME; OPTION_MAP_EQ_NONE] th)
      else failwith "omap")) THEN
   TRY RVEQ_TAC THEN
@@ -2360,14 +2333,6 @@ let evaluate_inline_compile = prove
                  `[bvi_Call 0 (SOME start) [] NONE]`] bvi_inlineProof_evaluate_inline) THEN
   ASM_REWRITE_TAC[ALL2; bvi_inlineProof_exp_rel_refl]);;
 
-(* the initial state with more clock *)
-let BVLPROPSAUX_bi_inc_initial_state = prove
- (`!ck (ffi:(FFI)ffi_state) code (co:num -> C # (num#num#bvi_exp) list) cc k.
-     bvi_inc_clock ck (bvi_initial_state ffi code co cc k) =
-     bvi_initial_state ffi code co cc (k + ck)`,
-  REWRITE_TAC[bvi_inc_clock_def; bvi_initial_state_def; bvi_state_INFO.ri_accessors;
-              bvi_state_INFO.ri_fupds; K_THM]);;
-
 (* HOL4 [local] *)
 let evaluate_remove_ticks_compile = prove
  (`!prog (co:num->C#(num#num#bvi_exp)list) (ffi:(FFI)ffi_state)
@@ -2391,7 +2356,7 @@ let evaluate_remove_ticks_compile = prove
                     (bvi_inlineProof_remove_ticks_cc
                       (cc:C->(num#num#bvi_exp)list->(((8)word)list#((64)word)list#C)option)) k`;
                  `r:bvi_result`; `s:(C,FFI)bvi_state`] BVLPROPSAUX_bi_rt_sim) THEN
-  REWRITE_TAC[remove_ticks_exp_def; OPTION_MAP_DEF; BVLPROPSAUX_bi_inc_initial_state] THEN
+  REWRITE_TAC[remove_ticks_exp_def; OPTION_MAP_DEF; BVLPROPSAUX_bvi_inc_initial_state] THEN
   ASM_REWRITE_TAC[remove_state_rel_def; bvi_initial_state_simp; clean_prog_simps] THEN
   DISCH_THEN(X_CHOOSE_THEN `ck:num` (X_CHOOSE_THEN `s2:(C,FFI)bvi_state` STRIP_ASSUME_TAC)) THEN
   MAP_EVERY EXISTS_TAC [`ck:num`; `s2:(C,FFI)bvi_state`] THEN ASM_REWRITE_TAC[]);;
@@ -2432,7 +2397,7 @@ let semantics_terminate_unique = prove
                  `bvi_initial_state ffi code co cc k2:(C,FFI)bvi_state`; `r2:bvi_result`;
                  `t2:(C,FFI)bvi_state`] bvi_evaluate_add_clock) THEN
   ASM_REWRITE_TAC[] THEN DISCH_THEN(MP_TAC o SPEC `k1:num`) THEN
-  REWRITE_TAC[BVLPROPSAUX_bi_inc_initial_state] THEN
+  REWRITE_TAC[BVLPROPSAUX_bvi_inc_initial_state] THEN
   GEN_REWRITE_TAC (LAND_CONV o ONCE_DEPTH_CONV) [ADD_SYM] THEN
   DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[PAIR_EQ] THEN
   DISCH_THEN(CONJUNCTS_THEN2 (SUBST1_TAC o SYM)
@@ -2465,7 +2430,7 @@ let BVLPROPSAUX_bi_init_io_mono = prove
   MP_TAC(ISPECL [`es:bvi_exp list`; `env:bvl_v list`;
                  `bvi_initial_state ffi p co cc k1:(C,FFI)bvi_state`; `d:num`]
                 bvi_evaluate_add_to_clock_io_events_mono) THEN
-  REWRITE_TAC[BVLPROPSAUX_bi_inc_initial_state]);;
+  REWRITE_TAC[BVLPROPSAUX_bvi_inc_initial_state]);;
 
 let BVLPROPSAUX_bi_init_io_chain = prove
  (`!es env (ffi:(FFI)ffi_state) p (co:num -> C # (num#num#bvi_exp) list) cc.
@@ -2478,32 +2443,9 @@ let BVLPROPSAUX_bi_init_io_chain = prove
   REWRITE_TAC[prefix_chain_def; IMP_CONJ; RIGHT_FORALL_IMP_THM; FORALL_IN_IMAGE; IN_UNIV] THEN
   SMT_TAC[BVLPROPSAUX_bi_init_io_mono; LE_CASES]);;
 
-(* the run of the start call; the configuration type is taken from the oracle *)
-let BVLPROPSAUX_bi_ev (p:term) (oo:term) (c:term) (k:term) =
-  let cty = hd (snd (dest_type (hd (tl (snd (dest_type (type_of oo))))))) in
-  let ins = inst [cty,`:C`] in
-  vsubst [p,`p:(num#bvi_exp)spt`; oo,ins `co:num -> C # (num#num#bvi_exp) list`;
-          c,ins `cc:C->(num#num#bvi_exp)list->(((8)word)list#((64)word)list#C)option`;
-          k,`k:num`]
-   (ins `bvi_evaluate ([bvi_Call 0 (SOME start) [] NONE],[]:bvl_v list,
-                  bvi_initial_state (ffi:(FFI)ffi_state) (p:(num#bvi_exp)spt)
-                    (co:num -> C # (num#num#bvi_exp) list)
-                    (cc:C->(num#num#bvi_exp)list->(((8)word)list#((64)word)list#C)option)
-                    (k:num))`);;
-
 let BVLPROPSAUX_bi_RUN_TAC (p:term) (oo:term) (c:term) (k:term) (r:term) (x:term) : tactic =
-  MP_TAC(ISPEC (BVLPROPSAUX_bi_ev p oo c k) PAIR_SURJECTIVE) THEN
+  MP_TAC(ISPEC (BVLPROPSAUX_bvi_ev p oo c k) PAIR_SURJECTIVE) THEN
   REWRITE_TAC[LEFT_IMP_EXISTS_THM] THEN MAP_EVERY X_GEN_TAC [r; x] THEN DISCH_TAC;;
-
-(* MP of a labelled implication with its antecedent proved from the        *)
-(* assumptions (not ASM_REWRITE_TAC after MP_TAC: the labelled fact itself  *)
-(* would rewrite its instance to T)                                         *)
-let BVLPROPSAUX_bi_LAB_MP_TAC (lab:string) (tms:term list) : tactic = fun (asl,w as g) ->
-  USE_THEN lab (fun th ->
-    let th' = SPECL tms th in
-    let ant = lhand (concl th') in
-    let ath = EQT_ELIM (REWRITE_CONV (FST :: SND :: map snd asl) ant) in
-    MP_TAC (MP th' ath)) g;;
 
 (* the source configuration type D and the target one C may differ *)
 let BVLPROPSAUX_bi_semantics_back = prove
@@ -2532,7 +2474,7 @@ let BVLPROPSAUX_bi_semantics_back = prove
       MP_TAC)) THEN
     BVLPROPSAUX_bi_RUN_TAC pp2 oo2 cc2 `k:num` rv t1 THEN
     ASM_REWRITE_TAC[FST] THEN STRIP_TAC THEN
-    BVLPROPSAUX_bi_LAB_MP_TAC "sim" [`k:num`; rv; t1] THEN
+    BVLPROPSAUX_LAB_MP_TAC "sim" [`k:num`; rv; t1] THEN
     DISCH_THEN(X_CHOOSE_THEN `ck:num` (X_CHOOSE_THEN s1 STRIP_ASSUME_TAC)) THEN
     USE_THEN "nf" (MP_TAC o REWRITE_RULE[NOT_EXISTS_THM]) THEN
     DISCH_THEN(MP_TAC o SPECL [`k + ck:num`; `e:(exn_or_ret)error_result`]) THEN
@@ -2544,7 +2486,7 @@ let BVLPROPSAUX_bi_semantics_back = prove
     ALL_TAC] THEN
   MATCH_MP_TAC option_case_cong THEN REPEAT CONJ_TAC THENL
    [AP_TERM_TAC THEN ABS_TAC THEN EQ_TAC THEN STRIP_TAC THENL
-     [BVLPROPSAUX_bi_LAB_MP_TAC "sim" [`k:num`; rv; `s:(C,FFI)bvi_state`] THEN
+     [BVLPROPSAUX_LAB_MP_TAC "sim" [`k:num`; rv; `s:(C,FFI)bvi_state`] THEN
       DISCH_THEN(X_CHOOSE_THEN `ck:num` (X_CHOOSE_THEN s1 STRIP_ASSUME_TAC)) THEN
       MAP_EVERY EXISTS_TAC [`k + ck:num`; s1; rv; `outcome:outcome`] THEN
       ASM_REWRITE_TAC[];
@@ -2552,7 +2494,7 @@ let BVLPROPSAUX_bi_semantics_back = prove
        [DISCH_THEN SUBST_ALL_TAC THEN
         RULE_ASSUM_TAC(CAKE_REWRITE_RULE[]) THEN ASM_SMT_TAC[]; ALL_TAC] THEN
       BVLPROPSAUX_bi_RUN_TAC pp2 oo2 cc2 `k:num` r0 t1 THEN
-      BVLPROPSAUX_bi_LAB_MP_TAC "sim" [`k:num`; r0; t1] THEN
+      BVLPROPSAUX_LAB_MP_TAC "sim" [`k:num`; r0; t1] THEN
       DISCH_THEN(X_CHOOSE_THEN `ck:num` (X_CHOOSE_THEN `s2:(D,FFI)bvi_state`
         STRIP_ASSUME_TAC)) THEN
       SUBGOAL_THEN (mk_conj(mk_eq(r0,rv),
@@ -2563,7 +2505,7 @@ let BVLPROPSAUX_bi_semantics_back = prove
           then MP_TAC (SPEC `ck:num` (MATCH_MP bvi_evaluate_add_clock
                  (CONJ th (ASSUME (mk_neg(mk_eq(rv, tmo)))))))
           else failwith "src") THEN
-        REWRITE_TAC[BVLPROPSAUX_bi_inc_initial_state] THEN ASM_REWRITE_TAC[PAIR_EQ] THEN
+        REWRITE_TAC[BVLPROPSAUX_bvi_inc_initial_state] THEN ASM_REWRITE_TAC[PAIR_EQ] THEN
         DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC SUBST_ALL_TAC) THEN
         RULE_ASSUM_TAC(REWRITE_RULE[bvi_inc_clock_ffi]) THEN ASM_REWRITE_TAC[];
         ALL_TAC] THEN
@@ -2574,13 +2516,13 @@ let BVLPROPSAUX_bi_semantics_back = prove
     REWRITE_TAC[lprefix_rel_def; FORALL_IN_IMAGE; EXISTS_IN_IMAGE; IN_UNIV] THEN
     CONJ_TAC THEN X_GEN_TAC `k:num` THENL
      [BVLPROPSAUX_bi_RUN_TAC pp2 oo2 cc2 `k:num` rv t1 THEN
-      BVLPROPSAUX_bi_LAB_MP_TAC "sim" [`k:num`; rv; t1] THEN
+      BVLPROPSAUX_LAB_MP_TAC "sim" [`k:num`; rv; t1] THEN
       DISCH_THEN(X_CHOOSE_THEN `ck:num` (X_CHOOSE_THEN s1 STRIP_ASSUME_TAC)) THEN
       EXISTS_TAC `k + ck:num` THEN
       ASM_REWRITE_TAC[LPREFIX_fromList; from_toList; option_CASE; IS_PREFIX_REFL; SND];
       EXISTS_TAC `k:num` THEN
       BVLPROPSAUX_bi_RUN_TAC pp2 oo2 cc2 `k:num` rv t1 THEN
-      BVLPROPSAUX_bi_LAB_MP_TAC "sim" [`k:num`; rv; t1] THEN
+      BVLPROPSAUX_LAB_MP_TAC "sim" [`k:num`; rv; t1] THEN
       DISCH_THEN(X_CHOOSE_THEN `ck:num` (X_CHOOSE_THEN s1 STRIP_ASSUME_TAC)) THEN
       ASM_REWRITE_TAC[LPREFIX_fromList; from_toList; option_CASE; SND] THEN
       MP_TAC(ISPECL [`[bvi_Call 0 (SOME start) [] NONE]`; `[]:bvl_v list`;

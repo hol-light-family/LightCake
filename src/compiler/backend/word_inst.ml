@@ -19,7 +19,7 @@
 (* - HOL4 exp_size ARB is wl_exp_size (\x. 0).                               *)
 (* - Definitions with catch-all clauses are made with sem1aux_def(_wf)       *)
 (*   (HOL4's TFL completion); convert_sub_ind (a case analysis) comes from  *)
-(*   wordLang's IL2AUX_case_ind.                                             *)
+(*   the kit's cake_case_ind.                                                *)
 (* ========================================================================= *)
 
 needs "misc/misc.ml";;
@@ -64,7 +64,7 @@ let convert_sub_def = sem1aux_def
    (convert_sub [x; wl_Const w] = wl_Op asm_Add [wl_Const (word_neg w); x]) /\
    (convert_sub ls = wl_Op asm_Sub ls)`;;
 
-let convert_sub_ind = IL2AUX_case_ind convert_sub_def;;
+let convert_sub_ind = cake_case_ind convert_sub_def;;
 
 let convert_sub_pmatch = prove
  (CASE_TERM

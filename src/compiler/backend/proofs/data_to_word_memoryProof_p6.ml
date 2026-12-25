@@ -75,8 +75,8 @@ let MP6AUX_IS_ARITH_ASM =
   ok;;
 
 (* each conjunct of the goal by ARITH_TAC from fewer arithmetic facts, then *)
-(* from all of them (memoryProof_p5's MP5AUX_ARITH_TAC)                      *)
-let MP6AUX_ASM_ARITH_TAC = MP5AUX_ARITH_TAC;;
+(* from all of them (the kit's CAKE_FOCUSED_ARITH_TAC)                       *)
+let MP6AUX_ASM_ARITH_TAC = CAKE_FOCUSED_ARITH_TAC;;
 
 (* the first stage of MP6AUX_ASM_ARITH_TAC only (deciding a conditional    *)
 (* fails half of the time, and the second stage made each failure slow)     *)

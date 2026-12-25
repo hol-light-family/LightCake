@@ -502,3 +502,30 @@ let MAP3_MAP2 = prove
      ==> MAP3 f l1 l2 l3 = MAP2 (UNCURRY f) (ZIP l1 l2) l3`,
   LIST_INDUCT_TAC THEN FS[] THEN REPEAT STRIP_TAC THEN QCASES_ON "l3" THEN
   QCASES_ON "l2" THEN FS[ZIP; MAP2; HD; TL; UNCURRY_DEF; MAP3_def]);;
+
+(* ------------------------------------------------------------------------- *)
+(* Helpers shared by the proofs of crepProps and loopProps (one copy for all *)
+(* of them)                                                                  *)
+(* ------------------------------------------------------------------------- *)
+
+(* a goal isPREFIX x y from a chain of assumptions isPREFIX x x1, ...,     *)
+(* isPREFIX xn y (or x = y)                                                 *)
+let PCREPAUX_PREFIX_CHAIN_TAC : tactic = fun (asl,w as g) ->
+  let is_pre t = try fst(dest_const(fst(strip_comb t))) = "isPREFIX" &&
+                     length(snd(strip_comb t)) = 2 with Failure _ -> false in
+  let args t = match snd(strip_comb t) with [a;b] -> a,b | _ -> failwith "" in
+  if not (is_pre w) then failwith "PCREPAUX_PREFIX_CHAIN_TAC" else
+  let x,y = args w in
+  let facts = filter (fun th -> is_pre (concl th)) (map snd asl) in
+  let rec search visited frontier =
+    match frontier with
+      [] -> failwith "PCREPAUX_PREFIX_CHAIN_TAC: no chain"
+    | (a,th)::rest ->
+        if aconv a y then th else
+        let nexts = mapfilter (fun f ->
+            let a',b' = args (concl f) in
+            if aconv a' a && not (exists (aconv b') visited)
+            then (b', MATCH_MP isPREFIX_TRANS (CONJ th f)) else failwith "") facts in
+        search (map fst nexts @ visited) (rest @ nexts) in
+  let th0 = ISPEC x IS_PREFIX_REFL in
+  ACCEPT_TAC (search [x] [(x,th0)]) g;;

@@ -505,7 +505,7 @@ let word_cseInst_def = cake_def_clauses
 (* HOL4 word_cseInst_ind (a case analysis): the kit's derive_induction, as  *)
 (* wordLang.ml does for every_var_inst_ind                                  *)
 
-let word_cseInst_ind = IL2AUX_case_ind word_cseInst_def;;
+let word_cseInst_ind = cake_case_ind word_cseInst_def;;
 
 let dest_Var_def = sem1aux_def
   `(dest_Var (wl_Var v:(A)wl_exp) = SOME v) /\

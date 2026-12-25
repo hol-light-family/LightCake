@@ -1337,13 +1337,6 @@ let INFER1AUX_IPC_CLOSE_TAC : tactic =
          INFER1AUX_CU_TAC ASSUME_TAC THEN ASM_REWRITE_TAC[] THEN NO_TAC;
          ALL_TAC];;
 
-let INFER1AUX_ec_tydefs =
-  [typeSystem_Tarray_def; typeSystem_Tbool_def; typeSystem_Tchar_def; typeSystem_Texn_def;
-   typeSystem_Tfn_def; typeSystem_Tint_def; typeSystem_Tlist_def; typeSystem_Tref_def;
-   typeSystem_Tstring_def; typeSystem_Ttup_def; typeSystem_Tvector_def;
-   typeSystem_Tword64_def; typeSystem_Tword8_def; typeSystem_Tword8array_def;
-   typeSystem_Tdouble_def];;
-
 (* the start of a case of infer_p_complete *)
 let INFER1AUX_IPC_START_TAC : tactic =
   REPEAT GEN_TAC THEN REPEAT STRIP_TAC THEN
@@ -1360,7 +1353,7 @@ let INFER1AUX_IPC_LIT_TAC tm : tactic =
       MAP_EVERY EXISTS_TAC [tm; `[]:(mlstring#infer_t)list`; `st:infer_st`; s;
                             `constraints:(infer_t#infer_t)list`]) gl) THEN
   ASM_SIMP_TAC[t_compat_refl; t_walkstar_eqn1; MAP; convert_t_def] THEN
-  REWRITE_TAC INFER1AUX_ec_tydefs THEN INFER1AUX_IPC_CLOSE_TAC;;
+  REWRITE_TAC TYSYS2AUX_tydefs THEN INFER1AUX_IPC_CLOSE_TAC;;
 
 (* HOL4 proves this after infer_p_complete; it is needed there *)
 let sub_completion_completes = prove
@@ -1403,7 +1396,7 @@ let INFER1AUX_IPC_PREF_TAC : tactic =
   MAP_EVERY EXISTS_TAC [`Infer_Tapp [t1] Tref_num`; `nb1:(mlstring#infer_t)list`;
     `st1:infer_st`; `s1:(num,infer_t)fmap`; `cs1:(infer_t#infer_t)list`] THEN
   ASM_SIMP_TAC[t_walkstar_eqn1; MAP; convert_t_def] THEN
-  REWRITE_TAC INFER1AUX_ec_tydefs THEN INFER1AUX_IPC_CLOSE_TAC;;
+  REWRITE_TAC TYSYS2AUX_tydefs THEN INFER1AUX_IPC_CLOSE_TAC;;
 
 let INFER1AUX_IPC_PCON_NONE_TAC : tactic =
   INFER1AUX_IPC_START_TAC THEN
@@ -1415,7 +1408,7 @@ let INFER1AUX_IPC_PCON_NONE_TAC : tactic =
   MAP_EVERY EXISTS_TAC [`Infer_Tapp ts1 Ttup_num`; `nb1:(mlstring#infer_t)list`;
     `st1:infer_st`; `s1:(num,infer_t)fmap`; `cs1:(infer_t#infer_t)list`] THEN
   ASM_SIMP_TAC[t_walkstar_eqn1; MAP; convert_t_def; GSYM MAP_o] THEN
-  REWRITE_TAC INFER1AUX_ec_tydefs THEN INFER1AUX_IPC_CLOSE_TAC;;
+  REWRITE_TAC TYSYS2AUX_tydefs THEN INFER1AUX_IPC_CLOSE_TAC;;
 
 (* a type with its uvars below the next_uvar of a complete state completes *)
 (* to a ground type                                                         *)
@@ -2435,7 +2428,7 @@ let INFER1AUX_IEC_LIT_TAC tm : tactic =
       MAP_EVERY EXISTS_TAC [tm; `st:infer_st`; s; `constraints:(infer_t#infer_t)list`]) gl) THEN
   ASM_SIMP_TAC[t_compat_refl; t_walkstar_eqn1; MAP; convert_t_def; infer_e_def;
                st_ex_return_def] THEN
-  REWRITE_TAC INFER1AUX_ec_tydefs;;
+  REWRITE_TAC TYSYS2AUX_tydefs;;
 
 (* the invariants after a successful completed inference step *)
 let INFER1AUX_iec_step = prove
@@ -3045,10 +3038,6 @@ let INFER1AUX_IEC_IF_TAC : tactic =
    [INFER1AUX_IEC_RUN_TAC;
     ASM_SMT_TAC[t_compat_trans]];;
 
-let INFER1AUX_inf_env_v_id = prove
- (`!ienv. inf_env_inf_v_fupd (combin_K (inf_env_inf_v ienv)) ienv = ienv`,
-  REWRITE_TAC[inf_env_INFO.ri_component_equality; inf_env_INFO.ri_accfupds; K_THM]);;
-
 let INFER1AUX_IEC_LET_TAC : tactic =
   INFER1AUX_IEC_START_TAC THEN
   INFER1AUX_IEC_IH_TAC `e1:exp` [`loc:loc_err_info`; `s:(num,infer_t)fmap`; `ienv:inf_env`;
@@ -3062,7 +3051,7 @@ let INFER1AUX_IEC_LET_TAC : tactic =
   DISCH_THEN(DISJ_CASES_THEN2 SUBST_ALL_TAC (X_CHOOSE_THEN `x:mlstring` SUBST_ALL_TAC)) THEN
   RULE_ASSUM_TAC(CAKE_REWRITE_RULE[opt_bind_name_def; num_tvs_def]) THEN
   REWRITE_TAC[infer_e_def; nsOptBind_def] THEN CAKE_REWRITE_TAC[] THEN
-  REWRITE_TAC[INFER1AUX_inf_env_v_id] THENL
+  REWRITE_TAC[INFER1AUX_ienv_fupd_id] THENL
    [INFER1AUX_IEC_IH_TAC `e2:exp` [`loc:loc_err_info`; `s1:(num,infer_t)fmap`;
         `ienv:inf_env`; `st1:infer_st`; `cs1:(infer_t#infer_t)list`] []
       [`t2':infer_t`; `st2:infer_st`; `s2:(num,infer_t)fmap`;

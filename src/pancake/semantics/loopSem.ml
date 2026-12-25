@@ -615,7 +615,7 @@ let PLOOPAUX_is_eval_eq tm =
 (* for every assumption loop_evaluate p = (v,t) and every induction         *)
 (* hypothesis whose evaluate antecedent matches it, add the instance of its  *)
 (* conclusion when its other antecedents follow from the assumptions        *)
-(* (IL2AUX_EXISTS_ASM_TAC of wordSem finds the witnesses)                    *)
+(* (the kit's CAKE_EXISTS_ASM_TAC finds the witnesses)                       *)
 
 let PLOOPAUX_USE_IHS_TAC : tactic = fun (asl,w as g) ->
   let evs = filter (fun th -> PLOOPAUX_is_eval_eq (concl th)) (map snd asl) in
@@ -642,7 +642,7 @@ let PLOOPAUX_USE_IHS_TAC : tactic = fun (asl,w as g) ->
   let insts = flat (map (fun e -> mapfilter (fun ih -> inst_of ih e) ihs) evs) in
   MAP_EVERY (fun (c,th) ->
       TRY (SUBGOAL_THEN c ASSUME_TAC THENL
-            [MATCH_MP_TAC th THEN IL2AUX_EXISTS_ASM_TAC THEN NO_TAC; ALL_TAC]))
+            [MATCH_MP_TAC th THEN CAKE_EXISTS_ASM_TAC THEN NO_TAC; ALL_TAC]))
     insts g;;
 
 (* an assumption cut_res l (loop_evaluate x) = r: name the result of the    *)

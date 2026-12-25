@@ -83,7 +83,7 @@ let DSEMAUX_size_of_approx_of = prove
                   subspt refs1 (refs1':((data_v)bvl_ref)spt)` STRIP_ASSUME_TAC THENL
      [ASM_SMT_TAC[subspt_trans]; ALL_TAC] THEN
     CONJ_TAC THENL
-     [REPEAT(FIRST_X_ASSUM(MP_TAC o check (CLOSSEMAUX_is_num_fact o concl))) THEN
+     [REPEAT(FIRST_X_ASSUM(MP_TAC o check (cake_is_num_fact o concl))) THEN
       ARITH_TAC;
       ASM_SMT_TAC[subspt_trans]];
     REWRITE_TAC[size_of_def; approx_of_def; PAIR_EQ] THEN
@@ -106,7 +106,7 @@ let DSEMAUX_size_of_approx_of = prove
     (ANTS_TAC THENL [ASM_SMT_TAC[DSEMAUX_subspt_delete2]; ALL_TAC]) THEN
     STRIP_TAC THEN
     (CONJ_TAC THENL
-      [REPEAT(FIRST_X_ASSUM(MP_TAC o check (CLOSSEMAUX_is_num_fact o concl))) THEN
+      [REPEAT(FIRST_X_ASSUM(MP_TAC o check (cake_is_num_fact o concl))) THEN
        ARITH_TAC;
        ASM_SMT_TAC[subspt_trans; DSEMAUX_subspt_delete_self]]);
     REWRITE_TAC[size_of_def; approx_of_def; PAIR_EQ] THEN
@@ -5428,3 +5428,20 @@ let evaluate_stack_max_le_stack_limit = prove
               REWRITE_TAC[FST; SND] THEN SMT_TAC[]) THEN
   MATCH_MP_TAC data_evaluate_ind THEN REWRITE_TAC[FST; SND] THEN REPEAT CONJ_TAC THEN
   DSEMAUX_SL_CLAUSE_TAC);;
+
+(* ------------------------------------------------------------------------- *)
+(* Helpers shared by the proofs of data_liveProof and data_spaceProof (one   *)
+(* copy for all of them)                                                     *)
+(* ------------------------------------------------------------------------- *)
+
+(* the instance of a pair induction theorem ind (conclusion !p. P p) for a *)
+(* statement !c s. body: its antecedent conjuncts are the cases of HOL4's  *)
+(* recInduct proof                                                          *)
+let DSEMAUX_IND_INST (goal:term) (ind:thm) =
+  let c,b1 = dest_forall goal in
+  let s,b = dest_forall b1 in
+  let p = mk_var("p",mk_type("prod",[type_of c;type_of s])) in
+  let fstp = mk_icomb(mk_const("FST",[]),p)
+  and sndp = mk_icomb(mk_const("SND",[]),p) in
+  let pred = mk_abs(p,vsubst [fstp,c; sndp,s] b) in
+  CONV_RULE (DEPTH_CONV BETA_CONV THENC REWRITE_CONV[FST; SND]) (ISPEC pred ind);;

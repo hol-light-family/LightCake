@@ -30,11 +30,7 @@ let evaluate_SmartSeq = prove
 
 (* HOL4: evaluate_Seq_Skip *)
 
-let word_simpProof_evaluate_Seq_Skip = prove
- (`!p1 (s:(A,C,FFI)wl_state).
-     wl_evaluate (wl_Seq p1 wl_Skip,s) = wl_evaluate (p1,s)`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[wl_evaluate_def] THEN PAIRARG_TAC THEN
-  COND_CASES_TAC THEN ASM_REWRITE_TAC[]);;
+let word_simpProof_evaluate_Seq_Skip = IL2AUX_evaluate_Seq_Skip;;
 
 (* HOL4: evaluate_Skip_Seq *)
 

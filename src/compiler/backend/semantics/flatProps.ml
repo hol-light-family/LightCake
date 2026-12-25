@@ -597,34 +597,6 @@ let FLATSEMAUX_SPLIT_ONE_P_TAC (p:term->bool) : tactic =
 let FLATSEMAUX_has_extra t =
   can (find_term (fun u -> is_var u && fst(dest_var u) = "extra")) t;;
 
-(* a local helper tactic: prove l <<= r from the isPREFIX assumptions by a  *)
-(* chain of isPREFIX_TRANS steps (breadth-first search over the facts)      *)
-
-let FLATSEMAUX_PREFIX_CHAIN_TAC : tactic = fun (asl,w as g) ->
-  let is_pre t = try let f,args = strip_comb t in
-                     is_const f && fst(dest_const f) = "isPREFIX" && length args = 2
-                 with Failure _ -> false in
-  if not (is_pre w) then failwith "FLATSEMAUX_PREFIX_CHAIN_TAC" else
-  let l,r = match snd(strip_comb w) with [a;b] -> a,b | _ -> failwith "chain" in
-  if aconv l r then ACCEPT_TAC (ISPEC l IS_PREFIX_REFL) g else
-  let facts = filter (fun th -> is_pre (concl th)) (map snd asl) in
-  let edges = map (fun th -> match snd(strip_comb(concl th)) with
-                               [a;b] -> a,(b,th) | _ -> failwith "chain") facts in
-  (* breadth-first search: proved maps a term t to a theorem l <<= t *)
-  let rec bfs frontier visited =
-    match frontier with
-      [] -> failwith "FLATSEMAUX_PREFIX_CHAIN_TAC: no chain"
-    | (t,th)::rest ->
-        if aconv t r then th else
-        let nexts = filter (fun (a,(b,_)) -> aconv a t &&
-                                not (exists (aconv b) visited)) edges in
-        let new_items = map (fun (_,(b,th2)) ->
-                               b, MATCH_MP isPREFIX_TRANS (CONJ th th2)) nexts in
-        bfs (rest @ new_items) (map fst new_items @ visited) in
-  let start = filter (fun (a,_) -> aconv a l) edges in
-  let init = map (fun (_,(b,th)) -> b,th) start in
-  ACCEPT_TAC (bfs init (l :: map fst init)) g;;
-
 (* a local helper: evaluate_add_to_clock_io_events_mono for the result states *)
 let FLATSEMAUX_atc_io = prove
  (`(!env (s:(C,FFI)flat_state) es s1 r1 extra s2 r2.
@@ -685,7 +657,7 @@ let FLATSEMAUX_atc_io = prove
   RES_TAC THEN RES_TAC THEN RES_TAC THEN
   RULE_ASSUM_TAC(REWRITE_RULE[flat_dec_clock_def; flat_state_INFO.ri_accfupds; K_THM]) THEN
   REWRITE_TAC[flat_dec_clock_def; flat_state_INFO.ri_accfupds; K_THM] THEN
-  TRY FLATSEMAUX_PREFIX_CHAIN_TAC THEN
+  TRY EVALAUX_PREFIX_CHAIN_TAC THEN
   TRY (FS[] THEN NO_TAC));;
 
 (* HOL4 leaves extra free *)

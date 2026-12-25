@@ -653,18 +653,6 @@ let W2SP4AUX_extend_refl = prove
  (`!x. x IN extend_with_resource_limit {x}`,
   REWRITE_TAC[extend_with_resource_limit_def; IN_UNION; IN_SING]);;
 
-let W2SP4AUX_extend_term = prove
- (`!io t l. isPREFIX io l
-            ==> Terminate Resource_limit_hit io IN extend_with_resource_limit {Terminate t l}`,
-  REWRITE_TAC[extend_with_resource_limit_def; IN_UNION; IN_SING; IN_ELIM_THM] THEN
-  SMT_TAC[]);;
-
-let W2SP4AUX_extend_div = prove
- (`!io ll. LPREFIX (llist_fromList io) ll
-           ==> Terminate Resource_limit_hit io IN extend_with_resource_limit {Diverge ll}`,
-  REWRITE_TAC[extend_with_resource_limit_def; IN_UNION; IN_SING; IN_ELIM_THM] THEN
-  SMT_TAC[]);;
-
 let W2SP4AUX_outcome_compile = prove
  (`!(rw:((A)wl_result)option).
      ~(word 1 = (word 0:A word)) /\
@@ -759,7 +747,7 @@ let state_rel_IMP_semantics = prove
         DISJ1_TAC THEN EXISTS_TAC `wl_Word (word 2):(A)word_loc` THEN
         ASM_REWRITE_TAC[injectivity "word_loc"];
         ALL_TAC] THEN
-      DISCH_THEN SUBST1_TAC THEN MATCH_MP_TAC W2SP4AUX_extend_term THEN ASM_REWRITE_TAC[]];
+      DISCH_THEN SUBST1_TAC THEN MATCH_MP_TAC SEMPROPSAUX_extend_term THEN ASM_REWRITE_TAC[]];
     (* the word program diverges *)
     FIRST_X_ASSUM(LABEL_TAC "wto" o REWRITE_RULE[NOT_EXISTS_THM]) THEN
     MP_TAC (SPECL [`s:(A,num#C,FFI)wl_state`; `start:num`] W2SP4AUX_word_sem_div) THEN
@@ -793,7 +781,7 @@ let state_rel_IMP_semantics = prove
         DISJ1_TAC THEN EXISTS_TAC `wl_Word (word 2):(A)word_loc` THEN
         ASM_REWRITE_TAC[injectivity "word_loc"];
         ALL_TAC] THEN
-      DISCH_THEN SUBST1_TAC THEN MATCH_MP_TAC W2SP4AUX_extend_div THEN
+      DISCH_THEN SUBST1_TAC THEN MATCH_MP_TAC SEMPROPSAUX_extend_div THEN
       MATCH_MP_TAC W2SP4AUX_word_lub_prefix THEN EXISTS_TAC `ks:num` THEN
       ASM_REWRITE_TAC[];
       (* both diverge *)

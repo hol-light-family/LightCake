@@ -6740,7 +6740,7 @@ let WALLOCPAUX_phy_double = prove
  (`!x. is_phy_var (2 * x)`,
   SIMP_TAC[is_phy_var_def; MOD_MULT; ARITH_EQ]);;
 
-let WALLOCPAUX_apply_colour_inst_cases = IL2AUX_case_ind apply_colour_inst_def;;
+let WALLOCPAUX_apply_colour_inst_cases = cake_case_ind apply_colour_inst_def;;
 
 let WALLOCPAUX_inst_arg_colour = prove
  (`!f (i:(A)inst).
@@ -6993,7 +6993,7 @@ let every_var_exp_get_reads_exp = prove
 
 (* helpers for every_var_in_get_clash_tree (local to this file) *)
 
-let WALLOCPAUX_get_delta_inst_cases = IL2AUX_case_ind get_delta_inst_def;;
+let WALLOCPAUX_get_delta_inst_cases = cake_case_ind get_delta_inst_def;;
 
 let WALLOCPAUX_every_var_get_delta_inst = prove
  (`!(i:(A)inst). every_var_inst (in_clash_tree (get_delta_inst i)) i`,

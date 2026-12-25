@@ -341,12 +341,7 @@ let cf_FLOOKUP_FUPDATE_LIST = prove
   REPEAT GEN_TAC THEN ASM_CASES_TAC `MEM (m:A) t` THEN ASM_REWRITE_TAC[] THEN
   SMT_TAC[]);;
 
-let cf_ALL_DISTINCT_FLAT_MEM_IMP = prove
- (`!p2 ns ns' (m:A).
-     ALL_DISTINCT (FLAT p2) /\ MEM ns' p2 /\ MEM ns p2 /\ MEM m ns' /\ MEM m ns ==>
-     ns = ns'`,
-  LIST_INDUCT_TAC THEN REWRITE_TAC[FLAT; MEM; ALL_DISTINCT_APPEND] THEN
-  ASM_SMT_TAC[MEM_FLAT]);;
+let cf_ALL_DISTINCT_FLAT_MEM_IMP = CF1AUX_ALL_DISTINCT_FLAT_MEM_IMP;;
 
 let ALL_DISTINCT_FLAT_FST_IMP = prove
  (`!p2 (ns:A list) (u:B) u'.

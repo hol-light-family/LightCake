@@ -33,7 +33,7 @@ let dest_handle_Raise_def = sem1aux_def
   `(dest_handle_Raise (bvl_Raise x) = if can_raise x then NONE else SOME x) /\
    (dest_handle_Raise _ = NONE)`;;
 
-let dest_handle_Raise_ind = BVLPAUX_case_ind dest_handle_Raise_def;;
+let dest_handle_Raise_ind = cake_case_ind dest_handle_Raise_def;;
 
 let dest_handle_Let_def = sem1aux_def
   `(dest_handle_Let (bvl_Let xs x) =
@@ -110,7 +110,7 @@ let BVLPAUX_dest_handle_Raise_eq = prove
 let BVLPAUX_dest_handle_Let_eq = prove
  (`!x p. dest_handle_Let x = SOME p <=>
          ?dhl1 dhl2. x = bvl_Let dhl1 dhl2 /\ p = (dhl1,dhl2) /\ ~can_raise1 dhl1`,
-  MATCH_MP_TAC (BVLPAUX_case_ind dest_handle_Let_def) THEN
+  MATCH_MP_TAC (cake_case_ind dest_handle_Let_def) THEN
   REWRITE_TAC[dest_handle_Let_def] THEN CAKE_REWRITE_TAC[] THEN
   REPEAT GEN_TAC THEN COND_CASES_TAC THEN CAKE_REWRITE_TAC[] THEN
   ASM_SMT_TAC[]);;
@@ -121,7 +121,7 @@ let BVLPAUX_dest_handle_If_eq = prove
            x = bvl_If dhi1 dhi2 dhi3 /\ ~can_raise dhi1 /\
            ((can_raise dhi2 /\ ~can_raise dhi3 /\ p = INL (dhi1,dhi2,dhi3)) \/
             (~can_raise dhi2 /\ can_raise dhi3 /\ p = INR (dhi1,dhi2,dhi3)))`,
-  MATCH_MP_TAC (BVLPAUX_case_ind dest_handle_If_def) THEN
+  MATCH_MP_TAC (cake_case_ind dest_handle_If_def) THEN
   REWRITE_TAC[dest_handle_If_def] THEN CAKE_REWRITE_TAC[] THEN
   REPEAT GEN_TAC THEN REPEAT COND_CASES_TAC THEN CAKE_REWRITE_TAC[] THEN
   ASM_SMT_TAC[]);;
@@ -407,7 +407,7 @@ let bvl_handle_dest_Seq_def = sem1aux_def
       if n = 1 then SOME (e1,e2) else NONE) /\
    (bvl_handle_dest_Seq _ = NONE)`;;
 
-let bvl_handle_dest_Seq_ind = BVLPAUX_case_ind bvl_handle_dest_Seq_def;;
+let bvl_handle_dest_Seq_ind = cake_case_ind bvl_handle_dest_Seq_def;;
 
 let bvl_handle_dest_Seq_pmatch = prove
  (CASE_TERM

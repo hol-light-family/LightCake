@@ -3452,15 +3452,6 @@ let D2WPAUX_data_lub_prefix = prove
        D2WPAUX_data_io_chain)) THEN
   REWRITE_TAC[lprefix_lub_def; FORALL_IN_IMAGE; IN_UNIV] THEN SIMP[]);;
 
-(* the some of a goal (HOL4 DEEP_INTRO_TAC some_intro) *)
-let d2wpaux_some_intro_tac : tactic = fun (asl,w as g) ->
-  let t = find_term (fun t -> is_comb t &&
-                       (try fst(dest_const(rator t)) = "some" with Failure _ -> false)) w in
-  let v = genvar(type_of t) in
-  let th = BETA_CONV (mk_comb(mk_abs(v,subst [v,t] w),t)) in
-  (CONV_TAC(K(SYM th)) THEN MATCH_MP_TAC some_intro THEN
-   CONV_TAC(DEPTH_CONV BETA_CONV)) g;;
-
 (* the word semantics when every run times out *)
 let D2WPAUX_word_sem_div = prove
  (`!(s:(A,C,FFI)wl_state) start.
@@ -3473,7 +3464,7 @@ let D2WPAUX_word_sem_div = prove
                                  wl_state_clock_fupd (combin_K k) s)))))) (:num)))`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[wl_semantics_def; LET_DEF; LET_END_DEF] THEN
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
-  d2wpaux_some_intro_tac THEN CONJ_TAC THENL
+  SOME_INTRO_TAC THEN CONJ_TAC THENL
    [X_GEN_TAC `x:behaviour` THEN REWRITE_TAC[LEFT_IMP_EXISTS_THM] THEN
     MAP_EVERY X_GEN_TAC [`kk:num`; `s2:(A,C,FFI)wl_state`; `r:((A)wl_result)option`;
                          `outcome:outcome`] THEN
@@ -3505,7 +3496,7 @@ let D2WPAUX_word_sem_term = prove
     ALL_TAC] THEN
   REWRITE_TAC[wl_semantics_def; LET_DEF; LET_END_DEF] THEN
   COND_CASES_TAC THEN REWRITE_TAC[] THEN DISCH_THEN(K ALL_TAC) THEN
-  d2wpaux_some_intro_tac THEN CONJ_TAC THENL
+  SOME_INTRO_TAC THEN CONJ_TAC THENL
    [X_GEN_TAC `x:behaviour` THEN REWRITE_TAC[LEFT_IMP_EXISTS_THM] THEN
     MAP_EVERY X_GEN_TAC [`kk:num`; `s3:(A,C,FFI)wl_state`; `r3:((A)wl_result)option`;
                          `outcome3:outcome`] THEN
@@ -3600,7 +3591,7 @@ let D2WPAUX_data_sem_div = prove
   CONV_TAC(TOP_DEPTH_CONV BETA_CONV) THEN
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[distinctness "abort"; distinctness "error_result"] THEN
-  d2wpaux_some_intro_tac THEN CONJ_TAC THENL
+  SOME_INTRO_TAC THEN CONJ_TAC THENL
    [X_GEN_TAC `x:behaviour` THEN REWRITE_TAC[LEFT_IMP_EXISTS_THM] THEN
     MAP_EVERY X_GEN_TAC [`kk:num`; `s2:(C,FFI)data_state`;
                          `r:(data_v list,data_v)result`; `outcome:outcome`] THEN
@@ -3635,7 +3626,7 @@ let D2WPAUX_data_sem_term = prove
   REWRITE_TAC[data_semantics_def; LET_DEF; LET_END_DEF] THEN
   CONV_TAC(TOP_DEPTH_CONV BETA_CONV) THEN
   COND_CASES_TAC THEN REWRITE_TAC[] THEN DISCH_THEN(K ALL_TAC) THEN
-  d2wpaux_some_intro_tac THEN CONJ_TAC THENL
+  SOME_INTRO_TAC THEN CONJ_TAC THENL
    [X_GEN_TAC `x:behaviour` THEN REWRITE_TAC[LEFT_IMP_EXISTS_THM] THEN
     MAP_EVERY X_GEN_TAC [`kk:num`; `s3:(C,FFI)data_state`;
                          `r3:(data_v list,data_v)result`; `outcome3:outcome`] THEN
@@ -3670,18 +3661,6 @@ let D2WPAUX_data_sem_term = prove
 let D2WPAUX_extend_refl = prove
  (`!x. x IN extend_with_resource_limit {x}`,
   REWRITE_TAC[extend_with_resource_limit_def; IN_UNION; IN_SING]);;
-
-let D2WPAUX_extend_term = prove
- (`!io t l. isPREFIX io l
-            ==> Terminate Resource_limit_hit io IN extend_with_resource_limit {Terminate t l}`,
-  REWRITE_TAC[extend_with_resource_limit_def; IN_UNION; IN_SING; IN_ELIM_THM] THEN
-  SMT_TAC[]);;
-
-let D2WPAUX_extend_div = prove
- (`!io ll. LPREFIX (llist_fromList io) ll
-           ==> Terminate Resource_limit_hit io IN extend_with_resource_limit {Diverge ll}`,
-  REWRITE_TAC[extend_with_resource_limit_def; IN_UNION; IN_SING; IN_ELIM_THM] THEN
-  SMT_TAC[]);;
 
 (* the runs of the start call in the semantics theorems *)
 let d2wpaux_W k = vsubst [k,`kk:num`]
@@ -3816,7 +3795,7 @@ let compile_semantics_lemma = prove
      [FIRST_X_ASSUM(X_CHOOSE_THEN `kk:num` MP_TAC) THEN USE_THEN "wok" (MP_TAC o SPEC `kk:num`) THEN
       DISCH_THEN(REPEAT_TCL DISJ_CASES_THEN (REPEAT_TCL CHOOSE_THEN SUBST1_TAC)) THEN
       CAKE_REWRITE_TAC[];
-      d2wpaux_some_intro_tac THEN REWRITE_TAC[distinctness "behaviour"] THEN
+      SOME_INTRO_TAC THEN REWRITE_TAC[distinctness "behaviour"] THEN
       CAKE_REWRITE_TAC[distinctness "behaviour"] THEN
       REWRITE_TAC[LEFT_IMP_EXISTS_THM] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
       ASM_REWRITE_TAC[distinctness "behaviour"]];
@@ -3907,7 +3886,7 @@ let compile_semantics_lemma = prove
    [SUBGOAL_THEN `outcome = Resource_limit_hit` SUBST1_TAC THENL
      [REMOVE_THEN "woc" MP_TAC THEN ASM_REWRITE_TAC[option_INJ; distinctness "wl_result"];
       ALL_TAC] THEN
-    MATCH_MP_TAC D2WPAUX_extend_term THEN ASM_REWRITE_TAC[];
+    MATCH_MP_TAC SEMPROPSAUX_extend_term THEN ASM_REWRITE_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `outcome:outcome = doutcome` SUBST1_TAC THENL
    [REMOVE_THEN "woc" MP_TAC THEN REMOVE_THEN "doc" MP_TAC THEN
@@ -3949,7 +3928,7 @@ let compile_semantics_lemma = prove
    [SUBGOAL_THEN `outcome = Resource_limit_hit` SUBST1_TAC THENL
      [REMOVE_THEN "woc" MP_TAC THEN ASM_REWRITE_TAC[option_INJ; distinctness "wl_result"];
       ALL_TAC] THEN
-    MATCH_MP_TAC D2WPAUX_extend_div THEN
+    MATCH_MP_TAC SEMPROPSAUX_extend_div THEN
     MATCH_MP_TAC D2WPAUX_data_lub_prefix THEN EXISTS_TAC `kw:num` THEN
     USE_THEN "ffieq" (fun th -> REWRITE_TAC[SYM th]) THEN ASM_REWRITE_TAC[];
     FIRST_X_ASSUM(MP_TAC o check (fun th -> is_neg (concl th) &&
@@ -4164,7 +4143,7 @@ let compile_semantics_precise_lemma = prove
      [FIRST_X_ASSUM(X_CHOOSE_THEN `kk:num` MP_TAC) THEN USE_THEN "wok" (MP_TAC o SPEC `kk:num`) THEN
       DISCH_THEN(REPEAT_TCL DISJ_CASES_THEN (REPEAT_TCL CHOOSE_THEN SUBST1_TAC)) THEN
       CAKE_REWRITE_TAC[];
-      d2wpaux_some_intro_tac THEN REWRITE_TAC[distinctness "behaviour"] THEN
+      SOME_INTRO_TAC THEN REWRITE_TAC[distinctness "behaviour"] THEN
       CAKE_REWRITE_TAC[distinctness "behaviour"] THEN
       REWRITE_TAC[LEFT_IMP_EXISTS_THM] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
       ASM_REWRITE_TAC[distinctness "behaviour"]];

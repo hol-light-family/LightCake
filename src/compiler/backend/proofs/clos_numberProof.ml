@@ -347,15 +347,10 @@ let clos_numberProof_v_rel_Unit = prove
 let _ = cake_add_simps [clos_numberProof_v_rel_Unit];;
 (* semantic functions respect relation *)
 
-(* local helpers: lengths of related lists; ALL2 goals on APPEND, REVERSE,  *)
-(* TAKE, DROP and GENLIST of related lists; the witness of a renumbering    *)
-let CLOSP1AUX_NUM_ALL2_LENGTH_TAC : tactic = fun (asl,w as gl) ->
-  let ths = mapfilter (fun (_,th) -> MATCH_MP LIST_REL_LENGTH th) asl in
-  let ths = filter (fun th -> not (exists (fun (_,a) -> concl a = concl th) asl)) ths in
-  MAP_EVERY ASSUME_TAC ths gl;;
-
+(* local helpers: ALL2 goals on APPEND, REVERSE, TAKE, DROP and GENLIST of  *)
+(* related lists; the witness of a renumbering                              *)
 let CLOSP1AUX_NUM_LENGTHS_TAC : tactic =
-  CLOSP1AUX_NUM_ALL2_LENGTH_TAC THEN
+  CLOSPROPSAUX_LENS_TAC THEN
   (fun (asl,w as gl) ->
      let eqs = filter (fun th -> let c = concl th in
                         is_eq c && CLOSPROPSAUX_is_app "LENGTH" (lhs c) &&
@@ -983,18 +978,9 @@ let CLOSP1AUX_num_renum_AppUnit = prove
   REPEAT(CHANGED_TAC(REWRITE_TAC[renumber_code_locs_def] THEN CAKE_REWRITE_TAC[])) THEN
   REWRITE_TAC[SND]);;
 
-(* the P- and Q-shaped facts: an evaluation of the source with a variable  *)
-(* result implies a related evaluation of the target                       *)
-let CLOSP1AUX_num_is_PQ name th =
-  let c = snd(strip_forall(concl th)) in
-  is_imp c && is_conj (lhand c) &&
-  (let a = lhand (lhand c) in
-   is_eq a && CLOSPROPSAUX_is_app name (lhs a) && is_pair (rhs a) &&
-   is_var (lhand (rhs a)));;
+let CLOSP1AUX_num_is_P = CLOSPROPSAUX_is_PQ "clos_evaluate";;
 
-let CLOSP1AUX_num_is_P = CLOSP1AUX_num_is_PQ "clos_evaluate";;
-
-let CLOSP1AUX_num_is_Q = CLOSP1AUX_num_is_PQ "evaluate_app";;
+let CLOSP1AUX_num_is_Q = CLOSPROPSAUX_is_PQ "evaluate_app";;
 
 (* resolve the conditional induction hypotheses (whose conclusion is P- or  *)
 (* Q-shaped) with the assumptions                                           *)
@@ -1050,12 +1036,6 @@ let CLOSP1AUX_NUM_TE_TAC : tactic = fun (asl,w as gl) ->
     RULE_ASSUM_TAC(REWRITE_RULE[]) THEN CLOSP1AUX_NUM_FALSE_TAC;
     ALL_TAC]) gl;;
 
-(* max_app of all states is that of the first source state *)
-let CLOSP1AUX_num_maxapp_rws =
-  GEN_ALL (CONJUNCT1 (SPEC_ALL CLOSPROPSAUX_max_app_dec_clock)) ::
-  filter (fun th -> CLOSPROPSAUX_is_app "clos_state_max_app" (lhs (concl (SPEC_ALL th))))
-         (CONJUNCTS clos_state_INFO.ri_accfupds);;
-
 let CLOSP1AUX_num_maxapp_eqs (asl:(string*thm) list) : thm list =
   let fs = [MATCH_MP evaluate_const; MATCH_MP evaluate_app_const;
             (fun th -> CONJUNCT1 (MATCH_MP do_install_const th));
@@ -1063,7 +1043,7 @@ let CLOSP1AUX_num_maxapp_eqs (asl:(string*thm) list) : thm list =
             (fun th -> SYM (MATCH_MP clos_numberProof_state_rel_max_app th))] in
   let eqs = flat (map (fun (_,th) -> mapfilter (fun f -> f th) fs) asl) in
   let eqs = filter (fun th -> let c = concl th in is_eq c && not (lhs c = rhs c)) eqs in
-  eqs @ CLOSP1AUX_num_maxapp_rws;;
+  eqs @ CLOSPROPSAUX_maxapp_rws;;
 
 let CLOSP1AUX_NUM_MAXAPP_TAC : tactic = fun (asl,w as gl) ->
   let rws = CLOSP1AUX_num_maxapp_eqs asl in
@@ -1385,15 +1365,6 @@ let CLOSP1AUX_num_LAST_CONS = prove
   ASM_REWRITE_TAC[LAST] THEN MATCH_MP_TAC LIST_REL_LAST THEN ASM_REWRITE_TAC[]);;
 
 (* the do_app of the antecedent and the consequent, related by do_app_lemma *)
-(* split the pair p of an assumption tm = Rval p *)
-let CLOSP1AUX_NUM_SPLIT_PAIR_TAC (tm:term) : tactic = fun (asl,w as gl) ->
-  let th = snd (find (fun (_,th) -> is_eq (concl th) && lhs (concl th) = tm) asl) in
-  let r = rhs (concl th) in
-  if CLOSPROPSAUX_is_app "Rval" r && is_var (rand r) && is_type (type_of (rand r)) &&
-     fst (dest_type (type_of (rand r))) = "prod"
-  then (CASES_ON (rand r) THEN CAKE_REWRITE_TAC[]) gl
-  else ALL_TAC gl;;
-
 let CLOSP1AUX_NUM_DO_APP_TAC : tactic = fun (asl,w as gl) ->
   let ant = lhand w and con = rand w in
   let is_da t = is_comb t && CLOSPROPSAUX_is_app "clos_do_app" t &&
@@ -1408,7 +1379,7 @@ let CLOSP1AUX_NUM_DO_APP_TAC : tactic = fun (asl,w as gl) ->
                    clos_numberProof_do_app_lemma) in
   (MP_TAC th THEN ANTS_TAC THENL [ASM_SIMP_TAC[EVERY2_REVERSE]; ALL_TAC] THEN
    CASES_ON da THEN CAKE_REWRITE_TAC[] THEN
-   CLOSP1AUX_NUM_SPLIT_PAIR_TAC da THEN
+   CLOSPROPSAUX_SPLIT_PAIR_TAC da THEN
    DISCH_THEN(REPEAT_TCL CHOOSE_THEN STRIP_ASSUME_TAC) THEN
    ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[]) gl;;
 

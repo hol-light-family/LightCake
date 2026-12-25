@@ -969,16 +969,8 @@ let CLOSP1AUX_ann_var = prove
     SUBGOAL_THEN `~(n < l)` (fun th -> REWRITE_TAC[th]) THENL [ASM_ARITH_TAC; ALL_TAC] THEN
     ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN CLOSP1AUX_ANN_FIN_TAC]);;
 
-(* local tactics of the simulation: an induction hypothesis of P or Q shape *)
-(* (forall, then an implication whose first antecedent is an evaluation)   *)
-let CLOSP1AUX_ann_is_PQ name th =
-  let c = snd(strip_forall(concl th)) in
-  is_imp c && is_conj (lhand c) &&
-  (let a = lhand (lhand c) in
-   is_eq a && CLOSPROPSAUX_is_app name (lhs a) && is_pair (rhs a) &&
-   is_var (lhand (rhs a)));;
-let CLOSP1AUX_ann_is_P = CLOSP1AUX_ann_is_PQ "clos_evaluate";;
-let CLOSP1AUX_ann_is_Q = CLOSP1AUX_ann_is_PQ "evaluate_app";;
+let CLOSP1AUX_ann_is_P = CLOSPROPSAUX_is_PQ "clos_evaluate";;
+let CLOSP1AUX_ann_is_Q = CLOSPROPSAUX_is_PQ "evaluate_app";;
 
 (* resolve the conditional induction hypotheses with the assumptions *)
 let CLOSP1AUX_ANN_COND_IH_TAC : tactic = fun (asl,w as gl) ->
@@ -1014,15 +1006,10 @@ let CLOSP1AUX_ANN_COND_IH_TAC : tactic = fun (asl,w as gl) ->
 (* not yet named: rrK, ssK; the result variable is remembered              *)
 let CLOSP1AUX_ann_counter = ref 0;;
 let CLOSP1AUX_ann_last = ref `T`;;
-let rec CLOSP1AUX_ann_free_evals tm =
-  if is_abs tm then [] else
-  (if is_comb tm && CLOSPROPSAUX_is_app "clos_evaluate" tm then [tm] else []) @
-  (if is_comb tm then CLOSP1AUX_ann_free_evals (rator tm) @ CLOSP1AUX_ann_free_evals (rand tm)
-   else []);;
 let CLOSP1AUX_ANN_NAME_TAC : tactic = fun (asl,w as gl) ->
   let ant = lhand w in
   let named = mapfilter (fun (_,th) -> lhs (concl th)) asl in
-  let evs = filter (fun t -> not (mem t named)) (CLOSP1AUX_ann_free_evals ant) in
+  let evs = filter (fun t -> not (mem t named)) (CLOSPROPSAUX_free_evals ant) in
   let tm = hd evs in
   let rty,sty = (match dest_type (type_of tm) with (_,[a;b]) -> a,b | _ -> failwith "NAME") in
   incr CLOSP1AUX_ann_counter;
@@ -1158,28 +1145,6 @@ let CLOSP1AUX_ann_shift_append = prove
   REWRITE_TAC[APPEND] THEN ONCE_REWRITE_TAC[shift_CONS] THEN
   CONV_TAC(DEPTH_CONV let_CONV) THEN REWRITE_TAC[HD]);;
 
-(* singleton results: clos_evaluate ([e],env,s) = (Rval a,s') gives a = [r]; *)
-(* related lists of a known shape are split                                 *)
-let CLOSP1AUX_ANN_SING_TAC : tactic =
-  REPEAT(FIRST_X_ASSUM(fun th ->
-    let c = concl th in
-    if is_eq c && CLOSPROPSAUX_is_app "clos_evaluate" (lhs c) &&
-       (let r = fst(dest_pair(rhs c)) in
-        CLOSPROPSAUX_is_app "Rval" r && is_var (rand r))
-    then (STRIP_ASSUME_TAC(MATCH_MP clos_evaluate_SING th) THEN ASSUME_TAC th)
-    else NO_TAC) THEN
-    FIRST_X_ASSUM(fun th -> if is_eq (concl th) && is_var (lhs (concl th)) &&
-                              is_cons (rhs (concl th)) then SUBST_ALL_TAC th else NO_TAC)) THEN
-  REPEAT(FIRST_X_ASSUM(fun th ->
-    let c = concl th in
-    if CLOSPROPSAUX_is_app "ALL2" c &&
-       ((is_cons (lhand c) && (is_var (rand c) || is_cons (rand c))) ||
-        (is_var (lhand c) && is_cons (rand c)))
-    then MP_TAC th THEN REWRITE_TAC[LIST_REL_CONS1; LIST_REL_CONS2; LIST_REL_NIL; ALL2] THEN
-         STRIP_TAC THEN RVEQ_TAC
-    else NO_TAC));;
-
-
 (* a local helper: related values are the same boolean *)
 let CLOSP1AUX_ann_v_rel_Boolv_eq = prove
  (`!x y. clos_annotateProof_v_rel x y ==> !b. clos_Boolv b = x <=> clos_Boolv b = y`,
@@ -1188,7 +1153,7 @@ let CLOSP1AUX_ann_v_rel_Boolv_eq = prove
 
 (* the tests of the target on booleans are those of the source *)
 let CLOSP1AUX_ANN_BOOLV_TAC : tactic =
-  CLOSP1AUX_ANN_SING_TAC THEN REWRITE_TAC[HD] THEN
+  CLOSPROPSAUX_SING_TAC THEN REWRITE_TAC[HD] THEN
   (fun (asl,w as gl) ->
      let ths = mapfilter (fun (_,th) -> MATCH_MP CLOSP1AUX_ann_v_rel_Boolv_eq th) asl in
      REWRITE_TAC (map GSYM ths) gl);;
@@ -1199,7 +1164,7 @@ let CLOSP1AUX_ANN_END_TAC : tactic =
   REPEAT(FIRST_X_ASSUM(fun th -> if is_conj (concl th) then STRIP_ASSUME_TAC th
                                  else NO_TAC)) THEN
   RVEQ_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[]) THEN TRY(FIRST_ASSUM CONTR_TAC) THEN
-  CLOSP1AUX_ANN_SING_TAC THEN CLOSP1AUX_ANN_FIN_TAC THEN ASM_REWRITE_TAC[HD; ALL2];;
+  CLOSPROPSAUX_SING_TAC THEN CLOSP1AUX_ANN_FIN_TAC THEN ASM_REWRITE_TAC[HD; ALL2];;
 
 (* the result is that of a subexpression or of an application: its        *)
 (* induction hypothesis                                                     *)
@@ -1342,7 +1307,7 @@ let CLOSP1AUX_ann_app = prove
    COND_CASES_TAC THENL [ALL_TAC; CLOSP1AUX_ANN_END_TAC] THEN
    CLOSP1AUX_ANN_STEP_TAC CLOSP1AUX_ANN_DISCH_TAC THENL [ALL_TAC; CLOSP1AUX_ANN_END_TAC] THEN
    CLOSP1AUX_ANN_STEP_TAC CLOSP1AUX_ANN_DISCH_TAC THENL [ALL_TAC; CLOSP1AUX_ANN_END_TAC] THEN
-   CLOSP1AUX_ANN_SING_TAC THEN REWRITE_TAC[HD] THEN
+   CLOSPROPSAUX_SING_TAC THEN REWRITE_TAC[HD] THEN
   CLOSP1AUX_ANN_TAIL_TAC CLOSP1AUX_ANN_DISCH_TAC);;
 
 let CLOSP1AUX_ann_app_nil = prove
@@ -2037,7 +2002,7 @@ let CLOSP1AUX_ann_app_cons = prove
   DISCH_THEN(MP_TAC o MATCH_MP (REWRITE_RULE[IMP_CONJ] CLOSP1AUX_ann_inv_mono)) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
   CLOSP1AUX_ANN_SPLIT_ON_TAC `r1:(clos_v list,clos_v)result` THENL
-   [CLOSP1AUX_ANN_SING_TAC THEN CAKE_REWRITE_TAC[] THEN CLOSP1AUX_ANN_APP_IH1_TAC;
+   [CLOSPROPSAUX_SING_TAC THEN CAKE_REWRITE_TAC[] THEN CLOSP1AUX_ANN_APP_IH1_TAC;
     CLOSP1AUX_ANN_END_TAC]);;
 
 (* HOL4: shift_correct [local] *)

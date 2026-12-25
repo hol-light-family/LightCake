@@ -275,12 +275,6 @@ let mk_Apps_def = cake_def
   `(mk_Apps e [] = e) /\
    (mk_Apps e (CONS (t,other) ts) = clos_App t NONE (mk_Apps e ts) [other])`;;
 
-(* a local helper: induction on expressions with one predicate *)
-let CLOSP1AUX_mti_exp_ind =
-  let th = ISPECL [`P:clos_exp->bool`; `\x:clos_exp list. T`; `\x:(num#clos_exp)list. T`;
-                   `\x:num#clos_exp. T`] clos_exp_INDUCT in
-  GEN `P:clos_exp->bool` (REWRITE_RULE[] (CONV_RULE (DEPTH_CONV BETA_CONV) th));;
-
 (* discharge the induction hypotheses of a goal (an antecedent that is a   *)
 (* universal statement or a conjunction with one) *)
 let CLOSP1AUX_MTI_DISCH_IH_TAC : tactic = fun (asl,w as gl) ->
@@ -297,7 +291,7 @@ let collect_apps_IMP_mk_Apps = prove
      collect_apps max_app [] e = (other,e3) /\ no_mti e ==>
      ?ts. e = mk_Apps e3 (ZIP ts other) /\ LENGTH other = LENGTH ts /\
           LENGTH other <= max_app`,
-  MATCH_MP_TAC CLOSP1AUX_mti_exp_ind THEN REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN
+  MATCH_MP_TAC CLOSPROPSAUX_exp_ind THEN REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN
   CLOSP1AUX_MTI_DISCH_IH_TAC THEN REWRITE_TAC[collect_apps_def; PAIR_EQ] THEN
   FIRST
    [STRIP_TAC THEN RVEQ_TAC THEN EXISTS_TAC `[]:tra list` THEN
@@ -1086,15 +1080,8 @@ let CLOSP1AUX_mti_Boolv_HD = prove
                               CLOSP1AUX_mti_v_rel_Block_left; LIST_REL_NIL]) THEN
   ASM_REWRITE_TAC[clos_Boolv_def] THEN ASM_SMT_TAC[]);;
 
-(* the P- and Q-shaped facts *)
-let CLOSP1AUX_mti_is_PQ name th =
-  let c = snd(strip_forall(concl th)) in
-  is_imp c && is_conj (lhand c) &&
-  (let a = lhand (lhand c) in
-   is_eq a && CLOSPROPSAUX_is_app name (lhs a) && is_pair (rhs a) &&
-   is_var (lhand (rhs a)));;
-let CLOSP1AUX_mti_is_P = CLOSP1AUX_mti_is_PQ "clos_evaluate";;
-let CLOSP1AUX_mti_is_Q = CLOSP1AUX_mti_is_PQ "evaluate_app";;
+let CLOSP1AUX_mti_is_P = CLOSPROPSAUX_is_PQ "clos_evaluate";;
+let CLOSP1AUX_mti_is_Q = CLOSPROPSAUX_is_PQ "evaluate_app";;
 
 (* resolve the conditional induction hypotheses with the assumptions *)
 let CLOSP1AUX_MTI_COND_IH_TAC : tactic = fun (asl,w as gl) ->
@@ -1121,15 +1108,10 @@ let CLOSP1AUX_MTI_COND_IH_TAC : tactic = fun (asl,w as gl) ->
 (* yet the left side of an assumption; the result variable is remembered   *)
 let CLOSP1AUX_mti_counter = ref 0;;
 let CLOSP1AUX_mti_last = ref `T`;;
-let rec CLOSP1AUX_mti_free_evals tm =
-  if is_abs tm then [] else
-  (if is_comb tm && CLOSPROPSAUX_is_app "clos_evaluate" tm then [tm] else []) @
-  (if is_comb tm then CLOSP1AUX_mti_free_evals (rator tm) @ CLOSP1AUX_mti_free_evals (rand tm)
-   else []);;
 let CLOSP1AUX_MTI_NAME_EVAL_TAC : tactic = fun (asl,w as gl) ->
   let ant = lhand w in
   let named = mapfilter (fun (_,th) -> lhs (concl th)) asl in
-  let evs = filter (fun t -> not (mem t named)) (CLOSP1AUX_mti_free_evals ant) in
+  let evs = filter (fun t -> not (mem t named)) (CLOSPROPSAUX_free_evals ant) in
   let tm = hd evs in
   let rty,sty = (match dest_type (type_of tm) with (_,[a;b]) -> a,b | _ -> failwith "NAME") in
   incr CLOSP1AUX_mti_counter;
@@ -1140,11 +1122,6 @@ let CLOSP1AUX_MTI_NAME_EVAL_TAC : tactic = fun (asl,w as gl) ->
    DISCH_THEN(X_CHOOSE_THEN r (X_CHOOSE_THEN s ASSUME_TAC)) THEN
    POP_ASSUM(fun th -> REWRITE_TAC[th] THEN ASSUME_TAC th)) gl;;
 
-(* max_app of all states is that of the first source state *)
-let CLOSP1AUX_mti_maxapp_rws =
-  GEN_ALL (CONJUNCT1 (SPEC_ALL CLOSPROPSAUX_max_app_dec_clock)) ::
-  filter (fun th -> CLOSPROPSAUX_is_app "clos_state_max_app" (lhs (concl (SPEC_ALL th))))
-         (CONJUNCTS clos_state_INFO.ri_accfupds);;
 let CLOSP1AUX_mti_maxapp_eqs (asl:(string*thm) list) : thm list =
   let fs = [MATCH_MP evaluate_const; MATCH_MP evaluate_app_const;
             MATCH_MP CLOSP1AUX_mti_evaluate_apps_const;
@@ -1153,7 +1130,7 @@ let CLOSP1AUX_mti_maxapp_eqs (asl:(string*thm) list) : thm list =
             (fun th -> SYM (CONJUNCT1 (MATCH_MP clos_mtiProof_state_rel_max_app th)))] in
   let eqs = flat (map (fun (_,th) -> mapfilter (fun f -> f th) fs) asl) in
   let eqs = filter (fun th -> let c = concl th in is_eq c && not (lhs c = rhs c)) eqs in
-  eqs @ CLOSP1AUX_mti_maxapp_rws;;
+  eqs @ CLOSPROPSAUX_maxapp_rws;;
 let CLOSP1AUX_MTI_MAXAPP_TAC : tactic = fun (asl,w as gl) ->
   let rws = CLOSP1AUX_mti_maxapp_eqs asl in
   (RULE_ASSUM_TAC(REWRITE_RULE rws) THEN REWRITE_TAC rws) gl;;
@@ -1238,31 +1215,11 @@ let CLOSP1AUX_MTI_SPLIT_RES_TAC : tactic = fun (asl,w as gl) ->
                            else NO_TAC) THEN
    CAKE_REWRITE_TAC[]) gl;;
 
-(* singleton results: clos_evaluate ([e],env,s) = (Rval a,s') gives a = [r] *)
-let CLOSP1AUX_MTI_SING_TAC : tactic =
-  REPEAT(FIRST_X_ASSUM(fun th ->
-    let c = concl th in
-    if is_eq c && CLOSPROPSAUX_is_app "clos_evaluate" (lhs c) &&
-       (let r = fst(dest_pair(rhs c)) in
-        CLOSPROPSAUX_is_app "Rval" r && is_var (rand r))
-    then (STRIP_ASSUME_TAC(MATCH_MP clos_evaluate_SING th) THEN ASSUME_TAC th)
-    else NO_TAC) THEN
-    FIRST_X_ASSUM(fun th -> if is_eq (concl th) && is_var (lhs (concl th)) &&
-                              is_cons (rhs (concl th)) then SUBST_ALL_TAC th else NO_TAC)) THEN
-  REPEAT(FIRST_X_ASSUM(fun th ->
-    let c = concl th in
-    if CLOSPROPSAUX_is_app "ALL2" c &&
-       ((is_cons (lhand c) && (is_var (rand c) || is_cons (rand c))) ||
-        (is_var (lhand c) && is_cons (rand c)))
-    then MP_TAC th THEN REWRITE_TAC[LIST_REL_CONS1; LIST_REL_CONS2; LIST_REL_NIL; ALL2] THEN
-         STRIP_TAC THEN RVEQ_TAC
-    else NO_TAC));;
-
 (* the end of a case: the results are related *)
 let CLOSP1AUX_MTI_FIN_TAC : tactic =
   REWRITE_TAC[PAIR_EQ] THEN STRIP_TAC THEN RVEQ_TAC THEN
   REWRITE_TAC[PAIR_EQ; GSYM CONJ_ASSOC] THEN CONV_TAC(TOP_DEPTH_CONV UNWIND_CONV) THEN
-  CLOSP1AUX_MTI_SING_TAC THEN
+  CLOSPROPSAUX_SING_TAC THEN
   ASM_REWRITE_TAC[result_rel_def; exc_rel_def; injectivity "result"; distinctness "result";
                   HD; ALL2];;
 
@@ -1430,14 +1387,6 @@ let CLOSP1AUX_mti_app_nil = prove
 
 (* local tactics for the Op case: install, force a thunk, do_app; the      *)
 (* target drives the case splits, except for do_install                    *)
-let CLOSP1AUX_MTI_SPLIT_PAIR_TAC (tm:term) : tactic = fun (asl,w as gl) ->
-  let th = snd (find (fun (_,th) -> is_eq (concl th) && lhs (concl th) = tm) asl) in
-  let r = rhs (concl th) in
-  if CLOSPROPSAUX_is_app "Rval" r && is_var (rand r) && is_type (type_of (rand r)) &&
-     fst (dest_type (type_of (rand r))) = "prod"
-  then (CASES_ON (rand r) THEN CAKE_REWRITE_TAC[]) gl
-  else ALL_TAC gl;;
-
 let CLOSP1AUX_MTI_DO_APP_TAC : tactic = fun (asl,w as gl) ->
   let ant = lhand w and con = rand w in
   let is_da t = is_comb t && CLOSPROPSAUX_is_app "clos_do_app" t &&
@@ -1452,7 +1401,7 @@ let CLOSP1AUX_MTI_DO_APP_TAC : tactic = fun (asl,w as gl) ->
                    clos_mtiProof_do_app_lemma) in
   (MP_TAC th THEN ANTS_TAC THENL [ASM_SIMP_TAC[EVERY2_REVERSE]; ALL_TAC] THEN
    CASES_ON db THEN CAKE_REWRITE_TAC[] THEN
-   CLOSP1AUX_MTI_SPLIT_PAIR_TAC db THEN
+   CLOSPROPSAUX_SPLIT_PAIR_TAC db THEN
    DISCH_THEN(REPEAT_TCL CHOOSE_THEN STRIP_ASSUME_TAC) THEN
    ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[]) gl;;
 
@@ -1787,7 +1736,7 @@ let CLOSP1AUX_MTI_MKAPPS_TAC : tactic = fun (asl,w as gl) ->
 
 (* the evaluate_app of the target, by the Q-shaped hypothesis *)
 let CLOSP1AUX_MTI_APP_Q_TAC : tactic =
-  CLOSP1AUX_MTI_SING_TAC THEN CLOSP1AUX_MTI_COND_IH_TAC THEN
+  CLOSPROPSAUX_SING_TAC THEN CLOSP1AUX_MTI_COND_IH_TAC THEN
   RULE_ASSUM_TAC(REWRITE_RULE[HD]) THEN REWRITE_TAC[HD] THEN CAKE_REWRITE_TAC[] THEN
   CLOSP1AUX_MTI_MAXAPP_TAC THEN DISCH_TAC THEN
   (fun (asl,w as gl) ->
@@ -1816,17 +1765,12 @@ let CLOSP1AUX_mti_app = prove
   REWRITE_TAC[CLOSP1AUX_mti_App_mk_Apps] THEN CLOSP1AUX_MTI_UNFOLD_TAC THEN
   CLOSP1AUX_MTI_APP_LEN_TAC THEN ASM_REWRITE_TAC[] THEN
   CLOSP1AUX_MTI_STEP_TAC THENL
-   [CLOSP1AUX_MTI_STEP_TAC THEN CLOSP1AUX_MTI_SING_TAC THEN CLOSP1AUX_MTI_MKAPPS_TAC THENL
+   [CLOSP1AUX_MTI_STEP_TAC THEN CLOSPROPSAUX_SING_TAC THEN CLOSP1AUX_MTI_MKAPPS_TAC THENL
      [CLOSP1AUX_MTI_APP_Q_TAC; CLOSP1AUX_MTI_FIN_TAC];
     CLOSP1AUX_MTI_MKAPPS_TAC THEN CLOSP1AUX_MTI_FIN_TAC]);;
 
-(* local helpers for the application of related closures: the lengths of *)
-(* related lists; the function of a related Recclosure                    *)
-let CLOSP1AUX_MTI_LENS_TAC : tactic = fun (asl,w as gl) ->
-  let ths = mapfilter (fun (_,th) -> MATCH_MP LIST_REL_LENGTH th) asl in
-  let ths = filter (fun th -> not (exists (fun (_,a) -> concl a = concl th) asl)) ths in
-  MAP_EVERY ASSUME_TAC ths gl;;
-
+(* local helpers for the application of related closures: the function of  *)
+(* a related Recclosure                                                     *)
 let CLOSP1AUX_mti_EL_f_rel = prove
  (`!m funs1 funs2 n. ALL2 (clos_mtiProof_f_rel m) funs1 funs2 /\ n < LENGTH funs2 ==>
      ?b1 ts e2. EL n funs1 = (1,mk_Fns ts b1) /\ EL n funs2 = (LENGTH ts + 1,e2) /\
@@ -1865,7 +1809,7 @@ let CLOSP1AUX_mti_dest_closure_NONE = prove
   REPEAT GEN_TAC THEN CASES_ON `f:clos_v` THEN REWRITE_TAC[clos_mtiProof_v_rel_simps] THEN
   STRIP_TAC THEN RVEQ_TAC THEN
   TRY(REWRITE_TAC[dest_closure_def] THEN CAKE_REWRITE_TAC[] THEN NO_TAC) THEN
-  CLOSP1AUX_MTI_LENS_TAC THEN
+  CLOSPROPSAUX_LENS_TAC THEN
   CLOSP1AUX_MTI_EL_F_REL_TAC THEN
   FIRST_X_ASSUM(MP_TAC o CAKE_REWRITE_RULE[] o CONV_RULE(DEPTH_CONV BETA_CONV) o
                 REWRITE_RULE[dest_closure_def; check_loc_def; LET_DEF; LET_END_DEF] o
@@ -1941,7 +1885,7 @@ let CLOSP1AUX_mti_partial = prove
    TRY(UNDISCH_TAC `dest_closure (clos_state_max_app (s1:(C,FFI)clos_state)) NONE f args =
                     SOME (Partial_app v)` THEN
        REWRITE_TAC[dest_closure_def] THEN CAKE_REWRITE_TAC[distinctness "option"] THEN NO_TAC) THEN
-   CLOSP1AUX_MTI_LENS_TAC THEN CLOSP1AUX_MTI_EL_F_REL_TAC THEN
+   CLOSPROPSAUX_LENS_TAC THEN CLOSP1AUX_MTI_EL_F_REL_TAC THEN
    FIRST_ASSUM(fun th -> REWRITE_TAC[GSYM (MATCH_MP state_rel_clocks th)]) THEN
    FIRST_X_ASSUM(MP_TAC o CAKE_REWRITE_RULE[] o CONV_RULE(DEPTH_CONV BETA_CONV) o
                 REWRITE_RULE[dest_closure_def; check_loc_def; LET_DEF; LET_END_DEF] o
@@ -2088,7 +2032,7 @@ let CLOSP1AUX_mti_full = prove
           | res -> res))`,
   REPEAT GEN_TAC THEN CASES_ON `f:clos_v` THEN REWRITE_TAC[clos_mtiProof_v_rel_simps] THEN
    STRIP_TAC THEN RVEQ_TAC THEN
-   CLOSP1AUX_MTI_LENS_TAC THEN CLOSP1AUX_MTI_EL_F_REL_TAC THEN
+   CLOSPROPSAUX_LENS_TAC THEN CLOSP1AUX_MTI_EL_F_REL_TAC THEN
    FIRST_ASSUM(fun th -> REWRITE_TAC[GSYM (MATCH_MP state_rel_clocks th)]) THEN
    FIRST_X_ASSUM(MP_TAC o CAKE_REWRITE_RULE[] o CONV_RULE(DEPTH_CONV BETA_CONV) o
                 REWRITE_RULE[dest_closure_def; check_loc_def; LET_DEF; LET_END_DEF] o
@@ -2276,7 +2220,7 @@ let CLOSP1AUX_mti_app_cons = prove
                                 lhs (concl th) = `res1:(clos_v list,clos_v)result`
                              then SUBST_ALL_TAC th else NO_TAC) THEN
      CAKE_REWRITE_TAC[] THENL
-    [CLOSP1AUX_MTI_SING_TAC THEN CAKE_REWRITE_TAC[] THEN
+    [CLOSPROPSAUX_SING_TAC THEN CAKE_REWRITE_TAC[] THEN
      DISCH_TAC THEN
       REMOVE_THEN "IHQ" (MP_TAC o SPECL [`a0:clos_exp`; `a1:clos_v list`; `r1':clos_v`;
                                          `a2:clos_v list`; `tt:(C,FFI)clos_state`]) THEN

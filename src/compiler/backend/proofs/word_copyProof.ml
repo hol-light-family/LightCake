@@ -1320,12 +1320,6 @@ let set_store_eq_model_set_var = prove
                        `lookup_eq (remove_eq cs n) y`,`y:num`] lookup_store_eq_set_store_eq_2) THEN
     ASM_REWRITE_TAC[]]);;
 
-let WPROOF2AUX_cp_eval_clause (c:string) =
-  find (fun th -> let l = lhs (snd (strip_forall (concl th))) in
-                  let p = fst (dest_pair (rand l)) in
-                  fst (dest_const (fst (strip_comb p))) = c)
-       (CONJUNCTS wl_evaluate_def);;
-
 let evaluate_Loop_body_cong_err = prove
  (`!(s:(A,C,FFI)wl_state) names c c' exit_names res s'.
      (!(v:(A,C,FFI)wl_state) res s'.
@@ -1347,7 +1341,7 @@ let evaluate_Loop_body_cong_err = prove
   MATCH_MP_TAC num_WF THEN X_GEN_TAC `n:num` THEN DISCH_TAC THEN
   MAP_EVERY X_GEN_TAC [`s:(A,C,FFI)wl_state`; `res:((A)wl_result)option`;
                        `s1:(A,C,FFI)wl_state`] THEN
-  DISCH_TAC THEN ONCE_REWRITE_TAC[WPROOF2AUX_cp_eval_clause "wl_Loop"] THEN
+  DISCH_TAC THEN ONCE_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Loop"] THEN
   CASES_ON `wl_cut_state (names,LN) (s:(A,C,FFI)wl_state)` THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[PAIR_EQ] THENL [SMT_TAC[]; ALL_TAC] THEN
   MP_TAC(ISPEC `wl_evaluate (c:(A)wl_prog,a:(A,C,FFI)wl_state)` PAIR_SURJECTIVE) THEN
@@ -1801,23 +1795,6 @@ let WPROOF2AUX_cpc_Loop = prove
     `res:((A)wl_result)option`; `s':(A,C,FFI)wl_state`] o check (is_forall o concl)) THEN
   ASM_REWRITE_TAC[PAIR; empty_eq_inv; empty_eq_model] THEN SMT_TAC[]);;
 
-(* the WF induction hypothesis instantiated for the subprograms of the goal *)
-
-let WPROOF2AUX_cp_IH_TAC : tactic = fun (asl,w as g) ->
-  let pty = `:(A)wl_prog` in
-  let is_ih th =
-    let c = concl th in
-    is_forall c &&
-    (let v,b = dest_forall c in
-     type_of v = pty && is_imp b &&
-     (try fst(dest_const(fst(strip_comb(fst(dest_imp b))))) = "<"
-      with Failure _ -> false)) in
-  let ih = snd(find (fun (_,th) -> is_ih th) asl) in
-  let vs = filter (fun v -> type_of v = pty) (frees w) in
-  let ths = mapfilter (fun v -> let th1 = SPEC v ih in
-                         MP th1 (prove(fst(dest_imp(concl th1)), TERM_TAC))) vs in
-  MAP_EVERY ASSUME_TAC ths g;;
-
 let copy_prop_correct = prove
  (`!prog cs (st:(A,C,FFI)wl_state) prog' cs' err st'.
      CPstate_inv cs /\ CPstate_models cs st /\
@@ -1827,7 +1804,7 @@ let copy_prop_correct = prove
   MP_TAC(ISPEC `wl_prog_size (\x:A. 0)` WF_MEASURE) THEN
   REWRITE_TAC[WF_IND; MEASURE] THEN DISCH_THEN MATCH_MP_TAC THEN
   X_GEN_TAC `prog:(A)wl_prog` THEN DISCH_TAC THEN
-  CASES_ON `prog:(A)wl_prog` THEN WPROOF2AUX_cp_IH_TAC THEN
+  CASES_ON `prog:(A)wl_prog` THEN WORDP2AUX_IH_TAC THEN
   FIRST (map MATCH_ACCEPT_TAC
            (CONJUNCTS WPROOF2AUX_cpc_trivial @ CONJUNCTS WPROOF2AUX_cpc_Break_Continue @
             CONJUNCTS WPROOF2AUX_cpc_BufferWrite @

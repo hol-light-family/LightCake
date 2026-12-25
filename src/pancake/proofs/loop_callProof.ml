@@ -143,7 +143,7 @@ let PLOOPAUX_IHS2_TAC (fin:tactic) : tactic = fun (asl,w as g) ->
           mapfilter (fun cj -> inst_of ih e cj) cjs) ihs)) evs) in
   MAP_EVERY (fun (c,th) ->
       TRY (SUBGOAL_THEN c (fun th -> MAP_EVERY ASSUME_TAC (CONJUNCTS th)) THENL
-            [MATCH_MP_TAC th THEN IL2AUX_EXISTS_ASM_TAC THEN fin THEN NO_TAC;
+            [MATCH_MP_TAC th THEN CAKE_EXISTS_ASM_TAC THEN fin THEN NO_TAC;
              ALL_TAC]))
     insts g;;
 

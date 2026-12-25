@@ -866,3 +866,41 @@ let do_arith_check_type = prove
   GVS([COND_CASE_EQ; pair_case_eq; option_case_eq; list_case_eq; sum_case_eq] @
       map case_eq ["arith"]) THEN
   RW[check_type_def] THEN MESON_TAC[]);;
+
+(* ------------------------------------------------------------------------- *)
+(* Helpers shared by the proofs of bvlProps, closProps, flatProps and        *)
+(* flat_elimProof (one copy for all of them)                                 *)
+(* ------------------------------------------------------------------------- *)
+
+(* a local helper tactic: prove l <<= r from the isPREFIX assumptions by a  *)
+(* chain of isPREFIX_TRANS steps (breadth-first search)                     *)
+let EVALAUX_PREFIX_CHAIN_TAC : tactic = fun (asl,w as g) ->
+  let is_pre t = try let f,args = strip_comb t in
+                     is_const f && fst(dest_const f) = "isPREFIX" && length args = 2
+                 with Failure _ -> false in
+  if not (is_pre w) then failwith "EVALAUX_PREFIX_CHAIN_TAC" else
+  let l,r = match snd(strip_comb w) with [a;b] -> a,b | _ -> failwith "chain" in
+  if aconv l r then ACCEPT_TAC (ISPEC l IS_PREFIX_REFL) g else
+  let facts = filter (fun th -> is_pre (concl th)) (map snd asl) in
+  let edges = map (fun th -> match snd(strip_comb(concl th)) with
+                               [a;b] -> a,(b,th) | _ -> failwith "chain") facts in
+  let rec bfs frontier visited =
+    match frontier with
+      [] -> failwith "EVALAUX_PREFIX_CHAIN_TAC: no chain"
+    | (t,th)::rest ->
+        if aconv t r then th else
+        let nexts = filter (fun (a,(b,_)) -> aconv a t &&
+                                not (exists (aconv b) visited)) edges in
+        let new_items = map (fun (_,(b,th2)) ->
+                               b, MATCH_MP isPREFIX_TRANS (CONJ th th2)) nexts in
+        bfs (rest @ new_items) (map fst new_items @ visited) in
+  let start = filter (fun (a,_) -> aconv a l) edges in
+  let init = map (fun (_,(b,th)) -> b,th) start in
+  ACCEPT_TAC (bfs init (l :: map fst init)) g;;
+
+(* HOL4 [local]; the paired let is pair_CASE (kit) *)
+let EVALAUX_pair_lam_lem = prove
+ (CASE_TERM
+  `!(f:A->B->C) v z.
+     (let (x,y) = z in f x y) = v <=> ?x1 x2. z = (x1,x2) /\ f x1 x2 = v`,
+  REWRITE_TAC[FORALL_PAIR_THM; pair_CASE; PAIR_EQ] THEN SMT_TAC[]);;

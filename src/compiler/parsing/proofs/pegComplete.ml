@@ -1035,8 +1035,8 @@ let nestoppers_def = new_definition
 
 (* HOL4 writes stoppers as clauses with a catch-all, which TFL completes   *)
 (* into one clause per constructor of MMLnonT; it is defined here by the   *)
-(* equivalent match and stoppers_def is the clause form (tokenUtils'       *)
-(* SEM2AUX_CASE_CLAUSES)                                                    *)
+(* equivalent match and stoppers_def is the clause form (the kit's         *)
+(* cake_case_clauses)                                                       *)
 
 let PARSE3AUX_stoppers_def = cake_def
   `stoppers (n:MMLnonT) =
@@ -1093,7 +1093,7 @@ let PARSE3AUX_stoppers_def = cake_def
        | nOptionalSignatureAscription -> (:token) DELETE SealT
        | _ -> (:token)`;;
 
-let stoppers_def = SEM2AUX_CASE_CLAUSES PARSE3AUX_stoppers_def;;
+let stoppers_def = cake_case_clauses PARSE3AUX_stoppers_def;;
 
 
 (* ------------------------------------------------------------------------- *)

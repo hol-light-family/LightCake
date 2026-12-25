@@ -13,7 +13,7 @@
 (*   bvi_Call) is dest'.                                                     *)
 (* - HOL4's paired lambdas are written (\p. match p with (a,b,c) -> t).      *)
 (* - canonical_wrapper (a catch-all clause) is made with sem1aux_def; its    *)
-(*   HOL4 induction theorem (a case analysis) by BVIPAUX_INL_case_ind.       *)
+(*   HOL4 induction theorem (a case analysis) by cake_case_ind.              *)
 (* - The four example theorems (EVAL_TAC in HOL4) are proved by rewriting.   *)
 (* ========================================================================= *)
 
@@ -49,16 +49,7 @@ let canonical_wrapper_def = sem1aux_def
 (* non-recursive definition by patterns: one case per clause of the         *)
 (* definition theorem def (the completed clauses)                          *)
 
-let BVIPAUX_INL_case_ind (def:thm) : thm =
-  let cls = map (fun cl -> let vs,eq = strip_forall cl in
-                           let c,args = strip_comb(lhs eq) in vs,c,args)
-                (conjuncts(concl def)) in
-  let _,c,args0 = hd cls in
-  let tty = mk_tuple_ty (map type_of args0) in
-  let wfth = ISPEC (mk_abs(mk_var("x",tty),`0`)) WF_MEASURE in
-  derive_induction c (map (fun (vs,_,args) -> vs,args) cls) [] wfth;;
-
-let canonical_wrapper_ind = BVIPAUX_INL_case_ind canonical_wrapper_def;;
+let canonical_wrapper_ind = cake_case_ind canonical_wrapper_def;;
 
 let wrapper_ok_def = cake_def
   `wrapper_ok name arity body <=> canonical_wrapper name arity body`;;

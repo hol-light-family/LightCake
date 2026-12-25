@@ -189,7 +189,7 @@ let copy_prop_inst_def = sem1aux_def
    (copy_prop_inst (FP x) cs = (wl_Inst (FP x),cs)) /\
    (copy_prop_inst _ cs = ARB)`;;
 
-let copy_prop_inst_ind = IL2AUX_case_ind copy_prop_inst_def;;
+let copy_prop_inst_ind = cake_case_ind copy_prop_inst_def;;
 
 (* handle x := y by making x the new                                         *)
 (*   class representative of y.                                              *)

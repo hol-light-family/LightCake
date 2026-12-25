@@ -369,12 +369,6 @@ let INFER1AUX_gen_inst = prove
     ASM_SMT_TAC[SUBSET];
     DISCH_THEN SUBST1_TAC THEN ASM_SMT_TAC[t_compat_def]]);;
 
-let INFER1AUX_init_infer_state = prove
- (`!st. infer_st_next_uvar (init_infer_state st) = 0 /\
-        infer_st_subst (init_infer_state st) = FEMPTY /\
-        infer_st_next_id (init_infer_state st) = infer_st_next_id st`,
-  REWRITE_TAC[init_infer_state_def; infer_st_INFO.ri_accfupds; K_THM]);;
-
 (* the witnesses of the components of a successful run, read off the assumptions:  *)
 (* for each (name,shape), the assumption name ... = r gives the terms shape r     *)
 let INFER1AUX_RUN_WITNESS_TAC (specs:(string * (term -> term list)) list) : tactic =

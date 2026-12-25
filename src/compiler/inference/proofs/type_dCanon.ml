@@ -502,13 +502,6 @@ let sing_renum_NOTIN_tenv_ID = prove
   REWRITE_TAC[set_tids_subset_def; SUBSET; EVERY_MEM; MAP_EQ_ID] THEN
   ASM_SMT_TAC[sing_renum_NOTIN_ID; sing_renum_def]);;
 
-let INFER1AUX_tydefs =
-  [typeSystem_Tarray_def; typeSystem_Tbool_def; typeSystem_Tchar_def; typeSystem_Texn_def;
-   typeSystem_Tfn_def; typeSystem_Tint_def; typeSystem_Tlist_def; typeSystem_Tref_def;
-   typeSystem_Tstring_def; typeSystem_Ttup_def; typeSystem_Tvector_def;
-   typeSystem_Tword64_def; typeSystem_Tword8_def; typeSystem_Tword8array_def;
-   typeSystem_Tdouble_def];;
-
 let type_p_ts_tid_rename = prove
  (`!f. good_remap f
      ==> (!tvs tenv p t bindings.
@@ -522,10 +515,10 @@ let type_p_ts_tid_rename = prove
   GEN_TAC THEN DISCH_TAC THEN
   FIRST_ASSUM(STRIP_ASSUME_TAC o REWRITE_RULE[INFER1AUX_good_remap_thm]) THEN
   MATCH_MP_TAC type_p_ind THEN REPEAT CONJ_TAC THEN REPEAT STRIP_TAC THEN
-  REWRITE_TAC (INFER1AUX_tydefs @ [ts_tid_rename_def; MAP; MAP_APPEND]) THEN
+  REWRITE_TAC (TYSYS2AUX_tydefs @ [ts_tid_rename_def; MAP; MAP_APPEND]) THEN
   ASM_REWRITE_TAC[] THENL
    [ALL_TAC; ALL_TAC; ALL_TAC; ALL_TAC; ALL_TAC; ALL_TAC; ALL_TAC;
-    INFER1AUX_RULE_TAC (REWRITE_RULE INFER1AUX_tydefs type_p_rules) THEN
+    INFER1AUX_RULE_TAC (REWRITE_RULE TYSYS2AUX_tydefs type_p_rules) THEN
     MAP_EVERY EXISTS_TAC [`MAP (ts_tid_rename f) ts`; `tvs':mlstring list`] THEN
     ASM_REWRITE_TAC[LENGTH_MAP; EVERY_MAP; check_freevars_ts_tid_rename; ETA_AX;
                     remap_tenv_def; type_env_INFO.ri_accessors; nsLookup_nsMap;
@@ -545,7 +538,7 @@ let type_p_ts_tid_rename = prove
       MATCH_MP_TAC ts_tid_rename_type_name_subst THEN ASM_REWRITE_TAC[];
       ALL_TAC];
     ALL_TAC; ALL_TAC] THEN
-  INFER1AUX_RULE_TAC (REWRITE_RULE INFER1AUX_tydefs type_p_rules) THEN
+  INFER1AUX_RULE_TAC (REWRITE_RULE TYSYS2AUX_tydefs type_p_rules) THEN
   ASM_REWRITE_TAC[check_freevars_ts_tid_rename] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[remap_tenv_def; type_env_INFO.ri_accessors]) THEN
   ASM_REWRITE_TAC[remap_tenv_def; type_env_INFO.ri_accessors] THEN
@@ -556,7 +549,7 @@ let INFER1AUX_t_of_rename = prove
   REWRITE_TAC[INFER1AUX_good_remap_thm] THEN REPEAT STRIP_TAC THEN
   STRUCT_CASES_TAC(ISPEC `ty:prim_type` (cases "prim_type")) THEN
   TRY(STRUCT_CASES_TAC(ISPEC `a:word_size` (cases "word_size"))) THEN
-  ASM_REWRITE_TAC(t_of_def :: ts_tid_rename_def :: MAP :: INFER1AUX_tydefs));;
+  ASM_REWRITE_TAC(t_of_def :: ts_tid_rename_def :: MAP :: TYSYS2AUX_tydefs));;
 
 let type_op_ts_tid_rename = prove
  (`!f. good_remap f
@@ -570,7 +563,7 @@ let type_op_ts_tid_rename = prove
     (REPEAT_TCL CONJUNCTS_THEN ASSUME_TAC))) THEN
   REPEAT(FIRST_X_ASSUM(SUBST_ALL_TAC o check (is_var o lhs o concl))) THEN
   REWRITE_TAC[type_op_def] THEN CAKE_REWRITE_TAC[] THEN
-  REWRITE_TAC(MAP :: ts_tid_rename_def :: INFER1AUX_tydefs) THEN
+  REWRITE_TAC(MAP :: ts_tid_rename_def :: TYSYS2AUX_tydefs) THEN
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[EVERY_MEM; LENGTH_MAP; MEM_MAP] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[EVERY_MEM]) THEN ASM_SMT_TAC[]);;
@@ -690,12 +683,12 @@ let type_e_ts_tid_rename = prove
                   (MAP (\(n:mlstring,t). (n,ts_tid_rename f t)) env))`,
   GEN_TAC THEN DISCH_TAC THEN
   MATCH_MP_TAC type_e_ind THEN REPEAT CONJ_TAC THEN REPEAT STRIP_TAC THEN
-  REWRITE_TAC (INFER1AUX_tydefs @ [ts_tid_rename_def; MAP; MAP_APPEND;
+  REWRITE_TAC (TYSYS2AUX_tydefs @ [ts_tid_rename_def; MAP; MAP_APPEND;
      remap_tenvE_def; remap_tenvE_bind_var_list; INFER1AUX_remap_opt_bind_name;
      ts_tid_rename_deBruijn_subst; INFER1AUX_GR]) THEN
   ASM_SIMP_TAC[INFER1AUX_tns_remap] THEN
-  INFER1AUX_RULE_TAC (REWRITE_RULE INFER1AUX_tydefs type_e_rules) THEN
-  RULE_ASSUM_TAC(REWRITE_RULE (INFER1AUX_tydefs @ [ts_tid_rename_def; MAP; MAP_APPEND;
+  INFER1AUX_RULE_TAC (REWRITE_RULE TYSYS2AUX_tydefs type_e_rules) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE (TYSYS2AUX_tydefs @ [ts_tid_rename_def; MAP; MAP_APPEND;
      remap_tenvE_def; remap_tenvE_bind_var_list; INFER1AUX_remap_opt_bind_name;
      INFER1AUX_GR])) THEN
   ASM_REWRITE_TAC[check_freevars_ts_tid_rename; num_tvs_remap_tenvE; LENGTH_MAP;
@@ -741,7 +734,7 @@ let type_e_ts_tid_rename = prove
     ASM_REWRITE_TAC[] THEN
     FIRST_ASSUM(MP_TAC o MATCH_MP (CONJUNCT1 (MATCH_MP type_p_ts_tid_rename
       (ASSUME `good_remap (f:num->num)`)))) THEN
-    REWRITE_TAC (INFER1AUX_tydefs @ [ts_tid_rename_def; MAP; INFER1AUX_GR])]);;
+    REWRITE_TAC (TYSYS2AUX_tydefs @ [ts_tid_rename_def; MAP; INFER1AUX_GR])]);;
 
 let good_remap_LINV = prove
  (`!f s t. good_remap f /\ prim_tids T s /\ INJ f s t ==> good_remap (LINV f s o f)`,

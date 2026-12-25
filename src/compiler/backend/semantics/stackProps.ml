@@ -1603,3 +1603,73 @@ let STACKPROPSAUX_io_chain = prove
   MATCH_MP_TAC prefix_chain_lprefix_chain THEN
   REWRITE_TAC[prefix_chain_def; IMP_CONJ; RIGHT_FORALL_IMP_THM; FORALL_IN_IMAGE; IN_UNIV] THEN
   SMT_TAC[STACKPROPSAUX_io_mono; LE_CASES]);;
+
+(* ------------------------------------------------------------------------- *)
+(* Helpers shared by the proofs of stack_allocProof, stack_namesProof,       *)
+(* stack_rawcallProof, stack_removeProof and stack_to_labProof (one copy for *)
+(* all of them)                                                              *)
+(* ------------------------------------------------------------------------- *)
+
+let STACKPROPSAUX_eval_det = prove
+ (`!p (x:(A,C,FFI)stack_state) k1 k2 r1 r2 x1 x2.
+     stack_evaluate (p,stack_state_clock_fupd (combin_K k1) x) = (r1,x1) /\
+     stack_evaluate (p,stack_state_clock_fupd (combin_K k2) x) = (r2,x2) /\
+     ~(r1 = SOME stack_TimeOut) /\ ~(r2 = SOME stack_TimeOut)
+     ==> r1 = r2 /\ stack_state_ffi x1 = stack_state_ffi x2`,
+  SUBGOAL_THEN
+   `!p (x:(A,C,FFI)stack_state) k1 d r1 r2 x1 x2.
+     stack_evaluate (p,stack_state_clock_fupd (combin_K k1) x) = (r1,x1) /\
+     stack_evaluate (p,stack_state_clock_fupd (combin_K (k1 + d)) x) = (r2,x2) /\
+     ~(r1 = SOME stack_TimeOut)
+     ==> r1 = r2 /\ stack_state_ffi x1 = stack_state_ffi x2`
+   ASSUME_TAC THENL
+   [REPEAT GEN_TAC THEN STRIP_TAC THEN
+    MP_TAC(INST [`d:num`,`extra:num`]
+      (ISPECL [`p:(A)stack_prog`; `stack_state_clock_fupd (combin_K k1) (x:(A,C,FFI)stack_state)`;
+               `r1:((A)stack_result)option`; `x1:(A,C,FFI)stack_state`]
+              stack_evaluate_add_clock)) THEN
+    ASM_REWRITE_TAC[] THEN SIMP[] THEN ASM_REWRITE_TAC[PAIR_EQ] THEN
+    STRIP_TAC THEN ASM_REWRITE_TAC[] THEN SIMP[];
+    ALL_TAC] THEN
+  REPEAT GEN_TAC THEN STRIP_TAC THEN
+  DISJ_CASES_TAC(SPECL [`k1:num`; `k2:num`] LE_CASES) THEN
+  FIRST_X_ASSUM(X_CHOOSE_THEN `d:num` SUBST_ALL_TAC o REWRITE_RULE[LE_EXISTS]) THEN
+  ASM_SMT_TAC[]);;
+
+let STACKPROPSAUX_eval_mono_clock = prove
+ (`!p (x:(A,C,FFI)stack_state) k1 k2 r1 x1.
+     stack_evaluate (p,stack_state_clock_fupd (combin_K k1) x) = (r1,x1) /\
+     ~(r1 = SOME stack_TimeOut) /\ k1 <= k2
+     ==> FST (stack_evaluate (p,stack_state_clock_fupd (combin_K k2) x)) = r1 /\
+         stack_state_ffi (SND (stack_evaluate (p,stack_state_clock_fupd (combin_K k2) x))) =
+         stack_state_ffi x1`,
+  REPEAT GEN_TAC THEN REWRITE_TAC[LE_EXISTS] THEN STRIP_TAC THEN
+  FIRST_X_ASSUM SUBST_ALL_TAC THEN
+  MP_TAC(INST [`d:num`,`extra:num`]
+    (ISPECL [`p:(A)stack_prog`; `stack_state_clock_fupd (combin_K k1) (x:(A,C,FFI)stack_state)`;
+             `r1:((A)stack_result)option`; `x1:(A,C,FFI)stack_state`]
+            stack_evaluate_add_clock)) THEN
+  ASM_REWRITE_TAC[] THEN SIMP[]);;
+
+let STACKPROPSAUX_inst_const = prove
+ (`!r (w:A word) (s:(A,C,FFI)stack_state).
+     stack_inst (asm_Const r w) s = SOME (stack_set_var r (wl_Word w) s)`,
+  REWRITE_TAC[stack_inst_def; stack_assign_def; stack_word_exp_def] THEN
+  CAKE_REWRITE_TAC[]);;
+
+let STACKPROPSAUX_ev_clause (name:string) : thm =
+  find (fun th -> try let l = lhs(snd(strip_forall(concl th))) in
+                      fst(dest_const(fst(strip_comb(fst(dest_pair(rand l)))))) = name
+                  with Failure _ -> false)
+       (CONJUNCTS stack_evaluate_def);;
+
+(* the induction hypotheses of a comp_ind induction after a case split *)
+let STACKPROPSAUX_IH_RWS =
+  [distinctness "stack_prog"; injectivity "stack_prog"; option_INJ;
+   option_DISTINCT; PAIR_EQ; IMP_CONJ; RIGHT_FORALL_IMP_THM; FORALL_UNWIND_THM1;
+   FORALL_UNWIND_THM2];;
+
+let STACKPROPSAUX_sem_ev (x:term) (k:term) =
+  vsubst [x,`x:(A,C,FFI)stack_state`; k,`k:num`]
+   `stack_evaluate (stack_Call NONE (INL start) NONE:(A)stack_prog,
+                    stack_state_clock_fupd (combin_K k) (x:(A,C,FFI)stack_state))`;;

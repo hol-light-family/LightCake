@@ -4750,15 +4750,8 @@ let bvi_tailrecProof_evaluate_compile_each = prove
 (* ------------------------------------------------------------------------- *)
 
 (* local helpers for the semantics theorems (copies of the corresponding     *)
-(* local helpers of bvi_inlineProof, which is not an ancestor of this theory) *)
-(* the initial state with more clock *)
-let BVITAILAUX_inc_initial_state = prove
- (`!ck (ffi:(FFI)ffi_state) code (co:num -> C # (num#num#bvi_exp) list) cc k.
-     bvi_inc_clock ck (bvi_initial_state ffi code co cc k) =
-     bvi_initial_state ffi code co cc (k + ck)`,
-  REWRITE_TAC[bvi_inc_clock_def; bvi_initial_state_def; bvi_state_INFO.ri_accessors;
-              bvi_state_INFO.ri_fupds; K_THM]);;
-
+(* local helpers of bvi_inlineProof, which is not an ancestor of this        *)
+(* theory; the ones both share are in bviProps)                              *)
 let BVITAILAUX_init_io_mono = prove
  (`!es env (ffi:(FFI)ffi_state) p (co:num -> C # (num#num#bvi_exp) list) cc k1 k2.
      k1 <= k2 ==>
@@ -4770,7 +4763,7 @@ let BVITAILAUX_init_io_mono = prove
   MP_TAC(ISPECL [`es:bvi_exp list`; `env:bvl_v list`;
                  `bvi_initial_state ffi p co cc k1:(C,FFI)bvi_state`; `d:num`]
                 bvi_evaluate_add_to_clock_io_events_mono) THEN
-  REWRITE_TAC[BVITAILAUX_inc_initial_state]);;
+  REWRITE_TAC[BVLPROPSAUX_bvi_inc_initial_state]);;
 
 let BVITAILAUX_init_io_chain = prove
  (`!es env (ffi:(FFI)ffi_state) p (co:num -> C # (num#num#bvi_exp) list) cc.
@@ -4783,32 +4776,9 @@ let BVITAILAUX_init_io_chain = prove
   REWRITE_TAC[prefix_chain_def; IMP_CONJ; RIGHT_FORALL_IMP_THM; FORALL_IN_IMAGE; IN_UNIV] THEN
   SMT_TAC[BVITAILAUX_init_io_mono; LE_CASES]);;
 
-(* the run of the start call; the configuration type is taken from the oracle *)
-let BVITAILAUX_ev (p:term) (oo:term) (c:term) (k:term) =
-  let cty = hd (snd (dest_type (hd (tl (snd (dest_type (type_of oo))))))) in
-  let ins = inst [cty,`:C`] in
-  vsubst [p,`p:(num#bvi_exp)spt`; oo,ins `co:num -> C # (num#num#bvi_exp) list`;
-          c,ins `cc:C->(num#num#bvi_exp)list->(((8)word)list#((64)word)list#C)option`;
-          k,`k:num`]
-   (ins `bvi_evaluate ([bvi_Call 0 (SOME start) [] NONE],[]:bvl_v list,
-                  bvi_initial_state (ffi:(FFI)ffi_state) (p:(num#bvi_exp)spt)
-                    (co:num -> C # (num#num#bvi_exp) list)
-                    (cc:C->(num#num#bvi_exp)list->(((8)word)list#((64)word)list#C)option)
-                    (k:num))`);;
-
 let BVITAILAUX_RUN_TAC (p:term) (oo:term) (c:term) (k:term) (r:term) (x:term) : tactic =
-  MP_TAC(ISPEC (BVITAILAUX_ev p oo c k) PAIR_SURJECTIVE) THEN
+  MP_TAC(ISPEC (BVLPROPSAUX_bvi_ev p oo c k) PAIR_SURJECTIVE) THEN
   REWRITE_TAC[LEFT_IMP_EXISTS_THM] THEN MAP_EVERY X_GEN_TAC [r; x] THEN DISCH_TAC;;
-
-(* MP of a labelled implication with its antecedent proved from the        *)
-(* assumptions (not ASM_REWRITE_TAC after MP_TAC: the labelled fact itself  *)
-(* would rewrite its instance to T)                                         *)
-let BVITAILAUX_LAB_MP_TAC (lab:string) (tms:term list) : tactic = fun (asl,w as g) ->
-  USE_THEN lab (fun th ->
-    let th' = SPECL tms th in
-    let ant = lhand (concl th') in
-    let ath = EQT_ELIM (REWRITE_CONV (FST :: SND :: map snd asl) ant) in
-    MP_TAC (MP th' ath)) g;;
 
 (* the source configuration type D and the target one C may differ *)
 let BVITAILAUX_semantics_back = prove
@@ -4837,7 +4807,7 @@ let BVITAILAUX_semantics_back = prove
       MP_TAC)) THEN
     BVITAILAUX_RUN_TAC pp2 oo2 cc2 `k:num` rv t1 THEN
     ASM_REWRITE_TAC[FST] THEN STRIP_TAC THEN
-    BVITAILAUX_LAB_MP_TAC "sim" [`k:num`; rv; t1] THEN
+    BVLPROPSAUX_LAB_MP_TAC "sim" [`k:num`; rv; t1] THEN
     DISCH_THEN(X_CHOOSE_THEN `ck:num` (X_CHOOSE_THEN s1 STRIP_ASSUME_TAC)) THEN
     USE_THEN "nf" (MP_TAC o REWRITE_RULE[NOT_EXISTS_THM]) THEN
     DISCH_THEN(MP_TAC o SPECL [`k + ck:num`; `e:(exn_or_ret)error_result`]) THEN
@@ -4849,7 +4819,7 @@ let BVITAILAUX_semantics_back = prove
     ALL_TAC] THEN
   MATCH_MP_TAC option_case_cong THEN REPEAT CONJ_TAC THENL
    [AP_TERM_TAC THEN ABS_TAC THEN EQ_TAC THEN STRIP_TAC THENL
-     [BVITAILAUX_LAB_MP_TAC "sim" [`k:num`; rv; `s:(C,FFI)bvi_state`] THEN
+     [BVLPROPSAUX_LAB_MP_TAC "sim" [`k:num`; rv; `s:(C,FFI)bvi_state`] THEN
       DISCH_THEN(X_CHOOSE_THEN `ck:num` (X_CHOOSE_THEN s1 STRIP_ASSUME_TAC)) THEN
       MAP_EVERY EXISTS_TAC [`k + ck:num`; s1; rv; `outcome:outcome`] THEN
       ASM_REWRITE_TAC[];
@@ -4857,7 +4827,7 @@ let BVITAILAUX_semantics_back = prove
        [DISCH_THEN SUBST_ALL_TAC THEN
         RULE_ASSUM_TAC(CAKE_REWRITE_RULE[]) THEN ASM_SMT_TAC[]; ALL_TAC] THEN
       BVITAILAUX_RUN_TAC pp2 oo2 cc2 `k:num` r0 t1 THEN
-      BVITAILAUX_LAB_MP_TAC "sim" [`k:num`; r0; t1] THEN
+      BVLPROPSAUX_LAB_MP_TAC "sim" [`k:num`; r0; t1] THEN
       DISCH_THEN(X_CHOOSE_THEN `ck:num` (X_CHOOSE_THEN `s2:(D,FFI)bvi_state`
         STRIP_ASSUME_TAC)) THEN
       SUBGOAL_THEN (mk_conj(mk_eq(r0,rv),
@@ -4868,7 +4838,7 @@ let BVITAILAUX_semantics_back = prove
           then MP_TAC (SPEC `ck:num` (MATCH_MP bvi_evaluate_add_clock
                  (CONJ th (ASSUME (mk_neg(mk_eq(rv, tmo)))))))
           else failwith "src") THEN
-        REWRITE_TAC[BVITAILAUX_inc_initial_state] THEN ASM_REWRITE_TAC[PAIR_EQ] THEN
+        REWRITE_TAC[BVLPROPSAUX_bvi_inc_initial_state] THEN ASM_REWRITE_TAC[PAIR_EQ] THEN
         DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC SUBST_ALL_TAC) THEN
         RULE_ASSUM_TAC(REWRITE_RULE[bvi_inc_clock_ffi]) THEN ASM_REWRITE_TAC[];
         ALL_TAC] THEN
@@ -4879,13 +4849,13 @@ let BVITAILAUX_semantics_back = prove
     REWRITE_TAC[lprefix_rel_def; FORALL_IN_IMAGE; EXISTS_IN_IMAGE; IN_UNIV] THEN
     CONJ_TAC THEN X_GEN_TAC `k:num` THENL
      [BVITAILAUX_RUN_TAC pp2 oo2 cc2 `k:num` rv t1 THEN
-      BVITAILAUX_LAB_MP_TAC "sim" [`k:num`; rv; t1] THEN
+      BVLPROPSAUX_LAB_MP_TAC "sim" [`k:num`; rv; t1] THEN
       DISCH_THEN(X_CHOOSE_THEN `ck:num` (X_CHOOSE_THEN s1 STRIP_ASSUME_TAC)) THEN
       EXISTS_TAC `k + ck:num` THEN
       ASM_REWRITE_TAC[LPREFIX_fromList; from_toList; option_CASE; IS_PREFIX_REFL; SND];
       EXISTS_TAC `k:num` THEN
       BVITAILAUX_RUN_TAC pp2 oo2 cc2 `k:num` rv t1 THEN
-      BVITAILAUX_LAB_MP_TAC "sim" [`k:num`; rv; t1] THEN
+      BVLPROPSAUX_LAB_MP_TAC "sim" [`k:num`; rv; t1] THEN
       DISCH_THEN(X_CHOOSE_THEN `ck:num` (X_CHOOSE_THEN s1 STRIP_ASSUME_TAC)) THEN
       ASM_REWRITE_TAC[LPREFIX_fromList; from_toList; option_CASE; SND] THEN
       MP_TAC(ISPECL [`[bvi_Call 0 (SOME start) [] NONE]`; `[]:bvl_v list`;

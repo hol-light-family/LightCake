@@ -773,3 +773,12 @@ let tenv_to_ienv_lift = prove
  (`!mn tenv. tenv_to_ienv (tenvLift mn tenv) = lift_ienv mn (tenv_to_ienv tenv)`,
   REWRITE_TAC[tenv_to_ienv_def; lift_ienv_def; tenvLift_def; nsLift_nsMap;
               inf_env_INFO.ri_accessors; type_env_INFO.ri_accessors]);;
+
+(* ------------------------------------------------------------------------- *)
+(* Helpers shared by the proofs of infer_eComplete and infer_eSound (one     *)
+(* copy for all of them)                                                     *)
+(* ------------------------------------------------------------------------- *)
+
+let INFER1AUX_ienv_fupd_id = prove
+ (`!ienv. inf_env_inf_v_fupd (combin_K (inf_env_inf_v ienv)) ienv = ienv`,
+  REWRITE_TAC[inf_env_INFO.ri_component_equality; inf_env_INFO.ri_accfupds; K_THM]);;

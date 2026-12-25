@@ -608,14 +608,6 @@ let rec CLOSP2AUX_letop_find_closed bvs tm =
    | Abs(v,b) -> CLOSP2AUX_letop_find_closed (v::bvs) b
    | _ -> []);;
 
-let rec CLOSP2AUX_letop_find_closed_any bvs tm =
-  (if not (exists (fun v -> vfree_in v tm) bvs) then [tm] else []) @
-  (match tm with
-     Comb(f,x) -> CLOSP2AUX_letop_find_closed_any bvs f @
-                  CLOSP2AUX_letop_find_closed_any bvs x
-   | Abs(v,b) -> CLOSP2AUX_letop_find_closed_any (v::bvs) b
-   | _ -> []);;
-
 let CLOSP2AUX_LETOP_NAME_TAC : tactic = fun (asl,w as gl) ->
   let ant = lhand w in
   let named = mapfilter (fun (_,th) -> lhs (concl th)) asl in
@@ -894,14 +886,6 @@ let clos_letopProof_dest_closure_SOME_Full_app = prove
               injectivity "app_kind"] THEN
   SMT_TAC[]);;
 
-let CLOSP2AUX_LETOP_INTRO_TAC : tactic =
-  REPEAT GEN_TAC THEN
-  (fun (asl,w as gl) ->
-     if is_imp w && is_forall (rand w)
-     then (DISCH_THEN(REPEAT_TCL CONJUNCTS_THEN ASSUME_TAC) THEN REPEAT GEN_TAC) gl
-     else ALL_TAC gl) THEN
-  STRIP_TAC;;
-
 (* the target code of the case: ys = let_op xs, unfolded once *)
 let CLOSP2AUX_LETOP_TGT_TAC : tactic =
   FIRST_X_ASSUM(SUBST_ALL_TAC o
@@ -917,12 +901,12 @@ let CLOSP2AUX_LETOP_UNFOLD_TAC : tactic =
 
 let CLOSP2AUX_letop_nil = prove
  (el 0 CLOSP2AUX_letop_cases,
-  CLOSP2AUX_LETOP_INTRO_TAC THEN CLOSP2AUX_LETOP_TGT_TAC THEN
+  CLOSPROPSAUX_INTRO_TAC THEN CLOSP2AUX_LETOP_TGT_TAC THEN
   CLOSP2AUX_LETOP_UNFOLD_TAC THEN CLOSP2AUX_LETOP_FIN_TAC);;
 
 let CLOSP2AUX_letop_cons = prove
  (el 1 CLOSP2AUX_letop_cases,
-  CLOSP2AUX_LETOP_INTRO_TAC THEN CLOSP2AUX_LETOP_TGT_TAC THEN
+  CLOSPROPSAUX_INTRO_TAC THEN CLOSP2AUX_LETOP_TGT_TAC THEN
   FIRST_X_ASSUM(MP_TAC o check (fun th -> is_eq (concl th) &&
                                 CLOSP2AUX_letop_is_eval (lhs (concl th)) &&
                                 is_var (fst (dest_pair (rhs (concl th)))))) THEN
@@ -932,7 +916,7 @@ let CLOSP2AUX_letop_cons = prove
 
 let CLOSP2AUX_letop_var = prove
  (el 2 CLOSP2AUX_letop_cases,
-  CLOSP2AUX_LETOP_INTRO_TAC THEN CLOSP2AUX_LETOP_TGT_TAC THEN CLOSP2AUX_LETOP_UNFOLD_TAC THEN
+  CLOSPROPSAUX_INTRO_TAC THEN CLOSP2AUX_LETOP_TGT_TAC THEN CLOSP2AUX_LETOP_UNFOLD_TAC THEN
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP LIST_REL_LENGTH o
               check (CLOSPROPSAUX_is_app "ALL2" o concl)) THEN
   ASM_REWRITE_TAC[] THEN COND_CASES_TAC THEN CLOSP2AUX_LETOP_FIN_TAC THEN
@@ -957,7 +941,7 @@ let CLOSP2AUX_LETOP_BOOLV_TAC : tactic =
 
 let CLOSP2AUX_letop_if = prove
  (el 3 CLOSP2AUX_letop_cases,
-  CLOSP2AUX_LETOP_INTRO_TAC THEN CLOSP2AUX_LETOP_TGT_TAC THEN CLOSP2AUX_LETOP_UNFOLD_TAC THEN
+  CLOSPROPSAUX_INTRO_TAC THEN CLOSP2AUX_LETOP_TGT_TAC THEN CLOSP2AUX_LETOP_UNFOLD_TAC THEN
   CLOSP2AUX_LETOP_STEP_TAC THENL
    [ALL_TAC; CLOSP2AUX_LETOP_FIN_TAC; CLOSP2AUX_LETOP_FIN_TAC] THEN
   CLOSP2AUX_LETOP_BOOLV_TAC THEN REPEAT(COND_CASES_TAC THEN REWRITE_TAC[]) THEN
@@ -965,12 +949,12 @@ let CLOSP2AUX_letop_if = prove
 
 let CLOSP2AUX_letop_raise = prove
  (el 5 CLOSP2AUX_letop_cases,
-  CLOSP2AUX_LETOP_INTRO_TAC THEN CLOSP2AUX_LETOP_TGT_TAC THEN CLOSP2AUX_LETOP_UNFOLD_TAC THEN
+  CLOSPROPSAUX_INTRO_TAC THEN CLOSP2AUX_LETOP_TGT_TAC THEN CLOSP2AUX_LETOP_UNFOLD_TAC THEN
   REPEAT CLOSP2AUX_LETOP_STEP_TAC THEN CLOSP2AUX_LETOP_FIN_TAC);;
 
 let CLOSP2AUX_letop_handle = prove
  (el 6 CLOSP2AUX_letop_cases,
-  CLOSP2AUX_LETOP_INTRO_TAC THEN CLOSP2AUX_LETOP_TGT_TAC THEN CLOSP2AUX_LETOP_UNFOLD_TAC THEN
+  CLOSPROPSAUX_INTRO_TAC THEN CLOSP2AUX_LETOP_TGT_TAC THEN CLOSP2AUX_LETOP_UNFOLD_TAC THEN
   REPEAT CLOSP2AUX_LETOP_STEP_TAC THEN CLOSP2AUX_LETOP_FIN_TAC);;
 
 let CLOSP2AUX_letop_let_op_Op = prove
@@ -1004,7 +988,7 @@ let CLOSP2AUX_LETOP_OP_TAC : tactic = fun (asl,w as gl) ->
 
 let CLOSP2AUX_letop_let = prove
  (el 4 CLOSP2AUX_letop_cases,
-  CLOSP2AUX_LETOP_INTRO_TAC THEN CLOSP2AUX_LETOP_TGT_TAC THEN
+  CLOSPROPSAUX_INTRO_TAC THEN CLOSP2AUX_LETOP_TGT_TAC THEN
   CASES_ON `clos_letop_dest_op (HD (clos_letop_let_op [x2])) (clos_letop_let_op xs)` THEN
   CAKE_REWRITE_TAC[] THENL
    [CLOSP2AUX_LETOP_UNFOLD_TAC THEN
@@ -1070,11 +1054,6 @@ let CLOSP2AUX_letop_dest_thunk_rel = prove
   CAKE_REWRITE_TAC[] THEN REWRITE_TAC[injectivity "clos_dest_thunk_ret"] THEN
   ASM_SMT_TAC[]);;
 
-let CLOSP2AUX_letop_dest_thunk_IsThunk = prove
- (`!xs (refs:(num,(clos_v)clos_ref)fmap) m v.
-     clos_dest_thunk xs refs = clos_IsThunk m v ==> ?b ptr. xs = [clos_RefPtr b ptr]`,
-  SMT_TAC[CLOSSEMAUX_dest_thunk_NotThunk; distinctness "clos_dest_thunk_ret"]);;
-
 let CLOSP2AUX_letop_dest_thunk_cases = prove
  (`!(s:(C,FFI)clos_state) t xs ys.
      clos_letopProof_state_rel s t /\ ALL2 clos_letopProof_v_rel xs ys ==>
@@ -1095,7 +1074,7 @@ let CLOSP2AUX_letop_dest_thunk_cases = prove
   CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[distinctness "clos_dest_thunk_ret"; injectivity "clos_dest_thunk_ret"] THEN
   DISCH_THEN(X_CHOOSE_THEN `v:clos_v` STRIP_ASSUME_TAC) THEN
-  FIRST_X_ASSUM(STRIP_ASSUME_TAC o MATCH_MP CLOSP2AUX_letop_dest_thunk_IsThunk o
+  FIRST_X_ASSUM(STRIP_ASSUME_TAC o MATCH_MP CLOSPROPSAUX_dest_thunk_IsThunk o
     check (fun th -> is_eq (concl th) && lhand (lhs (concl th)) = `ys:clos_v list`)) THEN
   FIRST_X_ASSUM(MP_TAC o MATCH_MP CLOSP2AUX_letop_RefPtr_shape o CONJUNCT2) THEN
   ASM_REWRITE_TAC[CONS_11; injectivity "clos_v"] THEN
@@ -1168,7 +1147,7 @@ let CLOSP2AUX_letop_rel_facts (asl:thm list) (xs:term) (s:term) : thm =
   CONJ sr all2;;
 
 let CLOSP2AUX_letop_find_ant (s:string) (w:term) : term =
-  hd (filter (CLOSPROPSAUX_is_app s) (CLOSP2AUX_letop_find_closed_any [] (lhand w)));;
+  hd (filter (CLOSPROPSAUX_is_app s) (CLOSPROPSAUX_find_closed_any [] (lhand w)));;
 
 let CLOSP2AUX_LETOP_INSTALL_TAC : tactic = fun (asl,w as gl) ->
   let tm = CLOSP2AUX_letop_find_ant "clos_do_install" w in
@@ -1214,7 +1193,7 @@ let CLOSP2AUX_LETOP_FORCE_TAC : tactic = fun (asl,w as gl) ->
 
 let CLOSP2AUX_letop_op = prove
  (el 7 CLOSP2AUX_letop_cases,
-  CLOSP2AUX_LETOP_INTRO_TAC THEN CLOSP2AUX_LETOP_TGT_TAC THEN CLOSP2AUX_LETOP_UNFOLD_TAC THEN
+  CLOSPROPSAUX_INTRO_TAC THEN CLOSP2AUX_LETOP_TGT_TAC THEN CLOSP2AUX_LETOP_UNFOLD_TAC THEN
   CLOSP2AUX_LETOP_STEP_TAC THENL
    [ALL_TAC; CLOSP2AUX_LETOP_FIN_TAC; CLOSP2AUX_LETOP_FIN_TAC] THEN
   ASM_CASES_TAC `op = clos_Install` THEN ASM_REWRITE_TAC[] THENL
@@ -1235,7 +1214,7 @@ let CLOSP2AUX_letop_lookup_vars_cases = prove
 
 let CLOSP2AUX_letop_fn = prove
  (el 8 CLOSP2AUX_letop_cases,
-  CLOSP2AUX_LETOP_INTRO_TAC THEN CLOSP2AUX_LETOP_TGT_TAC THEN CLOSP2AUX_LETOP_UNFOLD_TAC THEN
+  CLOSPROPSAUX_INTRO_TAC THEN CLOSP2AUX_LETOP_TGT_TAC THEN CLOSP2AUX_LETOP_UNFOLD_TAC THEN
   FIRST_ASSUM(fun th -> REWRITE_TAC[CONJUNCT1(CONJUNCT2(CONJUNCT2(CONJUNCT2
     (REWRITE_RULE[clos_letopProof_state_rel_def] th))))]) THEN
   COND_CASES_TAC THENL [ALL_TAC; CLOSP2AUX_LETOP_FIN_TAC] THEN
@@ -1261,17 +1240,6 @@ let CLOSP2AUX_letop_f_rel_MAP = prove
   DISCH_THEN(X_CHOOSE_THEN `n:num` (X_CHOOSE_THEN `x:clos_exp` SUBST1_TAC)) THEN
   CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[clos_letopProof_f_rel_def; clos_letopProof_code_rel_def; HD_let_op_SING]);;
-
-let CLOSP2AUX_letop_ALL_MAP = prove
- (CASE_TERM `!(P:num->bool) (f:clos_exp->clos_exp) l.
-     ALL (\p. match p with (num_args,e) -> P num_args)
-         (MAP (\p. match p with (num_args,x) -> (num_args, f x)) l) <=>
-     ALL (\p. match p with (num_args,e) -> P num_args) l`,
-  GEN_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[MAP; ALL] THEN
-  ASM_REWRITE_TAC[] THEN
-  MP_TAC(ISPEC `h:num#clos_exp` PAIR_SURJECTIVE) THEN
-  DISCH_THEN(X_CHOOSE_THEN `n:num` (X_CHOOSE_THEN `x:clos_exp` SUBST1_TAC)) THEN
-  CAKE_REWRITE_TAC[]);;
 
 (* replace the condition of the first conditional of the target by that of *)
 (* the source (proved equal by thl), so that both are split together       *)
@@ -1301,11 +1269,11 @@ let CLOSP2AUX_letop_state_rel_max_app = prove
 
 let CLOSP2AUX_letop_letrec = prove
  (el 9 CLOSP2AUX_letop_cases,
-  CLOSP2AUX_LETOP_INTRO_TAC THEN CLOSP2AUX_LETOP_TGT_TAC THEN CLOSP2AUX_LETOP_UNFOLD_TAC THEN
+  CLOSPROPSAUX_INTRO_TAC THEN CLOSP2AUX_LETOP_TGT_TAC THEN CLOSP2AUX_LETOP_UNFOLD_TAC THEN
   REWRITE_TAC[LET_DEF; LET_END_DEF] THEN BETA_TAC THEN
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP CLOSP2AUX_letop_state_rel_max_app o
               check (CLOSPROPSAUX_is_app "clos_letopProof_state_rel" o concl)) THEN
-  CLOSP2AUX_LETOP_SYNC_COND_TAC[CLOSP2AUX_letop_ALL_MAP] THEN
+  CLOSP2AUX_LETOP_SYNC_COND_TAC[CLOSPROPSAUX_ALL_MAP] THEN
   COND_CASES_TAC THENL [ALL_TAC; CLOSP2AUX_LETOP_FIN_TAC] THEN
   REWRITE_TAC[LENGTH_MAP] THEN
   CASES_ON `namesopt:(num list)option` THEN CAKE_REWRITE_TAC[] THENL
@@ -1340,7 +1308,7 @@ let CLOSP2AUX_LETOP_HD_TAC : tactic = fun (asl,w as gl) ->
 
 let CLOSP2AUX_letop_app = prove
  (el 10 CLOSP2AUX_letop_cases,
-  CLOSP2AUX_LETOP_INTRO_TAC THEN CLOSP2AUX_LETOP_TGT_TAC THEN CLOSP2AUX_LETOP_UNFOLD_TAC THEN
+  CLOSPROPSAUX_INTRO_TAC THEN CLOSP2AUX_LETOP_TGT_TAC THEN CLOSP2AUX_LETOP_UNFOLD_TAC THEN
   CLOSP2AUX_LETOP_SYNC_COND_TAC[clos_letop_LENGTH_let_op] THEN
   COND_CASES_TAC THENL [ALL_TAC; CLOSP2AUX_LETOP_FIN_TAC] THEN
   CLOSP2AUX_LETOP_STEP_TAC THENL
@@ -1352,7 +1320,7 @@ let CLOSP2AUX_letop_app = prove
 
 let CLOSP2AUX_letop_tick = prove
  (el 11 CLOSP2AUX_letop_cases,
-  CLOSP2AUX_LETOP_INTRO_TAC THEN CLOSP2AUX_LETOP_TGT_TAC THEN CLOSP2AUX_LETOP_UNFOLD_TAC THEN
+  CLOSPROPSAUX_INTRO_TAC THEN CLOSP2AUX_LETOP_TGT_TAC THEN CLOSP2AUX_LETOP_UNFOLD_TAC THEN
   FIRST_ASSUM(fun th -> REWRITE_TAC[SYM (MATCH_MP clos_letopProof_state_rel_clocks_eqs th)]) THEN
   COND_CASES_TAC THENL [CLOSP2AUX_LETOP_FIN_TAC; ALL_TAC] THEN
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP clos_letopProof_state_rel_dec_clock o
@@ -1361,7 +1329,7 @@ let CLOSP2AUX_letop_tick = prove
 
 let CLOSP2AUX_letop_call = prove
  (el 12 CLOSP2AUX_letop_cases,
-  CLOSP2AUX_LETOP_INTRO_TAC THEN CLOSP2AUX_LETOP_TGT_TAC THEN CLOSP2AUX_LETOP_UNFOLD_TAC THEN
+  CLOSPROPSAUX_INTRO_TAC THEN CLOSP2AUX_LETOP_TGT_TAC THEN CLOSP2AUX_LETOP_UNFOLD_TAC THEN
   CLOSP2AUX_LETOP_STEP_TAC THENL
    [ALL_TAC; CLOSP2AUX_LETOP_FIN_TAC; CLOSP2AUX_LETOP_FIN_TAC] THEN
   ASSUM_LIST(fun l -> REWRITE_TAC(flat (map (fun th ->
@@ -1373,7 +1341,7 @@ let CLOSP2AUX_letop_call = prove
 
 let CLOSP2AUX_letop_app_nil = prove
  (el 13 CLOSP2AUX_letop_cases,
-  CLOSP2AUX_LETOP_INTRO_TAC THEN
+  CLOSPROPSAUX_INTRO_TAC THEN
   FIRST_X_ASSUM(MP_TAC o check (fun th -> CLOSPROPSAUX_is_app "ALL2" (concl th) &&
                                 lhand (concl th) = `[]:clos_v list`)) THEN
   REWRITE_TAC[LIST_REL_NIL] THEN DISCH_THEN SUBST1_TAC THEN
@@ -1403,7 +1371,7 @@ let CLOSP2AUX_LETOP_APP_FIN_TAC : tactic =
 
 let CLOSP2AUX_letop_app_cons = prove
  (el 14 CLOSP2AUX_letop_cases,
-  CLOSP2AUX_LETOP_INTRO_TAC THEN
+  CLOSPROPSAUX_INTRO_TAC THEN
   FIRST_X_ASSUM(fun th -> if CLOSPROPSAUX_is_app "ALL2" (concl th) &&
                              is_cons (lhand (concl th))
                           then ASSUME_TAC (SYM (MATCH_MP LIST_REL_LENGTH th)) THEN MP_TAC th

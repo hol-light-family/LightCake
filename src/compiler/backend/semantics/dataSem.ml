@@ -184,7 +184,7 @@ let DSEMAUX_SIZE_OF_TC_TAC : tactic =
   ASM_REWRITE_TAC[option_DISTINCT] THEN
   REWRITE_TAC (!the_size_defs @ flat (map snd (!the_size_aux_eqs)) @
                [list_size; LENGTH; APPEND]) THEN
-  REPEAT(FIRST_X_ASSUM(MP_TAC o check (CLOSSEMAUX_is_num_fact o concl))) THEN
+  REPEAT(FIRST_X_ASSUM(MP_TAC o check (cake_is_num_fact o concl))) THEN
   ARITH_TAC;;
 
 (* HOL4's first size_of_def and size_of_ind (with check_res) *)
@@ -1533,7 +1533,7 @@ let DSEMAUX_TC_TAC : tactic =
                        data_push_env_clock; LET_DEF; LET_END_DEF] @
                       !the_size_defs @ flat (map snd (!the_size_aux_eqs)) in
             (RULE_ASSUM_TAC(REWRITE_RULE ths) THEN REWRITE_TAC ths) g) THEN
-  REPEAT(FIRST_X_ASSUM(MP_TAC o check (CLOSSEMAUX_is_num_fact o concl))) THEN
+  REPEAT(FIRST_X_ASSUM(MP_TAC o check (cake_is_num_fact o concl))) THEN
   ARITH_TAC;;
 
 (* the clauses are parsed separately (HOL4 types each clause on its own:  *)
@@ -1831,37 +1831,6 @@ let DSEMAUX_is_eval_eq tm =
   (try fst(dest_const(fst(strip_comb(lhs tm)))) = "data_evaluate"
    with Failure _ -> false);;
 
-(* prove ?vs. A1 /\ ... /\ An from the assumptions: each existential      *)
-(* variable is found by matching a conjunct with an assumption (or the two *)
-(* sides of an equation), the instantiated conjunction is proved by        *)
-(* rewriting with the assumptions (wordSem's IL2AUX_EXISTS_ASM_TAC)        *)
-
-let DSEMAUX_EXISTS_ASM_TAC : tactic = fun (asl,w as g) ->
-  let vs,body = strip_exists w in
-  let facts = map (concl o snd) asl in
-  let rec go theta cjs =
-    match cjs with
-      [] -> theta
-    | c::rest ->
-        let c' = vsubst theta c in
-        let fvs = filter (fun v -> mem v vs && not (can (rev_assoc v) theta))
-                         (frees c') in
-        if fvs = [] then go theta rest else
-        let try_m p t =
-          let (_,tmi,tyi) = term_match [] p t in
-          if forall (fun (t,v) -> mem v fvs || t = v) tmi &&
-             forall (fun (a,b) -> a = b) tyi
-          then filter (fun (t,v) -> mem v fvs) tmi else failwith "" in
-        let tmi = try tryfind (try_m c') facts
-                  with Failure _ ->
-                    try let l,r = dest_eq c' in
-                        (try try_m r l with Failure _ -> try_m l r)
-                    with Failure _ -> [] in
-        go (tmi @ theta) rest in
-  let theta = go [] (conjuncts body) in
-  let wits = map (fun v -> try rev_assoc v theta with Failure _ -> v) vs in
-  (MAP_EVERY EXISTS_TAC wits THEN ASM_REWRITE_TAC[]) g;;
-
 (* for every assumption data_evaluate p = (v,t) and every induction        *)
 (* hypothesis whose evaluate antecedent matches it, add the instance of    *)
 (* its conclusion when its other antecedents follow from the assumptions   *)
@@ -1892,7 +1861,7 @@ let DSEMAUX_USE_IHS_TAC : tactic = fun (asl,w as g) ->
   let insts = flat (map (fun e -> mapfilter (fun ih -> inst_of ih e) ihs) evs) in
   MAP_EVERY (fun (c,th) ->
       TRY (SUBGOAL_THEN c STRIP_ASSUME_TAC THENL
-            [MATCH_MP_TAC th THEN DSEMAUX_EXISTS_ASM_TAC THEN NO_TAC; ALL_TAC]))
+            [MATCH_MP_TAC th THEN CAKE_EXISTS_ASM_TAC THEN NO_TAC; ALL_TAC]))
     insts g;;
 
 let DSEMAUX_CLOCK_TAC : tactic =
@@ -1906,7 +1875,7 @@ let DSEMAUX_CLOCK_TAC : tactic =
      DSEMAUX_jump_exc_clock; do_app_clock] THEN
   (fun g -> let ths = DSEMAUX_clock_rws in
             (RULE_ASSUM_TAC(REWRITE_RULE ths) THEN REWRITE_TAC ths) g) THEN
-  REPEAT(FIRST_X_ASSUM(MP_TAC o check (CLOSSEMAUX_is_num_fact o concl))) THEN
+  REPEAT(FIRST_X_ASSUM(MP_TAC o check (cake_is_num_fact o concl))) THEN
   ARITH_TAC;;
 
 (* the If case (the condition isBool of the value is a context of the IHs) *)

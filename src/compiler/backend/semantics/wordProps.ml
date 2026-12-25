@@ -1677,8 +1677,8 @@ let IL2AUX_EVAL_IND_TAC (ind:thm) : tactic = fun (asl,w as g) ->
     [MATCH_MP_TAC ind THEN REWRITE_TAC[FST; SND];
      REWRITE_TAC[FORALL_PAIR_THM; FST; SND]]) g;;
 
-(* IL2AUX_EXISTS_ASM_TAC and IL2AUX_USE_IHS_TAC of wordSem.ml, with extra    *)
-(* rewrites for the side conditions                                          *)
+(* the kit's CAKE_EXISTS_ASM_TAC and IL2AUX_USE_IHS_TAC of wordSem.ml, with  *)
+(* extra rewrites for the side conditions                                    *)
 
 let IL2AUX_EXISTS_ASM_RW_TAC (rws:thm list) : tactic = fun (asl,w as g) ->
   let vs,body = strip_exists w in
@@ -2009,7 +2009,7 @@ let IL2AUX_SHIFT_TAC : tactic = fun (asl,w as g) ->
       TRY (SUBGOAL_THEN (mk_eq(t, mk_pair(r, st2))) ASSUME_TAC THENL
             [MATCH_MP_TAC IL2AUX_add_clock_shift THEN
              ASM_REWRITE_TAC IL2AUX_res_rws THEN
-             REPEAT(FIRST_X_ASSUM(MP_TAC o check (IL2AUX_is_num_fact o concl))) THEN
+             REPEAT(FIRST_X_ASSUM(MP_TAC o check (cake_is_num_fact o concl))) THEN
              ARITH_TAC; ALL_TAC])) todo g;;
 
 (* the clock facts of wl_evaluate_clock for the evaluate assumptions *)
@@ -2039,7 +2039,7 @@ let IL2AUX_CLOCK_MATCH_TAC : tactic = fun (asl,w as g) ->
       targets) in
   MAP_EVERY (fun e ->
       TRY (SUBGOAL_THEN e SUBST1_TAC THENL
-            [REPEAT(FIRST_X_ASSUM(MP_TAC o check (IL2AUX_is_num_fact o concl))) THEN
+            [REPEAT(FIRST_X_ASSUM(MP_TAC o check (cake_is_num_fact o concl))) THEN
              ARITH_TAC; ALL_TAC])) eqs g;;
 
 let IL2AUX_CUT_CONST_TAC : tactic =
@@ -2056,8 +2056,8 @@ let IL2AUX_CONT_TAC : tactic =
 let IL2AUX_ARITH_COND_TAC : tactic = fun (asl,w as g) ->
   let conds = setify (map (fun t -> fst(dest_cond t))
                  (find_terms (fun t -> is_cond t &&
-                                       IL2AUX_is_num_fact (fst(dest_cond t))) w)) in
-  let arith = REPEAT(FIRST_X_ASSUM(MP_TAC o check (IL2AUX_is_num_fact o concl))) THEN
+                                       cake_is_num_fact (fst(dest_cond t))) w)) in
+  let arith = REPEAT(FIRST_X_ASSUM(MP_TAC o check (cake_is_num_fact o concl))) THEN
               ARITH_TAC in
   MAP_EVERY (fun c ->
      FIRST [SUBGOAL_THEN (mk_neg c) (fun th -> REWRITE_TAC[th]) THENL [arith; ALL_TAC];
@@ -2065,7 +2065,7 @@ let IL2AUX_ARITH_COND_TAC : tactic = fun (asl,w as g) ->
             ALL_TAC]) conds g;;
 
 let IL2AUX_NUM_ARITH_TAC : tactic =
-  TRY (REPEAT(FIRST_X_ASSUM(MP_TAC o check (IL2AUX_is_num_fact o concl))) THEN
+  TRY (REPEAT(FIRST_X_ASSUM(MP_TAC o check (cake_is_num_fact o concl))) THEN
        ARITH_TAC);;
 
 let IL2AUX_dec_rws =
@@ -2382,7 +2382,7 @@ let s_frame_val_eq_def = sem1aux_def
       MAP SND ls = MAP SND ls' /\ y = y' /\ n = n') /\
    (s_frame_val_eq (_:(A)stack_frame) _ <=> F)`;;
 
-let s_frame_val_eq_ind = IL2AUX_case_ind s_frame_val_eq_def;;
+let s_frame_val_eq_ind = cake_case_ind s_frame_val_eq_def;;
 
 let s_frame_val_eq_def2 = prove
  (`s_frame_val_eq (StackFrame n ls0 ls y:(A)stack_frame) (StackFrame n' ls0' ls' y') <=>
@@ -6663,3 +6663,27 @@ let word_cmp_Word_Word = prove
   REWRITE_TAC[wl_word_cmp_def; asm_word_cmp_def]);;
 
 let _ = cake_add_simps [word_cmp_Word_Word];;
+
+(* ------------------------------------------------------------------------- *)
+(* Helpers shared by the proofs of word_copyProof, word_cseProof,            *)
+(* word_simpProof, word_unreachProof, word_to_stackProof and                 *)
+(* data_to_word_memoryProof (one copy for all of them)                       *)
+(* ------------------------------------------------------------------------- *)
+
+(* the clause of wl_evaluate_def for the constructor named c *)
+let IL2AUX_wl_eval_clause (c:string) =
+  find (fun th -> let l = lhs (snd (strip_forall (concl th))) in
+                  let p = fst (dest_pair (rand l)) in
+                  fst (dest_const (fst (strip_comb p))) = c)
+       (CONJUNCTS wl_evaluate_def);;
+
+let IL2AUX_evaluate_Seq_Skip = prove
+ (`!p1 (s:(A,C,FFI)wl_state).
+     wl_evaluate (wl_Seq p1 wl_Skip,s) = wl_evaluate (p1,s)`,
+  REPEAT GEN_TAC THEN REWRITE_TAC[wl_evaluate_def] THEN PAIRARG_TAC THEN
+  COND_CASES_TAC THEN ASM_REWRITE_TAC[]);;
+
+let IL2AUX_good_dimword = prove
+ (`good_dimindex(:A) ==> 2 EXP 32 <= dimword(:A)`,
+  REWRITE_TAC[good_dimindex_def; dimword_def] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
+  CONV_TAC NUM_REDUCE_CONV);;

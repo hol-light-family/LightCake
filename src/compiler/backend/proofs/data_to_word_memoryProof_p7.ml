@@ -2025,11 +2025,6 @@ let data_to_word_memoryProof_ZIP_MAP_MAP = prove
  (`!(f:A->B) (g:A->C) xs. ZIP (MAP f xs) (MAP g xs) = MAP (\k. (f k,g k)) xs`,
   GEN_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[MAP; ZIP; HD; TL]);;
 
-let MP7AUX_DIMWORD_32 = prove
- (`good_dimindex(:A) ==> 2 EXP 32 <= dimword(:A)`,
-  REWRITE_TAC[good_dimindex_def; dimword_def] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
-  CONV_TAC NUM_REDUCE_CONV);;
-
 (* HOL4 line 17803 *)
 let LENGTH_n2mw_LE_num_size = prove
  (`!n m. good_dimindex (:A) /\ n <= m ==>
@@ -2041,7 +2036,7 @@ let LENGTH_n2mw_LE_num_size = prove
   ONCE_REWRITE_TAC[num_size_def] THEN COND_CASES_TAC THENL
    [SUBGOAL_THEN `n DIV dimword(:A) = 0` SUBST1_TAC THENL
      [MP_TAC(ISPECL [`n:num`; `dimword(:A)`] DIV_EQ_0) THEN
-      FIRST_ASSUM(ASSUME_TAC o MATCH_MP MP7AUX_DIMWORD_32) THEN
+      FIRST_ASSUM(ASSUME_TAC o MATCH_MP IL2AUX_good_dimword) THEN
       ANTS_TAC THENL [POP_ASSUM MP_TAC THEN CONV_TAC NUM_REDUCE_CONV THEN ARITH_TAC;
                       ALL_TAC] THEN
       DISCH_THEN SUBST1_TAC THEN POP_ASSUM MP_TAC THEN
@@ -2050,7 +2045,7 @@ let LENGTH_n2mw_LE_num_size = prove
     FIRST_X_ASSUM(MP_TAC o SPEC `m DIV 2 EXP 32` o C MP (ASSUME `~(n = 0)`)) THEN
     ASM_REWRITE_TAC[] THEN ANTS_TAC THENL
      [MATCH_MP_TAC LE_TRANS THEN EXISTS_TAC `n DIV 2 EXP 32` THEN CONJ_TAC THENL
-       [MATCH_MP_TAC DIV_thm1 THEN ASM_SIMP_TAC[MP7AUX_DIMWORD_32] THEN
+       [MATCH_MP_TAC DIV_thm1 THEN ASM_SIMP_TAC[IL2AUX_good_dimword] THEN
         CONV_TAC NUM_REDUCE_CONV;
         MATCH_MP_TAC DIV_MONO THEN ASM_REWRITE_TAC[]];
       ARITH_TAC]]);;
@@ -2145,7 +2140,7 @@ let MP7AUX_do_build_part = prove
     REWRITE_TAC[part_space_req_def] THEN
     SUBGOAL_THEN `~(num_of_int (abs a) < 2 EXP 29)` (fun th -> REWRITE_TAC[th]) THENL
      [UNDISCH_TAC `~small_int (:A) a` THEN REWRITE_TAC[small_int_def] THEN
-      FIRST_ASSUM(ASSUME_TAC o MATCH_MP MP7AUX_DIMWORD_32) THEN
+      FIRST_ASSUM(ASSUME_TAC o MATCH_MP IL2AUX_good_dimword) THEN
       SUBGOAL_THEN `536870912 <= dimword(:A) DIV 8` MP_TAC THENL
        [MP_TAC(SPECL [`2 EXP 32`; `dimword(:A)`; `8`] DIV_MONO) THEN ASM_REWRITE_TAC[] THEN
         CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[];
@@ -2541,7 +2536,7 @@ let MP7AUX_val_b2w_3 = prove
  (`!s. good_dimindex(:A) ==>
        val (word_or (word_shl (b2w s) 2) (word 3):A word) = if s then 7 else 3`,
   GEN_TAC THEN DISCH_TAC THEN
-  FIRST_ASSUM(ASSUME_TAC o MATCH_MP MP7AUX_DIMWORD_32) THEN
+  FIRST_ASSUM(ASSUME_TAC o MATCH_MP IL2AUX_good_dimword) THEN
   BOOL_CASES_TAC `s:bool` THEN
   REWRITE_TAC[b2w_def; word_1_lsl; WORD_SHL_0; WORD_OR_0] THEN
   CONV_TAC(DEPTH_CONV NUM_RED_CONV) THEN
@@ -2618,7 +2613,7 @@ let MP7AUX_PTWL_INT_TAC =
     ALL_TAC] THEN
   SUBGOAL_THEN `~(num_of_int (abs a') < 536870912)` ASSUME_TAC THENL
    [UNDISCH_TAC `~small_int (:A) a'` THEN REWRITE_TAC[small_int_def] THEN
-    FIRST_ASSUM(ASSUME_TAC o MATCH_MP MP7AUX_DIMWORD_32) THEN
+    FIRST_ASSUM(ASSUME_TAC o MATCH_MP IL2AUX_good_dimword) THEN
     SUBGOAL_THEN `536870912 <= dimword(:A) DIV 8` MP_TAC THENL
      [MP_TAC(SPECL [`2 EXP 32`; `dimword(:A)`; `8`] DIV_MONO) THEN ASM_REWRITE_TAC[] THEN
       CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[];
@@ -2789,7 +2784,7 @@ let memory_rel_do_build_const = prove
     `APPEND (MAP (\k:num. (data_Number (&0),wl_Word (word 0):A word_loc)) t)
             (vars:(data_v#A word_loc)list)`; `&0:int`] IMP_memory_rel_Number) THEN
   ASM_REWRITE_TAC[] THEN DISCH_THEN MATCH_MP_TAC THEN REWRITE_TAC[small_int_def] THEN
-  FIRST_ASSUM(MP_TAC o MATCH_MP MP7AUX_DIMWORD_32) THEN
+  FIRST_ASSUM(MP_TAC o MATCH_MP IL2AUX_good_dimword) THEN
   REWRITE_TAC[GSYM INT_OF_NUM_LE] THEN CONV_TAC NUM_REDUCE_CONV THEN
   MP_TAC(SPECL [`4294967296`; `dimword(:A)`; `8`] DIV_MONO) THEN
   CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[GSYM INT_OF_NUM_LE] THEN INT_ARITH_TAC);;
@@ -3034,7 +3029,7 @@ let xor_words_word_list = prove
     `p1:A word`; `p2:A word`; `frame:(A word#A word_loc->bool)->bool`;
     `m:A word -> A word_loc`] THEN
   STRIP_TAC THEN
-  FIRST_ASSUM(ASSUME_TAC o MATCH_MP MP7AUX_DIMWORD_32) THEN
+  FIRST_ASSUM(ASSUME_TAC o MATCH_MP IL2AUX_good_dimword) THEN
   CASES_ON `v1:(A word)list` THENL
    [UNDISCH_TAC `xor_words [] v2 = SOME (rv:(A word)list)` THEN
     REWRITE_TAC[xor_words_def; option_INJ] THEN DISCH_THEN(SUBST_ALL_TAC o SYM) THEN
@@ -3148,7 +3143,7 @@ let xor_words_word_list_alias = prove
     `p1:A word`; `frame:(A word#A word_loc->bool)->bool`;
     `m:A word -> A word_loc`] THEN
   STRIP_TAC THEN
-  FIRST_ASSUM(ASSUME_TAC o MATCH_MP MP7AUX_DIMWORD_32) THEN
+  FIRST_ASSUM(ASSUME_TAC o MATCH_MP IL2AUX_good_dimword) THEN
   SUBGOAL_THEN `val(word 2:A word) = 2 /\ val(word 1:A word) = 1` STRIP_ASSUME_TAC THENL
    [CONJ_TAC THEN MATCH_MP_TAC MP7AUX_VAL_WORD_LT THEN
     UNDISCH_TAC `2 EXP 32 <= dimword(:A)` THEN CONV_TAC NUM_REDUCE_CONV THEN ARITH_TAC;
@@ -4142,7 +4137,7 @@ let find_diff_str_cmp_thm2 = prove
               ASM_SMT_TAC[]) THEN
   ABBREV_TAC `e = 2 EXP backend_common_word_shift (:A)` THEN
   LIST_INDUCT_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
-  FIRST_ASSUM(ASSUME_TAC o MATCH_MP MP7AUX_DIMWORD_32) THENL
+  FIRST_ASSUM(ASSUME_TAC o MATCH_MP IL2AUX_good_dimword) THENL
   [RULE_ASSUM_TAC(REWRITE_RULE[LENGTH]) THEN
   REWRITE_TAC[LENGTH; ARITH_RULE `MIN 0 n = 0`; TAKE_0; find_diff_def; PAIR_EQ; MAP] THEN
   MAP_EVERY EXISTS_TAC [`word (k + 0 + e):A word`;

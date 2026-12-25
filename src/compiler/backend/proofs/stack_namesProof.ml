@@ -302,13 +302,6 @@ let comp_STOP_Loop = prove
    stack_STOP (stack_Loop (stack_names_comp f (c1:(A)stack_prog)))`,
   REWRITE_TAC[stack_STOP_def; STACKPROPSAUX_comp_thms]);;
 
-(* the induction hypotheses of stack_names_comp_ind after a case split *)
-
-let STACKPROPSAUX_IH_RWS =
-  [distinctness "stack_prog"; injectivity "stack_prog"; option_INJ;
-   option_DISTINCT; PAIR_EQ; IMP_CONJ; RIGHT_FORALL_IMP_THM; FORALL_UNWIND_THM1;
-   FORALL_UNWIND_THM2];;
-
 (* HOL4 [local] *)
 
 let stack_namesProof_get_labels_comp = prove

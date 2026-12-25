@@ -1968,16 +1968,11 @@ let n2w_lsr_1 = prove
   MATCH_MP_TAC(GSYM MOD_LT) THEN
   TRANS_TAC LET_TRANS `n:num` THEN ASM_REWRITE_TAC[DIV_LE] THEN ARITH_TAC);;
 
-let W2SP1AUX_good_dimword = prove
- (`good_dimindex(:A) ==> 2 EXP 32 <= dimword(:A)`,
-  REWRITE_TAC[good_dimindex_def; dimword_def] THEN STRIP_TAC THEN
-  ASM_REWRITE_TAC[] THEN CONV_TAC NUM_REDUCE_CONV);;
-
 (* HOL4 line 1630 *)
 let handler_bitmap_props = prove
  (`!(stack:(A word)list).
      good_dimindex (:A) ==> read_bitmap (CONS (word 4:A word) stack) = SOME [F; F]`,
-  REPEAT STRIP_TAC THEN FIRST_ASSUM(ASSUME_TAC o MATCH_MP W2SP1AUX_good_dimword) THEN
+  REPEAT STRIP_TAC THEN FIRST_ASSUM(ASSUME_TAC o MATCH_MP IL2AUX_good_dimword) THEN
   SUBGOAL_THEN `32 <= dimindex(:A)` ASSUME_TAC THENL
    [UNDISCH_TAC `good_dimindex(:A)` THEN REWRITE_TAC[good_dimindex_def] THEN ARITH_TAC;
     ALL_TAC] THEN
@@ -3268,7 +3263,7 @@ let Halt_EQ_compile_result = prove
      (stackSem_Halt (wl_Word (word 1)) = compile_result z <=> z = NotEnoughSpace) /\
      (good_dimindex (:A) ==> ~(stackSem_Halt (wl_Word (word 2:A word)) = compile_result z))`,
   GEN_TAC THEN CASES_ON `z:(A)wl_result` THEN REWRITE_TAC[compile_result_def] THEN SIMP[] THEN
-  DISCH_THEN(ASSUME_TAC o MATCH_MP W2SP1AUX_good_dimword) THEN
+  DISCH_THEN(ASSUME_TAC o MATCH_MP IL2AUX_good_dimword) THEN
   SUBGOAL_THEN `2 < dimword(:A) /\ 1 < dimword(:A)` STRIP_ASSUME_TAC THENL
    [ASM_ARITH_TAC; ASM_SIMP_TAC[MOD_LT; ARITH_EQ]]);;
 

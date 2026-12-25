@@ -1110,7 +1110,7 @@ let FLATSEMAUX_TC_TAC : tactic =
                        FLATSEMAUX_Opapp_not_Force] @
                       !the_size_defs @ flat (map snd (!the_size_aux_eqs)) in
             (RULE_ASSUM_TAC(REWRITE_RULE ths) THEN REWRITE_TAC ths) g) THEN
-  REPEAT(FIRST_X_ASSUM(MP_TAC o check (EVALAUX_is_num_fact o concl))) THEN
+  REPEAT(FIRST_X_ASSUM(MP_TAC o check (cake_is_num_fact o concl))) THEN
   ARITH_TAC;;
 
 (* HOL4 evaluate_def (the first one, with fix_clock); sem1aux_def_wf (the    *)
@@ -1182,7 +1182,7 @@ let FLATSEMAUX_CLOCK_TAC (def:thm) : tactic =
                            (mapfilter (MATCH_MP flat_fix_clock_IMP) ths)) THEN
   ASSUM_LIST (fun ths -> MAP_EVERY ASSUME_TAC
                            (mapfilter (MATCH_MP flat_do_app_const) ths)) THEN
-  REPEAT(FIRST_X_ASSUM(MP_TAC o check (EVALAUX_is_num_fact o concl))) THEN
+  REPEAT(FIRST_X_ASSUM(MP_TAC o check (cake_is_num_fact o concl))) THEN
   REWRITE_TAC[flat_state_INFO.ri_accfupds; K_THM] THEN ARITH_TAC;;
 
 let flat_evaluate_clock = prove

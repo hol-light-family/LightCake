@@ -3658,7 +3658,7 @@ let assign_ConsExtend = prove
      REWRITE_TAC[small_int_def; INT_OF_NUM_LT] THEN
      STRIP_TAC THEN DISCH_THEN(DISJ_CASES_THEN SUBST_ALL_TAC) THEN
      RULE_ASSUM_TAC(CONV_RULE NUM_REDUCE_CONV) THEN CONV_TAC NUM_REDUCE_CONV THEN
-     MP5AUX_ARITH_TAC;
+     CAKE_FOCUSED_ARITH_TAC;
      ALL_TAC] THEN
    MP_TAC(ISPECL [`c:data_to_word_config`; `l1:num`; `l2:num`; `s:(C,FFI)data_state`;
      `wl_set_var 1 (wl_Word (word (4 * (LENGTH (ys7:data_v list) + len)))) (t:(A,C,FFI)wl_state)`;
@@ -3711,11 +3711,11 @@ let assign_ConsExtend = prove
    SUBGOAL_THEN `LENGTH (ys7:data_v list) + len <
                  MIN (2 EXP data_to_word_config_len_size c) (dimword (:A) DIV 16)`
      ASSUME_TAC THENL
-    [REWRITE_TAC[dimword_def; MIN] THEN COND_CASES_TAC THEN MP5AUX_ARITH_TAC; ALL_TAC] THEN
+    [REWRITE_TAC[dimword_def; MIN] THEN COND_CASES_TAC THEN CAKE_FOCUSED_ARITH_TAC; ALL_TAC] THEN
    FIRST_X_ASSUM(MP_TAC o check (fun th -> is_imp (concl th) &&
      can (find_term ((=) `limits_heap_limit (data_state_limits (s:(C,FFI)data_state))`))
        (concl th))) THEN
-   ASM_REWRITE_TAC[] THEN MP5AUX_ARITH_TAC); (STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
+   ASM_REWRITE_TAC[] THEN CAKE_FOCUSED_ARITH_TAC); (STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
    SUBGOAL_THEN `data_get_vars (CONS a1 (CONS a2 (CONS a3 (CONS a4 t7)))) (xa:data_v spt) =
                  SOME (CONS (data_Block bts btag xs') (CONS (data_Number (&startptr))
                    (CONS (data_Number (&len))
@@ -3750,7 +3750,7 @@ let assign_ConsExtend = prove
        UNDISCH_TAC `good_dimindex (:A)` THEN REWRITE_TAC[good_dimindex_def] THEN ARITH_TAC;
        ALL_TAC] THEN
      REPEAT CONJ_TAC THEN TRY(MATCH_MP_TAC MOD_LT) THEN
-     MP5AUX_ARITH_TAC;
+     CAKE_FOCUSED_ARITH_TAC;
      ALL_TAC] THEN
    ASP6AUX_EV_TAC [word_exp_rw; ITLIST; OPTION_MAP_DEF; WORD_ADD_0; ASP6AUX_set_var_fields;
                    ARITH; adjust_var_NEQ_1; BIGPAUX_USHR_4; WORD_OR_0]) THEN (W(fun (_,w) ->
@@ -3768,9 +3768,9 @@ let assign_ConsExtend = prove
      STRIP_ASSUME_TAC THENL
     [SUBGOAL_THEN `backend_common_word_shift (:A) < dimindex (:A) /\
                    dimindex (:A) < dimword (:A)` STRIP_ASSUME_TAC THENL
-      [REWRITE_TAC[dimword_def; LT_POW2_REFL] THEN MP5AUX_ARITH_TAC; ALL_TAC] THEN
+      [REWRITE_TAC[dimword_def; LT_POW2_REFL] THEN CAKE_FOCUSED_ARITH_TAC; ALL_TAC] THEN
      SUBGOAL_THEN `backend_common_word_shift (:A) MOD dimword (:A) = backend_common_word_shift (:A)`
-       ASSUME_TAC THENL [MATCH_MP_TAC MOD_LT THEN MP5AUX_ARITH_TAC; ALL_TAC] THEN
+       ASSUME_TAC THENL [MATCH_MP_TAC MOD_LT THEN CAKE_FOCUSED_ARITH_TAC; ALL_TAC] THEN
      ASM_REWRITE_TAC[VAL_WORD; GE; NOT_LE; GSYM dimword_def];
      ALL_TAC]) THEN (SUBGOAL_THEN `tag < dimword (:A) /\ LENGTH (ys7:data_v list) + len < dimword (:A)`
      STRIP_ASSUME_TAC THENL

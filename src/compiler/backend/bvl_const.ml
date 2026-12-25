@@ -19,16 +19,7 @@ type_invention_error := true;;
 
 (* HOL4 makes an induction theorem (a case analysis) for some of the        *)
 (* non-recursive definitions by patterns below: one case per clause of the  *)
-(* completed definition (as IL2AUX_case_ind of wordLang.ml)                 *)
-
-let BVLPAUX_case_ind (def:thm) : thm =
-  let cls = map (fun cl -> let vs,eq = strip_forall cl in
-                           let c,args = strip_comb(lhs eq) in vs,c,args)
-                (conjuncts(concl def)) in
-  let _,c,args0 = hd cls in
-  let tty = mk_tuple_ty (map type_of args0) in
-  let wfth = ISPEC (mk_abs(mk_var("x",tty),`0`)) WF_MEASURE in
-  derive_induction c (map (fun (vs,_,args) -> vs,args) cls) [] wfth;;
+(* completed definition (the kit's cake_case_ind)                          *)
 
 (* HOL4 pmatch case expressions are written as match, like case expressions *)
 (* (both compile to the case constants), so the _pmatch theorems below     *)
@@ -39,7 +30,7 @@ let dest_simple_def = sem1aux_def
       if NULL xs then SOME i else NONE) /\
    (dest_simple _ = NONE:int option)`;;
 
-let dest_simple_ind = BVLPAUX_case_ind dest_simple_def;;
+let dest_simple_ind = cake_case_ind dest_simple_def;;
 
 let _ = cake_add_simps [dest_simple_def];;
 
@@ -237,7 +228,7 @@ let dest_EqualInt_pmatch = prove
   `dest_EqualInt x =
      match x with BlockOp (EqualConst (clos_Int i)) -> SOME i | _ -> NONE`,
   SPEC_TAC(`x:clos_op`,`x:clos_op`) THEN
-  MATCH_MP_TAC (BVLPAUX_case_ind dest_EqualInt_def) THEN
+  MATCH_MP_TAC (cake_case_ind dest_EqualInt_def) THEN
   REWRITE_TAC[dest_EqualInt_def] THEN CAKE_REWRITE_TAC[]);;
 
 let SmartOp1_def = cake_def
@@ -286,7 +277,7 @@ let extract_pmatch = prove
      | bvl_Op (BlockOp (clos_Cons t)) [] ->
          SOME (bvl_Op (BlockOp (clos_Cons t)) [])
      | _ -> NONE`,
-  MATCH_MP_TAC (BVLPAUX_case_ind bvl_const_extract_def) THEN
+  MATCH_MP_TAC (cake_case_ind bvl_const_extract_def) THEN
   REWRITE_TAC[bvl_const_extract_def] THEN CAKE_REWRITE_TAC[] THEN
   REPEAT GEN_TAC THEN CASES_ON `xs:bvl_exp list` THEN
   REWRITE_TAC[NULL] THEN CAKE_REWRITE_TAC[]);;
@@ -300,7 +291,7 @@ let bvl_const_delete_var_def = sem1aux_def
   `(bvl_const_delete_var (bvl_Var n) = bvl_Op (IntOp (clos_Const (&0))) []) /\
    (bvl_const_delete_var x = x)`;;
 
-let bvl_const_delete_var_ind = BVLPAUX_case_ind bvl_const_delete_var_def;;
+let bvl_const_delete_var_ind = cake_case_ind bvl_const_delete_var_def;;
 
 let delete_var_pmatch = prove
  (CASE_TERM

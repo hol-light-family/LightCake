@@ -397,3 +397,20 @@ let extend_with_resource_limit'_SUBSET = prove
   BOOL_CASES_TAC `b:bool` THEN
   REWRITE_TAC[extend_with_resource_limit'_def; SUBSET_REFL] THEN
   REWRITE_TAC[extend_with_resource_limit_def; SUBSET; IN_UNION] THEN SMT_TAC[]);;
+
+(* ------------------------------------------------------------------------- *)
+(* Helpers shared by the proofs of data_to_wordProof and word_to_stackProof  *)
+(* (one copy for all of them)                                                *)
+(* ------------------------------------------------------------------------- *)
+
+let SEMPROPSAUX_extend_div = prove
+ (`!io ll. LPREFIX (llist_fromList io) ll
+           ==> Terminate Resource_limit_hit io IN extend_with_resource_limit {Diverge ll}`,
+  REWRITE_TAC[extend_with_resource_limit_def; IN_UNION; IN_SING; IN_ELIM_THM] THEN
+  SMT_TAC[]);;
+
+let SEMPROPSAUX_extend_term = prove
+ (`!io t l. isPREFIX io l
+            ==> Terminate Resource_limit_hit io IN extend_with_resource_limit {Terminate t l}`,
+  REWRITE_TAC[extend_with_resource_limit_def; IN_UNION; IN_SING; IN_ELIM_THM] THEN
+  SMT_TAC[]);;

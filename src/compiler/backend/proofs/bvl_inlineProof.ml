@@ -382,13 +382,6 @@ let BVLPROPSAUX_LAB_INST_TAC (lab:string) (k:term) : tactic = fun (asl,w as g) -
               (map snd asl) in
   USE_THEN lab (fun th -> MP_TAC (REWRITE_RULE (FST :: SND :: evs) (SPEC k th))) g;;
 
-let BVLPROPSAUX_LAB_MP_TAC (lab:string) (tms:term list) : tactic = fun (asl,w as g) ->
-  USE_THEN lab (fun th ->
-    let th' = SPECL tms th in
-    let ant = lhand (concl th') in
-    let ath = EQT_ELIM (REWRITE_CONV (FST :: SND :: map snd asl) ant) in
-    MP_TAC (MP th' ath)) g;;
-
 (* the source configuration type D and the target one C may differ *)
 let BVLPROPSAUX_bvl_semantics_sim = prove
  (`!(ffi:(FFI)ffi_state) p1 (o1:num -> D # (num#num#bvl_exp) list) c1 p2

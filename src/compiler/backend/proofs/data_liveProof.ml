@@ -620,19 +620,7 @@ let DATAPAUX_LIVE_GOAL =
      ?t2. data_evaluate (d,t1) = (res,t2) /\
           data_liveProof_state_rel s2 t2 (option_CASE res l2 (\x. LN))`;;
 
-(* the instance of a pair induction theorem ind (conclusion !p. P p) for a *)
-(* statement !c s. body: its antecedent conjuncts are the cases of HOL4's  *)
-(* recInduct proof                                                          *)
-let DATAPAUX_LIVE_IND_INST (goal:term) (ind:thm) =
-  let c,b1 = dest_forall goal in
-  let s,b = dest_forall b1 in
-  let p = mk_var("p",mk_type("prod",[type_of c;type_of s])) in
-  let fstp = mk_icomb(mk_const("FST",[]),p)
-  and sndp = mk_icomb(mk_const("SND",[]),p) in
-  let pred = mk_abs(p,vsubst [fstp,c; sndp,s] b) in
-  CONV_RULE (DEPTH_CONV BETA_CONV THENC REWRITE_CONV[FST; SND]) (ISPEC pred ind);;
-
-let DATAPAUX_LIVE_IND = DATAPAUX_LIVE_IND_INST DATAPAUX_LIVE_GOAL data_evaluate_ind;;
+let DATAPAUX_LIVE_IND = DSEMAUX_IND_INST DATAPAUX_LIVE_GOAL data_evaluate_ind;;
 let DATAPAUX_LIVE_CASES = conjuncts (lhand (concl DATAPAUX_LIVE_IND));;
 
 (* HOL4: evaluate_compile[Skip] *)

@@ -312,23 +312,13 @@ let BVLPROPSAUX_evaluate_LENGTH_imp = prove
   RULE_ASSUM_TAC(REWRITE_RULE[LENGTH]) THEN
   ASM_REWRITE_TAC[LENGTH; NOT_SUC; SUC_INJ; ONE]);;
 
-(* a local helper: a match on (Rval res,s) with a T default *)
-let BVLPROPSAUX_match_Rval = prove
- (CASE_TERM `!(p:(A,B)result # C) (P:A->bool).
-     (match p with (Rval res,s1) -> P res | _ -> T) <=>
-     (!res s1. p = (Rval res,s1) ==> P res)`,
-  REWRITE_TAC[FORALL_PAIR_THM] THEN REPEAT GEN_TAC THEN
-  CASES_ON `p1:(A,B)result` THEN
-  REWRITE_TAC[pair_CASE; case_def "result"; PAIR_EQ; injectivity "result";
-              distinctness "result"] THEN SMT_TAC[]);;
-
 (* HOL4: evaluate_LENGTH (the variable names are HOL4's) *)
 let bvl_evaluate_LENGTH = prove
  (CASE_TERM `!xs (s:bvl_v list) (env:(C,FFI)bvl_state).
      match bvl_evaluate (xs,s,env) with
        (Rval res,s1) -> LENGTH xs = LENGTH res
      | _ -> T`,
-  REWRITE_TAC[BVLPROPSAUX_match_Rval] THEN
+  REWRITE_TAC[CLOSSEMAUX_match_Rval] THEN
   SMT_TAC[BVLPROPSAUX_evaluate_LENGTH_imp]);;
 
 let bvl_evaluate_IMP_LENGTH = prove
@@ -357,16 +347,6 @@ let bvl_evaluate_CONS = prove
   DISCH_THEN(MP_TAC o SYM) THEN REWRITE_TAC[LENGTH_EQ_CONS; LENGTH_EQ_NIL] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[HD]);;
 
-(* a local helper: case-split a term of type result # state *)
-let BVLPROPSAUX_PAIR_RESULT_TAC (tm:term) (rn:string) (sn:string) : tactic =
-  fun (asl,w as gl) ->
-    let rty,sty = (match dest_type (type_of tm) with
-                     (_,[a;b]) -> a,b | _ -> failwith "PAIR_RESULT_TAC") in
-    let r = mk_var(rn,rty) and s = mk_var(sn,sty) in
-    (MP_TAC(ISPEC tm PAIR_SURJECTIVE) THEN
-     DISCH_THEN(X_CHOOSE_THEN r (X_CHOOSE_THEN s SUBST1_TAC)) THEN
-     CASES_ON r THEN REWRITE_TAC[pair_CASE; case_def "result"]) gl;;
-
 (* HOL4 proves evaluate_SNOC before evaluate_APPEND (by induction); here it *)
 (* follows from evaluate_APPEND                                              *)
 let bvl_evaluate_APPEND = prove
@@ -380,13 +360,13 @@ let bvl_evaluate_APPEND = prove
      | res -> res`,
   LIST_INDUCT_TAC THEN REPEAT GEN_TAC THENL
    [REWRITE_TAC[APPEND; bvl_evaluate_def; pair_CASE; case_def "result"] THEN
-    BVLPROPSAUX_PAIR_RESULT_TAC `bvl_evaluate (ys,env,s:(C,FFI)bvl_state)` "r" "s1" THEN
+    CLOSSEMAUX_PAIR_RESULT_TAC `bvl_evaluate (ys,env,s:(C,FFI)bvl_state)` "r" "s1" THEN
     REWRITE_TAC[APPEND];
     REWRITE_TAC[APPEND] THEN ONCE_REWRITE_TAC[bvl_evaluate_CONS] THEN
     ASM_REWRITE_TAC[] THEN
-    BVLPROPSAUX_PAIR_RESULT_TAC `bvl_evaluate ([h],env,s:(C,FFI)bvl_state)` "r" "s1" THEN
-    BVLPROPSAUX_PAIR_RESULT_TAC `bvl_evaluate (t,env,s1:(C,FFI)bvl_state)` "r2" "s2" THEN
-    BVLPROPSAUX_PAIR_RESULT_TAC `bvl_evaluate (ys,env,s2:(C,FFI)bvl_state)` "r3" "s3" THEN
+    CLOSSEMAUX_PAIR_RESULT_TAC `bvl_evaluate ([h],env,s:(C,FFI)bvl_state)` "r" "s1" THEN
+    CLOSSEMAUX_PAIR_RESULT_TAC `bvl_evaluate (t,env,s1:(C,FFI)bvl_state)` "r2" "s2" THEN
+    CLOSSEMAUX_PAIR_RESULT_TAC `bvl_evaluate (ys,env,s2:(C,FFI)bvl_state)` "r3" "s3" THEN
     REWRITE_TAC[APPEND]]);;
 
 let bvl_evaluate_SNOC = prove
@@ -940,32 +920,6 @@ let BVLPROPSAUX_TO_STEP_TAC (thl:thm list) : tactic = fun (asl,w as g) ->
     t::_ -> let _,x,_ = dest_case_app t in (CASES_ON x THEN FS thl) g
   | [] -> failwith "BVLPROPSAUX_TO_STEP_TAC";;
 
-(* a local helper tactic: prove l <<= r from the isPREFIX assumptions by a  *)
-(* chain of isPREFIX_TRANS steps (breadth-first search)                     *)
-let BVLPROPSAUX_PREFIX_CHAIN_TAC : tactic = fun (asl,w as g) ->
-  let is_pre t = try let f,args = strip_comb t in
-                     is_const f && fst(dest_const f) = "isPREFIX" && length args = 2
-                 with Failure _ -> false in
-  if not (is_pre w) then failwith "BVLPROPSAUX_PREFIX_CHAIN_TAC" else
-  let l,r = match snd(strip_comb w) with [a;b] -> a,b | _ -> failwith "chain" in
-  if aconv l r then ACCEPT_TAC (ISPEC l IS_PREFIX_REFL) g else
-  let facts = filter (fun th -> is_pre (concl th)) (map snd asl) in
-  let edges = map (fun th -> match snd(strip_comb(concl th)) with
-                               [a;b] -> a,(b,th) | _ -> failwith "chain") facts in
-  let rec bfs frontier visited =
-    match frontier with
-      [] -> failwith "BVLPROPSAUX_PREFIX_CHAIN_TAC: no chain"
-    | (t,th)::rest ->
-        if aconv t r then th else
-        let nexts = filter (fun (a,(b,_)) -> aconv a t &&
-                                not (exists (aconv b) visited)) edges in
-        let new_items = map (fun (_,(b,th2)) ->
-                               b, MATCH_MP isPREFIX_TRANS (CONJ th th2)) nexts in
-        bfs (rest @ new_items) (map fst new_items @ visited) in
-  let start = filter (fun (a,_) -> aconv a l) edges in
-  let init = map (fun (_,(b,th)) -> b,th) start in
-  ACCEPT_TAC (bfs init (l :: map fst init)) g;;
-
 let BVLPROPSAUX_ATC_thl =
   [BVLPROPSAUX_do_app_inc; bvl_dec_clock_1_inc_clock2; bvl_dec_clock_inc_clock;
    map_result_def; map_error_result_I; I_THM; bvl_inc_clock_ffi; bvl_dec_clock_ffi;
@@ -1002,7 +956,7 @@ let BVLPROPSAUX_TO_CLOSE_TAC : tactic = fun (asl,w as g) ->
   let pre = filter (fun th -> is_pre (concl th)) (monos @ inst) in
   let rw = [bvl_inc_clock_ffi; bvl_dec_clock_ffi; bvl_state_INFO.ri_accfupds] in
   (MAP_EVERY (ASSUME_TAC o REWRITE_RULE rw) pre THEN
-   REWRITE_TAC rw THEN BVLPROPSAUX_PREFIX_CHAIN_TAC) g;;
+   REWRITE_TAC rw THEN EVALAUX_PREFIX_CHAIN_TAC) g;;
 
 (* a local closing tactic: the numeric comparisons among the assumptions    *)
 (* are contradictory                                                         *)
@@ -1331,3 +1285,37 @@ let mk_tick_code_labels = prove
   REWRITE_TAC[mk_tick_def] THEN INDUCT_TAC THEN
   ASM_REWRITE_TAC[ITER; bvl_get_code_labels_def]);;
 let _ = cake_add_simps [mk_tick_code_labels];;
+
+(* ------------------------------------------------------------------------- *)
+(* Helpers shared by the proofs of bvl_constProof, bvl_inlineProof,          *)
+(* bvi_inlineProof, bvi_letProof and bvi_tailrecProof (one copy for all of   *)
+(* them)                                                                     *)
+(* ------------------------------------------------------------------------- *)
+
+(* STRIP_ASSUME_TAC with every bound variable renamed to a fresh name *)
+let BVLPROPSAUX_FRESH_STRIP_TAC (th:thm) : tactic = fun (asl,w as g) ->
+  let used = ref (map (fst o dest_var)
+                    (freesl (w :: concl th :: hyp th @
+                             flat (map (fun (_,a) -> concl a :: hyp a) asl)))) in
+  let rec fresh n = if mem n !used then fresh (n^"'") else (used := n :: !used; n) in
+  let rec go t = match t with
+      Abs(v,b) -> let n,ty = dest_var v in
+                  let n' = fresh n in
+                  let v' = mk_var(n',ty) in
+                  let b' = if n' = n then b else vsubst [v',v] b in
+                  mk_abs(v',go b')
+    | Comb(a,b) -> let a' = go a in mk_comb(a',go b)
+    | _ -> t in
+  let c = concl th in
+  let c' = go c in
+  STRIP_ASSUME_TAC (EQ_MP (ALPHA c c') th) g;;
+
+(* MP of a labelled implication with its antecedent proved from the        *)
+(* assumptions (not ASM_REWRITE_TAC after MP_TAC: the labelled fact itself  *)
+(* would rewrite its instance to T)                                         *)
+let BVLPROPSAUX_LAB_MP_TAC (lab:string) (tms:term list) : tactic = fun (asl,w as g) ->
+  USE_THEN lab (fun th ->
+    let th' = SPECL tms th in
+    let ant = lhand (concl th') in
+    let ath = EQT_ELIM (REWRITE_CONV (FST :: SND :: map snd asl) ant) in
+    MP_TAC (MP th' ath)) g;;

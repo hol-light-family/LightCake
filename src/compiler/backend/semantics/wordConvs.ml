@@ -755,3 +755,24 @@ let no_share_inst_def = REWRITE_RULE[GSYM no_share_inst_subprogs_def]
 (* HOL4 Overloads word_get_code_labels, word_good_handlers and             *)
 (* word_good_code_labels: the constants wordConvs_get_code_labels,          *)
 (* good_handlers and wordConvs_good_code_labels.                           *)
+
+(* ------------------------------------------------------------------------- *)
+(* Helpers shared by the proofs of wordConvsProof and word_copyProof (one    *)
+(* copy for all of them)                                                     *)
+(* ------------------------------------------------------------------------- *)
+
+(* the WF induction hypothesis instantiated for the subprograms of the goal *)
+let WORDP2AUX_IH_TAC : tactic = fun (asl,w as g) ->
+  let pty = `:(A)wl_prog` in
+  let is_ih th =
+    let c = concl th in
+    is_forall c &&
+    (let v,b = dest_forall c in
+     type_of v = pty && is_imp b &&
+     (try fst(dest_const(fst(strip_comb(fst(dest_imp b))))) = "<"
+      with Failure _ -> false)) in
+  let ih = snd(find (fun (_,th) -> is_ih th) asl) in
+  let vs = filter (fun v -> type_of v = pty) (frees w) in
+  let ths = mapfilter (fun v -> let th1 = SPEC v ih in
+                         MP th1 (prove(fst(dest_imp(concl th1)), TERM_TAC))) vs in
+  MAP_EVERY ASSUME_TAC ths g;;

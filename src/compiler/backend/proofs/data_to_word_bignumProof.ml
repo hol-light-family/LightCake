@@ -813,7 +813,7 @@ let evaluate_AddNumSize = prove
     FIRST_X_ASSUM(DISJ_CASES_TAC o REWRITE_RULE[good_dimindex_def] o
       check ((=) `good_dimindex(:A)` o concl)) THEN
     ASM_REWRITE_TAC[dimword_def] THEN CONV_TAC NUM_REDUCE_CONV THEN
-    REPEAT STRIP_TAC THEN TRY (MATCH_MP_TAC MOD_LT) THEN MP5AUX_ARITH_TAC; ALL_TAC] THEN
+    REPEAT STRIP_TAC THEN TRY (MATCH_MP_TAC MOD_LT) THEN CAKE_FOCUSED_ARITH_TAC; ALL_TAC] THEN
   BIGPAUX_EVAL_THMS_TAC [] [adjust_var_NEQ_1; insert_shadow] THEN
   REWRITE_TAC[GSYM decode_length_def] THEN ASM_REWRITE_TAC[WORD_SHL_WORD; i2mw_def; SND] THEN
   CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[wl_state_component_equality] THEN SIMP[]);;
@@ -1350,7 +1350,7 @@ let div_code_assum_thm = prove
       ARITH_RULE `0 < i ==> ~(0 = i)`]; ALL_TAC] THEN
   SUBGOAL_THEN `~(i3:num = i2) /\ ~(i4:num = i2) /\ ~(i4:num = i3) /\ ~(i1:num = i0) /\
                 ~(i0 = 0) /\ ~(i1 = 0)` STRIP_ASSUME_TAC THENL
-   [RULE_ASSUM_TAC(REWRITE_RULE[ALL_DISTINCT; MEM; DE_MORGAN_THM]) THEN MP5AUX_ARITH_TAC;
+   [RULE_ASSUM_TAC(REWRITE_RULE[ALL_DISTINCT; MEM; DE_MORGAN_THM]) THEN CAKE_FOCUSED_ARITH_TAC;
     ALL_TAC] THEN
   FIRST_X_ASSUM(STRIP_ASSUME_TAC o REWRITE_RULE[ALL_DISTINCT; MEM; DE_MORGAN_THM] o
     check (fun th -> mp4_is_app "ALL_DISTINCT" (concl th))) THEN

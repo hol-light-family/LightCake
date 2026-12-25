@@ -1396,10 +1396,9 @@ let cake_def_gen =
 (* The induction theorem of a non-recursive definition by patterns: one     *)
 (* case per clause of the definition theorem (the completed clauses), no     *)
 (* induction hypotheses, as HOL4's TFL makes it (dest_binop_ind of           *)
-(* ml_optimise).  cake_case_ind def gives it for the definition theorem def  *)
-(* (the recipe of wordLang's IL2AUX_case_ind and compute_eval's               *)
-(* CMPEVAUX_case_ind, which it can replace), and cake_ind "f" gives it for a *)
-(* non-recursive cake_def of f by patterns (made when first asked for).      *)
+(* ml_optimise).  cake_case_ind def gives it for the definition theorem def, *)
+(* and cake_ind "f" gives it for a non-recursive cake_def of f by patterns   *)
+(* (made when first asked for).                                              *)
 
 let cake_case_ind (def:thm) : thm =
   let cls = map (fun cl -> let vs,eq = strip_forall cl in
@@ -1807,3 +1806,55 @@ let cake_inductive tm =
     (kit_hol4_touch "STRIND";
      try kit_hol4_strongind strongind with Failure _ -> strongind) in
   rules,ind,cases,strongind;;
+
+(* cake_case_clauses th: th is |- !x1 .. xn. f x1 .. xn = rhs with case      *)
+(* constants on the variables x1 .. xn in rhs; the result is the conjunction *)
+(* of the clauses f pat = rhs' obtained by splitting each such case on the   *)
+(* constructors of its type (outermost first) and reducing it with the      *)
+(* kit's case net: HOL4's TFL completion of a catch-all clause (a rewrite    *)
+(* with case_def "token" itself would build a net of 68 equations with 69    *)
+(* variables each, about 8 s per call).                                      *)
+let cake_case_clauses =
+  let fresh avoid v =
+    let n0,ty = dest_var v in
+    let names = map (fst o dest_var) (!avoid) in
+    let rec go n = if mem n names then go (n^"'") else n in
+    let v' = mk_var(go n0,ty) in
+    avoid := v' :: !avoid; v' in
+  let rec take_abs n t acc =
+    if n = 0 then rev acc
+    else if is_abs t then let v,b = dest_abs t in take_abs (n-1) b (v::acc)
+    else failwith "take_abs" in
+  let rec split th =
+    let l,r = dest_eq(concl th) in
+    let pvs = frees l in
+    let is_split t =
+      is_case_app t &&
+      (let _,x,_ = dest_case_app t in is_var x && mem x pvs) in
+    match (try Some(find_term is_split r) with Failure _ -> None) with
+      None -> [th]
+    | Some t ->
+        let c,x,fs = dest_case_app t in
+        let ci = case_info_of_const c in
+        let xty = type_of x in
+        flat (map2 (fun (vs,pat) f ->
+            let tyi = type_match (type_of pat) xty [] in
+            let vs = map (inst tyi) vs and pat = inst tyi pat in
+            (* the names of the arm's bound variables, where usable *)
+            let pref =
+              try map2 (fun v b ->
+                          let n = fst(dest_var b) in
+                          if String.length n = 0 || String.sub n 0 1 = "_"
+                          then v else mk_var(n,type_of v))
+                       vs (take_abs (length vs) f [])
+              with Failure _ -> vs in
+            let avoid = ref (frees (concl th)) in
+            let vs' = map (fresh avoid) pref in
+            let pat' = vsubst (zip vs' vs) pat in
+            let th1 = INST [pat',x] th in
+            split (CONV_RULE (RAND_CONV (CAKE_REWRITE_CONV [] THENC
+                                         DEPTH_CONV BETA_CONV)) th1))
+          ci.ci_pats fs) in
+  fun th ->
+    let ths = split (SPEC_ALL th) in
+    end_itlist CONJ (map (fun th -> GENL (frees (lhs(concl th))) th) ths);;

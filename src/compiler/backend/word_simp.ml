@@ -19,8 +19,8 @@
 (*   are written as conditionals (HOL4's bool case is the conditional).     *)
 (* - Words: n2w = word, w2n = val, && = word_and; FOLDR f e l = ITLIST f l e.*)
 (* - Definitions with catch-all clauses are made with sem1aux_def (HOL4's    *)
-(*   TFL completion); dest_Seq_ind (a case analysis) comes from wordLang's  *)
-(*   IL2AUX_case_ind.                                                        *)
+(*   TFL completion); dest_Seq_ind (a case analysis) comes from the kit's   *)
+(*   cake_case_ind.                                                          *)
 (* ========================================================================= *)
 
 needs "misc/misc.ml";;
@@ -95,7 +95,7 @@ let word_simp_dest_Seq_def = sem1aux_def
   `(word_simp_dest_Seq (wl_Seq p1 p2) = (p1,p2:(A)wl_prog)) /\
    (word_simp_dest_Seq p = (wl_Skip,p))`;;
 
-let word_simp_dest_Seq_ind = IL2AUX_case_ind word_simp_dest_Seq_def;;
+let word_simp_dest_Seq_ind = cake_case_ind word_simp_dest_Seq_def;;
 
 let word_simp_dest_Seq_pmatch = prove
  (CASE_TERM

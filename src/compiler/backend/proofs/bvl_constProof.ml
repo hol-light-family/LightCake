@@ -215,25 +215,6 @@ let bvl_constProof_SmartOp_thm = prove
 
 (* helpers kept for bvl_handleProof and bvl_inlineProof (not used here)    *)
 
-(* STRIP_ASSUME_TAC with every bound variable of the theorem renamed to a   *)
-(* fresh name (also apart from the other bound variables)                   *)
-let BVLPROPSAUX_FRESH_STRIP_TAC (th:thm) : tactic = fun (asl,w as g) ->
-  let used = ref (map (fst o dest_var)
-                    (freesl (w :: concl th :: hyp th @
-                             flat (map (fun (_,a) -> concl a :: hyp a) asl)))) in
-  let rec fresh n = if mem n !used then fresh (n^"'") else (used := n :: !used; n) in
-  let rec go t = match t with
-      Abs(v,b) -> let n,ty = dest_var v in
-                  let n' = fresh n in
-                  let v' = mk_var(n',ty) in
-                  let b' = if n' = n then b else vsubst [v',v] b in
-                  mk_abs(v',go b')
-    | Comb(a,b) -> let a' = go a in mk_comb(a',go b)
-    | _ -> t in
-  let c = concl th in
-  let c' = go c in
-  STRIP_ASSUME_TAC (EQ_MP (ALPHA c c') th) g;;
-
 (* resolution of the implicational assumptions with simplification *)
 let BVLPROPSAUX_RES4_TAC (simps:thm list) : tactic = fun (asl,w as gl) ->
   let asms = map snd asl in

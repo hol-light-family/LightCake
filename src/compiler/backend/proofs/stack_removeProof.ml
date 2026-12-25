@@ -723,12 +723,6 @@ let STACKPROPSAUX_alloc_arith = prove
 (* clauses of stack_evaluate and evaluation steps for the straight-line     *)
 (* code that stack_remove produces                                          *)
 
-let STACKPROPSAUX_ev_clause (name:string) : thm =
-  find (fun th -> try let l = lhs(snd(strip_forall(concl th))) in
-                      fst(dest_const(fst(strip_comb(fst(dest_pair(rand l)))))) = name
-                  with Failure _ -> false)
-       (CONJUNCTS stack_evaluate_def);;
-
 let STACKPROPSAUX_ev_seq_none = prove
  (`!c1 c2 (s:(A,C,FFI)stack_state) s1.
      stack_evaluate (c1,s) = (NONE,s1)
@@ -761,12 +755,6 @@ let STACKPROPSAUX_inst_binop_imm = prove
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[ALL; IS_SOME_DEF; MAP; THE_DEF] THEN
   CASES_ON `word_op b [x; w:A word]` THEN CAKE_REWRITE_TAC[OPTION_MAP_DEF]);;
-
-let STACKPROPSAUX_inst_const = prove
- (`!r (w:A word) (s:(A,C,FFI)stack_state).
-     stack_inst (asm_Const r w) s = SOME (stack_set_var r (wl_Word w) s)`,
-  REWRITE_TAC[stack_inst_def; stack_assign_def; stack_word_exp_def] THEN
-  CAKE_REWRITE_TAC[]);;
 
 let STACKPROPSAUX_ev_halt_inst = prove
  (`!(w:A word) (s:(A,C,FFI)stack_state).
@@ -6345,47 +6333,6 @@ let STACKPROPSAUX_DIVFACTS_GOAL_TAC : tactic = fun (asl,w) ->
 let STACKPROPSAUX_DROP_DEF_TAC (v:term) : tactic =
   FIRST_X_ASSUM(K ALL_TAC o check (fun th -> is_eq (concl th) && lhs(concl th) = v));;
 
-(* ASM_ARITH_TAC on each conjunct of the goal with fewer facts (the          *)
-(* conjuncts of the arithmetic assumptions): first those whose atoms all     *)
-(* occur in the goal, then those near it (sharing an atom with it or with    *)
-(* such a fact), then all assumptions (with all of them, ARITH_TAC took up   *)
-(* to 37 s per call here)                                                    *)
-let STACKPROPSAUX_ARITH_TAC : tactic =
-  let num_ty = `:num` in
-  let rec atoms tm = match tm with
-      Comb(Comb(Const(("+"|"-"|"*"|"DIV"|"MOD"|"<="|"<"|">="|">"|"/\\"|"\\/"|"==>"),_),a),b) ->
-        union (atoms a) (atoms b)
-    | Comb(Comb(Const("=",_),a),b) -> union (atoms a) (atoms b)
-    | Comb(Const("~",_),a) -> atoms a
-    | Comb(Comb(Comb(Const("COND",_),c),a),b) -> union (atoms c) (union (atoms a) (atoms b))
-    | _ -> if is_numeral tm || is_const tm && type_of tm = bool_ty then [] else [tm] in
-  let rec isarith tm =
-    if is_neg tm then isarith (rand tm) else
-    if is_conj tm || is_disj tm || is_imp tm then isarith (lhand tm) && isarith (rand tm) else
-    match tm with
-      Comb(Comb(Const(("<="|"<"|">="|">"),_),a),_) -> type_of a = num_ty
-    | Comb(Comb(Const("=",_),a),_) -> type_of a = num_ty
-    | _ -> false in
-  let facts asl = mapfilter (fun th -> let c = concl th in
-                               if isarith c then (th,atoms c) else failwith "")
-                            (flat (map (CONJUNCTS o snd) asl)) in
-  (* the atoms of the goal; for the goal F, those of the newest arithmetic fact *)
-  let seed afs w =
-    match atoms w, afs with
-      [],(_,a)::_ -> a
-    | ws,_ -> ws in
-  let within_tac (asl,w as gl) =
-    let afs = facts asl in
-    let ws = seed afs w in
-    (MAP_EVERY (MP_TAC o fst) (filter (fun (_,a) -> subset a ws) afs) THEN ARITH_TAC) gl in
-  let near_tac (asl,w as gl) =
-    let afs = facts asl in
-    let near ats = filter (fun (_,a) -> intersect a ats <> []) afs in
-    let ws = seed afs w in
-    let ats1 = itlist (union o snd) (near ws) ws in
-    (MAP_EVERY (MP_TAC o fst) (near ats1) THEN ARITH_TAC) gl in
-  REPEAT CONJ_TAC THEN (within_tac ORELSE near_tac ORELSE ASM_ARITH_TAC);;
-
 let STACKPROPSAUX_init_vals = prove
  (`!(ptr2:A word) ptr3 ptr4 max_heap mid adj3 mhw q reg3 half.
      good_dimindex (:A) /\ max_stack_alloc <= max_heap /\
@@ -6459,7 +6406,7 @@ let STACKPROPSAUX_init_vals = prove
       MP_TAC(ISPECL [`ptr4:A word`; `word_mul (word 255) (bytes_in_word:A word)`]
         STACKPROPSAUX_val_sub_le)] THEN
     ASM_REWRITE_TAC[] THEN DISCH_THEN MATCH_MP_TAC THEN
-    STACKPROPSAUX_DIMCASES_TAC THEN STACKPROPSAUX_ARITH_TAC;
+    STACKPROPSAUX_DIMCASES_TAC THEN CAKE_FOCUSED_ARITH_TAC;
     ALL_TAC] THEN
   (* the middle *)
   SUBGOAL_THEN `val (mid:A word) = (dimindex (:A) DIV 8) *
@@ -6468,7 +6415,7 @@ let STACKPROPSAUX_init_vals = prove
    [FIRST_X_ASSUM(SUBST1_TAC o check (fun th -> lhs(concl th) = `mid:A word`)) THEN
     W(fun (asl,w) -> MP_TAC(PART_MATCH (lhand o rand) STACKPROPSAUX_val_shl_ushr_add (lhs w))) THEN
     ASM_REWRITE_TAC[] THEN DISCH_THEN MATCH_MP_TAC THEN
-    STACKPROPSAUX_DIMCASES_TAC THEN STACKPROPSAUX_DIVFACTS_TAC THEN STACKPROPSAUX_ARITH_TAC;
+    STACKPROPSAUX_DIMCASES_TAC THEN STACKPROPSAUX_DIVFACTS_TAC THEN CAKE_FOCUSED_ARITH_TAC;
     ALL_TAC] THEN
   STACKPROPSAUX_DROP_DEF_TAC `mid:A word` THEN
   (* adj3 *)
@@ -6479,7 +6426,7 @@ let STACKPROPSAUX_init_vals = prove
     STRIP_ASSUME_TAC THENL
    [FIRST_X_ASSUM(SUBST1_TAC o check (fun th -> lhs(concl th) = `adj3:A word`)) THEN
     ASM_REWRITE_TAC[] THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
-    STACKPROPSAUX_DIMCASES_TAC THEN STACKPROPSAUX_DIVFACTS_TAC THEN STACKPROPSAUX_ARITH_TAC;
+    STACKPROPSAUX_DIMCASES_TAC THEN STACKPROPSAUX_DIVFACTS_TAC THEN CAKE_FOCUSED_ARITH_TAC;
     ALL_TAC] THEN
   STACKPROPSAUX_DROP_DEF_TAC `adj3:A word` THEN
   (* mhw *)
@@ -7046,8 +6993,8 @@ let init_code_thm = prove
     UNDISCH_TAC `val (ptr4:A word) = val (ptr2:A word) + dimindex (:A) DIV 8 * Nw` THEN
     REWRITE_TAC[ARITH_RULE `d * Nw = Nw * d:num`] THEN
     DISCH_THEN SUBST1_TAC THEN DISCH_TAC THEN
-    ANTS_TAC THENL [STACKPROPSAUX_ARITH_TAC; DISCH_TAC] THEN
-    ANTS_TAC THENL [STACKPROPSAUX_ARITH_TAC; DISCH_THEN SUBST1_TAC THEN ASM_REWRITE_TAC[]];
+    ANTS_TAC THENL [CAKE_FOCUSED_ARITH_TAC; DISCH_TAC] THEN
+    ANTS_TAC THENL [CAKE_FOCUSED_ARITH_TAC; DISCH_THEN SUBST1_TAC THEN ASM_REWRITE_TAC[]];
     ALL_TAC] THEN
   SUBGOAL_THEN `reg3 = word_add (ptr2:A word) (word_mul bytes_in_word (word (2 * hh)))`
     ASSUME_TAC THENL

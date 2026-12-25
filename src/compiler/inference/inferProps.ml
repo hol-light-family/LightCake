@@ -4901,3 +4901,15 @@ let infer_d_wfs = prove
       ASM_REWRITE_TAC[infer_st_INFO.ri_accfupds; K_THM] THEN NO_TAC) THEN
   ASM_SMT_TAC[infer_e_wfs; infer_p_wfs; t_unify_wfs; pure_add_constraints_wfs;
                 init_infer_state_wfs; TYSYS2AUX_init_uvar_wfs]);;
+
+(* ------------------------------------------------------------------------- *)
+(* Helpers shared by the proofs of infer_eComplete, infer_eSound and         *)
+(* type_dCanon (one copy for all of them)                                    *)
+(* ------------------------------------------------------------------------- *)
+
+let TYSYS2AUX_tydefs =
+  [typeSystem_Tarray_def; typeSystem_Tbool_def; typeSystem_Tchar_def; typeSystem_Texn_def;
+   typeSystem_Tfn_def; typeSystem_Tint_def; typeSystem_Tlist_def; typeSystem_Tref_def;
+   typeSystem_Tstring_def; typeSystem_Ttup_def; typeSystem_Tvector_def;
+   typeSystem_Tword64_def; typeSystem_Tword8_def; typeSystem_Tword8array_def;
+   typeSystem_Tdouble_def];;

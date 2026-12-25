@@ -2472,47 +2472,6 @@ let MP5AUX_HEAD_MESON_TAC thl : tactic =
      SMT_TAC (thl @ filter (fun th -> free_in h (concl th)) (map snd asl)) gl) ORELSE
   ASM_SMT_TAC thl;;
 
-(* ASM_ARITH_TAC on each conjunct of the goal with fewer facts (the          *)
-(* conjuncts of the arithmetic assumptions): first those whose atoms all     *)
-(* occur in the goal, then those near it (sharing an atom with it or with    *)
-(* such a fact), then all assumptions.  With all of them, ARITH_TAC took     *)
-(* 9-40 s on goals of the data_to_word proofs.                               *)
-let MP5AUX_ARITH_TAC : tactic =
-  let num_ty = `:num` in
-  let rec atoms tm = match tm with
-      Comb(Comb(Const(("+"|"-"|"*"|"DIV"|"MOD"|"<="|"<"|">="|">"|"/\\"|"\\/"|"==>"),_),a),b) ->
-        union (atoms a) (atoms b)
-    | Comb(Comb(Const("=",_),a),b) -> union (atoms a) (atoms b)
-    | Comb(Const("~",_),a) -> atoms a
-    | Comb(Comb(Comb(Const("COND",_),c),a),b) -> union (atoms c) (union (atoms a) (atoms b))
-    | _ -> if is_numeral tm || is_const tm && type_of tm = bool_ty then [] else [tm] in
-  let rec isarith tm =
-    if is_neg tm then isarith (rand tm) else
-    if is_conj tm || is_disj tm || is_imp tm then isarith (lhand tm) && isarith (rand tm) else
-    match tm with
-      Comb(Comb(Const(("<="|"<"|">="|">"),_),a),_) -> type_of a = num_ty
-    | Comb(Comb(Const("=",_),a),_) -> type_of a = num_ty
-    | _ -> false in
-  let facts asl = mapfilter (fun th -> let c = concl th in
-                               if isarith c then (th,atoms c) else failwith "")
-                            (flat (map (CONJUNCTS o snd) asl)) in
-  (* the atoms of the goal; for the goal F, those of the newest arithmetic fact *)
-  let seed afs w =
-    match atoms w, afs with
-      [],(_,a)::_ -> a
-    | ws,_ -> ws in
-  let within_tac (asl,w as gl) =
-    let afs = facts asl in
-    let ws = seed afs w in
-    (MAP_EVERY (MP_TAC o fst) (filter (fun (_,a) -> subset a ws) afs) THEN ARITH_TAC) gl in
-  let near_tac (asl,w as gl) =
-    let afs = facts asl in
-    let near ats = filter (fun (_,a) -> intersect a ats <> []) afs in
-    let ws = seed afs w in
-    let ats1 = itlist (union o snd) (near ws) ws in
-    (MAP_EVERY (MP_TAC o fst) (near ats1) THEN ARITH_TAC) gl in
-  REPEAT CONJ_TAC THEN (within_tac ORELSE near_tac ORELSE ASM_ARITH_TAC);;
-
 (* HOL4 line 12484 *)
 let memory_rel_bignum_cmp = prove
  (`!c be ts refs sp st (m:A word -> A word_loc) dm i1 v1 i2 v2 vars.

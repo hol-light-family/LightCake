@@ -326,46 +326,21 @@ let BVLPROPSAUX_bvi_evaluate_Force_env = prove
 
 (* local tactics for evaluate_env_rel (HOL4 proves it by completeInduct_on   *)
 (* with a case analysis on the expression): STRIP_ASSUME_TAC with globally  *)
-(* fresh names, the split of the source evaluation, the instances of the    *)
-(* induction hypothesis for the compiled parts of the goal (with their size *)
-(* facts), and the evaluation of the compiled expression                   *)
-let BVLPROPSAUX_bvi_FRESH_STRIP_TAC (th:thm) : tactic = fun (asl,w as g) ->
-  let used = ref (map (fst o dest_var)
-                    (freesl (w :: concl th :: hyp th @
-                             flat (map (fun (_,a) -> concl a :: hyp a) asl)))) in
-  let rec fresh n = if mem n !used then fresh (n^"'") else (used := n :: !used; n) in
-  let rec go t = match t with
-      Abs(v,b) -> let n,ty = dest_var v in
-                  let n' = fresh n in
-                  let v' = mk_var(n',ty) in
-                  let b' = if n' = n then b else vsubst [v',v] b in
-                  mk_abs(v',go b')
-    | Comb(a,b) -> let a' = go a in mk_comb(a',go b)
-    | _ -> t in
-  let c = concl th in
-  let c' = go c in
-  STRIP_ASSUME_TAC (EQ_MP (ALPHA c c') th) g;;
-
+(* fresh names (BVLPROPSAUX_FRESH_STRIP_TAC of bvlProps), the split of the  *)
+(* source evaluation, the instances of the induction hypothesis for the     *)
+(* compiled parts of the goal (with their size facts), and the evaluation   *)
+(* of the compiled expression                                               *)
 let BVLPROPSAUX_bvi_is_ev t = is_comb t && is_const (rator t) &&
                               fst (dest_const (rator t)) = "bvi_evaluate";;
 
 let BVLPROPSAUX_LET_SPLIT_TAC : tactic =
-  FIRST_X_ASSUM(BVLPROPSAUX_bvi_FRESH_STRIP_TAC o
+  FIRST_X_ASSUM(BVLPROPSAUX_FRESH_STRIP_TAC o
      REWRITE_RULE BVLPROPSAUX_bvi_eval_case_eqs o BETA_RULE o
      REWRITE_RULE[LET_DEF; LET_END_DEF] o ONCE_REWRITE_RULE[bvi_evaluate_def] o
      check (fun th -> let c = concl th in
        is_eq c && BVLPROPSAUX_bvi_is_ev (lhs c) &&
        not (BVLPROPSAUX_has_const "bvi_let_compile" c))) THEN
   TRY RVEQ_TAC THEN BVLPROPSAUX_bvi_CLEAN_TAC THEN BVLPROPSAUX_bvi_CLEAN_TAC;;
-
-let BVLPROPSAUX_bvi_size_rws =
-  filter (fun th -> exists (fun c -> let c = snd (strip_forall c) in is_eq c &&
-            (try fst (dest_const (rator (lhs c))) = "bvi_exp_size" with Failure _ -> false))
-            (conjuncts (concl th))) !the_size_defs @
-  filter (fun th -> can (find_term (fun t -> is_const t &&
-            (let n = fst (dest_const t) in String.length n > 12 &&
-                                           String.sub n 0 12 = "bvi_exp_size")))
-            (concl th)) (flat (map snd (!the_size_aux_eqs)));;
 
 let BVLPROPSAUX_LET_SIZE_TAC : tactic = fun (asl,w as g) ->
   let has c t = is_comb t && is_const(rator t) && fst(dest_const(rator t)) = c in
@@ -541,7 +516,7 @@ let BVLPROPSAUX_LET_DV_TAC : tactic =
           BVLPROPSAUX_bvi_CLEAN_TAC) THEN
   IMP_RES_TAC bvi_letProof_evaluate_delete_var_Rval THEN
   IMP_RES_TAC bvi_letProof_evaluate_delete_var_Rerr THEN
-  REPEAT (FIRST_X_ASSUM(BVLPROPSAUX_bvi_FRESH_STRIP_TAC o check (is_exists o concl))) THEN
+  REPEAT (FIRST_X_ASSUM(BVLPROPSAUX_FRESH_STRIP_TAC o check (is_exists o concl))) THEN
   BVLPROPSAUX_LET_FIN_TAC;;
 
 let BVLPROPSAUX_LET_LET_TAC : tactic =
@@ -568,7 +543,7 @@ let BVLPROPSAUX_LET_LET_TAC : tactic =
     REWRITE_TAC[FRONT_SNOC; LAST_SNOC; LENGTH_SNOC; SUC_SUB1] THEN
     RULE_ASSUM_TAC(REWRITE_RULE[LENGTH_SNOC; SUC_SUB1]) THEN
     BVLPROPSAUX_LET_IH_TAC THEN
-    FIRST_X_ASSUM(BVLPROPSAUX_bvi_FRESH_STRIP_TAC o
+    FIRST_X_ASSUM(BVLPROPSAUX_FRESH_STRIP_TAC o
       REWRITE_RULE BVLPROPSAUX_bvi_eval_case_eqs o
       REWRITE_RULE[bvi_evaluate_SNOC] o PURE_ONCE_REWRITE_RULE[bvi_evaluate_def] o
       check (fun th -> let c = concl th in is_eq c && BVLPROPSAUX_bvi_is_ev (lhs c) &&

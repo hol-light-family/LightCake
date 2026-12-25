@@ -1007,7 +1007,7 @@ let STACKPAUX_TC_TAC : tactic =
   (fun g -> let ths = WF_REL_THMS @ [FST; SND; type_size_def "stack_prog";
                                      STACKPAUX_clock_rws; stack_STOP_def; I_THM] in
             (RULE_ASSUM_TAC(REWRITE_RULE ths) THEN REWRITE_TAC ths) g) THEN
-  REPEAT(FIRST_X_ASSUM(MP_TAC o check (IL2AUX_is_num_fact o concl))) THEN
+  REPEAT(FIRST_X_ASSUM(MP_TAC o check (cake_is_num_fact o concl))) THEN
   ARITH_TAC;;
 
 let STACKPAUX_evaluate_rel =
@@ -1423,7 +1423,7 @@ let STACKPAUX_USE_IHS_TAC : tactic = fun (asl,w as g) ->
   let insts = flat (map (fun e -> mapfilter (fun ih -> inst_of ih e) ihs) evs) in
   MAP_EVERY (fun (c,th) ->
       TRY (SUBGOAL_THEN c STRIP_ASSUME_TAC THENL
-            [MATCH_MP_TAC th THEN IL2AUX_EXISTS_ASM_TAC THEN NO_TAC; ALL_TAC]))
+            [MATCH_MP_TAC th THEN CAKE_EXISTS_ASM_TAC THEN NO_TAC; ALL_TAC]))
     insts g;;
 
 let STACKPAUX_CLOCK_TAC : tactic =
@@ -1439,7 +1439,7 @@ let STACKPAUX_CLOCK_TAC : tactic =
                        stack_unset_var_def; stack_state_INFO.ri_accfupds; K_THM;
                        I_THM] in
             (RULE_ASSUM_TAC(REWRITE_RULE ths) THEN REWRITE_TAC ths) g) THEN
-  REPEAT(FIRST_X_ASSUM(MP_TAC o check (IL2AUX_is_num_fact o concl))) THEN
+  REPEAT(FIRST_X_ASSUM(MP_TAC o check (cake_is_num_fact o concl))) THEN
   ARITH_TAC;;
 
 (* the If case (the boolean of the comparison is a context of the IHs) *)

@@ -295,17 +295,6 @@ let target_cc_fp_regs_def = cake_def
               target_get_fp_reg (machine_config_target mc) ms_post i
           | _ -> word 0)`;;
 
-(* HOL4 DEEP_INTRO_TAC some_intro: abstract the goal over its first some  *)
-(* term and use some_intro                                                 *)
-
-let LABPROPSAUX_SOME_INTRO_TAC : tactic = fun (asl,w as g) ->
-  let t = find_term (fun t -> is_comb t &&
-                       (try fst(dest_const(rator t)) = "some" with Failure _ -> false)) w in
-  let v = genvar(type_of t) in
-  let th = BETA_CONV (mk_comb(mk_abs(v,subst [v,t] w),t)) in
-  (CONV_TAC(K(SYM th)) THEN MATCH_MP_TAC some_intro THEN
-   CONV_TAC(DEPTH_CONV BETA_CONV)) g;;
-
 let find_next_interference_mono = prove
  (`!k (mc:(A,B,C)machine_config) (ffi:(FFI)ffi_state) (ms:B) res i.
      find_next_interference mc ffi k ms = SOME res ==>
@@ -341,7 +330,7 @@ let next_interference_intro = prove
      SOME res ==>
    next_interference mc ffi ms = SOME res`,
   REWRITE_TAC[next_interference_def] THEN DISCH_TAC THEN
-  LABPROPSAUX_SOME_INTRO_TAC THEN REWRITE_TAC[injectivity "option"; option_DISTINCT] THEN
+  SOME_INTRO_TAC THEN REWRITE_TAC[injectivity "option"; option_DISTINCT] THEN
   ASM_SMT_TAC[find_next_interference_unique]);;
 
 let next_interference_shift = prove
@@ -373,7 +362,7 @@ let next_interference_const = prove
    machine_config_target mc' = machine_config_target mc /\
    machine_config_callee_saved_regs mc' = machine_config_callee_saved_regs mc /\
    machine_config_ptr_reg mc' = machine_config_ptr_reg mc`,
-  REWRITE_TAC[next_interference_def] THEN LABPROPSAUX_SOME_INTRO_TAC THEN
+  REWRITE_TAC[next_interference_def] THEN SOME_INTRO_TAC THEN
   REWRITE_TAC[injectivity "option"; option_DISTINCT] THEN
   SMT_TAC[find_next_interference_const]);;
 
@@ -446,7 +435,7 @@ let interference_pos_head = prove
   SUBGOAL_THEN `interference_app_seq (mc:(A,B,C)machine_config) (ffi:(FFI)ffi_state)
                   (ms:B) 0 = SOME (app0,mcc,ffic)` ASSUME_TAC THENL
    [ASM_REWRITE_TAC[interference_app_seq_def]; ALL_TAC] THEN
-  REWRITE_TAC[interference_pos_def] THEN LABPROPSAUX_SOME_INTRO_TAC THEN
+  REWRITE_TAC[interference_pos_def] THEN SOME_INTRO_TAC THEN
   REWRITE_TAC[injectivity "option"; option_DISTINCT] THEN CONJ_TAC THENL
    [X_GEN_TAC `n:num` THEN STRIP_TAC THEN CCONTR_TAC THEN
     SUBGOAL_THEN `0 < n` ASSUME_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
@@ -467,19 +456,19 @@ let interference_pos_tail_hit = prove
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP interference_app_seq_tail) THEN
   FIRST_ASSUM(MP_TAC o MATCH_MP interference_count_tail) THEN
   ASM_REWRITE_TAC[] THEN DISCH_TAC THEN
-  REWRITE_TAC[interference_pos_def] THEN LABPROPSAUX_SOME_INTRO_TAC THEN CONJ_TAC THENL
+  REWRITE_TAC[interference_pos_def] THEN SOME_INTRO_TAC THEN CONJ_TAC THENL
    [X_GEN_TAC `n:num` THEN
     STRUCT_CASES_TAC(SPEC `n:num` num_CASES) THENL
      [REWRITE_TAC[interference_count_def; ARITH_RULE `~(0 = SUC k)`];
       ALL_TAC] THEN
     ASM_REWRITE_TAC[ARITH_RULE `1 + m = SUC k <=> m = k`] THEN STRIP_TAC THEN
-    LABPROPSAUX_SOME_INTRO_TAC THEN
+    SOME_INTRO_TAC THEN
     REWRITE_TAC[OPTION_MAP_DEF; injectivity "option"; option_DISTINCT; SUC_INJ] THEN
     CONJ_TAC THENL
      [X_GEN_TAC `x:num` THEN STRIP_TAC THEN
       MATCH_MP_TAC(GEN_ALL interference_pos_unique) THEN ASM_MESON_TAC[];
       ASM_SMT_TAC[]];
-    DISCH_TAC THEN LABPROPSAUX_SOME_INTRO_TAC THEN
+    DISCH_TAC THEN SOME_INTRO_TAC THEN
     REWRITE_TAC[OPTION_MAP_DEF; option_DISTINCT] THEN
     X_GEN_TAC `m:num` THEN STRIP_TAC THEN
     FIRST_X_ASSUM(MP_TAC o SPEC `SUC m`) THEN
@@ -494,20 +483,20 @@ let interference_pos_tail_miss = prove
   FIRST_ASSUM(ASSUME_TAC o MATCH_MP interference_app_seq_tail) THEN
   FIRST_ASSUM(MP_TAC o MATCH_MP interference_count_tail) THEN
   ASM_REWRITE_TAC[ADD_CLAUSES] THEN DISCH_TAC THEN
-  REWRITE_TAC[interference_pos_def] THEN LABPROPSAUX_SOME_INTRO_TAC THEN CONJ_TAC THENL
+  REWRITE_TAC[interference_pos_def] THEN SOME_INTRO_TAC THEN CONJ_TAC THENL
    [X_GEN_TAC `n:num` THEN
     STRUCT_CASES_TAC(SPEC `n:num` num_CASES) THENL
      [ASM_REWRITE_TAC[interference_app_seq_def; injectivity "option"; PAIR_EQ] THEN
       ASM_SMT_TAC[];
       ALL_TAC] THEN
     ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
-    LABPROPSAUX_SOME_INTRO_TAC THEN
+    SOME_INTRO_TAC THEN
     REWRITE_TAC[OPTION_MAP_DEF; injectivity "option"; option_DISTINCT; SUC_INJ] THEN
     CONJ_TAC THENL
      [X_GEN_TAC `x:num` THEN STRIP_TAC THEN
       MATCH_MP_TAC(GEN_ALL interference_pos_unique) THEN ASM_MESON_TAC[];
       ASM_SMT_TAC[]];
-    DISCH_TAC THEN LABPROPSAUX_SOME_INTRO_TAC THEN
+    DISCH_TAC THEN SOME_INTRO_TAC THEN
     REWRITE_TAC[OPTION_MAP_DEF; option_DISTINCT] THEN
     X_GEN_TAC `m:num` THEN STRIP_TAC THEN
     FIRST_X_ASSUM(MP_TAC o SPEC `SUC m`) THEN ASM_REWRITE_TAC[] THEN ASM_SMT_TAC[]]);;

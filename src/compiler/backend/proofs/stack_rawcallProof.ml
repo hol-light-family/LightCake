@@ -22,15 +22,6 @@ type_invention_error := true;;
 (*   out: (A)stack_prog.                                                     *)
 (* - STACKPROPSAUX_ names are local helpers (the unit's helper prefix).      *)
 
-(* small tactics of the proofs below *)
-
-(* the induction hypotheses of a comp_ind induction after a case split *)
-
-let STACKPROPSAUX_RC_IH_RWS =
-  [distinctness "stack_prog"; injectivity "stack_prog"; option_INJ;
-   option_DISTINCT; PAIR_EQ; IMP_CONJ; RIGHT_FORALL_IMP_THM; FORALL_UNWIND_THM1;
-   FORALL_UNWIND_THM2];;
-
 let stack_rawcallProof_state_ok_def = cake_def
   `stack_rawcallProof_state_ok (i:num spt) (code:((A)stack_prog)spt) <=>
      !n v. lookup n i = SOME v ==>
@@ -114,10 +105,10 @@ let comp_LN = prove
     ASSUME_TAC THENL
    [MATCH_MP_TAC stack_rawcall_comp_ind THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
     DISCH_TAC THEN RVEQ_TAC THEN CASES_ON `p:(A)stack_prog` THEN
-    RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_RC_IH_RWS) THEN
+    RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
     REWRITE_TAC[STACKPROPSAUX_rc_comp_thms; comp_seq_def; lookup_def] THEN
     EVERY_CASE_TAC THEN
-    RULE_ASSUM_TAC(CAKE_REWRITE_RULE[] o REWRITE_RULE STACKPROPSAUX_RC_IH_RWS) THEN
+    RULE_ASSUM_TAC(CAKE_REWRITE_RULE[] o REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
     ASM_REWRITE_TAC[lookup_def] THEN CAKE_REWRITE_TAC[] THEN ASM_REWRITE_TAC[];
     FIRST_X_ASSUM(ASSUME_TAC o REWRITE_RULE[] o SPEC `LN:num spt`) THEN
     REPEAT GEN_TAC THEN ASM_REWRITE_TAC[] THEN CASES_ON `b:(A)stack_prog` THEN
@@ -148,10 +139,10 @@ let STACKPROPSAUX_COMP_SEQ_TAC : tactic = fun (asl,w as g) ->
 let STACKPROPSAUX_RC_SYNTAX_TAC (defs:thm list) : tactic =
   MATCH_MP_TAC stack_rawcall_comp_ind THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
   CASES_ON `p:(A)stack_prog` THEN
-  RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_RC_IH_RWS) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
   REWRITE_TAC[STACKPROPSAUX_rc_comp_thms] THEN
   TRY STACKPROPSAUX_COMP_SEQ_TAC THEN EVERY_CASE_TAC THEN
-  RULE_ASSUM_TAC(CAKE_REWRITE_RULE[] o REWRITE_RULE STACKPROPSAUX_RC_IH_RWS) THEN
+  RULE_ASSUM_TAC(CAKE_REWRITE_RULE[] o REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
   REPEAT (FIRST_X_ASSUM (CONJUNCTS_THEN ASSUME_TAC o check (is_conj o concl))) THEN
   SIMP defs;;
 
@@ -325,7 +316,7 @@ let STACKPROPSAUX_RC_DROP_IHS_TAC : tactic =
 
 let STACKPROPSAUX_RC_IH_TAC : tactic = fun (asl,w as g) ->
   let facts = filter (fun th -> not (is_forall (concl th))) (map snd asl) in
-  let rws = facts @ STACKPROPSAUX_RC_IH_RWS @
+  let rws = facts @ STACKPROPSAUX_IH_RWS @
             [distinctness "stack_result"; injectivity "stack_result";
              injectivity "word_loc"] in
   RULE_ASSUM_TAC (fun th ->
@@ -784,52 +775,6 @@ let state_ok_collect_info = prove
 (* compile_semantics): the runs of a state at two clocks that do not time *)
 (* out agree, and a simulation of the runs of s by the runs of t gives     *)
 (* the same semantics                                                        *)
-
-let STACKPROPSAUX_eval_det = prove
- (`!p (x:(A,C,FFI)stack_state) k1 k2 r1 r2 x1 x2.
-     stack_evaluate (p,stack_state_clock_fupd (combin_K k1) x) = (r1,x1) /\
-     stack_evaluate (p,stack_state_clock_fupd (combin_K k2) x) = (r2,x2) /\
-     ~(r1 = SOME stack_TimeOut) /\ ~(r2 = SOME stack_TimeOut)
-     ==> r1 = r2 /\ stack_state_ffi x1 = stack_state_ffi x2`,
-  SUBGOAL_THEN
-   `!p (x:(A,C,FFI)stack_state) k1 d r1 r2 x1 x2.
-     stack_evaluate (p,stack_state_clock_fupd (combin_K k1) x) = (r1,x1) /\
-     stack_evaluate (p,stack_state_clock_fupd (combin_K (k1 + d)) x) = (r2,x2) /\
-     ~(r1 = SOME stack_TimeOut)
-     ==> r1 = r2 /\ stack_state_ffi x1 = stack_state_ffi x2`
-   ASSUME_TAC THENL
-   [REPEAT GEN_TAC THEN STRIP_TAC THEN
-    MP_TAC(INST [`d:num`,`extra:num`]
-      (ISPECL [`p:(A)stack_prog`; `stack_state_clock_fupd (combin_K k1) (x:(A,C,FFI)stack_state)`;
-               `r1:((A)stack_result)option`; `x1:(A,C,FFI)stack_state`]
-              stack_evaluate_add_clock)) THEN
-    ASM_REWRITE_TAC[] THEN SIMP[] THEN ASM_REWRITE_TAC[PAIR_EQ] THEN
-    STRIP_TAC THEN ASM_REWRITE_TAC[] THEN SIMP[];
-    ALL_TAC] THEN
-  REPEAT GEN_TAC THEN STRIP_TAC THEN
-  DISJ_CASES_TAC(SPECL [`k1:num`; `k2:num`] LE_CASES) THEN
-  FIRST_X_ASSUM(X_CHOOSE_THEN `d:num` SUBST_ALL_TAC o REWRITE_RULE[LE_EXISTS]) THEN
-  ASM_SMT_TAC[]);;
-
-let STACKPROPSAUX_eval_mono_clock = prove
- (`!p (x:(A,C,FFI)stack_state) k1 k2 r1 x1.
-     stack_evaluate (p,stack_state_clock_fupd (combin_K k1) x) = (r1,x1) /\
-     ~(r1 = SOME stack_TimeOut) /\ k1 <= k2
-     ==> FST (stack_evaluate (p,stack_state_clock_fupd (combin_K k2) x)) = r1 /\
-         stack_state_ffi (SND (stack_evaluate (p,stack_state_clock_fupd (combin_K k2) x))) =
-         stack_state_ffi x1`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[LE_EXISTS] THEN STRIP_TAC THEN
-  FIRST_X_ASSUM SUBST_ALL_TAC THEN
-  MP_TAC(INST [`d:num`,`extra:num`]
-    (ISPECL [`p:(A)stack_prog`; `stack_state_clock_fupd (combin_K k1) (x:(A,C,FFI)stack_state)`;
-             `r1:((A)stack_result)option`; `x1:(A,C,FFI)stack_state`]
-            stack_evaluate_add_clock)) THEN
-  ASM_REWRITE_TAC[] THEN SIMP[]);;
-
-let STACKPROPSAUX_sem_ev (x:term) (k:term) =
-  vsubst [x,`x:(A,C,FFI)stack_state`; k,`k:num`]
-   `stack_evaluate (stack_Call NONE (INL start) NONE:(A)stack_prog,
-                    stack_state_clock_fupd (combin_K k) (x:(A,C,FFI)stack_state))`;;
 
 (* the pair of a run: names r, s1 for stack_evaluate (P,clock_fupd (K k) x) *)
 let STACKPROPSAUX_SEM_RUN_TAC (x:term) (k:term) (r:term) (x1:term) : tactic =

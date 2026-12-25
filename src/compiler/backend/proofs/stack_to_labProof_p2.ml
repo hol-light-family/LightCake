@@ -782,13 +782,6 @@ let memory_assumption_def = cake_def
            val (bytes_in_word:A word)))
          (fun2set (lab_state_mem t,lab_state_mem_domain t))`;;
 
-(* the clause of stack_evaluate of a constructor *)
-let s2lp2aux_ev (name:string) : thm =
-  find (fun th -> try let l = lhs(snd(strip_forall(concl th))) in
-                      fst(dest_const(fst(strip_comb(fst(dest_pair(rand l)))))) = name
-                  with Failure _ -> false)
-       (CONJUNCTS stack_evaluate_def);;
-
 (* HOL4 line 3132 [local] *)
 let halt_assum_lemma = prove
  (`!f jump off gen max_heap k l (code:(num#(A)stack_prog)list).
@@ -802,11 +795,11 @@ let halt_assum_lemma = prove
                 stack_remove_init_stubs_def; MAP; APPEND; stack_names_prog_comp_def;
                 ALOOKUP_THM] THEN CONV_TAC NUM_REDUCE_CONV;
     DISCH_TAC] THEN
-  REWRITE_TAC[s2lp2aux_ev "stack_Call"] THEN CAKE_REWRITE_TAC[stack_find_code_def] THEN
+  REWRITE_TAC[STACKPROPSAUX_ev_clause "stack_Call"] THEN CAKE_REWRITE_TAC[stack_find_code_def] THEN
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[halt_inst_def] THEN ONCE_REWRITE_TAC[stack_names_comp_def] THEN CAKE_REWRITE_TAC[] THEN
   ONCE_REWRITE_TAC[stack_names_comp_def] THEN CAKE_REWRITE_TAC[inst_find_name_def] THEN
-  REWRITE_TAC[s2lp2aux_ev "stack_Seq"; s2lp2aux_ev "stack_Inst"; s2lp2aux_ev "stack_Halt";
+  REWRITE_TAC[STACKPROPSAUX_ev_clause "stack_Seq"; STACKPROPSAUX_ev_clause "stack_Inst"; STACKPROPSAUX_ev_clause "stack_Halt";
               stack_inst_def; stack_assign_def; stack_word_exp_def; stack_fix_clock_evaluate] THEN
   CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[stack_get_var_def; stack_set_var_def] THEN SIMP[FLOOKUP_UPDATE] THEN
@@ -2424,11 +2417,6 @@ let s2lp2aux_comp_clauses (c:term) (def:thm) : thm =
           GEN_ALL ((REWR_CONV def THENC CAKE_REWRITE_CONV[]) tm))
         ci.ci_pats);;
 
-let s2lp2aux_ih_rws =
-  [distinctness "stack_prog"; injectivity "stack_prog"; option_INJ;
-   option_DISTINCT; PAIR_EQ; IMP_CONJ; RIGHT_FORALL_IMP_THM; FORALL_UNWIND_THM1;
-   FORALL_UNWIND_THM2];;
-
 (* split the argument x of a dest_find_name f x in the goal *)
 let s2lp2aux_split_dest : tactic = fun (asl,w as g) ->
   match find_terms (fun t -> is_comb t && length (snd (strip_comb t)) = 2 &&
@@ -2443,10 +2431,10 @@ let get_code_labels_comp = prove
      complex_get_code_labels (stack_names_comp f p) = complex_get_code_labels p`,
   MATCH_MP_TAC stack_names_comp_ind THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
   CASES_ON `p:(A)stack_prog` THEN
-  RULE_ASSUM_TAC(REWRITE_RULE s2lp2aux_ih_rws) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
   REWRITE_TAC[STACKPROPSAUX_comp_thms] THEN
   EVERY_CASE_TAC THEN
-  RULE_ASSUM_TAC(REWRITE_RULE s2lp2aux_ih_rws) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
   SIMP[complex_get_code_labels_def; dest_find_name_def] THEN
   s2lp2aux_split_dest THEN CAKE_REWRITE_TAC[dest_find_name_def]);;
 
@@ -2517,11 +2505,11 @@ let get_code_labels_comp = prove
      (stack_err_lab,0) INSERT stack_get_code_labels p`,
   MATCH_MP_TAC stack_remove_comp_ind THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
   CASES_ON `p:(A)stack_prog` THEN
-  RULE_ASSUM_TAC(REWRITE_RULE s2lp2aux_ih_rws) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
   REWRITE_TAC[S2LP2AUX_remove_clauses; LET_DEF; LET_END_DEF] THEN
   REPEAT COND_CASES_TAC THEN
   EVERY_CASE_TAC THEN
-  RULE_ASSUM_TAC(REWRITE_RULE s2lp2aux_ih_rws) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
   SIMP[stack_get_code_labels_def; S2LP2AUX_remove_aux; stack_store_def; stack_load_def;
        copy_loop_def; copy_each_def; stack_list_Seq_def; UNION_EMPTY; EMPTY_SUBSET] THEN
   ASM SET_TAC[]);;
@@ -2556,10 +2544,10 @@ let stack_names_get_code_labels_comp = prove
  (`!f (p:(A)stack_prog). stack_get_code_labels (stack_names_comp f p) = stack_get_code_labels p`,
   MATCH_MP_TAC stack_names_comp_ind THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
   CASES_ON `p:(A)stack_prog` THEN
-  RULE_ASSUM_TAC(REWRITE_RULE s2lp2aux_ih_rws) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
   REWRITE_TAC[STACKPROPSAUX_comp_thms] THEN
   EVERY_CASE_TAC THEN
-  RULE_ASSUM_TAC(REWRITE_RULE s2lp2aux_ih_rws) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
   SIMP[stack_get_code_labels_def; dest_find_name_def] THEN
   s2lp2aux_split_dest THEN CAKE_REWRITE_TAC[dest_find_name_def]);;
 
@@ -2569,10 +2557,10 @@ let stack_names_stack_get_handler_labels_comp = prove
      stack_get_handler_labels n (stack_names_comp f p) = stack_get_handler_labels n p`,
   MATCH_MP_TAC stack_names_comp_ind THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
   CASES_ON `p:(A)stack_prog` THEN
-  RULE_ASSUM_TAC(REWRITE_RULE s2lp2aux_ih_rws) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
   REWRITE_TAC[STACKPROPSAUX_comp_thms] THEN
   EVERY_CASE_TAC THEN
-  RULE_ASSUM_TAC(REWRITE_RULE s2lp2aux_ih_rws) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
   SIMP[stack_get_handler_labels_def]);;
 
 (* HOL4 line 4181 [local] *)
@@ -2620,11 +2608,11 @@ let stack_remove_stack_get_handler_labels_comp = prove
      stack_get_handler_labels m (stack_remove_comp a b c p) = stack_get_handler_labels m p`,
   MATCH_MP_TAC stack_remove_comp_ind THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
   CASES_ON `p:(A)stack_prog` THEN
-  RULE_ASSUM_TAC(REWRITE_RULE s2lp2aux_ih_rws) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
   REWRITE_TAC[S2LP2AUX_remove_clauses; LET_DEF; LET_END_DEF] THEN
   REPEAT COND_CASES_TAC THEN
   EVERY_CASE_TAC THEN
-  RULE_ASSUM_TAC(REWRITE_RULE s2lp2aux_ih_rws) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
   SIMP[stack_get_handler_labels_def; S2LP2AUX_remove_aux; stack_store_def; stack_load_def;
        copy_loop_def; copy_each_def; stack_list_Seq_def; UNION_EMPTY]);;
 
@@ -2795,11 +2783,11 @@ let stack_alloc_get_code_labels_comp = prove
      (gc_stub_location,0) INSERT stack_get_code_labels p`,
   MATCH_MP_TAC stack_alloc_comp_ind THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
   CASES_ON `p:(A)stack_prog` THEN
-  RULE_ASSUM_TAC(REWRITE_RULE s2lp2aux_ih_rws) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
   REWRITE_TAC[S2LP2AUX_alloc_clauses] THEN
   EVERY_CASE_TAC THEN
-  RULE_ASSUM_TAC(REWRITE_RULE s2lp2aux_ih_rws) THEN
-  s2lp2aux_subst_pairs THEN RULE_ASSUM_TAC(REWRITE_RULE s2lp2aux_ih_rws) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
+  s2lp2aux_subst_pairs THEN RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
   s2lp2aux_subst_pairs THEN
   SIMP[stack_get_code_labels_def; UNION_EMPTY; EMPTY_SUBSET] THEN
   ASM SET_TAC[]);;
@@ -2811,11 +2799,11 @@ let stack_alloc_stack_get_handler_labels_comp = prove
      stack_get_handler_labels i (FST (stack_alloc_comp n m p)) = stack_get_handler_labels i p`,
   MATCH_MP_TAC stack_alloc_comp_ind THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
   CASES_ON `p:(A)stack_prog` THEN
-  RULE_ASSUM_TAC(REWRITE_RULE s2lp2aux_ih_rws) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
   REWRITE_TAC[S2LP2AUX_alloc_clauses] THEN
   EVERY_CASE_TAC THEN
-  RULE_ASSUM_TAC(REWRITE_RULE s2lp2aux_ih_rws) THEN
-  s2lp2aux_subst_pairs THEN RULE_ASSUM_TAC(REWRITE_RULE s2lp2aux_ih_rws) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
+  s2lp2aux_subst_pairs THEN RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
   s2lp2aux_subst_pairs THEN
   SIMP[stack_get_handler_labels_def; UNION_EMPTY]);;
 
@@ -2930,12 +2918,12 @@ let S2LP2AUX_rawcall_code_labels = prove
       ASM_SMT_TAC[]]) g in
   MATCH_MP_TAC stack_rawcall_comp_ind THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
   CASES_ON `p:(A)stack_prog` THEN
-  RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_RC_IH_RWS) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
   REWRITE_TAC[STACKPROPSAUX_rc_comp_thms] THEN
   FIRST
    [seq_tac;
     EVERY_CASE_TAC THEN
-    RULE_ASSUM_TAC(CAKE_REWRITE_RULE[] o REWRITE_RULE STACKPROPSAUX_RC_IH_RWS) THEN
+    RULE_ASSUM_TAC(CAKE_REWRITE_RULE[] o REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
     REPEAT (FIRST_X_ASSUM (CONJUNCTS_THEN ASSUME_TAC o check (is_conj o concl))) THEN
     SIMP[stack_get_code_labels_def; IN_UNION; NOT_IN_EMPTY; IN_SING; PAIR_EQ] THEN
     ASM_SMT_TAC[]]);;
@@ -3334,42 +3322,42 @@ let S2LP2AUX_word_gc_code_preds = prove
 let s2lp2aux_rc_pred_tac (def:thm) : tactic =
   MATCH_MP_TAC stack_rawcall_comp_ind THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
   CASES_ON `p:(A)stack_prog` THEN
-  RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_RC_IH_RWS) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
   REWRITE_TAC[STACKPROPSAUX_rc_comp_thms] THEN
   EVERY_CASE_TAC THEN
-  RULE_ASSUM_TAC(CAKE_REWRITE_RULE[] o REWRITE_RULE STACKPROPSAUX_RC_IH_RWS) THEN
+  RULE_ASSUM_TAC(CAKE_REWRITE_RULE[] o REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
   REPEAT (FIRST_X_ASSUM (CONJUNCTS_THEN ASSUME_TAC o check (is_conj o concl))) THEN
   SIMP[def; S2LP2AUX_comp_seq_preds];;
 
 let s2lp2aux_alloc_pred_tac (def:thm) : tactic =
   MATCH_MP_TAC stack_alloc_comp_ind THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
   CASES_ON `p:(A)stack_prog` THEN
-  RULE_ASSUM_TAC(REWRITE_RULE s2lp2aux_ih_rws) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
   REWRITE_TAC[S2LP2AUX_alloc_clauses] THEN
   EVERY_CASE_TAC THEN
-  RULE_ASSUM_TAC(REWRITE_RULE s2lp2aux_ih_rws) THEN
-  s2lp2aux_subst_pairs THEN RULE_ASSUM_TAC(REWRITE_RULE s2lp2aux_ih_rws) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
+  s2lp2aux_subst_pairs THEN RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
   s2lp2aux_subst_pairs THEN
   SIMP[def];;
 
 let s2lp2aux_remove_pred_tac (def:thm) (aux:thm list) : tactic =
   MATCH_MP_TAC stack_remove_comp_ind THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
   CASES_ON `p:(A)stack_prog` THEN
-  RULE_ASSUM_TAC(REWRITE_RULE s2lp2aux_ih_rws) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
   REWRITE_TAC[S2LP2AUX_remove_clauses; LET_DEF; LET_END_DEF] THEN
   REPEAT COND_CASES_TAC THEN
   EVERY_CASE_TAC THEN
-  RULE_ASSUM_TAC(REWRITE_RULE s2lp2aux_ih_rws) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
   SIMP([def; stack_store_def; stack_load_def; copy_loop_def; copy_each_def;
         stack_list_Seq_def] @ aux);;
 
 let s2lp2aux_names_pred_tac (def:thm) : tactic =
   MATCH_MP_TAC stack_names_comp_ind THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
   CASES_ON `p:(A)stack_prog` THEN
-  RULE_ASSUM_TAC(REWRITE_RULE s2lp2aux_ih_rws) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
   REWRITE_TAC[STACKPROPSAUX_comp_thms] THEN
   EVERY_CASE_TAC THEN
-  RULE_ASSUM_TAC(REWRITE_RULE s2lp2aux_ih_rws) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE STACKPROPSAUX_IH_RWS) THEN
   SIMP[def];;
 
 (*** no_shmemop ***)

@@ -331,7 +331,7 @@ let EVPROPSAUX_icim_ALT = prove
 
 (* the arithmetic facts among the assumptions, then ARITH_TAC *)
 let EVPROPSAUX_ARITH_TAC : tactic =
-  REPEAT(FIRST_X_ASSUM(MP_TAC o check (EVALAUX_is_num_fact o concl))) THEN
+  REPEAT(FIRST_X_ASSUM(MP_TAC o check (cake_is_num_fact o concl))) THEN
   ARITH_TAC;;
 
 (* the clock arithmetic of is_clock_io_mono_bind *)

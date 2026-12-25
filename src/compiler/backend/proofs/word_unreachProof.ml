@@ -32,11 +32,7 @@ let word_unreachProof_evaluate_Skip_Seq = prove
 
 (* HOL4: evaluate_Seq_Skip *)
 
-let word_unreachProof_evaluate_Seq_Skip = prove
- (`!p1 (s:(A,C,FFI)wl_state).
-     wl_evaluate (wl_Seq p1 wl_Skip,s) = wl_evaluate (p1,s)`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[wl_evaluate_def] THEN PAIRARG_TAC THEN
-  COND_CASES_TAC THEN ASM_REWRITE_TAC[]);;
+let word_unreachProof_evaluate_Seq_Skip = IL2AUX_evaluate_Seq_Skip;;
 
 (* HOL4: evaluate_Seq_assoc *)
 
@@ -264,22 +260,13 @@ let WPROOF1AUX_WU_CASES_HEAD_TAC (c:string) : tactic = fun (asl,w as g) ->
   let t = find_term ok w in
   (CASES_ON t THEN CAKE_REWRITE_TAC[]) g;;
 
-
-(* the clause of wl_evaluate_def for the constructor named c *)
-
-let WPROOF1AUX_WU_eval_clause (c:string) =
-  find (fun th -> let l = lhs (snd (strip_forall (concl th))) in
-                  let p = fst (dest_pair (rand l)) in
-                  fst (dest_const (fst (strip_comb p))) = c)
-       (CONJUNCTS wl_evaluate_def);;
-
 let merge_moves_Skip = prove
  (`!l1 l2 (s:(A,C,FFI)wl_state) res s1.
      wl_evaluate (wl_Seq (wl_Move n1 l1) (wl_Move n2 l2),s) = (res,s1) /\
      ~(res = SOME wl_Error) ==>
      wl_evaluate (wl_Move m (word_unreach_merge_moves l1 l2),s) = (res,s1)`,
   REPEAT GEN_TAC THEN
-  REWRITE_TAC[WPROOF1AUX_WU_eval_clause "wl_Seq"; evaluate_Move] THEN
+  REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Seq"; evaluate_Move] THEN
   ASM_CASES_TAC `ALL_DISTINCT (MAP FST (l1:(num#num)list))` THEN
   ASM_REWRITE_TAC[pair_CASE; option_DISTINCT; PAIR_EQ] THENL
    [ALL_TAC; SMT_TAC[]] THEN
@@ -321,7 +308,7 @@ let merge_moves_thm = prove
      ~(res = SOME wl_Error) ==>
      wl_evaluate (wl_Seq (wl_Move m (word_unreach_merge_moves l1 l2)) p,s) = (res,s1)`,
   REWRITE_TAC[word_unreachProof_evaluate_Seq_assoc] THEN
-  ONCE_REWRITE_TAC[WPROOF1AUX_WU_eval_clause "wl_Seq"] THEN REPEAT GEN_TAC THEN
+  ONCE_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Seq"] THEN REPEAT GEN_TAC THEN
   MP_TAC(ISPEC `wl_evaluate (wl_Seq (wl_Move n1 l1) (wl_Move n2 l2),s:(A,C,FFI)wl_state)`
                PAIR_SURJECTIVE) THEN
   DISCH_THEN(X_CHOOSE_THEN `res2:((A)wl_result)option`
@@ -350,7 +337,7 @@ let WPROOF1AUX_WU_seq_not_none = prove
  (`!p1 p2 (s:(A,C,FFI)wl_state).
      ~(FST (wl_evaluate (p1, s)) = NONE) ==>
      wl_evaluate (wl_Seq p1 p2, s) = wl_evaluate (p1, s)`,
-  REPEAT GEN_TAC THEN ONCE_REWRITE_TAC[WPROOF1AUX_WU_eval_clause "wl_Seq"] THEN
+  REPEAT GEN_TAC THEN ONCE_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Seq"] THEN
   MP_TAC(ISPEC `wl_evaluate (p1:(A)wl_prog, s:(A,C,FFI)wl_state)` PAIR_SURJECTIVE) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[pair_CASE; FST] THEN SIMP_TAC[]);;
 
@@ -430,7 +417,7 @@ let evaluate_Loop_body_eq = prove
   MATCH_MP_TAC num_WF THEN X_GEN_TAC `n:num` THEN DISCH_TAC THEN
   MAP_EVERY X_GEN_TAC [`s:(A,C,FFI)wl_state`; `res:((A)wl_result)option`;
                        `s1:(A,C,FFI)wl_state`] THEN
-  DISCH_TAC THEN ONCE_REWRITE_TAC[WPROOF1AUX_WU_eval_clause "wl_Loop"] THEN
+  DISCH_TAC THEN ONCE_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Loop"] THEN
   CASES_ON `wl_cut_state (names,LN) (s:(A,C,FFI)wl_state)` THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[PAIR_EQ] THENL [SMT_TAC[]; ALL_TAC] THEN
   MP_TAC(ISPEC `wl_evaluate (p1:(A)wl_prog,a:(A,C,FFI)wl_state)` PAIR_SURJECTIVE) THEN
@@ -477,7 +464,7 @@ let WPROOF1AUX_WU_SEQ_TAC : tactic =
   USE_THEN "ih1" MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
   UNDISCH_TAC `wl_evaluate (wl_Seq (wl_Seq q1 q2) acc,s:(A,C,FFI)wl_state) = res,s1` THEN
   REWRITE_TAC[GSYM word_unreachProof_evaluate_Seq_assoc] THEN
-  ONCE_REWRITE_TAC[WPROOF1AUX_WU_eval_clause "wl_Seq"] THEN
+  ONCE_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Seq"] THEN
   MP_TAC(ISPEC `wl_evaluate (q1:(A)wl_prog,s:(A,C,FFI)wl_state)` PAIR_SURJECTIVE) THEN
   DISCH_THEN(X_CHOOSE_THEN `r:((A)wl_result)option` (X_CHOOSE_THEN `t:(A,C,FFI)wl_state`
     SUBST1_TAC)) THEN
@@ -488,14 +475,14 @@ let WPROOF1AUX_WU_seq_cong = prove
  (`!p q acc (s:(A,C,FFI)wl_state).
      wl_evaluate (p, s) = wl_evaluate (q, s) ==>
      wl_evaluate (wl_Seq p acc, s) = wl_evaluate (wl_Seq q acc, s)`,
-  REPEAT GEN_TAC THEN DISCH_TAC THEN ONCE_REWRITE_TAC[WPROOF1AUX_WU_eval_clause "wl_Seq"] THEN
+  REPEAT GEN_TAC THEN DISCH_TAC THEN ONCE_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Seq"] THEN
   ASM_REWRITE_TAC[]);;
 
 let WPROOF1AUX_WU_seq_not_error = prove
  (`!p acc (s:(A,C,FFI)wl_state) res s1.
      wl_evaluate (wl_Seq p acc, s) = (res, s1) /\ ~(res = SOME wl_Error) ==>
      ~(FST (wl_evaluate (p, s)) = SOME wl_Error)`,
-  REPEAT GEN_TAC THEN ONCE_REWRITE_TAC[WPROOF1AUX_WU_eval_clause "wl_Seq"] THEN
+  REPEAT GEN_TAC THEN ONCE_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Seq"] THEN
   MP_TAC(ISPEC `wl_evaluate (p:(A)wl_prog,s:(A,C,FFI)wl_state)` PAIR_SURJECTIVE) THEN
   DISCH_THEN(X_CHOOSE_THEN `r:((A)wl_result)option` (X_CHOOSE_THEN `t:(A,C,FFI)wl_state`
     SUBST1_TAC)) THEN
@@ -535,7 +522,7 @@ let WPROOF1AUX_WU_IF_TAC : tactic =
   REPEAT GEN_TAC THEN
   DISCH_THEN(CONJUNCTS_THEN (ASSUME_TAC o MATCH_MP WPROOF1AUX_WU_ih_use)) THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN WPROOF1AUX_WU_SIMPSEQ_CONG_TAC THEN
-  POP_ASSUM MP_TAC THEN ONCE_REWRITE_TAC[WPROOF1AUX_WU_eval_clause "wl_If"] THEN
+  POP_ASSUM MP_TAC THEN ONCE_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_If"] THEN
   REPEAT (TOP_CASE_TAC THEN REWRITE_TAC[FST]) THEN ASM_SIMP_TAC[];;
 
 (* split the first evaluation wl_evaluate (p,X) of the goal (no bound        *)
@@ -572,7 +559,7 @@ let WPROOF1AUX_WU_MT_TAC : tactic =
   MAP_EVERY X_GEN_TAC [`q:(A)wl_prog`; `acc:(A)wl_prog`] THEN
   DISCH_THEN(ASSUME_TAC o MATCH_MP WPROOF1AUX_WU_ih_use) THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN WPROOF1AUX_WU_SIMPSEQ_CONG_TAC THEN
-  POP_ASSUM MP_TAC THEN ONCE_REWRITE_TAC[WPROOF1AUX_WU_eval_clause "MustTerminate"] THEN
+  POP_ASSUM MP_TAC THEN ONCE_REWRITE_TAC[IL2AUX_wl_eval_clause "MustTerminate"] THEN
   COND_CASES_TAC THEN REWRITE_TAC[FST] THEN
   WPROOF1AUX_WU_EVAL_SPLIT_TAC `q:(A)wl_prog` `r:((A)wl_result)option`
     `t:(A,C,FFI)wl_state` THEN
@@ -637,13 +624,13 @@ let WPROOF1AUX_WU_CALL_NONE_TAC : tactic =
   FIRST_X_ASSUM(MP_TAC o check WPROOF1AUX_WU_is_eval_eq) THEN
   MATCH_MP_TAC(SMT[] `(a:B) = b ==> a = c ==> b = c`) THEN
   MATCH_MP_TAC WPROOF1AUX_WU_seq_not_none THEN
-  ONCE_REWRITE_TAC[WPROOF1AUX_WU_eval_clause "wl_Call"] THEN SIMP[] THEN
+  ONCE_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Call"] THEN SIMP[] THEN
   REPEAT (TOP_CASE_TAC THEN SIMP[]) THEN ASM_SMT_TAC[WPROOF1AUX_WU_bfr];;
 
 
 let WPROOF1AUX_WU_CALL_SOME_TAC : tactic =
   REPEAT GEN_TAC THEN DISCH_TAC THEN DISCH_TAC THEN WPROOF1AUX_WU_SIMPSEQ_CONG_TAC THEN
-  POP_ASSUM MP_TAC THEN ONCE_REWRITE_TAC[WPROOF1AUX_WU_eval_clause "wl_Call"] THEN
+  POP_ASSUM MP_TAC THEN ONCE_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Call"] THEN
   SIMP[add_ret_loc_def; WPROOF1AUX_WU_push_env_some] THEN
   REPEAT (TOP_CASE_TAC THEN REWRITE_TAC[FST]) THEN ASM_SIMP_TAC[];;
 

@@ -823,26 +823,6 @@ let PCREPAUX_SPLIT_GOAL_EVAL_TAC : tactic = fun (asl,w as g) ->
        DISCH_THEN(X_CHOOSE_THEN p0 (X_CHOOSE_THEN p1
          (fun th -> SUBST_ALL_TAC th THEN ASSUME_TAC th)))) g;;
 
-let PCREPAUX_PREFIX_CHAIN_TAC : tactic = fun (asl,w as g) ->
-  let is_pre t = try fst(dest_const(fst(strip_comb t))) = "isPREFIX" &&
-                     length(snd(strip_comb t)) = 2 with Failure _ -> false in
-  let args t = match snd(strip_comb t) with [a;b] -> a,b | _ -> failwith "" in
-  if not (is_pre w) then failwith "PCREPAUX_PREFIX_CHAIN_TAC" else
-  let x,y = args w in
-  let facts = filter (fun th -> is_pre (concl th)) (map snd asl) in
-  let rec search visited frontier =
-    match frontier with
-      [] -> failwith "PCREPAUX_PREFIX_CHAIN_TAC: no chain"
-    | (a,th)::rest ->
-        if aconv a y then th else
-        let nexts = mapfilter (fun f ->
-            let a',b' = args (concl f) in
-            if aconv a' a && not (exists (aconv b') visited)
-            then (b', MATCH_MP isPREFIX_TRANS (CONJ th f)) else failwith "") facts in
-        search (map fst nexts @ visited) (rest @ nexts) in
-  let th0 = ISPEC x IS_PREFIX_REFL in
-  ACCEPT_TAC (search [x] [(x,th0)]) g;;
-
 let PCREPAUX_sh_mem_op_res = prove
  (`!op v a (s:(A,FFI)crep_state) (res:((B)crep_result)option) t.
      crep_sh_mem_op op v a s = (res,t) ==>

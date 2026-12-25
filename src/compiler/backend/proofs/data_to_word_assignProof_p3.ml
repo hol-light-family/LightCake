@@ -3162,7 +3162,7 @@ let FromList_thm = prove
     AP_THM_TAC THEN AP_TERM_TAC THEN AP_TERM_TAC THEN ARITH_TAC; ALL_TAC] THEN
   SUBGOAL_THEN `tag < dimword (:A) DIV 16` ASSUME_TAC THENL
    [UNDISCH_TAC `~(encode_header c (4 * tag) 0 = (NONE:(A word)option))` THEN
-    REWRITE_TAC[encode_header_def] THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN MP5AUX_ARITH_TAC;
+    REWRITE_TAC[encode_header_def] THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN CAKE_FOCUSED_ARITH_TAC;
     ALL_TAC] THEN
   MATCH_MP_TAC memory_rel_Cons_empty THEN ASM_REWRITE_TAC[] THEN
   FIRST_X_ASSUM(MP_TAC o MATCH_MP memory_rel_zero_space o
@@ -3300,7 +3300,7 @@ let FromList_thm = prove
      [REWRITE_TAC[dimword_def] THEN UNDISCH_TAC `good_dimindex (:A)` THEN
       REWRITE_TAC[good_dimindex_def] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
       CONV_TAC NUM_REDUCE_CONV; ALL_TAC] THEN
-    REPEAT COND_CASES_TAC THEN ASM_REWRITE_TAC[option_DISTINCT] THEN MP5AUX_ARITH_TAC;
+    REPEAT COND_CASES_TAC THEN ASM_REWRITE_TAC[option_DISTINCT] THEN CAKE_FOCUSED_ARITH_TAC;
     ALL_TAC]) THEN
      (SUBGOAL_THEN `lookup (adjust_var 1) (wl_state_locals (r2:(A,C,FFI)wl_state)) = SOME wv2` ASSUME_TAC THENL
    [REWRITE_TAC[adjust_var_def] THEN CONV_TAC NUM_REDUCE_CONV THEN ASM_REWRITE_TAC[]; ALL_TAC] THEN
@@ -3332,7 +3332,7 @@ let FromList_thm = prove
    [UNDISCH_TAC `good_dimindex (:A)` THEN REWRITE_TAC[good_dimindex_def] THEN ARITH_TAC; ALL_TAC] THEN
   SUBGOAL_THEN `!n. n < dimindex (:A) ==> n MOD dimword (:A) = n /\ ~(n >= dimindex (:A))` ASSUME_TAC THENL
    [REPEAT STRIP_TAC THENL [MATCH_MP_TAC MOD_LT THEN MP_TAC(INST_TYPE [`:A`,`:N`] dimindex_lt_dimword) THEN
-    MP5AUX_ARITH_TAC; MP5AUX_ARITH_TAC]; ALL_TAC] THEN
+    CAKE_FOCUSED_ARITH_TAC; CAKE_FOCUSED_ARITH_TAC]; ALL_TAC] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[wl_get_var_def]) THEN
   SIMP (FLOOKUP_UPDATE :: word_sh_def :: WORD_OR_0 :: data_to_word_Unit_def :: ASP3AUX_EV_THMS)) THEN
      (SUBGOAL_THEN `4 * SUC (LENGTH (a1:data_v list)) < dimword (:A) /\ 16 * tag < dimword (:A)` STRIP_ASSUME_TAC THENL
@@ -3342,7 +3342,7 @@ let FromList_thm = prove
       MP_TAC(SPECL [`dimword(:A)`; `8`] DIVISION) THEN ARITH_TAC;
       UNDISCH_TAC `~(encode_header c (4 * tag) 0 = (NONE:(A word)option))` THEN
       REWRITE_TAC[encode_header_def] THEN COND_CASES_TAC THEN REWRITE_TAC[] THEN
-      MP_TAC(SPECL [`dimword(:A)`; `16`] DIVISION) THEN MP5AUX_ARITH_TAC];
+      MP_TAC(SPECL [`dimword(:A)`; `16`] DIVISION) THEN CAKE_FOCUSED_ARITH_TAC];
     ALL_TAC] THEN
   ASM_SIMP_TAC[ASP3AUX_Smallnum_ushr_2; ASP3AUX_Smallnum_ushr_4] THEN
   BIGPAUX_MATCH_ABBREV_TAC `wl_evaluate (Make_ptr_bits_code c 9 7 3, t5:(A,C,FFI)wl_state)` `t5:(A,C,FFI)wl_state` THEN
@@ -3351,7 +3351,7 @@ let FromList_thm = prove
   ANTS_TAC THENL
    [EXPAND_TAC "t5" THEN REWRITE_TAC[wl_state_INFO.ri_accfupds; K_THM; lookup_insert] THEN
     CONV_TAC NUM_REDUCE_CONV THEN ASM_REWRITE_TAC[] THEN
-    UNDISCH_TAC `shift_length c < dimindex (:A)` THEN REWRITE_TAC[shift_length_def] THEN MP5AUX_ARITH_TAC;
+    UNDISCH_TAC `shift_length c < dimindex (:A)` THEN REWRITE_TAC[shift_length_def] THEN CAKE_FOCUSED_ARITH_TAC;
     DISCH_THEN SUBST1_TAC] THEN
   CAKE_REWRITE_TAC[]) THEN
      (BIGPAUX_MATCH_ABBREV_TAC `wl_evaluate (wl_Call NONE (SOME FromList1_location) [0; 1; 4; 2; 3; 5] NONE,

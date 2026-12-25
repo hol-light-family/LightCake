@@ -219,7 +219,7 @@ let PLOOPAUX_IHS_TAC (fin:tactic) : tactic = fun (asl,w as g) ->
           mapfilter (fun cj -> inst_of ih e cj) cjs) ihs)) evs) in
   MAP_EVERY (fun (c,th) ->
       TRY (SUBGOAL_THEN c ASSUME_TAC THENL
-            [MATCH_MP_TAC th THEN IL2AUX_EXISTS_ASM_TAC THEN fin THEN NO_TAC;
+            [MATCH_MP_TAC th THEN CAKE_EXISTS_ASM_TAC THEN fin THEN NO_TAC;
              ALL_TAC]))
     insts g;;
 
@@ -1140,29 +1140,6 @@ let PLOOPAUX_SPLIT_GOAL_EVAL_TAC : tactic = fun (asl,w as g) ->
        DISCH_THEN(X_CHOOSE_THEN p0 (X_CHOOSE_THEN p1
          (fun th -> SUBST_ALL_TAC th THEN ASSUME_TAC th)))) g;;
 
-(* a goal isPREFIX x y from a chain of assumptions isPREFIX x x1, ...,     *)
-(* isPREFIX xn y (or x = y)                                                 *)
-
-let PLOOPAUX_PREFIX_CHAIN_TAC : tactic = fun (asl,w as g) ->
-  let is_pre t = try fst(dest_const(fst(strip_comb t))) = "isPREFIX" &&
-                     length(snd(strip_comb t)) = 2 with Failure _ -> false in
-  let args t = match snd(strip_comb t) with [a;b] -> a,b | _ -> failwith "" in
-  if not (is_pre w) then failwith "PLOOPAUX_PREFIX_CHAIN_TAC" else
-  let x,y = args w in
-  let facts = filter (fun th -> is_pre (concl th)) (map snd asl) in
-  let rec search visited frontier =
-    match frontier with
-      [] -> failwith "PLOOPAUX_PREFIX_CHAIN_TAC: no chain"
-    | (a,th)::rest ->
-        if aconv a y then th else
-        let nexts = mapfilter (fun f ->
-            let a',b' = args (concl f) in
-            if aconv a' a && not (exists (aconv b') visited)
-            then (b', MATCH_MP isPREFIX_TRANS (CONJ th f)) else failwith "") facts in
-        search (map fst nexts @ visited) (rest @ nexts) in
-  let th0 = ISPEC x IS_PREFIX_REFL in
-  ACCEPT_TAC (search [x] [(x,th0)]) g;;
-
 let PLOOPAUX_cut_res_ffi_eq = prove
  (`!live r (s:(A,FFI)loop_state).
      loop_state_ffi (SND (cut_res (live:(B)spt) (r:((W)loop_result)option,s))) =
@@ -1222,7 +1199,7 @@ let PLOOPAUX_TIO_FIN_TAC : tactic =
   RULE_ASSUM_TAC(REWRITE_RULE[SND; FST]) THEN
   IMP_RES_TAC loop_evaluate_io_events_mono THEN IMP_RES_TAC PLOOPAUX_cut_res_ffi THEN
   FS[loop_dec_clock_def; IS_PREFIX_REFL; PLOOPAUX_cut_res_ffi_eq] THEN
-  RFS[] THEN PLOOPAUX_PREFIX_CHAIN_TAC;;
+  RFS[] THEN PCREPAUX_PREFIX_CHAIN_TAC;;
 let PLOOPAUX_timeout_io = prove
  (`!extra p (s:(A,FFI)loop_state) t.
      loop_evaluate (p,s) = (SOME loop_TimeOut, t) ==>

@@ -40,19 +40,6 @@ type_invention_error := true;;
 
 compute_overloads_on ();;
 
-(* the induction theorem (a case analysis) that HOL4's TFL makes for a      *)
-(* non-recursive definition by patterns: one case per clause of the         *)
-(* definition theorem def (the completed clauses); the recipe of wordLang's *)
-(* IL2AUX_case_ind                                                          *)
-let CMPEVAUX_case_ind (def:thm) : thm =
-  let cls = map (fun cl -> let vs,eq = strip_forall cl in
-                           let c,args = strip_comb(lhs eq) in vs,c,args)
-                (conjuncts(concl def)) in
-  let _,c,args0 = hd cls in
-  let tty = mk_tuple_ty (map type_of args0) in
-  let wfth = ISPEC (mk_abs(mk_var("x",tty),`0`)) WF_MEASURE in
-  derive_induction c (map (fun (vs,_,args) -> vs,args) cls) [] wfth;;
-
 (* ------------------------------------------------------------------------- *)
 (* Destructuring                                                             *)
 (* ------------------------------------------------------------------------- *)
@@ -290,7 +277,7 @@ let compute_do_arith_def = cake_def
    (compute_do_arith opn _ _ =
       (st_ex_return (compute_Num 0):A->(compute_exp,B)exc#A))`;;
 
-let compute_do_arith_ind = CMPEVAUX_case_ind compute_do_arith_def;;
+let compute_do_arith_ind = cake_case_ind compute_do_arith_def;;
 
 let compute_do_reln_def = cake_def
   `(compute_do_reln (opn:num->num->bool) (compute_Num m) (compute_Num n) =
@@ -299,7 +286,7 @@ let compute_do_reln_def = cake_def
    (compute_do_reln opn _ _ =
       (st_ex_return (compute_Num 0):A->(compute_exp,B)exc#A))`;;
 
-let compute_do_reln_ind = CMPEVAUX_case_ind compute_do_reln_def;;
+let compute_do_reln_ind = cake_case_ind compute_do_reln_def;;
 
 let compute_do_eq_def = cake_def
   `compute_do_eq (p:compute_exp) q =

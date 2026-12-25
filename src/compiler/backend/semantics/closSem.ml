@@ -952,13 +952,6 @@ let CLOSSEMAUX_evaluate_rel =
 (* call).                                                                    *)
 (* ------------------------------------------------------------------------- *)
 
-let CLOSSEMAUX_is_num_fact tm =
-  let t = if is_neg tm then dest_neg tm else tm in
-  try let h,args = strip_comb t in
-      length args = 2 && type_of (hd args) = `:num` &&
-      mem (fst(dest_const h)) ["="; "<"; "<="; ">"; ">="]
-  with Failure _ -> false;;
-
 let CLOSSEMAUX_TC_TAC : tactic =
   REWRITE_TAC[IMP_CONJ] THEN REPEAT GEN_TAC THEN REPEAT DISCH_TAC THEN
   RVEQ_TAC THEN
@@ -977,7 +970,7 @@ let CLOSSEMAUX_TC_TAC : tactic =
                                    STRIP_ASSUME_TAC th else NO_TAC)) THEN
   ASM_REWRITE_TAC[] THEN
   REPEAT COND_CASES_TAC THEN
-  REPEAT(FIRST_X_ASSUM(MP_TAC o check (CLOSSEMAUX_is_num_fact o concl))) THEN
+  REPEAT(FIRST_X_ASSUM(MP_TAC o check (cake_is_num_fact o concl))) THEN
   ARITH_TAC;;
 
 (* HOL4 evaluate_def (the first one, with fix_clock); defined with          *)
@@ -1029,7 +1022,7 @@ let CLOSSEMAUX_CLOCK_TAC : tactic =
   IMP_RES_TAC do_install_clock_less_eq THEN
   RULE_ASSUM_TAC(REWRITE_RULE[clos_dec_clock_def; clos_state_INFO.ri_accfupds; K_THM]) THEN
   REWRITE_TAC[clos_dec_clock_def; clos_state_INFO.ri_accfupds; K_THM] THEN
-  REPEAT(FIRST_X_ASSUM(MP_TAC o check (CLOSSEMAUX_is_num_fact o concl))) THEN
+  REPEAT(FIRST_X_ASSUM(MP_TAC o check (cake_is_num_fact o concl))) THEN
   ARITH_TAC;;
 
 (* HOL4 [local] *)
@@ -1126,3 +1119,28 @@ let CLOSSEMAUX_dest_thunk_NONE = prove
      (match d with clos_BadRef -> NONE | clos_NotThunk -> x | clos_IsThunk m v -> NONE) =
      NONE`,
   GEN_TAC THEN CASES_ON `d:clos_dest_thunk_ret` THEN CAKE_REWRITE_TAC[]);;
+
+(* ------------------------------------------------------------------------- *)
+(* Helpers shared by the proofs of bvlProps and closProps (one copy for all  *)
+(* of them)                                                                  *)
+(* ------------------------------------------------------------------------- *)
+
+(* a local helper: case-split a term of type result # state *)
+let CLOSSEMAUX_PAIR_RESULT_TAC (tm:term) (rn:string) (sn:string) : tactic =
+  fun (asl,w as gl) ->
+    let rty,sty = (match dest_type (type_of tm) with
+                     (_,[a;b]) -> a,b | _ -> failwith "PAIR_RESULT_TAC") in
+    let r = mk_var(rn,rty) and s = mk_var(sn,sty) in
+    (MP_TAC(ISPEC tm PAIR_SURJECTIVE) THEN
+     DISCH_THEN(X_CHOOSE_THEN r (X_CHOOSE_THEN s SUBST1_TAC)) THEN
+     CASES_ON r THEN REWRITE_TAC[pair_CASE; case_def "result"]) gl;;
+
+(* a local helper: a match on (Rval res,s) with a T default *)
+let CLOSSEMAUX_match_Rval = prove
+ (CASE_TERM `!(p:(A,B)result # C) (P:A->bool).
+     (match p with (Rval res,s1) -> P res | _ -> T) <=>
+     (!res s1. p = (Rval res,s1) ==> P res)`,
+  REWRITE_TAC[FORALL_PAIR_THM] THEN REPEAT GEN_TAC THEN
+  CASES_ON `p1:(A,B)result` THEN
+  REWRITE_TAC[pair_CASE; case_def "result"; PAIR_EQ; injectivity "result";
+              distinctness "result"] THEN SMT_TAC[]);;

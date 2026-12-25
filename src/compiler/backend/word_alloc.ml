@@ -18,7 +18,7 @@
 (* - Definitions with many clauses or a catch-all clause are made with       *)
 (*   sem1aux_def (semantics/sem1aux_tfl.ml), clauses parsed one by one as   *)
 (*   in wordLang.ml; the induction theorems of the non-recursive ones come   *)
-(*   from IL2AUX_case_ind of wordLang.ml.                                    *)
+(*   from the kit's cake_case_ind.                                           *)
 (* - The theorems get_writes_pmatch, get_prefs_pmatch and get_forced_pmatch  *)
 (*   (HOL4 PMATCH forms of the definitions, for the translator) are stated  *)
 (*   with HOL Light's match, compiled by the kit into case constants.       *)
@@ -269,7 +269,7 @@ let ssa_cc_trans_inst_def = sem1aux_def (list_mk_conj
          (wl_Inst (FP (FPMovFromReg d r1' r2')),ssa,na)`;
   `ssa_cc_trans_inst (x:(A)inst) (ssa:num spt) (na:num) = (wl_Inst x:(A)wl_prog,ssa,na)`]);;
 
-let ssa_cc_trans_inst_ind = IL2AUX_case_ind ssa_cc_trans_inst_def;;
+let ssa_cc_trans_inst_ind = cake_case_ind ssa_cc_trans_inst_def;;
 
 (*Expressions only ever need to lookup a variable's current ssa map
   so it doesn't need the other parts *)

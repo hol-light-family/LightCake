@@ -3851,3 +3851,82 @@ let QHDTM_X_ASSUM (s:string) (ttac:thm_tactic) : tactic = kit_qhdtm FIRST_X_ASSU
 let QHDTM_ASSUM (s:string) (ttac:thm_tactic) : tactic = kit_qhdtm FIRST_ASSUM s ttac;;
 
 let GOAL_ASSUM (ttac:thm_tactic) : tactic = kit_goal_assum ttac;;
+
+(* a (negated) comparison =, <, <=, > or >= of two numbers                   *)
+let cake_is_num_fact tm =
+  let t = if is_neg tm then dest_neg tm else tm in
+  try let h,args = strip_comb t in
+      length args = 2 && type_of (hd args) = `:num` &&
+      mem (fst(dest_const h)) ["="; "<"; "<="; ">"; ">="]
+  with Failure _ -> false;;
+
+(* ASM_ARITH_TAC on each conjunct of the goal with fewer facts (the          *)
+(* conjuncts of the arithmetic assumptions): first those whose atoms all     *)
+(* occur in the goal, then those near it (sharing an atom with it or with    *)
+(* such a fact), then all assumptions.  With all of them, ARITH_TAC took     *)
+(* 9-40 s on goals of the data_to_word proofs.                               *)
+let CAKE_FOCUSED_ARITH_TAC : tactic =
+  let num_ty = `:num` in
+  let rec atoms tm = match tm with
+      Comb(Comb(Const(("+"|"-"|"*"|"DIV"|"MOD"|"<="|"<"|">="|">"|"/\\"|"\\/"|"==>"),_),a),b) ->
+        union (atoms a) (atoms b)
+    | Comb(Comb(Const("=",_),a),b) -> union (atoms a) (atoms b)
+    | Comb(Const("~",_),a) -> atoms a
+    | Comb(Comb(Comb(Const("COND",_),c),a),b) -> union (atoms c) (union (atoms a) (atoms b))
+    | _ -> if is_numeral tm || is_const tm && type_of tm = bool_ty then [] else [tm] in
+  let rec isarith tm =
+    if is_neg tm then isarith (rand tm) else
+    if is_conj tm || is_disj tm || is_imp tm then isarith (lhand tm) && isarith (rand tm) else
+    match tm with
+      Comb(Comb(Const(("<="|"<"|">="|">"),_),a),_) -> type_of a = num_ty
+    | Comb(Comb(Const("=",_),a),_) -> type_of a = num_ty
+    | _ -> false in
+  let facts asl = mapfilter (fun th -> let c = concl th in
+                               if isarith c then (th,atoms c) else failwith "")
+                            (flat (map (CONJUNCTS o snd) asl)) in
+  (* the atoms of the goal; for the goal F, those of the newest arithmetic fact *)
+  let seed afs w =
+    match atoms w, afs with
+      [],(_,a)::_ -> a
+    | ws,_ -> ws in
+  let within_tac (asl,w as gl) =
+    let afs = facts asl in
+    let ws = seed afs w in
+    (MAP_EVERY (MP_TAC o fst) (filter (fun (_,a) -> subset a ws) afs) THEN ARITH_TAC) gl in
+  let near_tac (asl,w as gl) =
+    let afs = facts asl in
+    let near ats = filter (fun (_,a) -> intersect a ats <> []) afs in
+    let ws = seed afs w in
+    let ats1 = itlist (union o snd) (near ws) ws in
+    (MAP_EVERY (MP_TAC o fst) (near ats1) THEN ARITH_TAC) gl in
+  REPEAT CONJ_TAC THEN (within_tac ORELSE near_tac ORELSE ASM_ARITH_TAC);;
+
+(* prove ?vs. A1 /\ ... /\ An from the assumptions: each existential      *)
+(* variable is found by matching a conjunct with an assumption (or the two *)
+(* sides of an equation), the instantiated conjunction is proved by        *)
+(* rewriting with the assumptions                                          *)
+let CAKE_EXISTS_ASM_TAC : tactic = fun (asl,w as g) ->
+  let vs,body = strip_exists w in
+  let facts = map (concl o snd) asl in
+  let rec go theta cjs =
+    match cjs with
+      [] -> theta
+    | c::rest ->
+        let c' = vsubst theta c in
+        let fvs = filter (fun v -> mem v vs && not (can (rev_assoc v) theta))
+                         (frees c') in
+        if fvs = [] then go theta rest else
+        let try_m p t =
+          let (_,tmi,tyi) = term_match [] p t in
+          if forall (fun (t,v) -> mem v fvs || t = v) tmi &&
+             forall (fun (a,b) -> a = b) tyi
+          then filter (fun (t,v) -> mem v fvs) tmi else failwith "" in
+        let tmi = try tryfind (try_m c') facts
+                  with Failure _ ->
+                    try let l,r = dest_eq c' in
+                        (try try_m r l with Failure _ -> try_m l r)
+                    with Failure _ -> [] in
+        go (tmi @ theta) rest in
+  let theta = go [] (conjuncts body) in
+  let wits = map (fun v -> try rev_assoc v theta with Failure _ -> v) vs in
+  (MAP_EVERY EXISTS_TAC wits THEN ASM_REWRITE_TAC[]) g;;

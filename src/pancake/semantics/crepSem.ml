@@ -308,13 +308,6 @@ let _ = cake_add_simps [crep_exit_loop_def];;
 (* arithmetic) handles both kinds of termination conditions.                 *)
 (* ------------------------------------------------------------------------- *)
 
-let PCREPAUX_is_num_fact tm =
-  let t = if is_neg tm then dest_neg tm else tm in
-  try let h,args = strip_comb t in
-      length args = 2 && type_of (hd args) = `:num` &&
-      mem (fst(dest_const h)) ["="; "<"; "<="; ">"; ">="]
-  with Failure _ -> false;;
-
 let PCREPAUX_TC_TAC : tactic =
   let ths = WF_REL_THMS @ [FST; SND; type_size_def "crep_prog";
              crep_set_var_def; crep_set_globals_def; crep_upd_locals_def;
@@ -326,7 +319,7 @@ let PCREPAUX_TC_TAC : tactic =
   REPEAT GEN_TAC THEN
   RULE_ASSUM_TAC(REWRITE_RULE ths) THEN REWRITE_TAC ths THEN
   REPEAT COND_CASES_TAC THEN
-  REPEAT(FIRST_X_ASSUM(MP_TAC o check (PCREPAUX_is_num_fact o concl))) THEN
+  REPEAT(FIRST_X_ASSUM(MP_TAC o check (cake_is_num_fact o concl))) THEN
   ARITH_TAC;;
 
 let PCREPAUX_evaluate_rel =

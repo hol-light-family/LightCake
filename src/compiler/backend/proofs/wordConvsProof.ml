@@ -1464,27 +1464,12 @@ let loop_setup_wf_cutsets = prove
 (* program, instantiate the induction hypothesis for its subprograms and    *)
 (* unfold one step of ssa_cc_trans                                           *)
 
-let WPROOF2AUX_SCT_IH_TAC : tactic = fun (asl,w as g) ->
-  let pty = `:(A)wl_prog` in
-  let is_ih th =
-    let c = concl th in
-    is_forall c &&
-    (let v,b = dest_forall c in
-     type_of v = pty && is_imp b &&
-     (try fst(dest_const(fst(strip_comb(fst(dest_imp b))))) = "<"
-      with Failure _ -> false)) in
-  let ih = snd(find (fun (_,th) -> is_ih th) asl) in
-  let vs = filter (fun v -> type_of v = pty) (frees w) in
-  let ths = mapfilter (fun v -> let th1 = SPEC v ih in
-                         MP th1 (prove(fst(dest_imp(concl th1)), TERM_TAC))) vs in
-  MAP_EVERY ASSUME_TAC ths g;;
-
 let WPROOF2AUX_SCT_TAC : tactic =
   MP_TAC(ISPEC `wl_prog_size (\x:A. 0)` WF_MEASURE) THEN
   REWRITE_TAC[WF_IND; MEASURE] THEN DISCH_THEN MATCH_MP_TAC THEN
   X_GEN_TAC `prog:(A)wl_prog` THEN DISCH_TAC THEN
   CASES_ON `prog:(A)wl_prog` THEN TRY WPROOF2AUX_wc_CALL_SPLIT_TAC THEN
-  WPROOF2AUX_SCT_IH_TAC THEN REPEAT GEN_TAC THEN
+  WORDP2AUX_IH_TAC THEN REPEAT GEN_TAC THEN
   REWRITE_TAC[ssa_cc_trans_def; LET_DEF; LET_END_DEF] THEN
   CAKE_REWRITE_TAC[pair_CASE_def; FST; SND];;
 
@@ -1747,7 +1732,7 @@ let WPROOF2AUX_PROG_STEP_TAC (defs:thm list) : tactic =
   REWRITE_TAC[WF_IND; MEASURE] THEN DISCH_THEN MATCH_MP_TAC THEN
   X_GEN_TAC `prog:(A)wl_prog` THEN DISCH_TAC THEN
   CASES_ON `prog:(A)wl_prog` THEN TRY WPROOF2AUX_wc_CALL_SPLIT_TAC THEN
-  WPROOF2AUX_SCT_IH_TAC THEN REPEAT GEN_TAC THEN
+  WORDP2AUX_IH_TAC THEN REPEAT GEN_TAC THEN
   REWRITE_TAC(defs @ [LET_DEF; LET_END_DEF]) THEN
   CAKE_REWRITE_TAC[pair_CASE_def; FST; SND];;
 

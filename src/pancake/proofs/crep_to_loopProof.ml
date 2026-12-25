@@ -3904,14 +3904,6 @@ let loop_sem_is_wrapper = prove
 (* wrapper's value) and PC2LAUX_wrapper_diverge (only incomplete runs),    *)
 (* with PC2LAUX_wrapper_chain for the lprefix chains of the io events      *)
 
-let PC2LAUX_SOME_INTRO_TAC : tactic = fun (asl,w as g) ->
-  let t = find_term (fun t -> is_comb t &&
-                       (try fst(dest_const(rator t)) = "some" with Failure _ -> false)) w in
-  let v = genvar(type_of t) in
-  let th = BETA_CONV (mk_comb(mk_abs(v,subst [v,t] w),t)) in
-  (CONV_TAC(K(SYM th)) THEN MATCH_MP_TAC some_intro THEN
-   CONV_TAC(DEPTH_CONV BETA_CONV)) g;;
-
 let PC2LAUX_wrapper_terminate = prove
  (`!f k0 r0 ev0.
      f k0 = (crep_to_loopProof_CompleteResult r0,ev0) /\
@@ -3945,7 +3937,7 @@ let PC2LAUX_wrapper_terminate = prove
       [`k:num`; `crep_to_loopProof_RunError:(outcome)crep_to_loopProof_semantics_run_res`;
        `v:(io_event)list`]) THEN
     ASM_REWRITE_TAC[PAIR_EQ; distinctness "crep_to_loopProof_semantics_run_res"];
-    PC2LAUX_SOME_INTRO_TAC THEN CONJ_TAC THENL
+    SOME_INTRO_TAC THEN CONJ_TAC THENL
      [REPEAT STRIP_TAC THEN FIRST_X_ASSUM(MP_TAC o SPECL
         [`k:num`;
          `crep_to_loopProof_CompleteResult r:(outcome)crep_to_loopProof_semantics_run_res`;

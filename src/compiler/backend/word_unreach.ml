@@ -12,7 +12,7 @@
 (*   \p. match p with (x,y) -> ..., i.e. pair_CASE.                          *)
 (* - Definitions with catch-all clauses are made with sem1aux_def (HOL4's    *)
 (*   TFL completion); dest_Seq_Move_ind (a case analysis) comes from         *)
-(*   wordLang's IL2AUX_case_ind.                                             *)
+(*   the kit's cake_case_ind.                                                *)
 (* ========================================================================= *)
 
 needs "misc/misc.ml";;
@@ -27,7 +27,7 @@ let dest_Seq_Move_def = sem1aux_def
    (dest_Seq_Move (wl_Seq (wl_Move n l) rest) = SOME (n,l,rest)) /\
    (dest_Seq_Move (_:(A)wl_prog) = NONE)`;;
 
-let dest_Seq_Move_ind = IL2AUX_case_ind dest_Seq_Move_def;;
+let dest_Seq_Move_ind = cake_case_ind dest_Seq_Move_def;;
 
 (* HOL4: merge_moves *)
 

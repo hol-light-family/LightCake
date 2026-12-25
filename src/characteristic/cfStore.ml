@@ -176,3 +176,14 @@ let st2heap_clock = prove
              (state_clock_fupd (combin_K ck) st) =
      st2heap p st`,
   SIMP[st2heap_def]);;
+
+(* ------------------------------------------------------------------------- *)
+(* Helpers shared by the proofs of cf and cfLetAuto (one copy for all of     *)
+(* them)                                                                     *)
+(* ------------------------------------------------------------------------- *)
+
+let CF1AUX_ALL_DISTINCT_FLAT_MEM_IMP = prove
+ (`!p2 ns ns' (m:A). ALL_DISTINCT (FLAT p2) /\ MEM ns' p2 /\ MEM ns p2 /\
+                     MEM m ns' /\ MEM m ns ==> ns = ns'`,
+  LIST_INDUCT_TAC THEN REWRITE_TAC[FLAT; MEM; ALL_DISTINCT_APPEND] THEN
+  ASM_SMT_TAC[MEM_FLAT]);;

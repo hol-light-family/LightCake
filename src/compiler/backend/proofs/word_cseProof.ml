@@ -105,14 +105,6 @@ let data_inv_def = cake_def
 (* Local helpers (WPROOF1AUX_CSE_ names)                                      *)
 (* ------------------------------------------------------------------------- *)
 
-(* the clause of wl_evaluate_def for the constructor named c *)
-
-let WPROOF1AUX_CSE_eval_clause (c:string) =
-  find (fun th -> let l = lhs (snd (strip_forall (concl th))) in
-                  let p = fst (dest_pair (rand l)) in
-                  fst (dest_const (fst (strip_comb p))) = c)
-       (CONJUNCTS wl_evaluate_def);;
-
 let canonicalRegs_correct = prove
  (`!data r (s:(A,C,FFI)wl_state).
      data_inv data s ==> wl_get_var (canonicalRegs data r) s = wl_get_var r s`,
@@ -203,7 +195,7 @@ let WPROOF1AUX_CSE_ARITH_CASES_TAC : tactic =
   REWRITE_TAC[can_mem_arith_def; arithReads_def; firstRegOfArith_def; MEM;
               DE_MORGAN_THM] THEN
   REPEAT STRIP_TAC THEN
-  REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_Inst"; wl_inst_def] THEN CAKE_REWRITE_TAC[] THEN
+  REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Inst"; wl_inst_def] THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[wl_assign_def; wl_word_exp_def; the_words_def; MAP; wl_get_vars_def;
               LET_DEF; LET_END_DEF];;
 
@@ -221,7 +213,7 @@ let evaluate_arith_set_var = prove
 let WPROOF1AUX_CSE_LOAD_CASES_TAC : tactic =
   GEN_TAC THEN STRUCT_CASES_TAC (ISPEC `op:memop` (cases "memop")) THEN
   REWRITE_TAC[is_store_def] THEN REPEAT GEN_TAC THEN
-  REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_Inst"; wl_inst_def] THEN CAKE_REWRITE_TAC[] THEN
+  REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Inst"; wl_inst_def] THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[wl_word_exp_def; the_words_def; MAP; LET_DEF; LET_END_DEF];;
 
 let evaluate_load_any_dest = prove
@@ -471,7 +463,7 @@ let WPROOF1AUX_CSE_ARITH_CASES2_TAC : tactic =
               DE_MORGAN_THM] THEN
   REPEAT STRIP_TAC THEN
   REPEAT(FIRST_X_ASSUM(MP_TAC o check WPROOF1AUX_CSE_is_eval_eq)) THEN
-  REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_Inst"; wl_inst_def] THEN CAKE_REWRITE_TAC[] THEN
+  REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Inst"; wl_inst_def] THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[wl_assign_def; wl_word_exp_def; the_words_def; MAP; wl_get_vars_def;
               LET_DEF; LET_END_DEF];;
 
@@ -490,7 +482,7 @@ let WPROOF1AUX_CSE_LOAD_CASES2_TAC : tactic =
   GEN_TAC THEN STRUCT_CASES_TAC (ISPEC `op:memop` (cases "memop")) THEN
   REWRITE_TAC[is_store_def] THEN REPEAT GEN_TAC THEN REPEAT STRIP_TAC THEN
   REPEAT(FIRST_X_ASSUM(MP_TAC o check WPROOF1AUX_CSE_is_eval_eq)) THEN
-  REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_Inst"; wl_inst_def] THEN CAKE_REWRITE_TAC[] THEN
+  REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Inst"; wl_inst_def] THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[wl_word_exp_def; the_words_def; MAP; LET_DEF; LET_END_DEF];;
 
 let evaluate_load_agree = prove
@@ -1033,7 +1025,7 @@ let evaluate_Move1 = prove
  (`!pri r k w (s:(A,C,FFI)wl_state).
      wl_get_var k s = SOME w ==>
      wl_evaluate (wl_Move pri [(r,k)], s) = (NONE, wl_set_var r w s)`,
-  REPEAT STRIP_TAC THEN REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_Move"] THEN
+  REPEAT STRIP_TAC THEN REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Move"] THEN
   ASM_REWRITE_TAC[MAP; ALL_DISTINCT; MEM; wl_get_vars_def] THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[wl_set_vars_def; wl_set_var_def; alist_insert_def]);;
 
@@ -1066,7 +1058,7 @@ let arith_keys_eq = prove
   STRIP_TAC THEN RVEQ_TAC THEN
   ASM_REWRITE_TAC[can_mem_arith_def; arithReads_def; firstRegOfArith_def] THEN
   REPEAT GEN_TAC THEN
-  REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_Inst"; wl_inst_def] THEN CAKE_REWRITE_TAC[] THEN
+  REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Inst"; wl_inst_def] THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[wl_assign_def; wl_word_exp_def; the_words_def; MAP; wl_get_vars_def;
               LET_DEF; LET_END_DEF] THEN
   SIMP[wl_get_var_def; wl_set_var_def] THEN
@@ -1328,7 +1320,7 @@ let WPROOF1AUX_CSE_REC_TAC (r:term) : tactic = fun (asl,w as g) ->
 let WPROOF1AUX_CSE_eval_const = prove
  (`!r (w:A word) (s:(A,C,FFI)wl_state).
      wl_evaluate (wl_Inst (asm_Const r w), s) = (NONE, wl_set_var r (wl_Word w) s)`,
-  REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_Inst"; wl_inst_def] THEN CAKE_REWRITE_TAC[] THEN
+  REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Inst"; wl_inst_def] THEN CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[wl_assign_def; wl_word_exp_def] THEN CAKE_REWRITE_TAC[]);;
 
 let add_to_data_const_correct = prove
@@ -1402,7 +1394,7 @@ let add_to_data_LocValue_correct = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN MATCH_MP_TAC add_to_data_aux_correct THEN
   MAP_EVERY EXISTS_TAC [`data:knowledge`; `[48; l]`; `wl_LocValue r l:(A)wl_prog`] THEN
   ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THENL
-   [ASM_REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_LocValue"];
+   [ASM_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_LocValue"];
     UNDISCH_TAC `data_inv data (s:(A,C,FFI)wl_state)` THEN
     REWRITE_TAC[data_inv_def; sem_inv_def; wl_get_var_def] THEN SMT_TAC[];
     DISCH_TAC THEN MATCH_MP_TAC data_inv_insert_instrs_LocValue THEN
@@ -1462,7 +1454,7 @@ let add_to_data_OpCurrHeap_correct = prove
                         `wl_OpCurrHeap b r1 r2:(A)wl_prog`] THEN
   ASM_SIMP_TAC[data_inv_register_read; register_read_simps] THEN REPEAT CONJ_TAC THEN
   FIRST
-   [ASM_REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_OpCurrHeap"] THEN CAKE_REWRITE_TAC[] THEN
+   [ASM_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_OpCurrHeap"] THEN CAKE_REWRITE_TAC[] THEN
     NO_TAC;
     X_GEN_TAC `v:num` THEN DISCH_TAC THEN
     SUBGOAL_THEN `wl_get_var (canonicalRegs' r1 data r2) s = wl_get_var r2 (s:(A,C,FFI)wl_state)`
@@ -1539,7 +1531,7 @@ let add_to_data_Arith_correct = prove
    [UNDISCH_TAC
       `wl_evaluate (wl_Inst (asm_Arith a), s:(A,C,FFI)wl_state) =
        (NONE, wl_set_var (firstRegOfArith (a:(A)asm_arith)) w s)` THEN
-    REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_Inst"] THEN
+    REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Inst"] THEN
     ASM_SIMP_TAC[canonicalArith_correct]; ALL_TAC] THEN
   SUBGOAL_THEN (WPROOF1AUX_CSE_CA
    `ALL (\x. lookup x (knowledge_to_canonical
@@ -2855,7 +2847,7 @@ let WPROOF1AUX_CSE_CC_SUBST_TAC : tactic =
 
 let WPROOF1AUX_CSE_CC_NOT_NONE_TAC (c:string) : tactic =
   FIRST_X_ASSUM(MP_TAC o check WPROOF1AUX_CSE_is_eval_eq) THEN
-  REWRITE_TAC[WPROOF1AUX_CSE_eval_clause c] THEN
+  REWRITE_TAC[IL2AUX_wl_eval_clause c] THEN
   REPEAT (CASE_TAC THEN REWRITE_TAC[PAIR_EQ; option_DISTINCT]) THEN
   REWRITE_TAC[PAIR_EQ; option_DISTINCT] THEN
   TRY(DISCH_THEN(STRIP_ASSUME_TAC o GSYM) THEN ASM_REWRITE_TAC[option_DISTINCT]);;
@@ -2868,7 +2860,7 @@ let WPROOF1AUX_CSE_CC_SIMPLE_TAC : tactic =
 
 let WPROOF1AUX_CSE_CC_EVAL_CASES_TAC (c:string) : tactic =
   FIRST_X_ASSUM(MP_TAC o check WPROOF1AUX_CSE_is_eval_eq) THEN
-  REWRITE_TAC[WPROOF1AUX_CSE_eval_clause c; LET_DEF; LET_END_DEF] THEN
+  REWRITE_TAC[IL2AUX_wl_eval_clause c; LET_DEF; LET_END_DEF] THEN
   CONV_TAC(TOP_DEPTH_CONV BETA_CONV) THEN
   REPEAT (CASE_TAC THEN REWRITE_TAC[PAIR_EQ; option_DISTINCT; GSYM option_DISTINCT]) THEN
   REWRITE_TAC[PAIR_EQ; option_DISTINCT; GSYM option_DISTINCT] THEN
@@ -2902,7 +2894,7 @@ let WPROOF1AUX_CSE_CC_STORECONSTS_TAC : tactic =
 let WPROOF1AUX_CSE_CC_LOCVALUE_TAC : tactic =
   WPROOF1AUX_CSE_CC_START_TAC THEN DISCH_TAC THEN
   FIRST_X_ASSUM(MP_TAC o check WPROOF1AUX_CSE_is_eval_eq) THEN
-  REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_LocValue"] THEN
+  REWRITE_TAC[IL2AUX_wl_eval_clause "wl_LocValue"] THEN
   COND_CASES_TAC THEN REWRITE_TAC[PAIR_EQ] THEN
   DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[]) THEN TRY(FIRST_ASSUM CONTR_TAC) THEN ASM_REWRITE_TAC[] THEN
@@ -2913,14 +2905,14 @@ let WPROOF1AUX_CSE_CC_LOCVALUE_TAC : tactic =
 let WPROOF1AUX_CSE_CC_OPCURRHEAP_TAC : tactic =
   WPROOF1AUX_CSE_CC_START_TAC THEN
   FIRST_X_ASSUM(MP_TAC o check WPROOF1AUX_CSE_is_eval_eq) THEN
-  REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_OpCurrHeap"] THEN
+  REWRITE_TAC[IL2AUX_wl_eval_clause "wl_OpCurrHeap"] THEN
   CASES_ON `wl_word_exp (s:(A,C,FFI)wl_state) (wl_Op b [wl_Var src; Lookup CurrHeap])` THEN
   CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN
   DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[]) THEN TRY(FIRST_ASSUM CONTR_TAC) THEN
   COND_CASES_TAC THENL
    [REWRITE_TAC[PAIR_EQ] THEN DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN
-    ASM_REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_OpCurrHeap"] THEN CAKE_REWRITE_TAC[] THEN
+    ASM_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_OpCurrHeap"] THEN CAKE_REWRITE_TAC[] THEN
     ASM_SIMP_TAC[data_inv_set_var; WPROOF1AUX_CSE_lookup_invalidate_self;
                  WPROOF1AUX_CSE_data_inv_invalidate];
     DISCH_TAC THEN REWRITE_TAC[] THEN MATCH_MP_TAC add_to_data_OpCurrHeap_correct THEN
@@ -2954,7 +2946,7 @@ let WPROOF1AUX_CSE_gets_var = prove
 let WPROOF1AUX_CSE_CC_GET_TAC : tactic =
   WPROOF1AUX_CSE_CC_START_TAC THEN
   FIRST_X_ASSUM(MP_TAC o check WPROOF1AUX_CSE_is_eval_eq) THEN
-  REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_Get"] THEN
+  REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Get"] THEN
   WPROOF1AUX_CSE_OCASES_TAC `wl_get_store name (s:(A,C,FFI)wl_state)` `w:(A)word_loc` THEN
   CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN
   DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN
@@ -2969,10 +2961,10 @@ let WPROOF1AUX_CSE_CC_GET_TAC : tactic =
   COND_CASES_TAC THEN REWRITE_TAC[PAIR_EQ] THEN
   DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN REWRITE_TAC[] THENL
    [(* NONE, EVEN *)
-    ASM_REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_Get"] THEN CAKE_REWRITE_TAC[] THEN
+    ASM_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Get"] THEN CAKE_REWRITE_TAC[] THEN
     ASM_SIMP_TAC[data_inv_set_var];
     (* NONE, ODD *)
-    ASM_REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_Get"] THEN CAKE_REWRITE_TAC[] THEN
+    ASM_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Get"] THEN CAKE_REWRITE_TAC[] THEN
     REWRITE_TAC[knowledge_INFO.ri_fupdcanon] THEN
     MATCH_MP_TAC data_inv_insert_gets THEN EXISTS_TAC `w:(A)word_loc` THEN
     ASM_SIMP_TAC[data_inv_set_var; GSYM NOT_EVEN; wl_get_var_set_var] THEN
@@ -3025,7 +3017,7 @@ let WPROOF1AUX_CSE_CC_SET_TAC : tactic =
   REWRITE_TAC[word_cse_def; LET_DEF; LET_END_DEF; dest_Var_def] THEN
   CONV_TAC(TOP_DEPTH_CONV BETA_CONV) THEN CAKE_REWRITE_TAC[] THEN
   FIRST_X_ASSUM(MP_TAC o check WPROOF1AUX_CSE_is_eval_eq) THEN
-  REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_Set"; wl_word_exp_def] THEN
+  REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Set"; wl_word_exp_def] THEN
   COND_CASES_TAC THENL
    [REWRITE_TAC[PAIR_EQ] THEN DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN
     RULE_ASSUM_TAC(REWRITE_RULE[]) THEN FIRST_ASSUM CONTR_TAC; ALL_TAC] THEN
@@ -3036,13 +3028,13 @@ let WPROOF1AUX_CSE_CC_SET_TAC : tactic =
   COND_CASES_TAC THENL
    [REWRITE_TAC[PAIR_EQ] THEN DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN
     REWRITE_TAC[data_inv_empty] THEN
-    ASM_REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_Set"; wl_word_exp_def] THEN
+    ASM_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Set"; wl_word_exp_def] THEN
     CAKE_REWRITE_TAC[];
     ALL_TAC] THEN
   COND_CASES_TAC THEN REWRITE_TAC[PAIR_EQ] THEN
   DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN REWRITE_TAC[] THEN
   (CONJ_TAC THENL
-   [ASM_REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_Set"; wl_word_exp_def] THEN
+   [ASM_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Set"; wl_word_exp_def] THEN
     CAKE_REWRITE_TAC[];
     ALL_TAC]) THENL
    [(* EVEN: only the gets of v are dropped *)
@@ -3172,7 +3164,7 @@ let WPROOF1AUX_CSE_cc_inst = prove
    [(* Skip *)
     REPEAT GEN_TAC THEN REWRITE_TAC[word_cseInst_def; wl_inst_def; PAIR_EQ] THEN
     CAKE_REWRITE_TAC[] THEN REWRITE_TAC[option_INJ] THEN STRIP_TAC THEN RVEQ_TAC THEN
-    ASM_REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_Inst"; wl_inst_def] THEN
+    ASM_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Inst"; wl_inst_def] THEN
     CAKE_REWRITE_TAC[];
     (* Const *)
     MAP_EVERY X_GEN_TAC [`r:num`; `w:A word`; `s:(A,C,FFI)wl_state`;
@@ -3216,9 +3208,9 @@ let WPROOF1AUX_CSE_cc_inst = prove
                             `a:(A)asm_arith`;
                             `canonicalArith (invalidate_regs data (arithWrites a))
                                (a:(A)asm_arith)`] THEN
-      ASM_REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_Inst"] THEN CAKE_REWRITE_TAC[];
+      ASM_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Inst"] THEN CAKE_REWRITE_TAC[];
       REWRITE_TAC[PAIR_EQ] THEN DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN
-      ASM_REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_Inst"] THEN CAKE_REWRITE_TAC[] THEN
+      ASM_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Inst"] THEN CAKE_REWRITE_TAC[] THEN
       MATCH_MP_TAC WPROOF1AUX_CSE_arith_untracked THEN
       MAP_EVERY EXISTS_TAC [`a:(A)asm_arith`; `s:(A,C,FFI)wl_state`] THEN
       ASM_REWRITE_TAC[GSYM ALL_MEM] THEN SIMP_TAC[lookup_invalidate_regs]];
@@ -3236,7 +3228,7 @@ let WPROOF1AUX_CSE_cc_inst = prove
                     `s1:(A,C,FFI)wl_state`] WPROOF1AUX_CSE_store_mem) THEN
       ASM_REWRITE_TAC[] THEN
       DISCH_THEN(X_CHOOSE_THEN `m:A word->(A)word_loc` SUBST_ALL_TAC) THEN
-      ASM_REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_Inst"] THEN CAKE_REWRITE_TAC[] THEN
+      ASM_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Inst"] THEN CAKE_REWRITE_TAC[] THEN
       ASM_SIMP_TAC[data_inv_memory];
       ALL_TAC] THEN
     MP_TAC(SPECL [`op:memop`; `r:num`; `a0:num`; `a1:A word`; `s:(A,C,FFI)wl_state`;
@@ -3244,7 +3236,7 @@ let WPROOF1AUX_CSE_cc_inst = prove
     ASM_REWRITE_TAC[] THEN DISCH_THEN(X_CHOOSE_THEN `w:(A)word_loc` SUBST_ALL_TAC) THEN
     COND_CASES_TAC THENL
      [REWRITE_TAC[PAIR_EQ] THEN DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN
-      ASM_REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_Inst"] THEN CAKE_REWRITE_TAC[] THEN
+      ASM_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Inst"] THEN CAKE_REWRITE_TAC[] THEN
       ASM_SIMP_TAC[data_inv_set_var; WPROOF1AUX_CSE_lookup_invalidate_self;
                    WPROOF1AUX_CSE_data_inv_invalidate];
       DISCH_TAC THEN MATCH_MP_TAC add_to_load_correct THEN
@@ -3252,12 +3244,12 @@ let WPROOF1AUX_CSE_cc_inst = prove
                             `canonicalRegs' r (invalidate_data data r) a0`; `a1:A word`] THEN
       RULE_ASSUM_TAC(REWRITE_RULE[DE_MORGAN_THM]) THEN
       ASM_SIMP_TAC[WPROOF1AUX_CSE_lookup_invalidate_self; WPROOF1AUX_CSE_data_inv_invalidate] THEN
-      ASM_REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_Inst"] THEN CAKE_REWRITE_TAC[]];
+      ASM_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Inst"] THEN CAKE_REWRITE_TAC[]];
     (* FP *)
     MAP_EVERY X_GEN_TAC [`fp:fp`; `s:(A,C,FFI)wl_state`; `s1:(A,C,FFI)wl_state`;
                          `data:knowledge`; `p':(A)wl_prog`; `data':knowledge`] THEN
     REWRITE_TAC[word_cseInst_def; PAIR_EQ] THEN STRIP_TAC THEN RVEQ_TAC THEN
-    ASM_REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_Inst"] THEN CAKE_REWRITE_TAC[] THEN
+    ASM_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Inst"] THEN CAKE_REWRITE_TAC[] THEN
     MATCH_MP_TAC WPROOF1AUX_CSE_fp_untracked THEN
     MAP_EVERY EXISTS_TAC [`fp:fp`; `s:(A,C,FFI)wl_state`] THEN
     ASM_SIMP_TAC[data_inv_invalidate_regs; GSYM ALL_MEM; lookup_invalidate_regs]]);;
@@ -3267,7 +3259,7 @@ let WPROOF1AUX_CSE_CC_INST_TAC : tactic =
   FIRST_X_ASSUM(MP_TAC o check WPROOF1AUX_CSE_is_cse_eq) THEN
   REWRITE_TAC[word_cse_def; WPROOF1AUX_CSE_pair_case_id] THEN DISCH_TAC THEN
   FIRST_X_ASSUM(MP_TAC o check WPROOF1AUX_CSE_is_eval_eq) THEN
-  REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_Inst"] THEN
+  REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Inst"] THEN
   WPROOF1AUX_CSE_OCASES_TAC `wl_inst (i:(A)inst) (s:(A,C,FFI)wl_state)`
     `s1:(A,C,FFI)wl_state` THEN
   CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN
@@ -3304,7 +3296,7 @@ let WPROOF1AUX_CSE_share_shape = prove
 let WPROOF1AUX_CSE_CC_SHAREINST_TAC : tactic =
   WPROOF1AUX_CSE_CC_SIMPLE_TAC THEN DISCH_THEN SUBST_ALL_TAC THEN
   FIRST_X_ASSUM(MP_TAC o check WPROOF1AUX_CSE_is_eval_eq) THEN
-  REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "ShareInst"] THEN
+  REWRITE_TAC[IL2AUX_wl_eval_clause "ShareInst"] THEN
   REPEAT CASE_TAC THEN REWRITE_TAC[PAIR_EQ; option_DISTINCT; GSYM option_DISTINCT] THEN
   DISCH_THEN(MP_TAC o MATCH_MP WPROOF1AUX_CSE_share_shape) THEN
   DISCH_THEN(X_CHOOSE_THEN `f:(FFI)ffi_state` MP_TAC) THEN
@@ -3330,7 +3322,7 @@ let WPROOF1AUX_CSE_CC_MUSTTERMINATE_TAC : tactic =
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN
   DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN
   FIRST_X_ASSUM(MP_TAC o check WPROOF1AUX_CSE_is_eval_eq) THEN
-  REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "MustTerminate"] THEN
+  REWRITE_TAC[IL2AUX_wl_eval_clause "MustTerminate"] THEN
   COND_CASES_TAC THENL [WPROOF1AUX_CSE_CC_ERR_TAC; ALL_TAC] THEN
   MP_TAC(ISPEC `wl_evaluate (p:(A)wl_prog,
                    wl_state_clock_fupd (combin_K (MustTerminate_limit (:A)))
@@ -3348,7 +3340,7 @@ let WPROOF1AUX_CSE_CC_MUSTTERMINATE_TAC : tactic =
                (MP th (ASSUME `~(wl_state_termdep (s:(A,C,FFI)wl_state) = 0)`)))
     else NO_TAC) THEN
   ASM_SIMP_TAC[data_inv_clock] THEN STRIP_TAC THEN
-  ASM_REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "MustTerminate"] THEN CAKE_REWRITE_TAC[] THEN
+  ASM_REWRITE_TAC[IL2AUX_wl_eval_clause "MustTerminate"] THEN CAKE_REWRITE_TAC[] THEN
   ASM_SIMP_TAC[data_inv_clock];;
 
 let WPROOF1AUX_CSE_CC_SEQ_TAC : tactic =
@@ -3365,7 +3357,7 @@ let WPROOF1AUX_CSE_CC_SEQ_TAC : tactic =
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN
   DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN
   FIRST_X_ASSUM(MP_TAC o check WPROOF1AUX_CSE_is_eval_eq) THEN
-  REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_Seq"] THEN
+  REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Seq"] THEN
   MP_TAC(ISPEC `wl_evaluate (c1:(A)wl_prog, s:(A,C,FFI)wl_state)` PAIR_SURJECTIVE) THEN
   DISCH_THEN(X_CHOOSE_THEN `r1:((A)wl_result)option`
     (X_CHOOSE_THEN `t1:(A,C,FFI)wl_state` ASSUME_TAC)) THEN
@@ -3379,13 +3371,13 @@ let WPROOF1AUX_CSE_CC_SEQ_TAC : tactic =
     DISCH_THEN(MP_TAC o SPECL [`res:((A)wl_result)option`; `s':(A,C,FFI)wl_state`;
                                `d1:knowledge`; `q2:(A)wl_prog`; `d2:knowledge`]) THEN
     ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
-    ASM_REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_Seq"] THEN CAKE_REWRITE_TAC[] THEN
+    ASM_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Seq"] THEN CAKE_REWRITE_TAC[] THEN
     ASM_REWRITE_TAC[];
     REWRITE_TAC[PAIR_EQ] THEN DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN
     REMOVE_THEN "ih1" (MP_TAC o SPECL [`r1:((A)wl_result)option`; `t1:(A,C,FFI)wl_state`;
                                        `data:knowledge`; `q1:(A)wl_prog`; `d1:knowledge`]) THEN
     ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
-    ASM_REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_Seq"] THEN CAKE_REWRITE_TAC[] THEN
+    ASM_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Seq"] THEN CAKE_REWRITE_TAC[] THEN
     ASM_REWRITE_TAC[]];;
 
 let WPROOF1AUX_CSE_CC_IF_TAC : tactic =
@@ -3408,7 +3400,7 @@ let WPROOF1AUX_CSE_CC_IF_TAC : tactic =
     REWRITE_TAC[data_inv_def] THEN SIMP_TAC[];
     ALL_TAC] THEN
   FIRST_X_ASSUM(MP_TAC o check WPROOF1AUX_CSE_is_eval_eq) THEN
-  REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_If"] THEN
+  REWRITE_TAC[IL2AUX_wl_eval_clause "wl_If"] THEN
   WPROOF1AUX_CSE_OCASES_TAC `wl_get_var r1 (s:(A,C,FFI)wl_state)` `x:(A)word_loc` THEN
   CAKE_REWRITE_TAC[] THEN TRY WPROOF1AUX_CSE_CC_ERR_TAC THEN
   WPROOF1AUX_CSE_OCASES_TAC `wl_get_var_imm (ri:(A)reg_imm) (s:(A,C,FFI)wl_state)`
@@ -3422,7 +3414,7 @@ let WPROOF1AUX_CSE_CC_IF_TAC : tactic =
     DISCH_THEN(MP_TAC o SPECL [`res:((A)wl_result)option`; `s':(A,C,FFI)wl_state`;
                                `data:knowledge`; `q1:(A)wl_prog`; `d1:knowledge`]) THEN
     ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
-    ASM_REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_If"] THEN CAKE_REWRITE_TAC[] THEN
+    ASM_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_If"] THEN CAKE_REWRITE_TAC[] THEN
     ASM_REWRITE_TAC[] THEN DISCH_TAC THEN RES_TAC THEN
     MATCH_MP_TAC data_inv_merge_l THEN RULE_ASSUM_TAC(REWRITE_RULE[data_inv_def]) THEN
     ASM_REWRITE_TAC[];
@@ -3431,7 +3423,7 @@ let WPROOF1AUX_CSE_CC_IF_TAC : tactic =
     DISCH_THEN(MP_TAC o SPECL [`res:((A)wl_result)option`; `s':(A,C,FFI)wl_state`;
                                `data:knowledge`; `q2:(A)wl_prog`; `d2:knowledge`]) THEN
     ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
-    ASM_REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_If"] THEN CAKE_REWRITE_TAC[] THEN
+    ASM_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_If"] THEN CAKE_REWRITE_TAC[] THEN
     ASM_REWRITE_TAC[] THEN DISCH_TAC THEN RES_TAC THEN
     MATCH_MP_TAC data_inv_merge_r THEN RULE_ASSUM_TAC(REWRITE_RULE[data_inv_def]) THEN
     ASM_REWRITE_TAC[]];;
@@ -3447,7 +3439,7 @@ let WPROOF1AUX_CSE_CC_LOOP_TAC : tactic =
   ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN REWRITE_TAC[PAIR_EQ] THEN
   DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN REWRITE_TAC[data_inv_empty] THEN
   FIRST_X_ASSUM(MP_TAC o check WPROOF1AUX_CSE_is_eval_eq) THEN
-  ONCE_REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_Loop"] THEN
+  ONCE_REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Loop"] THEN
   WPROOF1AUX_CSE_OCASES_TAC `wl_cut_state (names,LN) (s:(A,C,FFI)wl_state)`
     `s0:(A,C,FFI)wl_state` THEN
   CAKE_REWRITE_TAC[] THEN TRY WPROOF1AUX_CSE_CC_ERR_TAC THEN
@@ -3482,7 +3474,7 @@ let WPROOF1AUX_CSE_CC_LOOP_TAC : tactic =
 let WPROOF1AUX_CSE_CC_SKIP_TAC : tactic =
   WPROOF1AUX_CSE_CC_SIMPLE_TAC THEN
   FIRST_X_ASSUM(MP_TAC o check WPROOF1AUX_CSE_is_eval_eq) THEN
-  REWRITE_TAC[WPROOF1AUX_CSE_eval_clause "wl_Skip"; PAIR_EQ] THEN
+  REWRITE_TAC[IL2AUX_wl_eval_clause "wl_Skip"; PAIR_EQ] THEN
   DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN ASM_REWRITE_TAC[];;
 
 (* HOL4: comp_correct *)

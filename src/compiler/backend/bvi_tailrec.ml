@@ -16,7 +16,7 @@
 (*   option of scan_expr (HOL4 op, also the clos_op of bvi_Op) is opo.       *)
 (* - Definitions with catch-all or overlapping clauses are made with         *)
 (*   sem1aux_def(_wf) (HOL4's TFL completion); HOL4's induction theorems of  *)
-(*   the non-recursive ones are case analyses (BVIPAUX_TR_case_ind).         *)
+(*   the non-recursive ones are case analyses (cake_case_ind).               *)
 (* - The PMATCH theorems (HOL4 pmatch, for the translators) are stated with  *)
 (*   match, which the kit compiles into case constants.                      *)
 (* ========================================================================= *)
@@ -27,19 +27,6 @@ needs "compiler/backend/backend_common.ml";;
 needs "semantics/sem1aux_tfl.ml";;
 
 type_invention_error := true;;
-
-(* the induction theorem (a case analysis) that HOL4 makes for a            *)
-(* non-recursive definition by patterns: one case per clause of the         *)
-(* definition theorem def (the completed clauses)                          *)
-
-let BVIPAUX_TR_case_ind (def:thm) : thm =
-  let cls = map (fun cl -> let vs,eq = strip_forall cl in
-                           let c,args = strip_comb(lhs eq) in vs,c,args)
-                (conjuncts(concl def)) in
-  let _,c,args0 = hd cls in
-  let tty = mk_tuple_ty (map type_of args0) in
-  let wfth = ISPEC (mk_abs(mk_var("x",tty),`0`)) WF_MEASURE in
-  derive_induction c (map (fun (vs,_,args) -> vs,args) cls) [] wfth;;
 
 (* the tactic of the PMATCH theorems: split on the variables that the case *)
 (* constants of the goal inspect, rewriting with defs after each split      *)

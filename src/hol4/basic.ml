@@ -2411,3 +2411,13 @@ let BASICAUX_PAIR_SND = prove
 let BASICAUX_pair_CASE_K = prove
  (`!(p:A#B) (x:C). pair_CASE p (\a b. x) = x`,
   REWRITE_TAC[FORALL_PAIR_THM; pair_CASE]);;
+
+(* HOL4 DEEP_INTRO_TAC some_intro: abstract the goal over its first some     *)
+(* term and use some_intro                                                   *)
+let SOME_INTRO_TAC : tactic = fun (asl,w as g) ->
+  let t = find_term (fun t -> is_comb t &&
+                       (try fst(dest_const(rator t)) = "some" with Failure _ -> false)) w in
+  let v = genvar(type_of t) in
+  let th = BETA_CONV (mk_comb(mk_abs(v,subst [v,t] w),t)) in
+  (CONV_TAC(K(SYM th)) THEN MATCH_MP_TAC some_intro THEN
+   CONV_TAC(DEPTH_CONV BETA_CONV)) g;;

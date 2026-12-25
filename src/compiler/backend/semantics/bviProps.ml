@@ -229,7 +229,7 @@ let bvi_evaluate_LENGTH = prove
      match bvi_evaluate (xs,s,env) with
        (Rval res,s1) -> LENGTH xs = LENGTH res
      | _ -> T`,
-  REWRITE_TAC[BVLPROPSAUX_match_Rval] THEN SMT_TAC[bvi_evaluate_IMP_LENGTH]);;
+  REWRITE_TAC[CLOSSEMAUX_match_Rval] THEN SMT_TAC[bvi_evaluate_IMP_LENGTH]);;
 
 let evaluate_SING_IMP = prove
  (`!x env (s1:(C,FFI)bvi_state) vs s2.
@@ -989,7 +989,7 @@ let bvi_evaluate_io_events_mono = prove
   BVLPROPSAUX_bvi_RES_TAC THEN BVLPROPSAUX_bvi_RES_TAC THEN
   IMP_RES_TAC bvi_do_app_io_events_mono THEN
   RULE_ASSUM_TAC(REWRITE_RULE[bvi_dec_clock_ffi; bvi_state_INFO.ri_accfupds]) THEN
-  REWRITE_TAC[bvi_dec_clock_ffi; bvi_state_INFO.ri_accfupds] THEN BVLPROPSAUX_PREFIX_CHAIN_TAC);;
+  REWRITE_TAC[bvi_dec_clock_ffi; bvi_state_INFO.ri_accfupds] THEN EVALAUX_PREFIX_CHAIN_TAC);;
 
 (* HOL4 [local] *)
 let bvi_do_app_inc_clock = prove
@@ -1060,7 +1060,7 @@ let BVLPROPSAUX_bvi_atc_TO = prove
   RULE_ASSUM_TAC(REWRITE_RULE[bvi_dec_clock_ffi; bvi_inc_clock_ffi;
                               bvi_state_INFO.ri_accfupds]) THEN
   REWRITE_TAC[bvi_inc_clock_ffi; bvi_dec_clock_ffi; bvi_state_INFO.ri_accfupds] THEN
-  BVLPROPSAUX_PREFIX_CHAIN_TAC);;
+  EVALAUX_PREFIX_CHAIN_TAC);;
 
 (* HOL4 leaves extra free *)
 let bvi_evaluate_add_to_clock_io_events_mono = prove
@@ -1443,3 +1443,39 @@ let bvi_semantics_CURRY_I = prove
   REWRITE_TAC[bvi_semantics_def; LET_DEF; LET_END_DEF] THEN BETA_TAC THEN
   ASM_REWRITE_TAC[FST; SND; adj_orac_simps; BVLPROPSAUX_PAIR_EQ_FST_SND] THEN
   CONV_TAC(DEPTH_CONV UNWIND_CONV) THEN REWRITE_TAC[adj_orac_simps]);;
+
+(* ------------------------------------------------------------------------- *)
+(* Helpers shared by the proofs of bvi_inlineProof, bvi_letProof and         *)
+(* bvi_tailrecProof (one copy for all of them)                               *)
+(* ------------------------------------------------------------------------- *)
+
+(* the run of the start call; the configuration type is taken from the oracle *)
+let BVLPROPSAUX_bvi_ev (p:term) (oo:term) (c:term) (k:term) =
+  let cty = hd (snd (dest_type (hd (tl (snd (dest_type (type_of oo))))))) in
+  let ins = inst [cty,`:C`] in
+  vsubst [p,`p:(num#bvi_exp)spt`; oo,ins `co:num -> C # (num#num#bvi_exp) list`;
+          c,ins `cc:C->(num#num#bvi_exp)list->(((8)word)list#((64)word)list#C)option`;
+          k,`k:num`]
+   (ins `bvi_evaluate ([bvi_Call 0 (SOME start) [] NONE],[]:bvl_v list,
+                  bvi_initial_state (ffi:(FFI)ffi_state) (p:(num#bvi_exp)spt)
+                    (co:num -> C # (num#num#bvi_exp) list)
+                    (cc:C->(num#num#bvi_exp)list->(((8)word)list#((64)word)list#C)option)
+                    (k:num))`);;
+
+(* the equations of bvi_exp_size and of its auxiliary size functions *)
+let BVLPROPSAUX_bvi_size_rws =
+  filter (fun th -> exists (fun c -> let c = snd (strip_forall c) in is_eq c &&
+            (try fst (dest_const (rator (lhs c))) = "bvi_exp_size" with Failure _ -> false))
+            (conjuncts (concl th))) !the_size_defs @
+  filter (fun th -> can (find_term (fun t -> is_const t &&
+            (let n = fst (dest_const t) in String.length n > 12 &&
+                                           String.sub n 0 12 = "bvi_exp_size")))
+            (concl th)) (flat (map snd (!the_size_aux_eqs)));;
+
+(* the initial state with more clock *)
+let BVLPROPSAUX_bvi_inc_initial_state = prove
+ (`!ck (ffi:(FFI)ffi_state) code (co:num -> C # (num#num#bvi_exp) list) cc k.
+     bvi_inc_clock ck (bvi_initial_state ffi code co cc k) =
+     bvi_initial_state ffi code co cc (k + ck)`,
+  REWRITE_TAC[bvi_inc_clock_def; bvi_initial_state_def; bvi_state_INFO.ri_accessors;
+              bvi_state_INFO.ri_fupds; K_THM]);;

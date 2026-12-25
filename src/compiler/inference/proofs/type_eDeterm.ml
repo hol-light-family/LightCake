@@ -920,3 +920,14 @@ let infer_funs_complete = prove
     FIRST_X_ASSUM(SUBST1_TAC o SYM o check (fun th ->
       concl th = `MAP (convert_t o t_walkstar s3) env1 = MAP SND (bindings:(mlstring#t)list)`)) THEN
     REWRITE_TAC[MAP_EQ_f; o_THM] THEN ASM_REWRITE_TAC[]]);;
+
+(* ------------------------------------------------------------------------- *)
+(* Helpers shared by the proofs of inferComplete and inferSound (one copy    *)
+(* for all of them)                                                          *)
+(* ------------------------------------------------------------------------- *)
+
+let INFER1AUX_init_infer_state = prove
+ (`!st. infer_st_next_uvar (init_infer_state st) = 0 /\
+        infer_st_subst (init_infer_state st) = FEMPTY /\
+        infer_st_next_id (init_infer_state st) = infer_st_next_id st`,
+  REWRITE_TAC[init_infer_state_def; infer_st_INFO.ri_accfupds; K_THM]);;

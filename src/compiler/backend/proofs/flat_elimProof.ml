@@ -475,11 +475,7 @@ let flat_elimProof_pair_case_eq = prove
   REWRITE_TAC[FORALL_PAIR_THM; pair_CASE; PAIR_EQ] THEN SMT_TAC[]);;
 
 (* HOL4 [local]; the paired let is pair_CASE (kit) *)
-let flat_elimProof_pair_lam_lem = prove
- (CASE_TERM
-  `!(f:A->B->C) v z.
-     (let (x,y) = z in f x y) = v <=> ?x1 x2. z = (x1,x2) /\ f x1 x2 = v`,
-  REWRITE_TAC[FORALL_PAIR_THM; pair_CASE; PAIR_EQ] THEN SMT_TAC[]);;
+let flat_elimProof_pair_lam_lem = EVALAUX_pair_lam_lem;;
 
 (* HOL4's do_app_cases (an SIMP_CONV expansion of do_app, unused) is not  *)
 (* ported                                                                    *)

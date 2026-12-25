@@ -18,7 +18,7 @@
 (* - Definitions with a catch-all clause are made with sem1aux_def (HOL4's  *)
 (*   TFL completion); HOL4's induction theorems of the non-recursive ones   *)
 (*   (every_var_inst_ind, max_var_inst_ind: case analyses) come from the     *)
-(*   kit's derive_induction with no termination conditions (IL2AUX_case_ind).*)
+(*   kit's derive_induction with no termination conditions (cake_case_ind).  *)
 (* - The HOL4 Overloads ShiftN and shift are written out where used:         *)
 (*     ShiftN sh e n = wl_Shift sh e (wl_Const (word n))                     *)
 (*     shift = backend_common_word_shift                                     *)
@@ -30,19 +30,6 @@ needs "semantics/sem1aux_tfl.ml";;
 
 prioritize_num();;
 type_invention_error := true;;
-
-(* the induction theorem (a case analysis) that HOL4 makes for a            *)
-(* non-recursive definition by patterns: one case per clause of the         *)
-(* definition theorem def (the completed clauses)                          *)
-
-let IL2AUX_case_ind (def:thm) : thm =
-  let cls = map (fun cl -> let vs,eq = strip_forall cl in
-                           let c,args = strip_comb(lhs eq) in vs,c,args)
-                (conjuncts(concl def)) in
-  let _,c,args0 = hd cls in
-  let tty = mk_tuple_ty (map type_of args0) in
-  let wfth = ISPEC (mk_abs(mk_var("x",tty),`0`)) WF_MEASURE in
-  derive_induction c (map (fun (vs,_,args) -> vs,args) cls) [] wfth;;
 
 new_type_abbrev("wl_shift",`:shift`);;
 
@@ -182,7 +169,7 @@ let every_var_inst_def = sem1aux_def
       if dimindex(:A) = 64 then P r1 else P r1 /\ P r2) /\
    (every_var_inst P inst <=> T)`;;
 
-let every_var_inst_ind = IL2AUX_case_ind every_var_inst_def;;
+let every_var_inst_ind = cake_case_ind every_var_inst_def;;
 
 let every_name_def = cake_def
   `every_name P (t:cutsets) <=>
@@ -313,7 +300,7 @@ let max_var_inst_def = sem1aux_def
       if dimindex(:A) = 64 then r1 else MAX r1 r2) /\
    (max_var_inst (_:(A)inst) = 0)`;;
 
-let max_var_inst_ind = IL2AUX_case_ind max_var_inst_def;;
+let max_var_inst_ind = cake_case_ind max_var_inst_def;;
 
 let cutsets_max_def = cake_def
   `cutsets_max (c:cutsets) =

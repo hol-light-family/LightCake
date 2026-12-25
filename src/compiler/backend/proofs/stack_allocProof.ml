@@ -771,19 +771,19 @@ let alloc_correct = prove
     DISCH_THEN(X_CHOOSE_THEN `ck:num` (X_CHOOSE_THEN `l2:(num,(A)word_loc)fmap`
       STRIP_ASSUME_TAC)) THEN
     MAP_EVERY EXISTS_TAC [`ck + 1`; `l2:(num,(A)word_loc)fmap`] THEN ASM_REWRITE_TAC[] THEN
-    REWRITE_TAC[STALLOCAUX_ev_clause "stack_Call"] THEN CAKE_REWRITE_TAC[] THEN
+    REWRITE_TAC[STACKPROPSAUX_ev_clause "stack_Call"] THEN CAKE_REWRITE_TAC[] THEN
     CONV_TAC (stallocaux_norm []) THEN ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
     REWRITE_TAC[ADD_EQ_0; ARITH_EQ] THEN
-    REWRITE_TAC[STALLOCAUX_ev_clause "stack_Seq"] THEN
+    REWRITE_TAC[STACKPROPSAUX_ev_clause "stack_Seq"] THEN
     FIRST_X_ASSUM(fun th -> if can stallocaux_dest_ev (lhs(concl th))
       then REWRITE_TAC[CONV_RULE (LAND_CONV (RAND_CONV (RAND_CONV (stallocaux_norm [])))) th]
       else NO_TAC) THEN
     REWRITE_TAC[LET_DEF; LET_END_DEF; stack_fix_clock_def] THEN CAKE_REWRITE_TAC[] THEN
     ASM_CASES_TAC `r:((A)stack_result)option = NONE` THENL
      [FIRST_X_ASSUM SUBST_ALL_TAC THEN RULE_ASSUM_TAC(REWRITE_RULE[]) THEN
-      REWRITE_TAC[STALLOCAUX_ev_clause "stack_Return"] THEN CONV_TAC (stallocaux_norm []) THEN
+      REWRITE_TAC[STACKPROPSAUX_ev_clause "stack_Return"] THEN CONV_TAC (stallocaux_norm []) THEN
       ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[] THEN
-      REWRITE_TAC[STALLOCAUX_ev_clause "stack_Skip"] THEN CONV_TAC (stallocaux_norm []);
+      REWRITE_TAC[STACKPROPSAUX_ev_clause "stack_Skip"] THEN CONV_TAC (stallocaux_norm []);
       FIRST_X_ASSUM(fun th -> if is_imp (concl th) && is_neg (lhand (concl th))
         then SUBST_ALL_TAC (MP th (ASSUME `~(r:((A)stack_result)option = NONE)`)) else NO_TAC) THEN
       REWRITE_TAC[option_DISTINCT] THEN CAKE_REWRITE_TAC[] THEN CONV_TAC (stallocaux_norm [])]));;
@@ -1469,12 +1469,12 @@ let STALLOCAUX_CC_STORECONSTS_SOME_TAC : tactic =
     ONCE_REWRITE_TAC[stack_alloc_comp_def] THEN CAKE_REWRITE_TAC[LET_DEF; LET_END_DEF] THEN
     ONCE_REWRITE_TAC[stack_alloc_comp_def] THEN CAKE_REWRITE_TAC[LET_DEF; LET_END_DEF];
     ALL_TAC] THEN
-  REWRITE_TAC[STALLOCAUX_ev_clause "stack_Call"] THEN CAKE_REWRITE_TAC[] THEN
+  REWRITE_TAC[STACKPROPSAUX_ev_clause "stack_Call"] THEN CAKE_REWRITE_TAC[] THEN
   CONV_TAC (stallocaux_norm []) THEN ASM_REWRITE_TAC[stack_find_code_def] THEN
   CAKE_REWRITE_TAC[] THEN REWRITE_TAC[ADD_EQ_0; ARITH_EQ] THEN
   STALLOCAUX_DISTINCT_TAC THEN STALLOCAUX_CC_LOOKUPS_TAC THEN
-  REWRITE_TAC[STALLOCAUX_ev_clause "stack_Seq"; STALLOCAUX_ev_clause "stack_StoreConsts";
-              STALLOCAUX_ev_clause "stack_Return"; STALLOCAUX_ev_clause "stack_Skip";
+  REWRITE_TAC[STACKPROPSAUX_ev_clause "stack_Seq"; STACKPROPSAUX_ev_clause "stack_StoreConsts";
+              STACKPROPSAUX_ev_clause "stack_Return"; STACKPROPSAUX_ev_clause "stack_Skip";
               check_store_consts_opt_def; store_const_sem_def; IS_SOME_DEF;
               stack_fix_clock_def] THEN
   REWRITE_TAC STALLOCAUX_cc_defs THEN STALLOCAUX_ASM_NORM_TAC THEN
@@ -1809,7 +1809,7 @@ let STALLOCAUX_cc_Seq = prove
     RULE_ASSUM_TAC(REWRITE_RULE[alloc_arg_def]) THEN
     REPEAT (FIRST_X_ASSUM (CONJUNCTS_THEN ASSUME_TAC o check (is_conj o concl))) THEN
     FIRST_X_ASSUM(MP_TAC o check (stallocaux_is_ev_eq o concl)) THEN
-    GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [STALLOCAUX_ev_clause "stack_Seq"] THEN
+    GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [STACKPROPSAUX_ev_clause "stack_Seq"] THEN
     STALLOCAUX_SPLIT_TAC `stack_evaluate (c1,s:(A,C,FFI)stack_state)`
       [`res:((A)stack_result)option`; `s1:(A,C,FFI)stack_state`] THEN
     REWRITE_TAC[LET_DEF; LET_END_DEF] THEN CAKE_REWRITE_TAC[]) THEN
@@ -1838,7 +1838,7 @@ let STALLOCAUX_cc_Seq = prove
         STRIP_ASSUME_TAC)) THEN
       MAP_EVERY EXISTS_TAC [`ck1 + ck2:num`; `regs2:(num,(A)word_loc)fmap`] THEN
       ASM_REWRITE_TAC[] THEN
-      REWRITE_TAC[STALLOCAUX_ev_clause "stack_Seq"] THEN
+      REWRITE_TAC[STACKPROPSAUX_ev_clause "stack_Seq"] THEN
       FIRST_ASSUM(fun th -> REWRITE_TAC[MATCH_MP STALLOCAUX_cc_add_clock
                     (CONJ th STALLOCAUX_none_not_timeout)]) THEN
       CAKE_REWRITE_TAC[LET_DEF; LET_END_DEF] THEN ASM_REWRITE_TAC[];
@@ -1851,7 +1851,7 @@ let STALLOCAUX_cc_Seq = prove
         STRIP_ASSUME_TAC)) THEN
     MAP_EVERY EXISTS_TAC [`ck1:num`; `regs1:(num,(A)word_loc)fmap`] THEN
     ASM_REWRITE_TAC[] THEN
-    REWRITE_TAC[STALLOCAUX_ev_clause "stack_Seq"] THEN ASM_REWRITE_TAC[] THEN
+    REWRITE_TAC[STACKPROPSAUX_ev_clause "stack_Seq"] THEN ASM_REWRITE_TAC[] THEN
     CAKE_REWRITE_TAC[LET_DEF; LET_END_DEF] THEN ASM_REWRITE_TAC[]));;
 
 (* instantiate the labelled induction hypothesis !vs. a1 /\ .. /\ an ==> P  *)
@@ -1940,7 +1940,7 @@ let STALLOCAUX_CC_IH_APPLY_TAC (lab:string) (mt:term) (regst:term) : tactic =
 let STALLOCAUX_CC_IF_BRANCH_TAC (lab:string) (mt:term) : tactic =
   STALLOCAUX_CC_IH_APPLY_TAC lab mt `regs:(num,(A)word_loc)fmap` THEN
   MAP_EVERY EXISTS_TAC [`ck:num`; `regs1:(num,(A)word_loc)fmap`] THEN ASM_REWRITE_TAC[] THEN
-  REWRITE_TAC[STALLOCAUX_ev_clause "stack_If"] THEN
+  REWRITE_TAC[STACKPROPSAUX_ev_clause "stack_If"] THEN
   STALLOCAUX_CC_SUB_TAC "stack_get_var" 1 STALLOCAUX_get_var_sub THEN
   STALLOCAUX_CC_SUB_TAC "stack_get_var_imm" 1 STALLOCAUX_get_var_imm_sub THEN
   REPEAT (CHANGED_TAC (ASM_REWRITE_TAC[] THEN CAKE_REWRITE_TAC[]));;
@@ -1953,7 +1953,7 @@ let STALLOCAUX_cc_If = prove
   RULE_ASSUM_TAC(REWRITE_RULE[alloc_arg_def]) THEN
   REPEAT (FIRST_X_ASSUM (CONJUNCTS_THEN ASSUME_TAC o check (is_conj o concl))) THEN
   FIRST_X_ASSUM(MP_TAC o check (stallocaux_is_ev_eq o concl)) THEN
-  GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [STALLOCAUX_ev_clause "stack_If"] THEN
+  GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [STACKPROPSAUX_ev_clause "stack_If"] THEN
   CAKE_REWRITE_TAC[] THEN
   REPEAT ((COND_CASES_TAC ORELSE TOP_CASE_TAC) THEN
           ASM_REWRITE_TAC[PAIR_EQ; option_DISTINCT; option_INJ]) THEN
@@ -1980,7 +1980,7 @@ let STALLOCAUX_HALT_ASM_TAC (tac:tactic) : tactic =
 (* to 450 s on one equation of the Call case)                              *)
 let STALLOCAUX_CLOCK_ARITH_TAC : tactic = fun (asl,w as g) ->
   let is_clock t = can (find_term (stallocaux_head_is "stack_state_clock")) t in
-  let ths = filter (fun th -> stallocaux_is_arith (concl th) && is_clock (concl th))
+  let ths = filter (fun th -> cake_is_num_fact (concl th) && is_clock (concl th))
               (map snd asl) in
   (MAP_EVERY MP_TAC ths THEN ARITH_TAC) g;;
 
@@ -1991,7 +1991,7 @@ let STALLOCAUX_cc_Loop = prove
     REWRITE_TAC[STALLOCAUX_comp_rec] THEN
     RULE_ASSUM_TAC(REWRITE_RULE[alloc_arg_def]) THEN
     FIRST_X_ASSUM(MP_TAC o check (stallocaux_is_ev_eq o concl)) THEN
-    GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [STALLOCAUX_ev_clause "stack_Loop"] THEN
+    GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [STACKPROPSAUX_ev_clause "stack_Loop"] THEN
     STALLOCAUX_SPLIT_TAC `stack_evaluate (c1,s:(A,C,FFI)stack_state)`
       [`res:((A)stack_result)option`; `s1:(A,C,FFI)stack_state`] THEN
     REWRITE_TAC[LET_DEF; LET_END_DEF] THEN CAKE_REWRITE_TAC[] THEN
@@ -2014,7 +2014,7 @@ let STALLOCAUX_cc_Loop = prove
     ASM_CASES_TAC `stack_state_clock (s1:(A,C,FFI)stack_state) = 0` THEN ASM_REWRITE_TAC[] THENL
      [REWRITE_TAC[PAIR_EQ] THEN DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN
       MAP_EVERY EXISTS_TAC [`ck1:num`; `FEMPTY:(num,(A)word_loc)fmap`] THEN
-      REWRITE_TAC[STALLOCAUX_ev_clause "stack_Loop"] THEN ASM_REWRITE_TAC[] THEN
+      REWRITE_TAC[STACKPROPSAUX_ev_clause "stack_Loop"] THEN ASM_REWRITE_TAC[] THEN
       CAKE_REWRITE_TAC[LET_DEF; LET_END_DEF] THEN
       CONV_TAC (stallocaux_norm []) THEN ASM_REWRITE_TAC[] THEN
       REWRITE_TAC[stack_empty_env_def] THEN CONV_TAC (stallocaux_norm []) THEN
@@ -2041,7 +2041,7 @@ let STALLOCAUX_cc_Loop = prove
         STRIP_ASSUME_TAC)) THEN
     MAP_EVERY EXISTS_TAC [`ck1 + ck2:num`; `regs2:(num,(A)word_loc)fmap`] THEN
     ASM_REWRITE_TAC[] THEN
-    REWRITE_TAC[STALLOCAUX_ev_clause "stack_Loop"] THEN
+    REWRITE_TAC[STACKPROPSAUX_ev_clause "stack_Loop"] THEN
     FIRST_ASSUM(fun th -> REWRITE_TAC[MATCH_MP STALLOCAUX_cc_add_clock
          (CONJ th (ASSUME `~(res = SOME (stack_TimeOut:(A)stack_result))`))]) THEN
     CAKE_REWRITE_TAC[LET_DEF; LET_END_DEF] THEN ASM_REWRITE_TAC[] THEN
@@ -2054,7 +2054,7 @@ let STALLOCAUX_cc_Loop = prove
    (REWRITE_TAC[PAIR_EQ] THEN DISCH_THEN(CONJUNCTS_THEN (SUBST_ALL_TAC o SYM)) THEN
     MAP_EVERY EXISTS_TAC [`ck1:num`; `regs1:(num,(A)word_loc)fmap`] THEN
     ASM_REWRITE_TAC[] THEN
-    REWRITE_TAC[STALLOCAUX_ev_clause "stack_Loop"] THEN ASM_REWRITE_TAC[] THEN
+    REWRITE_TAC[STACKPROPSAUX_ev_clause "stack_Loop"] THEN ASM_REWRITE_TAC[] THEN
     CAKE_REWRITE_TAC[LET_DEF; LET_END_DEF] THEN ASM_REWRITE_TAC[] THEN
     DISCH_TAC THEN
     FIRST_X_ASSUM(fun th -> if is_imp (concl th) && is_forall (lhand (concl th))
@@ -2106,14 +2106,14 @@ let STALLOCAUX_cc_JumpLower = prove
     REPEAT GEN_TAC THEN STRIP_TAC THEN
     GEN_REWRITE_TAC ONCE_DEPTH_CONV [stack_alloc_comp_def] THEN CAKE_REWRITE_TAC[] THEN
     FIRST_X_ASSUM(MP_TAC o check (stallocaux_is_ev_eq o concl)) THEN
-    GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [STALLOCAUX_ev_clause "JumpLower"] THEN
+    GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [STACKPROPSAUX_ev_clause "JumpLower"] THEN
     CAKE_REWRITE_TAC[] THEN
     REPEAT ((COND_CASES_TAC ORELSE TOP_CASE_TAC) THEN
             ASM_REWRITE_TAC[PAIR_EQ; option_DISTINCT; option_INJ]) THEN
     STALLOCAUX_CC_LEAF_TAC) THENL
   [(STALLOCAUX_CC_FINDCODE_TAC THEN STALLOCAUX_CC_LOOKUP_TAC THEN
     MAP_EVERY EXISTS_TAC [`0`; `FEMPTY:(num,(A)word_loc)fmap`] THEN
-    REWRITE_TAC[ADD_CLAUSES; STALLOCAUX_ev_clause "JumpLower"] THEN
+    REWRITE_TAC[ADD_CLAUSES; STACKPROPSAUX_ev_clause "JumpLower"] THEN
     STALLOCAUX_CC_SUB_TAC "stack_get_var" 1 STALLOCAUX_get_var_sub THEN
     CAKE_REWRITE_TAC[] THEN ASM_REWRITE_TAC[] THEN
     CONV_TAC (stallocaux_norm []) THEN REWRITE_TAC[stack_find_code_def] THEN
@@ -2132,7 +2132,7 @@ let STALLOCAUX_cc_JumpLower = prove
     DISCH_THEN(X_CHOOSE_THEN `ck:num` (X_CHOOSE_THEN `regs1:(num,(A)word_loc)fmap`
       STRIP_ASSUME_TAC)) THEN
     MAP_EVERY EXISTS_TAC [`ck:num`; `regs1:(num,(A)word_loc)fmap`] THEN ASM_REWRITE_TAC[] THEN
-    REWRITE_TAC[STALLOCAUX_ev_clause "JumpLower"] THEN
+    REWRITE_TAC[STACKPROPSAUX_ev_clause "JumpLower"] THEN
     STALLOCAUX_CC_SUB_TAC "stack_get_var" 1 STALLOCAUX_get_var_sub THEN
     CAKE_REWRITE_TAC[] THEN ASM_REWRITE_TAC[] THEN
     CONV_TAC (stallocaux_norm []) THEN REWRITE_TAC[stack_find_code_def] THEN
@@ -2144,7 +2144,7 @@ let STALLOCAUX_cc_JumpLower = prove
     RULE_ASSUM_TAC(CONV_RULE (stallocaux_norm [])) THEN ASM_REWRITE_TAC[] THEN
     CAKE_REWRITE_TAC[] THEN ASM_REWRITE_TAC[]);
    (MAP_EVERY EXISTS_TAC [`0`; `regs:(num,(A)word_loc)fmap`] THEN
-    REWRITE_TAC[ADD_CLAUSES; STALLOCAUX_ev_clause "JumpLower"] THEN
+    REWRITE_TAC[ADD_CLAUSES; STACKPROPSAUX_ev_clause "JumpLower"] THEN
     STALLOCAUX_CC_SUB_TAC "stack_get_var" 1 STALLOCAUX_get_var_sub THEN
     CAKE_REWRITE_TAC[] THEN ASM_REWRITE_TAC[] THEN CONV_TAC (stallocaux_norm []) THEN
     ASM_REWRITE_TAC[])]);;
@@ -2169,7 +2169,7 @@ let STALLOCAUX_cc_RawCall = prove
     REPEAT GEN_TAC THEN STRIP_TAC THEN
     GEN_REWRITE_TAC ONCE_DEPTH_CONV [stack_alloc_comp_def] THEN CAKE_REWRITE_TAC[] THEN
     FIRST_X_ASSUM(MP_TAC o check (stallocaux_is_ev_eq o concl)) THEN
-    GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [STALLOCAUX_ev_clause "RawCall"] THEN
+    GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [STACKPROPSAUX_ev_clause "RawCall"] THEN
     CAKE_REWRITE_TAC[] THEN
     REPEAT ((COND_CASES_TAC ORELSE TOP_CASE_TAC) THEN
             ASM_REWRITE_TAC[PAIR_EQ; option_DISTINCT; option_INJ]) THEN
@@ -2177,7 +2177,7 @@ let STALLOCAUX_cc_RawCall = prove
   [(STALLOCAUX_CC_DESTSEQ_TAC THEN STALLOCAUX_CC_LOOKUP_TAC THEN
     RULE_ASSUM_TAC(REWRITE_RULE[STALLOCAUX_comp_rec]) THEN
     MAP_EVERY EXISTS_TAC [`0`; `FEMPTY:(num,(A)word_loc)fmap`] THEN
-    REWRITE_TAC[ADD_CLAUSES; STALLOCAUX_ev_clause "RawCall"] THEN
+    REWRITE_TAC[ADD_CLAUSES; STACKPROPSAUX_ev_clause "RawCall"] THEN
     CONV_TAC (stallocaux_norm []) THEN ASM_REWRITE_TAC[] THEN
     CAKE_REWRITE_TAC[stack_dest_Seq_def] THEN ASM_REWRITE_TAC[] THEN
     REWRITE_TAC[stack_empty_env_def] THEN CONV_TAC (stallocaux_norm []) THEN
@@ -2201,7 +2201,7 @@ let STALLOCAUX_cc_RawCall = prove
     DISCH_THEN(X_CHOOSE_THEN `ck:num` (X_CHOOSE_THEN `regs1:(num,(A)word_loc)fmap`
       STRIP_ASSUME_TAC)) THEN
     MAP_EVERY EXISTS_TAC [`ck:num`; `regs1:(num,(A)word_loc)fmap`] THEN ASM_REWRITE_TAC[] THEN
-    REWRITE_TAC[STALLOCAUX_ev_clause "RawCall"] THEN
+    REWRITE_TAC[STACKPROPSAUX_ev_clause "RawCall"] THEN
     CONV_TAC (stallocaux_norm []) THEN ASM_REWRITE_TAC[] THEN
     CAKE_REWRITE_TAC[stack_dest_Seq_def] THEN ASM_REWRITE_TAC[ADD_EQ_0] THEN
     CONV_TAC (stallocaux_norm []) THEN
@@ -2251,7 +2251,7 @@ let STALLOCAUX_cc_Install = prove
     GEN_REWRITE_TAC ONCE_DEPTH_CONV [stack_alloc_comp_def] THEN CAKE_REWRITE_TAC[] THEN
     EXISTS_TAC `0` THEN REWRITE_TAC[ADD_CLAUSES] THEN
     FIRST_X_ASSUM(MP_TAC o check (stallocaux_is_ev_eq o concl)) THEN
-    GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [STALLOCAUX_ev_clause "stack_Install"] THEN
+    GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [STACKPROPSAUX_ev_clause "stack_Install"] THEN
     REWRITE_TAC[stack_get_var_def; LET_DEF; LET_END_DEF] THEN CONV_TAC (stallocaux_norm []) THEN
     ASM_REWRITE_TAC[] THEN
     REPEAT ((COND_CASES_TAC ORELSE TOP_CASE_TAC) THEN
@@ -2264,7 +2264,7 @@ let STALLOCAUX_cc_Install = prove
                           then STRIP_ASSUME_TAC (MATCH_MP STALLOCAUX_buffer_flush_eq th)
                           else NO_TAC) THEN
     RVEQ_TAC THEN
-    REWRITE_TAC[STALLOCAUX_ev_clause "stack_Install"] THEN
+    REWRITE_TAC[STACKPROPSAUX_ev_clause "stack_Install"] THEN
     REWRITE_TAC[stack_get_var_def; LET_DEF; LET_END_DEF] THEN CONV_TAC (stallocaux_norm []) THEN
     STALLOCAUX_CC_LOOKUPS_TAC THEN
     REWRITE_TAC[o_THM; PAIR_MAP_THM; FST_PAIR_MAP; I_THM; MAP; shift_seq_def; ADD_CLAUSES] THEN
@@ -2325,7 +2325,7 @@ let STALLOCAUX_CC_FC_TAC (regs2:term) : tactic = fun (asl,w as g) ->
 
 let STALLOCAUX_CC_TIMEOUT_TAC : tactic =
   MAP_EVERY EXISTS_TAC [`0`; `FEMPTY:(num,(A)word_loc)fmap`] THEN
-  REWRITE_TAC[ADD_CLAUSES; STALLOCAUX_ev_clause "stack_Call"] THEN
+  REWRITE_TAC[ADD_CLAUSES; STACKPROPSAUX_ev_clause "stack_Call"] THEN
   CAKE_REWRITE_TAC[] THEN CONV_TAC (stallocaux_norm []) THEN ASM_REWRITE_TAC[] THEN
   CAKE_REWRITE_TAC[] THEN
   REWRITE_TAC[stack_empty_env_def] THEN CONV_TAC (stallocaux_norm []) THEN
@@ -2350,7 +2350,7 @@ let STALLOCAUX_CC_CALL_SPLIT_TAC : tactic =
   REPEAT (FIRST_X_ASSUM (CONJUNCTS_THEN ASSUME_TAC o check (is_conj o concl))) THEN
   REWRITE_TAC[STALLOCAUX_comp_rec] THEN
   FIRST_X_ASSUM(MP_TAC o check (stallocaux_is_ev_eq o concl)) THEN
-  GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [STALLOCAUX_ev_clause "stack_Call"] THEN
+  GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [STACKPROPSAUX_ev_clause "stack_Call"] THEN
   CAKE_REWRITE_TAC[] THEN
   REPEAT ((COND_CASES_TAC ORELSE TOP_CASE_TAC) THEN
           ASM_REWRITE_TAC[PAIR_EQ; option_DISTINCT; option_INJ;
@@ -2391,7 +2391,7 @@ let STALLOCAUX_CLOCK_SUB1_TAC : tactic =
 
 (* the compiled Call up to the callee's result *)
 let STALLOCAUX_CC_CALL_RUN_TAC : tactic =
-  REWRITE_TAC[STALLOCAUX_ev_clause "stack_Call"] THEN
+  REWRITE_TAC[STACKPROPSAUX_ev_clause "stack_Call"] THEN
   CAKE_REWRITE_TAC[] THEN CONV_TAC (stallocaux_norm []) THEN ASM_REWRITE_TAC[ADD_EQ_0] THEN
   CAKE_REWRITE_TAC[] THEN CONV_TAC (stallocaux_norm []) THEN
   STALLOCAUX_CLOCK_SUB1_TAC THEN
@@ -2458,7 +2458,7 @@ let STALLOCAUX_cc_Call = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   REWRITE_TAC[STALLOCAUX_comp_rec] THEN
   FIRST_X_ASSUM(MP_TAC o check (stallocaux_is_ev_eq o concl)) THEN
-  GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [STALLOCAUX_ev_clause "stack_Call"] THEN
+  GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [STACKPROPSAUX_ev_clause "stack_Call"] THEN
   CAKE_REWRITE_TAC[] THEN
   REPEAT ((COND_CASES_TAC ORELSE TOP_CASE_TAC) THEN
           ASM_REWRITE_TAC[PAIR_EQ; option_DISTINCT; option_INJ]) THEN
@@ -2474,7 +2474,7 @@ let STALLOCAUX_cc_Call = prove
   DISCH_THEN(X_CHOOSE_THEN `ck:num` (X_CHOOSE_THEN `regs1:(num,(A)word_loc)fmap`
     STRIP_ASSUME_TAC)) THEN
   MAP_EVERY EXISTS_TAC [`ck:num`; `regs1:(num,(A)word_loc)fmap`] THEN ASM_REWRITE_TAC[] THEN
-  REWRITE_TAC[STALLOCAUX_ev_clause "stack_Call"] THEN
+  REWRITE_TAC[STACKPROPSAUX_ev_clause "stack_Call"] THEN
   CAKE_REWRITE_TAC[] THEN CONV_TAC (stallocaux_norm []) THEN ASM_REWRITE_TAC[ADD_EQ_0] THEN
   CAKE_REWRITE_TAC[] THEN CONV_TAC (stallocaux_norm []) THEN
   SUBGOAL_THEN `(stack_state_clock (s:(A,C,FFI)stack_state) + ck) - 1 =
@@ -2603,72 +2603,27 @@ let with_same_regs_lemma = prove
 (* when every run of s that does not fail is matched by a run of t with     *)
 (* extra clock, the same result and the same ffi) and the run lemma          *)
 (* STALLOCAUX_SEM_run (comp_correct for the program of semantics_def).       *)
-(* The generic lemmas are copies of stack_rawcallProof's                     *)
-(* STACKPROPSAUX_eval_det ... STACKPROPSAUX_semantics_sim (not in the needs  *)
+(* The generic lemmas STACKPROPSAUX_eval_det, ..._eval_mono_clock and        *)
+(* ..._sem_ev are in stackProps.ml; STALLOCAUX_SEM_semantics_sim is a copy   *)
+(* of stack_rawcallProof's STACKPROPSAUX_semantics_sim (not in the needs     *)
 (* closure of this file).                                                    *)
-
-let STALLOCAUX_SEM_eval_det = prove
- (`!p (x:(A,C,FFI)stack_state) k1 k2 r1 r2 x1 x2.
-     stack_evaluate (p,stack_state_clock_fupd (combin_K k1) x) = (r1,x1) /\
-     stack_evaluate (p,stack_state_clock_fupd (combin_K k2) x) = (r2,x2) /\
-     ~(r1 = SOME stack_TimeOut) /\ ~(r2 = SOME stack_TimeOut)
-     ==> r1 = r2 /\ stack_state_ffi x1 = stack_state_ffi x2`,
-  SUBGOAL_THEN
-   `!p (x:(A,C,FFI)stack_state) k1 d r1 r2 x1 x2.
-     stack_evaluate (p,stack_state_clock_fupd (combin_K k1) x) = (r1,x1) /\
-     stack_evaluate (p,stack_state_clock_fupd (combin_K (k1 + d)) x) = (r2,x2) /\
-     ~(r1 = SOME stack_TimeOut)
-     ==> r1 = r2 /\ stack_state_ffi x1 = stack_state_ffi x2`
-   ASSUME_TAC THENL
-   [REPEAT GEN_TAC THEN STRIP_TAC THEN
-    MP_TAC(INST [`d:num`,`extra:num`]
-      (ISPECL [`p:(A)stack_prog`; `stack_state_clock_fupd (combin_K k1) (x:(A,C,FFI)stack_state)`;
-               `r1:((A)stack_result)option`; `x1:(A,C,FFI)stack_state`]
-              stack_evaluate_add_clock)) THEN
-    ASM_REWRITE_TAC[] THEN SIMP[] THEN ASM_REWRITE_TAC[PAIR_EQ] THEN
-    STRIP_TAC THEN ASM_REWRITE_TAC[] THEN SIMP[];
-    ALL_TAC] THEN
-  REPEAT GEN_TAC THEN STRIP_TAC THEN
-  DISJ_CASES_TAC(SPECL [`k1:num`; `k2:num`] LE_CASES) THEN
-  FIRST_X_ASSUM(X_CHOOSE_THEN `d:num` SUBST_ALL_TAC o REWRITE_RULE[LE_EXISTS]) THEN
-  ASM_SMT_TAC[]);;
-
-let STALLOCAUX_SEM_eval_mono_clock = prove
- (`!p (x:(A,C,FFI)stack_state) k1 k2 r1 x1.
-     stack_evaluate (p,stack_state_clock_fupd (combin_K k1) x) = (r1,x1) /\
-     ~(r1 = SOME stack_TimeOut) /\ k1 <= k2
-     ==> FST (stack_evaluate (p,stack_state_clock_fupd (combin_K k2) x)) = r1 /\
-         stack_state_ffi (SND (stack_evaluate (p,stack_state_clock_fupd (combin_K k2) x))) =
-         stack_state_ffi x1`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[LE_EXISTS] THEN STRIP_TAC THEN
-  FIRST_X_ASSUM SUBST_ALL_TAC THEN
-  MP_TAC(INST [`d:num`,`extra:num`]
-    (ISPECL [`p:(A)stack_prog`; `stack_state_clock_fupd (combin_K k1) (x:(A,C,FFI)stack_state)`;
-             `r1:((A)stack_result)option`; `x1:(A,C,FFI)stack_state`]
-            stack_evaluate_add_clock)) THEN
-  ASM_REWRITE_TAC[] THEN SIMP[]);;
-
-let STALLOCAUX_SEM_sem_ev (x:term) (k:term) =
-  vsubst [x,`x:(A,C,FFI)stack_state`; k,`k:num`]
-   `stack_evaluate (stack_Call NONE (INL start) NONE:(A)stack_prog,
-                    stack_state_clock_fupd (combin_K k) (x:(A,C,FFI)stack_state))`;;
 
 (* the pair of a run: names r, s1 for stack_evaluate (P,clock_fupd (K k) x) *)
 let STALLOCAUX_SEM_RUN_TAC (x:term) (k:term) (r:term) (x1:term) : tactic =
-  MP_TAC(ISPEC (STALLOCAUX_SEM_sem_ev x k) PAIR_SURJECTIVE) THEN
+  MP_TAC(ISPEC (STACKPROPSAUX_sem_ev x k) PAIR_SURJECTIVE) THEN
   REWRITE_TAC[LEFT_IMP_EXISTS_THM] THEN MAP_EVERY X_GEN_TAC [r; x1] THEN DISCH_TAC;;
 
 (* MP_TAC the labelled assumption lab at k, rewritten with the assumption    *)
 (* stack_evaluate (P,clock_fupd (K k) x) = (r,x1) made by STALLOCAUX_SEM_RUN_TAC *)
 let STALLOCAUX_SEM_USE_RUN_TAC (lab:string) (x:term) (r:term) (x1:term) : tactic =
-  let tm = mk_eq(STALLOCAUX_SEM_sem_ev x `k:num`, mk_pair(r,x1)) in
+  let tm = mk_eq(STACKPROPSAUX_sem_ev x `k:num`, mk_pair(r,x1)) in
   FIRST_ASSUM(fun eq ->
     if aconv (concl eq) tm then USE_THEN lab (MP_TAC o REWRITE_RULE[FST; eq] o SPEC `k:num`)
     else NO_TAC);;
 
 let STALLOCAUX_SEM_sem_oks (x:term) =
   let ev = mk_comb(`FST:((A)stack_result)option#(A,C,FFI)stack_state->((A)stack_result)option`,
-                   STALLOCAUX_SEM_sem_ev x `k:num`) in
+                   STACKPROPSAUX_sem_ev x `k:num`) in
   mk_forall(`k:num`,
    list_mk_disj
     [mk_eq(ev,`SOME (stack_TimeOut:(A)stack_result)`);
@@ -2735,7 +2690,7 @@ let STALLOCAUX_SEM_semantics_sim = prove
     MP_TAC(ISPECL [`stack_Call NONE (INL start) NONE:(A)stack_prog`;
                    `t:(A,C,FFI)stack_state`; `k:num`; `k + ck:num`;
                    `r2:((A)stack_result)option`; `t2:(A,C,FFI)stack_state`]
-                  STALLOCAUX_SEM_eval_mono_clock) THEN
+                  STACKPROPSAUX_eval_mono_clock) THEN
     ASM_REWRITE_TAC[LE_ADD; FST];
     ALL_TAC] THEN
   SUBGOAL_THEN
@@ -2767,7 +2722,7 @@ let STALLOCAUX_SEM_semantics_sim = prove
                    `t:(A,C,FFI)stack_state`; `k:num`; `k + ck:num`;
                    `r:((A)stack_result)option`; `r0:((A)stack_result)option`;
                    `t1:(A,C,FFI)stack_state`; `t1':(A,C,FFI)stack_state`]
-                  STALLOCAUX_SEM_eval_det) THEN
+                  STACKPROPSAUX_eval_det) THEN
     ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
     EXISTS_TAC `s1:(A,C,FFI)stack_state` THEN ASM_REWRITE_TAC[];
     ALL_TAC] THEN

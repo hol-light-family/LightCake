@@ -717,12 +717,6 @@ let INFER2AUX_BIND_TAC (thl:thm list) : tactic =
        CONV_TAC(LAND_CONV(TOP_DEPTH_CONV GEN_BETA_CONV THENC CAKE_REWRITE_CONV []))) g
     else failwith "INFER2AUX_BIND_TAC";;
 
-let INFER2AUX_init_infer_state = prove
- (`!st. infer_st_next_uvar (init_infer_state st) = 0 /\
-        infer_st_subst (init_infer_state st) = FEMPTY /\
-        infer_st_next_id (init_infer_state st) = infer_st_next_id st`,
-  REWRITE_TAC[init_infer_state_def; infer_st_INFO.ri_accfupds; K_THM]);;
-
 let INFER2AUX_infer_d_Dlet = prove
  (`!ienv locs p e st1 t st t' nb st' s ntvs smap ts'.
      infer_e (loc_err_info_REC (SOME locs) (inf_env_inf_t ienv)) ienv e
@@ -740,7 +734,7 @@ let INFER2AUX_infer_d_Dlet = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[IMP_CONJ] THEN REPEAT DISCH_TAC THEN
   REWRITE_TAC[infer_d_def] THEN
   INFER2AUX_BIND_TAC[init_state_def] THEN
-  INFER2AUX_BIND_TAC[get_next_uvar_def; INFER2AUX_init_infer_state] THEN
+  INFER2AUX_BIND_TAC[get_next_uvar_def; INFER1AUX_init_infer_state] THEN
   INFER2AUX_BIND_TAC[] THEN INFER2AUX_BIND_TAC[] THEN
   FIRST_ASSUM(fun th -> INFER2AUX_BIND_TAC[MATCH_MP INFER1AUX_check_dups_ok th]) THEN
   INFER2AUX_BIND_TAC[add_constraint_def] THEN
@@ -964,7 +958,7 @@ let INFER2AUX_pe_facts = prove
          pat_bindings p = MAP FST nb`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   RULE_ASSUM_TAC(REWRITE_RULE[ienv_ok_def]) THEN
-  MP_TAC(SPEC `ss:infer_st` INFER2AUX_init_infer_state) THEN STRIP_TAC THEN
+  MP_TAC(SPEC `ss:infer_st` INFER1AUX_init_infer_state) THEN STRIP_TAC THEN
   SUBGOAL_THEN `t_wfs (infer_st_subst st)` ASSUME_TAC THENL
    [MATCH_MP_TAC(CONJUNCT1 infer_e_wfs) THEN
     MAP_EVERY EXISTS_TAC [`loc:loc_err_info`; `ienv:inf_env`; `e:exp`;
@@ -1028,7 +1022,7 @@ let INFER2AUX_pe_sound_completion = prove
                 `t:infer_t`; `st:infer_st`; `t':infer_t`; `nb:(mlstring#infer_t)list`;
                 `st':infer_st`; `s:(num,infer_t)fmap`] INFER2AUX_pe_facts) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
-  MP_TAC(SPEC `ss:infer_st` INFER2AUX_init_infer_state) THEN STRIP_TAC THEN
+  MP_TAC(SPEC `ss:infer_st` INFER1AUX_init_infer_state) THEN STRIP_TAC THEN
   SUBGOAL_THEN `inf_env_inf_t ienv = type_env_t tenv /\ inf_env_inf_c ienv = type_env_c tenv`
     STRIP_ASSUME_TAC THENL
    [ASM_SMT_TAC[env_rel_sound_def]; ALL_TAC] THEN
@@ -1104,7 +1098,7 @@ let INFER2AUX_pe_set_tids = prove
    [EXPAND_TAC "tids" THEN MATCH_MP_TAC start_type_id_prim_tids_count THEN
     ASM_REWRITE_TAC[];
     ALL_TAC] THEN
-  MP_TAC(SPEC `ss:infer_st` INFER2AUX_init_infer_state) THEN STRIP_TAC THEN
+  MP_TAC(SPEC `ss:infer_st` INFER1AUX_init_infer_state) THEN STRIP_TAC THEN
   MP_TAC(SPEC `tids:num->bool` infer_e_inf_set_tids) THEN
   DISCH_THEN(MP_TAC o CONJUNCT1) THEN
   DISCH_THEN(MP_TAC o C MATCH_MP (ASSUME
@@ -1402,8 +1396,8 @@ let INFER2AUX_infer_d_Dletrec = prove
   REWRITE_TAC[infer_d_def] THEN
   FIRST_ASSUM(fun th -> INFER2AUX_BIND_TAC[MATCH_MP INFER1AUX_check_dups_ok th]) THEN
   INFER2AUX_BIND_TAC[init_state_def] THEN
-  INFER2AUX_BIND_TAC[get_next_uvar_def; INFER2AUX_init_infer_state] THEN
-  INFER2AUX_BIND_TAC[INFER2AUX_n_fresh_uvar_eval; INFER2AUX_init_infer_state; ADD_CLAUSES] THEN
+  INFER2AUX_BIND_TAC[get_next_uvar_def; INFER1AUX_init_infer_state] THEN
+  INFER2AUX_BIND_TAC[INFER2AUX_n_fresh_uvar_eval; INFER1AUX_init_infer_state; ADD_CLAUSES] THEN
   INFER2AUX_BIND_TAC[st_ex_return_def] THEN
   INFER2AUX_BIND_TAC[] THEN INFER2AUX_BIND_TAC[] THEN
   INFER2AUX_BIND_TAC[apply_subst_list_def; st_ex_bind_def; infer_read_def; st_ex_return_def] THEN
@@ -1509,7 +1503,7 @@ let INFER2AUX_funs_sound_completion = prove
               funs funs_ts)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   ABBREV_TAC `N = LENGTH (funs:(mlstring#mlstring#exp)list)` THEN
-  MP_TAC(SPEC `st1:infer_st` INFER2AUX_init_infer_state) THEN STRIP_TAC THEN
+  MP_TAC(SPEC `st1:infer_st` INFER1AUX_init_infer_state) THEN STRIP_TAC THEN
   SUBGOAL_THEN `LENGTH (funs_ts:infer_t list) = N` ASSUME_TAC THENL
    [EXPAND_TAC "N" THEN CONV_TAC SYM_CONV THEN MATCH_MP_TAC infer_funs_length THEN
     ASM_SMT_TAC[];
@@ -1605,7 +1599,7 @@ let INFER2AUX_letrec_set_tids = prove
    [EXPAND_TAC "tids" THEN MATCH_MP_TAC start_type_id_prim_tids_count THEN
     ASM_REWRITE_TAC[];
     ALL_TAC] THEN
-  MP_TAC(SPEC `st1:infer_st` INFER2AUX_init_infer_state) THEN STRIP_TAC THEN
+  MP_TAC(SPEC `st1:infer_st` INFER1AUX_init_infer_state) THEN STRIP_TAC THEN
   SUBGOAL_THEN `LENGTH (funs_ts:infer_t list) = N` ASSUME_TAC THENL
    [EXPAND_TAC "N" THEN CONV_TAC SYM_CONV THEN MATCH_MP_TAC infer_funs_length THEN
     ASM_SMT_TAC[];
@@ -1657,7 +1651,7 @@ let INFER2AUX_dletrec = prove
   SUBGOAL_THEN `ienv_ok {} ienv /\ tenv_ok tenv /\ env_rel_sound FEMPTY ienv tenv Empty /\
                 env_rel_complete FEMPTY ienv tenv Empty` STRIP_ASSUME_TAC THENL
    [ASM_SMT_TAC[envRel_env_rel_def]; ALL_TAC] THEN
-  MP_TAC(SPEC `st1:infer_st` INFER2AUX_init_infer_state) THEN STRIP_TAC THEN
+  MP_TAC(SPEC `st1:infer_st` INFER1AUX_init_infer_state) THEN STRIP_TAC THEN
   MP_TAC(SPECL [`loc_err_info_REC (SOME locs) (inf_env_inf_t ienv)`; `ienv:inf_env`;
                 `tenv:type_env`; `tvs:num`; `funs:(mlstring#mlstring#exp)list`;
                 `bindings:(mlstring#t)list`; `st1:infer_st`] infer_funs_complete) THEN

@@ -9,9 +9,10 @@
 (* INT and NUM are ml_INT and ml_NUM.  HOL4's variable abs (an interface     *)
 (* name in HOL Light) is a, as in translator/ml_translator.ml.               *)
 (* HOL4's proofs of NON_OVERLAP_FFI_PART_HFS use ALL_DISTINCT_FLAT_MEM_IMP   *)
-(* and ALL_DISTINCT_FLAT_FST_IMP of the theory cf (not loaded here): local   *)
-(* copies CF1AUX_ALL_DISTINCT_FLAT_MEM_IMP and CF1AUX_ALL_DISTINCT_FLAT_FST_ *)
-(* IMP here.  Helper lemmas that are not HOL4 theorems are CF1AUX_.          *)
+(* and ALL_DISTINCT_FLAT_FST_IMP of the theory cf (not loaded here): the     *)
+(* first is CF1AUX_ALL_DISTINCT_FLAT_MEM_IMP of cfStore.ml, the second a     *)
+(* local copy CF1AUX_ALL_DISTINCT_FLAT_FST_IMP.  Helper lemmas that are not  *)
+(* HOL4 theorems are CF1AUX_.                                                *)
 (* ========================================================================= *)
 
 needs "characteristic/cfStore.ml";;
@@ -180,14 +181,8 @@ let W8ARRAY_HPROP_INJ = prove
  (`!a av av'. HPROP_INJ (cf_W8ARRAY a av) (cf_W8ARRAY a av') (av' = av)`,
   CF1AUX_HPROP_INJ_TAC UNIQUE_W8ARRAYS);;
 
-(* helpers: HOL4's cf ALL_DISTINCT_FLAT_MEM_IMP and ALL_DISTINCT_FLAT_FST_IMP *)
-(* (theory cf, not loaded here)                                              *)
-
-let CF1AUX_ALL_DISTINCT_FLAT_MEM_IMP = prove
- (`!p2 ns ns' (m:A). ALL_DISTINCT (FLAT p2) /\ MEM ns' p2 /\ MEM ns p2 /\
-                     MEM m ns' /\ MEM m ns ==> ns = ns'`,
-  LIST_INDUCT_TAC THEN REWRITE_TAC[FLAT; MEM; ALL_DISTINCT_APPEND] THEN
-  ASM_SMT_TAC[MEM_FLAT]);;
+(* helpers: HOL4's cf ALL_DISTINCT_FLAT_FST_IMP (theory cf, not loaded       *)
+(* here; its ALL_DISTINCT_FLAT_MEM_IMP is in cfStore.ml)                     *)
 
 let CF1AUX_NONEMPTY_MEM = prove
  (`!l:A list. ~(l = []) ==> ?e. MEM e l`,

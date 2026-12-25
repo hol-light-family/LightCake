@@ -800,7 +800,7 @@ let CLOSSEMAUX_bvl_TC_TAC : tactic =
                        list_size; LENGTH] @
                       !the_size_defs @ flat (map snd (!the_size_aux_eqs)) in
             (RULE_ASSUM_TAC(REWRITE_RULE ths) THEN REWRITE_TAC ths) g) THEN
-  REPEAT(FIRST_X_ASSUM(MP_TAC o check (CLOSSEMAUX_is_num_fact o concl))) THEN
+  REPEAT(FIRST_X_ASSUM(MP_TAC o check (cake_is_num_fact o concl))) THEN
   ARITH_TAC;;
 
 (* HOL4 evaluate_def (the first one, with fix_clock) *)
@@ -871,7 +871,7 @@ let CLOSSEMAUX_BVL_CLOCK_TAC : tactic =
   IMP_RES_TAC bvl_do_app_const THEN
   RULE_ASSUM_TAC(REWRITE_RULE[bvl_dec_clock_def; bvl_state_INFO.ri_accfupds; K_THM]) THEN
   REWRITE_TAC[bvl_dec_clock_def; bvl_state_INFO.ri_accfupds; K_THM] THEN
-  REPEAT(FIRST_X_ASSUM(MP_TAC o check (CLOSSEMAUX_is_num_fact o concl))) THEN
+  REPEAT(FIRST_X_ASSUM(MP_TAC o check (cake_is_num_fact o concl))) THEN
   ARITH_TAC;;
 
 let bvl_evaluate_clock = prove

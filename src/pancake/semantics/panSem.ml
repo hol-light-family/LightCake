@@ -642,13 +642,6 @@ let nb_op_def = cake_def
 let PSEMAUX_clock_rws =
   [pan_dec_clock_def; pan_set_var_def; pan_state_INFO.ri_accfupds; K_THM; I_THM];;
 
-let PSEMAUX_is_num_fact tm =
-  let t = if is_neg tm then dest_neg tm else tm in
-  try let h,args = strip_comb t in
-      length args = 2 && type_of (hd args) = `:num` &&
-      mem (fst(dest_const h)) ["="; "<"; "<="; ">"; ">="]
-  with Failure _ -> false;;
-
 let PSEMAUX_TC_TAC : tactic =
   REWRITE_TAC[IMP_CONJ] THEN REPEAT GEN_TAC THEN REPEAT DISCH_TAC THEN
   RVEQ_TAC THEN
@@ -658,7 +651,7 @@ let PSEMAUX_TC_TAC : tactic =
                       PSEMAUX_clock_rws in
             (RULE_ASSUM_TAC(REWRITE_RULE ths) THEN REWRITE_TAC ths) g) THEN
   REPEAT COND_CASES_TAC THEN REWRITE_TAC[] THEN
-  REPEAT(FIRST_X_ASSUM(MP_TAC o check (PSEMAUX_is_num_fact o concl))) THEN
+  REPEAT(FIRST_X_ASSUM(MP_TAC o check (cake_is_num_fact o concl))) THEN
   ARITH_TAC;;
 
 let PSEMAUX_evaluate_rel =

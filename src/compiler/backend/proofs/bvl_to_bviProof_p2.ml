@@ -3880,7 +3880,7 @@ let B2BP2AUX_bvi_init_mono = prove
                  `bvi_initial_state ffi p co cc k1:(C,FFI)bvi_state`; `r1:bvi_result`;
                  `s1:(C,FFI)bvi_state`] bvi_evaluate_add_clock) THEN
   ASM_REWRITE_TAC[] THEN DISCH_THEN(MP_TAC o SPEC `d:num`) THEN
-  REWRITE_TAC[BVITAILAUX_inc_initial_state] THEN DISCH_THEN SUBST1_TAC THEN
+  REWRITE_TAC[BVLPROPSAUX_bvi_inc_initial_state] THEN DISCH_THEN SUBST1_TAC THEN
   REWRITE_TAC[FST; SND; bvi_inc_clock_def; bvi_state_INFO.ri_accfupds]);;
 
 let B2BP2AUX_bvl_init_io_mono = prove

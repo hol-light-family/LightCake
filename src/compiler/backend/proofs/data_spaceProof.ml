@@ -68,18 +68,7 @@ let DATAPAUX_SPACE_GOAL =
                       (data_state_peak_heap_length_fupd (combin_K peak) s2))) /\
        locals_ok (data_state_locals s2) w`;;
 
-(* the instance of data_evaluate_ind for a statement !c s. body: its       *)
-(* antecedent conjuncts are the cases of HOL4's recInduct proof            *)
-let DATAPAUX_SPACE_IND_INST (goal:term) (ind:thm) =
-  let c,b1 = dest_forall goal in
-  let s,b = dest_forall b1 in
-  let p = mk_var("p",mk_type("prod",[type_of c;type_of s])) in
-  let fstp = mk_icomb(mk_const("FST",[]),p)
-  and sndp = mk_icomb(mk_const("SND",[]),p) in
-  let pred = mk_abs(p,vsubst [fstp,c; sndp,s] b) in
-  CONV_RULE (DEPTH_CONV BETA_CONV THENC REWRITE_CONV[FST; SND]) (ISPEC pred ind);;
-
-let DATAPAUX_SPACE_IND = DATAPAUX_SPACE_IND_INST DATAPAUX_SPACE_GOAL data_evaluate_ind;;
+let DATAPAUX_SPACE_IND = DSEMAUX_IND_INST DATAPAUX_SPACE_GOAL data_evaluate_ind;;
 let DATAPAUX_SPACE_CASES = conjuncts (lhand (concl DATAPAUX_SPACE_IND));;
 
 let DATAPAUX_SPACE_RES_TAC : tactic =
